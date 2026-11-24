@@ -190,7 +190,6 @@ its own; the OS keeps it offline, below.
   and `strayProcesses` by executable path, never command line, since the root `sudo` parent names the
   bundle in its arguments. Under the offline `sudo` wrapper `app.process().pid` is sudo's, so the backend-death and
   launcher-crash tests find main as the four ready ports' owners' one parent; `forceKill` is a plain `SIGKILL` of that pid.
-  The launcher-crash test runs just before the update, so its expected failure skips only that.
 - **Evidence is written, not only asserted.** Each test appends what it observed to
   `test-results/mac-evidence.md` — the `codesign` output, `/tools`, the native host's reply with the
   secret masked, the zoom states, `update.log` — which the job puts in the run summary and uploads as
@@ -247,8 +246,7 @@ That `webUtils.getPathForFile` answers a path for a file Playwright's `setInputF
 That `ps -o comm=` prints the full executable path (so `exe` matches `appExe()` and `toolPath()`), that
 the frozen backend's ffmpeg is a direct child of the pid listening on its port, that `lsof` shows the
 runner's listeners, that a service killed leaves main's group `SIGKILL` reaping its ffmpeg inside
-five seconds, that Playwright's `app.close()` on a dead main under a root `sudo` returns, and that
-the launcher-crash test fails today: `electron/docs/BOOT.md` says only a `SIGKILL` of main escapes teardown.
+five seconds, and that Playwright's `app.close()` on a dead main under a root `sudo` returns.
 
 That pf's `group` match reads the socket owner's effective gid and the services and tools inherit the
 `sudo -g` primary gid; that `block return` fails a connect fast; that sudo's `-E` and the drop-in

@@ -11,7 +11,7 @@ on:
         default: ''
 
 jobs:
-  # The macOS suite: only what is Mac-specific, on the dmg and the updater's zip build-mac uploaded.
+  # The macOS suite: every Windows test plus the Mac-only ones, on the dmg and the updater's zip build-mac uploaded.
   smoke-mac:
     runs-on: macos-15
     timeout-minutes: 60

@@ -44,7 +44,7 @@ test.afterAll(async () => {
   await run('/usr/bin/pkill', ['-KILL', '-f', paths.macBundle()]);
 });
 
-// Only what is Mac-specific; every test builds on the machine state the ones before it left.
+// Every Windows test plus the Mac-only ones; each builds on the machine state the ones before it left.
 test('1. the dmg installs', dmgInstall);
 test('2. every Mach-O in the installed bundle verifies', signatures);
 test('3. boot, four services healthy, every bundled tool working', boot);
@@ -70,7 +70,6 @@ test('16. a backend death leaves no tool behind, and the restart works', backend
 test('17. every Mach-O links only inside the bundle or the system', linkage);
 test('18. the tools run under a Hebrew temp path', hebrewTempMac);
 test('19. the browser chain, both ends', browserChain);
-// Ported tests go above this one: it is expected to fail until electron/ stops detaching services, and a failure skips what follows.
 test('20. a launcher crash leaves no service or tool behind', launcherCrash);
 // Last, as on Windows: it wipes the bundle and the state root. Ported tests go above it.
 test('21. the updater swaps a previous build for the candidate and relaunches', update);
