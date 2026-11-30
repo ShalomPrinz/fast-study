@@ -71,6 +71,8 @@ New tests go in the matching `tests/{pipeline,course,services}/test_<module>.py`
 
 This applies to "small" changes too: the `pipeline/pdf/` preprocessing helpers look trivial and interact with bidi/LaTeX in surprising ways, which is why every one of them has a test class under `tests/pipeline/pdf/`.
 
+An autouse fixture in `tests/conftest.py` makes any unpatched `db_client` HTTP call raise `DbClientError` at once; patch the `db_client` function the test reaches.
+
 ## Comment style
 
 Root `CLAUDE.md` covers the general rules. Backend-specific: docstrings are one line, two at most, followed by one blank line before the body.

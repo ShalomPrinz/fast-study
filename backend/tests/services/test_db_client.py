@@ -219,3 +219,9 @@ class TestMergedCalls:
             with pytest.raises(DbClientError) as e:
                 db_client.put_merged_pdf("C", "T", b"x")
         assert (e.value.code, e.value.params) == ("file_locked", {"file": "T.pdf"})
+
+
+class TestUnpatchedGuard:
+    def test_an_unpatched_call_raises_at_once(self):
+        with pytest.raises(DbClientError, match="left a db_client call unpatched"):
+            db_client.list_materials("C", "L", "lecture")

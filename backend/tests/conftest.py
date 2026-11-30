@@ -48,6 +48,19 @@ def no_figures(monkeypatch):
     return mock
 
 
+# An unpatched db_client call would otherwise block on a real connect (minutes where the port is dropped).
+@pytest.fixture(autouse=True)
+def no_real_db_calls(monkeypatch):
+    from services import db_client
+
+    def _blocked(method, url, **kwargs):
+        raise db_client.DbClientError(
+            f"{method} {url}: the test left a db_client call unpatched"
+        )
+
+    monkeypatch.setattr(db_client._session, "request", _blocked)
+
+
 _NOTIFY_TOPICS = {"runner", "tree", "settings", "drive"}
 
 
