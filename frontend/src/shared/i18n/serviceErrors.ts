@@ -100,6 +100,11 @@ const MESSAGES: Record<string, MessageDescriptor> = {
     message:
       '{model, select, undefined {Could not reach Gemini. Check your internet connection and try again.} other {Could not reach the model {model}. Check your internet connection and try again.}}',
   }),
+  // The Groq SDK's own text rides in `detail`.
+  groq_unreachable: msg({
+    message:
+      'Could not reach Groq to transcribe the audio. Check your internet connection and try again.',
+  }),
   // A notice, not a failure: toasted as info when the backend retries a busy model on the next one.
   model_fallback: msg({ message: 'Auto changing to another model: {from} to {to}.' }),
   summarization_failed: msg({ message: 'Summarizing the transcript failed.' }),

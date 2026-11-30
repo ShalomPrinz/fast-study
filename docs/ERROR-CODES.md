@@ -151,6 +151,7 @@ failures it was given, so a refusal the user can act on is caught by the route i
 | `services/notices.py`                   | `model_fallback`            | `from`, `to`                    | user  |
 | `pipeline/transcribe.py`                | `groq_rate_limited`         | `retry_after_seconds`           | user  |
 | `pipeline/runner.py` blocked record     | `groq_rate_limit_blocked`   | same as `groq_rate_limited`     | user  |
+| `pipeline/transcribe.py`                | `groq_unreachable`          | `provider`, `detail`            | user  |
 | `pipeline/summarize.py`                 | `summarization_failed`      | `detail`                        | user  |
 | `pipeline/summary_figures.py` box call  | `figure_boxes_failed`       | `detail`                        | user  |
 | `pipeline/summarize.py` `generate_assignment_doc` | `assignment_generation_failed` | `detail`     | user  |
@@ -191,6 +192,9 @@ with one string, and `provider` and `blocked` stay on the record — the fronten
 `groq_rate_limited` and `groq_rate_limit_blocked` mirror that pair for Groq (`provider: "groq"`);
 `retry_after_seconds` is read from the 429's `retry-after` header (seconds) and is `null` when the
 header is absent or not a number.
+`groq_unreachable` is a transcribe chunk that never got an HTTP answer from Groq (connection failure or
+timeout, `groq.APIConnectionError`); `provider` is `"groq"`, `detail` the SDK's own text. It is a condition
+code, so the step logs WARNING and sends nothing to Sentry; no run-scoped block, no auto-retry.
 `gemini_overloaded` is Gemini's 503 `UNAVAILABLE` ("high demand"); it carries no `detail`, since
 the raw text says only that and the step fails with no run-scoped block. It can also end a
 course-overview `analyze` phase, which passes `llm_client`'s codes through.

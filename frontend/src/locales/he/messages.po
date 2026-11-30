@@ -29,15 +29,15 @@ msgstr "ל\"{course}\" אין הרצאה בשם \"{lecture}\"."
 msgid "\"{course}\" has no recitation named \"{lecture}\"."
 msgstr "ל\"{course}\" אין תרגול בשם \"{lecture}\"."
 
-#: src/shared/i18n/serviceErrors.ts:335
+#: src/shared/i18n/serviceErrors.ts:340
 msgid "“{file}” is already this lecture's video."
 msgstr "“{file}” כבר הוא הווידאו של ההרצאה הזו."
 
-#: src/shared/i18n/serviceErrors.ts:332
+#: src/shared/i18n/serviceErrors.ts:337
 msgid "“{file}” is not a file."
 msgstr "“{file}” אינו קובץ."
 
-#: src/shared/i18n/serviceErrors.ts:333
+#: src/shared/i18n/serviceErrors.ts:338
 msgid "“{file}” is not an .mp4 file."
 msgstr "“{file}” אינו קובץ mp4."
 
@@ -45,15 +45,15 @@ msgstr "“{file}” אינו קובץ mp4."
 msgid "\"{lecture}\" no longer exists in \"{course}\". It may have been renamed or deleted."
 msgstr "\"{lecture}\" כבר לא קיים ב\"{course}\". ייתכן ששמו שונה או שהוא נמחק."
 
-#: src/shared/i18n/serviceErrors.ts:171
+#: src/shared/i18n/serviceErrors.ts:176
 msgid "\"{name}\" has no characters that can be used in a folder name."
 msgstr "ב\"{name}\" אין תווים שאפשר להשתמש בהם בשם תיקייה."
 
-#: src/shared/i18n/serviceErrors.ts:175
+#: src/shared/i18n/serviceErrors.ts:180
 msgid "\"{name}\" is reserved for the course's own folders. Choose another name."
 msgstr "השם \"{name}\" שמור לתיקיות של הקורס עצמו. בחר שם אחר."
 
-#: src/shared/i18n/serviceErrors.ts:373
+#: src/shared/i18n/serviceErrors.ts:378
 msgid "\"{value}\" is not an allowed value for the setting \"{field}\"."
 msgstr "\"{value}\" אינו ערך מותר להגדרה \"{field}\"."
 
@@ -186,7 +186,7 @@ msgstr "וידאו באורך {0}"
 msgid "{captchaTimedOut, plural, one {# recording wasn't downloaded: {unsolvedBecause}} other {# recordings weren't downloaded: {unsolvedBecause}}}"
 msgstr "{captchaTimedOut, plural, one {הקלטה אחת לא הורדה: {unsolvedBecause}} two {# הקלטות לא הורדו: {unsolvedBecause}} other {# הקלטות לא הורדו: {unsolvedBecause}}}"
 
-#: src/shared/i18n/serviceErrors.ts:261
+#: src/shared/i18n/serviceErrors.ts:266
 msgid "{challengeWindow, select, captcha {The university site wants you to solve a captcha. Solve it in the window that opened, then try again.} ready {The university site checked the connection, and it passed. Try again.} walled {The university site is refusing requests right now. Wait a few minutes and try again.} false {The university site is refusing automated requests, and no browser window could open to get past it. Wait a few minutes and try again.} other {The university site is temporarily refusing automated requests. Wait a few minutes and try again.}}"
 msgstr "{challengeWindow, select, captcha {אתר האוניברסיטה מבקש ממך לפתור חידה. פתור אותה בחלון שנפתח, ואז נסה שוב.} ready {אתר האוניברסיטה בדק את החיבור, והבדיקה עברה. נסה שוב.} walled {אתר האוניברסיטה חוסם בקשות כרגע. המתן כמה דקות ונסה שוב.} false {אתר האוניברסיטה חוסם בקשות אוטומטיות, ולא ניתן היה לפתוח חלון דפדפן כדי לעבור את החסימה. המתן כמה דקות ונסה שוב.} other {אתר האוניברסיטה חוסם כרגע בקשות אוטומטיות. המתן כמה דקות ונסה שוב.}}"
 
@@ -238,7 +238,7 @@ msgstr "{effectiveName} כבר קיים ב{course}. להוריד שוב ולדר
 msgid "{effectiveName} may split into parts that overwrite existing {existing} in {course}. Download anyway?"
 msgstr "{effectiveName} עשוי להתפצל לחלקים שידרסו את {existing} הקיימים ב{course}. להוריד בכל זאת?"
 
-#: src/shared/i18n/serviceErrors.ts:304
+#: src/shared/i18n/serviceErrors.ts:309
 msgid "{ext, select, undefined {{url} is a web page, not a file. Open it in a browser and download it yourself.} other {{url} is a {ext} file, not a video. Open it in a browser and download it yourself.}}"
 msgstr "{ext, select, undefined {{url} הוא דף אינטרנט, לא קובץ. פתח אותו בדפדפן והורד ידנית.} other {{url} הוא קובץ {ext}, לא וידאו. פתח אותו בדפדפן והורד ידנית.}}"
 
@@ -246,19 +246,19 @@ msgstr "{ext, select, undefined {{url} הוא דף אינטרנט, לא קובץ
 msgid "{failed, plural, one {Couldn't remove the files of # lecture.} other {Couldn't remove the files of # lectures.}}"
 msgstr "{failed, plural, one {לא הצלחנו להסיר את הקבצים של הרצאה אחת.} two {לא הצלחנו להסיר את הקבצים של # הרצאות.} other {לא הצלחנו להסיר את הקבצים של # הרצאות.}}"
 
-#: src/shared/i18n/serviceErrors.ts:199
+#: src/shared/i18n/serviceErrors.ts:204
 msgid "{field, select, name {That name can't be used as a folder name. Use letters or numbers, and no / or \\.} course {That course name can't be used as a folder name.} lecture {That lecture name can't be used as a folder name.} url {That link isn't valid. Paste a full address starting with http:// or https://.} courseUrl {That course link isn't a full address. Paste one starting with http:// or https://.} other {Something went wrong.}}"
 msgstr "{field, select, name {אי אפשר להשתמש בשם הזה כשם תיקייה. השתמש באותיות או בספרות, בלי / או \\.} course {אי אפשר להשתמש בשם הקורס הזה כשם תיקייה.} lecture {אי אפשר להשתמש בשם ההרצאה הזה כשם תיקייה.} url {הקישור הזה לא תקין. הדבק כתובת מלאה שמתחילה ב-http:// או ב-https://.} courseUrl {הקישור לקורס אינו כתובת מלאה. הדבק כתובת שמתחילה ב-http:// או ב-https://.} other {משהו השתבש.}}"
 
-#: src/shared/i18n/serviceErrors.ts:191
+#: src/shared/i18n/serviceErrors.ts:196
 msgid "{file, select, undefined {Could not read the file.} other {Could not read {file}.}}"
 msgstr "{file, select, undefined {לא ניתן לקרוא את הקובץ.} other {לא ניתן לקרוא את {file}.}}"
 
-#: src/shared/i18n/serviceErrors.ts:188
+#: src/shared/i18n/serviceErrors.ts:193
 msgid "{file, select, undefined {Could not save the file.} other {Could not save {file}.}}"
 msgstr "{file, select, undefined {לא ניתן לשמור את הקובץ.} other {לא ניתן לשמור את {file}.}}"
 
-#: src/shared/i18n/serviceErrors.ts:164
+#: src/shared/i18n/serviceErrors.ts:169
 msgid "{file, select, undefined {The file is open in another program. Close it and try again.} other {\"{file}\" is open in another program. Close it and try again.}}"
 msgstr "{file, select, undefined {הקובץ פתוח בתוכנה אחרת. סגור אותו ונסה שוב.} other {הקובץ \"{file}\" פתוח בתוכנה אחרת. סגור אותו ונסה שוב.}}"
 
@@ -266,7 +266,7 @@ msgstr "{file, select, undefined {הקובץ פתוח בתוכנה אחרת. ס�
 msgid "{file} came out empty. Run the step that creates it again."
 msgstr "{file} נוצר ריק. הרץ שוב את השלב שיוצר אותו."
 
-#: src/shared/i18n/serviceErrors.ts:140
+#: src/shared/i18n/serviceErrors.ts:145
 msgid "{file} was not found in the course's overview."
 msgstr "{file} לא נמצא בסקירת הקורס."
 
@@ -288,7 +288,7 @@ msgstr "{files, plural, one {קובץ אחד} other {# קבצים}} · {lectures
 msgid "{generated} of {0} generated"
 msgstr "{generated} מתוך {0} נוצרו"
 
-#: src/shared/i18n/serviceErrors.ts:272
+#: src/shared/i18n/serviceErrors.ts:277
 msgid "{host} could not be reached. Check your internet connection and try again."
 msgstr "לא ניתן להתחבר אל {host}. בדוק את החיבור לאינטרנט ונסה שוב."
 
@@ -296,7 +296,7 @@ msgstr "לא ניתן להתחבר אל {host}. בדוק את החיבור לא�
 msgid "{input} was removed"
 msgstr "{input} הוסר"
 
-#: src/shared/i18n/serviceErrors.ts:154
+#: src/shared/i18n/serviceErrors.ts:159
 msgid "{kind, select, recitation {The recitation \"{name}\" has no summary PDF to merge.} other {The lecture \"{name}\" has no summary PDF to merge.}}"
 msgstr "{kind, select, recitation {אין סיכום PDF לאיחוד בתרגול \"{name}\".} other {אין סיכום PDF לאיחוד בהרצאה \"{name}\".}}"
 
@@ -320,11 +320,11 @@ msgstr "{materialCount, plural, one {חומר אחד} two {# חומרים} other
 msgid "{model, select, undefined {Could not reach Gemini. Check your internet connection and try again.} other {Could not reach the model {model}. Check your internet connection and try again.}}"
 msgstr "{model, select, undefined {לא ניתן להתחבר ל-Gemini. בדוק את חיבור האינטרנט ונסה שוב.} other {לא ניתן להתחבר למודל {model}. בדוק את חיבור האינטרנט ונסה שוב.}}"
 
-#: src/shared/i18n/serviceErrors.ts:393
+#: src/shared/i18n/serviceErrors.ts:398
 msgid "{model, select, undefined {Could not reach Gemini. Check your internet connection.} other {Could not reach the model {model}. Check your internet connection.}}"
 msgstr "{model, select, undefined {לא ניתן להתחבר ל-Gemini. בדוק את חיבור האינטרנט.} other {לא ניתן להתחבר למודל {model}. בדוק את חיבור האינטרנט.}}"
 
-#: src/shared/i18n/serviceErrors.ts:425
+#: src/shared/i18n/serviceErrors.ts:430
 msgid "{model, select, undefined {Gemini could not be reached} other {the model {model} could not be reached}}"
 msgstr "{model, select, undefined {לא ניתן היה להתחבר ל-Gemini} other {לא ניתן היה להתחבר למודל {model}}}"
 
@@ -332,11 +332,11 @@ msgstr "{model, select, undefined {לא ניתן היה להתחבר ל-Gemini} 
 msgid "{model, select, undefined {The Gemini model did not respond for {seconds} seconds, so the request was stopped. Try again.} other {The model {model} did not respond for {seconds} seconds, so the request was stopped. Try again.}}"
 msgstr "{model, select, undefined {מודל Gemini לא הגיב במשך {seconds} שניות, ולכן הבקשה נעצרה. נסה שוב.} other {המודל {model} לא הגיב במשך {seconds} שניות, ולכן הבקשה נעצרה. נסה שוב.}}"
 
-#: src/shared/i18n/serviceErrors.ts:389
+#: src/shared/i18n/serviceErrors.ts:394
 msgid "{model, select, undefined {The Gemini model did not respond for {seconds} seconds, so the request was stopped.} other {The model {model} did not respond for {seconds} seconds, so the request was stopped.}}"
 msgstr "{model, select, undefined {מודל Gemini לא הגיב במשך {seconds} שניות, ולכן הבקשה נעצרה.} other {המודל {model} לא הגיב במשך {seconds} שניות, ולכן הבקשה נעצרה.}}"
 
-#: src/shared/i18n/serviceErrors.ts:421
+#: src/shared/i18n/serviceErrors.ts:426
 msgid "{model, select, undefined {the Gemini model did not respond for {seconds} seconds} other {the model {model} did not respond for {seconds} seconds}}"
 msgstr "{model, select, undefined {מודל Gemini לא הגיב במשך {seconds} שניות} other {המודל {model} לא הגיב במשך {seconds} שניות}}"
 
@@ -344,15 +344,15 @@ msgstr "{model, select, undefined {מודל Gemini לא הגיב במשך {secon
 msgid "{model, select, undefined {The Gemini model is under high demand right now. This is usually temporary, so try again later.} other {The model {model} is under high demand right now. This is usually temporary, so try again later.}}"
 msgstr "{model, select, undefined {מודל Gemini עמוס כרגע בגלל ביקוש גבוה. זה בדרך כלל זמני, אז נסה שוב מאוחר יותר.} other {המודל {model} עמוס כרגע בגלל ביקוש גבוה. זה בדרך כלל זמני, אז נסה שוב מאוחר יותר.}}"
 
-#: src/shared/i18n/serviceErrors.ts:385
+#: src/shared/i18n/serviceErrors.ts:390
 msgid "{model, select, undefined {The Gemini model is under high demand right now.} other {The model {model} is under high demand right now.}}"
 msgstr "{model, select, undefined {מודל Gemini עמוס כרגע בגלל ביקוש גבוה.} other {המודל {model} עמוס כרגע בגלל ביקוש גבוה.}}"
 
-#: src/shared/i18n/serviceErrors.ts:417
+#: src/shared/i18n/serviceErrors.ts:422
 msgid "{model, select, undefined {the Gemini model is under high demand} other {the model {model} is under high demand}}"
 msgstr "{model, select, undefined {מודל Gemini בביקוש גבוה} other {המודל {model} בביקוש גבוה}}"
 
-#: src/shared/i18n/serviceErrors.ts:114
+#: src/shared/i18n/serviceErrors.ts:119
 msgid "{more_count, plural, =0 {Something in the summary stopped the PDF from being built.} other {Something in the summary stopped the PDF from being built, along with # more problems.}}"
 msgstr "{more_count, plural, =0 {משהו בסיכום מנע את בניית ה-PDF.} one {משהו בסיכום מנע את בניית ה-PDF, ועוד בעיה אחת.} two {משהו בסיכום מנע את בניית ה-PDF, ועוד # בעיות.} other {משהו בסיכום מנע את בניית ה-PDF, ועוד # בעיות.}}"
 
@@ -372,11 +372,11 @@ msgstr "סוכם עם {name}"
 msgid "{notStarted, plural, one {# recording never started — {stoppedBecause}} other {# recordings never started — {stoppedBecause}}}"
 msgstr "{notStarted, plural, one {ההורדה של הקלטה אחת לא התחילה — {stoppedBecause}} two {ההורדה של # הקלטות לא התחילה — {stoppedBecause}} other {ההורדה של # הקלטות לא התחילה — {stoppedBecause}}}"
 
-#: src/shared/i18n/serviceErrors.ts:185
+#: src/shared/i18n/serviceErrors.ts:190
 msgid "{path} cannot be written to."
 msgstr "לא ניתן לכתוב אל {path}."
 
-#: src/shared/i18n/serviceErrors.ts:184
+#: src/shared/i18n/serviceErrors.ts:189
 msgid "{path} exists but is not a folder."
 msgstr "{path} קיים אבל אינו תיקייה."
 
@@ -386,7 +386,7 @@ msgstr "{path} קיים אבל אינו תיקייה."
 msgid "{pct}% · {0} of {1}"
 msgstr "{pct}% · {0} מתוך {1}"
 
-#: src/shared/i18n/serviceErrors.ts:445
+#: src/shared/i18n/serviceErrors.ts:450
 msgid "{phase, select, analyze {Analyzing \"{title}\" failed in the course \"{course}\"} other {Generating \"{title}\" failed in the course \"{course}\"}}"
 msgstr "{phase, select, analyze {הניתוח של \"{title}\" נכשל בקורס \"{course}\"} other {היצירה של \"{title}\" נכשלה בקורס \"{course}\"}}"
 
@@ -398,7 +398,7 @@ msgstr "{phaseLabel}…"
 msgid "{processed} fully processed"
 msgstr "{processed} עובדו במלואן"
 
-#: src/shared/i18n/serviceErrors.ts:146
+#: src/shared/i18n/serviceErrors.ts:151
 msgid "{provider, select, gemini {Gemini returned nothing. Try again.} other {The model returned nothing. Try again.}}"
 msgstr "{provider, select, gemini {Gemini לא החזיר תוכן. נסה שוב.} other {המודל לא החזיר תוכן. נסה שוב.}}"
 
@@ -410,11 +410,11 @@ msgstr "{provider, select, gemini {מפתח ה-API של Gemini לא מוגדר. 
 msgid "{provider, select, gemini {The Gemini API key was rejected. Check it in Settings.} groq {The Groq API key was rejected. Check it in Settings.} other {The {provider} API key was rejected. Check it in Settings.}}"
 msgstr "{provider, select, gemini {מפתח ה-API של Gemini נדחה. בדוק אותו בהגדרות.} groq {מפתח ה-API של Groq נדחה. בדוק אותו בהגדרות.} other {מפתח ה-API של {provider} נדחה. בדוק אותו בהגדרות.}}"
 
-#: src/shared/i18n/serviceErrors.ts:278
+#: src/shared/i18n/serviceErrors.ts:283
 msgid "{reason, select, incorrect {The Zoom passcode is wrong. Enter it again.} other {This Zoom recording needs a passcode.}}"
 msgstr "{reason, select, incorrect {קוד הגישה של Zoom שגוי. הזן אותו שוב.} other {ההקלטה הזו ב-Zoom דורשת קוד גישה.}}"
 
-#: src/shared/i18n/serviceErrors.ts:291
+#: src/shared/i18n/serviceErrors.ts:296
 msgid "{reason, select, not_moodle {This address isn't a Moodle site. Check it and try again.} mobile_service_off {This university's Moodle doesn't allow signing in from the Moodle app, which FastStudy relies on.} maintenance {This university's Moodle is under maintenance right now. Try again later.} missing_function {This university's Moodle doesn't let the Moodle app read course contents ({function}), so FastStudy can't use it.} downloads_disabled {This university's Moodle doesn't let the Moodle app download files, so FastStudy can't use it.} videostream_unavailable {This university's Moodle doesn't let the Moodle app open its lecture videos. Other recordings and course files still work.} other {This university's Moodle can't be used with FastStudy.}}"
 msgstr "{reason, select, not_moodle {הכתובת הזו אינה אתר Moodle. בדוק אותה ונסה שוב.} mobile_service_off {ה-Moodle של האוניברסיטה הזו לא מאפשר התחברות מאפליקציית Moodle, ו-FastStudy נשענת עליה.} maintenance {ה-Moodle של האוניברסיטה הזו בתחזוקה כרגע. נסה שוב מאוחר יותר.} missing_function {ה-Moodle של האוניברסיטה הזו לא מאפשר לאפליקציית Moodle לקרוא את תוכן הקורסים ({function}), ולכן FastStudy לא יכולה לעבוד איתו.} downloads_disabled {ה-Moodle של האוניברסיטה הזו לא מאפשר לאפליקציית Moodle להוריד קבצים, ולכן FastStudy לא יכולה לעבוד איתו.} videostream_unavailable {ה-Moodle של האוניברסיטה הזו לא מאפשר לאפליקציית Moodle לפתוח את סרטוני ההרצאות. שאר ההקלטות וקובצי הקורס עדיין עובדים.} other {אי אפשר להשתמש ב-Moodle של האוניברסיטה הזו עם FastStudy.}}"
 
@@ -426,7 +426,7 @@ msgstr "{remaining, plural, one {הצג עוד אחד} two {הצג עוד #} oth
 msgid "{removed, plural, =0 {No lecture had files to remove.} one {Removed files from # lecture.} other {Removed files from # lectures.}}"
 msgstr "{removed, plural, =0 {לא היו קבצים להסיר באף הרצאה.} one {הוסרו קבצים מהרצאה אחת.} two {הוסרו קבצים מ-# הרצאות.} other {הוסרו קבצים מ-# הרצאות.}}"
 
-#: src/shared/i18n/serviceErrors.ts:429
+#: src/shared/i18n/serviceErrors.ts:434
 msgid "{scope, select, daily {Gemini's daily quota is used up until midnight Pacific time} other {Gemini's rate limit was reached}}"
 msgstr "{scope, select, daily {המכסה היומית של Gemini נוצלה עד חצות לפי שעון החוף המערבי בארה״ב} other {נשלחו יותר מדי בקשות ל-Gemini}}"
 
@@ -450,31 +450,31 @@ msgstr "{stalled, plural, one {לא ניתן לאמת הורדה אחת — יי
 msgid "{step, select, download {This step needs {file}, which is not there yet. Download the lecture video first.} other {This step needs {file}, which is not there yet. Run the step before it first.}}"
 msgstr "{step, select, download {השלב הזה זקוק ל-{file}, שעדיין לא קיים. הורד קודם את הווידאו של ההרצאה.} other {השלב הזה זקוק ל-{file}, שעדיין לא קיים. הרץ קודם את השלב שלפניו.}}"
 
-#: src/shared/i18n/serviceErrors.ts:441
+#: src/shared/i18n/serviceErrors.ts:446
 msgid "{step, select, intuition {The intuition guide failed for assignment \"{assignment}\" in \"{course}\"} solution {The full solution failed for assignment \"{assignment}\" in \"{course}\"} other {The run failed for assignment \"{assignment}\" in \"{course}\"}}"
 msgstr "{step, select, intuition {המדריך לאינטואיציה נכשל עבור המטלה \"{assignment}\" בקורס \"{course}\"} solution {הפתרון המלא נכשל עבור המטלה \"{assignment}\" בקורס \"{course}\"} other {ההרצה נכשלה עבור המטלה \"{assignment}\" בקורס \"{course}\"}}"
 
-#: src/shared/i18n/serviceErrors.ts:437
+#: src/shared/i18n/serviceErrors.ts:442
 msgid "{step, select, summarize {The summary failed for \"{lecture}\" in \"{course}\"} other {The run failed for \"{lecture}\" in \"{course}\"}}"
 msgstr "{step, select, summarize {הסיכום נכשל עבור \"{lecture}\" בקורס \"{course}\"} other {ההרצה נכשלה עבור \"{lecture}\" בקורס \"{course}\"}}"
 
-#: src/shared/i18n/serviceErrors.ts:455
+#: src/shared/i18n/serviceErrors.ts:460
 msgid "{subject} because {reason}."
 msgstr "{subject} כי {reason}."
 
-#: src/shared/i18n/serviceErrors.ts:251
+#: src/shared/i18n/serviceErrors.ts:256
 msgid "{tool} can't be started, so the parts of FastStudy that need it will fail."
 msgstr "לא ניתן להפעיל את הכלי {tool}, ולכן חלקים ב-FastStudy שזקוקים לו לא יעבדו."
 
-#: src/shared/i18n/serviceErrors.ts:243
+#: src/shared/i18n/serviceErrors.ts:248
 msgid "{tool} didn't respond within {seconds} seconds, so the parts of FastStudy that need it may fail."
 msgstr "הכלי {tool} לא הגיב תוך {seconds} שניות, ולכן ייתכן שחלקים ב-FastStudy שזקוקים לו לא יעבדו."
 
-#: src/shared/i18n/serviceErrors.ts:247
+#: src/shared/i18n/serviceErrors.ts:252
 msgid "{tool} doesn't run correctly, so the parts of FastStudy that need it will fail. Reinstall FastStudy to fix this."
 msgstr "הכלי {tool} לא פועל כראוי, ולכן חלקים ב-FastStudy שזקוקים לו לא יעבדו. התקן מחדש את FastStudy כדי לתקן זאת."
 
-#: src/shared/i18n/serviceErrors.ts:239
+#: src/shared/i18n/serviceErrors.ts:244
 msgid "{tool} is missing, so the parts of FastStudy that need it will fail. Reinstall FastStudy to fix this."
 msgstr "הכלי {tool} חסר, ולכן חלקים ב-FastStudy שזקוקים לו לא יעבדו. התקן מחדש את FastStudy כדי לתקן זאת."
 
@@ -487,7 +487,7 @@ msgstr "{total, plural, one {בקורס הזה יש פריט # שלא סימנת
 msgid "{upstreamFailed, plural, one {# download failed: {upstreamBecause}} other {# downloads failed: {upstreamBecause}}}"
 msgstr "{upstreamFailed, plural, one {הורדה אחת נכשלה: {upstreamBecause}} two {# הורדות נכשלו: {upstreamBecause}} other {# הורדות נכשלו: {upstreamBecause}}}"
 
-#: src/shared/i18n/serviceErrors.ts:308
+#: src/shared/i18n/serviceErrors.ts:313
 msgid "{url} no longer exists. Check the course page for a new link."
 msgstr "{url} כבר לא קיים. בדוק בדף הקורס אם יש קישור חדש."
 
@@ -507,15 +507,15 @@ msgstr "<0>אתר האוניברסיטה</0> — גישה לתוכן הקורס�
 msgid "A complete, step-by-step solution to every question"
 msgstr "פתרון מלא, צעד אחר צעד, לכל שאלה"
 
-#: src/shared/i18n/serviceErrors.ts:174
+#: src/shared/i18n/serviceErrors.ts:179
 msgid "A course or lecture named \"{name}\" already exists."
 msgstr "כבר קיים קורס או הרצאה בשם \"{name}\"."
 
-#: src/shared/i18n/serviceErrors.ts:168
+#: src/shared/i18n/serviceErrors.ts:173
 msgid "A file inside \"{name}\" is open in another program. Close it and try again."
 msgstr "קובץ בתוך \"{name}\" פתוח בתוכנה אחרת. סגור אותו ונסה שוב."
 
-#: src/shared/i18n/serviceErrors.ts:112
+#: src/shared/i18n/serviceErrors.ts:117
 msgid "A file the PDF template needs is missing: {asset}."
 msgstr "חסר קובץ שתבנית ה-PDF זקוקה לו: {asset}."
 
@@ -527,7 +527,7 @@ msgstr "הרצאה שהסתיימה, עם סיכום ה-PDF שלה"
 msgid "A finished summary is waiting to upload, and FastStudy has no permission to use your Drive yet. Saying yes opens a Google sign-in page in your browser; either way every summary is kept on this computer."
 msgstr "סיכום מוכן ממתין להעלאה, ול-FastStudy עדיין אין הרשאה ל-Drive שלך. בחירה ב\"כן\" תפתח דף התחברות של Google בדפדפן; כך או כך כל סיכום נשמר במחשב הזה."
 
-#: src/shared/i18n/serviceErrors.ts:111
+#: src/shared/i18n/serviceErrors.ts:116
 msgid "A font the PDF needs is missing."
 msgstr "חסר גופן שה-PDF זקוק לו."
 
@@ -547,7 +547,7 @@ msgstr "בקורס של הרצאות בלבד התרגולים מופיעים ב
 msgid "A merged PDF titled \"{overwriteTitle}\" already exists. Create it anyway and replace it?"
 msgstr "קובץ PDF ממוזג בשם \"{overwriteTitle}\" כבר קיים. ליצור אותו בכל זאת ולהחליף אותו?"
 
-#: src/shared/i18n/serviceErrors.ts:153
+#: src/shared/i18n/serviceErrors.ts:158
 msgid "A merged PDF titled \"{title}\" already exists."
 msgstr "כבר קיים קובץ PDF מאוחד בשם \"{title}\"."
 
@@ -555,7 +555,7 @@ msgstr "כבר קיים קובץ PDF מאוחד בשם \"{title}\"."
 msgid "A one-time setup of about three minutes."
 msgstr "הגדרה חד־פעמית של כשלוש דקות."
 
-#: src/shared/i18n/serviceErrors.ts:502
+#: src/shared/i18n/serviceErrors.ts:507
 msgid "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
 msgstr "מוגדר פרוקסי במחשב הזה, ויתכן שהאפליקציה לא מצליחה להגיע דרכו אל האתר. נסה רשת אחרת או כבה את הפרוקסי."
 
@@ -650,7 +650,7 @@ msgstr "סיימת את כל התרגולים"
 msgid "All types are displayed"
 msgstr "כל הסוגים מופיעים"
 
-#: src/shared/i18n/serviceErrors.ts:143
+#: src/shared/i18n/serviceErrors.ts:148
 msgid "Already generated."
 msgstr "כבר נוצר."
 
@@ -667,7 +667,7 @@ msgstr "ייבוא לשיעור הזה כבר רץ"
 msgid "Analyze"
 msgstr "ניתוח"
 
-#: src/shared/i18n/serviceErrors.ts:145
+#: src/shared/i18n/serviceErrors.ts:150
 msgid "Analyzing the collected passages failed."
 msgstr "ניתוח הקטעים שנאספו נכשל."
 
@@ -738,7 +738,7 @@ msgstr "שמע"
 msgid "Audio only"
 msgstr "שמע בלבד"
 
-#: src/shared/i18n/serviceErrors.ts:104
+#: src/shared/i18n/serviceErrors.ts:109
 msgid "Auto changing to another model: {from} to {to}."
 msgstr "מחליף אוטומטית למודל אחר: מ-{from} ל-{to}."
 
@@ -797,7 +797,7 @@ msgstr "אוניברסיטת בן-גוריון"
 msgid "Browser for downloading recordings"
 msgstr "דפדפן להורדת הקלטות"
 
-#: src/shared/i18n/serviceErrors.ts:106
+#: src/shared/i18n/serviceErrors.ts:111
 msgid "Building the PDF took too long and was stopped after {seconds} seconds."
 msgstr "בניית ה-PDF נמשכה יותר מדי זמן ונעצרה אחרי {seconds} שניות."
 
@@ -915,7 +915,7 @@ msgstr "בחר קורס קודם"
 msgid "Choose a course…"
 msgstr "בחירת קורס…"
 
-#: src/shared/i18n/serviceErrors.ts:182
+#: src/shared/i18n/serviceErrors.ts:187
 msgid "Choose a data folder."
 msgstr "בחר תיקיית נתונים."
 
@@ -1166,7 +1166,7 @@ msgstr "מעתיק את {name}"
 msgid "Copying {name} failed"
 msgstr "ההעתקה של {name} נכשלה"
 
-#: src/shared/i18n/serviceErrors.ts:109
+#: src/shared/i18n/serviceErrors.ts:114
 msgid "Could not convert the summary for printing."
 msgstr "לא ניתן להמיר את הסיכום להדפסה."
 
@@ -1174,11 +1174,11 @@ msgstr "לא ניתן להמיר את הסיכום להדפסה."
 msgid "Could not copy. Select the text and copy it by hand."
 msgstr "לא הצלחנו להעתיק. סמן את הטקסט והעתק אותו ידנית."
 
-#: src/shared/i18n/serviceErrors.ts:186
+#: src/shared/i18n/serviceErrors.ts:191
 msgid "Could not create \"{path}\"."
 msgstr "לא ניתן ליצור את \"{path}\"."
 
-#: src/shared/i18n/serviceErrors.ts:194
+#: src/shared/i18n/serviceErrors.ts:199
 msgid "Could not delete {file}."
 msgstr "לא ניתן למחוק את {file}."
 
@@ -1186,7 +1186,7 @@ msgstr "לא ניתן למחוק את {file}."
 msgid "Could not extract the audio from the video."
 msgstr "לא ניתן לחלץ את השמע מהווידאו."
 
-#: src/shared/i18n/serviceErrors.ts:322
+#: src/shared/i18n/serviceErrors.ts:327
 msgid "Could not list the playlist."
 msgstr "לא ניתן לטעון את הפלייליסט."
 
@@ -1204,15 +1204,19 @@ msgstr "לא ניתן לפתוח את הקובץ: הוא כבר לא קיים."
 msgid "Could not open the link: {0}"
 msgstr "לא ניתן לפתוח את הקישור: {0}"
 
+#: src/shared/i18n/serviceErrors.ts:104
+msgid "Could not reach Groq to transcribe the audio. Check your internet connection and try again."
+msgstr "לא ניתן להתחבר ל-Groq לתמלול האודיו. בדוק את חיבור האינטרנט ונסה שוב."
+
 #: src/shared/i18n/serviceErrors.ts:68
 msgid "Could not read the audio in {file}."
 msgstr "לא ניתן לקרוא את השמע ב-{file}."
 
-#: src/shared/i18n/serviceErrors.ts:187
+#: src/shared/i18n/serviceErrors.ts:192
 msgid "Could not rename \"{from}\" to \"{to}\"."
 msgstr "לא ניתן לשנות את השם מ\"{from}\" ל\"{to}\"."
 
-#: src/shared/i18n/serviceErrors.ts:311
+#: src/shared/i18n/serviceErrors.ts:316
 msgid "Could not tell what {url} is — the site didn't answer usefully."
 msgstr "לא ניתן לזהות מה יש ב-{url} — האתר לא החזיר תשובה ברורה."
 
@@ -1234,7 +1238,7 @@ msgstr "לא ניתן להוריד את \"{lecture}\". נסה שוב."
 msgid "Couldn't download \"{name}\". Try again."
 msgstr "לא ניתן להוריד את \"{name}\". נסה שוב."
 
-#: src/shared/i18n/serviceErrors.ts:342
+#: src/shared/i18n/serviceErrors.ts:347
 msgid "Couldn't import “{file}”."
 msgstr "לא הצלחנו לייבא את “{file}”."
 
@@ -1258,7 +1262,7 @@ msgstr "לא הצלחנו לטעון את הסיכום"
 msgid "Couldn't load your settings. Part of FastStudy isn't responding."
 msgstr "לא הצלחנו לטעון את ההגדרות שלך. חלק מ-FastStudy לא מגיב."
 
-#: src/shared/i18n/serviceErrors.ts:129
+#: src/shared/i18n/serviceErrors.ts:134
 msgid "Couldn't reach Google Drive."
 msgstr "לא הצלחנו להתחבר ל-Google Drive."
 
@@ -1270,11 +1274,11 @@ msgstr "לא הצלחנו להסיר את קובץ המקור. הוא עדיין
 msgid "Couldn't save all settings. Restart the app and try again."
 msgstr "לא ניתן לשמור את כל ההגדרות. הפעל מחדש את האפליקציה ונסה שוב."
 
-#: src/shared/i18n/serviceErrors.ts:357
+#: src/shared/i18n/serviceErrors.ts:362
 msgid "Couldn't start capturing the Zoom recording. Try again."
 msgstr "לא ניתן היה להתחיל בהורדת הקלטת ה-Zoom. נסה שוב."
 
-#: src/shared/i18n/serviceErrors.ts:220
+#: src/shared/i18n/serviceErrors.ts:225
 msgid "Couldn't work out where to download this from. Try again."
 msgstr "לא הצלחנו לזהות מאיפה להוריד את הקובץ. נסה שוב."
 
@@ -1719,7 +1723,7 @@ msgstr "שמירת כתובת המקור של הקורס נכשלה"
 msgid "FastStudy asks only for the <0><1>{DRIVE_SCOPE}</1></0> permission, which gives it access only to the specific Google Drive files you use with this app — in practice, the summary PDFs it uploads."
 msgstr "FastStudy מבקשת רק את ההרשאה <0><1>{DRIVE_SCOPE}</1></0>, שנותנת לה גישה רק לקובצי Google Drive המסוימים שבהם אתה משתמש עם האפליקציה הזו — בפועל, קובצי ה-PDF של הסיכומים שהיא מעלה."
 
-#: src/shared/i18n/serviceErrors.ts:231
+#: src/shared/i18n/serviceErrors.ts:236
 msgid "FastStudy can't save into {folder}. Choose another folder."
 msgstr "FastStudy לא יכולה לשמור בתיקייה {folder}. בחר תיקייה אחרת."
 
@@ -1830,7 +1834,7 @@ msgstr "Gemini 4 Hydrogen הוא כעת מודל ברירת המחדל. אפשר
 msgid "Gemini can't read this file type"
 msgstr "Gemini לא יכול לקרוא סוג קובץ כזה"
 
-#: src/shared/i18n/serviceErrors.ts:126
+#: src/shared/i18n/serviceErrors.ts:131
 msgid "Gemini couldn't write this document."
 msgstr "‏Gemini לא הצליח לכתוב את המסמך."
 
@@ -1838,7 +1842,7 @@ msgstr "‏Gemini לא הצליח לכתוב את המסמך."
 msgid "Gemini didn't answer how to crop the images."
 msgstr "Gemini לא ענה איך לחתוך את התמונות."
 
-#: src/shared/i18n/serviceErrors.ts:119
+#: src/shared/i18n/serviceErrors.ts:124
 msgid "Gemini didn't say where the images are in the slides, so they were not cropped."
 msgstr "Gemini לא סימן איפה התמונות בשקפים, ולכן הן לא נחתכו."
 
@@ -1858,7 +1862,7 @@ msgstr "‏Gemini יכתוב אותו מחדש."
 msgid "Gemini's daily quota is used up. It resets at midnight Pacific time."
 msgstr "המכסה היומית של Gemini נוצלה. היא מתאפסת בחצות לפי שעון החוף המערבי בארה״ב."
 
-#: src/shared/i18n/serviceErrors.ts:384
+#: src/shared/i18n/serviceErrors.ts:389
 msgid "Gemini's rate limit was reached."
 msgstr "יותר מדי בקשות ל-Gemini."
 
@@ -1912,7 +1916,7 @@ msgstr "לא ניתן לחבר את Google Drive: חסר קובץ ש-FastStudy �
 msgid "Google Drive gets the summary PDF, and only if you turned Drive upload on."
 msgstr "Google Drive מקבל את ה-PDF של הסיכום, ורק אם הפעלת העלאה ל-Drive."
 
-#: src/shared/i18n/serviceErrors.ts:130
+#: src/shared/i18n/serviceErrors.ts:135
 msgid "Google Drive is not connected. Connect it in Settings."
 msgstr "Google Drive לא מחובר. חבר אותו בהגדרות."
 
@@ -2211,7 +2215,7 @@ msgstr "דקות בין ניסיונות"
 msgid "missing"
 msgstr "חסר"
 
-#: src/shared/i18n/serviceErrors.ts:363
+#: src/shared/i18n/serviceErrors.ts:368
 msgid "Moodle refused the request."
 msgstr "Moodle דחה את הבקשה."
 
@@ -2258,7 +2262,7 @@ msgstr "ההעברה של {name} נכשלה"
 msgid "Moving needs the desktop app"
 msgstr "העברה דורשת את אפליקציית שולחן העבודה"
 
-#: src/shared/i18n/serviceErrors.ts:337
+#: src/shared/i18n/serviceErrors.ts:342
 msgid "Moving the video failed. The original is kept in the lecture's folder as “{kept}”."
 msgstr "העברת הווידאו נכשלה. המקור נשמר בתיקיית ההרצאה בשם “{kept}”."
 
@@ -2306,11 +2310,11 @@ msgstr "אין שינויים לשמור"
 msgid "No Chrome or Edge found on this computer."
 msgstr "לא נמצא Chrome או Edge במחשב הזה."
 
-#: src/shared/i18n/serviceErrors.ts:282
+#: src/shared/i18n/serviceErrors.ts:287
 msgid "No Chrome or Edge was found on this computer. Install Chrome and try again."
 msgstr "לא נמצא Chrome או Edge במחשב הזה. התקן את Chrome ונסה שוב."
 
-#: src/shared/i18n/serviceErrors.ts:364
+#: src/shared/i18n/serviceErrors.ts:369
 msgid "No Chrome window is waiting on a captcha anymore."
 msgstr "כבר אין חלון Chrome שמחכה לפתרון חידה."
 
@@ -2322,7 +2326,7 @@ msgstr "עדיין אין קורסים."
 msgid "No current courses."
 msgstr "אין קורסים נוכחיים."
 
-#: src/shared/i18n/serviceErrors.ts:181
+#: src/shared/i18n/serviceErrors.ts:186
 msgid "No data folder is set. Choose one in Settings."
 msgstr "לא נבחרה תיקיית נתונים. בחר אחת בהגדרות."
 
@@ -2330,7 +2334,7 @@ msgstr "לא נבחרה תיקיית נתונים. בחר אחת בהגדרות.
 msgid "No files of unknown type found."
 msgstr "לא נמצאו קבצים מסוג לא ידוע."
 
-#: src/shared/i18n/serviceErrors.ts:131
+#: src/shared/i18n/serviceErrors.ts:136
 msgid "No Google Drive folder is set. Choose one in Settings."
 msgstr "לא נבחרה תיקייה ב-Google Drive. בחר אחת בהגדרות."
 
@@ -2350,7 +2354,7 @@ msgstr "אין עדיין הרצאות"
 msgid "No lectures yet. Add one from Downloads, or add a course manually."
 msgstr "עדיין אין הרצאות. הוסף הרצאה דרך \"הורדות\", או הוסף קורס ידנית."
 
-#: src/shared/i18n/serviceErrors.ts:362
+#: src/shared/i18n/serviceErrors.ts:367
 msgid "No login is in progress. Connect again."
 msgstr "לא מתבצעת כרגע התחברות. התחבר שוב."
 
@@ -2414,11 +2418,11 @@ msgstr "עדיין אין PDF של הסיכום"
 msgid "no university chosen"
 msgstr "לא נבחרה אוניברסיטה"
 
-#: src/shared/i18n/serviceErrors.ts:288
+#: src/shared/i18n/serviceErrors.ts:293
 msgid "No university is chosen yet. Choose yours in Settings."
 msgstr "עדיין לא נבחרה אוניברסיטה. בחר אותה בהגדרות."
 
-#: src/shared/i18n/serviceErrors.ts:343
+#: src/shared/i18n/serviceErrors.ts:348
 msgid "No video was captured on that Zoom page. The passcode or the player may need a manual start."
 msgstr "לא זוהה וידאו בדף ה-Zoom הזה. ייתכן שצריך להזין קוד גישה או להפעיל את הנגן ידנית."
 
@@ -2490,11 +2494,11 @@ msgstr "אין מה להריץ - כל ההרצאות הושלמו"
 msgid "Nothing to run - All remaining pipelines already running"
 msgstr "אין מה להריץ - כל ההרצאות הנותרות כבר בעיבוד"
 
-#: src/shared/i18n/serviceErrors.ts:122
+#: src/shared/i18n/serviceErrors.ts:127
 msgid "Nothing to send to Gemini — switch on a file or choose course material."
 msgstr "אין מה לשלוח ל-Gemini — סמן קובץ או בחר חומר מהקורס."
 
-#: src/shared/i18n/serviceErrors.ts:144
+#: src/shared/i18n/serviceErrors.ts:149
 msgid "Nothing was found to analyze in this course."
 msgstr "לא נמצא חומר לניתוח בקורס הזה."
 
@@ -2520,7 +2524,7 @@ msgstr "מותרים קבצי .mp4 בלבד"
 msgid "Only technical error details are sent, never your files or keys. It's anonymous, and it helps us improve FastStudy."
 msgstr "נשלחים רק פרטים טכניים על שגיאות, אף פעם לא הקבצים או המפתחות שלך. זה אנונימי, ועוזר לנו לשפר את FastStudy."
 
-#: src/shared/i18n/serviceErrors.ts:319
+#: src/shared/i18n/serviceErrors.ts:324
 msgid "Only YouTube playlists can be opened up; {host} cannot."
 msgstr "אפשר לטעון רק פלייליסטים של YouTube, לא של {host}."
 
@@ -2596,7 +2600,7 @@ msgstr "פתיחת ה-PDF"
 msgid "Open the captcha again"
 msgstr "פתיחת החידה מחדש"
 
-#: src/shared/i18n/serviceErrors.ts:225
+#: src/shared/i18n/serviceErrors.ts:230
 msgid "Open the FastStudy app to choose a folder."
 msgstr "כדי לבחור תיקייה, פתח את FastStudy."
 
@@ -3201,7 +3205,7 @@ msgid "Something went wrong"
 msgstr "משהו השתבש"
 
 #: src/shared/i18n/serviceErrors.ts:44
-#: src/shared/i18n/serviceErrors.ts:485
+#: src/shared/i18n/serviceErrors.ts:490
 msgid "Something went wrong."
 msgstr "משהו השתבש."
 
@@ -3282,7 +3286,7 @@ msgstr "סוכם מהחומרים בלבד"
 msgid "Summarizing"
 msgstr "מסכם"
 
-#: src/shared/i18n/serviceErrors.ts:105
+#: src/shared/i18n/serviceErrors.ts:110
 msgid "Summarizing the transcript failed."
 msgstr "סיכום התמלול נכשל."
 
@@ -3340,31 +3344,31 @@ msgstr "לוקח יותר זמן מהצפוי · {0} · הזמן הארוך בי
 msgid "Technion"
 msgstr "הטכניון"
 
-#: src/shared/i18n/serviceErrors.ts:303
+#: src/shared/i18n/serviceErrors.ts:308
 msgid "That course link doesn't point to a specific course: {url}."
 msgstr "קישור הקורס לא מוביל לקורס מסוים: {url}."
 
-#: src/shared/i18n/serviceErrors.ts:285
+#: src/shared/i18n/serviceErrors.ts:290
 msgid "That course link is not from your university's site ({site}): {url}."
 msgstr "קישור הקורס אינו מאתר האוניברסיטה שלך ({site}): {url}."
 
-#: src/shared/i18n/serviceErrors.ts:224
+#: src/shared/i18n/serviceErrors.ts:229
 msgid "That download can no longer be restarted."
 msgstr "אי אפשר עוד להתחיל את ההורדה הזו מחדש."
 
-#: src/shared/i18n/serviceErrors.ts:223
+#: src/shared/i18n/serviceErrors.ts:228
 msgid "That download has already finished."
 msgstr "ההורדה הזו כבר הסתיימה."
 
-#: src/shared/i18n/serviceErrors.ts:208
+#: src/shared/i18n/serviceErrors.ts:213
 msgid "That download run is not paused."
 msgstr "תהליך ההורדה הזה אינו מושהה."
 
-#: src/shared/i18n/serviceErrors.ts:207
+#: src/shared/i18n/serviceErrors.ts:212
 msgid "That download run no longer exists."
 msgstr "תהליך ההורדה הזה כבר לא קיים."
 
-#: src/shared/i18n/serviceErrors.ts:318
+#: src/shared/i18n/serviceErrors.ts:323
 msgid "That is not a Google Drive file link: {url}."
 msgstr "זה אינו קישור לקובץ ב-Google Drive: {url}."
 
@@ -3372,7 +3376,7 @@ msgstr "זה אינו קישור לקובץ ב-Google Drive: {url}."
 msgid "That lecture is no longer queued"
 msgstr "ההרצאה הזו כבר לא בתור"
 
-#: src/shared/i18n/serviceErrors.ts:295
+#: src/shared/i18n/serviceErrors.ts:300
 msgid "That link isn't a course's main page. Copy the address that ends in course/view.php?id= and a number: {url}."
 msgstr "הקישור הזה אינו העמוד הראשי של קורס. העתק את הכתובת שמסתיימת ב-⁦course/view.php?id=⁩ ובמספר: ⁦{url}⁩."
 
@@ -3380,11 +3384,11 @@ msgstr "הקישור הזה אינו העמוד הראשי של קורס. העת
 msgid "That passcode didn't work. Try another one."
 msgstr "קוד הגישה לא עבד. נסה קוד אחר."
 
-#: src/shared/i18n/serviceErrors.ts:323
+#: src/shared/i18n/serviceErrors.ts:328
 msgid "That playlist has no entries."
 msgstr "אין פריטים בפלייליסט הזה."
 
-#: src/shared/i18n/serviceErrors.ts:178
+#: src/shared/i18n/serviceErrors.ts:183
 msgid "That setting may not contain quotes or line breaks."
 msgstr "ההגדרה הזו לא יכולה להכיל גרשיים או מעברי שורה."
 
@@ -3392,7 +3396,7 @@ msgstr "ההגדרה הזו לא יכולה להכיל גרשיים או מעב�
 msgid "That step is turned off in settings."
 msgstr "השלב הזה כבוי בהגדרות."
 
-#: src/shared/i18n/serviceErrors.ts:135
+#: src/shared/i18n/serviceErrors.ts:140
 msgid "That's probably because Windows quarantined the app — restart the app and follow the instructions."
 msgstr "כנראה ש-Windows העביר את האפליקציה להסגר — הפעל מחדש את האפליקציה ופעל לפי ההוראות."
 
@@ -3404,7 +3408,7 @@ msgstr "מפתחות ה-API ומודל הסיכום לא זמינים כרגע. 
 msgid "The captcha is solved. Finishing the connection…"
 msgstr "החידה נפתרה. משלימים את החיבור…"
 
-#: src/shared/i18n/serviceErrors.ts:268
+#: src/shared/i18n/serviceErrors.ts:273
 msgid "The captcha on the university site wasn't solved within 10 minutes. Solve it when its window opens, then try again."
 msgstr "החידה באתר האוניברסיטה לא נפתרה תוך 10 דקות. פתור אותה כשהחלון שלה נפתח, ואז נסה שוב."
 
@@ -3424,27 +3428,27 @@ msgstr "מטלות הקורס. ניתן להוריד מספר קבצים לכל 
 msgid "The courses appear once the change is saved."
 msgstr "הקורסים יופיעו אחרי שהשינוי יישמר."
 
-#: src/shared/i18n/serviceErrors.ts:183
+#: src/shared/i18n/serviceErrors.ts:188
 msgid "The data folder must be a full path: {path}."
 msgstr "תיקיית הנתונים חייבת להיות נתיב מלא: {path}."
 
-#: src/shared/i18n/serviceErrors.ts:209
+#: src/shared/i18n/serviceErrors.ts:214
 msgid "The download couldn't start."
 msgstr "לא ניתן להתחיל את ההורדה."
 
-#: src/shared/i18n/serviceErrors.ts:210
+#: src/shared/i18n/serviceErrors.ts:215
 msgid "The download failed."
 msgstr "ההורדה נכשלה."
 
-#: src/shared/i18n/serviceErrors.ts:228
+#: src/shared/i18n/serviceErrors.ts:233
 msgid "The download folder {folder} no longer exists. Choose another folder."
 msgstr "תיקיית ההורדות {folder} כבר לא קיימת. בחר תיקייה אחרת."
 
-#: src/shared/i18n/serviceErrors.ts:211
+#: src/shared/i18n/serviceErrors.ts:216
 msgid "The download was refused — the session has expired. Reconnect the account."
 msgstr "ההורדה נדחתה — תוקף החיבור פג. חבר מחדש את החשבון."
 
-#: src/shared/i18n/serviceErrors.ts:206
+#: src/shared/i18n/serviceErrors.ts:211
 msgid "The downloaded file could not be stored."
 msgstr "לא ניתן לשמור את הקובץ שהורד."
 
@@ -3460,11 +3464,11 @@ msgstr "מסך ההורדות, עם הלשוניות אוניברסיטה, תו�
 msgid "The Drive copy is older than the PDF. Upload it again."
 msgstr "עותק ה-Drive ישן יותר מה-PDF. העלה אותו שוב."
 
-#: src/shared/i18n/serviceErrors.ts:329
+#: src/shared/i18n/serviceErrors.ts:334
 msgid "The file “{file}” couldn't be found. Choose it again."
 msgstr "לא מצאנו את הקובץ “{file}”. בחר אותו שוב."
 
-#: src/shared/i18n/serviceErrors.ts:334
+#: src/shared/i18n/serviceErrors.ts:339
 msgid "The file “{file}” couldn't be read."
 msgstr "לא הצלחנו לקרוא את הקובץ “{file}”."
 
@@ -3496,16 +3500,16 @@ msgstr "אסימון הגישה של Google נשמר רק במחשב שלך ול
 msgid "The login didn't finish. Press Connect and sign in again."
 msgstr "ההתחברות לא הושלמה. לחץ על \"התחברות\" והתחבר שוב."
 
-#: src/shared/i18n/serviceErrors.ts:359
+#: src/shared/i18n/serviceErrors.ts:364
 msgid "The login window was closed before login finished. Connect again."
 msgstr "חלון ההתחברות נסגר לפני שההתחברות הושלמה. התחבר שוב."
 
-#: src/shared/i18n/serviceErrors.ts:358
+#: src/shared/i18n/serviceErrors.ts:363
 msgid "The Moodle login timed out. Try connecting again."
 msgstr "ההתחברות ל-Moodle לא הושלמה בזמן. נסה להתחבר שוב."
 
-#: src/shared/i18n/serviceErrors.ts:215
-#: src/shared/i18n/serviceErrors.ts:256
+#: src/shared/i18n/serviceErrors.ts:220
+#: src/shared/i18n/serviceErrors.ts:261
 msgid "The Moodle session expired. Reconnect the account and try again."
 msgstr "תוקף החיבור ל-Moodle פג. חבר מחדש את החשבון ונסה שוב."
 
@@ -3513,11 +3517,11 @@ msgstr "תוקף החיבור ל-Moodle פג. חבר מחדש את החשבון 
 msgid "The other materials keep their names."
 msgstr "שאר החומרים ישמרו על שמם."
 
-#: src/shared/i18n/serviceErrors.ts:203
+#: src/shared/i18n/serviceErrors.ts:208
 msgid "The part of FastStudy that downloads recordings isn't responding. Restart the app."
 msgstr "החלק של FastStudy שמוריד הקלטות לא מגיב. הפעל מחדש את האפליקציה."
 
-#: src/shared/i18n/serviceErrors.ts:110
+#: src/shared/i18n/serviceErrors.ts:115
 msgid "The PDF could not be created."
 msgstr "לא ניתן ליצור את ה-PDF."
 
@@ -3537,7 +3541,7 @@ msgstr "ה-PDF ישן מהסיכום העדכני. לחיצה תיצור אות�
 msgid "The PDF is older than the summary. Re-generate it."
 msgstr "ה-PDF ישן יותר מהסיכום. יש ליצור אותו מחדש."
 
-#: src/shared/i18n/serviceErrors.ts:158
+#: src/shared/i18n/serviceErrors.ts:163
 msgid "The PDFs could not be merged."
 msgstr "לא הצלחנו לאחד את קבצי ה-PDF."
 
@@ -3557,7 +3561,7 @@ msgstr "תהליך ההורדה נעצר מוקדם. הרץ את הפליילי�
 msgid "the run stopped early. Run the section again to pick them up."
 msgstr "תהליך ההורדה נעצר מוקדם. הרץ את היחידה שוב כדי להשלים אותן."
 
-#: src/shared/i18n/serviceErrors.ts:139
+#: src/shared/i18n/serviceErrors.ts:144
 msgid "The run stopped unexpectedly on \"{course}\" / \"{lecture}\"."
 msgstr "ההרצה נעצרה באופן בלתי צפוי ב\"{course}\" / \"{lecture}\"."
 
@@ -3577,23 +3581,23 @@ msgstr "תהליך ההורדה בוטל. הרץ את היחידה שוב כדי
 msgid "the runner takes these in order"
 msgstr "ההרצות מתבצעות לפי הסדר"
 
-#: src/shared/i18n/serviceErrors.ts:367
+#: src/shared/i18n/serviceErrors.ts:372
 msgid "The setting \"{field}\" isn't recognized, so it wasn't saved."
 msgstr "ההגדרה \"{field}\" אינה מוכרת, ולכן לא נשמרה."
 
-#: src/shared/i18n/serviceErrors.ts:372
+#: src/shared/i18n/serviceErrors.ts:377
 msgid "The setting \"{field}\" must be a whole number."
 msgstr "ההגדרה \"{field}\" חייבת להיות מספר שלם."
 
-#: src/shared/i18n/serviceErrors.ts:376
+#: src/shared/i18n/serviceErrors.ts:381
 msgid "The setting \"{field}\" must be between {min} and {max}."
 msgstr "ההגדרה \"{field}\" חייבת להיות בין {min} ל-{max}."
 
-#: src/shared/i18n/serviceErrors.ts:371
+#: src/shared/i18n/serviceErrors.ts:376
 msgid "The setting \"{field}\" must be on or off."
 msgstr "ההגדרה \"{field}\" חייבת להיות פועלת או כבויה."
 
-#: src/shared/i18n/serviceErrors.ts:370
+#: src/shared/i18n/serviceErrors.ts:375
 msgid "The setting \"{field}\" must be text."
 msgstr "ההגדרה \"{field}\" חייבת להיות טקסט."
 
@@ -3605,7 +3609,7 @@ msgstr "האתר לא מציין מה הקבצים האלה. מכאן אפשר �
 msgid "The site refused the download. This link needs a login, so it can't be downloaded here."
 msgstr "האתר סירב להורדה. הקישור הזה דורש התחברות, ולכן אי אפשר להוריד אותו כאן."
 
-#: src/shared/i18n/serviceErrors.ts:214
+#: src/shared/i18n/serviceErrors.ts:219
 msgid "The site refused this file."
 msgstr "האתר סירב לקובץ הזה."
 
@@ -3617,7 +3621,7 @@ msgstr "הסיכום מכיל תווים לא חוקיים ש- Gemini כתב"
 msgid "The summary is empty"
 msgstr "הסיכום ריק"
 
-#: src/shared/i18n/serviceErrors.ts:159
+#: src/shared/i18n/serviceErrors.ts:164
 msgid "The title has no characters that can be used in a file name."
 msgstr "הכותרת לא כוללת תווים שאפשר להשתמש בהם בשם קובץ."
 
@@ -3637,7 +3641,7 @@ msgstr "תוקף החיבור לאוניברסיטה פג. התחבר מחדש �
 msgid "the university session expired. Reconnect, then run the section again."
 msgstr "תוקף החיבור לאוניברסיטה פג. התחבר מחדש והרץ את היחידה שוב."
 
-#: src/shared/i18n/serviceErrors.ts:265
+#: src/shared/i18n/serviceErrors.ts:270
 msgid "The university site had a temporary server error. Try again in a moment."
 msgstr "אתר האוניברסיטה נתקל בשגיאת שרת זמנית. נסה שוב בעוד רגע."
 
@@ -3646,7 +3650,7 @@ msgid "The university site is asking for a captcha in a Chrome window. Solve it 
 msgstr "אתר האוניברסיטה מבקש לפתור חידה בחלון Chrome. פתור אותה שם כדי להמשיך."
 
 #: src/features/downloads/utils/downloadErrors.ts:48
-#: src/shared/i18n/serviceErrors.ts:275
+#: src/shared/i18n/serviceErrors.ts:280
 msgid "The university site is busy with another request. Try again in a moment."
 msgstr "אתר האוניברסיטה עסוק בבקשה אחרת. נסה שוב בעוד רגע."
 
@@ -3666,7 +3670,7 @@ msgstr "הווידאו והשמע של כל הרצאה שכבר הועלתה ל-
 msgid "The video and audio of every lecture that already has a PDF will be deleted from this computer. They cannot be recovered."
 msgstr "הווידאו והשמע של כל הרצאה שכבר יש לה PDF יימחקו מהמחשב. אי אפשר יהיה לשחזר אותם."
 
-#: src/shared/i18n/serviceErrors.ts:234
+#: src/shared/i18n/serviceErrors.ts:239
 msgid "The video downloaded, but it couldn't be saved into {folder}."
 msgstr "הווידאו הורד, אבל לא ניתן לשמור אותו בתיקייה {folder}."
 
@@ -3686,11 +3690,11 @@ msgstr "החלון באתר האוניברסיטה עבר את הבדיקה, ו�
 msgid "The window was closed before the captcha was solved. Press “Open the captcha again” to bring it back."
 msgstr "החלון נסגר לפני שהחידה נפתרה. לחץ על \"פתיחת החידה מחדש\" כדי להחזיר אותה."
 
-#: src/shared/i18n/serviceErrors.ts:353
+#: src/shared/i18n/serviceErrors.ts:358
 msgid "The Zoom captcha wasn't solved within 10 minutes. Try the download again."
 msgstr "החידה של Zoom לא נפתרה תוך 10 דקות. נסה להוריד שוב."
 
-#: src/shared/i18n/serviceErrors.ts:347
+#: src/shared/i18n/serviceErrors.ts:352
 msgid "The Zoom window was closed during the capture. Try the download again."
 msgstr "חלון ה-Zoom נסגר במהלך ההורדה. נסה להוריד שוב."
 
@@ -3731,7 +3735,7 @@ msgstr "המחשב הזה לא יכול לשמור מפתחות API בבטחה, 
 msgid "This course has no lectures yet."
 msgstr "עדיין אין הרצאות בקורס הזה."
 
-#: src/shared/i18n/serviceErrors.ts:150
+#: src/shared/i18n/serviceErrors.ts:155
 msgid "This course has no summaries yet."
 msgstr "אין עדיין סיכומים בקורס הזה."
 
@@ -3749,7 +3753,7 @@ msgstr "לא ניתן היה לדווח על השגיאה הזו אוטומטי�
 msgid "This error was reported automatically. Reference: <0>{eventId}</0>"
 msgstr "השגיאה דווחה אוטומטית. מזהה: <0>{eventId}</0>"
 
-#: src/shared/i18n/serviceErrors.ts:314
+#: src/shared/i18n/serviceErrors.ts:319
 msgid "This Google Drive file is not shared publicly, or was removed. Open it in a browser and download it yourself."
 msgstr "הקובץ הזה ב-Google Drive אינו משותף לכולם, או שהוסר. פתח אותו בדפדפן והורד ידנית."
 
@@ -3765,11 +3769,11 @@ msgstr "זו לא כתובת אתר. העתק את הכתובת משורת הכ�
 msgid "This lecture holds a different video"
 msgstr "בהרצאה הזו יש סרטון אחר"
 
-#: src/shared/i18n/serviceErrors.ts:325
+#: src/shared/i18n/serviceErrors.ts:330
 msgid "This lecture's video is no longer available in BIU's video store."
 msgstr "הסרטון של ההרצאה הזו כבר אינו זמין במאגר הסרטונים של בר-אילן."
 
-#: src/shared/i18n/serviceErrors.ts:324
+#: src/shared/i18n/serviceErrors.ts:329
 msgid "This lecture's video isn't a downloadable MP4 file."
 msgstr "הווידאו של ההרצאה הזו אינו קובץ MP4 שאפשר להוריד."
 
@@ -3781,15 +3785,15 @@ msgstr "השינוי קובע רק איפה האפליקציה מחפשת את �
 msgid "This only needs to be done once."
 msgstr "צריך לעשות את זה רק פעם אחת."
 
-#: src/shared/i18n/serviceErrors.ts:218
+#: src/shared/i18n/serviceErrors.ts:223
 msgid "This recording needs a passcode."
 msgstr "ההקלטה הזו דורשת קוד גישה."
 
-#: src/shared/i18n/serviceErrors.ts:356
+#: src/shared/i18n/serviceErrors.ts:361
 msgid "This recording type can't be downloaded."
 msgstr "לא ניתן להוריד הקלטה מהסוג הזה."
 
-#: src/shared/i18n/serviceErrors.ts:219
+#: src/shared/i18n/serviceErrors.ts:224
 msgid "This source can't be downloaded automatically."
 msgstr "לא ניתן להוריד את המקור הזה אוטומטית."
 
@@ -3937,7 +3941,7 @@ msgstr "העלאה ל-Drive"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/shared/i18n/serviceErrors.ts:127
+#: src/shared/i18n/serviceErrors.ts:132
 msgid "Uploading to Google Drive failed."
 msgstr "ההעלאה ל-Google Drive נכשלה."
 
@@ -4088,7 +4092,7 @@ msgstr "שני מפתחות ה-API שלך"
 msgid "Your university"
 msgstr "האוניברסיטה שלך"
 
-#: src/shared/i18n/serviceErrors.ts:299
+#: src/shared/i18n/serviceErrors.ts:304
 msgid "Your university account can't open that course. It may not exist, or you may not be enrolled in it: {url}."
 msgstr "חשבון האוניברסיטה שלך לא יכול לפתוח את הקורס הזה. ייתכן שהוא לא קיים, או שאינך רשום אליו: ⁦{url}⁩."
 
@@ -4100,7 +4104,7 @@ msgstr "תוקף החיבור לאוניברסיטה פג. חבר מחדש את 
 msgid "Your university's Moodle address"
 msgstr "כתובת ה-Moodle של האוניברסיטה"
 
-#: src/shared/i18n/serviceErrors.ts:350
+#: src/shared/i18n/serviceErrors.ts:355
 msgid "Zoom asked for a captcha, and solving it is only supported on Windows and macOS."
 msgstr "Zoom ביקש לפתור חידה, ופתרון החידה נתמך רק ב-Windows וב-macOS."
 

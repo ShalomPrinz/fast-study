@@ -765,6 +765,7 @@ def test_run_step_logs_error(caplog):
         ("gemini_unreachable", "WARNING"),
         ("drive_unreachable", "WARNING"),
         ("groq_rate_limited", "WARNING"),
+        ("groq_unreachable", "WARNING"),
         ("material_too_large", "WARNING"),
         ("drive_upload_failed", "ERROR"),
         ("summarization_failed", "ERROR"),

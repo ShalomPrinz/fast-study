@@ -41,6 +41,16 @@ describe('resolveServiceError', () => {
     expect(noCode).toEqual(withCode)
   })
 
+  it('renders groq_unreachable with the SDK text verbatim as the detail', () => {
+    const { headline, detail } = resolveServiceError({
+      message: 'prose',
+      code: 'groq_unreachable',
+      params: { provider: 'groq', detail: 'Request timed out.' },
+    })
+    expect(headline).toMatch(/Groq/)
+    expect(detail).toBe('Request timed out.')
+  })
+
   it('has no detail for a row-less failure with empty prose', () => {
     expect(resolveServiceError({ message: '', code: 'unknown_step' }).detail).toBeNull()
   })
