@@ -21,6 +21,7 @@ def _clean():
     runner._errors.clear()
     runner._handover = None
     runner._started = None
+    runner._head_arrival_refused = False
     runner._runner_status.update(running=False, done=0, total=0, last_error=None)
 
 
@@ -147,7 +148,7 @@ def test_enqueue_still_refuses_the_starting_head():
         return _states(6)
 
     _drain([_entry("L1")], fetch=fetch)
-    assert seen == [False]
+    assert seen and not any(seen)  # fetched by the skip check and again by the run
 
 
 def test_a_run_that_reaches_no_step_leaves_the_queue_clean():
