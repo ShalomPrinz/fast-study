@@ -1,11 +1,17 @@
 import { useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import Tooltip from '@/shared/components/Tooltip'
-import { COUNT_RANGE, MINUTES_RANGE, parseRetryInt, type AutoRetryForm } from '../utils/autoRetry'
+import {
+  COUNT_RANGE,
+  MINUTES_RANGE,
+  enterCommits,
+  parseRetryInt,
+  type AutoRetryForm,
+} from '../utils/autoRetry'
 import '@/styles/settings-form.css'
 
 // A number box: an out-of-range integer reports its clamped value, an empty or fractional entry
-// reports NaN (Approve waits); blur shows the reported value.
+// reports NaN (Approve waits); blur or an approving Enter shows the reported value.
 function IntInput({
   id,
   value,
@@ -35,6 +41,9 @@ function IntInput({
         setText(e.target.value)
         const n = parseRetryInt(e.target.value, range)
         onChange(n ?? NaN)
+      }}
+      onKeyDown={(e) => {
+        if (enterCommits(e.key, e.currentTarget.value, range)) setText(null)
       }}
       onBlur={() => setText(null)}
     />

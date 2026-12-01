@@ -40,5 +40,14 @@ export function parseRetryInt(text: string, range: { min: number; max: number })
   return Math.min(range.max, Math.max(range.min, Number(text)))
 }
 
+/** Enter approves a valid box, so it then shows the value that was stored; an invalid one keeps its text. */
+export function enterCommits(
+  key: string,
+  text: string,
+  range: { min: number; max: number },
+): boolean {
+  return key === 'Enter' && parseRetryInt(text, range) !== null
+}
+
 export const COUNT_RANGE = AUTO_RETRY_COUNT_RANGE
 export const MINUTES_RANGE = AUTO_RETRY_MINUTES_RANGE
