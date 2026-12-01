@@ -287,7 +287,7 @@ blocks**: they reach neither `missingEntries` nor `isInitialized`.
   under the university picker and, outside `Layout`, brings its own `AuthStatusProvider`. A down auto-downloader shows one toast, deduped with the
   browser check's.
 - **Google account** (`DriveConnection`, over `services/drive.ts`) — rendered only while Drive is on.
-  States `unknown` / `disconnected` / `pending` / `connected`. `POST /config/drive/connect` opens the
+  States `unknown` (before the first answer only, "checking Drive…") / `unavailable` (the status check failed, backend down: no chip, no button) / `disconnected` / `pending` / `connected`. `POST /config/drive/connect` opens the
   browser on the backend's side and answers the URL, so **Connect** opens nothing itself; the pending
   state's reopen link connects again (same URL, no rival flow) and hands it to `openExternalUrl`. A landed
   token, a failed flow and a disconnect each notify (`drive`), so the chip follows SSE; only `pending` is recorded

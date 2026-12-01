@@ -9,30 +9,26 @@ import { failureNode } from '@/shared/utils/failure'
 import '@/styles/button.css'
 import '@/styles/chip.css'
 import '@/styles/settings-form.css'
+import { driveStateOf } from '../utils/driveState'
 import './DriveConnection.css'
-
-type State = 'unknown' | 'pending' | 'connected' | 'disconnected'
-
-function stateOf(status: DriveStatus | null): State {
-  if (!status) return 'unknown'
-  if (status.pending) return 'pending'
-  return status.connected ? 'connected' : 'disconnected'
-}
 
 // The Google account summaries upload to. Failures fill the status slot, never a toast — the init
 // wall renders outside the toast container. See docs/SETTINGS.md.
 export default function DriveConnection() {
   const { t } = useLingui()
   const [status, setStatus] = useState<DriveStatus | null>(null)
+  const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<ReactNode>(null)
 
   const refresh = useCallback(async () => {
     try {
       setStatus(await fetchDriveStatus())
+      setFailed(false)
     } catch {
       // A downed backend is toasted centrally; the field only stops claiming a state.
       setStatus(null)
+      setFailed(true)
     }
   }, [])
 
@@ -77,7 +73,7 @@ export default function DriveConnection() {
     setBusy(false)
   }
 
-  const state = stateOf(status)
+  const state = driveStateOf(status, failed)
 
   return (
     <div className={`settings-field drive-connection--${state}`} id="drive-connection">
