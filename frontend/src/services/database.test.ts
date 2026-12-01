@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { importVideo, uploadVideo, deleteFile, renameCourse, renameLecture } from './database'
+import {
+  importVideo,
+  uploadVideo,
+  deleteFile,
+  deleteMaterial,
+  renameCourse,
+  renameLecture,
+} from './database'
 import { ConnectionError, type RequestError } from './http'
 
 // Minimal stand-ins for the parts of Response the http client touches.
@@ -97,6 +104,26 @@ describe('deleteFile', () => {
     const err = (await deleteFile('C', 'L', 'summary.pdf').catch((e) => e)) as RequestError
 
     expect(err.code).toBe('file_locked')
+  })
+})
+
+describe('deleteMaterial', () => {
+  it('sends its own tree notify after the delete, since a raw delete broadcasts nothing', async () => {
+    const calls = stubFetch(() => noContent())
+
+    await deleteMaterial('C', 'L', 'material.pdf')
+
+    expect(calls).toEqual([
+      'DELETE http://localhost:8001/courses/C/lectures/L/files/material.pdf',
+      'POST http://localhost:8001/notify',
+    ])
+  })
+
+  it('does not report a failed delete as done, nor notify', async () => {
+    const calls = stubFetch(() => failed(500))
+
+    await expect(deleteMaterial('C', 'L', 'material.pdf')).rejects.toBeTruthy()
+    expect(calls).toHaveLength(1)
   })
 })
 

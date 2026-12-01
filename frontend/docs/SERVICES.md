@@ -47,6 +47,7 @@ Everything filesystem-backed. `materialUrl`/`deleteMaterial`/`setMaterialAttach`
 comes from the tree rather than the fixed `FileName` set. `uploadVideo` announces the arrival to the
 backend (`reportVideoArrived`) itself, because auto-run is backend policy and a caller that only stored
 the bytes would lose it; a failed report is logged, never rethrown, since the bytes are stored.
+`deleteMaterial` sends its own `tree` notify after the delete, since a raw file delete broadcasts nothing; a failed notify is swallowed.
 `importVideo` copies or moves a local .mp4 by absolute path (`POST …/video/import`), resolving on the NDJSON
 stream's final line with `{originalKept}` and reporting progress from the lines before it (`shared/utils/videoImportStream.ts`);
 `uploadVideoWithProgress` is `uploadVideo` over XHR, since `fetch` has no upload progress, mapping errors as the client does.

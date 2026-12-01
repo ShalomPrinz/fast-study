@@ -46,6 +46,8 @@ export async function deleteMaterial(
   kind?: Kind,
 ): Promise<void> {
   await database.delete(lectureBase(course, lecture) + path`/files/${name}` + kindQuery(kind))
+  // A raw file delete broadcasts nothing, so notify every open view (this tab included) that the tree changed.
+  await database.post('/notify', { json: { topics: ['tree'] } }).catch(() => {})
 }
 
 // Sets whether Summarize sends this material to Gemini; the tree's SSE refresh brings the new state.
