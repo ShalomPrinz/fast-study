@@ -78,7 +78,16 @@ export default function PasscodePrompt({
             <button type="button" className="btn btn--ghost" onClick={onCancel}>
               <Trans>Cancel</Trans>
             </button>
-            <Tooltip content={submitLocked}>
+            <Tooltip
+              content={
+                submitLocked ??
+                (busy
+                  ? t`Submitting the passcode…`
+                  : !value.trim()
+                    ? t`Enter the passcode first`
+                    : undefined)
+              }
+            >
               <button
                 type="submit"
                 className="btn btn--primary"

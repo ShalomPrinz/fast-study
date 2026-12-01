@@ -61,6 +61,7 @@ export default function AssignmentDocCard({
   const regenTitle = ((doc: string) => t`Regenerate ${doc}?`)(title)
   // The guide comes first when studying, so it holds the view's one primary; the solution's main action is secondary.
   const mainBtn = doc === 'intuition' ? 'btn--primary' : 'btn--secondary'
+  const busyHint = busy ? t`A document is being generated for this assignment` : undefined
   const generateLabel = doc === 'intuition' ? t`Create guide` : t`Create solution`
 
   // The ETA of a running render uses the pdf bucket.
@@ -128,9 +129,10 @@ export default function AssignmentDocCard({
           <>
             <Tooltip
               content={
-                !hasInputs && phase === 'none'
+                busyHint ??
+                (!hasInputs && phase === 'none'
                   ? t`Switch on a file or choose course material first`
-                  : undefined
+                  : undefined)
               }
             >
               <button
@@ -146,30 +148,36 @@ export default function AssignmentDocCard({
         {phase === 'ready' && info && (
           <>
             {pdfMissing ? (
-              <button
-                className={`btn ${mainBtn}`}
-                disabled={busy}
-                onClick={() => void start(`${doc}_pdf`)}
-              >
-                <Trans>Create PDF</Trans>
-              </button>
+              <Tooltip content={busyHint}>
+                <button
+                  className={`btn ${mainBtn}`}
+                  disabled={busy}
+                  onClick={() => void start(`${doc}_pdf`)}
+                >
+                  <Trans>Create PDF</Trans>
+                </button>
+              </Tooltip>
             ) : (
-              <button
-                className={`btn ${mainBtn}`}
-                disabled={busy}
-                onClick={() => void openAssignmentGenerated(course, assignment, `${doc}.pdf`)}
-              >
-                <Trans>Open PDF</Trans>
-              </button>
+              <Tooltip content={busyHint}>
+                <button
+                  className={`btn ${mainBtn}`}
+                  disabled={busy}
+                  onClick={() => void openAssignmentGenerated(course, assignment, `${doc}.pdf`)}
+                >
+                  <Trans>Open PDF</Trans>
+                </button>
+              </Tooltip>
             )}
-            <button
-              className="btn btn--ghost"
-              disabled={busy}
-              onClick={() => navigate(assignmentEditorRoute(course, assignment, doc))}
-            >
-              <Trans>Edit</Trans>
-            </button>
-            <Tooltip content={t`Regenerate`}>
+            <Tooltip content={busyHint}>
+              <button
+                className="btn btn--ghost"
+                disabled={busy}
+                onClick={() => navigate(assignmentEditorRoute(course, assignment, doc))}
+              >
+                <Trans>Edit</Trans>
+              </button>
+            </Tooltip>
+            <Tooltip content={busyHint ?? t`Regenerate`}>
               <button
                 className="btn btn--ghost doc-card-regen"
                 aria-label={t`Regenerate`}

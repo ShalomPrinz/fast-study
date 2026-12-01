@@ -158,13 +158,15 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
               other="This course has # items you haven't marked. Skip all old content?"
             />
           </span>
-          <button
-            className="btn btn--ghost new-banner-skip"
-            disabled={marking}
-            onClick={() => void mark(skippableRefs(groups, engaged))}
-          >
-            <Trans>Skip all</Trans>
-          </button>
+          <Tooltip content={marking ? t`Marking items as skipped…` : undefined}>
+            <button
+              className="btn btn--ghost new-banner-skip"
+              disabled={marking}
+              onClick={() => void mark(skippableRefs(groups, engaged))}
+            >
+              <Trans>Skip all</Trans>
+            </button>
+          </Tooltip>
         </div>
       )}
 
@@ -192,25 +194,35 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
                 key={section.synthetic ? OTHER_LINKS_SECTION : section.title}
                 className="new-section"
               >
-                <label className="new-section-head">
-                  {sectionRefs.length > 0 && (
-                    <input
-                      type="checkbox"
-                      className="new-section-check"
-                      checked={check === 'all'}
-                      disabled={sectionRefs.every(engaged)}
-                      ref={(el) => {
-                        if (el) el.indeterminate = check === 'some'
-                      }}
-                      onChange={() => setUnchecked(toggleSection(sectionRefs, unchecked, engaged))}
-                      aria-label={t`Select all in this section`}
-                    />
-                  )}
-                  <span className="new-section-title" dir="auto">
-                    {section.synthetic ? t`Other links` : sectionTitle(section.title)}
-                  </span>
-                  <span className="new-count">{entryCount(section.entries)}</span>
-                </label>
+                <Tooltip
+                  content={
+                    sectionRefs.length > 0 && sectionRefs.every(engaged)
+                      ? t`Everything here is already downloading or queued`
+                      : undefined
+                  }
+                >
+                  <label className="new-section-head">
+                    {sectionRefs.length > 0 && (
+                      <input
+                        type="checkbox"
+                        className="new-section-check"
+                        checked={check === 'all'}
+                        disabled={sectionRefs.every(engaged)}
+                        ref={(el) => {
+                          if (el) el.indeterminate = check === 'some'
+                        }}
+                        onChange={() =>
+                          setUnchecked(toggleSection(sectionRefs, unchecked, engaged))
+                        }
+                        aria-label={t`Select all in this section`}
+                      />
+                    )}
+                    <span className="new-section-title" dir="auto">
+                      {section.synthetic ? t`Other links` : sectionTitle(section.title)}
+                    </span>
+                    <span className="new-count">{entryCount(section.entries)}</span>
+                  </label>
+                </Tooltip>
                 {section.entries.map((entry) => (
                   <NewRow
                     key={entry.item.ref}
@@ -245,7 +257,15 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
           {!state.queueing && state.active > 0 && <Trans>Downloading {state.active} more…</Trans>}
           {state.summary}
         </span>
-        <Tooltip content={t`They'll no longer show under New, but stay listed under All.`}>
+        <Tooltip
+          content={
+            marking
+              ? t`Marking items as irrelevant…`
+              : !checked.length
+                ? t`Tick the items to mark first`
+                : t`They'll no longer show under New, but stay listed under All.`
+          }
+        >
           <button
             className="btn btn--ghost new-bar-skip"
             disabled={!checked.length || marking}
@@ -254,7 +274,15 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
             <Trans>Mark selected as irrelevant</Trans>
           </button>
         </Tooltip>
-        <Tooltip content={blocked ? moodleBusyMessage() : undefined}>
+        <Tooltip
+          content={
+            blocked
+              ? moodleBusyMessage()
+              : !queue.length
+                ? t`Tick the items to download first`
+                : undefined
+          }
+        >
           <button
             className="btn btn--primary new-bar-download"
             disabled={!queue.length || blocked}
@@ -301,14 +329,18 @@ function NewRow({
     )
   return (
     <div className="new-row">
-      <input
-        type="checkbox"
-        className="new-row-check"
-        checked={checked}
-        disabled={disabled}
-        onChange={(e) => onCheck(e.target.checked)}
-        aria-label={t`Select ${item.title}`}
-      />
+      <Tooltip content={disabled ? t`Already downloading or queued` : undefined}>
+        <span className="new-row-check-wrap">
+          <input
+            type="checkbox"
+            className="new-row-check"
+            checked={checked}
+            disabled={disabled}
+            onChange={(e) => onCheck(e.target.checked)}
+            aria-label={t`Select ${item.title}`}
+          />
+        </span>
+      </Tooltip>
       <div className="new-row-card">
         <RecordingRow
           item={item}

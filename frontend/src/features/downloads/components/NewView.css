@@ -51,9 +51,15 @@
   gap: var(--space-4);
 }
 
-.new-row-check {
+.new-row-check-wrap {
+  display: flex;
   margin-block-start: var(--space-5);
   flex-shrink: 0;
+}
+
+.new-row-check {
+  /* The browser's default checkbox margins, so the card keeps its inline offset. */
+  margin: 0 3px 0 4px;
 }
 
 .new-row-card {
