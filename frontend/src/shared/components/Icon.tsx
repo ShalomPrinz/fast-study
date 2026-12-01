@@ -29,6 +29,7 @@ export type IconName =
   | 'info'
   | 'question'
   | 'book'
+  | 'clock'
 
 const ExternalLinkIcon = () => (
   <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -407,6 +408,20 @@ const QuestionIcon = () => (
   </svg>
 )
 
+// A clock face — a lecture waiting in the run queue; sized to sit inside the tree's 16px mark.
+const ClockIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.8" />
+    <path
+      d="M8 4.6V8l2.3 1.5"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
 const icons: Record<IconName, () => JSX.Element> = {
   'external-link': ExternalLinkIcon,
   edit: EditIcon,
@@ -438,6 +453,7 @@ const icons: Record<IconName, () => JSX.Element> = {
   info: InfoIcon,
   question: QuestionIcon,
   book: BookIcon,
+  clock: ClockIcon,
 }
 
 export default function Icon({ icon }: { icon: IconName }) {

@@ -280,8 +280,8 @@ reads one in the tree's order: the user's manual `done` marks count toward `done
 is the first not done, strictly — an earlier gap stays current. The pane is light, each track a timeline: a 2px line
 runs through the 16px marks, in the section's colour (`--tl-done`: green lectures, `--accent` recitations, amber assignments, as the progress fills below) from the first row to the current one (`timelineSegments`; every row's `.tl`
 class paints its two halves). A mark is a ✓ circle in that colour when done, a white circle ringed in `--accent` on the
-current item, a hollow circle otherwise and a dashed one for a download placeholder; a running or queued row shows a
-spinner in its place, and a running one (not a queued one) also reads "Processing" (`isLectureRunning`). The open page is a white
+current item, a hollow circle otherwise and a dashed one for a download placeholder; a running row (`isLectureRunning`) shows a
+spinner in its place and a queued one a still accent clock, with no label — motion marks the one being worked on. The open page is a white
 `--shadow-card` row. Marks are display-only. The course header counts lectures, the Recitations section recitations, the Assignments section assignments
 (`AssignmentsGroup`, through the same `trackProgress`); assignments never count toward the course header. All three draw the shared `TreeProgress` (4px, `--line` track) under their title, below the same "N of M studied" line the course header shows (same message and `.course-head-sub`), always, each with its own fill (`--ok-dot` lectures, `--accent` recitations, `--progress-assignment` assignments) and none when its total is 0.
 
