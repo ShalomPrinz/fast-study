@@ -944,7 +944,7 @@ msgstr "בודק את ההתחברות…"
 msgid "Checking the source address…"
 msgstr "בודק את כתובת המקור…"
 
-#: src/features/settings/InitWall.tsx:340
+#: src/features/settings/InitWall.tsx:341
 msgid "Checking the university site…"
 msgstr "בודק את אתר האוניברסיטה…"
 
@@ -1597,7 +1597,7 @@ msgstr "מוריד {0}/{1}…"
 msgid "Downloading {active} more…"
 msgstr "מוריד עוד {active}…"
 
-#: src/features/settings/InitWall.tsx:320
+#: src/features/settings/InitWall.tsx:321
 #: src/features/settings/SettingsView.tsx:510
 msgid "Downloading recordings"
 msgstr "הורדת הקלטות"
@@ -1724,7 +1724,7 @@ msgid "Enter whole numbers within the allowed range first"
 msgstr "הזינו תחילה מספרים שלמים בטווח המותר"
 
 #: src/features/settings/components/PrivacyPolicyModal.tsx:171
-#: src/features/settings/InitWall.tsx:297
+#: src/features/settings/InitWall.tsx:298
 #: src/features/settings/SettingsView.tsx:646
 msgid "Error reports"
 msgstr "דיווחי שגיאות"
@@ -1887,11 +1887,11 @@ msgstr "קבצים שמסומנים נשלחים ל-Gemini."
 msgid "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
 msgstr "קבצים שאפשר לצרף לכל הרצאה או תרגול. הם ממתינים עד שההקלטה שלה תורד או עד שתריץ את הסיכום."
 
-#: src/features/settings/InitWall.tsx:332
+#: src/features/settings/InitWall.tsx:333
 msgid "Fill in the fields above to continue."
 msgstr "מלא את השדות שלמעלה כדי להמשיך."
 
-#: src/features/settings/InitWall.tsx:344
+#: src/features/settings/InitWall.tsx:345
 msgid "Fill in the required fields first"
 msgstr "מלא קודם את שדות החובה"
 
@@ -2011,7 +2011,7 @@ msgstr "תן לפרויקט שם כלשהו ולחץ על \"Create project\"."
 msgid "Google account"
 msgstr "חשבון Google"
 
-#: src/features/settings/InitWall.tsx:283
+#: src/features/settings/InitWall.tsx:284
 #: src/features/settings/SettingsView.tsx:482
 msgid "Google Drive"
 msgstr "Google Drive"
@@ -2276,7 +2276,7 @@ msgstr "טוען סיכומים…"
 msgid "Loading the items…"
 msgstr "טוען את הפריטים…"
 
-#: src/features/settings/InitWall.tsx:342
+#: src/features/settings/InitWall.tsx:343
 msgid "Loading the settings options…"
 msgstr "טוען את אפשרויות ההגדרות…"
 
@@ -3210,12 +3210,12 @@ msgstr "שומר את השינוי…"
 msgid "Saving the course source…"
 msgstr "שומר את מקור הקורס…"
 
-#: src/features/settings/InitWall.tsx:338
+#: src/features/settings/InitWall.tsx:339
 msgid "Saving your settings…"
 msgstr "שומר את ההגדרות…"
 
 #: src/features/downloads/components/EditSourcePanel.tsx:97
-#: src/features/settings/InitWall.tsx:354
+#: src/features/settings/InitWall.tsx:355
 msgid "Saving…"
 msgstr "שומר…"
 
@@ -3383,7 +3383,7 @@ msgstr "מצטערים. חזור לדף הבית כדי להמשיך לעבוד,
 msgid "Source URL (optional)…"
 msgstr "כתובת מקור (לא חובה)…"
 
-#: src/features/settings/InitWall.tsx:354
+#: src/features/settings/InitWall.tsx:355
 msgid "Start using FastStudy"
 msgstr "להתחיל להשתמש ב-FastStudy"
 
@@ -4244,7 +4244,7 @@ msgstr "מתי להסיר"
 msgid "Where \"Study with AI\" opens a lecture's summary."
 msgstr "הצ'אט שאיתו תלמד את ההרצאה בלחיצה על \"ללמוד עם AI\"."
 
-#: src/features/settings/InitWall.tsx:250
+#: src/features/settings/InitWall.tsx:251
 msgid "Where to keep everything"
 msgstr "איפה לשמור הכול"
 
@@ -4284,7 +4284,7 @@ msgstr "אפשר לחבר את החשבון אחרי שמירת האוניברס
 msgid "You haven't created any merged summaries yet"
 msgstr "עדיין לא יצרת איחודי סיכומים"
 
-#: src/features/settings/InitWall.tsx:307
+#: src/features/settings/InitWall.tsx:308
 msgid "You must read the privacy policy before you continue."
 msgstr "עליך לקרוא את מדיניות הפרטיות לפני שתמשיך."
 
@@ -4297,8 +4297,8 @@ msgid "You've finished this assignment."
 msgstr "סיימת את המטלה הזו"
 
 #: src/features/settings/InitWall.tsx:232
-msgid "Your keys are kept only on this computer, encrypted by Windows. FastStudy has no servers of its own — each key is sent only to the service it belongs to."
-msgstr "המפתחות שלך נשמרים רק במחשב הזה, מוצפנים על ידי Windows. ל-FastStudy אין שרתים משלה — כל מפתח נשלח רק לשירות שהוא שייך אליו."
+msgid "Your keys are kept only on this computer, encrypted by your computer's secure storage. FastStudy has no servers of its own — each key is sent only to the service it belongs to."
+msgstr "המפתחות שלך נשמרים רק במחשב הזה, מוצפנים באמצעות האחסון המאובטח של המחשב. ל-FastStudy אין שרתים משלה — כל מפתח נשלח רק לשירות שהוא שייך אליו."
 
 #: src/features/tour/tourSteps.ts:53
 msgid "Your lectures"
@@ -4308,7 +4308,7 @@ msgstr "ההרצאות שלך"
 msgid "Your two API keys"
 msgstr "שני מפתחות ה-API שלך"
 
-#: src/features/settings/InitWall.tsx:261
+#: src/features/settings/InitWall.tsx:262
 msgid "Your university"
 msgstr "האוניברסיטה שלך"
 

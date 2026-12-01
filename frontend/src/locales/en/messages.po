@@ -944,7 +944,7 @@ msgstr "Checking the login…"
 msgid "Checking the source address…"
 msgstr "Checking the source address…"
 
-#: src/features/settings/InitWall.tsx:340
+#: src/features/settings/InitWall.tsx:341
 msgid "Checking the university site…"
 msgstr "Checking the university site…"
 
@@ -1597,7 +1597,7 @@ msgstr "Downloading {0}/{1}…"
 msgid "Downloading {active} more…"
 msgstr "Downloading {active} more…"
 
-#: src/features/settings/InitWall.tsx:320
+#: src/features/settings/InitWall.tsx:321
 #: src/features/settings/SettingsView.tsx:510
 msgid "Downloading recordings"
 msgstr "Downloading recordings"
@@ -1724,7 +1724,7 @@ msgid "Enter whole numbers within the allowed range first"
 msgstr "Enter whole numbers within the allowed range first"
 
 #: src/features/settings/components/PrivacyPolicyModal.tsx:171
-#: src/features/settings/InitWall.tsx:297
+#: src/features/settings/InitWall.tsx:298
 #: src/features/settings/SettingsView.tsx:646
 msgid "Error reports"
 msgstr "Error reports"
@@ -1887,11 +1887,11 @@ msgstr "Files that are switched on are sent to Gemini."
 msgid "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
 msgstr "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
 
-#: src/features/settings/InitWall.tsx:332
+#: src/features/settings/InitWall.tsx:333
 msgid "Fill in the fields above to continue."
 msgstr "Fill in the fields above to continue."
 
-#: src/features/settings/InitWall.tsx:344
+#: src/features/settings/InitWall.tsx:345
 msgid "Fill in the required fields first"
 msgstr "Fill in the required fields first"
 
@@ -2011,7 +2011,7 @@ msgstr "Give the project any name and click \"Create project\"."
 msgid "Google account"
 msgstr "Google account"
 
-#: src/features/settings/InitWall.tsx:283
+#: src/features/settings/InitWall.tsx:284
 #: src/features/settings/SettingsView.tsx:482
 msgid "Google Drive"
 msgstr "Google Drive"
@@ -2276,7 +2276,7 @@ msgstr "Loading summaries…"
 msgid "Loading the items…"
 msgstr "Loading the items…"
 
-#: src/features/settings/InitWall.tsx:342
+#: src/features/settings/InitWall.tsx:343
 msgid "Loading the settings options…"
 msgstr "Loading the settings options…"
 
@@ -3210,12 +3210,12 @@ msgstr "Saving the change…"
 msgid "Saving the course source…"
 msgstr "Saving the course source…"
 
-#: src/features/settings/InitWall.tsx:338
+#: src/features/settings/InitWall.tsx:339
 msgid "Saving your settings…"
 msgstr "Saving your settings…"
 
 #: src/features/downloads/components/EditSourcePanel.tsx:97
-#: src/features/settings/InitWall.tsx:354
+#: src/features/settings/InitWall.tsx:355
 msgid "Saving…"
 msgstr "Saving…"
 
@@ -3383,7 +3383,7 @@ msgstr "Sorry about that. Go home to keep working, or copy the details below to 
 msgid "Source URL (optional)…"
 msgstr "Source URL (optional)…"
 
-#: src/features/settings/InitWall.tsx:354
+#: src/features/settings/InitWall.tsx:355
 msgid "Start using FastStudy"
 msgstr "Start using FastStudy"
 
@@ -4244,7 +4244,7 @@ msgstr "When to remove"
 msgid "Where \"Study with AI\" opens a lecture's summary."
 msgstr "Where \"Study with AI\" opens a lecture's summary."
 
-#: src/features/settings/InitWall.tsx:250
+#: src/features/settings/InitWall.tsx:251
 msgid "Where to keep everything"
 msgstr "Where to keep everything"
 
@@ -4284,7 +4284,7 @@ msgstr "You can connect the account once your university is saved."
 msgid "You haven't created any merged summaries yet"
 msgstr "You haven't created any merged summaries yet"
 
-#: src/features/settings/InitWall.tsx:307
+#: src/features/settings/InitWall.tsx:308
 msgid "You must read the privacy policy before you continue."
 msgstr "You must read the privacy policy before you continue."
 
@@ -4297,8 +4297,8 @@ msgid "You've finished this assignment."
 msgstr "You've finished this assignment."
 
 #: src/features/settings/InitWall.tsx:232
-msgid "Your keys are kept only on this computer, encrypted by Windows. FastStudy has no servers of its own — each key is sent only to the service it belongs to."
-msgstr "Your keys are kept only on this computer, encrypted by Windows. FastStudy has no servers of its own — each key is sent only to the service it belongs to."
+msgid "Your keys are kept only on this computer, encrypted by your computer's secure storage. FastStudy has no servers of its own — each key is sent only to the service it belongs to."
+msgstr "Your keys are kept only on this computer, encrypted by your computer's secure storage. FastStudy has no servers of its own — each key is sent only to the service it belongs to."
 
 #: src/features/tour/tourSteps.ts:53
 msgid "Your lectures"
@@ -4308,7 +4308,7 @@ msgstr "Your lectures"
 msgid "Your two API keys"
 msgstr "Your two API keys"
 
-#: src/features/settings/InitWall.tsx:261
+#: src/features/settings/InitWall.tsx:262
 msgid "Your university"
 msgstr "Your university"
 

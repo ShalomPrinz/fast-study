@@ -230,8 +230,9 @@ export default function InitWall({ stored: initial, onDone }: Props) {
                 </p>
                 <p className="settings-note">
                   <Trans>
-                    Your keys are kept only on this computer, encrypted by Windows. FastStudy has no
-                    servers of its own — each key is sent only to the service it belongs to.
+                    Your keys are kept only on this computer, encrypted by your computer's secure
+                    storage. FastStudy has no servers of its own — each key is sent only to the
+                    service it belongs to.
                   </Trans>
                 </p>
                 {keyField(
