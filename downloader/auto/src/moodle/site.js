@@ -2,8 +2,14 @@
 // A site is an origin plus an optional path prefix (Moodle may live under /moodle), no trailing slash.
 import '../lib/config.js'; // dotenv first, so a MOODLE_SITE in the repo-root .env is seen below
 
-/** `url` as a site root — origin + path, no query, no trailing slash — or null when it is not http(s). */
+/** True for a `scheme:` followed by neither `//` nor a port digit (`http:/x`, `mailto:a@b.c`): a typo, not a host. */
+export function hasSchemeTypo(url) {
+  return /^[a-z][a-z0-9+.-]*:(?!\/\/|\d)/i.test(String(url).trim());
+}
+
+/** `url` as a site root — origin + path, no query, no trailing slash — or null when it is not http(s) or has a scheme typo. */
 export function normalizeSite(url) {
+  if (hasSchemeTypo(url)) return null;
   let u;
   try {
     u = new URL(String(url).trim());
@@ -60,8 +66,7 @@ const MOODLE_PATHS = ['/course/', '/login/', '/my/', '/admin/', '/mod/'];
  * @returns {string[]}  empty when `url` is not an http(s) URL or has a scheme typo
  */
 export function candidateRoots(url) {
-  // A `scheme:` not followed by `//` or a port digit is a typo (`http:/x`, `mailto:a@b.c`), not a host.
-  if (/^[a-z][a-z0-9+.-]*:(?!\/\/|\d)/i.test(url.trim())) return [];
+  if (hasSchemeTypo(url)) return [];
   const pasted = normalizeSite(/^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? url : `https://${url}`);
   if (!pasted) return [];
   const u = new URL(pasted);

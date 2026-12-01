@@ -313,6 +313,28 @@ test('with no site configured, auth and listing answer moodle_site_not_configure
   assert.equal(list.body.code, 'moodle_site_not_configured');
 });
 
+test('/config refuses a scheme typo like the probe does, and keeps the site', async () => {
+  setCurrentSite('https://a.ac.il');
+  for (const bad of ['http:/x', 'https:x.ac.il', 'x.ac.il']) {
+    const res = fakeRes();
+    await handleConfig({ body: { moodle_site: bad } }, res);
+    assert.deepEqual(
+      [res.code, res.body.code, res.body.params],
+      [400, 'invalid_request', { field: 'moodle_site' }],
+    );
+    assert.equal(currentSite(), 'https://a.ac.il');
+  }
+  for (const [given, stored] of [
+    ['https://x', 'https://x'],
+    ['https://x.ac.il/moodle/', 'https://x.ac.il/moodle'],
+  ]) {
+    const res = fakeRes();
+    await handleConfig({ body: { moodle_site: given } }, res);
+    assert.equal(res.code, 200);
+    assert.equal(currentSite(), stored);
+  }
+});
+
 test('the same site is a no-op; another one keeps the token for switching back', async () => {
   const A = 'https://a.ac.il';
   setCurrentSite(A);
