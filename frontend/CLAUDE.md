@@ -72,4 +72,5 @@ There are no sub-services under `frontend/` — this is the only CLAUDE.md.
 - A hover hint is `<Tooltip>`, never a DOM `title` ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §Styling).
 - Hooks and components keep a narrow surface: more than ~5 returned fields or ~5 props is a design smell —
   split it or reconsider the boundary.
+- Multi-window use is unsupported: a raw database write or delete that sends no notify leaves a second window stale ([docs/SERVICES.md](docs/SERVICES.md) §`database.ts`).
 - When a change makes these docs stale, update them in the same pass.

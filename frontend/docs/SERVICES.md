@@ -61,6 +61,11 @@ stream's final line with `{originalKept}` and reporting progress from the lines 
 Neither reports the arrival: the import store does.
 `setLectureDone` is one call for both directions: `PUT` marks a lecture studied, `DELETE` reverts it. `setAssignmentDone` does the same for an assignment (`…/assignments/{a}/done`).
 
+**Known gap: multiple windows.** Multi-window use is not supported. Two raw database routes send no notify, so a second
+window showing the same lecture stays stale until its next refresh: `DELETE …/files/{name}` (`deleteFile`, used by step
+rotation) and `PUT …/video` (`uploadVideo`, `uploadVideoWithProgress`; the backend notifies only if auto-run then starts a
+step). The summary and assignment-doc writes broadcast `tree` server-side.
+
 ## `runtime.ts` — the Electron preload bridge
 
 The one file declaring `window.faststudy` (a second `declare global` would not compile), read through
