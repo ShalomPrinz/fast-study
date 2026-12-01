@@ -47,7 +47,7 @@ async function attach(page, lecture, resources) {
     const card = recordingCard(page, title);
     await card.getByLabel('Attach material to').fill(lecture);
     await card.locator('.recording-download-btn').click();
-    await expect(card.getByText('In course')).toBeVisible({ timeout: 15_000 });
+    await expect(card.getByText(`In ${lecture}`)).toBeVisible({ timeout: 15_000 });
   }
 }
 
@@ -114,6 +114,22 @@ test('materials of three types show their original names, and Summarize sends on
 
   const uploads = await geminiUploads();
   expect(uploads.map((u) => u.mimeType)).toEqual(['text/plain']);
+});
+
+test('a material held by one lecture reads "Also in" it for another, and downloads there', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const [A, B] = ['שיעור 8', 'שיעור 9'];
+
+  await attach(page, A, [PPTX]);
+  const card = recordingCard(page, PPTX.title);
+  await card.getByLabel('Attach material to').fill(B);
+  await expect(card.getByText(`Also in ${A}`)).toBeVisible();
+  await expect(card.getByText(`In ${B}`)).toHaveCount(0);
+  await card.locator('.recording-download-btn').click();
+  await expect(card.getByText(`In ${B}`)).toBeVisible({ timeout: 15_000 });
+  await expectOwnBytes(B, [PPTX]);
 });
 
 test('a lecture whose only material is unsupported is not materials-only and cannot be summarised', async ({
