@@ -21,7 +21,7 @@ import {
 } from '@/shared/utils/url'
 import { ConnectionError, createClient, failureError } from './http'
 import { reportVideoArrived } from './backend'
-import { reportConnectionError } from './serviceHealth'
+import { reportConnectionError, reportServiceAnswered } from './serviceHealth'
 import { DATABASE_URL, secretHeaders } from './runtime'
 import { readImportResult } from '@/shared/utils/videoImportStream'
 
@@ -190,7 +190,7 @@ export async function importVideo(
     // A body read that dies mid-stream (service restart) is a lost connection, like a fetch rejection.
     if (err instanceof TypeError) {
       const ce = new ConnectionError('database service', DATABASE_URL, err)
-      reportConnectionError()
+      reportConnectionError(DATABASE_URL)
       throw ce
     }
     throw err
@@ -215,6 +215,7 @@ export function uploadVideoWithProgress(
       if (e.lengthComputable) opts.onProgress(e.loaded, e.total)
     }
     xhr.onload = () => {
+      reportServiceAnswered(DATABASE_URL)
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve()
         return
@@ -224,7 +225,7 @@ export function uploadVideoWithProgress(
     }
     xhr.onerror = () => {
       const err = new ConnectionError('database service', DATABASE_URL)
-      reportConnectionError()
+      reportConnectionError(DATABASE_URL)
       reject(err)
     }
     xhr.onabort = () => reject(new DOMException('Aborted', 'AbortError'))

@@ -23,8 +23,15 @@ same way when `backend/` relays it through a pipeline error and the status is go
 `serviceHealth.ts` and rethrows. The report is skipped while the OS sleeps and for 5 s after it wakes
 (`connectionsQuiet()`, `runtime.ts`): Chromium fails in-flight requests on resume, so those are expected;
 the throw is unchanged. `serviceHealth.ts` is the store behind `app/ServiceBanner`, a sticky, dismissible
-strip atop the content column; it shows on a report or on the launcher's `services.onStopped` push (never
-quieted) and returns after a dismissal on the next one. Where `services.restart` exists (packaged) the
+strip atop the content column; it shows on a report (keyed by the service's base URL) or on the launcher's
+`services.onStopped` push (never quieted) and returns after a dismissal on the next one. It also hides on its
+own: **answered** means any HTTP response from the service (a 4xx/5xx proves it is up; only a network failure
+does not), an XHR upload's `onload` of any status, or the `/events` stream's `open` (after an error, the
+browser's own reconnect, not a request we add). An answer clears only its own service, so the banner stays
+while another one's last outcome is a failure; a stopped push clears only on Dismiss or restart. Nothing
+probes: there is no timer and no health request, the store learns only from requests the app
+already sends (`nextHealth` is the pure decision). The downloader's own streams and its `fetchJobs`/`fetchRuns`
+resyncs neither report nor answer. Where `services.restart` exists (packaged) the
 banner has a Restart button, which asks first when a pipeline run, overview generation, download job or
 section run is live (`useRunnerStatus`, `useAnyJobActive`, `useAnyRunActive`); without the bridge it only says to restart the app.
 Call sites add no connection handling
@@ -126,7 +133,7 @@ it fails the build rather than upload to the wrong release. The plugin links no 
 ## `events.ts` and `toaster.ts`
 
 `events.ts` is a module-level singleton over `${databaseUrl}/events`, opened on the first subscriber and
-closed on the last, consumed only through `useNotify`. `subscribeNotify(cb, topics?)` parses each event's `data` once and calls `cb` with the subscriber's topics the event carried (pure `matchTopics`); untagged, unknown-topic and unparsable events and every `open` call every subscriber with all its topics, so a reconnect resyncs. A stream `error` calls `reportConnectionError()`, so a database service that cannot be reached raises the banner.
+closed on the last, consumed only through `useNotify`. `subscribeNotify(cb, topics?)` parses each event's `data` once and calls `cb` with the subscriber's topics the event carried (pure `matchTopics`); untagged, unknown-topic and unparsable events and every `open` call every subscriber with all its topics, so a reconnect resyncs. A stream `error` reports the database URL as failed, so a service that cannot be reached raises the banner, and the next `open` reports it answered.
 
 `toaster.ts` is the one `react-toastify` import (its CSS too) and hosts every toast shape — new shapes get
 a helper here. `ToastContainer` is mounted in `App` above the init gate, since a toast with no mounted

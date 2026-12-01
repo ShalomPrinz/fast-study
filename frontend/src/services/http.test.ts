@@ -2,7 +2,10 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { createClient, isConnectionError, type ConnectionError, type RequestError } from './http'
 
 const { reportConnectionError } = vi.hoisted(() => ({ reportConnectionError: vi.fn() }))
-vi.mock('@/services/serviceHealth', () => ({ reportConnectionError }))
+vi.mock('@/services/serviceHealth', () => ({
+  reportConnectionError,
+  reportServiceAnswered: () => {},
+}))
 
 const BASE = 'http://svc.test'
 

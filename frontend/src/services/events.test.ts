@@ -170,7 +170,10 @@ describe('matchTopics', () => {
 describe('stream errors', () => {
   it('reports a connection error when the stream errors', async () => {
     const report = vi.fn()
-    vi.doMock('./serviceHealth', () => ({ reportConnectionError: report }))
+    vi.doMock('./serviceHealth', () => ({
+      reportConnectionError: report,
+      reportServiceAnswered: () => {},
+    }))
     const { subscribeNotify } = await importEvents()
     subscribeNotify(vi.fn())
     FakeEventSource.instances[0].fire('error')

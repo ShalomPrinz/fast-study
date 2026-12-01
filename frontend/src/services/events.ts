@@ -3,7 +3,7 @@
 // Topic vocabulary and contract: database/docs/EVENTS.md.
 import { databaseUrl } from './database'
 import { withSecretParam } from './runtime'
-import { reportConnectionError } from './serviceHealth'
+import { reportConnectionError, reportServiceAnswered } from './serviceHealth'
 
 export const TOPICS = ['runner', 'tree', 'settings', 'drive'] as const
 export type Topic = (typeof TOPICS)[number]
@@ -44,7 +44,13 @@ export function matchTopics(
 
 // A stream that cannot connect is a service down, same as a failed request; the browser retries on its own.
 function onError() {
-  reportConnectionError()
+  reportConnectionError(databaseUrl)
+}
+
+// The browser's own retry reaching the service again; the app sends nothing extra for it.
+function onOpen(e: Event) {
+  reportServiceAnswered(databaseUrl)
+  dispatch(e)
 }
 
 function dispatch(e?: Event) {
@@ -62,7 +68,7 @@ export function subscribeNotify(cb: Callback, topics?: readonly Topic[]): () => 
   if (!es) {
     es = new EventSource(withSecretParam(`${databaseUrl}/events`))
     es.addEventListener('notify', dispatch)
-    es.addEventListener('open', dispatch) // an open carries no data, so it refires everyone
+    es.addEventListener('open', onOpen) // an open carries no data, so it refires everyone
     es.addEventListener('error', onError)
   }
 
@@ -70,7 +76,7 @@ export function subscribeNotify(cb: Callback, topics?: readonly Topic[]): () => 
     subscribers.delete(sub)
     if (subscribers.size === 0 && es) {
       es.removeEventListener('notify', dispatch)
-      es.removeEventListener('open', dispatch)
+      es.removeEventListener('open', onOpen)
       es.removeEventListener('error', onError)
       es.close()
       es = null
