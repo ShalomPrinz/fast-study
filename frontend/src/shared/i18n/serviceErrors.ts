@@ -463,6 +463,9 @@ const TOAST_SENTENCE = msg({ message: '{subject} because {reason}.' })
 // own direction without reordering the words around it — the plain-string form of `<bdi>`.
 const isolate = (value: string) => `\u2068${value}\u2069`
 
+// User-chosen names a failure's params can carry; third-party `detail` text is isolated by its renderer.
+const NAME_KEYS = ['name', 'lecture', 'course', 'assignment', 'title', 'folder', 'file']
+
 // One sentence naming the failed step, what it ran on and why, for a transient Gemini failure's toast;
 // null for any other code, which keeps the lead + headline form.
 export function failedRunSentence(failure: ServiceFailure, run: FailedRun): string | null {
@@ -529,7 +532,11 @@ function present(params: ErrorParams, code?: string | null): ErrorParams {
       .filter(([, v]) => v != null)
       .map(([k, v]) => [
         k,
-        modelKeys.includes(k) && typeof v === 'string' ? modelDisplayName(v) : v,
+        modelKeys.includes(k) && typeof v === 'string'
+          ? modelDisplayName(v)
+          : NAME_KEYS.includes(k) && typeof v === 'string'
+            ? isolate(v)
+            : v,
       ]),
   )
 }

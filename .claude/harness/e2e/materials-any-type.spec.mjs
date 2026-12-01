@@ -8,6 +8,7 @@ import {
   expect,
   geminiUploads,
   harness,
+  iso,
   providers,
   reseed,
   reset,
@@ -184,7 +185,7 @@ test('an attached material over 10 MB fails Summarize until it is switched off',
     timeout: 45_000,
   });
   await expect(error).toContainText(
-    'summary.md came out empty. Run the step that creates it again.',
+    `${iso('summary.md')} came out empty. Run the step that creates it again.`,
   );
   await expect(error).not.toContainText('over 10 MB');
 });

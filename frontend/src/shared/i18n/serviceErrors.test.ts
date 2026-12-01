@@ -311,6 +311,11 @@ describe('failedRunSentence', () => {
     expect(failedRunSentence({ message: 'x' }, lecture)).toBeNull()
   })
 
+  it('isolates a name inside any coded headline, not only the toast sentence', () => {
+    const out = resolveServiceError(fail('name_taken', { name: 'Calculus' }))
+    expect(out.headline).toContain('\u2068Calculus\u2069')
+  })
+
   it('isolates each name so a mixed-script sentence keeps its order', () => {
     const sentence = failedRunSentence(fail('gemini_overloaded', { model: 'gemini-x' }), lecture)!
     for (const name of ['Lecture 3', 'Calculus', 'gemini-x']) {
