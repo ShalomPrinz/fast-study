@@ -63,19 +63,19 @@ msgstr "\"<0>{lecture}</0>\" ב\"<1>{course}</1>\""
 
 #. placeholder {0}: inputs.files
 #. placeholder {1}: inputs.summaries
-#: src/features/lectures/AssignmentView.tsx:244
+#: src/features/lectures/AssignmentView.tsx:246
 msgid "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 msgstr "{0, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}} · {1, plural, one {סיכום אחד} two {# סיכומים} other {# סיכומים}}"
 
 #. placeholder {0}: pending.length
-#: src/features/runner/RunnerView.tsx:481
+#: src/features/runner/RunnerView.tsx:483
 msgid "{0, plural, one {# lecture has work left} other {# lectures have work left}}"
 msgstr "{0, plural, one {הרצאה אחת לא הושלמה} two {# הרצאות לא הושלמו} other {# הרצאות לא הושלמו}}"
 
 #. placeholder {0}: header.count
 #. placeholder {0}: lectureRuns.length
-#: src/features/runner/RunnerView.tsx:312
-#: src/features/runner/RunnerView.tsx:354
+#: src/features/runner/RunnerView.tsx:314
+#: src/features/runner/RunnerView.tsx:356
 msgid "{0, plural, one {# lecture running} other {# lectures running}}"
 msgstr "{0, plural, one {הרצאה אחת בעיבוד} two {# הרצאות בעיבוד} other {# הרצאות בעיבוד}}"
 
@@ -626,7 +626,7 @@ msgstr "ספק צ'אט AI"
 msgid "All"
 msgstr "הכול"
 
-#: src/features/runner/RunnerView.tsx:342
+#: src/features/runner/RunnerView.tsx:344
 msgid "All caught up — every lecture is finished."
 msgstr "הכול מעודכן — כל ההרצאות הושלמו."
 
@@ -732,7 +732,7 @@ msgstr "מטלה · {assignment}"
 msgid "Assignment material copied — paste it in the chat with Ctrl+V."
 msgstr "חומר המטלה הועתק — הדבק אותו בצ'אט עם Ctrl+V."
 
-#: src/features/lectures/AssignmentView.tsx:241
+#: src/features/lectures/AssignmentView.tsx:243
 msgid "Assignment Solution"
 msgstr "פתרון המטלה"
 
@@ -758,7 +758,7 @@ msgstr "הקבצים המצורפים השתנו מאז הסיכום"
 msgid "Audio"
 msgstr "שמע"
 
-#: src/features/runner/RunnerView.tsx:442
+#: src/features/runner/RunnerView.tsx:444
 msgid "Audio only"
 msgstr "שמע בלבד"
 
@@ -770,15 +770,15 @@ msgstr "מחליף אוטומטית למודל אחר: מ-{from} ל-{to}."
 msgid "Auto-remove files from computer"
 msgstr "הסרה אוטומטית של קבצים מהמחשב"
 
-#: src/features/runner/RunnerView.tsx:301
+#: src/features/runner/RunnerView.tsx:303
 msgid "Auto-run: audio only"
 msgstr "הרצה אוטומטית: שמע בלבד"
 
-#: src/features/runner/RunnerView.tsx:302
+#: src/features/runner/RunnerView.tsx:304
 msgid "Auto-run: off"
 msgstr "הרצה אוטומטית: כבויה"
 
-#: src/features/runner/RunnerView.tsx:300
+#: src/features/runner/RunnerView.tsx:302
 msgid "Auto-run: the whole pipeline"
 msgstr "הרצה אוטומטית: כל השלבים"
 
@@ -825,7 +825,7 @@ msgstr "דפדפן להורדת הקלטות"
 msgid "Building the PDF took too long and was stopped after {seconds} seconds."
 msgstr "בניית ה-PDF נמשכה יותר מדי זמן ונעצרה אחרי {seconds} שניות."
 
-#: src/features/lectures/AssignmentView.tsx:166
+#: src/features/lectures/AssignmentView.tsx:168
 msgid "Can't change the inputs while a document is being generated"
 msgstr "אי אפשר לשנות את הקלטים בזמן יצירת מסמך"
 
@@ -1078,15 +1078,15 @@ msgstr "לחץ על צילום מסך כדי להגדיל אותו."
 msgid "Click the puzzle-piece icon next to the address bar, then click the pin beside FastStudy. Its icon now stays in the toolbar."
 msgstr "לחץ על סמל חלק הפאזל שליד שורת הכתובת, ואז על הנעץ שליד FastStudy. הסמל שלה יישאר מעכשיו בסרגל הכלים."
 
-#: src/features/lectures/components/StudyDoneButton.tsx:57
+#: src/features/lectures/components/StudyDoneButton.tsx:61
 msgid "Click to mark this assignment as not done"
 msgstr "לחץ כדי לסמן שעוד לא סיימת את המטלה הזו"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:60
+#: src/features/lectures/components/StudyDoneButton.tsx:64
 msgid "Click to mark this lecture as not done"
 msgstr "לחץ כדי לסמן שעוד לא סיימת את ההרצאה הזו"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:59
+#: src/features/lectures/components/StudyDoneButton.tsx:63
 msgid "Click to mark this recitation as not done"
 msgstr "לחץ כדי לסמן שעוד לא סיימת את התרגול הזה"
 
@@ -1462,8 +1462,8 @@ msgctxt "privacy policy"
 msgid "Decline"
 msgstr "סירוב"
 
-#: src/features/lectures/components/MaterialChip.tsx:122
-#: src/features/lectures/components/MaterialChip.tsx:125
+#: src/features/lectures/components/MaterialChip.tsx:124
+#: src/features/lectures/components/MaterialChip.tsx:127
 msgid "Delete {name}"
 msgstr "מחיקת {name}"
 
@@ -1506,7 +1506,7 @@ msgstr "סגור"
 msgid "Do nothing — I'll start runs myself"
 msgstr "לא לעשות דבר — אתחיל הרצות בעצמי"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:70
+#: src/features/lectures/components/StudyDoneButton.tsx:74
 #: src/features/tour/TourCallout.tsx:85
 msgid "Done"
 msgstr "סיימתי"
@@ -1933,8 +1933,8 @@ msgstr "פתרון מלא — {assignment}"
 msgid "Gemini 4 Hydrogen is now the default model. You can change the model any time in Settings."
 msgstr "Gemini 4 Hydrogen הוא כעת מודל ברירת המחדל. אפשר להחליף מודל בכל עת בהגדרות."
 
-#: src/features/lectures/AssignmentView.tsx:164
-#: src/features/lectures/components/MaterialChip.tsx:76
+#: src/features/lectures/AssignmentView.tsx:166
+#: src/features/lectures/components/MaterialChip.tsx:78
 msgid "Gemini can't read this file type"
 msgstr "Gemini לא יכול לקרוא סוג קובץ כזה"
 
@@ -2398,7 +2398,7 @@ msgstr "העברת הווידאו נכשלה. המקור נשמר בתיקיית
 msgid "Name in the course"
 msgstr "השם בקורס"
 
-#: src/features/lectures/AssignmentView.tsx:212
+#: src/features/lectures/AssignmentView.tsx:214
 msgid "Needs the desktop app"
 msgstr "דורש את אפליקציית שולחן העבודה"
 
@@ -2414,7 +2414,7 @@ msgstr "קורס חדש"
 msgid "Newer version available"
 msgstr "יש גרסה חדשה יותר"
 
-#: src/features/runner/RunnerView.tsx:438
+#: src/features/runner/RunnerView.tsx:440
 msgid "Next"
 msgstr "הבאה"
 
@@ -2558,7 +2558,7 @@ msgstr "עדיין לא נבחרה אוניברסיטה. בחר אותה בהג�
 msgid "No video was captured on that Zoom page. The passcode or the player may need a manual start."
 msgstr "לא זוהה וידאו בדף ה-Zoom הזה. ייתכן שצריך להזין קוד גישה או להפעיל את הנגן ידנית."
 
-#: src/features/runner/RunnerView.tsx:276
+#: src/features/runner/RunnerView.tsx:278
 msgid "None"
 msgstr "אין"
 
@@ -2588,12 +2588,12 @@ msgstr "לא בקורס"
 msgid "not provided"
 msgstr "חסר"
 
-#: src/features/runner/RunnerView.tsx:476
+#: src/features/runner/RunnerView.tsx:478
 msgid "Not queued"
 msgstr "לא בתור"
 
-#: src/features/lectures/AssignmentView.tsx:169
-#: src/features/lectures/components/MaterialChip.tsx:81
+#: src/features/lectures/AssignmentView.tsx:171
+#: src/features/lectures/components/MaterialChip.tsx:83
 msgid "Not sent to Gemini"
 msgstr "לא נשלח ל-Gemini"
 
@@ -2614,7 +2614,7 @@ msgstr "לא נמצאו תוצאות לחיפוש הזה"
 msgid "Nothing new in this course."
 msgstr "אין חדש בקורס הזה."
 
-#: src/features/runner/RunnerView.tsx:319
+#: src/features/runner/RunnerView.tsx:321
 msgid "Nothing running"
 msgstr "אין הרצאות בעיבוד"
 
@@ -2634,8 +2634,8 @@ msgstr "אין מה לשלוח ל-Gemini — סמן קובץ או בחר חומ�
 msgid "Nothing was found to analyze in this course."
 msgstr "לא נמצא חומר לניתוח בקורס הזה."
 
-#: src/features/runner/RunnerView.tsx:314
-#: src/features/runner/RunnerView.tsx:350
+#: src/features/runner/RunnerView.tsx:316
+#: src/features/runner/RunnerView.tsx:352
 msgid "Now running"
 msgstr "בעיבוד עכשיו"
 
@@ -2664,7 +2664,7 @@ msgstr "אפשר לטעון רק פלייליסטים של YouTube, לא של {h
 msgid "Open"
 msgstr "פתיחה"
 
-#: src/features/lectures/components/MaterialChip.tsx:90
+#: src/features/lectures/components/MaterialChip.tsx:92
 msgid "Open {name}"
 msgstr "פתיחת {name}"
 
@@ -2688,7 +2688,7 @@ msgstr "פתיחת דף התוספים של Chrome"
 msgid "Open Edge's extensions page"
 msgstr "פתיחת דף התוספים של Edge"
 
-#: src/features/lectures/AssignmentView.tsx:175
+#: src/features/lectures/AssignmentView.tsx:177
 msgid "Open file"
 msgstr "פתיחת הקובץ"
 
@@ -2790,13 +2790,13 @@ msgstr "אחר…"
 msgid "Outdated PDF"
 msgstr "PDF לא עדכני"
 
-#: src/features/lectures/AssignmentView.tsx:183
-#: src/features/lectures/AssignmentView.tsx:188
+#: src/features/lectures/AssignmentView.tsx:185
+#: src/features/lectures/AssignmentView.tsx:190
 msgid "Over 10 MB — generating might fail while this is attached"
 msgstr "מעל 10 MB — היצירה עלולה להיכשל כל עוד הקובץ מצורף"
 
-#: src/features/lectures/components/MaterialChip.tsx:94
-#: src/features/lectures/components/MaterialChip.tsx:98
+#: src/features/lectures/components/MaterialChip.tsx:96
+#: src/features/lectures/components/MaterialChip.tsx:100
 msgid "Over 10 MB — Summarize will fail while this is attached"
 msgstr "מעל 10 MB — הסיכום ייכשל כל עוד הקובץ מצורף"
 
@@ -2874,7 +2874,7 @@ msgid "Pipeline"
 msgstr "שלבים"
 
 #: src/features/lectures/MainView.tsx:235
-#: src/features/runner/RunnerView.tsx:282
+#: src/features/runner/RunnerView.tsx:284
 msgid "Pipeline already running"
 msgstr "ההרצאה כבר בעיבוד"
 
@@ -2900,7 +2900,7 @@ msgstr "שאלות אפשר לשלוח לדף ה-issues של הפרויקט ב-G
 
 #: src/features/downloads/components/FolderJobList.tsx:78
 #: src/features/downloads/components/ManualDownload.tsx:492
-#: src/features/runner/RunnerView.tsx:411
+#: src/features/runner/RunnerView.tsx:413
 msgid "Queued"
 msgstr "בתור"
 
@@ -3151,17 +3151,17 @@ msgstr "הרצת השלבים הנותרים"
 msgid "Run the whole pipeline"
 msgstr "להריץ את כל השלבים"
 
-#: src/features/runner/RunnerView.tsx:488
+#: src/features/runner/RunnerView.tsx:490
 msgid "Run these now"
 msgstr "הרצה עכשיו"
 
 #. placeholder {0}: header.current
 #. placeholder {1}: header.total
-#: src/features/runner/RunnerView.tsx:310
+#: src/features/runner/RunnerView.tsx:312
 msgid "Running · lecture {0} of {1}"
 msgstr "בעיבוד · הרצאה {0} מתוך {1}"
 
-#: src/features/runner/RunnerView.tsx:328
+#: src/features/runner/RunnerView.tsx:330
 #: src/shared/sidebar/Sidebar.tsx:84
 msgid "Running pipelines"
 msgstr "עיבוד הרצאות"
@@ -3274,11 +3274,11 @@ msgstr "בחירת הכול"
 msgid "Select all in this section"
 msgstr "בחירת כל היחידה"
 
-#: src/features/lectures/AssignmentView.tsx:201
+#: src/features/lectures/AssignmentView.tsx:203
 msgid "Send {name} to Gemini"
 msgstr "לשלוח את {name} ל-Gemini"
 
-#: src/features/lectures/components/MaterialChip.tsx:111
+#: src/features/lectures/components/MaterialChip.tsx:113
 msgid "Send {name} to Gemini with the summary"
 msgstr "שליחת {name} ל-Gemini עם הסיכום"
 
@@ -3286,11 +3286,11 @@ msgstr "שליחת {name} ל-Gemini עם הסיכום"
 msgid "Send error reports"
 msgstr "שליחת דיווחי שגיאות"
 
-#: src/features/lectures/AssignmentView.tsx:168
+#: src/features/lectures/AssignmentView.tsx:170
 msgid "Sent to Gemini"
 msgstr "נשלח ל-Gemini"
 
-#: src/features/lectures/components/MaterialChip.tsx:80
+#: src/features/lectures/components/MaterialChip.tsx:82
 msgid "Sent to Gemini with the summary"
 msgstr "נשלח ל-Gemini עם הסיכום"
 
@@ -3316,7 +3316,7 @@ msgstr "כמה הקלטות יורדו לאותה הרצאה ({names}). שנה �
 msgid "Show captcha window"
 msgstr "הצגת חלון החידה"
 
-#: src/features/lectures/AssignmentView.tsx:219
+#: src/features/lectures/AssignmentView.tsx:221
 msgid "Show in folder"
 msgstr "הצגה בתיקייה"
 
@@ -3550,7 +3550,7 @@ msgstr "תהליך ההורדה הזה כבר לא קיים."
 msgid "That is not a Google Drive file link: {url}."
 msgstr "זה אינו קישור לקובץ ב-Google Drive: {url}."
 
-#: src/features/runner/RunnerView.tsx:293
+#: src/features/runner/RunnerView.tsx:295
 msgid "That lecture is no longer queued"
 msgstr "ההרצאה הזו כבר לא בתור"
 
@@ -3755,7 +3755,7 @@ msgstr "תהליך ההורדה בוטל. הרץ את הפלייליסט שוב 
 msgid "the run was cancelled. Run the section again to pick them up."
 msgstr "תהליך ההורדה בוטל. הרץ את היחידה שוב כדי להשלים אותן."
 
-#: src/features/runner/RunnerView.tsx:416
+#: src/features/runner/RunnerView.tsx:418
 msgid "the runner takes these in order"
 msgstr "ההרצות מתבצעות לפי הסדר"
 
@@ -3885,7 +3885,7 @@ msgstr "לאחר מכן {0} ייווצר מחדש."
 msgid "These materials are over {limit_mb} MB: {files}. Turn them off for the summary, then try again."
 msgstr "החומרים האלה גדולים מ-{limit_mb} MB: {files}. כבה אותם בסיכום ונסה שוב."
 
-#: src/features/runner/RunnerView.tsx:510
+#: src/features/runner/RunnerView.tsx:512
 msgid "These won't start until you run them."
 msgstr "הן לא יתחילו עד שתריץ אותן."
 
@@ -4190,6 +4190,11 @@ msgstr "ממתין לסיום איחוד אחר"
 #: src/features/course-overview/components/GenerateAllButton.tsx:47
 msgid "Waiting for the course's lectures to load"
 msgstr "ממתין לטעינת ההרצאות של הקורס"
+
+#: src/features/lectures/AssignmentView.tsx:164
+#: src/features/lectures/components/MaterialChip.tsx:76
+msgid "Waiting for the supported file types"
+msgstr "ממתין לסוגי הקבצים הנתמכים"
 
 #: src/features/downloads/components/AccountStatus.tsx:181
 msgid "waiting for you to solve the captcha"

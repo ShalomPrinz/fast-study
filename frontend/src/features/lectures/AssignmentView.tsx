@@ -160,13 +160,15 @@ To start, reply with a single sentence asking me to paste the question I want to
                     const canSupport = supported !== null && materialSupported(f, supported)
                     const attached = materialAttached(f, supported)
                     const switchHint =
-                      !canSupport && supported !== null
-                        ? t`Gemini can't read this file type`
-                        : locked
-                          ? t`Can't change the inputs while a document is being generated`
-                          : attached
-                            ? t`Sent to Gemini`
-                            : t`Not sent to Gemini`
+                      supported === null
+                        ? t`Waiting for the supported file types`
+                        : !canSupport
+                          ? t`Gemini can't read this file type`
+                          : locked
+                            ? t`Can't change the inputs while a document is being generated`
+                            : attached
+                              ? t`Sent to Gemini`
+                              : t`Not sent to Gemini`
                     return (
                       <li key={f.name} className="assignment-file" data-testid="assignment-file">
                         <Icon icon="file" />
