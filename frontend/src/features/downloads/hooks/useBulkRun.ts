@@ -9,7 +9,12 @@ import type { Item } from '@/features/downloads/services/autoDownloader'
 import { saveZoomPasscode } from '@/features/downloads/services/autoDownloader'
 import type { RunTarget, SectionRun } from '@/features/downloads/services/downloadServer'
 import { cancelRun, resumeRun, startSectionRun } from '@/features/downloads/services/downloadServer'
-import { useJobsByRef } from '@/features/downloads/contexts/DownloadJobsContext'
+import type { JobsByRef } from '@/features/downloads/contexts/DownloadJobsContext'
+import {
+  getJobsByRef,
+  isRowStarting,
+  useJobsByRef,
+} from '@/features/downloads/contexts/DownloadJobsContext'
 import type { RowEdit, RowLock } from '@/features/downloads/contexts/RowEditsContext'
 import { resolveRow, useRowEditsDispatch } from '@/features/downloads/contexts/RowEditsContext'
 import { useSectionRun } from '@/features/downloads/contexts/SectionRunsContext'
@@ -24,6 +29,7 @@ import type { BulkRunState } from '@/features/downloads/utils/runStatus'
 import {
   bulkRunState,
   collidingNames,
+  hasRunningJob,
   summarize,
   targetOf,
 } from '@/features/downloads/utils/runStatus'
@@ -90,7 +96,13 @@ export function useBulkRun(
 
   async function start(queue: Item[], gated: boolean) {
     if (!runKey) return
-    const built = buildTargets(queue, { ...read(), courses, course, runner })
+    const built = buildTargets(queue, {
+      ...read(),
+      courses,
+      course,
+      runner,
+      jobsByRef: getJobsByRef(),
+    })
     if (!built.length) return
     // Refused rather than deduped: which row should own the name is the user's call.
     const clashes = collidingNames(built)
@@ -161,7 +173,7 @@ export function useBulkRun(
 }
 
 // The queue, resolved once at submit, with the verdicts only the page can give because they read
-// the live tree or the runner: already on disk, already known unsupported, and pipeline-locked.
+// the live tree, runner or jobs: already on disk, already known unsupported, pipeline-locked, downloading.
 function buildTargets(
   queue: Item[],
   ctx: {
@@ -170,9 +182,10 @@ function buildTargets(
     courses: Course[]
     course: string
     runner: RunnerStatus | null
+    jobsByRef: JobsByRef
   },
 ): RunTarget[] {
-  const { edits, locks, courses, course, runner } = ctx
+  const { edits, locks, courses, course, runner, jobsByRef } = ctx
   return queue.map((item) => {
     const { name, kind } = resolveRow(item, edits[item.ref], courses, course, locks[item.ref])
     const target = targetOf(item, name, kind)
@@ -188,7 +201,10 @@ function buildTargets(
           : [name, ...splitSiblings(name, kind, courses, course)]
     // A run never overwrites, so a target that would replace a stored video is skipped too — and so
     // is one whose lecture the pipeline is running or queued on, as a single row refuses it.
+    // A row whose own download is running, or just clicked and not yet a job, is skipped too.
     if (
+      hasRunningJob(jobsByRef, course, item.ref) ||
+      isRowStarting(course, item.ref) ||
       hasResource(item, name, kind, courses, course) ||
       overwritesVideo(item, name, kind, courses, course) ||
       lands.some((n) => isLectureRenameLocked(runner, course, n, kind))

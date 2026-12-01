@@ -27,6 +27,11 @@ function targetJobs(
   return jobsForTarget(jobsForRef(jobsByRef, course, target.ref), target.name, target.kind)
 }
 
+// Whether the row's own download is still going (queued reads as running), so a run must not start a second one.
+export function hasRunningJob(jobsByRef: JobsByRef, course: string, ref: string): boolean {
+  return jobsForRef(jobsByRef, course, ref).some((j) => j.status === 'running')
+}
+
 // A queue leaf as a target, before its disposition: the row's resolved name and kind, its best-known
 // media, and auto's `moodle` flag, which lets the server fail later Moodle rows after a captcha timeout.
 export function targetOf(item: Item, name: string, kind: Kind): Omit<RunTarget, 'disposition'> {

@@ -9,6 +9,7 @@ import {
   captchaTimeoutCount,
   upstreamErrorCount,
   collidingNames,
+  hasRunningJob,
   anyRunBusy,
   runBusy,
   notStartedCount,
@@ -216,6 +217,25 @@ describe('collidingNames', () => {
       target({ ref: 'r5', disposition: 'unsupported', media: 'unsupported' }),
     ]
     expect(collidingNames(targets)).toEqual([])
+  })
+})
+
+describe('hasRunningJob', () => {
+  it('is true for a running or queued job on the ref', () => {
+    expect(hasRunningJob(groupJobsByRef([job({ id: 'a' })]), 'Algebra', 'r1')).toBe(true)
+    expect(
+      hasRunningJob(groupJobsByRef([job({ id: 'a', status: 'queued' })]), 'Algebra', 'r1'),
+    ).toBe(true)
+  })
+
+  it('is false for settled jobs, another ref or another course', () => {
+    const jobs = groupJobsByRef([
+      job({ id: 'a', status: 'done' }),
+      job({ id: 'b', status: 'error' }),
+      job({ id: 'c', ref: 'r2' }),
+      job({ id: 'd', course: 'Logic' }),
+    ])
+    expect(hasRunningJob(jobs, 'Algebra', 'r1')).toBe(false)
   })
 })
 

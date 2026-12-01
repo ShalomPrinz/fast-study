@@ -9,6 +9,7 @@ import {
 } from '@/features/downloads/services/autoDownloader'
 import { downloadItem } from '@/features/downloads/services/downloadServer'
 import type { JobProgress } from '@/features/downloads/contexts/DownloadJobsContext'
+import { markRowStarting } from '@/features/downloads/contexts/DownloadJobsContext'
 import type { PasscodePromptProps } from '@/features/downloads/components/PasscodePrompt'
 import { toastDownloadError, toastLectureBusy } from '@/features/downloads/utils/downloadErrors'
 import { applyRenames } from '@/features/downloads/utils/renames'
@@ -83,10 +84,16 @@ export function useRecordingDownload({
       toastLectureBusy(busy)
       return
     }
+    // Until the POST settles the row has no job yet, which a section's "Download all" must still see.
+    const settle = markRowStarting(args.course, args.ref)
+    let startedJob = false
     try {
       // The row's `moodle` flag decides, as it does the row's disabled state (`rowLocked`).
       const send = () => downloadItem(args)
-      const { media, renames, captchaSolved } = await (item.moodle ? withMoodleLock(send) : send())
+      const { media, renames, captchaSolved, jobIds } = await (item.moodle
+        ? withMoodleLock(send)
+        : send())
+      startedJob = jobIds.length > 0
       // An accepted whole-row download un-skips the row; a clip retry is not a new start.
       if (!args.only) void unskipForDownload(courses, args.course, [args.ref])
       resolveMedia(args.ref, media)
@@ -110,6 +117,8 @@ export function useRecordingDownload({
         setResult('fail')
         toastDownloadError(name, err)
       }
+    } finally {
+      settle(startedJob)
     }
   }
 
