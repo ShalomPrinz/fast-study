@@ -401,6 +401,7 @@ export default function SettingsView() {
                       id="geminiKey"
                       visible={view('geminiKey')}
                       disabled={!ready('geminiKey')}
+                      reason={t`Enter the Gemini API key first`}
                       onApprove={() => approve('geminiKey')}
                     >
                       <ApiKeyField
@@ -416,6 +417,7 @@ export default function SettingsView() {
                       id="groqKey"
                       visible={view('groqKey')}
                       disabled={!ready('groqKey')}
+                      reason={t`Enter the Groq API key first`}
                       onApprove={() => approve('groqKey')}
                     >
                       <ApiKeyField
@@ -465,6 +467,7 @@ export default function SettingsView() {
                 id="dataRoot"
                 visible={view('dataRoot')}
                 disabled={!ready('dataRoot')}
+                reason={t`Enter a data folder first`}
                 onApprove={() => approve('dataRoot')}
               >
                 <DataRootField
@@ -482,6 +485,7 @@ export default function SettingsView() {
                 id="drive"
                 visible={view('drive')}
                 disabled={!ready('drive')}
+                reason={t`Enter a Drive folder first`}
                 onApprove={() => approve('drive')}
               >
                 <DriveFields
@@ -511,6 +515,7 @@ export default function SettingsView() {
                 id="site"
                 visible={view('site')}
                 disabled={!ready('site')}
+                reason={t`Choose a different university site first`}
                 onApprove={() => approve('site')}
               >
                 <MoodleSiteField
@@ -544,6 +549,7 @@ export default function SettingsView() {
                 id="retry"
                 visible={view('retry')}
                 disabled={!ready('retry')}
+                reason={t`Enter whole numbers within the allowed range first`}
                 onApprove={() => approve('retry')}
               >
                 {/* The switch saves at once; the two numbers wait for Approve. */}

@@ -3,6 +3,7 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import type { CourseStructure } from '@/services/settings'
 import { setCourseLecturesOnly } from '@/services/database'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
+import Tooltip from '@/shared/components/Tooltip'
 import Select from '@/shared/components/Select'
 import { toastFailure } from '@/shared/utils/failure'
 import { checklistState } from '../utils/courseStructure'
@@ -56,6 +57,7 @@ export default function CourseStructureField({
 }
 
 function CourseChecklist() {
+  const { t } = useLingui()
   const { courses, refreshUntil } = useCourseTreeContext()
   const [pending, setPending] = useState<string | null>(null)
 
@@ -82,17 +84,19 @@ function CourseChecklist() {
     <ul className="course-structure-list" data-course-structure="list">
       {courses.map((c) => (
         <li key={c.name}>
-          <label className="settings-check">
-            <input
-              type="checkbox"
-              checked={c.lectures_only}
-              disabled={pending !== null}
-              onChange={(e) => void toggle(c.name, e.target.checked)}
-            />
-            <span className="settings-check-text">
-              <bdi>{c.name}</bdi>
-            </span>
-          </label>
+          <Tooltip content={pending !== null ? t`Saving the change…` : undefined}>
+            <label className="settings-check">
+              <input
+                type="checkbox"
+                checked={c.lectures_only}
+                disabled={pending !== null}
+                onChange={(e) => void toggle(c.name, e.target.checked)}
+              />
+              <span className="settings-check-text">
+                <bdi>{c.name}</bdi>
+              </span>
+            </label>
+          </Tooltip>
         </li>
       ))}
     </ul>

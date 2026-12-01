@@ -45,9 +45,8 @@ export default function StepRow({ step }: { step: OverviewStep }) {
 
   const modifier = exists ? ' overview-phase--done' : stepRunning ? ' overview-phase--running' : ''
 
-  // While the branch runs every phase is busy, not blocked, so none gets a hint.
   const tip = bs.running
-    ? undefined
+    ? t`Overview is already running for this course`
     : !exists
       ? t`Generate this step first`
       : t`Re-generate from ${stepLabel}`

@@ -132,7 +132,13 @@ To start, reply with a single sentence asking me to paste the question I want to
           </span>
         }
         actions={
-          <StudyDoneButton course={course} lecture={assignment} kind="assignment" done={done} />
+          <StudyDoneButton
+            key={`${course}/${assignment}`}
+            course={course}
+            lecture={assignment}
+            kind="assignment"
+            done={done}
+          />
         }
       />
       <div className="page-body ai-split-body">
@@ -156,9 +162,11 @@ To start, reply with a single sentence asking me to paste the question I want to
                     const switchHint =
                       !canSupport && supported !== null
                         ? t`Gemini can't read this file type`
-                        : attached
-                          ? t`Sent to Gemini`
-                          : t`Not sent to Gemini`
+                        : locked
+                          ? t`Can't change the inputs while a document is being generated`
+                          : attached
+                            ? t`Sent to Gemini`
+                            : t`Not sent to Gemini`
                     return (
                       <li key={f.name} className="assignment-file" data-testid="assignment-file">
                         <Icon icon="file" />

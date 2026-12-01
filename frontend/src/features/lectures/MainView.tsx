@@ -400,7 +400,9 @@ export default function MainView() {
                 </Tooltip>
               )}
             {control === 'rotate' && step && (
-              <Tooltip content={inputRemoved ?? t`Rotate ${file}`}>
+              <Tooltip
+                content={inputRemoved ?? (inflight ? t`Step already running` : t`Rotate ${file}`)}
+              >
                 <button
                   className="pipeline-icon-btn"
                   aria-label={t`Rotate ${file}`}
@@ -417,7 +419,16 @@ export default function MainView() {
               </span>
             )}
             {control === 'run' && step && (
-              <Tooltip content={inputRemoved ?? (prereqMet ? undefined : t`Create ${input} first`)}>
+              <Tooltip
+                content={
+                  inputRemoved ??
+                  (prereqMet
+                    ? inflight
+                      ? t`Step already running`
+                      : undefined
+                    : t`Create ${input} first`)
+                }
+              >
                 <button
                   className="btn btn--ghost"
                   onClick={() => handleStep(step)}
@@ -556,7 +567,13 @@ To start, reply with a single sentence â€” "What do you want to learn first?" â€
         actions={
           <>
             {compactActions && <LectureActionsMenu actions={headerActions} />}
-            <StudyDoneButton course={course} lecture={lecture} kind={kind} done={done} />
+            <StudyDoneButton
+              key={`${course}/${lecture}/${kind}`}
+              course={course}
+              lecture={lecture}
+              kind={kind}
+              done={done}
+            />
             {hasActions && <RunRemainingButton inflight={inflight} onClick={handleRunRemaining} />}
           </>
         }

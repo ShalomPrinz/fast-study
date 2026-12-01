@@ -3,6 +3,7 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import { connectDrive, disconnectDrive, fetchDriveStatus, type DriveStatus } from '@/services/drive'
 import { openExternalUrl } from '@/services/open'
 import Icon from '@/shared/components/Icon'
+import Tooltip from '@/shared/components/Tooltip'
 import { useNotify } from '@/shared/hooks/useNotify'
 import { failureNode } from '@/shared/utils/failure'
 import '@/styles/button.css'
@@ -115,9 +116,11 @@ export default function DriveConnection() {
               <Icon icon="check" />
               <Trans>Drive connected</Trans>
             </span>
-            <button className="btn btn--ghost" disabled={busy} onClick={() => void disconnect()}>
-              {busy ? t`disconnecting…` : t`Disconnect`}
-            </button>
+            <Tooltip content={busy ? t`Disconnecting Drive…` : undefined}>
+              <button className="btn btn--ghost" disabled={busy} onClick={() => void disconnect()}>
+                {busy ? t`disconnecting…` : t`Disconnect`}
+              </button>
+            </Tooltip>
           </>
         )}
         {state === 'disconnected' && (
@@ -125,9 +128,11 @@ export default function DriveConnection() {
             <span className="chip chip--neutral">
               <Trans>not connected</Trans>
             </span>
-            <button className="btn btn--ghost" disabled={busy} onClick={() => void connect()}>
-              {busy ? t`connecting…` : t`Connect`}
-            </button>
+            <Tooltip content={busy ? t`Connecting Drive…` : undefined}>
+              <button className="btn btn--ghost" disabled={busy} onClick={() => void connect()}>
+                {busy ? t`connecting…` : t`Connect`}
+              </button>
+            </Tooltip>
           </>
         )}
       </div>

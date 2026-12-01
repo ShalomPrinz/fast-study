@@ -1,8 +1,8 @@
 import Tooltip from '@/shared/components/Tooltip'
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { Link } from 'react-router-dom'
-import type { InFlightEntry, Kind, Lecture } from '@/types'
+import type { InFlightEntry, Kind, Lecture, QueueEntry } from '@/types'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { useAutoRun, useDriveEnabled } from '@/shared/contexts/SettingsContext'
@@ -27,7 +27,7 @@ import { toast, toastInitResult } from '@/services/toaster'
 import { toastFailure } from '@/shared/utils/failure'
 import { assignmentRoute, lectureRoute } from '@/shared/utils/url'
 import { assignmentStepLabel } from './utils/assignmentSteps'
-import { notQueued, notQueuedState, notQueuedTitle } from './utils/notQueued'
+import { notQueued, notQueuedState, notQueuedTitle, optimisticQueue } from './utils/notQueued'
 import {
   canMoveToFront,
   headerState,
@@ -241,9 +241,30 @@ export default function RunnerView() {
 
   const header = headerState(status)
   const inFlight = (status?.inFlight ?? []).filter(isPipelineRun)
-  const queue = status?.queue ?? []
   const waiting = waitingRetries(status?.errors ?? {})
+  // "Run these now" moves the not-queued rows into the queue at once; the answer to `/run-all` drops the guess.
+  const [guess, setGuess] = useState<QueueEntry[]>([])
+  const realQueue = status?.queue ?? []
+  // A guessed row the real queue already holds (a status landed mid-call) is not shown twice.
+  const queue = [
+    ...realQueue,
+    ...guess.filter(
+      (g) =>
+        !realQueue.some(
+          (r) => r.course === g.course && r.lecture === g.lecture && r.kind === g.kind,
+        ),
+    ),
+  ]
   const pending = notQueued(courses, [...queue, ...waiting], inFlight, driveEnabled)
+
+  async function runAllNow() {
+    setGuess(optimisticQueue(pending))
+    try {
+      await trigger()
+    } finally {
+      setGuess([])
+    }
+  }
 
   // Assignments never take the focus card: it reads a lecture's files and timing.
   const lectureRuns = inFlight.filter(isLectureRun)
@@ -407,7 +428,7 @@ export default function RunnerView() {
                           kind={entry.kind}
                           state="pending"
                           onActivate={
-                            canMoveToFront(i)
+                            i < realQueue.length && canMoveToFront(i)
                               ? () => void bumpToFront(entry.course, entry.lecture, entry.kind)
                               : undefined
                           }
@@ -463,7 +484,7 @@ export default function RunnerView() {
                             other="# lectures have work left"
                           />
                         </span>
-                        <button className="btn btn--primary" onClick={() => void trigger()}>
+                        <button className="btn btn--primary" onClick={() => void runAllNow()}>
                           <Trans>Run these now</Trans>
                         </button>
                       </span>

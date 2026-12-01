@@ -59,3 +59,8 @@ export function notQueuedTitle(
   const error = errors[inFlightKey(item.course, item.lecture, item.kind)]
   return error && !isFiguresError(error) ? serviceErrorText(error) : undefined
 }
+
+/** The queue rows "Run these now" shows before `/run-all` answers: the not-queued rows, in order, at full depth. */
+export function optimisticQueue(pending: PendingLecture[]): QueueEntry[] {
+  return pending.map((p) => ({ ...p, depth: 'full' }))
+}

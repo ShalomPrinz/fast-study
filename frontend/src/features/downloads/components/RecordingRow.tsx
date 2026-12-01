@@ -333,7 +333,15 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
               <Icon icon="check" />
               {material ? <Trans>In {effectiveName}</Trans> : <Trans>In course</Trans>}
             </span>
-            <Tooltip content={inPipeline ? busyTitle : (lockedTitle ?? t`Download again`)}>
+            <Tooltip
+              content={
+                pending
+                  ? t`Starting the download…`
+                  : inPipeline
+                    ? busyTitle
+                    : (lockedTitle ?? t`Download again`)
+              }
+            >
               <button
                 className="pipeline-icon-btn"
                 onClick={onDownloadClick}
@@ -362,11 +370,13 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
             )}
             <Tooltip
               content={
-                unsupported
-                  ? t`The downloader can't fetch this file`
-                  : inPipeline
-                    ? busyTitle
-                    : lockedTitle
+                pending
+                  ? t`Starting the download…`
+                  : unsupported
+                    ? t`The downloader can't fetch this file`
+                    : inPipeline
+                      ? busyTitle
+                      : lockedTitle
               }
             >
               <button
