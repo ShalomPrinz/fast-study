@@ -2752,10 +2752,6 @@ msgstr "Previous match"
 msgid "Privacy policy"
 msgstr "Privacy policy"
 
-#: src/features/lectures/sidebar/tree/LectureItem.tsx:138
-msgid "Processing"
-msgstr "Processing"
-
 #: src/features/settings/components/PrivacyPolicyModal.tsx:200
 msgid "Questions go to the project's GitHub issues page: <0>github.com/ShalomPrinz/fast-study/issues</0>"
 msgstr "Questions go to the project's GitHub issues page: <0>github.com/ShalomPrinz/fast-study/issues</0>"

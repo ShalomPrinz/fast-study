@@ -2752,10 +2752,6 @@ msgstr "ההתאמה הקודמת"
 msgid "Privacy policy"
 msgstr "מדיניות פרטיות"
 
-#: src/features/lectures/sidebar/tree/LectureItem.tsx:138
-msgid "Processing"
-msgstr "מעבד"
-
 #: src/features/settings/components/PrivacyPolicyModal.tsx:200
 msgid "Questions go to the project's GitHub issues page: <0>github.com/ShalomPrinz/fast-study/issues</0>"
 msgstr "שאלות אפשר לשלוח לדף ה-issues של הפרויקט ב-GitHub: <0>github.com/ShalomPrinz/fast-study/issues</0>"
