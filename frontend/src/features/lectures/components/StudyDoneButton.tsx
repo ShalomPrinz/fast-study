@@ -42,8 +42,12 @@ export default function StudyDoneButton({
           : setLectureDone(course, lecture, target, kind))
       } catch (e) {
         toastFailure(e)
-        // A newer click owns the display; only the last one reverts to the tree's value.
-        if (id === latest.current) setOptimistic(null)
+        // A newer click owns the display; only the last one reverts, after the tree catches up with any
+        // earlier click that did land (its own refresh was skipped as not latest).
+        if (id === latest.current) {
+          await refreshCourses()
+          if (id === latest.current) setOptimistic(null)
+        }
         return
       }
       if (id !== latest.current) return

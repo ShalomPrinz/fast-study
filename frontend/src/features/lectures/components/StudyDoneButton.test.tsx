@@ -51,4 +51,19 @@ describe('StudyDoneButton', () => {
     await waitFor(() => expect(setLectureDone).toHaveBeenCalledTimes(2))
     expect(setLectureDone.mock.calls.map((c) => c[2])).toEqual([true, false])
   })
+
+  it('reconciles with the tree when the last click fails after an earlier one landed', async () => {
+    let finish!: () => void
+    refreshCourses.mockImplementation(() => new Promise<void>((r) => (finish = r)))
+    setLectureDone.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('x'))
+    render(<StudyDoneButton course="c" lecture="l" kind="lecture" done={false} />)
+    fireEvent.click(screen.getByRole('button'))
+    fireEvent.click(screen.getByRole('button'))
+    await waitFor(() => expect(refreshCourses).toHaveBeenCalledTimes(1))
+    // The override holds until the tree has the first click's value.
+    expect(pressed()).toBe('false')
+    expect(toastFailure).toHaveBeenCalledTimes(1)
+    finish()
+    refreshCourses.mockImplementation(async () => {})
+  })
 })
