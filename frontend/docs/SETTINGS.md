@@ -183,6 +183,7 @@ stored (where they can be, below) and a data folder. The university is asked but
 without a Moodle account still gets in; the downloads page nudges toward it instead ([DOWNLOADS.md](DOWNLOADS.md)).
 Nothing is preselected, since a wrong guess would sign a student in to someone else's Moodle. An
 unreachable store shows the app anyway: a downed service is not an unconfigured install.
+The wall refetches its options on every `settings`/untagged notify until they load, so a returning backend fills it in without a reload.
 
 The wall also offers the language (so the rest reads in it) and the Drive toggle (so the account is
 connected now, not mid-run); neither blocks, and Drive's folder is required only while it is on. Auto-run
