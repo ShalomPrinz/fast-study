@@ -11,6 +11,8 @@ import {
   recitationTrack,
   type TrackItem,
 } from '@/features/lectures/utils/courseTree'
+import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
+import { isLectureRunning } from '@/features/lectures/utils/renameLock'
 import { holdsFile } from '@/features/lectures/utils/lectureProgress'
 import { trackProgress } from '@/features/lectures/utils/studyProgress'
 import Icon from '@/shared/components/Icon'
@@ -35,6 +37,7 @@ export default function LectureItem({
   const { selected, onSelect } = useSelection()
   const { courses } = useCourseTreeContext()
   const upload = usePendingUpload()
+  const { status } = useRunnerStatus()
 
   const [dragOver, setDragOver] = useState(false)
 
@@ -47,6 +50,8 @@ export default function LectureItem({
   // The same set that locks a rename is the one the mark gives way to a spinner for.
   const renameLocked = rename.locked
   const pendingName = rename.pendingName
+  // Only a lecture being worked on is labelled; one waiting in line shows the spinner alone.
+  const processing = isLectureRunning(status, course.name, lecture.name, kind)
   const current = trackProgress(
     list === 'recitation' ? recitationTrack(course) : lectureTrack(course),
   ).current
@@ -128,7 +133,7 @@ export default function LectureItem({
           <span className="lecture-name" dir="auto">
             {pendingName ?? lecture.name}
           </span>
-          {renameLocked && (
+          {processing && (
             <span className="lecture-status">
               <Trans>Processing</Trans>
             </span>
