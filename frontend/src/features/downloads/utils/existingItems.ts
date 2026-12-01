@@ -64,8 +64,51 @@ export function materialSourceHeld(ref: string, courses: Course[], course: strin
   return allNodes(courses, course).some((l) => l.materials.some((m) => m.source === ref))
 }
 
-// The single "already on disk" rule for the green row, bulk skip and landed check. A video matches its
-// stored source, else the named lecture only while its video has no source; docs/DOWNLOADS.md has the rest.
+// Whether the named node itself holds a material from this discovery row — the material row's own green
+// state, per target, where `materialSourceHeld` is the course-wide rule bulk skip and the New view use.
+export function materialHeldAt(
+  ref: string,
+  name: string,
+  kind: Kind,
+  courses: Course[],
+  course: string,
+): boolean {
+  return materialsOf(name, kind, courses, course).some((m) => m.source === ref)
+}
+
+// Every node of the course holding a material from this discovery row, lectures first.
+export function materialHolders(
+  ref: string,
+  courses: Course[],
+  course: string,
+): { name: string; kind: Kind }[] {
+  const node = courses.find((c) => c.name === course)
+  const held = (l: Lecture) => l.materials.some((m) => m.source === ref)
+  return [
+    ...(node?.lectures ?? []).filter(held).map((l) => ({ name: l.name, kind: 'lecture' as Kind })),
+    ...(node?.recitations ?? [])
+      .filter(held)
+      .map((l) => ({ name: l.name, kind: 'recitation' as Kind })),
+  ]
+}
+
+// The name an unedited material row should show: `guess` when it already holds the ref, else the first
+// holder of the row's kind (any holder in a lectures-only course), else `guess`.
+export function holderSuggestion(
+  ref: string,
+  guess: string,
+  kind: Kind | undefined,
+  courses: Course[],
+  course: string,
+): string {
+  const names = materialHolders(ref, courses, course)
+    .filter((h) => kind === undefined || h.kind === kind)
+    .map((h) => h.name)
+  return names.includes(guess) ? guess : (names[0] ?? guess)
+}
+
+// The "already on disk" rule for bulk skip and landed check (a material row's green is per target,
+// `materialHeldAt`); docs/DOWNLOADS.md has the rest.
 export function hasResource(
   item: { ref?: string; media: Media; resolvedMedia?: Media | ResolvedMedia },
   name: string,

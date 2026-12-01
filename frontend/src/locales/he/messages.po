@@ -145,7 +145,7 @@ msgid "{0} / {count}"
 msgstr "{0} / {count}"
 
 #. placeholder {0}: job.title
-#: src/features/downloads/components/RecordingRow.tsx:204
+#: src/features/downloads/components/RecordingRow.tsx:218
 msgid "{0} already exists in {course}. Download again and overwrite?"
 msgstr "{0} כבר קיים ב{course}. להוריד שוב ולדרוס?"
 
@@ -230,11 +230,11 @@ msgstr "{deleteName} יימחק."
 msgid "{doneCount} of {stageCount} complete"
 msgstr "{doneCount} מתוך {stageCount} הושלמו"
 
-#: src/features/downloads/components/RecordingRow.tsx:185
+#: src/features/downloads/components/RecordingRow.tsx:199
 msgid "{effectiveName} already exists in {course}. Download again and overwrite?"
 msgstr "{effectiveName} כבר קיים ב{course}. להוריד שוב ולדרוס?"
 
-#: src/features/downloads/components/RecordingRow.tsx:193
+#: src/features/downloads/components/RecordingRow.tsx:207
 msgid "{effectiveName} may split into parts that overwrite existing {existing} in {course}. Download anyway?"
 msgstr "{effectiveName} עשוי להתפצל לחלקים שידרסו את {existing} הקיימים ב{course}. להוריד בכל זאת?"
 
@@ -275,7 +275,7 @@ msgstr "{file} לא נמצא בסקירת הקורס."
 msgid "{file} was not found."
 msgstr "{file} לא נמצא."
 
-#: src/features/downloads/components/RecordingRow.tsx:289
+#: src/features/downloads/components/RecordingRow.tsx:303
 msgid "{fileCount, plural, one {# file} other {# files}}"
 msgstr "{fileCount, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}}"
 
@@ -312,7 +312,7 @@ msgstr "{lectures, plural, one {בהרצאה אחת} two {ב-# הרצאות} oth
 msgid "{locked, plural, one {# lecture was skipped: a file is open in another program. Close it and press Apply under “Disk space” again.} other {# lectures were skipped: a file is open in another program. Close it and press Apply under “Disk space” again.}}"
 msgstr "{locked, plural, one {דילגנו על הרצאה אחת: קובץ שלה פתוח בתוכנה אחרת. סגור אותו ולחץ שוב על \"החל\" תחת \"מקום במחשב\".} two {דילגנו על # הרצאות: קובץ שלהן פתוח בתוכנה אחרת. סגור אותו ולחץ שוב על \"החל\" תחת \"מקום במחשב\".} other {דילגנו על # הרצאות: קובץ שלהן פתוח בתוכנה אחרת. סגור אותו ולחץ שוב על \"החל\" תחת \"מקום במחשב\".}}"
 
-#: src/features/downloads/components/RecordingRow.tsx:294
+#: src/features/downloads/components/RecordingRow.tsx:308
 msgid "{materialCount, plural, one {# material} other {# materials}}"
 msgstr "{materialCount, plural, one {חומר אחד} two {# חומרים} other {# חומרים}}"
 
@@ -658,6 +658,10 @@ msgstr "כבר נוצר."
 msgid "Already up to date"
 msgstr "כבר מעודכן"
 
+#: src/features/downloads/components/RecordingRow.tsx:401
+msgid "Also in {alsoInNames}"
+msgstr "קיים גם ב: {alsoInNames}"
+
 #: src/features/downloads/components/ManualDownload.tsx:188
 #: src/features/downloads/components/ManualDownload.tsx:202
 msgid "An import into this lecture is already running"
@@ -696,7 +700,7 @@ msgstr "אישור"
 msgid "Are you sure you want to re-generate?"
 msgstr "בטוח שאתה רוצה ליצור מחדש?"
 
-#: src/features/downloads/components/RecordingRow.tsx:280
+#: src/features/downloads/components/RecordingRow.tsx:294
 msgid "Assignment"
 msgstr "מטלה"
 
@@ -722,7 +726,7 @@ msgstr "מטלות"
 msgid "At the top of the page, turn on the \"Developer mode\" switch. A row of new buttons appears."
 msgstr "בראש הדף, הפעל את המתג \"מצב פיתוח\". תופיע שורה של כפתורים חדשים."
 
-#: src/features/downloads/components/RecordingRow.tsx:280
+#: src/features/downloads/components/RecordingRow.tsx:294
 msgid "Attach material to"
 msgstr "צירוף חומר אל"
 
@@ -801,7 +805,7 @@ msgstr "דפדפן להורדת הקלטות"
 msgid "Building the PDF took too long and was stopped after {seconds} seconds."
 msgstr "בניית ה-PDF נמשכה יותר מדי זמן ונעצרה אחרי {seconds} שניות."
 
-#: src/features/downloads/components/RecordingRow.tsx:149
+#: src/features/downloads/components/RecordingRow.tsx:163
 msgid "Can't change while downloading"
 msgstr "לא ניתן לשנות בזמן הורדה"
 
@@ -809,7 +813,7 @@ msgstr "לא ניתן לשנות בזמן הורדה"
 msgid "Can't download {name} while it's being processed or waiting in line"
 msgstr "אי אפשר להוריד את {name} בזמן עיבוד או המתנה בתור"
 
-#: src/features/downloads/components/RecordingRow.tsx:157
+#: src/features/downloads/components/RecordingRow.tsx:171
 msgid "Can't download while this lecture is being processed or waiting in line"
 msgstr "אי אפשר להוריד כשההרצאה הזו בעיבוד או ממתינה בתור"
 
@@ -854,8 +858,8 @@ msgstr "ביטול ניסיון חוזר"
 #: src/features/downloads/components/ManualDownload.tsx:507
 #: src/features/downloads/components/ManualImportList.tsx:129
 #: src/features/downloads/components/RecordingJobList.tsx:63
-#: src/features/downloads/components/RecordingRow.tsx:306
-#: src/features/downloads/components/RecordingRow.tsx:346
+#: src/features/downloads/components/RecordingRow.tsx:320
+#: src/features/downloads/components/RecordingRow.tsx:360
 msgid "Cancelled"
 msgstr "בוטל"
 
@@ -1446,7 +1450,7 @@ msgstr "הושלם"
 
 #: src/features/downloads/components/ManualDownload.tsx:398
 #: src/features/downloads/components/RecordingJobList.tsx:77
-#: src/features/downloads/components/RecordingRow.tsx:370
+#: src/features/downloads/components/RecordingRow.tsx:384
 msgid "Download"
 msgstr "הורדה"
 
@@ -1458,8 +1462,8 @@ msgstr "הורדת הרצאה"
 msgid "Download a recording"
 msgstr "הורדת הקלטה"
 
-#: src/features/downloads/components/RecordingRow.tsx:322
-#: src/features/downloads/components/RecordingRow.tsx:327
+#: src/features/downloads/components/RecordingRow.tsx:336
+#: src/features/downloads/components/RecordingRow.tsx:341
 msgid "Download again"
 msgstr "הורדה מחדש"
 
@@ -1490,8 +1494,8 @@ msgstr "הורדת הנבחרים ({0})"
 
 #: src/features/downloads/components/FolderJobList.tsx:88
 #: src/features/downloads/components/ManualDownload.tsx:502
-#: src/features/downloads/components/RecordingRow.tsx:307
-#: src/features/downloads/components/RecordingRow.tsx:368
+#: src/features/downloads/components/RecordingRow.tsx:321
+#: src/features/downloads/components/RecordingRow.tsx:382
 msgid "Downloaded ✓"
 msgstr "הורד ✓"
 
@@ -1501,7 +1505,7 @@ msgstr "את ההקלטות שהורדו ניתן לראות בעמוד ההרצ
 
 #: src/features/downloads/components/FolderJobList.tsx:83
 #: src/features/downloads/components/ManualDownload.tsx:497
-#: src/features/downloads/components/RecordingRow.tsx:312
+#: src/features/downloads/components/RecordingRow.tsx:326
 msgid "Downloading"
 msgstr "מוריד"
 
@@ -1531,7 +1535,7 @@ msgid "Downloading update…"
 msgstr "מוריד עדכון…"
 
 #: src/features/downloads/components/BulkRunControls.tsx:62
-#: src/features/downloads/components/RecordingRow.tsx:302
+#: src/features/downloads/components/RecordingRow.tsx:316
 msgid "Downloading…"
 msgstr "מוריד…"
 
@@ -1699,7 +1703,7 @@ msgstr "מחלץ שמע"
 msgid "failed"
 msgstr "נכשל"
 
-#: src/features/downloads/components/RecordingRow.tsx:304
+#: src/features/downloads/components/RecordingRow.tsx:318
 msgid "Failed ✗"
 msgstr "נכשל ✗"
 
@@ -1767,7 +1771,7 @@ msgstr "השימוש של FastStudy במידע שמתקבל מ-Google APIs וה�
 msgid "File from computer"
 msgstr "קובץ מהמחשב"
 
-#: src/features/downloads/components/RecordingRow.tsx:232
+#: src/features/downloads/components/RecordingRow.tsx:246
 msgid "File type"
 msgstr "סוג קובץ"
 
@@ -2006,7 +2010,11 @@ msgstr "אם Edge מציג את FastStudy עם שגיאה, פתח את <0>{url}<
 msgid "Importing the file..."
 msgstr "מייבא את הקובץ..."
 
-#: src/features/downloads/components/RecordingRow.tsx:320
+#: src/features/downloads/components/RecordingRow.tsx:334
+msgid "In {effectiveName}"
+msgstr "כבר ב{effectiveName}"
+
+#: src/features/downloads/components/RecordingRow.tsx:334
 msgid "In course"
 msgstr "כבר בקורס"
 
@@ -2060,7 +2068,7 @@ msgstr "שפה"
 msgid "Last error:"
 msgstr "השגיאה האחרונה:"
 
-#: src/features/downloads/components/RecordingRow.tsx:227
+#: src/features/downloads/components/RecordingRow.tsx:241
 msgid "Last modified on Moodle"
 msgstr "עודכן לאחרונה ב-Moodle"
 
@@ -2069,7 +2077,7 @@ msgid "lecture"
 msgstr "הרצאה"
 
 #: src/features/downloads/components/ManualDownload.tsx:336
-#: src/features/downloads/components/RecordingRow.tsx:253
+#: src/features/downloads/components/RecordingRow.tsx:267
 #: src/features/lectures/components/CourseMaterialBox.tsx:80
 msgid "Lecture"
 msgstr "הרצאה"
@@ -2088,7 +2096,7 @@ msgstr "הרצאה {0}"
 msgid "Lecture and recitation summaries to include with this assignment"
 msgstr "סיכומי הרצאות ותרגולים שיצורפו למטלה"
 
-#: src/features/downloads/components/RecordingRow.tsx:280
+#: src/features/downloads/components/RecordingRow.tsx:294
 msgid "Lecture name"
 msgstr "שם ההרצאה"
 
@@ -2448,7 +2456,7 @@ msgstr "לא מחובר"
 msgid "Not enough data to estimate"
 msgstr "אין מספיק נתונים להערכה"
 
-#: src/features/downloads/components/RecordingRow.tsx:339
+#: src/features/downloads/components/RecordingRow.tsx:353
 msgid "Not in course"
 msgstr "לא בקורס"
 
@@ -2793,7 +2801,7 @@ msgid "recitation"
 msgstr "תרגול"
 
 #: src/features/downloads/components/ManualDownload.tsx:344
-#: src/features/downloads/components/RecordingRow.tsx:260
+#: src/features/downloads/components/RecordingRow.tsx:274
 #: src/features/lectures/components/CourseMaterialBox.tsx:80
 #: src/features/merged-pdfs/components/MergedOrder.tsx:53
 msgid "Recitation"
@@ -2972,7 +2980,7 @@ msgstr "ניסיון חוזר"
 #: src/features/downloads/components/ManualDownload.tsx:521
 #: src/features/downloads/components/ManualImportList.tsx:148
 #: src/features/downloads/components/RecordingJobList.tsx:75
-#: src/features/downloads/components/RecordingRow.tsx:366
+#: src/features/downloads/components/RecordingRow.tsx:380
 msgid "Retry ✗"
 msgstr "ניסיון חוזר ✗"
 
@@ -3032,7 +3040,7 @@ msgstr "שמירה ועדכון PDF"
 msgid "Save anyway"
 msgstr "שמירה בכל זאת"
 
-#: src/features/downloads/components/RecordingRow.tsx:241
+#: src/features/downloads/components/RecordingRow.tsx:255
 msgid "Save as"
 msgstr "שמירה בשם"
 
@@ -3452,7 +3460,7 @@ msgstr "ההורדה נדחתה — תוקף החיבור פג. חבר מחדש 
 msgid "The downloaded file could not be stored."
 msgstr "לא ניתן לשמור את הקובץ שהורד."
 
-#: src/features/downloads/components/RecordingRow.tsx:352
+#: src/features/downloads/components/RecordingRow.tsx:366
 msgid "The downloader can't fetch this file"
 msgstr "אי אפשר להוריד את הקובץ הזה"
 
@@ -3765,7 +3773,7 @@ msgstr "התמונה הזו לא תופיע ב-PDF. השתמש בתמונה מת
 msgid "This isn't a web address. Copy the address from your browser's address bar."
 msgstr "זו לא כתובת אתר. העתק את הכתובת משורת הכתובת של הדפדפן."
 
-#: src/features/downloads/components/RecordingRow.tsx:336
+#: src/features/downloads/components/RecordingRow.tsx:350
 msgid "This lecture holds a different video"
 msgstr "בהרצאה הזו יש סרטון אחר"
 
@@ -3905,7 +3913,7 @@ msgstr "לא ידוע"
 msgid "Unsaved changes"
 msgstr "שינויים שלא נשמרו"
 
-#: src/features/downloads/components/RecordingRow.tsx:61
+#: src/features/downloads/components/RecordingRow.tsx:63
 msgid "Unsupported"
 msgstr "לא נתמך"
 
@@ -3957,7 +3965,7 @@ msgstr "השתמש בחלון שנפתח באתר האוניברסיטה, או �
 msgid "Use your university account, the browser extension, or a link."
 msgstr "אפשר להשתמש בחשבון האוניברסיטה, בתוסף לדפדפן או באמצעות קישור."
 
-#: src/features/downloads/components/RecordingRow.tsx:60
+#: src/features/downloads/components/RecordingRow.tsx:62
 #: src/features/lectures/constants/pipeline.ts:18
 #: src/features/settings/components/AutoRemoveField.tsx:31
 msgid "Video"
@@ -4072,7 +4080,7 @@ msgstr "עליך לקרוא את מדיניות הפרטיות לפני שתמש
 msgid "You're logged in to {foreignName}. Connecting here logs you out of it."
 msgstr "אתה מחובר לחשבון ב-{foreignName}. התחברות כאן תנתק אותך ממנו."
 
-#: src/features/downloads/components/RecordingRow.tsx:381
+#: src/features/downloads/components/RecordingRow.tsx:395
 msgid "You've finished this assignment."
 msgstr "סיימת את המטלה הזו"
 
