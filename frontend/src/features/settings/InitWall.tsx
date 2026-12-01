@@ -325,7 +325,19 @@ export default function InitWall({ stored: initial, onDone }: Props) {
               <Trans>Fill in the fields above to continue.</Trans>
             </p>
           )}
-          <Tooltip content={missing.length > 0 ? t`Fill in the required fields first` : undefined}>
+          <Tooltip
+            content={
+              saving
+                ? t`Saving your settings…`
+                : siteChecking
+                  ? t`Checking the university site…`
+                  : !options
+                    ? t`Loading the settings options…`
+                    : missing.length > 0
+                      ? t`Fill in the required fields first`
+                      : undefined
+            }
+          >
             <button
               className="btn btn--primary"
               data-testid="init-wall-submit"

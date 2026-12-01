@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Trans } from '@lingui/react/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
+import Tooltip from '@/shared/components/Tooltip'
 import { useAuthStatus } from '@/features/downloads/contexts/AuthStatusContext'
 import { showWindow } from '@/features/downloads/services/autoDownloader'
 import { captchaWait } from '@/features/downloads/utils/captchaBanner'
@@ -10,6 +11,7 @@ import '@/styles/button.css'
 // Route-independent: while a FastStudy-opened Chrome window waits on a captcha, a strip atop the content
 // says so and offers to raise that window, which the OS may have left behind the user's work.
 export default function CaptchaBanner() {
+  const { t } = useLingui()
   const { status } = useAuthStatus()
   const [busy, setBusy] = useState(false)
   const wait = captchaWait(status)
@@ -58,14 +60,16 @@ export default function CaptchaBanner() {
           </Trans>
         )}
       </span>
-      <button
-        type="button"
-        className="btn btn--primary captcha-banner-show"
-        disabled={busy}
-        onClick={handleShow}
-      >
-        <Trans>Show captcha window</Trans>
-      </button>
+      <Tooltip content={busy ? t`Opening the captcha window…` : undefined}>
+        <button
+          type="button"
+          className="btn btn--primary captcha-banner-show"
+          disabled={busy}
+          onClick={handleShow}
+        >
+          <Trans>Show captcha window</Trans>
+        </button>
+      </Tooltip>
     </div>
   )
 }

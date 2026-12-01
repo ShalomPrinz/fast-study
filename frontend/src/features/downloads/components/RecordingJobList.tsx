@@ -63,7 +63,7 @@ export function JobProgressBar({
             <Trans>Cancelled</Trans>
           </span>
         )}
-        <Tooltip content={retry.locked}>
+        <Tooltip content={retry.locked ?? (retry.busy ? t`Starting this clip…` : undefined)}>
           <button
             className="btn btn--ghost recording-job-btn"
             onClick={retry.onRetry}
@@ -133,17 +133,19 @@ function StallNote({
   return (
     <div className="recording-stall-note">
       <span>{text}</span>
-      <button
-        className="btn btn--ghost recording-job-btn"
-        onClick={() => void restart()}
-        disabled={busy}
-      >
-        {busy ? (
-          <span className="recording-spinner" />
-        ) : (
-          t({ message: 'Restart', context: 'download' })
-        )}
-      </button>
+      <Tooltip content={busy ? t`Restarting the download…` : undefined}>
+        <button
+          className="btn btn--ghost recording-job-btn"
+          onClick={() => void restart()}
+          disabled={busy}
+        >
+          {busy ? (
+            <span className="recording-spinner" />
+          ) : (
+            t({ message: 'Restart', context: 'download' })
+          )}
+        </button>
+      </Tooltip>
     </div>
   )
 }

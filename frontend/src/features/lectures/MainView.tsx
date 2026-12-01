@@ -400,7 +400,9 @@ export default function MainView() {
                 </Tooltip>
               )}
             {control === 'rotate' && step && (
-              <Tooltip content={inputRemoved ?? t`Rotate ${file}`}>
+              <Tooltip
+                content={inputRemoved ?? (inflight ? t`Step already running` : t`Rotate ${file}`)}
+              >
                 <button
                   className="pipeline-icon-btn"
                   aria-label={t`Rotate ${file}`}
@@ -417,7 +419,16 @@ export default function MainView() {
               </span>
             )}
             {control === 'run' && step && (
-              <Tooltip content={inputRemoved ?? (prereqMet ? undefined : t`Create ${input} first`)}>
+              <Tooltip
+                content={
+                  inputRemoved ??
+                  (prereqMet
+                    ? inflight
+                      ? t`Step already running`
+                      : undefined
+                    : t`Create ${input} first`)
+                }
+              >
                 <button
                   className="btn btn--ghost"
                   onClick={() => handleStep(step)}

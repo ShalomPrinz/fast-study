@@ -36,7 +36,7 @@ export default function AutoRemoveField({ value, onChange, driveEnabled, apply, 
     { id: 'drive', label: t`After the PDF is uploaded to Drive`, disabled: !driveEnabled },
   ]
   const block = autoRemoveBlock(value, driveEnabled)
-  // A busy page (null with a complete form) shows no hint, by design.
+  // A busy page with a complete form (null, no block) asks to wait.
   const applyBlocker =
     apply === 'drive-unsaved'
       ? t`Save the Drive upload first`
@@ -44,7 +44,9 @@ export default function AutoRemoveField({ value, onChange, driveEnabled, apply, 
         ? autoRemoveBlockText(block)
         : apply === 'unchanged'
           ? t`No changes to apply`
-          : undefined
+          : apply === null
+            ? t`Wait for the page to finish saving`
+            : undefined
 
   return (
     <div className="settings-field auto-remove" id="auto-remove">
@@ -93,26 +95,32 @@ export default function AutoRemoveField({ value, onChange, driveEnabled, apply, 
               <Trans>When to remove</Trans>
             </legend>
             {afterOptions.map(({ id, label, disabled }) => (
-              <label
+              <Tooltip
                 key={id}
-                className={`settings-check${disabled ? ' auto-remove-option--disabled' : ''}`}
+                content={
+                  disabled ? t`Turn on the Google Drive upload above to choose this.` : undefined
+                }
               >
-                <input
-                  type="radio"
-                  name="auto-remove-after"
-                  checked={value.after === id}
-                  disabled={disabled}
-                  onChange={() => onChange({ ...value, after: id })}
-                />
-                <span className="settings-check-text">
-                  <span>{label}</span>
-                  {disabled && (
-                    <span className="settings-hint">
-                      <Trans>Turn on the Google Drive upload above to choose this.</Trans>
-                    </span>
-                  )}
-                </span>
-              </label>
+                <label
+                  className={`settings-check${disabled ? ' auto-remove-option--disabled' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="auto-remove-after"
+                    checked={value.after === id}
+                    disabled={disabled}
+                    onChange={() => onChange({ ...value, after: id })}
+                  />
+                  <span className="settings-check-text">
+                    <span>{label}</span>
+                    {disabled && (
+                      <span className="settings-hint">
+                        <Trans>Turn on the Google Drive upload above to choose this.</Trans>
+                      </span>
+                    )}
+                  </span>
+                </label>
+              </Tooltip>
             ))}
             {value.after === null && (
               <span className="settings-hint" data-auto-remove="choose-when">

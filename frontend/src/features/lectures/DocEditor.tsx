@@ -282,7 +282,15 @@ export default function DocEditor({ source }: { source: DocSource }) {
           </Tooltip>
         )}
         <div className="edit-toolbar-actions">
-          <Tooltip content={hasOriginal ? t`Discard all edits` : t`No original saved`}>
+          <Tooltip
+            content={
+              !hasOriginal
+                ? t`No original saved`
+                : generating || loading
+                  ? t`Wait for the PDF update or load to finish`
+                  : t`Discard all edits`
+            }
+          >
             <button
               className="btn btn--ghost edit-restore"
               onClick={() => setConfirmRestore(true)}
@@ -375,13 +383,15 @@ export default function DocEditor({ source }: { source: DocSource }) {
                 icon="warning"
                 error
                 action={
-                  <button
-                    className="btn btn--ghost"
-                    disabled={retrying}
-                    onClick={() => void loadContent(true)}
-                  >
-                    <Trans>Retry</Trans>
-                  </button>
+                  <Tooltip content={retrying ? t`Loading the summary…` : undefined}>
+                    <button
+                      className="btn btn--ghost"
+                      disabled={retrying}
+                      onClick={() => void loadContent(true)}
+                    >
+                      <Trans>Retry</Trans>
+                    </button>
+                  </Tooltip>
                 }
               >
                 {serviceErrorNode(
