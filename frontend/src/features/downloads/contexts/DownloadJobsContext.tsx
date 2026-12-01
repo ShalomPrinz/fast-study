@@ -273,13 +273,13 @@ export function getJobsByRef(): JobsByRef {
 // yet reflected ('posted'): the server holds the job back until auto resolves the item.
 const startingRows = new Map<string, 'posting' | 'posted'>()
 
-// Marks the row as starting; the returned settle clears it at once, or with `startedJob` keeps it until
-// the next `publish` — which either carries the job or proves it gone, so a mark never outlives a refetch.
-export function markRowStarting(course: string, ref: string): (startedJob?: boolean) => void {
+// Marks the row as starting; the returned settle clears it at once, or keeps it until the next `publish`
+// when a returned job id is not yet in the store (a snapshot already carrying them proves the row reflected).
+export function markRowStarting(course: string, ref: string): (jobIds?: readonly string[]) => void {
   const key = rowKey(course, ref)
   startingRows.set(key, 'posting')
-  return (startedJob = false) => {
-    if (startedJob) startingRows.set(key, 'posted')
+  return (jobIds = []) => {
+    if (jobIds.some((id) => !jobsById.has(id))) startingRows.set(key, 'posted')
     else startingRows.delete(key)
   }
 }

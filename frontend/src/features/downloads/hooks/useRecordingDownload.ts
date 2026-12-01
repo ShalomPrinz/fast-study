@@ -86,14 +86,13 @@ export function useRecordingDownload({
     }
     // Until the POST settles the row has no job yet, which a section's "Download all" must still see.
     const settle = markRowStarting(args.course, args.ref)
-    let startedJob = false
+    let jobIds: readonly string[] = []
     try {
       // The row's `moodle` flag decides, as it does the row's disabled state (`rowLocked`).
       const send = () => downloadItem(args)
-      const { media, renames, captchaSolved, jobIds } = await (item.moodle
-        ? withMoodleLock(send)
-        : send())
-      startedJob = jobIds.length > 0
+      const answer = await (item.moodle ? withMoodleLock(send) : send())
+      const { media, renames, captchaSolved } = answer
+      jobIds = answer.jobIds
       // An accepted whole-row download un-skips the row; a clip retry is not a new start.
       if (!args.only) void unskipForDownload(courses, args.course, [args.ref])
       resolveMedia(args.ref, media)
@@ -118,7 +117,7 @@ export function useRecordingDownload({
         toastDownloadError(name, err)
       }
     } finally {
-      settle(startedJob)
+      settle(jobIds)
     }
   }
 

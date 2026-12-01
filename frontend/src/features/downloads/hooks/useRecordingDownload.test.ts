@@ -9,6 +9,7 @@ import {
   type Item,
 } from '@/features/downloads/services/autoDownloader'
 import type { JobProgress } from '@/features/downloads/contexts/DownloadJobsContext'
+import type { DownloadJob } from '@/features/downloads/services/downloadServer'
 import { isRowStarting, publish } from '@/features/downloads/contexts/DownloadJobsContext'
 import { ResolvedMediaContext } from '@/features/downloads/contexts/ResolvedMediaContext'
 import { RowEditsDispatchContext } from '@/features/downloads/contexts/RowEditsContext'
@@ -462,6 +463,29 @@ describe('a row whose download is sent but has no job yet', () => {
     expect(isRowStarting('Algebra', 'row-ref')).toBe(true)
     act(() => publish([], []))
     expect(isRowStarting('Algebra', 'row-ref')).toBe(false)
+  })
+
+  it('clears at once when a snapshot already carrying the job was published before the POST answered', async () => {
+    let finish!: (v: unknown) => void
+    downloadItem.mockReturnValueOnce(new Promise((res) => (finish = res)))
+    const { result } = renderUnderBusyLock(false)
+
+    let done!: Promise<void>
+    act(() => {
+      done = result.current.row.download()
+    })
+    act(() =>
+      publish(
+        [{ id: 'j', ref: 'row-ref', course: 'Algebra', status: 'done' } as unknown as DownloadJob],
+        [],
+      ),
+    )
+    await act(async () => {
+      finish({ media: 'video', jobIds: ['j'], renames: [] })
+      await done
+    })
+    expect(isRowStarting('Algebra', 'row-ref')).toBe(false)
+    act(() => publish([], []))
   })
 
   it('clears at once when the POST started no job', async () => {
