@@ -55,7 +55,7 @@ tooltip is its reason and which shows the `RetryLine` while an automatic retry w
 (`waitingRetries`, `notQueuedState`/`notQueuedTitle`). A failed manual retry toasts nothing; the new record is the answer.
 
 `StudyDoneButton` marks the lecture studied (`--info`, "Done"); once done it turns `--success` with a ✓ and a
-tooltip saying a click reverts it. Done is manual and independent of the pipeline, so it is always enabled.
+tooltip saying a click reverts it. Done is manual and independent of the pipeline, so it is always enabled. A click applies at once (local override of the tree's `done`); requests go out in click order, a failure toasts and reverts, and the refreshed tree then takes over.
 
 **Rotate** deletes a file _and every later file in `PIPELINE`_ that exists, then re-runs its step — why
 it derives from `PIPELINE` order rather than a per-step list. A refused delete (`file_locked`, the file open in the
@@ -187,7 +187,7 @@ a `runner` (or untagged) notify, never polled. `inFlight` covers active steps fr
 `errors` keeps a lecture's last failure after it leaves; `runner.lastError` is an exception that aborted a sweep, distinct from per-step failures. Keys are
 `course||lecture||kind` (`shared/utils/inFlightKey.ts`) and **must mirror `_skey` in
 `backend/pipeline/runner.py`**. `/running` is the whole surface for the queue, the in-flight entries and
-the lectures nothing will pick up; the sidebar row reads only `runner` for its badge.
+the lectures nothing will pick up; the sidebar row reads only `runner` for its badge. "Run these now" moves the not-queued rows into the queue optimistically (`RunnerView`'s `guess`, `optimisticQueue`); the `/run-all` answer or its failure drops the guess, and a row a status already queued shows once.
 An assignment run (`kind: "assignment"`, the name in the `lecture` slot, keyed `course||name||assignment`) is
 never queued: `/running` lists it as a link row after the lecture rows, never as the focus card, with the step
 label from `assignmentStepLabel`; its toast is led by `AssignmentLead` (a transient Gemini code reads as one sentence instead, below). `getAssignmentRun` / `getAssignmentError`

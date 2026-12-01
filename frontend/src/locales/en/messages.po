@@ -63,19 +63,19 @@ msgstr "\"<0>{lecture}</0>\" in \"<1>{course}</1>\""
 
 #. placeholder {0}: inputs.files
 #. placeholder {1}: inputs.summaries
-#: src/features/lectures/AssignmentView.tsx:238
+#: src/features/lectures/AssignmentView.tsx:244
 msgid "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 msgstr "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 
 #. placeholder {0}: pending.length
-#: src/features/runner/RunnerView.tsx:460
+#: src/features/runner/RunnerView.tsx:481
 msgid "{0, plural, one {# lecture has work left} other {# lectures have work left}}"
 msgstr "{0, plural, one {# lecture has work left} other {# lectures have work left}}"
 
 #. placeholder {0}: header.count
 #. placeholder {0}: lectureRuns.length
-#: src/features/runner/RunnerView.tsx:291
-#: src/features/runner/RunnerView.tsx:333
+#: src/features/runner/RunnerView.tsx:312
+#: src/features/runner/RunnerView.tsx:354
 msgid "{0, plural, one {# lecture running} other {# lectures running}}"
 msgstr "{0, plural, one {# lecture running} other {# lectures running}}"
 
@@ -222,11 +222,11 @@ msgstr "{course} · merged PDF {name}"
 msgid "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 msgstr "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 
-#: src/features/lectures/MainView.tsx:709
+#: src/features/lectures/MainView.tsx:715
 msgid "{deleteName} will be deleted."
 msgstr "{deleteName} will be deleted."
 
-#: src/features/lectures/MainView.tsx:598
+#: src/features/lectures/MainView.tsx:604
 msgid "{doneCount} of {stageCount} complete"
 msgstr "{doneCount} of {stageCount} complete"
 
@@ -438,7 +438,7 @@ msgstr "{scope, select, daily {Gemini's daily quota is used up. It resets at mid
 msgid "{stage} · step {stepNumber} of {stepCount}"
 msgstr "{stage} · step {stepNumber} of {stepCount}"
 
-#: src/features/lectures/MainView.tsx:618
+#: src/features/lectures/MainView.tsx:624
 msgid "{stageCount, plural, one {# step} other {# steps}}"
 msgstr "{stageCount, plural, one {# step} other {# steps}}"
 
@@ -626,7 +626,7 @@ msgstr "AI chat provider"
 msgid "All"
 msgstr "All"
 
-#: src/features/runner/RunnerView.tsx:321
+#: src/features/runner/RunnerView.tsx:342
 msgid "All caught up — every lecture is finished."
 msgstr "All caught up — every lecture is finished."
 
@@ -728,7 +728,7 @@ msgstr "Assignment · {assignment}"
 msgid "Assignment material copied — paste it in the chat with Ctrl+V."
 msgstr "Assignment material copied — paste it in the chat with Ctrl+V."
 
-#: src/features/lectures/AssignmentView.tsx:235
+#: src/features/lectures/AssignmentView.tsx:241
 msgid "Assignment Solution"
 msgstr "Assignment Solution"
 
@@ -754,7 +754,7 @@ msgstr "Attachments changed since the summary"
 msgid "Audio"
 msgstr "Audio"
 
-#: src/features/runner/RunnerView.tsx:421
+#: src/features/runner/RunnerView.tsx:442
 msgid "Audio only"
 msgstr "Audio only"
 
@@ -766,15 +766,15 @@ msgstr "Auto changing to another model: {from} to {to}."
 msgid "Auto-remove files from computer"
 msgstr "Auto-remove files from computer"
 
-#: src/features/runner/RunnerView.tsx:280
+#: src/features/runner/RunnerView.tsx:301
 msgid "Auto-run: audio only"
 msgstr "Auto-run: audio only"
 
-#: src/features/runner/RunnerView.tsx:281
+#: src/features/runner/RunnerView.tsx:302
 msgid "Auto-run: off"
 msgstr "Auto-run: off"
 
-#: src/features/runner/RunnerView.tsx:279
+#: src/features/runner/RunnerView.tsx:300
 msgid "Auto-run: the whole pipeline"
 msgstr "Auto-run: the whole pipeline"
 
@@ -821,7 +821,7 @@ msgstr "Browser for downloading recordings"
 msgid "Building the PDF took too long and was stopped after {seconds} seconds."
 msgstr "Building the PDF took too long and was stopped after {seconds} seconds."
 
-#: src/features/lectures/AssignmentView.tsx:160
+#: src/features/lectures/AssignmentView.tsx:166
 msgid "Can't change the inputs while a document is being generated"
 msgstr "Can't change the inputs while a document is being generated"
 
@@ -1074,15 +1074,15 @@ msgstr "Click any screenshot to enlarge it."
 msgid "Click the puzzle-piece icon next to the address bar, then click the pin beside FastStudy. Its icon now stays in the toolbar."
 msgstr "Click the puzzle-piece icon next to the address bar, then click the pin beside FastStudy. Its icon now stays in the toolbar."
 
-#: src/features/lectures/components/StudyDoneButton.tsx:41
+#: src/features/lectures/components/StudyDoneButton.tsx:57
 msgid "Click to mark this assignment as not done"
 msgstr "Click to mark this assignment as not done"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:44
+#: src/features/lectures/components/StudyDoneButton.tsx:60
 msgid "Click to mark this lecture as not done"
 msgstr "Click to mark this lecture as not done"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:43
+#: src/features/lectures/components/StudyDoneButton.tsx:59
 msgid "Click to mark this recitation as not done"
 msgstr "Click to mark this recitation as not done"
 
@@ -1502,7 +1502,7 @@ msgstr "Dismiss"
 msgid "Do nothing — I'll start runs myself"
 msgstr "Do nothing — I'll start runs myself"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:54
+#: src/features/lectures/components/StudyDoneButton.tsx:70
 #: src/features/tour/TourCallout.tsx:85
 msgid "Done"
 msgstr "Done"
@@ -1871,7 +1871,7 @@ msgstr "File from computer"
 msgid "File type"
 msgstr "File type"
 
-#: src/features/lectures/AssignmentView.tsx:148
+#: src/features/lectures/AssignmentView.tsx:154
 msgid "Files that are switched on are sent to Gemini."
 msgstr "Files that are switched on are sent to Gemini."
 
@@ -1929,7 +1929,7 @@ msgstr "Full Solution — {assignment}"
 msgid "Gemini 4 Hydrogen is now the default model. You can change the model any time in Settings."
 msgstr "Gemini 4 Hydrogen is now the default model. You can change the model any time in Settings."
 
-#: src/features/lectures/AssignmentView.tsx:158
+#: src/features/lectures/AssignmentView.tsx:164
 #: src/features/lectures/components/MaterialChip.tsx:76
 msgid "Gemini can't read this file type"
 msgstr "Gemini can't read this file type"
@@ -2306,8 +2306,8 @@ msgstr "Match whole word"
 
 #: src/features/downloads/components/NewView.tsx:142
 #: src/features/downloads/DownloadsView.tsx:203
-#: src/features/lectures/AssignmentView.tsx:145
-#: src/features/lectures/MainView.tsx:663
+#: src/features/lectures/AssignmentView.tsx:151
+#: src/features/lectures/MainView.tsx:669
 msgid "Materials"
 msgstr "Materials"
 
@@ -2390,7 +2390,7 @@ msgstr "Moving the video failed. The original is kept in the lecture's folder as
 msgid "Name in the course"
 msgstr "Name in the course"
 
-#: src/features/lectures/AssignmentView.tsx:206
+#: src/features/lectures/AssignmentView.tsx:212
 msgid "Needs the desktop app"
 msgstr "Needs the desktop app"
 
@@ -2406,7 +2406,7 @@ msgstr "New course"
 msgid "Newer version available"
 msgstr "Newer version available"
 
-#: src/features/runner/RunnerView.tsx:417
+#: src/features/runner/RunnerView.tsx:438
 msgid "Next"
 msgstr "Next"
 
@@ -2550,7 +2550,7 @@ msgstr "No university is chosen yet. Choose yours in Settings."
 msgid "No video was captured on that Zoom page. The passcode or the player may need a manual start."
 msgstr "No video was captured on that Zoom page. The passcode or the player may need a manual start."
 
-#: src/features/runner/RunnerView.tsx:255
+#: src/features/runner/RunnerView.tsx:276
 msgid "None"
 msgstr "None"
 
@@ -2580,11 +2580,11 @@ msgstr "Not in course"
 msgid "not provided"
 msgstr "not provided"
 
-#: src/features/runner/RunnerView.tsx:455
+#: src/features/runner/RunnerView.tsx:476
 msgid "Not queued"
 msgstr "Not queued"
 
-#: src/features/lectures/AssignmentView.tsx:163
+#: src/features/lectures/AssignmentView.tsx:169
 #: src/features/lectures/components/MaterialChip.tsx:81
 msgid "Not sent to Gemini"
 msgstr "Not sent to Gemini"
@@ -2606,7 +2606,7 @@ msgstr "Nothing matched this search"
 msgid "Nothing new in this course."
 msgstr "Nothing new in this course."
 
-#: src/features/runner/RunnerView.tsx:298
+#: src/features/runner/RunnerView.tsx:319
 msgid "Nothing running"
 msgstr "Nothing running"
 
@@ -2626,8 +2626,8 @@ msgstr "Nothing to send to Gemini — switch on a file or choose course material
 msgid "Nothing was found to analyze in this course."
 msgstr "Nothing was found to analyze in this course."
 
-#: src/features/runner/RunnerView.tsx:293
-#: src/features/runner/RunnerView.tsx:329
+#: src/features/runner/RunnerView.tsx:314
+#: src/features/runner/RunnerView.tsx:350
 msgid "Now running"
 msgstr "Now running"
 
@@ -2680,7 +2680,7 @@ msgstr "Open Chrome's extensions page"
 msgid "Open Edge's extensions page"
 msgstr "Open Edge's extensions page"
 
-#: src/features/lectures/AssignmentView.tsx:169
+#: src/features/lectures/AssignmentView.tsx:175
 msgid "Open file"
 msgstr "Open file"
 
@@ -2782,8 +2782,8 @@ msgstr "Other…"
 msgid "Outdated PDF"
 msgstr "Outdated PDF"
 
-#: src/features/lectures/AssignmentView.tsx:177
-#: src/features/lectures/AssignmentView.tsx:182
+#: src/features/lectures/AssignmentView.tsx:183
+#: src/features/lectures/AssignmentView.tsx:188
 msgid "Over 10 MB — generating might fail while this is attached"
 msgstr "Over 10 MB — generating might fail while this is attached"
 
@@ -2861,12 +2861,12 @@ msgstr "Picked up {name}. Position {position} of {total}."
 msgid "Pin FastStudy to the toolbar"
 msgstr "Pin FastStudy to the toolbar"
 
-#: src/features/lectures/MainView.tsx:596
+#: src/features/lectures/MainView.tsx:602
 msgid "Pipeline"
 msgstr "Pipeline"
 
 #: src/features/lectures/MainView.tsx:235
-#: src/features/runner/RunnerView.tsx:261
+#: src/features/runner/RunnerView.tsx:282
 msgid "Pipeline already running"
 msgstr "Pipeline already running"
 
@@ -2896,7 +2896,7 @@ msgstr "Questions go to the project's GitHub issues page: <0>github.com/ShalomPr
 
 #: src/features/downloads/components/FolderJobList.tsx:78
 #: src/features/downloads/components/ManualDownload.tsx:492
-#: src/features/runner/RunnerView.tsx:390
+#: src/features/runner/RunnerView.tsx:411
 msgid "Queued"
 msgstr "Queued"
 
@@ -3147,17 +3147,17 @@ msgstr "Run Remaining"
 msgid "Run the whole pipeline"
 msgstr "Run the whole pipeline"
 
-#: src/features/runner/RunnerView.tsx:467
+#: src/features/runner/RunnerView.tsx:488
 msgid "Run these now"
 msgstr "Run these now"
 
 #. placeholder {0}: header.current
 #. placeholder {1}: header.total
-#: src/features/runner/RunnerView.tsx:289
+#: src/features/runner/RunnerView.tsx:310
 msgid "Running · lecture {0} of {1}"
 msgstr "Running · lecture {0} of {1}"
 
-#: src/features/runner/RunnerView.tsx:307
+#: src/features/runner/RunnerView.tsx:328
 #: src/shared/sidebar/Sidebar.tsx:84
 msgid "Running pipelines"
 msgstr "Running pipelines"
@@ -3270,7 +3270,7 @@ msgstr "Select all"
 msgid "Select all in this section"
 msgstr "Select all in this section"
 
-#: src/features/lectures/AssignmentView.tsx:195
+#: src/features/lectures/AssignmentView.tsx:201
 msgid "Send {name} to Gemini"
 msgstr "Send {name} to Gemini"
 
@@ -3282,7 +3282,7 @@ msgstr "Send {name} to Gemini with the summary"
 msgid "Send error reports"
 msgstr "Send error reports"
 
-#: src/features/lectures/AssignmentView.tsx:162
+#: src/features/lectures/AssignmentView.tsx:168
 msgid "Sent to Gemini"
 msgstr "Sent to Gemini"
 
@@ -3312,7 +3312,7 @@ msgstr "Several rows would download into the same lecture ({names}). Rename them
 msgid "Show captcha window"
 msgstr "Show captcha window"
 
-#: src/features/lectures/AssignmentView.tsx:213
+#: src/features/lectures/AssignmentView.tsx:219
 msgid "Show in folder"
 msgstr "Show in folder"
 
@@ -3324,8 +3324,8 @@ msgstr "Show more"
 msgid "Show screenshot"
 msgstr "Show screenshot"
 
-#: src/features/lectures/MainView.tsx:621
-#: src/features/lectures/MainView.tsx:624
+#: src/features/lectures/MainView.tsx:627
+#: src/features/lectures/MainView.tsx:630
 msgid "Show steps"
 msgstr "Show steps"
 
@@ -3484,7 +3484,7 @@ msgstr "summary did not use any material"
 msgid "Summary models"
 msgstr "Summary models"
 
-#: src/features/lectures/MainView.tsx:614
+#: src/features/lectures/MainView.tsx:620
 msgid "Summary ready"
 msgstr "Summary ready"
 
@@ -3546,7 +3546,7 @@ msgstr "That download run no longer exists."
 msgid "That is not a Google Drive file link: {url}."
 msgstr "That is not a Google Drive file link: {url}."
 
-#: src/features/runner/RunnerView.tsx:272
+#: src/features/runner/RunnerView.tsx:293
 msgid "That lecture is no longer queued"
 msgstr "That lecture is no longer queued"
 
@@ -3658,7 +3658,7 @@ msgstr "The folder in your Drive that summaries are uploaded into. It is created
 msgid "The folder path and its buttons are available in the FastStudy desktop app."
 msgstr "The folder path and its buttons are available in the FastStudy desktop app."
 
-#: src/features/lectures/MainView.tsx:693
+#: src/features/lectures/MainView.tsx:699
 msgid "The following files will be deleted:"
 msgstr "The following files will be deleted:"
 
@@ -3687,7 +3687,7 @@ msgstr "The Moodle login timed out. Try connecting again."
 msgid "The Moodle session expired. Reconnect the account and try again."
 msgstr "The Moodle session expired. Reconnect the account and try again."
 
-#: src/features/lectures/MainView.tsx:710
+#: src/features/lectures/MainView.tsx:716
 msgid "The other materials keep their names."
 msgstr "The other materials keep their names."
 
@@ -3751,7 +3751,7 @@ msgstr "the run was cancelled. Run the playlist again to pick them up."
 msgid "the run was cancelled. Run the section again to pick them up."
 msgstr "the run was cancelled. Run the section again to pick them up."
 
-#: src/features/runner/RunnerView.tsx:395
+#: src/features/runner/RunnerView.tsx:416
 msgid "the runner takes these in order"
 msgstr "the runner takes these in order"
 
@@ -3873,7 +3873,7 @@ msgid "The Zoom window was closed during the capture. Try the download again."
 msgstr "The Zoom window was closed during the capture. Try the download again."
 
 #. placeholder {0}: rotateTarget.file
-#: src/features/lectures/MainView.tsx:694
+#: src/features/lectures/MainView.tsx:700
 msgid "Then {0} will be regenerated."
 msgstr "Then {0} will be regenerated."
 
@@ -3881,7 +3881,7 @@ msgstr "Then {0} will be regenerated."
 msgid "These materials are over {limit_mb} MB: {files}. Turn them off for the summary, then try again."
 msgstr "These materials are over {limit_mb} MB: {files}. Turn them off for the summary, then try again."
 
-#: src/features/runner/RunnerView.tsx:489
+#: src/features/runner/RunnerView.tsx:510
 msgid "These won't start until you run them."
 msgstr "These won't start until you run them."
 

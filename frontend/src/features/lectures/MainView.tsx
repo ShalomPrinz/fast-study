@@ -567,7 +567,13 @@ To start, reply with a single sentence â€” "What do you want to learn first?" â€
         actions={
           <>
             {compactActions && <LectureActionsMenu actions={headerActions} />}
-            <StudyDoneButton course={course} lecture={lecture} kind={kind} done={done} />
+            <StudyDoneButton
+              key={`${course}/${lecture}/${kind}`}
+              course={course}
+              lecture={lecture}
+              kind={kind}
+              done={done}
+            />
             {hasActions && <RunRemainingButton inflight={inflight} onClick={handleRunRemaining} />}
           </>
         }
