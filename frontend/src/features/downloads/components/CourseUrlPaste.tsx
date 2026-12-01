@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useCourseUrlCheck } from '@/features/downloads/hooks/useCourseUrlCheck'
 import { needsCheck } from '@/features/downloads/utils/coursePicker'
+import Tooltip from '@/shared/components/Tooltip'
 import CourseCheckFailure from './CourseCheckFailure'
 import '@/styles/source-row.css'
 import '@/styles/button.css'
@@ -41,30 +42,42 @@ export default function CourseUrlPaste({ initial, disabled, onSave, onCancel }: 
   return (
     <div className="course-url-paste">
       <div className="course-url-paste-line">
-        <input
-          ref={input}
-          className="source-row-input course-url-paste-input"
-          value={value}
-          readOnly={disabled}
-          onChange={(e) => {
-            setValue(e.target.value)
-            clear()
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !checking) void commit()
-            if (e.key === 'Escape') onCancel()
-          }}
-          placeholder={t`Paste the course page's address (…/course/view.php?id=…)`}
-          aria-label={t`Course URL`}
-          dir="auto"
-        />
-        <button
-          className="btn btn--ghost"
-          onClick={() => void commit()}
-          disabled={checking || disabled}
+        <Tooltip content={disabled ? t`Saving the course source…` : undefined}>
+          <input
+            ref={input}
+            className="source-row-input course-url-paste-input"
+            value={value}
+            readOnly={disabled}
+            onChange={(e) => {
+              setValue(e.target.value)
+              clear()
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !checking) void commit()
+              if (e.key === 'Escape') onCancel()
+            }}
+            placeholder={t`Paste the course page's address (…/course/view.php?id=…)`}
+            aria-label={t`Course URL`}
+            dir="auto"
+          />
+        </Tooltip>
+        <Tooltip
+          content={
+            disabled
+              ? t`Saving the course source…`
+              : checking
+                ? t`Checking the course address…`
+                : undefined
+          }
         >
-          {checking ? t`Checking…` : t`Save`}
-        </button>
+          <button
+            className="btn btn--ghost"
+            onClick={() => void commit()}
+            disabled={checking || disabled}
+          >
+            {checking ? t`Checking…` : t`Save`}
+          </button>
+        </Tooltip>
         <button className="btn btn--ghost" onClick={onCancel}>
           <Trans>Cancel</Trans>
         </button>

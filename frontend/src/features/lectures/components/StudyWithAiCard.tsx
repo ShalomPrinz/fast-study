@@ -103,7 +103,7 @@ export default function StudyWithAiCard({ ready, copy, collect }: Props) {
         </h2>
         <p className="study-ai-subtitle">{ready ? copy.subtitle(provider) : copy.emptySubtitle}</p>
         <div className="study-ai-split" ref={menuRef}>
-          <Tooltip content={ready ? undefined : copy.hint}>
+          <Tooltip content={ready ? (busy ? t`Opening the chat…` : undefined) : copy.hint}>
             <button
               className="btn study-ai-open"
               disabled={!ready || busy}

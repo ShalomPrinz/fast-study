@@ -123,6 +123,13 @@
   color: var(--warn);
 }
 
+/* Non-blocking: the typed lecture lacks this file but another holds it; Download still appends. */
+.recording-also-in {
+  align-self: flex-start;
+  font-size: var(--fs-meta);
+  color: var(--text-3);
+}
+
 /* A locked kind or name says so on hover; the tooltip explains why. */
 .recording-card-line .mode-toggle-btn:disabled,
 .recording-name-input:disabled {

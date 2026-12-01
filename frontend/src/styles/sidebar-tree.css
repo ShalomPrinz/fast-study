@@ -96,7 +96,7 @@
 }
 
 /* A lecture's study mark, 16px: a check once marked done, a ringed circle on its track's current item,
-   a hollow circle otherwise; a spinner replaces it while the lecture runs or waits in line. Display-only. */
+   a hollow circle otherwise; a spinner replaces it while the lecture runs, a still clock while it waits in line. Display-only. */
 .lecture-mark {
   position: relative;
   z-index: 2;
@@ -119,7 +119,8 @@
 }
 
 .lecture-mark--done::before,
-.lecture-mark--busy::before {
+.lecture-mark--busy::before,
+.lecture-mark--queued::before {
   display: none;
 }
 
@@ -139,6 +140,13 @@
   height: 16px;
   border: 4px solid var(--accent);
   background: var(--surface);
+}
+
+/* Waiting in the run queue: a still accent clock, backed so the timeline line does not show through. */
+.lecture-mark--queued {
+  color: var(--accent);
+  background: var(--tree-pane-bg);
+  border-radius: 50%;
 }
 
 /* A download that is not a lecture yet. */
@@ -163,14 +171,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* "Processing" beside a lecture a run is working on. */
-.lecture-status {
-  flex-shrink: 0;
-  font-size: var(--fs-fine);
-  font-weight: 400;
-  color: var(--text-2);
 }
 
 .lecture-btn {

@@ -111,7 +111,17 @@ export default function AddCoursePanel({ onDone }: Props) {
             dir="auto"
           />
         </Tooltip>
-        <Tooltip content={name.trim() ? undefined : t`Enter a course name first`}>
+        <Tooltip
+          content={
+            saving
+              ? t`Creating the course…`
+              : checking
+                ? t`Checking the source address…`
+                : name.trim()
+                  ? undefined
+                  : t`Enter a course name first`
+          }
+        >
           <button
             className="btn btn--primary"
             onClick={() => void create(false)}

@@ -50,14 +50,16 @@ export default function FiguresWarning({
                 {t`Gemini didn't answer how to crop the images.`}
               </span>
             </Tooltip>
-            <button
-              type="button"
-              className="btn btn--ghost figures-warning-retry"
-              onClick={onRetry}
-              disabled={retryDisabled}
-            >
-              {t`Retry`}
-            </button>
+            <Tooltip content={retryDisabled ? t`Step already running` : undefined}>
+              <button
+                type="button"
+                className="btn btn--ghost figures-warning-retry"
+                onClick={onRetry}
+                disabled={retryDisabled}
+              >
+                {t`Retry`}
+              </button>
+            </Tooltip>
           </div>
           {error?.retry && (
             <RetryLine retry={error.retry} onCancel={onCancelRetry} onRunNow={onRunRetryNow} />

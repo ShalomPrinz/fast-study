@@ -1,8 +1,8 @@
 import Tooltip from '@/shared/components/Tooltip'
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { Link } from 'react-router-dom'
-import type { InFlightEntry, Kind, Lecture } from '@/types'
+import type { InFlightEntry, Kind, Lecture, QueueEntry } from '@/types'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { useAutoRun, useDriveEnabled } from '@/shared/contexts/SettingsContext'
@@ -27,7 +27,7 @@ import { toast, toastInitResult } from '@/services/toaster'
 import { toastFailure } from '@/shared/utils/failure'
 import { assignmentRoute, lectureRoute } from '@/shared/utils/url'
 import { assignmentStepLabel } from './utils/assignmentSteps'
-import { notQueued, notQueuedState, notQueuedTitle } from './utils/notQueued'
+import { notQueued, notQueuedState, notQueuedTitle, optimisticQueue } from './utils/notQueued'
 import {
   canMoveToFront,
   headerState,
@@ -230,6 +230,16 @@ function FocusCard({ entry }: { entry: LectureRun }) {
   )
 }
 
+// The guessed rows none of `held` already covers, matched on course, lecture and kind.
+export function unheldGuess(
+  guess: QueueEntry[],
+  held: { course: string; lecture: string; kind: string }[],
+): QueueEntry[] {
+  return guess.filter(
+    (g) => !held.some((r) => r.course === g.course && r.lecture === g.lecture && r.kind === g.kind),
+  )
+}
+
 // Live view of the one runner queue: what it is on, what it will take next, and what has work
 // left that nothing is scheduled to do.
 export default function RunnerView() {
@@ -241,9 +251,22 @@ export default function RunnerView() {
 
   const header = headerState(status)
   const inFlight = (status?.inFlight ?? []).filter(isPipelineRun)
-  const queue = status?.queue ?? []
   const waiting = waitingRetries(status?.errors ?? {})
+  // "Run these now" moves the not-queued rows into the queue at once; the answer to `/run-all` drops the guess.
+  const [guess, setGuess] = useState<QueueEntry[]>([])
+  const realQueue = status?.queue ?? []
+  // A guessed row the real queue or the runner already holds (a status landed mid-call) is not shown twice.
+  const queue = [...realQueue, ...unheldGuess(guess, [...realQueue, ...inFlight])]
   const pending = notQueued(courses, [...queue, ...waiting], inFlight, driveEnabled)
+
+  async function runAllNow() {
+    setGuess(optimisticQueue(pending))
+    try {
+      await trigger()
+    } finally {
+      setGuess([])
+    }
+  }
 
   // Assignments never take the focus card: it reads a lecture's files and timing.
   const lectureRuns = inFlight.filter(isLectureRun)
@@ -407,7 +430,7 @@ export default function RunnerView() {
                           kind={entry.kind}
                           state="pending"
                           onActivate={
-                            canMoveToFront(i)
+                            i < realQueue.length && canMoveToFront(i)
                               ? () => void bumpToFront(entry.course, entry.lecture, entry.kind)
                               : undefined
                           }
@@ -463,7 +486,7 @@ export default function RunnerView() {
                             other="# lectures have work left"
                           />
                         </span>
-                        <button className="btn btn--primary" onClick={() => void trigger()}>
+                        <button className="btn btn--primary" onClick={() => void runAllNow()}>
                           <Trans>Run these now</Trans>
                         </button>
                       </span>

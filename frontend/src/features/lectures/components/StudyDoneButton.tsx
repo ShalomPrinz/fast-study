@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { Kind } from '@/types'
 import { setAssignmentDone, setLectureDone } from '@/services/database'
@@ -23,17 +24,36 @@ export default function StudyDoneButton({
 }) {
   const { t } = useLingui()
   const { refreshCourses } = useCourseTreeContext()
+  // The clicked value shows at once; null defers to the tree's `done`, which reconciles it after the request.
+  const [optimistic, setOptimistic] = useState<boolean | null>(null)
+  const shown = optimistic ?? done
+  const latest = useRef(0)
+  // Requests run one after another so a quick second click cannot overtake the first on the wire.
+  const queue = useRef<Promise<void>>(Promise.resolve())
 
-  async function toggle() {
-    try {
-      await (kind === 'assignment'
-        ? setAssignmentDone(course, lecture, !done)
-        : setLectureDone(course, lecture, !done, kind))
-    } catch (e) {
-      toastFailure(e)
-      return
-    }
-    refreshCourses()
+  function toggle() {
+    const target = !shown
+    const id = ++latest.current
+    setOptimistic(target)
+    queue.current = queue.current.then(async () => {
+      try {
+        await (kind === 'assignment'
+          ? setAssignmentDone(course, lecture, target)
+          : setLectureDone(course, lecture, target, kind))
+      } catch (e) {
+        toastFailure(e)
+        // A newer click owns the display; only the last one reverts, after the tree catches up with any
+        // earlier click that did land (its own refresh was skipped as not latest).
+        if (id === latest.current) {
+          await refreshCourses()
+          if (id === latest.current) setOptimistic(null)
+        }
+        return
+      }
+      if (id !== latest.current) return
+      await refreshCourses()
+      if (id === latest.current) setOptimistic(null)
+    })
   }
 
   const revertHint =
@@ -44,13 +64,13 @@ export default function StudyDoneButton({
         : t`Click to mark this lecture as not done`
 
   return (
-    <Tooltip content={done ? revertHint : undefined}>
+    <Tooltip content={shown ? revertHint : undefined}>
       <button
-        className={`btn ${done ? 'btn--success' : 'btn--info'}`}
+        className={`btn ${shown ? 'btn--success' : 'btn--info'}`}
         onClick={toggle}
-        aria-pressed={done}
+        aria-pressed={shown}
       >
-        {done && <Icon icon="check" />}
+        {shown && <Icon icon="check" />}
         <Trans>Done</Trans>
       </button>
     </Tooltip>

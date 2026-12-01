@@ -90,7 +90,7 @@ tree and the jobs are all live reflections a remount simply re-reads.
 - A running job outranks the tree because a zoom share lands `name.1` while `name.2` is still going.
 - A target's jobs are course- and `ref`-scoped, as a single row's are (`jobsForTarget`): a running job matches by ref alone,
   a settled one must also match name and kind (`name`, `name.1`, `name.2`), so a row renamed between runs leaves old results under the same ref.
-- The tree owns "downloaded" (`targetLanded`, which asks `hasResource` about all three names); an
+- The tree owns "downloaded" (`targetLanded`, which asks `hasResource` about all three names; a material only about its own name, per the per-lecture rule); an
   `error` job is never time-evicted and is superseded by a retry, so it proves the _latest_ attempt
   failed. Absence of evidence reads as "still going", right for the window before `/jobs` catches up.
 

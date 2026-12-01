@@ -47,7 +47,15 @@ export default function CourseSourceBar({
         onPick={onPick}
         onBlur={() => setText(chosen)}
       />
-      <Tooltip content={chosen ? t`Edit source URL` : t`Choose a course first`}>
+      <Tooltip
+        content={
+          !chosen
+            ? t`Choose a course first`
+            : editing
+              ? t`Already editing this course's source`
+              : t`Edit source URL`
+        }
+      >
         <button
           className="pipeline-icon-btn"
           onClick={onEdit}
@@ -57,9 +65,11 @@ export default function CourseSourceBar({
           <Icon icon="edit" />
         </button>
       </Tooltip>
-      <button className="btn btn--ghost" onClick={onAdd} disabled={adding}>
-        {t`+ Add course`}
-      </button>
+      <Tooltip content={adding ? t`Already adding a course` : undefined}>
+        <button className="btn btn--ghost" onClick={onAdd} disabled={adding}>
+          {t`+ Add course`}
+        </button>
+      </Tooltip>
     </div>
   )
 }

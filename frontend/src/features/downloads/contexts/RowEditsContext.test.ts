@@ -45,6 +45,32 @@ function item(media: Media, title = 'slides'): Item {
   return { ref: 'r1', title, kind: 'lecture', media, expandable: false, section: '', moodle: true }
 }
 
+describe('resolveRow material holder preference', () => {
+  const held = structuredClone(COURSES)
+  held[0].lectures[0].materials = [{ name: 'material.pdf', size: 1, mtime: 1, source: 'r1' }]
+
+  it('points an unedited name at the lecture already holding the ref', () => {
+    const row = resolveRow(item('material', 'שקפי הרצאה 2'), undefined, held, 'Algebra')
+    expect(row.name).toBe('Lecture 1')
+  })
+
+  it('applies to an unknown row a probe resolved to material', () => {
+    const probed = { ...item('unknown', 'שקפי הרצאה 2'), resolvedMedia: 'material' } as Item
+    expect(resolveRow(probed, undefined, held, 'Algebra').name).toBe('Lecture 1')
+  })
+
+  it('lets a typed name win and leaves other media alone', () => {
+    const typed = resolveRow(item('material'), { name: 'Lecture 2' }, held, 'Algebra')
+    expect(typed.name).toBe('Lecture 2')
+    expect(resolveRow(item('video', 'הרצאה 2'), undefined, held, 'Algebra').name).toBe('Lecture 2')
+  })
+
+  it('lets a lock win', () => {
+    const lock = { course: 'Algebra', name: 'Lecture 2', kind: 'lecture' as const }
+    expect(resolveRow(item('material'), undefined, held, 'Algebra', lock).name).toBe('Lecture 2')
+  })
+})
+
 describe('resolveRow', () => {
   it('defaults a material row to the lecture its title names', () => {
     const row = resolveRow(item('material', 'שקפי הרצאה 5'), undefined, COURSES, 'Algebra')
