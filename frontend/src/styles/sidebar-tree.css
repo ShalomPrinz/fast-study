@@ -165,7 +165,7 @@
   white-space: nowrap;
 }
 
-/* "Processing" beside a lecture a run is working on. */
+/* "Processing" beside a running or queued lecture, next to its spinner. */
 .lecture-status {
   flex-shrink: 0;
   font-size: var(--fs-fine);

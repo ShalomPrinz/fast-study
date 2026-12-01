@@ -818,7 +818,7 @@ msgid "Can't reach the downloader"
 msgstr "אין חיבור למוריד"
 
 #: src/features/lectures/components/RenamableTitle.tsx:47
-#: src/features/lectures/sidebar/tree/LectureItem.tsx:103
+#: src/features/lectures/sidebar/tree/LectureItem.tsx:98
 msgid "Can't rename while it's being processed or waiting in line"
 msgstr "אי אפשר לשנות את השם בזמן עיבוד או המתנה בתור"
 
@@ -829,7 +829,7 @@ msgstr "אי אפשר לשנות את שם הקורס בזמן עיבוד, הו�
 #: src/features/downloads/components/ManualDownload.tsx:186
 #: src/features/downloads/components/ManualImportList.tsx:136
 #: src/features/lectures/sidebar/PendingUploadModal.tsx:39
-#: src/features/lectures/sidebar/tree/LectureItem.tsx:71
+#: src/features/lectures/sidebar/tree/LectureItem.tsx:66
 msgid "Can't replace the video while it's being processed or waiting in line"
 msgstr "אי אפשר להחליף את הווידאו בזמן עיבוד או המתנה בתור"
 
@@ -2516,7 +2516,7 @@ msgid "Once a lecture is processed, its summary appears on this page."
 msgstr "לאחר עיבוד ההרצאה, הסיכום שלה נמצא בעמוד הזה."
 
 #: src/features/downloads/components/ManualFileSource.tsx:14
-#: src/features/lectures/sidebar/tree/LectureItem.tsx:75
+#: src/features/lectures/sidebar/tree/LectureItem.tsx:70
 msgid "Only .mp4 files are allowed"
 msgstr "מותרים קבצי .mp4 בלבד"
 
@@ -2752,7 +2752,7 @@ msgstr "ההתאמה הקודמת"
 msgid "Privacy policy"
 msgstr "מדיניות פרטיות"
 
-#: src/features/lectures/sidebar/tree/LectureItem.tsx:138
+#: src/features/lectures/sidebar/tree/LectureItem.tsx:133
 msgid "Processing"
 msgstr "מעבד"
 
