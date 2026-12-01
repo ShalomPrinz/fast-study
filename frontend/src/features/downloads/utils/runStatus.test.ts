@@ -9,6 +9,7 @@ import {
   captchaTimeoutCount,
   upstreamErrorCount,
   collidingNames,
+  demoteClashingUnsupported,
   hasRunningJob,
   anyRunBusy,
   runBusy,
@@ -209,14 +210,6 @@ describe('collidingNames', () => {
     expect(collidingNames(targets)).toEqual(['Lecture 50'])
   })
 
-  it('collides a pending unsupported row with a working recording of the same name', () => {
-    const targets = [
-      target({ ref: 'r1', name: 'Lecture 7', disposition: 'pending', media: 'unsupported' }),
-      target({ ref: 'r2', name: 'Lecture 7', disposition: 'pending' }),
-    ]
-    expect(collidingNames(targets)).toEqual(['Lecture 7'])
-  })
-
   it('lets the same name through across kinds, for materials, and for rows the run skips', () => {
     const targets = [
       target({ ref: 'r1', disposition: 'pending' }),
@@ -226,6 +219,32 @@ describe('collidingNames', () => {
       target({ ref: 'r5', disposition: 'unsupported', media: 'unsupported' }),
     ]
     expect(collidingNames(targets)).toEqual([])
+  })
+})
+
+describe('demoteClashingUnsupported', () => {
+  it('sends a dead row back to unsupported when a pending video shares its name, leaving the good one', () => {
+    const out = demoteClashingUnsupported([
+      target({ ref: 'r1', name: 'Lecture 7', disposition: 'pending', media: 'unsupported' }),
+      target({ ref: 'r2', name: 'Lecture 7', disposition: 'pending' }),
+    ])
+    expect(out.map((t) => t.disposition)).toEqual(['unsupported', 'pending'])
+    expect(collidingNames(out)).toEqual([])
+  })
+
+  it('keeps a lone unsupported row pending, and still refuses a clash between live rows', () => {
+    const lone = demoteClashingUnsupported([
+      target({ ref: 'r1', name: 'Lecture 7', disposition: 'pending', media: 'unsupported' }),
+      target({ ref: 'r2', name: 'Lecture 7', kind: 'recitation', disposition: 'pending' }),
+      target({ ref: 'r3', name: 'Lecture 7', disposition: 'skipped' }),
+      target({ ref: 'r4', name: 'Lecture 7', disposition: 'pending', media: 'material' }),
+    ])
+    expect(lone[0].disposition).toBe('pending')
+    const live = demoteClashingUnsupported([
+      target({ ref: 'r1', name: 'Lecture 8', disposition: 'pending' }),
+      target({ ref: 'r2', name: 'Lecture 8', disposition: 'pending', media: 'unknown' }),
+    ])
+    expect(collidingNames(live)).toEqual(['Lecture 8'])
   })
 })
 

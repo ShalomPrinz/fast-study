@@ -49,10 +49,8 @@ export function targetDisposition(args: {
   return args.skip ? 'skipped' : 'pending'
 }
 
-// Names two or more about-to-download video targets share. They would race into one lecture, the
-// later PUT replacing the earlier, so a run holding any is refused. A material adds to its lecture
-// and an assignment file lands beside its siblings in the named folder, so neither collides. A course
-// run's `unsupported` row is posted pending and re-resolved, so it may download and counts too.
+// Names two or more about-to-download video targets share, which would race into one lecture (docs/BULK.md).
+// Materials and assignment files never collide.
 export function collidingNames(targets: readonly RunTarget[]): string[] {
   const seen = new Set<string>()
   const clashes = new Set<string>()
@@ -64,6 +62,21 @@ export function collidingNames(targets: readonly RunTarget[]): string[] {
     else seen.add(key)
   }
   return [...clashes]
+}
+
+// A course run's pending `unsupported` row that shares a kind and name with another pending video target
+// goes back to `unsupported`, so a dead link never blocks the working one (docs/BULK.md).
+export function demoteClashingUnsupported(targets: readonly RunTarget[]): RunTarget[] {
+  const count = new Map<string, number>()
+  const key = (t: RunTarget) => `${t.kind}\0${t.name}`
+  const video = (t: RunTarget) =>
+    t.disposition === 'pending' && t.media !== 'material' && t.media !== 'assignment'
+  for (const t of targets) if (video(t)) count.set(key(t), (count.get(key(t)) ?? 0) + 1)
+  return targets.map((t) =>
+    video(t) && t.media === 'unsupported' && (count.get(key(t)) ?? 0) > 1
+      ? { ...t, disposition: 'unsupported' }
+      : t,
+  )
 }
 
 // One target's outcome, derived on every render: running job, then tree, then `error` job, then
