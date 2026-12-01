@@ -329,4 +329,6 @@ resets on window blur, because an alt-tab mid-hold never delivers `keyup`.
 half); recitations have no sub-sessions ([I18N.md](I18N.md) for the prefix). In a lectures-only course the
 newest item in merged order decides — a recitation newest suggests the next whole number — and the prefix
 is always the lectures', matching the extension popup. `lectureSort.ts` orders by
-`(number, sub-number, name)` parsed with the same any-prefix regex; unparsed names sort first, alphabetically.
+`(number, sub-number, name)` where the number is the first one in the name, so text after it never moves a
+name (`שיעור 10` < `שיעור 10 - המשך` < `שיעור 11 — מבוא`); names with no number sort first, alphabetically.
+`latestName` reads the same first number, so the next suggestion follows past a titled name.

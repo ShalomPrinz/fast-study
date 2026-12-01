@@ -46,11 +46,37 @@ describe('sortLectures', () => {
     ])
   })
 
-  it('keeps a trailing suffix unparsed, at the head', () => {
-    expect(sorted('שיעור 2', 'שיעור 10 - המשך', 'שיעור 1')).toEqual([
-      'שיעור 10 - המשך',
-      'שיעור 1',
+  it('sorts a name with text after its number by that number', () => {
+    expect(sorted('שיעור 2', 'שיעור 10 - המשך', 'שיעור 1 חדש')).toEqual([
+      'שיעור 1 חדש',
       'שיעור 2',
+      'שיעור 10 - המשך',
+    ])
+  })
+
+  it('puts a number before the same number with trailing text', () => {
+    expect(sorted('שיעור 10 - המשך', 'שיעור 11', 'שיעור 10')).toEqual([
+      'שיעור 10',
+      'שיעור 10 - המשך',
+      'שיעור 11',
+    ])
+  })
+
+  it('sorts a topic-titled name by its number', () => {
+    expect(sorted('שיעור 11 — מבוא ארוך', 'שיעור 10', 'Lecture 2', 'שיעור 1')).toEqual([
+      'שיעור 1',
+      'Lecture 2',
+      'שיעור 10',
+      'שיעור 11 — מבוא ארוך',
+    ])
+  })
+
+  it('keeps a sub-number followed by text in order', () => {
+    expect(sorted('שיעור 10.5 - ב', 'שיעור 10', 'שיעור 10.2 x', 'שיעור 11')).toEqual([
+      'שיעור 10',
+      'שיעור 10.2 x',
+      'שיעור 10.5 - ב',
+      'שיעור 11',
     ])
   })
 

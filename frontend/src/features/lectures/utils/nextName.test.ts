@@ -37,7 +37,14 @@ describe('latestName', () => {
     expect(latestName(['תרגול 3'], 'recitation')).toMatchObject({ prefix: 'תרגול', n: 3 })
   })
 
-  it('is null when nothing carries a trailing number', () => {
+  it('reads the first number of a name with text after it', () => {
+    expect(latestName(['שיעור 10', 'שיעור 11 — מבוא ארוך'], 'lecture')).toMatchObject({
+      prefix: 'שיעור',
+      n: 11,
+    })
+  })
+
+  it('is null when no name has a prefix and a number', () => {
     expect(latestName([], 'lecture')).toBeNull()
     expect(latestName(['intro', '2024'], 'lecture')).toBeNull()
   })

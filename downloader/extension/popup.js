@@ -121,7 +121,8 @@ const isolate = (text) => `⁨${text}⁩`;
 
 // ── Name suggestions: a port of frontend/src/features/lectures/utils/nextName.ts ──
 
-const PATTERN = /^(.+?)\s+(\d+)(?:\.(\d+))?$/;
+// Prefix, then the first number; text after it is ignored.
+const PATTERN = /^(.+?)\s+(\d+)(?:\.(\d+))?/;
 
 function parseName(name, kind) {
   const m = name.match(PATTERN);
