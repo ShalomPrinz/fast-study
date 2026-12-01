@@ -3567,8 +3567,8 @@ msgid "That playlist has no entries."
 msgstr "אין פריטים בפלייליסט הזה."
 
 #: src/shared/i18n/serviceErrors.ts:183
-msgid "That setting may not contain quotes or line breaks."
-msgstr "ההגדרה הזו לא יכולה להכיל גרשיים או מעברי שורה."
+msgid "That setting may not contain line breaks."
+msgstr "ההגדרה אינה יכולה להכיל מעברי שורה."
 
 #: src/shared/i18n/serviceErrors.ts:51
 msgid "That step is turned off in settings."

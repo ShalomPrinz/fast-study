@@ -3567,8 +3567,8 @@ msgid "That playlist has no entries."
 msgstr "That playlist has no entries."
 
 #: src/shared/i18n/serviceErrors.ts:183
-msgid "That setting may not contain quotes or line breaks."
-msgstr "That setting may not contain quotes or line breaks."
+msgid "That setting may not contain line breaks."
+msgstr "That setting may not contain line breaks."
 
 #: src/shared/i18n/serviceErrors.ts:51
 msgid "That step is turned off in settings."
