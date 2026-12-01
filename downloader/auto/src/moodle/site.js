@@ -57,9 +57,11 @@ const MOODLE_PATHS = ['/course/', '/login/', '/my/', '/admin/', '/mod/'];
 /**
  * Site roots a pasted link could belong to, most likely first: the origin, then each path prefix
  * that sits before a Moodle path segment. A bare root pasted with its own prefix comes last.
- * @returns {string[]}  empty when `url` is not an http(s) URL
+ * @returns {string[]}  empty when `url` is not an http(s) URL or has a scheme typo
  */
 export function candidateRoots(url) {
+  // A `scheme:` not followed by `//` or a port digit is a typo (`http:/x`, `mailto:a@b.c`), not a host.
+  if (/^[a-z][a-z0-9+.-]*:(?!\/\/|\d)/i.test(url.trim())) return [];
   const pasted = normalizeSite(/^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? url : `https://${url}`);
   if (!pasted) return [];
   const u = new URL(pasted);

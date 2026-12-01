@@ -86,6 +86,14 @@ test('a pasted course link yields the origin, then the prefix before /course/', 
   assert.deepEqual(candidateRoots('https://x.ac.il/'), ['https://x.ac.il']);
   assert.deepEqual(candidateRoots('ftp://x.ac.il'), []);
   assert.deepEqual(candidateRoots('not a url'), []);
+  for (const typo of ['http:/x', 'http:/broken', 'https:x.ac.il', 'mailto:a@b.c']) {
+    assert.deepEqual(candidateRoots(typo), [], typo);
+  }
+  assert.deepEqual(candidateRoots('localhost:3000'), ['https://localhost:3000']);
+  assert.deepEqual(candidateRoots('moodle.x.ac.il:8443/moodle'), [
+    'https://moodle.x.ac.il:8443',
+    'https://moodle.x.ac.il:8443/moodle',
+  ]);
 });
 
 test('a URL is under a site by origin and path prefix, never by a look-alike path', () => {
