@@ -7,6 +7,9 @@ import {
   hasResource,
   holdsOtherVideo,
   holdsVideo,
+  holderSuggestion,
+  materialHeldAt,
+  materialHolders,
   materialsOf,
   overwritesVideo,
   targetLanded,
@@ -383,5 +386,39 @@ describe('holdsOtherVideo', () => {
     expect(other('Lecture 1', { media: 'video' })).toBe(false)
     expect(other('Lecture 1', { ref: 'r9', media: 'unknown' })).toBe(false)
     expect(other('Lecture 1', { ref: 'r9', media: 'material' })).toBe(false)
+  })
+})
+
+describe('per-target material rule', () => {
+  const courses = tree(
+    [node('Lecture 1', { materials: ['material.pdf@refA'] }), node('Lecture 2')],
+    [node('Recitation 1', { materials: ['material.pdf@refA', 'material.2.pdf'] })],
+  )
+
+  it('materialHeldAt is true only for the named node of the kind holding the ref', () => {
+    expect(materialHeldAt('refA', 'Lecture 1', 'lecture', courses, 'Algebra')).toBe(true)
+    expect(materialHeldAt('refA', 'Lecture 2', 'lecture', courses, 'Algebra')).toBe(false)
+    expect(materialHeldAt('refA', 'Lecture 1', 'recitation', courses, 'Algebra')).toBe(false)
+    expect(materialHeldAt('refB', 'Lecture 1', 'lecture', courses, 'Algebra')).toBe(false)
+  })
+
+  it('materialHolders lists lectures then recitations; hasResource stays course-wide', () => {
+    expect(materialHolders('refA', courses, 'Algebra')).toEqual([
+      { name: 'Lecture 1', kind: 'lecture' },
+      { name: 'Recitation 1', kind: 'recitation' },
+    ])
+    expect(materialHolders('refZ', courses, 'Algebra')).toEqual([])
+    const row = { ref: 'refA', media: 'material' as const }
+    expect(hasResource(row, 'Lecture 2', 'lecture', courses, 'Algebra')).toBe(true)
+  })
+
+  it('holderSuggestion keeps a guess that holds the ref, else the first holder of the kind', () => {
+    expect(holderSuggestion('refA', 'Lecture 1', 'lecture', courses, 'Algebra')).toBe('Lecture 1')
+    expect(holderSuggestion('refA', 'Lecture 2', 'lecture', courses, 'Algebra')).toBe('Lecture 1')
+    expect(holderSuggestion('refA', 'Lecture 2', 'recitation', courses, 'Algebra')).toBe(
+      'Recitation 1',
+    )
+    expect(holderSuggestion('refA', 'Lecture 2', undefined, courses, 'Algebra')).toBe('Lecture 1')
+    expect(holderSuggestion('refZ', 'Lecture 2', 'lecture', courses, 'Algebra')).toBe('Lecture 2')
   })
 })
