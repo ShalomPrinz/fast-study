@@ -42,7 +42,7 @@ export function updatePdfDisabled(s: {
   return !s.canUpdate || s.generating || s.inflight || s.loading || s.diskConflict
 }
 
-export type UpdatePdfReason = 'busy' | 'blank' | 'current' | null
+export type UpdatePdfReason = 'busy' | 'conflict' | 'loading' | 'blank' | 'current' | null
 
 // Why `Save & update PDF` cannot be pressed, for its tooltip. None while generating, whose label says it,
 // so `busy` is only ever another run holding the lecture.
@@ -51,9 +51,13 @@ export function updatePdfReason(s: {
   generating: boolean
   blank: boolean
   canUpdate: boolean
+  loading: boolean
+  diskConflict: boolean
 }): UpdatePdfReason {
   if (s.generating) return null
   if (s.inflight) return 'busy'
+  if (s.diskConflict) return 'conflict'
+  if (s.loading) return 'loading'
   if (s.blank) return 'blank'
   return s.canUpdate ? null : 'current'
 }

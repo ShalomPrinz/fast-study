@@ -258,7 +258,14 @@ export default function DocEditor({ source }: { source: DocSource }) {
   const generating = updating || source.rendering
   // A run answers `busy` while any step holds the document.
   const inflight = source.busy
-  const updateReason = updatePdfReason({ inflight, generating, blank, canUpdate })
+  const updateReason = updatePdfReason({
+    inflight,
+    generating,
+    blank,
+    canUpdate,
+    loading,
+    diskConflict,
+  })
 
   return (
     <div className="edit-view">
@@ -304,11 +311,15 @@ export default function DocEditor({ source }: { source: DocSource }) {
             content={
               updateReason === 'busy'
                 ? t`Step already running`
-                : updateReason === 'blank'
-                  ? t`The summary is empty`
-                  : updateReason === 'current'
-                    ? t`Already up to date`
-                    : undefined
+                : updateReason === 'conflict'
+                  ? t`Choose "Load new version" or "Keep my edits" first`
+                  : updateReason === 'loading'
+                    ? t`Wait for the summary to finish loading`
+                    : updateReason === 'blank'
+                      ? t`The summary is empty`
+                      : updateReason === 'current'
+                        ? t`Already up to date`
+                        : undefined
             }
           >
             <button

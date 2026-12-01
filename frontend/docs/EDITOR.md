@@ -37,7 +37,9 @@ for a dirty buffer, a stale PDF or no PDF — stale by the mtime rule (`pdfNeeds
 which a render warning outranks — and never for a blank buffer (`canUpdatePdf`), whose save would leave
 an empty `summary.md` the render cannot turn into a PDF. It is also disabled while any step holds the
 lecture (`isInFlight`), whose run would only answer `busy`; the tooltip says `Step already running` only
-when that is another run, never during this view's own update (`updatePdfReason`).
+when that is another run, never during this view's own update. Its other reasons are a disk conflict
+(`conflict`: pick Load new version / Keep my edits first) and a buffer still loading (`loading`), in
+`updatePdfReason`'s order: busy, conflict, loading, blank, current.
 `Restore original` discards every edit and deletes the snapshot, so it is confirm-gated; a failure
 (`summary.md` held open elsewhere) reports like a failed save, in the toolbar and as a toast.
 
@@ -62,8 +64,8 @@ Another window's save, a restore or a re-summarize changes `summary.md`'s mtime 
 and the editor re-reads the file. `diskChange` decides what that means: text equal to what the buffer was
 read from is our own write echoing back; a clean buffer silently takes the new text; an edited one keeps
 its text and raises a banner — load the new version, or keep the edits and save over it. `Save & update
-PDF` is disabled until one is picked, so a buffer gone stale is never written over another writer's text
-unasked.
+PDF` is disabled until one is picked (its tooltip says so: `conflict`), so a buffer gone stale is never
+written over another writer's text unasked.
 Re-reads pause while our own save is in flight and run once after it: a notify can beat the PUT's
 response, and comparing the new text against the pre-save one would flag our own write as a conflict.
 

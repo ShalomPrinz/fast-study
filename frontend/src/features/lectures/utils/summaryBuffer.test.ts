@@ -122,11 +122,24 @@ describe('updatePdfDisabled', () => {
 })
 
 describe('updatePdfReason', () => {
-  const base = { inflight: false, generating: false, blank: false, canUpdate: true }
+  const base = {
+    inflight: false,
+    generating: false,
+    blank: false,
+    canUpdate: true,
+    loading: false,
+    diskConflict: false,
+  }
 
   it('says another run holds the lecture only when this view is not generating', () => {
     expect(updatePdfReason({ ...base, inflight: true })).toBe('busy')
     expect(updatePdfReason({ ...base, inflight: true, generating: true })).toBeNull()
+  })
+
+  it('names the conflict and the load, each before the buffer state', () => {
+    expect(updatePdfReason({ ...base, diskConflict: true })).toBe('conflict')
+    expect(updatePdfReason({ ...base, loading: true, canUpdate: false })).toBe('loading')
+    expect(updatePdfReason({ ...base, diskConflict: true, generating: true })).toBeNull()
   })
 
   it('names an empty buffer before an up-to-date PDF', () => {

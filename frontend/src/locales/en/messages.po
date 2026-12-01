@@ -85,7 +85,7 @@ msgid "{0, plural, one {# lecture} other {# lectures}}"
 msgstr "{0, plural, one {# lecture} other {# lectures}}"
 
 #. placeholder {0}: materials.length
-#: src/features/lectures/MainView.tsx:517
+#: src/features/lectures/MainView.tsx:529
 msgid "{0, plural, one {# material} other {# materials}}"
 msgstr "{0, plural, one {# material} other {# materials}}"
 
@@ -178,7 +178,7 @@ msgid "{0} remaining"
 msgstr "{0} remaining"
 
 #. placeholder {0}: formatDuration(videoDuration)
-#: src/features/lectures/MainView.tsx:514
+#: src/features/lectures/MainView.tsx:526
 msgid "{0} video"
 msgstr "{0} video"
 
@@ -222,11 +222,11 @@ msgstr "{course} · merged PDF {name}"
 msgid "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 msgstr "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 
-#: src/features/lectures/MainView.tsx:715
+#: src/features/lectures/MainView.tsx:727
 msgid "{deleteName} will be deleted."
 msgstr "{deleteName} will be deleted."
 
-#: src/features/lectures/MainView.tsx:604
+#: src/features/lectures/MainView.tsx:616
 msgid "{doneCount} of {stageCount} complete"
 msgstr "{doneCount} of {stageCount} complete"
 
@@ -292,7 +292,7 @@ msgstr "{generated} of {0} generated"
 msgid "{host} could not be reached. Check your internet connection and try again."
 msgstr "{host} could not be reached. Check your internet connection and try again."
 
-#: src/features/lectures/MainView.tsx:302
+#: src/features/lectures/MainView.tsx:314
 msgid "{input} was removed"
 msgstr "{input} was removed"
 
@@ -434,11 +434,11 @@ msgstr "{scope, select, daily {Gemini's daily quota is used up until midnight Pa
 msgid "{scope, select, daily {Gemini's daily quota is used up. It resets at midnight Pacific time.} other {Gemini's rate limit was reached. Try again in a minute.}}"
 msgstr "{scope, select, daily {Gemini's daily quota is used up. It resets at midnight Pacific time.} other {Gemini's rate limit was reached. Try again in a minute.}}"
 
-#: src/features/lectures/MainView.tsx:494
+#: src/features/lectures/MainView.tsx:506
 msgid "{stage} · step {stepNumber} of {stepCount}"
 msgstr "{stage} · step {stepNumber} of {stepCount}"
 
-#: src/features/lectures/MainView.tsx:624
+#: src/features/lectures/MainView.tsx:636
 msgid "{stageCount, plural, one {# step} other {# steps}}"
 msgstr "{stageCount, plural, one {# step} other {# steps}}"
 
@@ -559,7 +559,7 @@ msgstr "A merged PDF titled \"{title}\" already exists."
 msgid "A one-time setup of about three minutes."
 msgstr "A one-time setup of about three minutes."
 
-#: src/shared/i18n/serviceErrors.ts:507
+#: src/shared/i18n/serviceErrors.ts:510
 msgid "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
 msgstr "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
 
@@ -575,7 +575,7 @@ msgstr "A run is in progress on this lecture"
 msgid "A section is waiting for a passcode"
 msgstr "A section is waiting for a passcode"
 
-#: src/features/settings/components/AutoRetryField.tsx:70
+#: src/features/settings/components/AutoRetryField.tsx:79
 msgid "A summary or assignment step that fails on a temporary Gemini problem runs again on its own, and you can cancel the wait. A used-up daily quota is never retried."
 msgstr "A summary or assignment step that fails on a temporary Gemini problem runs again on its own, and you can cancel the wait. A used-up daily quota is never retried."
 
@@ -634,7 +634,7 @@ msgstr "All caught up — every lecture is finished."
 msgid "All courses"
 msgstr "All courses"
 
-#: src/features/lectures/DocEditor.tsx:417
+#: src/features/lectures/DocEditor.tsx:428
 msgid "All edits will be discarded and the original AI summary restored."
 msgstr "All edits will be discarded and the original AI summary restored."
 
@@ -674,7 +674,7 @@ msgstr "Already editing this course's source"
 msgid "Already generated."
 msgstr "Already generated."
 
-#: src/features/lectures/DocEditor.tsx:310
+#: src/features/lectures/DocEditor.tsx:321
 msgid "Already up to date"
 msgstr "Already up to date"
 
@@ -716,7 +716,7 @@ msgstr "Apply"
 msgid "Approve"
 msgstr "Approve"
 
-#: src/features/course-overview/components/StepRow.tsx:82
+#: src/features/course-overview/components/StepRow.tsx:91
 msgid "Are you sure you want to re-generate?"
 msgstr "Are you sure you want to re-generate?"
 
@@ -786,7 +786,7 @@ msgstr "Auto-run: the whole pipeline"
 msgid "Automatic retry"
 msgstr "Automatic retry"
 
-#: src/features/lectures/MainView.tsx:465
+#: src/features/lectures/MainView.tsx:477
 msgid "Available once the summary is generated."
 msgstr "Available once the summary is generated."
 
@@ -795,7 +795,7 @@ msgstr "Available once the summary is generated."
 msgid "Available once you choose course material or generate a guide."
 msgstr "Available once you choose course material or generate a guide."
 
-#: src/features/lectures/DocEditor.tsx:268
+#: src/features/lectures/DocEditor.tsx:275
 #: src/features/lectures/sidebar/CourseList.tsx:24
 #: src/features/tour/TourCallout.tsx:81
 msgid "Back"
@@ -928,7 +928,7 @@ msgstr "Change the data folder while lectures are being processed?"
 msgid "Check again"
 msgstr "Check again"
 
-#: src/features/settings/components/DriveConnection.tsx:99
+#: src/features/settings/components/DriveConnection.tsx:95
 msgid "checking Drive…"
 msgstr "checking Drive…"
 
@@ -944,7 +944,7 @@ msgstr "Checking the login…"
 msgid "Checking the source address…"
 msgstr "Checking the source address…"
 
-#: src/features/settings/InitWall.tsx:333
+#: src/features/settings/InitWall.tsx:340
 msgid "Checking the university site…"
 msgstr "Checking the university site…"
 
@@ -956,6 +956,10 @@ msgstr "Checking the university site…"
 #: src/features/settings/components/MoodleSiteField.tsx:89
 msgid "Checking…"
 msgstr "Checking…"
+
+#: src/features/lectures/DocEditor.tsx:315
+msgid "Choose \"Load new version\" or \"Keep my edits\" first"
+msgstr "Choose \"Load new version\" or \"Keep my edits\" first"
 
 #: src/features/downloads/components/CourseSourceBar.tsx:53
 #: src/features/downloads/components/ManualDownload.tsx:182
@@ -1058,7 +1062,7 @@ msgctxt "edge"
 msgid "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 msgstr "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 
-#: src/features/lectures/MainView.tsx:464
+#: src/features/lectures/MainView.tsx:476
 msgid "Click \"Open chat\" to study this lecture with {provider}."
 msgstr "Click \"Open chat\" to study this lecture with {provider}."
 
@@ -1113,7 +1117,7 @@ msgstr "Collect"
 msgid "Compile"
 msgstr "Compile"
 
-#: src/features/lectures/MainView.tsx:508
+#: src/features/lectures/MainView.tsx:520
 msgid "Complete"
 msgstr "Complete"
 
@@ -1128,7 +1132,7 @@ msgid "Confirmed ✓"
 msgstr "Confirmed ✓"
 
 #: src/features/downloads/components/AccountStatus.tsx:238
-#: src/features/settings/components/DriveConnection.tsx:133
+#: src/features/settings/components/DriveConnection.tsx:129
 msgid "Connect"
 msgstr "Connect"
 
@@ -1149,11 +1153,11 @@ msgstr "Connect your university account first"
 msgid "Connecting again needs a full login in a browser window, including two-step verification."
 msgstr "Connecting again needs a full login in a browser window, including two-step verification."
 
-#: src/features/settings/components/DriveConnection.tsx:131
+#: src/features/settings/components/DriveConnection.tsx:127
 msgid "Connecting Drive…"
 msgstr "Connecting Drive…"
 
-#: src/features/settings/components/DriveConnection.tsx:133
+#: src/features/settings/components/DriveConnection.tsx:129
 msgid "connecting…"
 msgstr "connecting…"
 
@@ -1173,7 +1177,7 @@ msgstr "Continue"
 msgid "Continue Generating"
 msgstr "Continue Generating"
 
-#: src/features/lectures/MainView.tsx:306
+#: src/features/lectures/MainView.tsx:318
 msgid "Continue transcription"
 msgstr "Continue transcription"
 
@@ -1284,7 +1288,7 @@ msgstr "Could not tell what {url} is — the site didn't answer usefully."
 msgid "Couldn't copy the assignment material. Try again."
 msgstr "Couldn't copy the assignment material. Try again."
 
-#: src/features/lectures/MainView.tsx:469
+#: src/features/lectures/MainView.tsx:481
 msgid "Couldn't copy the summary. Try again."
 msgstr "Couldn't copy the summary. Try again."
 
@@ -1314,7 +1318,7 @@ msgstr "Couldn't load recordings for \"{name}\""
 msgid "Couldn't load summaries for {course}."
 msgstr "Couldn't load summaries for {course}."
 
-#: src/features/lectures/DocEditor.tsx:400
+#: src/features/lectures/DocEditor.tsx:411
 msgid "Couldn't load the summary"
 msgstr "Couldn't load the summary"
 
@@ -1392,7 +1396,7 @@ msgstr "Courses failed to load."
 msgid "Create"
 msgstr "Create"
 
-#: src/features/lectures/MainView.tsx:429
+#: src/features/lectures/MainView.tsx:441
 msgid "Create {input} first"
 msgstr "Create {input} first"
 
@@ -1467,13 +1471,13 @@ msgstr "Decline"
 msgid "Delete {name}"
 msgstr "Delete {name}"
 
-#: src/features/lectures/DocEditor.tsx:291
+#: src/features/lectures/DocEditor.tsx:298
 msgid "Discard all edits"
 msgstr "Discard all edits"
 
 #: src/features/downloads/components/AccountStatus.tsx:197
 #: src/features/downloads/components/AccountStatus.tsx:219
-#: src/features/settings/components/DriveConnection.tsx:121
+#: src/features/settings/components/DriveConnection.tsx:117
 msgid "Disconnect"
 msgstr "Disconnect"
 
@@ -1481,7 +1485,7 @@ msgstr "Disconnect"
 msgid "Disconnect the university account?"
 msgstr "Disconnect the university account?"
 
-#: src/features/settings/components/DriveConnection.tsx:119
+#: src/features/settings/components/DriveConnection.tsx:115
 msgid "Disconnecting Drive…"
 msgstr "Disconnecting Drive…"
 
@@ -1490,7 +1494,7 @@ msgid "Disconnecting the account…"
 msgstr "Disconnecting the account…"
 
 #: src/features/downloads/components/AccountStatus.tsx:219
-#: src/features/settings/components/DriveConnection.tsx:121
+#: src/features/settings/components/DriveConnection.tsx:117
 msgid "disconnecting…"
 msgstr "disconnecting…"
 
@@ -1511,7 +1515,7 @@ msgstr "Do nothing — I'll start runs myself"
 msgid "Done"
 msgstr "Done"
 
-#: src/features/settings/InitWall.tsx:61
+#: src/features/settings/InitWall.tsx:62
 msgctxt "section mark"
 msgid "Done"
 msgstr "Done"
@@ -1593,7 +1597,7 @@ msgstr "Downloading {0}/{1}…"
 msgid "Downloading {active} more…"
 msgstr "Downloading {active} more…"
 
-#: src/features/settings/InitWall.tsx:313
+#: src/features/settings/InitWall.tsx:320
 #: src/features/settings/SettingsView.tsx:510
 msgid "Downloading recordings"
 msgstr "Downloading recordings"
@@ -1620,7 +1624,7 @@ msgstr "Downloads to a folder"
 msgid "Drive"
 msgstr "Drive"
 
-#: src/features/settings/components/DriveConnection.tsx:117
+#: src/features/settings/components/DriveConnection.tsx:113
 msgid "Drive connected"
 msgstr "Drive connected"
 
@@ -1666,7 +1670,7 @@ msgstr "Edit"
 msgid "Edit source URL"
 msgstr "Edit source URL"
 
-#: src/features/lectures/MainView.tsx:527
+#: src/features/lectures/MainView.tsx:539
 msgid "Edit summary"
 msgstr "Edit summary"
 
@@ -1720,7 +1724,7 @@ msgid "Enter whole numbers within the allowed range first"
 msgstr "Enter whole numbers within the allowed range first"
 
 #: src/features/settings/components/PrivacyPolicyModal.tsx:171
-#: src/features/settings/InitWall.tsx:290
+#: src/features/settings/InitWall.tsx:297
 #: src/features/settings/SettingsView.tsx:646
 msgid "Error reports"
 msgstr "Error reports"
@@ -1859,7 +1863,7 @@ msgstr "FastStudy signs in to <0>{host}</0> with this account to find and fetch 
 msgid "FastStudy uses Google Chrome or Microsoft Edge to fetch recordings from your course site. Turning a video into a summary doesn't need it."
 msgstr "FastStudy uses Google Chrome or Microsoft Edge to fetch recordings from your course site. Turning a video into a summary doesn't need it."
 
-#: src/features/settings/InitWall.tsx:219
+#: src/features/settings/InitWall.tsx:226
 msgid "FastStudy uses two free services: one turns the recording into text, the other writes the summary. Both need a key of your own, and both are free to create."
 msgstr "FastStudy uses two free services: one turns the recording into text, the other writes the summary. Both need a key of your own, and both are free to create."
 
@@ -1883,11 +1887,11 @@ msgstr "Files that are switched on are sent to Gemini."
 msgid "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
 msgstr "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
 
-#: src/features/settings/InitWall.tsx:325
+#: src/features/settings/InitWall.tsx:332
 msgid "Fill in the fields above to continue."
 msgstr "Fill in the fields above to continue."
 
-#: src/features/settings/InitWall.tsx:337
+#: src/features/settings/InitWall.tsx:344
 msgid "Fill in the required fields first"
 msgstr "Fill in the required fields first"
 
@@ -1899,7 +1903,7 @@ msgstr "Finish"
 msgid "finish login in the browser window"
 msgstr "finish login in the browser window"
 
-#: src/features/settings/components/DriveConnection.tsx:105
+#: src/features/settings/components/DriveConnection.tsx:101
 msgid "finish signing in to Google"
 msgstr "finish signing in to Google"
 
@@ -1978,11 +1982,11 @@ msgstr "Generate"
 msgid "Generate Course Overviews"
 msgstr "Generate Course Overviews"
 
-#: src/features/lectures/MainView.tsx:466
+#: src/features/lectures/MainView.tsx:478
 msgid "Generate the summary first"
 msgstr "Generate the summary first"
 
-#: src/features/course-overview/components/StepRow.tsx:51
+#: src/features/course-overview/components/StepRow.tsx:58
 msgid "Generate this step first"
 msgstr "Generate this step first"
 
@@ -1990,7 +1994,7 @@ msgstr "Generate this step first"
 msgid "Generating · {runningTitle}"
 msgstr "Generating · {runningTitle}"
 
-#: src/features/course-overview/components/StepRow.tsx:81
+#: src/features/course-overview/components/StepRow.tsx:90
 msgid "Generating from {stepLabel} step will rebuild:"
 msgstr "Generating from {stepLabel} step will rebuild:"
 
@@ -2003,11 +2007,11 @@ msgstr "Generating…"
 msgid "Give the project any name and click \"Create project\"."
 msgstr "Give the project any name and click \"Create project\"."
 
-#: src/features/settings/components/DriveConnection.tsx:87
+#: src/features/settings/components/DriveConnection.tsx:83
 msgid "Google account"
 msgstr "Google account"
 
-#: src/features/settings/InitWall.tsx:276
+#: src/features/settings/InitWall.tsx:283
 #: src/features/settings/SettingsView.tsx:482
 msgid "Google Drive"
 msgstr "Google Drive"
@@ -2065,7 +2069,7 @@ msgstr "I confirmed, try again"
 msgid "I solved the captcha"
 msgstr "I solved the captcha"
 
-#: src/features/lectures/MainView.tsx:474
+#: src/features/lectures/MainView.tsx:486
 msgid "I want to study this lecture in depth, and soon I'll ask you specific questions about it. Its summary is below.\n"
 "\n"
 "To start, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
@@ -2151,7 +2155,7 @@ msgstr "just this lecture"
 msgid "Keep at least one model."
 msgstr "Keep at least one model."
 
-#: src/features/lectures/DocEditor.tsx:349
+#: src/features/lectures/DocEditor.tsx:360
 msgid "Keep my edits"
 msgstr "Keep my edits"
 
@@ -2164,7 +2168,7 @@ msgstr "Key verified"
 msgid "Language"
 msgstr "Language"
 
-#: src/features/lectures/MainView.tsx:455
+#: src/features/lectures/MainView.tsx:467
 msgid "Last error:"
 msgstr "Last error:"
 
@@ -2240,7 +2244,7 @@ msgstr "Left out, no longer in the course or without a summary PDF:"
 msgid "Lemida is responding slowly. Restart could help."
 msgstr "Lemida is responding slowly. Restart could help."
 
-#: src/features/settings/InitWall.tsx:194
+#: src/features/settings/InitWall.tsx:201
 msgid "Let's set things up"
 msgstr "Let's set things up"
 
@@ -2248,7 +2252,7 @@ msgstr "Let's set things up"
 msgid "Link"
 msgstr "Link"
 
-#: src/features/lectures/DocEditor.tsx:346
+#: src/features/lectures/DocEditor.tsx:357
 msgid "Load new version"
 msgstr "Load new version"
 
@@ -2272,11 +2276,11 @@ msgstr "Loading summaries…"
 msgid "Loading the items…"
 msgstr "Loading the items…"
 
-#: src/features/settings/InitWall.tsx:335
+#: src/features/settings/InitWall.tsx:342
 msgid "Loading the settings options…"
 msgstr "Loading the settings options…"
 
-#: src/features/lectures/DocEditor.tsx:386
+#: src/features/lectures/DocEditor.tsx:397
 msgid "Loading the summary…"
 msgstr "Loading the summary…"
 
@@ -2315,7 +2319,7 @@ msgstr "Match whole word"
 #: src/features/downloads/components/NewView.tsx:142
 #: src/features/downloads/DownloadsView.tsx:203
 #: src/features/lectures/AssignmentView.tsx:151
-#: src/features/lectures/MainView.tsx:669
+#: src/features/lectures/MainView.tsx:681
 msgid "Materials"
 msgstr "Materials"
 
@@ -2335,7 +2339,7 @@ msgstr "Merged summaries"
 msgid "Merged summary title"
 msgstr "Merged summary title"
 
-#: src/features/settings/components/AutoRetryField.tsx:97
+#: src/features/settings/components/AutoRetryField.tsx:106
 msgid "Minutes between retries"
 msgstr "Minutes between retries"
 
@@ -2506,7 +2510,7 @@ msgstr "no material will be sent"
 msgid "No materials found."
 msgstr "No materials found."
 
-#: src/features/lectures/DocEditor.tsx:288
+#: src/features/lectures/DocEditor.tsx:295
 msgid "No original saved"
 msgstr "No original saved"
 
@@ -2572,7 +2576,7 @@ msgid "Not confirmed yet"
 msgstr "Not confirmed yet"
 
 #: src/features/downloads/components/AccountStatus.tsx:230
-#: src/features/settings/components/DriveConnection.tsx:129
+#: src/features/settings/components/DriveConnection.tsx:125
 msgid "not connected"
 msgstr "not connected"
 
@@ -2584,7 +2588,7 @@ msgstr "Not enough data to estimate"
 msgid "Not in course"
 msgstr "Not in course"
 
-#: src/features/lectures/MainView.tsx:443
+#: src/features/lectures/MainView.tsx:455
 msgid "not provided"
 msgstr "not provided"
 
@@ -2639,7 +2643,7 @@ msgstr "Nothing was found to analyze in this course."
 msgid "Now running"
 msgstr "Now running"
 
-#: src/features/settings/components/AutoRetryField.tsx:81
+#: src/features/settings/components/AutoRetryField.tsx:90
 msgid "Number of retries"
 msgstr "Number of retries"
 
@@ -2700,7 +2704,7 @@ msgstr "Open folder"
 msgid "Open Google Chrome, paste this address into the address bar at the top and press Enter:"
 msgstr "Open Google Chrome, paste this address into the address bar at the top and press Enter:"
 
-#: src/features/lectures/MainView.tsx:538
+#: src/features/lectures/MainView.tsx:550
 msgid "Open in Drive"
 msgstr "Open in Drive"
 
@@ -2723,7 +2727,7 @@ msgstr "Open Microsoft Edge, paste this address into the address bar at the top 
 #: src/features/lectures/components/PdfHero.tsx:192
 #: src/features/lectures/components/PdfViewer.tsx:131
 #: src/features/lectures/components/PdfViewer.tsx:132
-#: src/features/lectures/MainView.tsx:532
+#: src/features/lectures/MainView.tsx:544
 #: src/features/search/components/SearchResult.tsx:34
 msgid "Open PDF"
 msgstr "Open PDF"
@@ -2744,7 +2748,7 @@ msgstr "Open the first lecture you haven't finished yet"
 msgid "Open the first recitation you haven't finished yet"
 msgstr "Open the first recitation you haven't finished yet"
 
-#: src/features/settings/components/DriveConnection.tsx:108
+#: src/features/settings/components/DriveConnection.tsx:104
 msgid "Open the sign-in page"
 msgstr "Open the sign-in page"
 
@@ -2768,7 +2772,7 @@ msgstr "Opening the captcha window…"
 msgid "Opening the chat…"
 msgstr "Opening the chat…"
 
-#: src/features/settings/InitWall.tsx:66
+#: src/features/settings/InitWall.tsx:67
 msgctxt "section mark"
 msgid "Optional"
 msgstr "Optional"
@@ -2808,8 +2812,8 @@ msgstr "Overview"
 #: src/features/course-overview/components/ExtractorRow.tsx:32
 #: src/features/course-overview/components/GenerateAllButton.tsx:29
 #: src/features/course-overview/components/GenerateAllButton.tsx:44
-#: src/features/course-overview/components/StepRow.tsx:39
-#: src/features/course-overview/components/StepRow.tsx:49
+#: src/features/course-overview/components/StepRow.tsx:40
+#: src/features/course-overview/components/StepRow.tsx:56
 msgid "Overview is already running for this course"
 msgstr "Overview is already running for this course"
 
@@ -2843,7 +2847,7 @@ msgstr "Paste the assignment material with Ctrl+V, we already copied it for you.
 msgid "Paste the course page's address (…/course/view.php?id=…)"
 msgstr "Paste the course page's address (…/course/view.php?id=…)"
 
-#: src/features/lectures/MainView.tsx:467
+#: src/features/lectures/MainView.tsx:479
 msgid "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgstr "Paste the lecture content with Ctrl+V, we already copied it for you."
 
@@ -2853,11 +2857,11 @@ msgstr "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgid "PDF"
 msgstr "PDF"
 
-#: src/features/lectures/DocEditor.tsx:279
+#: src/features/lectures/DocEditor.tsx:286
 msgid "PDF is older than this summary"
 msgstr "PDF is older than this summary"
 
-#: src/features/lectures/DocEditor.tsx:280
+#: src/features/lectures/DocEditor.tsx:287
 msgid "PDF rendered with warnings"
 msgstr "PDF rendered with warnings"
 
@@ -2869,11 +2873,11 @@ msgstr "Picked up {name}. Position {position} of {total}."
 msgid "Pin FastStudy to the toolbar"
 msgstr "Pin FastStudy to the toolbar"
 
-#: src/features/lectures/MainView.tsx:602
+#: src/features/lectures/MainView.tsx:614
 msgid "Pipeline"
 msgstr "Pipeline"
 
-#: src/features/lectures/MainView.tsx:235
+#: src/features/lectures/MainView.tsx:245
 #: src/features/runner/RunnerView.tsx:284
 msgid "Pipeline already running"
 msgstr "Pipeline already running"
@@ -2917,7 +2921,7 @@ msgstr "Re-download ↻"
 msgid "Re-generate {title}"
 msgstr "Re-generate {title}"
 
-#: src/features/course-overview/components/StepRow.tsx:52
+#: src/features/course-overview/components/StepRow.tsx:59
 msgid "Re-generate from {stepLabel}"
 msgstr "Re-generate from {stepLabel}"
 
@@ -3018,7 +3022,7 @@ msgstr "Remove file"
 msgid "Remove files from every existing lecture?"
 msgstr "Remove files from every existing lecture?"
 
-#: src/features/lectures/MainView.tsx:384
+#: src/features/lectures/MainView.tsx:396
 msgid "Removed"
 msgstr "Removed"
 
@@ -3066,7 +3070,7 @@ msgstr "Replay tutorial"
 msgid "Required"
 msgstr "Required"
 
-#: src/features/settings/InitWall.tsx:56
+#: src/features/settings/InitWall.tsx:57
 msgctxt "section mark"
 msgid "Required"
 msgstr "Required"
@@ -3101,7 +3105,7 @@ msgstr "Restarting to install the update…"
 msgid "Restore"
 msgstr "Restore"
 
-#: src/features/lectures/DocEditor.tsx:299
+#: src/features/lectures/DocEditor.tsx:306
 msgid "Restore original"
 msgstr "Restore original"
 
@@ -3110,7 +3114,7 @@ msgid "Results"
 msgstr "Results"
 
 #: src/features/lectures/components/FiguresWarning.tsx:60
-#: src/features/lectures/DocEditor.tsx:392
+#: src/features/lectures/DocEditor.tsx:403
 #: src/features/settings/SettingsView.tsx:258
 msgid "Retry"
 msgstr "Retry"
@@ -3122,7 +3126,7 @@ msgstr "Retry"
 msgid "Retry ✗"
 msgstr "Retry ✗"
 
-#: src/features/settings/components/AutoRetryField.tsx:65
+#: src/features/settings/components/AutoRetryField.tsx:74
 msgid "Retry automatically when Gemini is busy or unreachable"
 msgstr "Retry automatically when Gemini is busy or unreachable"
 
@@ -3134,8 +3138,8 @@ msgstr "Retrying in {time} (attempt {attempt}/{of})"
 msgid "Retrying the download..."
 msgstr "Retrying the download..."
 
-#: src/features/lectures/MainView.tsx:404
-#: src/features/lectures/MainView.tsx:408
+#: src/features/lectures/MainView.tsx:416
+#: src/features/lectures/MainView.tsx:420
 msgid "Rotate {file}"
 msgstr "Rotate {file}"
 
@@ -3170,7 +3174,7 @@ msgstr "Running pipelines"
 msgid "Save"
 msgstr "Save"
 
-#: src/features/lectures/DocEditor.tsx:325
+#: src/features/lectures/DocEditor.tsx:336
 msgid "Save & update PDF"
 msgstr "Save & update PDF"
 
@@ -3206,12 +3210,12 @@ msgstr "Saving the change…"
 msgid "Saving the course source…"
 msgstr "Saving the course source…"
 
-#: src/features/settings/InitWall.tsx:331
+#: src/features/settings/InitWall.tsx:338
 msgid "Saving your settings…"
 msgstr "Saving your settings…"
 
 #: src/features/downloads/components/EditSourcePanel.tsx:97
-#: src/features/settings/InitWall.tsx:347
+#: src/features/settings/InitWall.tsx:354
 msgid "Saving…"
 msgstr "Saving…"
 
@@ -3328,8 +3332,8 @@ msgstr "Show more"
 msgid "Show screenshot"
 msgstr "Show screenshot"
 
-#: src/features/lectures/MainView.tsx:627
-#: src/features/lectures/MainView.tsx:630
+#: src/features/lectures/MainView.tsx:639
+#: src/features/lectures/MainView.tsx:642
 msgid "Show steps"
 msgstr "Show steps"
 
@@ -3354,7 +3358,7 @@ msgstr "skipped"
 msgid "Skipped"
 msgstr "Skipped"
 
-#: src/features/lectures/MainView.tsx:418
+#: src/features/lectures/MainView.tsx:430
 msgid "skipped (no video)"
 msgstr "skipped (no video)"
 
@@ -3367,7 +3371,7 @@ msgid "Something went wrong"
 msgstr "Something went wrong"
 
 #: src/shared/i18n/serviceErrors.ts:44
-#: src/shared/i18n/serviceErrors.ts:490
+#: src/shared/i18n/serviceErrors.ts:493
 msgid "Something went wrong."
 msgstr "Something went wrong."
 
@@ -3379,7 +3383,7 @@ msgstr "Sorry about that. Go home to keep working, or copy the details below to 
 msgid "Source URL (optional)…"
 msgstr "Source URL (optional)…"
 
-#: src/features/settings/InitWall.tsx:347
+#: src/features/settings/InitWall.tsx:354
 msgid "Start using FastStudy"
 msgstr "Start using FastStudy"
 
@@ -3413,12 +3417,12 @@ msgstr "Step {0} of {1}"
 #: src/features/lectures/components/AssignmentDocCard.tsx:83
 #: src/features/lectures/components/FiguresWarning.tsx:53
 #: src/features/lectures/DocEditor.tsx:239
-#: src/features/lectures/DocEditor.tsx:306
-#: src/features/lectures/MainView.tsx:199
-#: src/features/lectures/MainView.tsx:210
-#: src/features/lectures/MainView.tsx:392
+#: src/features/lectures/DocEditor.tsx:313
+#: src/features/lectures/MainView.tsx:204
+#: src/features/lectures/MainView.tsx:218
 #: src/features/lectures/MainView.tsx:404
-#: src/features/lectures/MainView.tsx:427
+#: src/features/lectures/MainView.tsx:416
+#: src/features/lectures/MainView.tsx:439
 #: src/features/merged-pdfs/components/OutdatedChip.tsx:27
 msgid "Step already running"
 msgstr "Step already running"
@@ -3448,7 +3452,7 @@ msgstr "Submitting the passcode…"
 msgid "Summaries"
 msgstr "Summaries"
 
-#: src/features/settings/components/DriveConnection.tsx:91
+#: src/features/settings/components/DriveConnection.tsx:87
 msgid "Summaries upload to this account's Drive. Connecting opens a Google sign-in page in your browser, and you can do it later."
 msgstr "Summaries upload to this account's Drive. Connecting opens a Google sign-in page in your browser, and you can do it later."
 
@@ -3456,7 +3460,7 @@ msgstr "Summaries upload to this account's Drive. Connecting opens a Google sign
 msgid "Summarize"
 msgstr "Summarize"
 
-#: src/features/lectures/MainView.tsx:349
+#: src/features/lectures/MainView.tsx:361
 msgid "summarized from materials only"
 msgstr "summarized from materials only"
 
@@ -3472,7 +3476,7 @@ msgstr "Summarizing the transcript failed."
 msgid "Summary"
 msgstr "Summary"
 
-#: src/features/lectures/MainView.tsx:468
+#: src/features/lectures/MainView.tsx:480
 msgid "Summary copied — paste it in the chat with Ctrl+V."
 msgstr "Summary copied — paste it in the chat with Ctrl+V."
 
@@ -3488,7 +3492,7 @@ msgstr "summary did not use any material"
 msgid "Summary models"
 msgstr "Summary models"
 
-#: src/features/lectures/MainView.tsx:620
+#: src/features/lectures/MainView.tsx:632
 msgid "Summary ready"
 msgstr "Summary ready"
 
@@ -3662,7 +3666,7 @@ msgstr "The folder in your Drive that summaries are uploaded into. It is created
 msgid "The folder path and its buttons are available in the FastStudy desktop app."
 msgstr "The folder path and its buttons are available in the FastStudy desktop app."
 
-#: src/features/lectures/MainView.tsx:699
+#: src/features/lectures/MainView.tsx:711
 msgid "The following files will be deleted:"
 msgstr "The following files will be deleted:"
 
@@ -3691,7 +3695,7 @@ msgstr "The Moodle login timed out. Try connecting again."
 msgid "The Moodle session expired. Reconnect the account and try again."
 msgstr "The Moodle session expired. Reconnect the account and try again."
 
-#: src/features/lectures/MainView.tsx:716
+#: src/features/lectures/MainView.tsx:728
 msgid "The other materials keep their names."
 msgstr "The other materials keep their names."
 
@@ -3795,7 +3799,7 @@ msgstr "The site refused this file."
 msgid "The summary contains invalid characters Gemini wrote"
 msgstr "The summary contains invalid characters Gemini wrote"
 
-#: src/features/lectures/DocEditor.tsx:308
+#: src/features/lectures/DocEditor.tsx:319
 msgid "The summary is empty"
 msgstr "The summary is empty"
 
@@ -3877,7 +3881,7 @@ msgid "The Zoom window was closed during the capture. Try the download again."
 msgstr "The Zoom window was closed during the capture. Try the download again."
 
 #. placeholder {0}: rotateTarget.file
-#: src/features/lectures/MainView.tsx:700
+#: src/features/lectures/MainView.tsx:712
 msgid "Then {0} will be regenerated."
 msgstr "Then {0} will be regenerated."
 
@@ -3901,7 +3905,7 @@ msgstr "Third-party services"
 msgid "This applies only to work that starts on its own: a video you drop in or a video that finishes downloading. Runs you start yourself are not affected."
 msgstr "This applies only to work that starts on its own: a video you drop in or a video that finishes downloading. Runs you start yourself are not affected."
 
-#: src/features/lectures/DocEditor.tsx:418
+#: src/features/lectures/DocEditor.tsx:429
 msgid "This cannot be undone."
 msgstr "This cannot be undone."
 
@@ -3959,7 +3963,7 @@ msgstr "This lecture's video isn't a downloadable MP4 file."
 msgid "This only changes where the app looks — it never moves your files. The old folder stays as it is, and choosing it again brings everything back."
 msgstr "This only changes where the app looks — it never moves your files. The old folder stays as it is, and choosing it again brings everything back."
 
-#: src/features/settings/InitWall.tsx:197
+#: src/features/settings/InitWall.tsx:204
 msgid "This only needs to be done once."
 msgstr "This only needs to be done once."
 
@@ -3975,7 +3979,7 @@ msgstr "This recording type can't be downloaded."
 msgid "This source can't be downloaded automatically."
 msgstr "This source can't be downloaded automatically."
 
-#: src/features/lectures/DocEditor.tsx:334
+#: src/features/lectures/DocEditor.tsx:345
 msgid "This summary changed in another window or was regenerated. Load the new version, or keep your edits and save over it."
 msgstr "This summary changed in another window or was regenerated. Load the new version, or keep your edits and save over it."
 
@@ -4040,7 +4044,7 @@ msgstr "Transcript"
 msgid "Try again"
 msgstr "Try again"
 
-#: src/features/settings/components/AutoRetryField.tsx:52
+#: src/features/settings/components/AutoRetryField.tsx:61
 msgid "Turn on automatic retries first"
 msgstr "Turn on automatic retries first"
 
@@ -4096,7 +4100,7 @@ msgstr "University is responding slowly. Restart could help."
 msgid "Unknown"
 msgstr "Unknown"
 
-#: src/features/lectures/DocEditor.tsx:376
+#: src/features/lectures/DocEditor.tsx:387
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
@@ -4116,11 +4120,11 @@ msgstr "Updates"
 msgid "Updates arrive with the app: when FastStudy updates, the extension updates itself, so you set it up only once."
 msgstr "Updates arrive with the app: when FastStudy updates, the extension updates itself, so you set it up only once."
 
-#: src/features/lectures/DocEditor.tsx:325
+#: src/features/lectures/DocEditor.tsx:336
 msgid "Updating PDF…"
 msgstr "Updating PDF…"
 
-#: src/features/lectures/MainView.tsx:398
+#: src/features/lectures/MainView.tsx:410
 msgid "Upload again"
 msgstr "Upload again"
 
@@ -4179,9 +4183,13 @@ msgstr "Videos"
 msgid "Wait for the page to finish saving"
 msgstr "Wait for the page to finish saving"
 
-#: src/features/lectures/DocEditor.tsx:290
+#: src/features/lectures/DocEditor.tsx:297
 msgid "Wait for the PDF update or load to finish"
 msgstr "Wait for the PDF update or load to finish"
+
+#: src/features/lectures/DocEditor.tsx:317
+msgid "Wait for the summary to finish loading"
+msgstr "Wait for the summary to finish loading"
 
 #: src/features/merged-pdfs/components/MergedRow.tsx:62
 msgid "Waiting for another merge to finish"
@@ -4236,7 +4244,7 @@ msgstr "When to remove"
 msgid "Where \"Study with AI\" opens a lecture's summary."
 msgstr "Where \"Study with AI\" opens a lecture's summary."
 
-#: src/features/settings/InitWall.tsx:243
+#: src/features/settings/InitWall.tsx:250
 msgid "Where to keep everything"
 msgstr "Where to keep everything"
 
@@ -4276,7 +4284,7 @@ msgstr "You can connect the account once your university is saved."
 msgid "You haven't created any merged summaries yet"
 msgstr "You haven't created any merged summaries yet"
 
-#: src/features/settings/InitWall.tsx:300
+#: src/features/settings/InitWall.tsx:307
 msgid "You must read the privacy policy before you continue."
 msgstr "You must read the privacy policy before you continue."
 
@@ -4288,7 +4296,7 @@ msgstr "You're logged in to {foreignName}. Connecting here logs you out of it."
 msgid "You've finished this assignment."
 msgstr "You've finished this assignment."
 
-#: src/features/settings/InitWall.tsx:225
+#: src/features/settings/InitWall.tsx:232
 msgid "Your keys are kept only on this computer, encrypted by Windows. FastStudy has no servers of its own — each key is sent only to the service it belongs to."
 msgstr "Your keys are kept only on this computer, encrypted by Windows. FastStudy has no servers of its own — each key is sent only to the service it belongs to."
 
@@ -4296,11 +4304,11 @@ msgstr "Your keys are kept only on this computer, encrypted by Windows. FastStud
 msgid "Your lectures"
 msgstr "Your lectures"
 
-#: src/features/settings/InitWall.tsx:216
+#: src/features/settings/InitWall.tsx:223
 msgid "Your two API keys"
 msgstr "Your two API keys"
 
-#: src/features/settings/InitWall.tsx:254
+#: src/features/settings/InitWall.tsx:261
 msgid "Your university"
 msgstr "Your university"
 

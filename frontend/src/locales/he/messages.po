@@ -85,7 +85,7 @@ msgid "{0, plural, one {# lecture} other {# lectures}}"
 msgstr "{0, plural, one {הרצאה אחת} two {# הרצאות} other {# הרצאות}}"
 
 #. placeholder {0}: materials.length
-#: src/features/lectures/MainView.tsx:517
+#: src/features/lectures/MainView.tsx:529
 msgid "{0, plural, one {# material} other {# materials}}"
 msgstr "{0, plural, one {חומר אחד} two {# חומרים} other {# חומרים}}"
 
@@ -178,7 +178,7 @@ msgid "{0} remaining"
 msgstr "נותרו {0}"
 
 #. placeholder {0}: formatDuration(videoDuration)
-#: src/features/lectures/MainView.tsx:514
+#: src/features/lectures/MainView.tsx:526
 msgid "{0} video"
 msgstr "וידאו באורך {0}"
 
@@ -222,11 +222,11 @@ msgstr "{course} · PDF מאוחד {name}"
 msgid "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 msgstr "{deferred, plural, one {הרצאה אחת בעיבוד כרגע; הקבצים שלה יוסרו כשההרצה שלה תסתיים.} two {# הרצאות בעיבוד כרגע; הקבצים שלהן יוסרו כשההרצה שלהן תסתיים.} other {# הרצאות בעיבוד כרגע; הקבצים שלהן יוסרו כשההרצה שלהן תסתיים.}}"
 
-#: src/features/lectures/MainView.tsx:715
+#: src/features/lectures/MainView.tsx:727
 msgid "{deleteName} will be deleted."
 msgstr "{deleteName} יימחק."
 
-#: src/features/lectures/MainView.tsx:604
+#: src/features/lectures/MainView.tsx:616
 msgid "{doneCount} of {stageCount} complete"
 msgstr "{doneCount} מתוך {stageCount} הושלמו"
 
@@ -292,7 +292,7 @@ msgstr "{generated} מתוך {0} נוצרו"
 msgid "{host} could not be reached. Check your internet connection and try again."
 msgstr "לא ניתן להתחבר אל {host}. בדוק את החיבור לאינטרנט ונסה שוב."
 
-#: src/features/lectures/MainView.tsx:302
+#: src/features/lectures/MainView.tsx:314
 msgid "{input} was removed"
 msgstr "{input} הוסר"
 
@@ -434,11 +434,11 @@ msgstr "{scope, select, daily {המכסה היומית של Gemini נוצלה ע
 msgid "{scope, select, daily {Gemini's daily quota is used up. It resets at midnight Pacific time.} other {Gemini's rate limit was reached. Try again in a minute.}}"
 msgstr "{scope, select, daily {המכסה היומית של Gemini נוצלה. היא מתאפסת בחצות לפי שעון החוף המערבי בארה״ב.} other {יותר מדי בקשות ל-Gemini. נסה שוב בעוד דקה.}}"
 
-#: src/features/lectures/MainView.tsx:494
+#: src/features/lectures/MainView.tsx:506
 msgid "{stage} · step {stepNumber} of {stepCount}"
 msgstr "{stage} · שלב {stepNumber} מתוך {stepCount}"
 
-#: src/features/lectures/MainView.tsx:624
+#: src/features/lectures/MainView.tsx:636
 msgid "{stageCount, plural, one {# step} other {# steps}}"
 msgstr "{stageCount, plural, one {שלב אחד} two {# שלבים} other {# שלבים}}"
 
@@ -559,7 +559,7 @@ msgstr "כבר קיים קובץ PDF מאוחד בשם \"{title}\"."
 msgid "A one-time setup of about three minutes."
 msgstr "הגדרה חד־פעמית של כשלוש דקות."
 
-#: src/shared/i18n/serviceErrors.ts:507
+#: src/shared/i18n/serviceErrors.ts:510
 msgid "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
 msgstr "מוגדר פרוקסי במחשב הזה, ויתכן שהאפליקציה לא מצליחה להגיע דרכו אל האתר. נסה רשת אחרת או כבה את הפרוקסי."
 
@@ -575,7 +575,7 @@ msgstr "הרצה מתבצעת כרגע על ההרצאה הזו"
 msgid "A section is waiting for a passcode"
 msgstr "יחידה ממתינה לקוד גישה"
 
-#: src/features/settings/components/AutoRetryField.tsx:70
+#: src/features/settings/components/AutoRetryField.tsx:79
 msgid "A summary or assignment step that fails on a temporary Gemini problem runs again on its own, and you can cancel the wait. A used-up daily quota is never retried."
 msgstr "שלב בסיכום או במטלה שנכשל בגלל תקלה זמנית ב-Gemini רץ שוב מעצמו, ואפשר לבטל את ההמתנה. כשהמכסה היומית נוצלה במלואה, השלב לא רץ שוב."
 
@@ -634,7 +634,7 @@ msgstr "הכול מעודכן — כל ההרצאות הושלמו."
 msgid "All courses"
 msgstr "כל הקורסים"
 
-#: src/features/lectures/DocEditor.tsx:417
+#: src/features/lectures/DocEditor.tsx:428
 msgid "All edits will be discarded and the original AI summary restored."
 msgstr "כל השינויים יבוטלו והסיכום המקורי של ה-AI ישוחזר."
 
@@ -674,7 +674,7 @@ msgstr "המקור של הקורס הזה כבר בעריכה"
 msgid "Already generated."
 msgstr "כבר נוצר."
 
-#: src/features/lectures/DocEditor.tsx:310
+#: src/features/lectures/DocEditor.tsx:321
 msgid "Already up to date"
 msgstr "כבר מעודכן"
 
@@ -716,7 +716,7 @@ msgstr "החל"
 msgid "Approve"
 msgstr "אישור"
 
-#: src/features/course-overview/components/StepRow.tsx:82
+#: src/features/course-overview/components/StepRow.tsx:91
 msgid "Are you sure you want to re-generate?"
 msgstr "בטוח שאתה רוצה ליצור מחדש?"
 
@@ -786,7 +786,7 @@ msgstr "הרצה אוטומטית: כל השלבים"
 msgid "Automatic retry"
 msgstr "ניסיון חוזר אוטומטי"
 
-#: src/features/lectures/MainView.tsx:465
+#: src/features/lectures/MainView.tsx:477
 msgid "Available once the summary is generated."
 msgstr "זמין אחרי יצירת הסיכום."
 
@@ -795,7 +795,7 @@ msgstr "זמין אחרי יצירת הסיכום."
 msgid "Available once you choose course material or generate a guide."
 msgstr "זמין אחרי שתבחר חומר מהקורס או תיצור מדריך."
 
-#: src/features/lectures/DocEditor.tsx:268
+#: src/features/lectures/DocEditor.tsx:275
 #: src/features/lectures/sidebar/CourseList.tsx:24
 #: src/features/tour/TourCallout.tsx:81
 msgid "Back"
@@ -928,7 +928,7 @@ msgstr "לשנות את תיקיית הנתונים בזמן שהרצאות מע
 msgid "Check again"
 msgstr "בדיקה חוזרת"
 
-#: src/features/settings/components/DriveConnection.tsx:99
+#: src/features/settings/components/DriveConnection.tsx:95
 msgid "checking Drive…"
 msgstr "בודק את Drive…"
 
@@ -944,7 +944,7 @@ msgstr "בודק את ההתחברות…"
 msgid "Checking the source address…"
 msgstr "בודק את כתובת המקור…"
 
-#: src/features/settings/InitWall.tsx:333
+#: src/features/settings/InitWall.tsx:340
 msgid "Checking the university site…"
 msgstr "בודק את אתר האוניברסיטה…"
 
@@ -956,6 +956,10 @@ msgstr "בודק את אתר האוניברסיטה…"
 #: src/features/settings/components/MoodleSiteField.tsx:89
 msgid "Checking…"
 msgstr "בודק…"
+
+#: src/features/lectures/DocEditor.tsx:315
+msgid "Choose \"Load new version\" or \"Keep my edits\" first"
+msgstr "יש לבחור קודם ב\"טעינת הגרסה החדשה\" או ב\"שמירה על השינויים שלי\""
 
 #: src/features/downloads/components/CourseSourceBar.tsx:53
 #: src/features/downloads/components/ManualDownload.tsx:182
@@ -1058,7 +1062,7 @@ msgctxt "edge"
 msgid "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 msgstr "לחץ על \"טען הרחבה שהועלתה\". בחלון שנפתח, הדבק את נתיב התיקייה שלמטה בשורת הכתובת שבראש החלון, הקש Enter ולחץ על \"בחר תיקייה\"."
 
-#: src/features/lectures/MainView.tsx:464
+#: src/features/lectures/MainView.tsx:476
 msgid "Click \"Open chat\" to study this lecture with {provider}."
 msgstr "לחץ על \"פתיחת צ'אט\" בשביל ללמוד את ההרצאה הזו עם {provider}."
 
@@ -1113,7 +1117,7 @@ msgstr "איסוף"
 msgid "Compile"
 msgstr "הרכבה"
 
-#: src/features/lectures/MainView.tsx:508
+#: src/features/lectures/MainView.tsx:520
 msgid "Complete"
 msgstr "הושלם"
 
@@ -1128,7 +1132,7 @@ msgid "Confirmed ✓"
 msgstr "אושרה ✓"
 
 #: src/features/downloads/components/AccountStatus.tsx:238
-#: src/features/settings/components/DriveConnection.tsx:133
+#: src/features/settings/components/DriveConnection.tsx:129
 msgid "Connect"
 msgstr "התחברות"
 
@@ -1149,11 +1153,11 @@ msgstr "יש לחבר תחילה את חשבון האוניברסיטה"
 msgid "Connecting again needs a full login in a browser window, including two-step verification."
 msgstr "חיבור מחדש דורש התחברות מלאה בחלון דפדפן, כולל אימות דו-שלבי."
 
-#: src/features/settings/components/DriveConnection.tsx:131
+#: src/features/settings/components/DriveConnection.tsx:127
 msgid "Connecting Drive…"
 msgstr "מתחבר ל-Drive…"
 
-#: src/features/settings/components/DriveConnection.tsx:133
+#: src/features/settings/components/DriveConnection.tsx:129
 msgid "connecting…"
 msgstr "מתחבר…"
 
@@ -1173,7 +1177,7 @@ msgstr "המשך"
 msgid "Continue Generating"
 msgstr "המשך יצירה"
 
-#: src/features/lectures/MainView.tsx:306
+#: src/features/lectures/MainView.tsx:318
 msgid "Continue transcription"
 msgstr "המשך תמלול"
 
@@ -1284,7 +1288,7 @@ msgstr "לא ניתן לזהות מה יש ב-{url} — האתר לא החזיר
 msgid "Couldn't copy the assignment material. Try again."
 msgstr "לא הצלחנו להעתיק את חומר המטלה. נסה שוב."
 
-#: src/features/lectures/MainView.tsx:469
+#: src/features/lectures/MainView.tsx:481
 msgid "Couldn't copy the summary. Try again."
 msgstr "לא הצלחנו להעתיק את הסיכום. נסה שוב."
 
@@ -1314,7 +1318,7 @@ msgstr "לא ניתן לטעון את ההקלטות של \"{name}\""
 msgid "Couldn't load summaries for {course}."
 msgstr "לא ניתן לטעון את הסיכומים של {course}."
 
-#: src/features/lectures/DocEditor.tsx:400
+#: src/features/lectures/DocEditor.tsx:411
 msgid "Couldn't load the summary"
 msgstr "לא הצלחנו לטעון את הסיכום"
 
@@ -1392,7 +1396,7 @@ msgstr "לא הצלחנו לטעון את הקורסים."
 msgid "Create"
 msgstr "יצירה"
 
-#: src/features/lectures/MainView.tsx:429
+#: src/features/lectures/MainView.tsx:441
 msgid "Create {input} first"
 msgstr "צור קודם את {input}"
 
@@ -1467,13 +1471,13 @@ msgstr "סירוב"
 msgid "Delete {name}"
 msgstr "מחיקת {name}"
 
-#: src/features/lectures/DocEditor.tsx:291
+#: src/features/lectures/DocEditor.tsx:298
 msgid "Discard all edits"
 msgstr "ביטול כל השינויים"
 
 #: src/features/downloads/components/AccountStatus.tsx:197
 #: src/features/downloads/components/AccountStatus.tsx:219
-#: src/features/settings/components/DriveConnection.tsx:121
+#: src/features/settings/components/DriveConnection.tsx:117
 msgid "Disconnect"
 msgstr "התנתקות"
 
@@ -1481,7 +1485,7 @@ msgstr "התנתקות"
 msgid "Disconnect the university account?"
 msgstr "לנתק את חשבון האוניברסיטה?"
 
-#: src/features/settings/components/DriveConnection.tsx:119
+#: src/features/settings/components/DriveConnection.tsx:115
 msgid "Disconnecting Drive…"
 msgstr "מתנתק מ-Drive…"
 
@@ -1490,7 +1494,7 @@ msgid "Disconnecting the account…"
 msgstr "מנתק את החשבון…"
 
 #: src/features/downloads/components/AccountStatus.tsx:219
-#: src/features/settings/components/DriveConnection.tsx:121
+#: src/features/settings/components/DriveConnection.tsx:117
 msgid "disconnecting…"
 msgstr "מתנתק…"
 
@@ -1511,7 +1515,7 @@ msgstr "לא לעשות דבר — אתחיל הרצות בעצמי"
 msgid "Done"
 msgstr "סיימתי"
 
-#: src/features/settings/InitWall.tsx:61
+#: src/features/settings/InitWall.tsx:62
 msgctxt "section mark"
 msgid "Done"
 msgstr "הושלם"
@@ -1593,7 +1597,7 @@ msgstr "מוריד {0}/{1}…"
 msgid "Downloading {active} more…"
 msgstr "מוריד עוד {active}…"
 
-#: src/features/settings/InitWall.tsx:313
+#: src/features/settings/InitWall.tsx:320
 #: src/features/settings/SettingsView.tsx:510
 msgid "Downloading recordings"
 msgstr "הורדת הקלטות"
@@ -1620,7 +1624,7 @@ msgstr "הורדות לתיקייה"
 msgid "Drive"
 msgstr "Drive"
 
-#: src/features/settings/components/DriveConnection.tsx:117
+#: src/features/settings/components/DriveConnection.tsx:113
 msgid "Drive connected"
 msgstr "Drive מחובר"
 
@@ -1666,7 +1670,7 @@ msgstr "עריכה"
 msgid "Edit source URL"
 msgstr "עריכת כתובת מקור"
 
-#: src/features/lectures/MainView.tsx:527
+#: src/features/lectures/MainView.tsx:539
 msgid "Edit summary"
 msgstr "עריכת סיכום"
 
@@ -1720,7 +1724,7 @@ msgid "Enter whole numbers within the allowed range first"
 msgstr "הזינו תחילה מספרים שלמים בטווח המותר"
 
 #: src/features/settings/components/PrivacyPolicyModal.tsx:171
-#: src/features/settings/InitWall.tsx:290
+#: src/features/settings/InitWall.tsx:297
 #: src/features/settings/SettingsView.tsx:646
 msgid "Error reports"
 msgstr "דיווחי שגיאות"
@@ -1859,7 +1863,7 @@ msgstr "FastStudy מתחברת ל-<0>{host}</0> עם החשבון הזה כדי 
 msgid "FastStudy uses Google Chrome or Microsoft Edge to fetch recordings from your course site. Turning a video into a summary doesn't need it."
 msgstr "FastStudy משתמשת ב-Google Chrome או ב-Microsoft Edge כדי להוריד הקלטות מאתר הקורס. הפיכת וידאו לסיכום לא דורשת דפדפן."
 
-#: src/features/settings/InitWall.tsx:219
+#: src/features/settings/InitWall.tsx:226
 msgid "FastStudy uses two free services: one turns the recording into text, the other writes the summary. Both need a key of your own, and both are free to create."
 msgstr "FastStudy משתמשת בשני שירותים חינמיים: אחד הופך את ההקלטה לטקסט, והשני כותב את הסיכום. לשניהם צריך מפתח משלך, ואפשר ליצור את שניהם בחינם."
 
@@ -1883,11 +1887,11 @@ msgstr "קבצים שמסומנים נשלחים ל-Gemini."
 msgid "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
 msgstr "קבצים שאפשר לצרף לכל הרצאה או תרגול. הם ממתינים עד שההקלטה שלה תורד או עד שתריץ את הסיכום."
 
-#: src/features/settings/InitWall.tsx:325
+#: src/features/settings/InitWall.tsx:332
 msgid "Fill in the fields above to continue."
 msgstr "מלא את השדות שלמעלה כדי להמשיך."
 
-#: src/features/settings/InitWall.tsx:337
+#: src/features/settings/InitWall.tsx:344
 msgid "Fill in the required fields first"
 msgstr "מלא קודם את שדות החובה"
 
@@ -1899,7 +1903,7 @@ msgstr "סיום"
 msgid "finish login in the browser window"
 msgstr "השלם את ההתחברות בחלון הדפדפן"
 
-#: src/features/settings/components/DriveConnection.tsx:105
+#: src/features/settings/components/DriveConnection.tsx:101
 msgid "finish signing in to Google"
 msgstr "יש להשלים את ההתחברות ל-Google"
 
@@ -1978,11 +1982,11 @@ msgstr "יצירה"
 msgid "Generate Course Overviews"
 msgstr "יצירת סקירות הקורס"
 
-#: src/features/lectures/MainView.tsx:466
+#: src/features/lectures/MainView.tsx:478
 msgid "Generate the summary first"
 msgstr "צור קודם את הסיכום"
 
-#: src/features/course-overview/components/StepRow.tsx:51
+#: src/features/course-overview/components/StepRow.tsx:58
 msgid "Generate this step first"
 msgstr "צור קודם את השלב הזה"
 
@@ -1990,7 +1994,7 @@ msgstr "צור קודם את השלב הזה"
 msgid "Generating · {runningTitle}"
 msgstr "יוצר · {runningTitle}"
 
-#: src/features/course-overview/components/StepRow.tsx:81
+#: src/features/course-overview/components/StepRow.tsx:90
 msgid "Generating from {stepLabel} step will rebuild:"
 msgstr "יצירה משלב {stepLabel} תבנה מחדש את:"
 
@@ -2003,11 +2007,11 @@ msgstr "יוצר…"
 msgid "Give the project any name and click \"Create project\"."
 msgstr "תן לפרויקט שם כלשהו ולחץ על \"Create project\"."
 
-#: src/features/settings/components/DriveConnection.tsx:87
+#: src/features/settings/components/DriveConnection.tsx:83
 msgid "Google account"
 msgstr "חשבון Google"
 
-#: src/features/settings/InitWall.tsx:276
+#: src/features/settings/InitWall.tsx:283
 #: src/features/settings/SettingsView.tsx:482
 msgid "Google Drive"
 msgstr "Google Drive"
@@ -2065,7 +2069,7 @@ msgstr "אישרתי, לנסות שוב"
 msgid "I solved the captcha"
 msgstr "פתרתי את החידה"
 
-#: src/features/lectures/MainView.tsx:474
+#: src/features/lectures/MainView.tsx:486
 msgid "I want to study this lecture in depth, and soon I'll ask you specific questions about it. Its summary is below.\n"
 "\n"
 "To start, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
@@ -2151,7 +2155,7 @@ msgstr "רק להרצאה הזו"
 msgid "Keep at least one model."
 msgstr "צריך להשאיר לפחות מודל אחד."
 
-#: src/features/lectures/DocEditor.tsx:349
+#: src/features/lectures/DocEditor.tsx:360
 msgid "Keep my edits"
 msgstr "שמירה על השינויים שלי"
 
@@ -2164,7 +2168,7 @@ msgstr "המפתח אומת"
 msgid "Language"
 msgstr "שפה"
 
-#: src/features/lectures/MainView.tsx:455
+#: src/features/lectures/MainView.tsx:467
 msgid "Last error:"
 msgstr "השגיאה האחרונה:"
 
@@ -2240,7 +2244,7 @@ msgstr "לא נכללו, כי אינם בקורס עוד או שאין להם PD
 msgid "Lemida is responding slowly. Restart could help."
 msgstr "למדה מגיבה לאט. הורדה מחדש יכולה לעזור."
 
-#: src/features/settings/InitWall.tsx:194
+#: src/features/settings/InitWall.tsx:201
 msgid "Let's set things up"
 msgstr "בוא נגדיר כמה דברים"
 
@@ -2248,7 +2252,7 @@ msgstr "בוא נגדיר כמה דברים"
 msgid "Link"
 msgstr "קישור"
 
-#: src/features/lectures/DocEditor.tsx:346
+#: src/features/lectures/DocEditor.tsx:357
 msgid "Load new version"
 msgstr "טעינת הגרסה החדשה"
 
@@ -2272,11 +2276,11 @@ msgstr "טוען סיכומים…"
 msgid "Loading the items…"
 msgstr "טוען את הפריטים…"
 
-#: src/features/settings/InitWall.tsx:335
+#: src/features/settings/InitWall.tsx:342
 msgid "Loading the settings options…"
 msgstr "טוען את אפשרויות ההגדרות…"
 
-#: src/features/lectures/DocEditor.tsx:386
+#: src/features/lectures/DocEditor.tsx:397
 msgid "Loading the summary…"
 msgstr "טוען את הסיכום…"
 
@@ -2315,7 +2319,7 @@ msgstr "התאמת מילה שלמה"
 #: src/features/downloads/components/NewView.tsx:142
 #: src/features/downloads/DownloadsView.tsx:203
 #: src/features/lectures/AssignmentView.tsx:151
-#: src/features/lectures/MainView.tsx:669
+#: src/features/lectures/MainView.tsx:681
 msgid "Materials"
 msgstr "חומרים"
 
@@ -2335,7 +2339,7 @@ msgstr "איחודי סיכומים"
 msgid "Merged summary title"
 msgstr "כותרת הסיכום המאוחד"
 
-#: src/features/settings/components/AutoRetryField.tsx:97
+#: src/features/settings/components/AutoRetryField.tsx:106
 msgid "Minutes between retries"
 msgstr "דקות בין ניסיונות"
 
@@ -2506,7 +2510,7 @@ msgstr "אף חומר לא יישלח"
 msgid "No materials found."
 msgstr "לא נמצאו חומרים."
 
-#: src/features/lectures/DocEditor.tsx:288
+#: src/features/lectures/DocEditor.tsx:295
 msgid "No original saved"
 msgstr "אין גרסה מקורית שמורה"
 
@@ -2572,7 +2576,7 @@ msgid "Not confirmed yet"
 msgstr "עוד לא אושרה"
 
 #: src/features/downloads/components/AccountStatus.tsx:230
-#: src/features/settings/components/DriveConnection.tsx:129
+#: src/features/settings/components/DriveConnection.tsx:125
 msgid "not connected"
 msgstr "לא מחובר"
 
@@ -2584,7 +2588,7 @@ msgstr "אין מספיק נתונים להערכה"
 msgid "Not in course"
 msgstr "לא בקורס"
 
-#: src/features/lectures/MainView.tsx:443
+#: src/features/lectures/MainView.tsx:455
 msgid "not provided"
 msgstr "חסר"
 
@@ -2639,7 +2643,7 @@ msgstr "לא נמצא חומר לניתוח בקורס הזה."
 msgid "Now running"
 msgstr "בעיבוד עכשיו"
 
-#: src/features/settings/components/AutoRetryField.tsx:81
+#: src/features/settings/components/AutoRetryField.tsx:90
 msgid "Number of retries"
 msgstr "מספר ניסיונות חוזרים"
 
@@ -2700,7 +2704,7 @@ msgstr "פתיחת התיקייה"
 msgid "Open Google Chrome, paste this address into the address bar at the top and press Enter:"
 msgstr "פתח את Google Chrome, הדבק את הכתובת הזו בשורת הכתובת שבראש החלון והקש Enter:"
 
-#: src/features/lectures/MainView.tsx:538
+#: src/features/lectures/MainView.tsx:550
 msgid "Open in Drive"
 msgstr "פתיחה ב-Drive"
 
@@ -2723,7 +2727,7 @@ msgstr "פתח את Microsoft Edge, הדבק את הכתובת הזו בשורת
 #: src/features/lectures/components/PdfHero.tsx:192
 #: src/features/lectures/components/PdfViewer.tsx:131
 #: src/features/lectures/components/PdfViewer.tsx:132
-#: src/features/lectures/MainView.tsx:532
+#: src/features/lectures/MainView.tsx:544
 #: src/features/search/components/SearchResult.tsx:34
 msgid "Open PDF"
 msgstr "פתיחת ה-PDF"
@@ -2744,7 +2748,7 @@ msgstr "פתיחת ההרצאה הראשונה שעוד לא סיימת"
 msgid "Open the first recitation you haven't finished yet"
 msgstr "פתיחת התרגול הראשון שעוד לא סיימת"
 
-#: src/features/settings/components/DriveConnection.tsx:108
+#: src/features/settings/components/DriveConnection.tsx:104
 msgid "Open the sign-in page"
 msgstr "פתיחת דף ההתחברות"
 
@@ -2768,7 +2772,7 @@ msgstr "פותח את חלון הקאפצ'ה…"
 msgid "Opening the chat…"
 msgstr "פותח את הצ'אט…"
 
-#: src/features/settings/InitWall.tsx:66
+#: src/features/settings/InitWall.tsx:67
 msgctxt "section mark"
 msgid "Optional"
 msgstr "לא חובה"
@@ -2808,8 +2812,8 @@ msgstr "סקירה"
 #: src/features/course-overview/components/ExtractorRow.tsx:32
 #: src/features/course-overview/components/GenerateAllButton.tsx:29
 #: src/features/course-overview/components/GenerateAllButton.tsx:44
-#: src/features/course-overview/components/StepRow.tsx:39
-#: src/features/course-overview/components/StepRow.tsx:49
+#: src/features/course-overview/components/StepRow.tsx:40
+#: src/features/course-overview/components/StepRow.tsx:56
 msgid "Overview is already running for this course"
 msgstr "יצירת הסקירה כבר מתבצעת בקורס הזה"
 
@@ -2843,7 +2847,7 @@ msgstr "הדבק את חומר המטלה עם Ctrl+V בחלון שייפתח, �
 msgid "Paste the course page's address (…/course/view.php?id=…)"
 msgstr "הדבק את כתובת עמוד הקורס (…/course/view.php?id=…)"
 
-#: src/features/lectures/MainView.tsx:467
+#: src/features/lectures/MainView.tsx:479
 msgid "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgstr "הדבק את תוכן ההרצאה עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
@@ -2853,11 +2857,11 @@ msgstr "הדבק את תוכן ההרצאה עם Ctrl+V בחלון שייפתח,
 msgid "PDF"
 msgstr "PDF"
 
-#: src/features/lectures/DocEditor.tsx:279
+#: src/features/lectures/DocEditor.tsx:286
 msgid "PDF is older than this summary"
 msgstr "ה-PDF ישן יותר מהסיכום הזה"
 
-#: src/features/lectures/DocEditor.tsx:280
+#: src/features/lectures/DocEditor.tsx:287
 msgid "PDF rendered with warnings"
 msgstr "ה-PDF נוצר עם אזהרות"
 
@@ -2869,11 +2873,11 @@ msgstr "{name} הורם. מיקום {position} מתוך {total}."
 msgid "Pin FastStudy to the toolbar"
 msgstr "הצמדת FastStudy לסרגל הכלים"
 
-#: src/features/lectures/MainView.tsx:602
+#: src/features/lectures/MainView.tsx:614
 msgid "Pipeline"
 msgstr "שלבים"
 
-#: src/features/lectures/MainView.tsx:235
+#: src/features/lectures/MainView.tsx:245
 #: src/features/runner/RunnerView.tsx:284
 msgid "Pipeline already running"
 msgstr "ההרצאה כבר בעיבוד"
@@ -2917,7 +2921,7 @@ msgstr "הורדה מחדש ↻"
 msgid "Re-generate {title}"
 msgstr "יצירה מחדש של {title}"
 
-#: src/features/course-overview/components/StepRow.tsx:52
+#: src/features/course-overview/components/StepRow.tsx:59
 msgid "Re-generate from {stepLabel}"
 msgstr "יצירה מחדש משלב {stepLabel}"
 
@@ -3018,7 +3022,7 @@ msgstr "הסרת הקובץ"
 msgid "Remove files from every existing lecture?"
 msgstr "להסיר קבצים מכל ההרצאות הקיימות?"
 
-#: src/features/lectures/MainView.tsx:384
+#: src/features/lectures/MainView.tsx:396
 msgid "Removed"
 msgstr "הוסר"
 
@@ -3066,7 +3070,7 @@ msgstr "הפעלה חוזרת של המדריך"
 msgid "Required"
 msgstr "חובה"
 
-#: src/features/settings/InitWall.tsx:56
+#: src/features/settings/InitWall.tsx:57
 msgctxt "section mark"
 msgid "Required"
 msgstr "חובה"
@@ -3101,7 +3105,7 @@ msgstr "מופעל מחדש כדי להתקין את העדכון…"
 msgid "Restore"
 msgstr "שחזור"
 
-#: src/features/lectures/DocEditor.tsx:299
+#: src/features/lectures/DocEditor.tsx:306
 msgid "Restore original"
 msgstr "שחזור המקור"
 
@@ -3110,7 +3114,7 @@ msgid "Results"
 msgstr "תוצאות"
 
 #: src/features/lectures/components/FiguresWarning.tsx:60
-#: src/features/lectures/DocEditor.tsx:392
+#: src/features/lectures/DocEditor.tsx:403
 #: src/features/settings/SettingsView.tsx:258
 msgid "Retry"
 msgstr "ניסיון חוזר"
@@ -3122,7 +3126,7 @@ msgstr "ניסיון חוזר"
 msgid "Retry ✗"
 msgstr "ניסיון חוזר ✗"
 
-#: src/features/settings/components/AutoRetryField.tsx:65
+#: src/features/settings/components/AutoRetryField.tsx:74
 msgid "Retry automatically when Gemini is busy or unreachable"
 msgstr "נסה שוב אוטומטית כש-Gemini עמוס או לא זמין"
 
@@ -3134,8 +3138,8 @@ msgstr "ניסיון חוזר בעוד {time} (ניסיון {attempt}/{of})"
 msgid "Retrying the download..."
 msgstr "מנסה שוב את ההורדה..."
 
-#: src/features/lectures/MainView.tsx:404
-#: src/features/lectures/MainView.tsx:408
+#: src/features/lectures/MainView.tsx:416
+#: src/features/lectures/MainView.tsx:420
 msgid "Rotate {file}"
 msgstr "יצירה מחדש של {file}"
 
@@ -3170,7 +3174,7 @@ msgstr "עיבוד הרצאות"
 msgid "Save"
 msgstr "שמירה"
 
-#: src/features/lectures/DocEditor.tsx:325
+#: src/features/lectures/DocEditor.tsx:336
 msgid "Save & update PDF"
 msgstr "שמירה ועדכון PDF"
 
@@ -3206,12 +3210,12 @@ msgstr "שומר את השינוי…"
 msgid "Saving the course source…"
 msgstr "שומר את מקור הקורס…"
 
-#: src/features/settings/InitWall.tsx:331
+#: src/features/settings/InitWall.tsx:338
 msgid "Saving your settings…"
 msgstr "שומר את ההגדרות…"
 
 #: src/features/downloads/components/EditSourcePanel.tsx:97
-#: src/features/settings/InitWall.tsx:347
+#: src/features/settings/InitWall.tsx:354
 msgid "Saving…"
 msgstr "שומר…"
 
@@ -3328,8 +3332,8 @@ msgstr "הצג עוד"
 msgid "Show screenshot"
 msgstr "הצג צילום מסך"
 
-#: src/features/lectures/MainView.tsx:627
-#: src/features/lectures/MainView.tsx:630
+#: src/features/lectures/MainView.tsx:639
+#: src/features/lectures/MainView.tsx:642
 msgid "Show steps"
 msgstr "הצגת השלבים"
 
@@ -3354,7 +3358,7 @@ msgstr "דולג"
 msgid "Skipped"
 msgstr "דולגו"
 
-#: src/features/lectures/MainView.tsx:418
+#: src/features/lectures/MainView.tsx:430
 msgid "skipped (no video)"
 msgstr "דולג (אין וידאו)"
 
@@ -3367,7 +3371,7 @@ msgid "Something went wrong"
 msgstr "משהו השתבש"
 
 #: src/shared/i18n/serviceErrors.ts:44
-#: src/shared/i18n/serviceErrors.ts:490
+#: src/shared/i18n/serviceErrors.ts:493
 msgid "Something went wrong."
 msgstr "משהו השתבש."
 
@@ -3379,7 +3383,7 @@ msgstr "מצטערים. חזור לדף הבית כדי להמשיך לעבוד,
 msgid "Source URL (optional)…"
 msgstr "כתובת מקור (לא חובה)…"
 
-#: src/features/settings/InitWall.tsx:347
+#: src/features/settings/InitWall.tsx:354
 msgid "Start using FastStudy"
 msgstr "להתחיל להשתמש ב-FastStudy"
 
@@ -3413,12 +3417,12 @@ msgstr "שלב {0} מתוך {1}"
 #: src/features/lectures/components/AssignmentDocCard.tsx:83
 #: src/features/lectures/components/FiguresWarning.tsx:53
 #: src/features/lectures/DocEditor.tsx:239
-#: src/features/lectures/DocEditor.tsx:306
-#: src/features/lectures/MainView.tsx:199
-#: src/features/lectures/MainView.tsx:210
-#: src/features/lectures/MainView.tsx:392
+#: src/features/lectures/DocEditor.tsx:313
+#: src/features/lectures/MainView.tsx:204
+#: src/features/lectures/MainView.tsx:218
 #: src/features/lectures/MainView.tsx:404
-#: src/features/lectures/MainView.tsx:427
+#: src/features/lectures/MainView.tsx:416
+#: src/features/lectures/MainView.tsx:439
 #: src/features/merged-pdfs/components/OutdatedChip.tsx:27
 msgid "Step already running"
 msgstr "השלב כבר רץ"
@@ -3448,7 +3452,7 @@ msgstr "שולח את קוד הגישה…"
 msgid "Summaries"
 msgstr "סיכומים"
 
-#: src/features/settings/components/DriveConnection.tsx:91
+#: src/features/settings/components/DriveConnection.tsx:87
 msgid "Summaries upload to this account's Drive. Connecting opens a Google sign-in page in your browser, and you can do it later."
 msgstr "הסיכומים מועלים ל-Drive של החשבון הזה. חיבור פותח דף התחברות של Google בדפדפן, ואפשר לחבר גם מאוחר יותר."
 
@@ -3456,7 +3460,7 @@ msgstr "הסיכומים מועלים ל-Drive של החשבון הזה. חיב�
 msgid "Summarize"
 msgstr "סיכום"
 
-#: src/features/lectures/MainView.tsx:349
+#: src/features/lectures/MainView.tsx:361
 msgid "summarized from materials only"
 msgstr "סוכם מהחומרים בלבד"
 
@@ -3472,7 +3476,7 @@ msgstr "סיכום התמלול נכשל."
 msgid "Summary"
 msgstr "סיכום"
 
-#: src/features/lectures/MainView.tsx:468
+#: src/features/lectures/MainView.tsx:480
 msgid "Summary copied — paste it in the chat with Ctrl+V."
 msgstr "הסיכום הועתק — הדבק אותו בצ'אט עם Ctrl+V."
 
@@ -3488,7 +3492,7 @@ msgstr "הסיכום לא השתמש באף חומר"
 msgid "Summary models"
 msgstr "מודלי הסיכום"
 
-#: src/features/lectures/MainView.tsx:620
+#: src/features/lectures/MainView.tsx:632
 msgid "Summary ready"
 msgstr "הסיכום מוכן"
 
@@ -3662,7 +3666,7 @@ msgstr "התיקייה ב-Drive שאליה מועלים הסיכומים. היא
 msgid "The folder path and its buttons are available in the FastStudy desktop app."
 msgstr "נתיב התיקייה והכפתורים שלו זמינים באפליקציית FastStudy למחשב."
 
-#: src/features/lectures/MainView.tsx:699
+#: src/features/lectures/MainView.tsx:711
 msgid "The following files will be deleted:"
 msgstr "הקבצים הבאים יימחקו:"
 
@@ -3691,7 +3695,7 @@ msgstr "ההתחברות ל-Moodle לא הושלמה בזמן. נסה להתחב
 msgid "The Moodle session expired. Reconnect the account and try again."
 msgstr "תוקף החיבור ל-Moodle פג. חבר מחדש את החשבון ונסה שוב."
 
-#: src/features/lectures/MainView.tsx:716
+#: src/features/lectures/MainView.tsx:728
 msgid "The other materials keep their names."
 msgstr "שאר החומרים ישמרו על שמם."
 
@@ -3795,7 +3799,7 @@ msgstr "האתר סירב לקובץ הזה."
 msgid "The summary contains invalid characters Gemini wrote"
 msgstr "הסיכום מכיל תווים לא חוקיים ש- Gemini כתב"
 
-#: src/features/lectures/DocEditor.tsx:308
+#: src/features/lectures/DocEditor.tsx:319
 msgid "The summary is empty"
 msgstr "הסיכום ריק"
 
@@ -3877,7 +3881,7 @@ msgid "The Zoom window was closed during the capture. Try the download again."
 msgstr "חלון ה-Zoom נסגר במהלך ההורדה. נסה להוריד שוב."
 
 #. placeholder {0}: rotateTarget.file
-#: src/features/lectures/MainView.tsx:700
+#: src/features/lectures/MainView.tsx:712
 msgid "Then {0} will be regenerated."
 msgstr "לאחר מכן {0} ייווצר מחדש."
 
@@ -3901,7 +3905,7 @@ msgstr "שירותי צד שלישי"
 msgid "This applies only to work that starts on its own: a video you drop in or a video that finishes downloading. Runs you start yourself are not affected."
 msgstr "זה חל רק על עבודה שמתחילה מעצמה: וידאו שגררת או וידאו שסיים לרדת. הרצות שאתה מתחיל בעצמך לא מושפעות."
 
-#: src/features/lectures/DocEditor.tsx:418
+#: src/features/lectures/DocEditor.tsx:429
 msgid "This cannot be undone."
 msgstr "לא ניתן לבטל את הפעולה."
 
@@ -3959,7 +3963,7 @@ msgstr "הווידאו של ההרצאה הזו אינו קובץ MP4 שאפשר
 msgid "This only changes where the app looks — it never moves your files. The old folder stays as it is, and choosing it again brings everything back."
 msgstr "השינוי קובע רק איפה האפליקציה מחפשת את הקבצים — הוא לא מזיז אותם. התיקייה הישנה נשארת כפי שהיא, ובחירה בה שוב מחזירה את הכול."
 
-#: src/features/settings/InitWall.tsx:197
+#: src/features/settings/InitWall.tsx:204
 msgid "This only needs to be done once."
 msgstr "צריך לעשות את זה רק פעם אחת."
 
@@ -3975,7 +3979,7 @@ msgstr "לא ניתן להוריד הקלטה מהסוג הזה."
 msgid "This source can't be downloaded automatically."
 msgstr "לא ניתן להוריד את המקור הזה אוטומטית."
 
-#: src/features/lectures/DocEditor.tsx:334
+#: src/features/lectures/DocEditor.tsx:345
 msgid "This summary changed in another window or was regenerated. Load the new version, or keep your edits and save over it."
 msgstr "הסיכום הזה השתנה בחלון אחר או נוצר מחדש. טען את הגרסה החדשה, או השאר את השינויים שלך ושמור אותם במקומה."
 
@@ -4040,7 +4044,7 @@ msgstr "תמלול"
 msgid "Try again"
 msgstr "לנסות שוב"
 
-#: src/features/settings/components/AutoRetryField.tsx:52
+#: src/features/settings/components/AutoRetryField.tsx:61
 msgid "Turn on automatic retries first"
 msgstr "הפעילו תחילה ניסיון חוזר אוטומטי"
 
@@ -4096,7 +4100,7 @@ msgstr "האוניברסיטה מגיבה לאט. הורדה מחדש יכולה
 msgid "Unknown"
 msgstr "לא ידוע"
 
-#: src/features/lectures/DocEditor.tsx:376
+#: src/features/lectures/DocEditor.tsx:387
 msgid "Unsaved changes"
 msgstr "שינויים שלא נשמרו"
 
@@ -4116,11 +4120,11 @@ msgstr "עדכונים"
 msgid "Updates arrive with the app: when FastStudy updates, the extension updates itself, so you set it up only once."
 msgstr "העדכונים מגיעים עם האפליקציה: כש־FastStudy מתעדכנת, גם התוסף מתעדכן מעצמו, כך שמגדירים אותו פעם אחת בלבד."
 
-#: src/features/lectures/DocEditor.tsx:325
+#: src/features/lectures/DocEditor.tsx:336
 msgid "Updating PDF…"
 msgstr "מעדכן PDF…"
 
-#: src/features/lectures/MainView.tsx:398
+#: src/features/lectures/MainView.tsx:410
 msgid "Upload again"
 msgstr "העלאה מחדש"
 
@@ -4179,9 +4183,13 @@ msgstr "וידאו"
 msgid "Wait for the page to finish saving"
 msgstr "המתינו לסיום השמירה בעמוד"
 
-#: src/features/lectures/DocEditor.tsx:290
+#: src/features/lectures/DocEditor.tsx:297
 msgid "Wait for the PDF update or load to finish"
 msgstr "המתינו לסיום עדכון ה-PDF או הטעינה"
+
+#: src/features/lectures/DocEditor.tsx:317
+msgid "Wait for the summary to finish loading"
+msgstr "יש להמתין לסיום טעינת הסיכום"
 
 #: src/features/merged-pdfs/components/MergedRow.tsx:62
 msgid "Waiting for another merge to finish"
@@ -4236,7 +4244,7 @@ msgstr "מתי להסיר"
 msgid "Where \"Study with AI\" opens a lecture's summary."
 msgstr "הצ'אט שאיתו תלמד את ההרצאה בלחיצה על \"ללמוד עם AI\"."
 
-#: src/features/settings/InitWall.tsx:243
+#: src/features/settings/InitWall.tsx:250
 msgid "Where to keep everything"
 msgstr "איפה לשמור הכול"
 
@@ -4276,7 +4284,7 @@ msgstr "אפשר לחבר את החשבון אחרי שמירת האוניברס
 msgid "You haven't created any merged summaries yet"
 msgstr "עדיין לא יצרת איחודי סיכומים"
 
-#: src/features/settings/InitWall.tsx:300
+#: src/features/settings/InitWall.tsx:307
 msgid "You must read the privacy policy before you continue."
 msgstr "עליך לקרוא את מדיניות הפרטיות לפני שתמשיך."
 
@@ -4288,7 +4296,7 @@ msgstr "אתה מחובר לחשבון ב-{foreignName}. התחברות כאן �
 msgid "You've finished this assignment."
 msgstr "סיימת את המטלה הזו"
 
-#: src/features/settings/InitWall.tsx:225
+#: src/features/settings/InitWall.tsx:232
 msgid "Your keys are kept only on this computer, encrypted by Windows. FastStudy has no servers of its own — each key is sent only to the service it belongs to."
 msgstr "המפתחות שלך נשמרים רק במחשב הזה, מוצפנים על ידי Windows. ל-FastStudy אין שרתים משלה — כל מפתח נשלח רק לשירות שהוא שייך אליו."
 
@@ -4296,11 +4304,11 @@ msgstr "המפתחות שלך נשמרים רק במחשב הזה, מוצפני�
 msgid "Your lectures"
 msgstr "ההרצאות שלך"
 
-#: src/features/settings/InitWall.tsx:216
+#: src/features/settings/InitWall.tsx:223
 msgid "Your two API keys"
 msgstr "שני מפתחות ה-API שלך"
 
-#: src/features/settings/InitWall.tsx:254
+#: src/features/settings/InitWall.tsx:261
 msgid "Your university"
 msgstr "האוניברסיטה שלך"
 
