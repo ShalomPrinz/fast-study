@@ -51,6 +51,8 @@ _ASSIGN = re.compile(
 # Unquoted values end at whitespace before a `#`; a quoted value ends at its closing quote.
 _UNQUOTED_COMMENT = re.compile(r"[^\S\r\n]+#")
 
+_QUOTED = {"'": re.compile(r"'(?:\\'|[^'])*'"), '"': re.compile(r'"(?:\\"|[^"])*"')}
+
 _TRUTHY = {"1", "true", "yes", "on"}
 
 # `C:` alone means "the current directory on drive C", so a drive root keeps its one backslash.
@@ -134,8 +136,9 @@ def _comment(rest: str) -> str:
 
     text = rest.lstrip(" \t")
     if text[:1] in ("'", '"'):
-        close = text.find(text[0], 1)
-        tail = text[close + 1 :] if close != -1 else ""
+        # Same close rule as python-dotenv: a backslash-escaped quote does not end the value.
+        match = _QUOTED[text[0]].match(text)
+        tail = text[match.end() :] if match else ""
     else:
         match = _UNQUOTED_COMMENT.search(text)
         tail = text[match.start() :] if match else ""
@@ -143,13 +146,13 @@ def _comment(rest: str) -> str:
 
 
 def _quote(value: str) -> str:
-    """Single-quote a value for `.env` with backslashes doubled; a drive root like `C:\\` goes unquoted."""
+    """Single-quote a value for `.env` with `\\` and `'` backslash-escaped; a drive root like `C:\\` goes unquoted."""
 
     # python-dotenv unescapes `\\` and `\'` inside single quotes, yet reads a closing `\\'` as an escaped
     # quote; unquoted values are read literally, and `_incoming` leaves only a drive root ending in `\`.
     if value.endswith("\\"):
         return value
-    return "'" + value.replace("\\", "\\\\") + "'"
+    return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
 def _incoming(field: str, value) -> str:
@@ -160,10 +163,10 @@ def _incoming(field: str, value) -> str:
             f"{field} must be a string", "setting_must_be_string", field=field
         )
     text = value.strip()
-    # Single quotes and newlines cannot be represented in the quoting above, and no real value has one.
-    if "'" in text or "\n" in text or "\r" in text:
+    # Every setting is a one-line field, and a line break would end its `.env` line.
+    if "\n" in text or "\r" in text:
         raise CodedValueError(
-            f"{field} may not contain quotes or line breaks",
+            f"{field} may not contain line breaks",
             "setting_may_not_contain_quotes",
             field=field,
         )

@@ -371,8 +371,35 @@ def test_a_non_string_setting_is_rejected(env_file):
     )
 
 
-def test_a_quoted_value_is_rejected(env_file):
-    assert _rejected({"gdrive_root_folder": "it's"}) == (
+@pytest.mark.parametrize(
+    "value", ["Rotem's notes", "a\\'b\\", "it's \\ here", 'say "hi"', "'", "x'"]
+)
+def test_quotes_and_backslashes_round_trip(env_file, value):
+    # A later quoted line follows, the case where python-dotenv mis-ends a value on an escaped quote.
+    env_file.write_text(
+        "GDRIVE_ROOT_FOLDER=old # it's\nAUTO_RUN='off'\n", encoding="utf-8"
+    )
+    settings.write_settings({"gdrive_root_folder": value.rstrip("\\")})
+    expected = value.rstrip("\\")
+
+    assert dotenv_values(env_file)["GDRIVE_ROOT_FOLDER"] == expected
+    assert settings.read_settings()["gdrive_root_folder"] == expected
+    assert dotenv_values(env_file)["AUTO_RUN"] == "off"
+
+
+def test_a_comment_after_a_value_with_a_quote_survives(env_file):
+    env_file.write_text("GDRIVE_ROOT_FOLDER='old\\'s' # keep\n", encoding="utf-8")
+    settings.write_settings({"gdrive_root_folder": "Rotem's notes"})
+
+    assert (
+        env_file.read_text(encoding="utf-8")
+        == "GDRIVE_ROOT_FOLDER='Rotem\\'s notes' # keep\n"
+    )
+
+
+@pytest.mark.parametrize("value", ["a\nb", "a\rb"])
+def test_a_line_break_is_rejected(env_file, value):
+    assert _rejected({"gdrive_root_folder": value}) == (
         "setting_may_not_contain_quotes",
         {"field": "gdrive_root_folder"},
     )

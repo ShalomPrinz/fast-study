@@ -62,10 +62,10 @@ ports, `FRONTEND_URL`, comments, blank lines, ordering and every unknown
 key survive. New keys append at the end. An omitted field — and a `null`, so echoing a read back
 blanks nothing — is left alone; `""` clears.
 
-Values are written single-quoted with every `\` doubled, because python-dotenv (what every reader of
-these keys uses) unescapes `\\` and `\'` inside single quotes — so `\\nas\share` reads back intact.
-A value containing a single quote or a line break is refused, because that quoting cannot represent
-one. Trailing `\` are stripped (`C:\data\` → `C:\data`, `\\srv\share\` → `\\srv\share`), because
+Values are written single-quoted with every `\` doubled and every `'` escaped as `\'`, because
+python-dotenv (what every reader of these keys uses) unescapes `\\` and `\'` inside single quotes —
+so `\\nas\share` and `Rotem's notes` read back intact. A value containing a line break is refused
+(`setting_may_not_contain_quotes`, a name kept for the catalogs). Trailing `\` are stripped (`C:\data\` → `C:\data`, `\\srv\share\` → `\\srv\share`), because
 python-dotenv reads a closing `\\'` as an escaped quote whenever a later line holds a `'`, losing that
 value and the next. A bare drive root keeps one (`C:\\` → `C:\`) since `C:` means the current
 directory on drive C, and is written unquoted, which python-dotenv reads literally.
