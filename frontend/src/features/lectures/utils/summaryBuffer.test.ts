@@ -5,6 +5,7 @@ import {
   diskChange,
   freshPdfLanded,
   pdfGenerating,
+  restoreReason,
   updatePdfDisabled,
   updatePdfReason,
 } from './summaryBuffer'
@@ -128,6 +129,7 @@ describe('updatePdfReason', () => {
     blank: false,
     canUpdate: true,
     loading: false,
+    loadFailed: false,
     diskConflict: false,
   }
 
@@ -140,6 +142,13 @@ describe('updatePdfReason', () => {
     expect(updatePdfReason({ ...base, diskConflict: true })).toBe('conflict')
     expect(updatePdfReason({ ...base, loading: true, canUpdate: false })).toBe('loading')
     expect(updatePdfReason({ ...base, diskConflict: true, generating: true })).toBeNull()
+  })
+
+  it('names a failed load instead of the endless loading it leaves behind', () => {
+    expect(updatePdfReason({ ...base, loading: true, loadFailed: true, canUpdate: false })).toBe(
+      'load-failed',
+    )
+    expect(updatePdfReason({ ...base, loading: true, canUpdate: false })).toBe('loading')
   })
 
   it('names an empty buffer before an up-to-date PDF', () => {
@@ -161,5 +170,21 @@ describe('freshPdfLanded', () => {
   it('takes a PDF with a new mtime, or any PDF when there was none', () => {
     expect(freshPdfLanded(info({ exists: true, mtime: 200 }), 100)).toBe(true)
     expect(freshPdfLanded(info({ exists: true, mtime: 200 }), null)).toBe(true)
+  })
+})
+
+describe('restoreReason', () => {
+  const r = { hasOriginal: true, generating: false, loading: false, loadFailed: false }
+
+  it('names a failed load instead of telling the user to wait', () => {
+    expect(restoreReason({ ...r, loading: true, loadFailed: true })).toBe('load-failed')
+    expect(restoreReason({ ...r, loading: true })).toBe('busy')
+  })
+
+  it('names a failed load before a missing original, and nothing when restorable', () => {
+    expect(restoreReason({ ...r, hasOriginal: false, loadFailed: true })).toBe('load-failed')
+    expect(restoreReason({ ...r, hasOriginal: false })).toBe('no-original')
+    expect(restoreReason({ ...r, generating: true })).toBe('busy')
+    expect(restoreReason(r)).toBeNull()
   })
 })

@@ -21,6 +21,7 @@ import {
   diskChange,
   freshPdfLanded,
   updatePdfDisabled,
+  restoreReason,
   updatePdfReason,
 } from '@/features/lectures/utils/summaryBuffer'
 import { cacheBustedUrl } from '@/features/lectures/utils/pdfUrl'
@@ -258,12 +259,19 @@ export default function DocEditor({ source }: { source: DocSource }) {
   const generating = updating || source.rendering
   // A run answers `busy` while any step holds the document.
   const inflight = source.busy
+  const restoreWhy = restoreReason({
+    hasOriginal,
+    generating,
+    loading,
+    loadFailed: !!loadError,
+  })
   const updateReason = updatePdfReason({
     inflight,
     generating,
     blank,
     canUpdate,
     loading,
+    loadFailed: !!loadError,
     diskConflict,
   })
 
@@ -291,17 +299,19 @@ export default function DocEditor({ source }: { source: DocSource }) {
         <div className="edit-toolbar-actions">
           <Tooltip
             content={
-              !hasOriginal
+              restoreWhy === 'no-original'
                 ? t`No original saved`
-                : generating || loading
-                  ? t`Wait for the PDF update or load to finish`
-                  : t`Discard all edits`
+                : restoreWhy === 'load-failed'
+                  ? t`The summary couldn't be loaded`
+                  : restoreWhy === 'busy'
+                    ? t`Wait for the PDF update or load to finish`
+                    : t`Discard all edits`
             }
           >
             <button
               className="btn btn--ghost edit-restore"
               onClick={() => setConfirmRestore(true)}
-              disabled={!hasOriginal || generating || loading}
+              disabled={restoreWhy !== null}
             >
               <Trans>Restore original</Trans>
             </button>
@@ -313,13 +323,15 @@ export default function DocEditor({ source }: { source: DocSource }) {
                 ? t`Step already running`
                 : updateReason === 'conflict'
                   ? t`Choose "Load new version" or "Keep my edits" first`
-                  : updateReason === 'loading'
-                    ? t`Wait for the summary to finish loading`
-                    : updateReason === 'blank'
-                      ? t`The summary is empty`
-                      : updateReason === 'current'
-                        ? t`Already up to date`
-                        : undefined
+                  : updateReason === 'load-failed'
+                    ? t`The summary couldn't be loaded`
+                    : updateReason === 'loading'
+                      ? t`Wait for the summary to finish loading`
+                      : updateReason === 'blank'
+                        ? t`The summary is empty`
+                        : updateReason === 'current'
+                          ? t`Already up to date`
+                          : undefined
             }
           >
             <button
