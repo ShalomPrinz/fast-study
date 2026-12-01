@@ -64,8 +64,8 @@ export function materialSourceHeld(ref: string, courses: Course[], course: strin
   return allNodes(courses, course).some((l) => l.materials.some((m) => m.source === ref))
 }
 
-// Whether the named node itself holds a material from this discovery row — the material row's own green
-// state, per target, where `materialSourceHeld` is the course-wide rule bulk skip and the New view use.
+// Whether the named node itself holds a material from this discovery row — the rule for a typed target
+// (row green, bulk skip, landed); only the New view uses the course-wide `materialSourceHeld`.
 export function materialHeldAt(
   ref: string,
   name: string,
@@ -107,8 +107,8 @@ export function holderSuggestion(
   return names.includes(guess) ? guess : (names[0] ?? guess)
 }
 
-// The "already on disk" rule for bulk skip and landed check (a material row's green is per target,
-// `materialHeldAt`); docs/DOWNLOADS.md has the rest.
+// The "already on disk" rule for bulk skip and landed check; a material is held per target
+// (`materialHeldAt`), as its row's green is. docs/DOWNLOADS.md has the rest.
 export function hasResource(
   item: { ref?: string; media: Media; resolvedMedia?: Media | ResolvedMedia },
   name: string,
@@ -119,8 +119,9 @@ export function hasResource(
   const media = item.resolvedMedia ?? item.media
   if (media === 'material') {
     const { ref } = item
-    // A ref-less caller (a manual download) or a source-less material never matches.
-    return ref !== undefined && materialSourceHeld(ref, courses, course)
+    // A ref-less caller (a manual download) or a source-less material never matches. Per target, like
+    // the row's green: another lecture holding the ref does not make this one held.
+    return ref !== undefined && materialHeldAt(ref, name, kind, courses, course)
   }
   if (media === 'assignment') {
     const { ref } = item
@@ -201,7 +202,10 @@ export function targetLanded(
   const item = { ref: target.ref, media: 'unknown' as const, resolvedMedia: target.media }
   // Every candidate goes through `hasResource`'s one rule — a sibling must hold the media itself, or a
   // bare node left by an earlier run reads as landed on a row the queue's own skip would not skip.
-  // An assignment never splits, so only its own name can hold the file.
-  const candidates = target.media === 'assignment' ? [name] : [name, `${name}.1`, `${name}.2`]
+  // An assignment never splits and a material lands only in the named node, so only its name counts.
+  const candidates =
+    target.media === 'assignment' || target.media === 'material'
+      ? [name]
+      : [name, `${name}.1`, `${name}.2`]
   return candidates.some((n) => hasResource(item, n, kind, courses, course))
 }

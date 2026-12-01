@@ -385,9 +385,9 @@ submission. The stored name is then the on-disk one, which is what lets every "a
 match — no client-side sanitizing, which would only hide the desync.
 
 `hasResource(item, name, kind, courses, course)` is the single already-downloaded rule: a lecture whose `videoSource` equals the row's `ref` holds a video, else the named node
-holds `video.mp4` with no recorded `videoSource` (`holdsVideo`, a removed one included; a node whose video came from a different ref reads as not downloaded: the row shows an amber **Not in course** chip (tooltip "This lecture holds a different video", `holdsOtherVideo`, named node only) beside the normal Download, which still confirms; a ref-less caller keeps the plain name rule), or for a material a material anywhere in the course (lectures and recitations, `materialSourceHeld`) whose `source` equals the row's `ref`
-(equality only; a source-less manual or legacy file matches no row), so several materials share one
-node — that course-wide answer is for bulk skip, the New view and `targetLanded`; a material _row_ does not use it, see "Material rows"; for an assignment row `name` is the assignment and a file of it with `source === ref` counts the same way. It decides the bulk skip and `targetLanded`. An unprobed `unknown` or an `unsupported` row
+holds `video.mp4` with no recorded `videoSource` (`holdsVideo`, a removed one included; a node whose video came from a different ref reads as not downloaded: the row shows an amber **Not in course** chip (tooltip "This lecture holds a different video", `holdsOtherVideo`, named node only) beside the normal Download, which still confirms; a ref-less caller keeps the plain name rule), or for a material the named node holding a material whose `source` equals the row's `ref`
+(`materialHeldAt`; equality only, a source-less manual or legacy file matches no row, and several materials share one
+node) — the same per-target answer as the material row's green, so a lecture typed on a material row that lacks the file is downloaded by a bulk run even when another lecture holds it. The New view alone asks the course-wide `materialSourceHeld`, as a discovery list has no typed target. For an assignment row `name` is the assignment and a file of it with `source === ref` counts the same way. It decides the bulk skip, `targetStatus`'s already-there and `targetLanded`. An unprobed `unknown` or an `unsupported` row
 is always false rather than ever showing a wrong "downloaded". The overwrite guard is the separate
 `overwritesVideo`: any non-material, non-unsupported row — an unprobed `unknown` included, since it may be a
 video and a video PUT wipes the transcript and summary — confirms when its target holds `video.mp4` in the tree — never because of a job;
@@ -413,11 +413,11 @@ existing assignment marked done (`isAssignmentDone`, live as the name is edited)
 
 ## Material rows and name suggestion
 
-A material row's (same rule) destination is a `Combobox` of `existingNames(kind, …)`:
+A material row's destination is a `Combobox` of `existingNames(kind, …)`:
 existing lectures plus free text for a new one, listing every one while the prefilled name is unedited. Its `aria-label`
 reads "Attach material to".
 
-A material row (declared, or an `unknown` row a probe resolved to material) has per-target state: it is green (`In <name>` chip, `materialHeldAt`) only when the lecture or recitation
+A material row (declared, or an `unknown` row a probe resolved to material) has per-target state: it is green (`In <name>` chip, `materialHeldAt`, the same rule bulk skip and `targetLanded` use) only when the lecture or recitation
 typed in the row holds a material with `source === ref`. When the typed target lacks it but others hold it
 (`materialHolders`), the row shows the normal Download plus a quiet "Also in <names>" line (first two, then `+N`);
 Download appends without a confirm. `↻ Download again` stays on a green row and appends too. While the name is
