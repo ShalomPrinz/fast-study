@@ -6,6 +6,7 @@ import pytest
 import settings
 from dotenv import dotenv_values
 from fastapi.testclient import TestClient
+from fs.paths import CodedValueError
 
 EXISTING_ENV = """# keys
 GROQ_API_KEY="gsk_old"
@@ -345,6 +346,14 @@ def test_data_root_is_created_and_probed(env_file, tmp_path):
     assert list(target.iterdir()) == []
 
 
+def test_data_root_with_an_apostrophe_round_trips(env_file, tmp_path):
+    target = tmp_path / "Rotem's data"
+    stored = settings.write_settings({"data_root": str(target)})
+
+    assert stored["data_root"] == str(target)
+    assert dotenv_values(env_file)["DATA_ROOT"] == str(target)
+
+
 def test_unwritable_data_root_is_rejected(env_file, tmp_path):
     blocker = tmp_path / "afile"
     blocker.write_text("x", encoding="utf-8")
@@ -385,6 +394,25 @@ def test_quotes_and_backslashes_round_trip(env_file, value):
     assert dotenv_values(env_file)["GDRIVE_ROOT_FOLDER"] == expected
     assert settings.read_settings()["gdrive_root_folder"] == expected
     assert dotenv_values(env_file)["AUTO_RUN"] == "off"
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("moodle_site", "https://x.ac.il/o'brien"),
+        ("moodle_site", "https://x.ac.il\\a"),
+        ("groq_api_key", "gsk'x"),
+    ],
+)
+def test_node_read_key_refuses_what_npm_dotenv_reads_differently(
+    env_file, field, value
+):
+    env_file.write_text("AUTO_RUN='off'\n", encoding="utf-8")
+    with pytest.raises(CodedValueError) as err:
+        settings.write_settings({field: value})
+
+    assert err.value.code == "setting_may_not_contain_quotes"
+    assert env_file.read_text(encoding="utf-8") == "AUTO_RUN='off'\n"
 
 
 def test_a_comment_after_a_value_with_a_quote_survives(env_file):

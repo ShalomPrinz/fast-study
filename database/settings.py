@@ -35,6 +35,12 @@ SECRET_FIELDS = {
     "groq_api_key": "GROQ_API_KEY",
 }
 
+# Fields a Node service also reads from `.env` (dotenv doesn't unescape single-quoted values); why
+# `DATA_ROOT` is excluded: docs/SETTINGS.md.
+NODE_READ_FIELDS = {"moodle_site", "gemini_api_key", "groq_api_key"}
+# Of those, the ones that never hold a backslash legitimately, so one is refused rather than doubled.
+NODE_PLAIN_FIELDS = {"moodle_site"}
+
 # Wire: a JSON list of model ids; env `GEMINI_FALLBACK_MODELS` joins them with `,`.
 FALLBACK_MODELS_FIELD = "gemini_fallback_models"
 FALLBACK_MODELS_ENV = "GEMINI_FALLBACK_MODELS"
@@ -167,6 +173,14 @@ def _incoming(field: str, value) -> str:
     if "\n" in text or "\r" in text:
         raise CodedValueError(
             f"{field} may not contain line breaks",
+            "setting_may_not_contain_quotes",
+            field=field,
+        )
+    if field in NODE_READ_FIELDS and (
+        "'" in text or (field in NODE_PLAIN_FIELDS and "\\" in text)
+    ):
+        raise CodedValueError(
+            f"{field} may not contain quotes or backslashes",
             "setting_may_not_contain_quotes",
             field=field,
         )
