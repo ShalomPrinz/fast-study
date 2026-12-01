@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, fireEvent, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { RunnerStatus } from '@/types'
-import RunnerView from './RunnerView'
+import RunnerView, { unheldGuess } from './RunnerView'
 
 const { status, courses, trigger } = vi.hoisted(() => ({
   status: { current: null as unknown },
@@ -116,5 +116,14 @@ describe('RunnerView', () => {
     expect(cards()).toBe(1)
     answer()
     await waitFor(() => expect(cards()).toBe(1))
+  })
+})
+
+describe('unheldGuess', () => {
+  const row = (lecture: string, kind = 'lecture') => ({ course: 'C', lecture, kind })
+  it('drops guessed rows the queue or the runner already holds', () => {
+    const guess = [row('A'), row('B'), row('C'), row('A', 'recitation')] as never
+    const held = [row('A'), row('B')]
+    expect(unheldGuess(guess, held)).toEqual([row('C'), row('A', 'recitation')])
   })
 })
