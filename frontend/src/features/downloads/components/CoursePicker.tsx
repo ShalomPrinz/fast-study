@@ -1,6 +1,6 @@
 import Tooltip from '@/shared/components/Tooltip'
 import { useState } from 'react'
-import { Plural, Trans } from '@lingui/react/macro'
+import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { useAuthStatus } from '@/features/downloads/contexts/AuthStatusContext'
 import { useEnrolledCourses } from '@/features/downloads/hooks/useEnrolledCourses'
 import { useReportPickerLoading } from '@/features/downloads/hooks/usePickerLoading'
@@ -42,6 +42,7 @@ export default function CoursePicker({
   onPaste,
   onCancel,
 }: Props) {
+  const { t } = useLingui()
   const { status } = useAuthStatus()
   const disconnected = status?.connected === false
   // Its names are in the locale at open, so the language stays put while it is open.
@@ -60,7 +61,7 @@ export default function CoursePicker({
 
   const item = (c: EnrolledCourse) => (
     <li key={c.id}>
-      <Tooltip content={c.url}>
+      <Tooltip content={disabled ? t`Saving the course source…` : c.url}>
         <button
           className={[
             'course-picker-item',
@@ -163,13 +164,15 @@ export default function CoursePicker({
         paste
       ) : (
         <div className="course-picker-actions">
-          <button
-            className="btn btn--ghost course-picker-paste"
-            disabled={disabled}
-            onClick={() => setPasting(true)}
-          >
-            <Trans>Paste a URL instead</Trans>
-          </button>
+          <Tooltip content={disabled ? t`Saving the course source…` : undefined}>
+            <button
+              className="btn btn--ghost course-picker-paste"
+              disabled={disabled}
+              onClick={() => setPasting(true)}
+            >
+              <Trans>Paste a URL instead</Trans>
+            </button>
+          </Tooltip>
           <button className="btn btn--ghost" onClick={onCancel}>
             <Trans>Cancel</Trans>
           </button>

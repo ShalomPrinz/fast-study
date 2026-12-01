@@ -181,7 +181,9 @@ export default function AccountStatus() {
           <Trans>waiting for you to solve the captcha</Trans>
         </span>
         {view.panel !== 'solved' && (
-          <Tooltip content={lockedTitle}>
+          <Tooltip
+            content={lockedTitle ?? (phase === 'verifying' ? t`Checking the login…` : undefined)}
+          >
             <button
               className="btn btn--ghost"
               onClick={handleVerify}
@@ -208,13 +210,15 @@ export default function AccountStatus() {
           <Icon icon="check" />
           <Trans>University account connected</Trans>
         </span>
-        <button
-          className="btn btn--ghost"
-          onClick={() => setConfirmDisconnect(true)}
-          disabled={phase === 'disconnecting'}
-        >
-          {phase === 'disconnecting' ? t`disconnecting…` : t`Disconnect`}
-        </button>
+        <Tooltip content={phase === 'disconnecting' ? t`Disconnecting the account…` : undefined}>
+          <button
+            className="btn btn--ghost"
+            onClick={() => setConfirmDisconnect(true)}
+            disabled={phase === 'disconnecting'}
+          >
+            {phase === 'disconnecting' ? t`disconnecting…` : t`Disconnect`}
+          </button>
+        </Tooltip>
         {confirmDisconnect && disconnectModal()}
       </>
     )

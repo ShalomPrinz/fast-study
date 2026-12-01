@@ -94,13 +94,15 @@ function FolderJobRow({ job }: { job: FolderJob }) {
           </span>
         )}
         {running && (
-          <button
-            className="btn btn--ghost recording-download-btn"
-            onClick={() => void cancel()}
-            disabled={cancelling}
-          >
-            {cancelling ? <span className="recording-spinner" /> : t`Cancel`}
-          </button>
+          <Tooltip content={cancelling ? t`Cancelling…` : undefined}>
+            <button
+              className="btn btn--ghost recording-download-btn"
+              onClick={() => void cancel()}
+              disabled={cancelling}
+            >
+              {cancelling ? <span className="recording-spinner" /> : t`Cancel`}
+            </button>
+          </Tooltip>
         )}
       </div>
       <Tooltip content={job.folder}>

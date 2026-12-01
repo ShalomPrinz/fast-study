@@ -40,7 +40,11 @@ export default function GenerateAllButton() {
       content={
         enabled
           ? t`Creates comprehensive summaries for all lectures and recitations in the course`
-          : undefined
+          : running
+            ? t`Overview is already running for this course`
+            : allDone
+              ? t`Every overview is already generated. Re-run one from its own row.`
+              : t`Waiting for the course's lectures to load`
       }
     >
       <button className="btn btn--primary" onClick={handleGenerate} disabled={!enabled}>
