@@ -1,6 +1,6 @@
 import Tooltip from '@/shared/components/Tooltip'
 import RunRemainingButton from '@/features/lectures/components/RunRemainingButton'
-import { Fragment, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { useNavigate } from 'react-router-dom'
@@ -146,6 +146,8 @@ export default function MainView() {
   }
 
   const { isInFlight, getInFlight, getError, getFiguresError, markStarted } = useRunnerStatus()
+  // True from a run click until its answer lands, so a second click cannot start a refused duplicate.
+  const starting = useRef(false)
   const inflight = isInFlight(course, lecture, kind)
   const inflightStep = getInFlight(course, lecture, kind)?.step ?? null
   const figuresError = getFiguresError(course, lecture, kind)
@@ -194,11 +196,17 @@ export default function MainView() {
   const videoDuration = files['video.mp4'].duration
 
   async function handleStep(step: Step) {
+    if (starting.current) return
+    starting.current = true
     // A refused step refreshes too: it was refused over state the tree may be showing stale.
     try {
-      toastInitResult(await runStep(course, lecture, step, kind), { busy: t`Step already running` })
+      const result = await runStep(course, lecture, step, kind)
+      toastInitResult(result, { busy: t`Step already running` })
+      if (result.status === 'started') markStarted(course, lecture, kind)
     } catch (e) {
       toastFailure(e)
+    } finally {
+      starting.current = false
     }
     refreshCourses()
   }
@@ -230,12 +238,16 @@ export default function MainView() {
   }
 
   async function handleRunRemaining() {
+    if (starting.current) return
+    starting.current = true
     try {
-      toastInitResult(await runPipeline(course, lecture, kind), {
-        busy: t`Pipeline already running`,
-      })
+      const result = await runPipeline(course, lecture, kind)
+      toastInitResult(result, { busy: t`Pipeline already running` })
+      if (result.status === 'started') markStarted(course, lecture, kind)
     } catch (e) {
       toastFailure(e)
+    } finally {
+      starting.current = false
     }
     refreshCourses()
   }
