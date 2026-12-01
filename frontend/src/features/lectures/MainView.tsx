@@ -25,6 +25,7 @@ import { toastFailure } from '@/shared/utils/failure'
 import PdfWarningBadge from '@/shared/components/PdfWarningBadge'
 import { driveBadge, pdfBadge } from '@/features/lectures/utils/pdfBadge'
 import { stageControl, stepState } from '@/features/lectures/utils/stepState'
+import { claimStart } from '@/features/lectures/utils/startGuard'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
 import { attachedMaterials, displayName } from '@/features/lectures/utils/materials'
 import PdfHero from '@/features/lectures/components/PdfHero'
@@ -146,8 +147,8 @@ export default function MainView() {
   }
 
   const { isInFlight, getInFlight, getError, getFiguresError, markStarted } = useRunnerStatus()
-  // True from a run click until its answer lands, so a second click cannot start a refused duplicate.
-  const starting = useRef(false)
+  // Route keys with a run click awaiting its answer, so a second click on the same lecture cannot start a refused duplicate.
+  const starting = useRef<Set<string>>(new Set())
   const inflight = isInFlight(course, lecture, kind)
   const inflightStep = getInFlight(course, lecture, kind)?.step ?? null
   const figuresError = getFiguresError(course, lecture, kind)
@@ -195,9 +196,8 @@ export default function MainView() {
   const doneCount = counted.filter(({ file }) => files[file].exists).length
   const videoDuration = files['video.mp4'].duration
 
-  async function handleStep(step: Step) {
-    if (starting.current) return
-    starting.current = true
+  // Runs the step without taking the start guard; the caller holds it.
+  async function startStep(step: Step) {
     // A refused step refreshes too: it was refused over state the tree may be showing stale.
     try {
       const result = await runStep(course, lecture, step, kind)
@@ -205,10 +205,17 @@ export default function MainView() {
       if (result.status === 'started') markStarted(course, lecture, kind)
     } catch (e) {
       toastFailure(e)
-    } finally {
-      starting.current = false
     }
     refreshCourses()
+  }
+
+  async function handleStep(step: Step) {
+    if (!claimStart(starting.current, routeKey)) return
+    try {
+      await startStep(step)
+    } finally {
+      starting.current.delete(routeKey)
+    }
   }
 
   // A failed retry leaves the warning up and says nothing more: the record it writes is the answer.
@@ -223,23 +230,28 @@ export default function MainView() {
     refreshCourses()
   }
 
+  // Holds the start guard across the delete and the step, so the files never go without a run.
   async function handleRotate(step: Step, filesToDelete: FileName[]) {
+    if (!claimStart(starting.current, routeKey)) return
     try {
-      await Promise.all(filesToDelete.map((file) => deleteFile(course, lecture, file, kind)))
-    } catch (e) {
-      // Re-running over a file we failed to delete would fail the same way; the refresh shows
-      // which of the others did go.
-      toastFailure(e)
+      try {
+        await Promise.all(filesToDelete.map((file) => deleteFile(course, lecture, file, kind)))
+      } catch (e) {
+        // Re-running over a file we failed to delete would fail the same way; the refresh shows
+        // which of the others did go.
+        toastFailure(e)
+        refreshCourses()
+        return
+      }
       refreshCourses()
-      return
+      await startStep(step)
+    } finally {
+      starting.current.delete(routeKey)
     }
-    refreshCourses()
-    handleStep(step)
   }
 
   async function handleRunRemaining() {
-    if (starting.current) return
-    starting.current = true
+    if (!claimStart(starting.current, routeKey)) return
     try {
       const result = await runPipeline(course, lecture, kind)
       toastInitResult(result, { busy: t`Pipeline already running` })
@@ -247,7 +259,7 @@ export default function MainView() {
     } catch (e) {
       toastFailure(e)
     } finally {
-      starting.current = false
+      starting.current.delete(routeKey)
     }
     refreshCourses()
   }
