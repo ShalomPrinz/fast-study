@@ -3,7 +3,7 @@ import type { RunError, Course, FileStatus, InFlightEntry, Lecture, QueueEntry }
 import { inFlightKey } from '@/shared/utils/inFlightKey'
 import { serviceErrorText } from '@/shared/i18n/serviceErrors'
 import { waitingRetries } from './runnerState'
-import { notQueued, notQueuedState, notQueuedTitle } from './notQueued'
+import { notQueued, notQueuedState, notQueuedTitle, optimisticQueue } from './notQueued'
 
 function files(...present: string[]): FileStatus {
   const names = [
@@ -164,6 +164,20 @@ describe('notQueued with removed files', () => {
     const stripped: Lecture = { ...lecture('L1', 'summary.pdf'), removed: ['video.mp4'] }
     expect(notQueued([course('C', [stripped])], [], [], true)).toEqual([
       { course: 'C', lecture: 'L1', kind: 'lecture' },
+    ])
+  })
+})
+
+describe('optimisticQueue', () => {
+  it('turns not-queued rows into full-depth queue entries in order', () => {
+    expect(
+      optimisticQueue([
+        { course: 'C', lecture: 'L1', kind: 'lecture' },
+        { course: 'C', lecture: 'R1', kind: 'recitation' },
+      ]),
+    ).toEqual([
+      { course: 'C', lecture: 'L1', kind: 'lecture', depth: 'full' },
+      { course: 'C', lecture: 'R1', kind: 'recitation', depth: 'full' },
     ])
   })
 })
