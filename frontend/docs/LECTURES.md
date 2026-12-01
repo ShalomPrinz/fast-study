@@ -55,7 +55,7 @@ tooltip is its reason and which shows the `RetryLine` while an automatic retry w
 (`waitingRetries`, `notQueuedState`/`notQueuedTitle`). A failed manual retry toasts nothing; the new record is the answer.
 
 `StudyDoneButton` marks the lecture studied (`--info`, "Done"); once done it turns `--success` with a ✓ and a
-tooltip saying a click reverts it. Done is manual and independent of the pipeline, so it is always enabled.
+tooltip saying a click reverts it. Done is manual and independent of the pipeline, so it is always enabled. A click applies at once (local override of the tree's `done`); requests go out in click order, a failure toasts and reverts, and the refreshed tree then takes over.
 
 **Rotate** deletes a file _and every later file in `PIPELINE`_ that exists, then re-runs its step — why
 it derives from `PIPELINE` order rather than a per-step list. A refused delete (`file_locked`, the file open in the

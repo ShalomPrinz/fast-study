@@ -132,7 +132,13 @@ To start, reply with a single sentence asking me to paste the question I want to
           </span>
         }
         actions={
-          <StudyDoneButton course={course} lecture={assignment} kind="assignment" done={done} />
+          <StudyDoneButton
+            key={`${course}/${assignment}`}
+            course={course}
+            lecture={assignment}
+            kind="assignment"
+            done={done}
+          />
         }
       />
       <div className="page-body ai-split-body">
