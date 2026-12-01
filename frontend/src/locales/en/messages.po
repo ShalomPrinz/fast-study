@@ -110,32 +110,32 @@ msgid "{0, plural, one {Show # past course} other {Show # past courses}}"
 msgstr "{0, plural, one {Show # past course} other {Show # past courses}}"
 
 #. placeholder {0}: count('already-there')
-#: src/features/downloads/utils/runStatus.ts:135
+#: src/features/downloads/utils/runStatus.ts:148
 msgid "{0, plural, other {# already there}}"
 msgstr "{0, plural, other {# already there}}"
 
 #. placeholder {0}: count('cancelled')
-#: src/features/downloads/utils/runStatus.ts:132
+#: src/features/downloads/utils/runStatus.ts:145
 msgid "{0, plural, other {# cancelled}}"
 msgstr "{0, plural, other {# cancelled}}"
 
 #. placeholder {0}: count('downloaded')
-#: src/features/downloads/utils/runStatus.ts:130
+#: src/features/downloads/utils/runStatus.ts:143
 msgid "{0, plural, other {# downloaded}}"
 msgstr "{0, plural, other {# downloaded}}"
 
 #. placeholder {0}: count('failed')
-#: src/features/downloads/utils/runStatus.ts:131
+#: src/features/downloads/utils/runStatus.ts:144
 msgid "{0, plural, other {# failed}}"
 msgstr "{0, plural, other {# failed}}"
 
 #. placeholder {0}: count('skipped')
-#: src/features/downloads/utils/runStatus.ts:136
+#: src/features/downloads/utils/runStatus.ts:149
 msgid "{0, plural, other {# skipped}}"
 msgstr "{0, plural, other {# skipped}}"
 
 #. placeholder {0}: count('unsupported')
-#: src/features/downloads/utils/runStatus.ts:133
+#: src/features/downloads/utils/runStatus.ts:146
 msgid "{0, plural, other {# unsupported}}"
 msgstr "{0, plural, other {# unsupported}}"
 
@@ -3312,7 +3312,7 @@ msgstr "session expired"
 msgid "Settings"
 msgstr "Settings"
 
-#: src/features/downloads/hooks/useBulkRun.ts:113
+#: src/features/downloads/hooks/useBulkRun.ts:115
 msgid "Several rows would download into the same lecture ({names}). Rename them, then run again."
 msgstr "Several rows would download into the same lecture ({names}). Rename them, then run again."
 

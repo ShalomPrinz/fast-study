@@ -38,14 +38,27 @@ export function targetOf(item: Item, name: string, kind: Kind): Omit<RunTarget, 
   return { ref: item.ref, name, kind, media: item.resolvedMedia ?? item.media, moodle: item.moodle }
 }
 
+// A row's disposition at submit. A course run leaves `unsupported` rows pending so the server
+// re-resolves them and its auto-skip drops the dead ones from New; a section run keeps the verdict.
+export function targetDisposition(args: {
+  scope?: 'course'
+  unsupported: boolean
+  skip: boolean
+}): 'pending' | 'skipped' | 'unsupported' {
+  if (args.unsupported && args.scope !== 'course') return 'unsupported'
+  return args.skip ? 'skipped' : 'pending'
+}
+
 // Names two or more about-to-download video targets share. They would race into one lecture, the
 // later PUT replacing the earlier, so a run holding any is refused. A material adds to its lecture
-// and an assignment file lands beside its siblings in the named folder, so neither collides.
+// and an assignment file lands beside its siblings in the named folder, so neither collides. A course
+// run's `unsupported` row is posted pending and re-resolved, so it may download and counts too.
 export function collidingNames(targets: readonly RunTarget[]): string[] {
   const seen = new Set<string>()
   const clashes = new Set<string>()
   for (const t of targets) {
-    if (t.disposition !== 'pending' || t.media === 'material' || t.media === 'assignment') continue
+    if (t.disposition !== 'pending') continue
+    if (t.media === 'material' || t.media === 'assignment') continue
     const key = `${t.kind}\0${t.name}`
     if (seen.has(key)) clashes.add(t.name)
     else seen.add(key)

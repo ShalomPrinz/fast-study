@@ -31,6 +31,7 @@ import {
   collidingNames,
   hasRunningJob,
   summarize,
+  targetDisposition,
   targetOf,
 } from '@/features/downloads/utils/runStatus'
 import { toastDownloadError } from '@/features/downloads/utils/downloadErrors'
@@ -102,6 +103,7 @@ export function useBulkRun(
       course,
       runner,
       jobsByRef: getJobsByRef(),
+      scope,
     })
     if (!built.length) return
     // Refused rather than deduped: which row should own the name is the user's call.
@@ -173,7 +175,8 @@ export function useBulkRun(
 }
 
 // The queue, resolved once at submit, with the verdicts only the page can give because they read
-// the live tree, runner or jobs: already on disk, already known unsupported, pipeline-locked, downloading.
+// the live tree, runner or jobs: already on disk, pipeline-locked, downloading, and (section runs
+// only; a course run re-resolves them) already known unsupported.
 function buildTargets(
   queue: Item[],
   ctx: {
@@ -183,14 +186,15 @@ function buildTargets(
     course: string
     runner: RunnerStatus | null
     jobsByRef: JobsByRef
+    scope?: 'course'
   },
 ): RunTarget[] {
-  const { edits, locks, courses, course, runner, jobsByRef } = ctx
+  const { edits, locks, courses, course, runner, jobsByRef, scope } = ctx
   return queue.map((item) => {
     const { name, kind } = resolveRow(item, edits[item.ref], courses, course, locks[item.ref])
     const target = targetOf(item, name, kind)
     const { media } = target
-    if (item.resolvedMedia === 'unsupported') return { ...target, disposition: 'unsupported' }
+    const unsupported = item.resolvedMedia === 'unsupported'
     // The lectures this target may write — a video's split siblings too, as the row's own lock.
     // An assignment file lands in no lecture, so the pipeline never locks it.
     const lands =
@@ -202,14 +206,12 @@ function buildTargets(
     // A run never overwrites, so a target that would replace a stored video is skipped too — and so
     // is one whose lecture the pipeline is running or queued on, as a single row refuses it.
     // A row whose own download is running, or just clicked and not yet a job, is skipped too.
-    if (
+    const skip =
       hasRunningJob(jobsByRef, course, item.ref) ||
       isRowStarting(course, item.ref) ||
       hasResource(item, name, kind, courses, course) ||
       overwritesVideo(item, name, kind, courses, course) ||
       lands.some((n) => isLectureRenameLocked(runner, course, n, kind))
-    )
-      return { ...target, disposition: 'skipped' }
-    return { ...target, disposition: 'pending' }
+    return { ...target, disposition: targetDisposition({ scope, unsupported, skip }) }
   })
 }

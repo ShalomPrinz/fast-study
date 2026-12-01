@@ -15,6 +15,7 @@ import {
   notStartedCount,
   runningCount,
   summarize,
+  targetDisposition,
   targetOf,
   targetStatus,
   unverifiedCount,
@@ -206,6 +207,14 @@ describe('collidingNames', () => {
       target({ ref: 'r3', name: 'Lecture 3', disposition: 'pending' }),
     ]
     expect(collidingNames(targets)).toEqual(['Lecture 50'])
+  })
+
+  it('collides a pending unsupported row with a working recording of the same name', () => {
+    const targets = [
+      target({ ref: 'r1', name: 'Lecture 7', disposition: 'pending', media: 'unsupported' }),
+      target({ ref: 'r2', name: 'Lecture 7', disposition: 'pending' }),
+    ]
+    expect(collidingNames(targets)).toEqual(['Lecture 7'])
   })
 
   it('lets the same name through across kinds, for materials, and for rows the run skips', () => {
@@ -547,5 +556,21 @@ describe('upstreamErrorCount', () => {
       NO_JOBS,
     )
     expect(state).toMatchObject({ upstreamFailed: 1, stalled: 0, notStarted: 0 })
+  })
+})
+
+describe('targetDisposition', () => {
+  it('re-resolves an unsupported row in a course run', () => {
+    expect(targetDisposition({ scope: 'course', unsupported: true, skip: false })).toBe('pending')
+  })
+  it('keeps an unsupported row decided in a section run', () => {
+    expect(targetDisposition({ unsupported: true, skip: false })).toBe('unsupported')
+    expect(targetDisposition({ unsupported: true, skip: true })).toBe('unsupported')
+  })
+  it('leaves the other skip reasons alone in both scopes', () => {
+    expect(targetDisposition({ scope: 'course', unsupported: false, skip: true })).toBe('skipped')
+    expect(targetDisposition({ unsupported: false, skip: true })).toBe('skipped')
+    expect(targetDisposition({ scope: 'course', unsupported: false, skip: false })).toBe('pending')
+    expect(targetDisposition({ unsupported: false, skip: false })).toBe('pending')
   })
 })

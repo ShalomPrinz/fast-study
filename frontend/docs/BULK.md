@@ -37,10 +37,12 @@ because they read the live tree — `skipped` (`hasResource`, the rule that tint
 `overwritesVideo`, so an unprobed `unknown` never replaces a stored video — a run has no confirm — or the
 pipeline running or queued on the target or a video's split sibling, which a single row refuses, or the row's own download running, queued or just clicked and not yet reflected as a job (marked from the click until the first `/jobs` publish after its POST answered) — read live at submit (`getJobsByRef`, `isRowStarting`), never a render's snapshot; the
 header counts it as "already there" only when `hasResource` holds, every other skip as "skipped"; so an unprobed row whose video is truly stored also reads "skipped") and
-`unsupported` (a probe already condemned it; skipping it saves a probe round-trip per run). Everything
+`unsupported` (a probe already condemned it; skipping it saves a probe round-trip per run) — in a section run only: a course run posts those rows `pending` (`targetDisposition`), so the server re-resolves them and its auto-skip (`link_dead`) moves the truly dead ones out of New. Everything
 else goes as `pending`. A submit where two `pending` video targets share a kind and name
-(`collidingNames`; a material or an assignment file appends, so it never collides) is refused with a toast: they would race into one lecture and the later PUT would
+(`collidingNames`; a material or an assignment file never collides, but a course run's `unsupported` rows count, being re-resolved and possibly downloaded) is refused with a toast: they would race into one lecture and the later PUT would
 replace the earlier. A new run replaces the section's old one.
+
+A re-resolved unsupported row in a course run takes the server's normal per-row outcomes: still unsupported (not dead) counts `unsupported` again, but a transient failure (a 5xx, `site_unreachable`) can now count it `failed`, and a Moodle row can hit the captcha timeout, the 401 reconnect stop or the 409 passcode pause.
 
 Two accepted costs of server ownership: a name typed while the queue runs is not picked up, and a row
 downloaded by something else mid-queue is re-triggered rather than skipped.
