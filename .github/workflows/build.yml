@@ -241,7 +241,7 @@ jobs:
           path: ffmpeg-win
 
       # Run here because only Windows can: the binary starts, stays LGPL with the encoder, TLS and zlib
-      # the app needs, and imports only what Windows has (the smoke suite's own PE reader).
+      # the app needs, and imports only what Windows has without a VC++ redistributable (the smoke suite's own PE reader).
       - name: Check ffmpeg
         run: |
           set -eu
@@ -252,17 +252,17 @@ jobs:
           "$ff" -hide_banner -encoders | grep libmp3lame || { echo "::error::ffmpeg has no libmp3lame encoder"; exit 1; }
           "$ff" -hide_banner -protocols | grep -x '[[:space:]]*https' || { echo "::error::ffmpeg has no https protocol"; exit 1; }
           "$ff" -hide_banner -decoders | grep -E '^ [A-Z.]{6} zlib ' || { echo "::error::ffmpeg is built without zlib"; exit 1; }
+          probe=$(mktemp -d)
+          cp "$ff" "$probe/"
           node --input-type=module -e '
-            import fs from "node:fs";
             import path from "node:path";
-            import { importedDlls } from "./delivery/smoke/lib/pe.js";
+            import { importedDlls, unresolvedImports } from "./delivery/smoke/lib/pe.js";
+            const dir = process.argv[1];
             const system32 = path.join(process.env.SystemRoot || "C:\\Windows", "System32");
-            const system = new Set(fs.readdirSync(system32).map((n) => n.toLowerCase()));
-            const dlls = [...new Set(importedDlls(process.argv[1]).map((d) => d.toLowerCase()))];
-            console.log(dlls.join(" "));
-            const foreign = dlls.filter((d) => !/^(api-ms-win-|ext-ms-)/.test(d) && !system.has(d));
-            if (foreign.length) { console.error(`::error::ffmpeg.exe imports DLLs Windows lacks: ${foreign}`); process.exit(1); }
-          ' "$ff"
+            console.log([...new Set(importedDlls(path.join(dir, "ffmpeg.exe")).map((d) => d.toLowerCase()))].join(" "));
+            const { failures } = unresolvedImports(dir, system32);
+            if (failures.length) { console.error(`::error::ffmpeg.exe imports DLLs Windows lacks: ${failures.flatMap((f) => f.missing)}`); process.exit(1); }
+          ' "$probe"
           cp "$ff" "$STAGE/bin/ffmpeg.exe"
           ls -l "$STAGE/bin"
 
