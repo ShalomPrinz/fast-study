@@ -154,14 +154,24 @@ msgstr "{0} כבר קיים ב{course}. להוריד שוב ולדרוס?"
 msgid "{0} API key"
 msgstr "מפתח API של {0}"
 
+#. placeholder {0}: busy[0].name
+#: src/features/lectures/sidebar/tree/StudiedSummaryRow.tsx:46
+msgid "{0} is being processed"
+msgstr "{0} בעיבוד"
+
 #. placeholder {0}: state.browser
 #: src/features/settings/browser-prereq/BrowserPrereqField.tsx:35
 msgid "{0} is installed — downloading is ready to use."
 msgstr "{0} מותקן — אפשר להוריד הקלטות."
 
+#. placeholder {0}: busy[0].name
+#: src/features/lectures/sidebar/tree/StudiedSummaryRow.tsx:47
+msgid "{0} is waiting in line"
+msgstr "{0} ממתין בתור"
+
 #. placeholder {0}: progress.done
 #. placeholder {1}: progress.total
-#: src/features/lectures/sidebar/tree/AssignmentsGroup.tsx:46
+#: src/features/lectures/sidebar/tree/AssignmentsGroup.tsx:48
 #: src/features/lectures/sidebar/tree/CourseHeader.tsx:164
 #: src/features/lectures/sidebar/tree/RecitationsGroup.tsx:36
 msgid "{0} of {1} studied"
@@ -176,6 +186,11 @@ msgstr "המפתח נדחה. צור מפתח חדש בלוח הבקרה של {0}
 #: src/shared/components/ProgressBar.tsx:58
 msgid "{0} remaining"
 msgstr "נותרו {0}"
+
+#. placeholder {0}: busy.length
+#: src/features/lectures/sidebar/tree/StudiedSummaryRow.tsx:39
+msgid "{0} studied items are being processed or waiting in line"
+msgstr "{0} פריטים שנלמדו בעיבוד או ממתינים בתור"
 
 #. placeholder {0}: formatDuration(videoDuration)
 #: src/features/lectures/MainView.tsx:536
@@ -193,6 +208,10 @@ msgstr "{challengeWindow, select, captcha {אתר האוניברסיטה מבק�
 #: src/features/downloads/recordings/GroupHeader.tsx:53
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {פריט אחד} two {# פריטים} other {# פריטים}}"
+
+#: src/features/lectures/sidebar/tree/StudiedSummaryRow.tsx:34
+msgid "{count, plural, one {# studied} other {# studied}}"
+msgstr "{count, plural, one {# נלמד} two {# נלמדו} other {# נלמדו}}"
 
 #: src/features/lectures/materials/materialIndicator.ts:55
 msgid "{count, plural, other {# materials were used}}"
@@ -2047,6 +2066,10 @@ msgstr "יותר מדי בקשות ל-Groq. נסה שוב בעוד כמה דקו
 #: src/features/settings/moodle/moodleSites.ts:15
 msgid "Hebrew University"
 msgstr "האוניברסיטה העברית"
+
+#: src/features/lectures/sidebar/tree/StudiedSummaryRow.tsx:33
+msgid "Hide {count, plural, one {# studied} other {# studied}}"
+msgstr "הסתר {count, plural, one {# נלמד} two {# נלמדו} other {# נלמדו}}"
 
 #: src/features/downloads/course-picker/CoursePicker.tsx:152
 msgid "Hide past courses"

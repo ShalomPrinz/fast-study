@@ -1,4 +1,6 @@
-import type { Course } from '@/types'
+import { useState } from 'react'
+import type { Course, RunKind } from '@/types'
+import { doneSnapshot } from './foldTrack'
 import { useAddLecture } from '@/features/lectures/create/useAddLecture'
 import { CourseGroupContext } from './CourseGroupContext'
 import { LectureListProvider } from './LectureListContext'
@@ -22,9 +24,20 @@ export default function CourseGroup({
   onSwitch: () => void
 }) {
   const add = useAddLecture(course)
+  // Both live as long as this group, which remounts per course, so each course open starts folded.
+  const [studied] = useState(() => doneSnapshot(course))
+  const [expanded, setExpanded] = useState<ReadonlySet<RunKind>>(new Set())
+  const toggleExpanded = (track: RunKind) =>
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(track)) next.add(track)
+      return next
+    })
 
   return (
-    <CourseGroupContext.Provider value={{ course, add, onRenamed }}>
+    <CourseGroupContext.Provider
+      value={{ course, add, onRenamed, studied, expanded, toggleExpanded }}
+    >
       <div className="course-group">
         <CourseHeader onSwitch={onSwitch} />
 

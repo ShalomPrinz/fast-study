@@ -1,15 +1,13 @@
 import Icon from '@/shared/components/Icon'
-import {
-  timelineClass,
-  timelineCurrentIndex,
-  trackProgress,
-} from '@/features/lectures/study/studyProgress'
+import { trackProgress } from '@/features/lectures/study/studyProgress'
+import { foldTrack } from './foldTrack'
 import { Trans } from '@lingui/react/macro'
 import { useMatch, useNavigate } from 'react-router-dom'
 import { ROUTES, routeParam } from '@/shared/utils/routes'
 import { assignmentRoute } from '@/shared/utils/url'
 import { useCourseGroup } from './CourseGroupContext'
 import TreeProgress from './TreeProgress'
+import StudiedSummaryRow from './StudiedSummaryRow'
 import PlaceholderLectureItem from './PlaceholderLectureItem'
 import { useCourseJobs } from '@/shared/contexts/DownloadJobsContext'
 import { placeholderJobs } from '@/features/downloads/jobs/placeholders'
@@ -19,7 +17,7 @@ import './RecitationsGroup.css'
 // The course's assignments, apart from its lectures whatever `lectures_only` says; with none listed
 // and none downloading there is no group, since nothing adds one by hand.
 export default function AssignmentsGroup() {
-  const { course } = useCourseGroup()
+  const { course, studied, expanded } = useCourseGroup()
   const navigate = useNavigate()
   const match = useMatch(ROUTES.assignment)
   const open =
@@ -31,8 +29,12 @@ export default function AssignmentsGroup() {
 
   if (!course.assignments.length && !pending.length) return null
   const progress = trackProgress(course.assignments)
-  const count = course.assignments.length + pending.length
-  const currentIndex = timelineCurrentIndex(course.assignments)
+  const { rows, pending: pendingTimelines } = foldTrack(
+    course.assignments.map((a) => ({ ...a, kind: 'assignment' as const })),
+    studied,
+    expanded.has('assignment'),
+    pending.length,
+  )
 
   return (
     <li className="recitations-group recitations-group--assignment">
@@ -50,32 +52,37 @@ export default function AssignmentsGroup() {
       )}
       <TreeProgress kind="assignment" done={progress.done} total={progress.total} />
       <ul className="lecture-list recitation-list">
-        {course.assignments.map((a, i) => (
-          <li key={a.name} className={timelineClass(i, count, currentIndex)}>
-            <button
-              className={`lecture-btn${open === a.name ? ' selected' : ''}`}
-              data-testid="assignment"
-              data-course={course.name}
-              data-assignment={a.name}
-              onClick={() => navigate(assignmentRoute(course.name, a.name))}
-            >
-              <span
-                className={`lecture-mark lecture-mark--${a.done ? 'done' : progress.current?.name === a.name ? 'current' : 'todo'}`}
+        {rows.map((row) =>
+          row.type === 'summary' ? (
+            <StudiedSummaryRow
+              key="studied-summary"
+              track="assignment"
+              folded={row.folded}
+              timeline={row.timeline}
+            />
+          ) : (
+            <li key={row.item.name} className={row.timeline}>
+              <button
+                className={`lecture-btn${open === row.item.name ? ' selected' : ''}`}
+                data-testid="assignment"
+                data-course={course.name}
+                data-assignment={row.item.name}
+                onClick={() => navigate(assignmentRoute(course.name, row.item.name))}
               >
-                {a.done ? <Icon icon="check" /> : null}
-              </span>
-              <span className="lecture-name" dir="auto">
-                {a.name}
-              </span>
-            </button>
-          </li>
-        ))}
+                <span
+                  className={`lecture-mark lecture-mark--${row.item.done ? 'done' : progress.current?.name === row.item.name ? 'current' : 'todo'}`}
+                >
+                  {row.item.done ? <Icon icon="check" /> : null}
+                </span>
+                <span className="lecture-name" dir="auto">
+                  {row.item.name}
+                </span>
+              </button>
+            </li>
+          ),
+        )}
         {pending.map((job, i) => (
-          <PlaceholderLectureItem
-            key={job.lecture}
-            job={job}
-            timeline={timelineClass(course.assignments.length + i, count, currentIndex)}
-          />
+          <PlaceholderLectureItem key={job.lecture} job={job} timeline={pendingTimelines[i]} />
         ))}
       </ul>
     </li>

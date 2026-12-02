@@ -154,14 +154,24 @@ msgstr "{0} already exists in {course}. Download again and overwrite?"
 msgid "{0} API key"
 msgstr "{0} API key"
 
+#. placeholder {0}: busy[0].name
+#: src/features/lectures/sidebar/tree/StudiedSummaryRow.tsx:46
+msgid "{0} is being processed"
+msgstr "{0} is being processed"
+
 #. placeholder {0}: state.browser
 #: src/features/settings/browser-prereq/BrowserPrereqField.tsx:35
 msgid "{0} is installed — downloading is ready to use."
 msgstr "{0} is installed — downloading is ready to use."
 
+#. placeholder {0}: busy[0].name
+#: src/features/lectures/sidebar/tree/StudiedSummaryRow.tsx:47
+msgid "{0} is waiting in line"
+msgstr "{0} is waiting in line"
+
 #. placeholder {0}: progress.done
 #. placeholder {1}: progress.total
-#: src/features/lectures/sidebar/tree/AssignmentsGroup.tsx:46
+#: src/features/lectures/sidebar/tree/AssignmentsGroup.tsx:48
 #: src/features/lectures/sidebar/tree/CourseHeader.tsx:164
 #: src/features/lectures/sidebar/tree/RecitationsGroup.tsx:36
 msgid "{0} of {1} studied"
@@ -176,6 +186,11 @@ msgstr "{0} rejected this key. Generate a new one in its console."
 #: src/shared/components/ProgressBar.tsx:58
 msgid "{0} remaining"
 msgstr "{0} remaining"
+
+#. placeholder {0}: busy.length
+#: src/features/lectures/sidebar/tree/StudiedSummaryRow.tsx:39
+msgid "{0} studied items are being processed or waiting in line"
+msgstr "{0} studied items are being processed or waiting in line"
 
 #. placeholder {0}: formatDuration(videoDuration)
 #: src/features/lectures/MainView.tsx:536
@@ -193,6 +208,10 @@ msgstr "{challengeWindow, select, captcha {The university site wants you to solv
 #: src/features/downloads/recordings/GroupHeader.tsx:53
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# item} other {# items}}"
+
+#: src/features/lectures/sidebar/tree/StudiedSummaryRow.tsx:34
+msgid "{count, plural, one {# studied} other {# studied}}"
+msgstr "{count, plural, one {# studied} other {# studied}}"
 
 #: src/features/lectures/materials/materialIndicator.ts:55
 msgid "{count, plural, other {# materials were used}}"
@@ -2047,6 +2066,10 @@ msgstr "Groq's rate limit was reached. Try again in a few minutes."
 #: src/features/settings/moodle/moodleSites.ts:15
 msgid "Hebrew University"
 msgstr "Hebrew University"
+
+#: src/features/lectures/sidebar/tree/StudiedSummaryRow.tsx:33
+msgid "Hide {count, plural, one {# studied} other {# studied}}"
+msgstr "Hide {count, plural, one {# studied} other {# studied}}"
 
 #: src/features/downloads/course-picker/CoursePicker.tsx:152
 msgid "Hide past courses"

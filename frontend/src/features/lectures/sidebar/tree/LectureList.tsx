@@ -5,33 +5,47 @@ import PlaceholderLectureItem from './PlaceholderLectureItem'
 import { useCourseJobs } from '@/shared/contexts/DownloadJobsContext'
 import { placeholderJobs } from '@/features/downloads/jobs/placeholders'
 import { lectureTrack, recitationTrack } from '@/shared/utils/courseTree'
-import { timelineClass, timelineCurrentIndex } from '@/features/lectures/study/studyProgress'
+import { foldTrack } from './foldTrack'
+import StudiedSummaryRow from './StudiedSummaryRow'
 
 export default function LectureList() {
-  const { course } = useCourseGroup()
+  const { course, studied, expanded } = useCourseGroup()
   const kind = useLectureListKind()
   // A lectures-only course's lecture list holds its recitations too, each keeping its own kind.
   const items = kind === 'recitation' ? recitationTrack(course) : lectureTrack(course)
   const jobs = useCourseJobs(course.name)
   const pending = placeholderJobs(jobs, course.name, course, kind)
 
-  const count = items.length + pending.length
-  const current = timelineCurrentIndex(items)
+  const { rows, pending: pendingTimelines } = foldTrack(
+    items,
+    studied,
+    expanded.has(kind),
+    pending.length,
+  )
 
   return (
     <>
-      {items.map((item, i) => (
-        <LectureItem
-          key={`${item.kind}::${item.name}`}
-          lecture={item}
-          timeline={timelineClass(i, count, current)}
-        />
-      ))}
+      {rows.map((row) =>
+        row.type === 'summary' ? (
+          <StudiedSummaryRow
+            key="studied-summary"
+            track={kind}
+            folded={row.folded}
+            timeline={row.timeline}
+          />
+        ) : (
+          <LectureItem
+            key={`${row.item.kind}::${row.item.name}`}
+            lecture={row.item}
+            timeline={row.timeline}
+          />
+        ),
+      )}
       {pending.map((job, i) => (
         <PlaceholderLectureItem
           key={`${job.kind}::${job.lecture}`}
           job={job}
-          timeline={timelineClass(items.length + i, count, current)}
+          timeline={pendingTimelines[i]}
         />
       ))}
     </>

@@ -155,6 +155,29 @@
   border-color: var(--text-4);
 }
 
+/* A track's folded studied items: the done mark, its folded count in white digits, and a soft ring of
+   the same hue so it reads as a stack. */
+.lecture-mark--stack {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-done, var(--ok-dot)) 25%, transparent);
+}
+
+.lecture-btn.studied-summary {
+  color: var(--text-2);
+}
+
+.studied-chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+
+.studied-chevron--open {
+  transform: rotate(180deg);
+}
+
 /* Two classes, so it outweighs `.spinner`'s size and colours whatever order the sheets load in. */
 .spinner.lecture-mark-spinner {
   width: 14px;

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Course } from '@/types'
+import type { Course, RunKind } from '@/types'
 import type { AddLecture } from '@/features/lectures/create/useAddLecture'
 
 // One course group's course + add-lecture flow, reachable without prop-drilling.
@@ -8,6 +8,10 @@ export interface CourseGroupValue {
   add: AddLecture
   // Told when this course is renamed, so the tree keeps it open under its new name.
   onRenamed: (from: string, to: string) => void
+  // The keys done when this group mounted (`doneSnapshot`), and which tracks show their studied items.
+  studied: ReadonlySet<string>
+  expanded: ReadonlySet<RunKind>
+  toggleExpanded: (track: RunKind) => void
 }
 
 export const CourseGroupContext = createContext<CourseGroupValue | null>(null)
