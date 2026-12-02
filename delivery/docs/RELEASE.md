@@ -29,7 +29,7 @@ the bundle; a file changed afterwards breaks the signature. The dmg is then reco
 `hdiutil convert -format ULMO` (LZMA, macOS 10.15+) for a smaller download; the app inside is unchanged, the dmg is
 unsigned, and the step prints the before and after sizes to the run summary.
 
-Both builds `need` the small `version` job (ubuntu) and nothing else: it reads the app version, the previous version and the
+Both builds `need` the small `version` job (ubuntu), and `build-win` also the `ffmpeg-win` compile ([below](#the-ffmpeg-builds)): `version` reads the app version, the previous version and the
 extension version once, so both platforms ship one version and `extension-version.txt` stays one file, and neither build waits on the other.
 The frontend is built again there with the same inputs, the freeze uses PyInstaller's stock
 bootloader (the Windows job compiles its own only for Defender), and the LaTeX cache is primed on
