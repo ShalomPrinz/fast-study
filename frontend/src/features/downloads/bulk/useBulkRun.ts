@@ -36,8 +36,9 @@ export interface BulkRun {
   run: SectionRun | null
   // The run's derived facts, plus the finished run's summary line (null until it has one to show).
   state: BulkRunState & { summary: string | null }
-  // Submits these leaves as the run; `gated` sends it through the Moodle lock.
-  start: (queue: Item[], gated: boolean) => Promise<void>
+  // Submits these leaves as the run; `gated` sends it through the Moodle lock. Resolves true only
+  // when the server accepted the submit.
+  start: (queue: Item[], gated: boolean) => Promise<boolean>
   passcode: {
     saving: boolean
     submit: (passcode: string, scope: 'course' | 'lecture') => Promise<void>
@@ -88,8 +89,8 @@ export function useBulkRun(
     }
   }, [targets, resolveMedia])
 
-  async function start(queue: Item[], gated: boolean) {
-    if (!runKey) return
+  async function start(queue: Item[], gated: boolean): Promise<boolean> {
+    if (!runKey) return false
     const built = buildTargets(queue, {
       ...read(),
       courses,
@@ -98,7 +99,7 @@ export function useBulkRun(
       jobsByRef: getJobsByRef(),
       scope,
     })
-    if (!built.length) return
+    if (!built.length) return false
     // Refused rather than deduped: which row should own the name is the user's call.
     const clashes = collidingNames(built)
     if (clashes.length) {
@@ -107,7 +108,7 @@ export function useBulkRun(
         'error',
         t`Several rows would download into the same lecture (${names}). Rename them, then run again.`,
       )
-      return
+      return false
     }
     // Before the post: the run driver adds auto-skipped refs during the run, so a later remove could undo one.
     void unskipForDownload(
@@ -124,8 +125,10 @@ export function useBulkRun(
         lock,
       )
       applyRenames(renames, built, setName)
+      return true
     } catch (err) {
       toastDownloadError(label, err)
+      return false
     }
   }
 

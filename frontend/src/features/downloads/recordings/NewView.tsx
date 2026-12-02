@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import type { Item, Media } from '@/services/autoDownloader'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
@@ -22,7 +22,9 @@ import {
   checkedRefs,
   courseSubmitGated,
   entryCount,
+  leftWithoutLanding,
   recognisedByRef,
+  rowChecked,
   sectionCheck,
   selectableRefs,
   showsSkipBanner,
@@ -63,6 +65,8 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
   const bulk = useBulkRun(courseRunId(course), course, course, 'course')
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set())
   const [marking, setMarking] = useState(false)
+  // Refs of the last accepted submit, waiting for the run to report and release them.
+  const [submitted, setSubmitted] = useState<ReadonlySet<string>>(new Set())
 
   const skipped = courses.find((c) => c.name === course)?.skipped ?? []
   const childrenOf = (ref: string) => {
@@ -97,6 +101,24 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
       heldByRun.has(ref) || jobsForRef(jobsByRef, course, ref).some((j) => j.status === 'running')
     return working && !(item && isDone(item))
   }
+
+  // A submitted row the run has released without landing returns unchecked, never silently checked.
+  const inRun = new Set((bulk.run?.targets ?? []).map((t) => t.ref))
+  const released = leftWithoutLanding({
+    submitted,
+    inRun,
+    engaged,
+    landed: (ref) => {
+      const item = byRef.get(ref)
+      return !item || isDone(item)
+    },
+  })
+  const releasedKey = released.settled.join('\n')
+  useEffect(() => {
+    if (!released.settled.length) return
+    setUnchecked((prev) => new Set([...prev, ...released.unchecked]))
+    setSubmitted((prev) => new Set([...prev].filter((r) => !released.settled.includes(r))))
+  }, [releasedKey])
 
   const groups = buildNewView(items, {
     skipped: new Set(skipped),
@@ -135,6 +157,12 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
       toastFailure(err)
     }
     setMarking(false)
+  }
+
+  async function submit() {
+    const refs = queue.map((i) => i.ref)
+    if (await bulk.start(queue, moodleGated && !appending))
+      setSubmitted((prev) => new Set([...prev, ...refs]))
   }
 
   const labels: Record<Media, string> = {
@@ -228,7 +256,7 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
                     key={entry.item.ref}
                     entry={entry}
                     course={course}
-                    checked={!unchecked.has(entry.item.ref) && !engaged(entry.item.ref)}
+                    checked={rowChecked(entry.item.ref, unchecked, engaged)}
                     disabled={engaged(entry.item.ref)}
                     onCheck={(on) =>
                       setUnchecked((prev) => {
@@ -286,7 +314,7 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
           <button
             className="btn btn--primary new-bar-download"
             disabled={!queue.length || blocked}
-            onClick={() => void bulk.start(queue, moodleGated && !appending)}
+            onClick={() => void submit()}
           >
             {t`Download selected (${queue.length})`}
           </button>

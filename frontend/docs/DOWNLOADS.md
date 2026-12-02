@@ -330,7 +330,7 @@ editable name, kind and target and starts checked; a sticky bar acts on exactly 
 
 - A row is done when its ref is held (`recognisedByRef`: video source, material source, assignment-file source) or `hasResource` holds for its
   **suggested** name — never the typed one, so a row does not vanish while the user retypes onto an existing lecture.
-- An **engaged** row — a run walking it, or a download running on it — stays listed, unchecked and disabled, until it lands.
+- An **engaged** row — a run walking it, or a download running on it — stays listed, checked and disabled, until it lands. A row of an accepted submit (not a refused one) that the run then releases without landing — `queue-failed`, `unsupported`, `skipped` (also at submit), or a failed job — comes back unchecked (`leftWithoutLanding`) — within one mount of the view, since the submitted set is component state: a reload or a switch to All and back mid-run forgets it; no chip, the box alone. The section select-all reads checked while all its rows are engaged.
 - The first-load banner ("This course has N items you haven't marked. Skip all old content?", **Skip all**) shows when the
   course has no skips, no listed item is recognised by ref, and something is new, and goes away once anything is skipped or a downloaded file is recognised by its source.
 - A playlist renders as `PlaylistGroup expandOnly`: only the expand toggle, no checkbox and no run controls. Its expanded children join the

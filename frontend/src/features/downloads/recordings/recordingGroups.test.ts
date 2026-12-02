@@ -9,6 +9,8 @@ import {
   entryCount,
   recognisedByRef,
   anyRecognised,
+  leftWithoutLanding,
+  rowChecked,
   sectionCheck,
   selectableRefs,
   showsSkipBanner,
@@ -139,6 +141,28 @@ describe('selection', () => {
   it('select-all unchecks a fully checked section and checks a partial one', () => {
     expect([...toggleSection(refs, new Set(), free)].sort()).toEqual(refs)
     expect([...toggleSection(refs, new Set(['a']), free)]).toEqual([])
+  })
+
+  it('reads all-engaged as checked, like its rows', () => {
+    expect(sectionCheck(refs, new Set(), () => true)).toBe('all')
+  })
+
+  it('shows an engaged row checked even if it was unchecked', () => {
+    expect(rowChecked('a', new Set(['a']), (r) => r === 'a')).toBe(true)
+    expect(rowChecked('a', new Set(['a']), () => false)).toBe(false)
+    expect(rowChecked('a', new Set(), () => false)).toBe(true)
+  })
+
+  it('unchecks submitted rows the run released without landing', () => {
+    const out = leftWithoutLanding({
+      submitted: new Set(['a', 'b', 'c', 'd']),
+      inRun: new Set(['a', 'b', 'c']),
+      engaged: (r) => r === 'a',
+      landed: (r) => r === 'c',
+    })
+    // a still held, d not yet reported by the run, c landed (settled, not unchecked)
+    expect(out.settled.sort()).toEqual(['b', 'c'])
+    expect(out.unchecked).toEqual(['b'])
   })
 
   it('never touches an engaged row', () => {

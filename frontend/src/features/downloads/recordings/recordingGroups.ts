@@ -117,6 +117,27 @@ export function selectableRefs(groups: readonly NewGroup[]): string[] {
   )
 }
 
+// A row's box: a row a run holds shows checked (and disabled), so the user's selection looks kept.
+export function rowChecked(
+  ref: string,
+  unchecked: ReadonlySet<string>,
+  engaged: (ref: string) => boolean,
+): boolean {
+  return engaged(ref) || !unchecked.has(ref)
+}
+
+// The submitted rows that left the run without landing: the run reports them, nothing holds them and
+// they are not in the course, so they return unchecked. `settled` also covers rows that landed.
+export function leftWithoutLanding(args: {
+  submitted: ReadonlySet<string>
+  inRun: ReadonlySet<string>
+  engaged: (ref: string) => boolean
+  landed: (ref: string) => boolean
+}): { settled: string[]; unchecked: string[] } {
+  const settled = [...args.submitted].filter((r) => args.inRun.has(r) && !args.engaged(r))
+  return { settled, unchecked: settled.filter((r) => !args.landed(r)) }
+}
+
 // A row counts as checked unless unchecked: all start checked, and rows that appear later (an expanded
 // playlist's children) do too.
 export function checkedRefs(
@@ -127,13 +148,14 @@ export function checkedRefs(
   return refs.filter((ref) => !unchecked.has(ref) && !engaged(ref))
 }
 
-// The state of a section's select-all box over its selectable, not-engaged rows.
+// The state of a section's select-all box over its selectable, not-engaged rows; all-engaged reads 'all', as the rows do.
 export function sectionCheck(
   refs: readonly string[],
   unchecked: ReadonlySet<string>,
   engaged: (ref: string) => boolean,
 ): 'all' | 'some' | 'none' {
   const free = refs.filter((r) => !engaged(r))
+  if (!free.length) return 'all'
   const on = free.filter((r) => !unchecked.has(r)).length
   return on === 0 ? 'none' : on === free.length ? 'all' : 'some'
 }
