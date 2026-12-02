@@ -513,7 +513,7 @@ export async function resolveDirectUrl({
 /**
  * RESOLVE PATH (HTTP), browser capture (zoom): one echoed-back recording on the shared page → its
  * target(s), each cap kept in the replay cache. See docs/BROWSING.md.
- * @param {import('playwright').Page} page  live shared page
+ * @param {import('playwright-core').Page} page  live shared page
  * @param {{ recording: import('../extractors/VideoExtractor.js').Recording,
  *           course: string, name: string, kind: string, passcode?: string|null,
  *           ref?: string|null, only?: boolean, forceCapture?: boolean,

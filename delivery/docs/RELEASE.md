@@ -268,7 +268,7 @@ and the build fails if a tool or `faststudy-services` lost its exec bit on the w
 
 `auto` and `server` stage under `downloader/` beside the workspace's one hoisted `node_modules`, so
 the installer carries a single copy of their shared dependencies; the workspace's links to its own
-packages are dropped. It refuses to finish if a `@faststudy/*` dependency is a symlink: `file:` deps
+packages are dropped, along with every `*.md` and `playwright-core/lib/vite` (its trace viewer, recorder and report UIs, which `auto` never loads; `prune.mjs`'s `prunedModule`). It refuses to finish if a `@faststudy/*` dependency is a symlink: `file:` deps
 install as links by default, and a link into `lib/` dangles once the tree leaves the repo — so
 `downloader/.npmrc` sets `install-links`.
 

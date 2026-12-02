@@ -65,7 +65,7 @@ export class VideoExtractor {
   /**
    * DOWNLOAD PHASE template method (do NOT override; subclasses implement `_captureVideo`):
    * resolve one Recording to a downloadable video, then ALWAYS stop leftover playback.
-   * @param {import('playwright').Page} page
+   * @param {import('playwright-core').Page} page
    * @param {Recording} rec
    * @param {object} [opts]  strategy-specific options (e.g. zoom's `{ passcode }`); others ignore it
    * @returns {Promise<VideoCapture|VideoCapture[]>}
@@ -81,7 +81,7 @@ export class VideoExtractor {
   /**
    * Resolve one Recording to a downloadable video (per strategy). Not used by
    * youtube-playlist, which expands via listEntries + /list/expand instead.
-   * @param {import('playwright').Page} _page
+   * @param {import('playwright-core').Page} _page
    * @param {Recording} _rec
    * @returns {Promise<VideoCapture|VideoCapture[]>}
    */

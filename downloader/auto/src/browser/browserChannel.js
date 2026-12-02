@@ -11,7 +11,7 @@ const CHANNELS = [
 // a browser. `pending` dedupes probes racing on startup. See docs/SESSIONS.md.
 let resolved = null;
 let pending = null;
-const deps = { chromium: async () => (await import('playwright')).chromium };
+const deps = { chromium: async () => (await import('playwright-core')).chromium };
 
 /** Tests swap Playwright's chromium and start from an empty cache; → a function restoring both. */
 export function configureBrowserChannel(overrides) {

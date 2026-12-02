@@ -447,7 +447,7 @@ export async function handleBrowserPrereq(req, res) {
 // never launches a browser. A failed load is only logged, and the next real use retries it.
 export function handleWarmup(req, res) {
   logReq('POST', '/warmup');
-  Promise.all([import('playwright'), loadStealthChromium()]).then(
+  Promise.all([import('playwright-core'), loadStealthChromium()]).then(
     () => logResult('/warmup', 'browser modules loaded'),
     (e) => logResult('/warmup', `load failed: ${e.message}`),
   );

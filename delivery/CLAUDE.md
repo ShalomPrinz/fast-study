@@ -10,7 +10,7 @@ job, which `build.yml` and the dispatch-only `smoke.yml` both call — the latte
 | `services.spec` + `entry.py`        | The PyInstaller one-dir bundle holding `backend/` and `database/`, `argv[1]` |
 | `stage.mjs`                         | Assembles `stage/`, the tree electron-builder ships as `resources/`          |
 | `extension-version.mjs`             | Computes the packaged extension's version against the previous Release       |
-| `prune.mjs`                         | What a pruned copy drops, shared by the two above                            |
+| `prune.mjs`                         | What a pruned copy drops (and a staged node_modules), shared by the two above |
 | `ffmpeg-mac.sh`                     | Compiles the macOS ffmpeg with a static LAME; its flags are RELEASE.md's      |
 | `prime_cache.py`                    | Fills tectonic's LaTeX package cache with everything the app can render      |
 | `kitchen-sink.md` + `probe.{png,pdf}` | The document the prime renders and its two figures                         |

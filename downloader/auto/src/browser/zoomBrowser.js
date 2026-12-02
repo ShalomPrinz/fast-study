@@ -172,7 +172,7 @@ export function zoomLaunchArgs(platform, visible) {
 /**
  * Launch the browser the zoom player needs: the user's Chrome or Edge, stealth-cloaked, HEADED
  * but hidden per platform, with no bundled fallback. Hard constraints in docs/ZOOM.md.
- * @returns {Promise<import('playwright').Browser>}
+ * @returns {Promise<import('playwright-core').Browser>}
  */
 export async function launchZoomBrowser() {
   const { channel } = await resolveBrowserChannel();

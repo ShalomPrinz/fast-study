@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pruned, SKIP_EXT } from './prune.mjs';
+import { pruned, prunedModule } from './prune.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -36,12 +36,12 @@ function copy(from, to, prune) {
     // cpSync otherwise rewrites a relative link into an absolute path back into the build output,
     // which dangles on a user's machine and makes a .framework's root unsignable.
     verbatimSymlinks: true,
-    // node_modules is exempt from the name prune: a dependency of its own named `docs` or `test` is not ours to drop.
+    // node_modules is exempt from the name prune (a dependency of its own named `docs` or `test` is not ours to drop) and has its own list.
     filter: (src) => {
       if (!prune) return true;
-      if (SKIP_EXT.test(src)) return false;
-      if (modules) return !WORKSPACE_LINKS.has(path.relative(from, src));
-      return !pruned(path.relative(from, src));
+      const rel = path.relative(from, src).split(path.sep).join('/');
+      if (modules) return !WORKSPACE_LINKS.has(rel) && !prunedModule(rel);
+      return !pruned(rel);
     },
   });
 }

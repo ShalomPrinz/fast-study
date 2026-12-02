@@ -330,7 +330,7 @@ runner restricts user namespaces), or `HB_BROWSER_NETNS=0` is set, it launches i
 
 The browser is the newest `chromium_headless_shell-*` (else `chromium-*`) in `~/.cache/ms-playwright`
 (or `PLAYWRIGHT_BROWSERS_PATH`), not the revision downloader/auto's Playwright pins, which is often
-not installed. Playwright itself is resolved from `downloader/auto`, which finds it in the shared `downloader/node_modules`.
+not installed. `playwright-core` is resolved from `downloader/auto`, which finds it in the shared `downloader/node_modules`.
 
 **Nothing a run shows you is real.** Transcripts, summaries, downloads, course listings and Drive
 uploads are fixtures. A conclusion about how the app behaves against a real provider, a real lecture
