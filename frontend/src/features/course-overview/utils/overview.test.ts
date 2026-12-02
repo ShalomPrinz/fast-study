@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatRange } from './overview'
+import { formatRange, phaseState } from './overview'
 
 const at = '2026-01-01T00:00:00Z'
 
@@ -36,5 +36,16 @@ describe('formatRange', () => {
     expect(formatRange({ lectures: null, recitations: null, generatedAt: at }, true)).toBe(
       'No Lectures',
     )
+  })
+})
+
+describe('phaseState', () => {
+  it('lets running win over an existing file', () => {
+    expect(phaseState(true, true)).toBe('running')
+  })
+  it('reads done, running and idle', () => {
+    expect(phaseState(true, false)).toBe('done')
+    expect(phaseState(false, true)).toBe('running')
+    expect(phaseState(false, false)).toBe('idle')
   })
 })

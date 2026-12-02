@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import groq
+import httpx
 import pytest
 import transcribe as transcribe_mod
 from transcribe import (
@@ -264,3 +266,30 @@ def test_transcribe_merges_overlapping_chunks_without_duplicates(monkeypatch, tm
     assert starts == [0, 590]
     kwargs = client.audio.transcriptions.create.call_args.kwargs
     assert (kwargs["language"], kwargs["response_format"]) == ("he", "verbose_json")
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda req: groq.APIConnectionError(request=req),
+        lambda req: groq.APITimeoutError(request=req),
+    ],
+)
+def test_a_groq_connection_failure_or_timeout_is_groq_unreachable(
+    monkeypatch, tmp_path, make
+):
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_x")
+    audio = tmp_path / "audio.mp3"
+    audio.write_bytes(b"\x00" * 64)
+    client = MagicMock()
+    client.audio.transcriptions.create.side_effect = make(
+        httpx.Request("POST", "https://api.groq.com/x")
+    )
+    monkeypatch.setattr(transcribe_mod, "Groq", MagicMock(return_value=client))
+    monkeypatch.setattr(transcribe_mod, "get_duration", lambda p: 60.0)
+    monkeypatch.setattr(transcribe_mod, "split_one_chunk", lambda *a: str(audio))
+    with pytest.raises(transcribe_mod.CodedError) as e:
+        transcribe_audio(str(audio))
+    assert e.value.code == "groq_unreachable"
+    assert e.value.params["provider"] == "groq"
+    assert e.value.params["detail"]

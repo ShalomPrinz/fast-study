@@ -3,6 +3,7 @@ import type { Course, Kind } from '@/types'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import type { Item } from '../services/autoDownloader'
 import { suggestItemName } from '../utils/nameFromTitle'
+import { holderSuggestion } from '../utils/existingItems'
 import { lecturesOnly, lecturesOnlyKind } from '@/features/lectures/utils/courseTree'
 
 // Overrides only — an absent field means "still following the suggestion".
@@ -81,9 +82,29 @@ export function resolveRow(
   const suggestion =
     lock && lock.course === course && lock.kind === kind
       ? lock.name
-      : suggestItemName(item.title, kind, courses, course, kind, item.section)
+      : preferHolder(
+          item,
+          suggestItemName(item.title, kind, courses, course, kind, item.section),
+          kind,
+          courses,
+          course,
+        )
   const value = edit?.name ?? suggestion
   return { kind, suggestion, value, name: value.trim() || suggestion }
+}
+
+// A material already held somewhere points the unedited name at its holder, so the common case reads
+// green; the guess stays when it is itself a holder.
+function preferHolder(
+  item: Item,
+  guess: string,
+  kind: Kind | undefined,
+  courses: Course[],
+  course: string,
+): string {
+  return (item.resolvedMedia ?? item.media) === 'material'
+    ? holderSuggestion(item.ref, guess, kind, courses, course)
+    : guess
 }
 
 // An assignment row names an assignment, not a lecture: the suggestion is Moodle's own title verbatim —
@@ -112,7 +133,13 @@ function resolveLecturesOnly(
   const suggestion =
     lock && lock.course === course
       ? lock.name
-      : suggestItemName(item.title, 'lecture', courses, course, item.kind, item.section)
+      : preferHolder(
+          item,
+          suggestItemName(item.title, 'lecture', courses, course, item.kind, item.section),
+          undefined,
+          courses,
+          course,
+        )
   const value = edit?.name ?? suggestion
   const name = value.trim() || suggestion
   return { kind: lecturesOnlyKind(courses, course, name), suggestion, value, name }

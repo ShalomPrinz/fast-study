@@ -35,6 +35,12 @@ SECRET_FIELDS = {
     "groq_api_key": "GROQ_API_KEY",
 }
 
+# Fields a Node service also reads from `.env` (dotenv doesn't unescape single-quoted values); why
+# `DATA_ROOT` is excluded: docs/SETTINGS.md.
+NODE_READ_FIELDS = {"moodle_site", "gemini_api_key", "groq_api_key"}
+# Of those, the ones that never hold a backslash legitimately, so one is refused rather than doubled.
+NODE_PLAIN_FIELDS = {"moodle_site"}
+
 # Wire: a JSON list of model ids; env `GEMINI_FALLBACK_MODELS` joins them with `,`.
 FALLBACK_MODELS_FIELD = "gemini_fallback_models"
 FALLBACK_MODELS_ENV = "GEMINI_FALLBACK_MODELS"
@@ -50,6 +56,8 @@ _ASSIGN = re.compile(
 
 # Unquoted values end at whitespace before a `#`; a quoted value ends at its closing quote.
 _UNQUOTED_COMMENT = re.compile(r"[^\S\r\n]+#")
+
+_QUOTED = {"'": re.compile(r"'(?:\\'|[^'])*'"), '"': re.compile(r'"(?:\\"|[^"])*"')}
 
 _TRUTHY = {"1", "true", "yes", "on"}
 
@@ -134,8 +142,9 @@ def _comment(rest: str) -> str:
 
     text = rest.lstrip(" \t")
     if text[:1] in ("'", '"'):
-        close = text.find(text[0], 1)
-        tail = text[close + 1 :] if close != -1 else ""
+        # Same close rule as python-dotenv: a backslash-escaped quote does not end the value.
+        match = _QUOTED[text[0]].match(text)
+        tail = text[match.end() :] if match else ""
     else:
         match = _UNQUOTED_COMMENT.search(text)
         tail = text[match.start() :] if match else ""
@@ -143,13 +152,13 @@ def _comment(rest: str) -> str:
 
 
 def _quote(value: str) -> str:
-    """Single-quote a value for `.env` with backslashes doubled; a drive root like `C:\\` goes unquoted."""
+    """Single-quote a value for `.env` with `\\` and `'` backslash-escaped; a drive root like `C:\\` goes unquoted."""
 
     # python-dotenv unescapes `\\` and `\'` inside single quotes, yet reads a closing `\\'` as an escaped
     # quote; unquoted values are read literally, and `_incoming` leaves only a drive root ending in `\`.
     if value.endswith("\\"):
         return value
-    return "'" + value.replace("\\", "\\\\") + "'"
+    return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
 def _incoming(field: str, value) -> str:
@@ -160,10 +169,18 @@ def _incoming(field: str, value) -> str:
             f"{field} must be a string", "setting_must_be_string", field=field
         )
     text = value.strip()
-    # Single quotes and newlines cannot be represented in the quoting above, and no real value has one.
-    if "'" in text or "\n" in text or "\r" in text:
+    # Every setting is a one-line field, and a line break would end its `.env` line.
+    if "\n" in text or "\r" in text:
         raise CodedValueError(
-            f"{field} may not contain quotes or line breaks",
+            f"{field} may not contain line breaks",
+            "setting_may_not_contain_quotes",
+            field=field,
+        )
+    if field in NODE_READ_FIELDS and (
+        "'" in text or (field in NODE_PLAIN_FIELDS and "\\" in text)
+    ):
+        raise CodedValueError(
+            f"{field} may not contain quotes or backslashes",
             "setting_may_not_contain_quotes",
             field=field,
         )

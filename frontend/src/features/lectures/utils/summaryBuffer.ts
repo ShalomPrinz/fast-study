@@ -42,7 +42,8 @@ export function updatePdfDisabled(s: {
   return !s.canUpdate || s.generating || s.inflight || s.loading || s.diskConflict
 }
 
-export type UpdatePdfReason = 'busy' | 'blank' | 'current' | null
+export type UpdatePdfReason =
+  'busy' | 'conflict' | 'load-failed' | 'loading' | 'blank' | 'current' | null
 
 // Why `Save & update PDF` cannot be pressed, for its tooltip. None while generating, whose label says it,
 // so `busy` is only ever another run holding the lecture.
@@ -51,11 +52,32 @@ export function updatePdfReason(s: {
   generating: boolean
   blank: boolean
   canUpdate: boolean
+  loading: boolean
+  loadFailed: boolean
+  diskConflict: boolean
 }): UpdatePdfReason {
   if (s.generating) return null
   if (s.inflight) return 'busy'
+  if (s.diskConflict) return 'conflict'
+  // A failed first load leaves `loading` true by design, so it is named before it.
+  if (s.loadFailed) return 'load-failed'
+  if (s.loading) return 'loading'
   if (s.blank) return 'blank'
   return s.canUpdate ? null : 'current'
+}
+
+export type RestoreReason = 'no-original' | 'load-failed' | 'busy' | null
+
+// Why `Restore original` cannot be pressed, for its tooltip; a failed first load leaves `loading` true.
+export function restoreReason(s: {
+  hasOriginal: boolean
+  generating: boolean
+  loading: boolean
+  loadFailed: boolean
+}): RestoreReason {
+  if (s.loadFailed) return 'load-failed'
+  if (!s.hasOriginal) return 'no-original'
+  return s.generating || s.loading ? 'busy' : null
 }
 
 // Whether the render this view started has written its PDF. The backend deletes the old one only once

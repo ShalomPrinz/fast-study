@@ -41,6 +41,16 @@ describe('resolveServiceError', () => {
     expect(noCode).toEqual(withCode)
   })
 
+  it('renders groq_unreachable with the SDK text verbatim as the detail', () => {
+    const { headline, detail } = resolveServiceError({
+      message: 'prose',
+      code: 'groq_unreachable',
+      params: { provider: 'groq', detail: 'Request timed out.' },
+    })
+    expect(headline).toMatch(/Groq/)
+    expect(detail).toBe('Request timed out.')
+  })
+
   it('has no detail for a row-less failure with empty prose', () => {
     expect(resolveServiceError({ message: '', code: 'unknown_step' }).detail).toBeNull()
   })
@@ -299,6 +309,11 @@ describe('failedRunSentence', () => {
     expect(failedRunSentence(fail('summarization_failed'), lecture)).toBeNull()
     expect(failedRunSentence(fail('gemini_quota_blocked'), lecture)).toBeNull()
     expect(failedRunSentence({ message: 'x' }, lecture)).toBeNull()
+  })
+
+  it('isolates a name inside any coded headline, not only the toast sentence', () => {
+    const out = resolveServiceError(fail('name_taken', { name: 'Calculus' }))
+    expect(out.headline).toContain('\u2068Calculus\u2069')
   })
 
   it('isolates each name so a mixed-script sentence keeps its order', () => {

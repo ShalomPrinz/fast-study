@@ -131,6 +131,9 @@ _queue: list[
 # The key of the head entry run_all has begun but whose first step has not yet started: it stays
 # in _queue until _run_step_unlocked puts it in _in_flight, so /status never shows it in neither.
 _started: tuple[str, str, str] | None = None
+# True when enqueue refused an arrival because its key is `_started`: that arrival's video is on
+# disk, so a skip decided on a read taken before it would lose it. Reset per started entry.
+_head_arrival_refused = False
 
 # Lectures whose lock only an auto-remove sweep holds, for one removal call: a trigger finding the
 # lock held so waits for it instead of being refused or skipped (docs/PIPELINE.md, Auto-remove).
@@ -142,6 +145,12 @@ def _unqueue(key: tuple[str, str, str]) -> None:
     this and the _in_flight write that follows."""
 
     _queue[:] = [q for q in _queue if q[:3] != key]
+
+
+def _drop_entry(entry: QueueEntry) -> None:
+    """Drop this queue entry only, never a later entry that arrived for the same lecture."""
+
+    _queue[:] = [q for q in _queue if q is not entry]
 
 
 def _lkey(course: str, lecture: str, kind: str) -> tuple[str, str, str]:
@@ -1307,7 +1316,12 @@ def enqueue(entry: QueueEntry, *, retry: bool = False) -> bool:
     lecture is already queued, in flight, or owned by a concurrent trigger — nothing to add.
     Anything but the lecture's own auto retry supersedes a retry waiting for it."""
 
+    global _head_arrival_refused
     if any(q[:3] == entry[:3] for q in _queue):
+        if entry[:3] == _started:
+            _head_arrival_refused = (
+                True  # _run_entry runs the head instead of skipping it
+            )
         return False
     if _skey(entry.course, entry.lecture, entry.kind) in _in_flight:
         return False
@@ -1862,12 +1876,44 @@ async def apply_auto_remove() -> dict:
 # ---- Runner orchestration ----
 
 
+async def _nothing_to_run(entry: QueueEntry) -> tuple[bool, dict]:
+    """True when the lecture has no video.mp4, no audio.mp3 (each on disk or removed) and no
+    attached materials; also returns the files map read."""
+
+    files = await _fetch_files(entry.course, entry.lecture, entry.kind)
+    if files["video.mp4"]["exists"] or files["audio.mp3"]["exists"]:
+        return False, files
+    removed = await asyncio.to_thread(
+        _removed_names, entry.course, entry.lecture, entry.kind
+    )
+    files = _mark_removed(files, removed)
+    if _present(files, "video.mp4") or _present(files, "audio.mp3"):
+        return False, files
+    materials = await asyncio.to_thread(
+        db_client.list_materials, entry.course, entry.lecture, entry.kind
+    )
+    return not is_materials_only(files, materials), files
+
+
 async def _run_entry(entry: QueueEntry) -> bool:
     """Run one queue entry as far as its depth allows; True iff a full run stopped early on the
-    run-scoped block. An `audio` entry whose audio.mp3 exists or was removed has nothing left."""
+    run-scoped block. An entry with nothing to run is skipped, as is an `audio` one already done."""
 
+    empty, files = await _nothing_to_run(entry)
+    # A manual run that took the entry during the check owns the lecture now; the queue never re-runs it.
+    if not any(q is entry for q in _queue):
+        return False
+    # No await from this read to the skip taking effect in run_all, so an arrival refused during
+    # the check above is seen here and the entry runs; one after it finds no key refused.
+    if empty and not _head_arrival_refused:
+        log.info(
+            "skipping %s/%s (%s): nothing to run at its turn",
+            entry.course,
+            entry.lecture,
+            entry.kind,
+        )
+        return False
     if entry.depth == "audio":
-        files = await _fetch_files(entry.course, entry.lecture, entry.kind)
         if not _present(files, STEP_OUTPUT["audio"]):
             await run_step(entry.course, entry.lecture, entry.kind, "audio")
         return False
@@ -1880,7 +1926,7 @@ async def run_all() -> dict:
     """Drain the runner queue sequentially until it is empty, so a lecture enqueued mid-run joins
     this run instead of racing it. The caller enqueues; this never re-scans."""
 
-    global _summarize_block, _transcribe_block, _started
+    global _summarize_block, _transcribe_block, _started, _head_arrival_refused
     log.info(
         "run_all starting with %d queued lecture(s): %s",
         len(_queue),
@@ -1903,6 +1949,7 @@ async def run_all() -> dict:
             entry = _queue[0]
             course, lecture, kind = entry.course, entry.lecture, entry.kind
             _started = (course, lecture, kind)
+            _head_arrival_refused = False
             log.info(
                 "=== starting pipeline %d/%d: %s/%s (%s) at depth %s ===",
                 _runner_status["done"] + 1,
@@ -1920,7 +1967,7 @@ async def run_all() -> dict:
                     lecture,
                     kind,
                 )
-                _unqueue(_started)
+                _drop_entry(entry)
                 _started = None
                 dropped = _drop_handover()  # its last step wrote without a notify
                 _runner_status["done"] += 1
@@ -1945,14 +1992,15 @@ async def run_all() -> dict:
                     "code": code,
                     "params": params,
                 }
-            # An entry that reached no step is still queued; leave in the same pass as done.
-            queued = len(_queue)
-            _unqueue(_started)
+            # An entry that reached no step (a skip, an audio one already done) is still queued;
+            # it leaves in the same pass as done, and that departure needs a notify.
+            left_queued = any(q is entry for q in _queue)
+            _drop_entry(entry)
             _started = None
             _runner_status["done"] += 1
             # One notify covers the entry leaving and, if it started no step, the held lecture too.
             dropped = _handover != _skey(course, lecture, kind) and _drop_handover()
-            if dropped or len(_queue) != queued:
+            if dropped or left_queued:
                 db_client.notify("runner", "tree")
         blocked = (
             f", {blocked_count} stopped on a Gemini daily quota or Groq rate limit"

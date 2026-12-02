@@ -1,6 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import ReactDOM from 'react-dom'
 import Icon from '@/shared/components/Icon'
+import Tooltip from '@/shared/components/Tooltip'
 import ConfirmModal from '@/shared/components/ConfirmModal'
 import { useRestartToUpdate, useUpdateState, useUpdateVersion } from '@/shared/hooks/useAppUpdate'
 import '@/styles/spinner.css'
@@ -42,13 +43,15 @@ export default function UpdateRow({ busy }: { busy: boolean }) {
           </span>
         )}
       </span>
-      <button
-        className="btn btn--primary sidebar-update-restart"
-        disabled={restarting}
-        onClick={request}
-      >
-        {restarting ? <Trans>Loading…</Trans> : <Trans>Restart now</Trans>}
-      </button>
+      <Tooltip content={restarting ? t`Restarting to install the update…` : undefined}>
+        <button
+          className="btn btn--primary sidebar-update-restart"
+          disabled={restarting}
+          onClick={request}
+        >
+          {restarting ? <Trans>Loading…</Trans> : <Trans>Restart now</Trans>}
+        </button>
+      </Tooltip>
       {confirming && (
         <ConfirmModal
           message={t`Work in progress will stop. Restart anyway?`}

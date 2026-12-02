@@ -5,6 +5,7 @@ import type { OverviewStep } from '@/features/course-overview/constants/overview
 import { toastInitResult } from '@/services/toaster'
 import { toastFailure } from '@/shared/utils/failure'
 import { stepsFor, branchStatus } from '@/features/course-overview/constants/overview'
+import { phaseState } from '@/features/course-overview/utils/overview'
 import ConfirmModal from '@/shared/components/ConfirmModal'
 import { useCourseOverview } from '@/features/course-overview/contexts/CourseOverviewContext'
 import { useExtractor } from '@/features/course-overview/contexts/ExtractorContext'
@@ -43,11 +44,16 @@ export default function StepRow({ step }: { step: OverviewStep }) {
     }
   }
 
-  const modifier = exists ? ' overview-phase--done' : stepRunning ? ' overview-phase--running' : ''
+  const state = phaseState(exists, stepRunning)
+  const modifier =
+    state === 'running'
+      ? ' overview-phase--running'
+      : state === 'done'
+        ? ' overview-phase--done'
+        : ''
 
-  // While the branch runs every phase is busy, not blocked, so none gets a hint.
   const tip = bs.running
-    ? undefined
+    ? t`Overview is already running for this course`
     : !exists
       ? t`Generate this step first`
       : t`Re-generate from ${stepLabel}`
@@ -60,8 +66,10 @@ export default function StepRow({ step }: { step: OverviewStep }) {
           onClick={() => setRegenerateOpen(true)}
           disabled={!exists || bs.running}
         >
-          <span className={`overview-phase-node${exists ? ' overview-phase-node--done' : ''}`}>
-            {exists && (
+          <span
+            className={`overview-phase-node${state === 'done' ? ' overview-phase-node--done' : ''}`}
+          >
+            {state === 'done' && (
               <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
                 <path
                   d="M2.5 6.2l2.4 2.4L9.5 4"

@@ -21,6 +21,7 @@ import {
   diskChange,
   freshPdfLanded,
   updatePdfDisabled,
+  restoreReason,
   updatePdfReason,
 } from '@/features/lectures/utils/summaryBuffer'
 import { cacheBustedUrl } from '@/features/lectures/utils/pdfUrl'
@@ -258,7 +259,21 @@ export default function DocEditor({ source }: { source: DocSource }) {
   const generating = updating || source.rendering
   // A run answers `busy` while any step holds the document.
   const inflight = source.busy
-  const updateReason = updatePdfReason({ inflight, generating, blank, canUpdate })
+  const restoreWhy = restoreReason({
+    hasOriginal,
+    generating,
+    loading,
+    loadFailed: !!loadError,
+  })
+  const updateReason = updatePdfReason({
+    inflight,
+    generating,
+    blank,
+    canUpdate,
+    loading,
+    loadFailed: !!loadError,
+    diskConflict,
+  })
 
   return (
     <div className="edit-view">
@@ -282,11 +297,21 @@ export default function DocEditor({ source }: { source: DocSource }) {
           </Tooltip>
         )}
         <div className="edit-toolbar-actions">
-          <Tooltip content={hasOriginal ? t`Discard all edits` : t`No original saved`}>
+          <Tooltip
+            content={
+              restoreWhy === 'no-original'
+                ? t`No original saved`
+                : restoreWhy === 'load-failed'
+                  ? t`The summary couldn't be loaded`
+                  : restoreWhy === 'busy'
+                    ? t`Wait for the PDF update or load to finish`
+                    : t`Discard all edits`
+            }
+          >
             <button
               className="btn btn--ghost edit-restore"
               onClick={() => setConfirmRestore(true)}
-              disabled={!hasOriginal || generating || loading}
+              disabled={restoreWhy !== null}
             >
               <Trans>Restore original</Trans>
             </button>
@@ -296,11 +321,17 @@ export default function DocEditor({ source }: { source: DocSource }) {
             content={
               updateReason === 'busy'
                 ? t`Step already running`
-                : updateReason === 'blank'
-                  ? t`The summary is empty`
-                  : updateReason === 'current'
-                    ? t`Already up to date`
-                    : undefined
+                : updateReason === 'conflict'
+                  ? t`Choose "Load new version" or "Keep my edits" first`
+                  : updateReason === 'load-failed'
+                    ? t`The summary couldn't be loaded`
+                    : updateReason === 'loading'
+                      ? t`Wait for the summary to finish loading`
+                      : updateReason === 'blank'
+                        ? t`The summary is empty`
+                        : updateReason === 'current'
+                          ? t`Already up to date`
+                          : undefined
             }
           >
             <button
@@ -375,13 +406,15 @@ export default function DocEditor({ source }: { source: DocSource }) {
                 icon="warning"
                 error
                 action={
-                  <button
-                    className="btn btn--ghost"
-                    disabled={retrying}
-                    onClick={() => void loadContent(true)}
-                  >
-                    <Trans>Retry</Trans>
-                  </button>
+                  <Tooltip content={retrying ? t`Loading the summary…` : undefined}>
+                    <button
+                      className="btn btn--ghost"
+                      disabled={retrying}
+                      onClick={() => void loadContent(true)}
+                    >
+                      <Trans>Retry</Trans>
+                    </button>
+                  </Tooltip>
                 }
               >
                 {serviceErrorNode(

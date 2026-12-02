@@ -51,9 +51,12 @@ vi.mock('@/features/downloads/contexts/RowEditsContext', async (importOriginal) 
   }),
 }))
 // A downloaded video row: its re-download button opens the overwrite confirm.
+const heldAt = { value: false }
 vi.mock('@/features/downloads/utils/existingItems', () => ({
   existingNames: () => [],
   materialsOf: () => [],
+  materialHeldAt: () => heldAt.value,
+  materialHolders: () => [],
   hasResource: (item: { media: string }) => item.media === 'video',
   holdsOtherVideo: () => false,
   overwritesVideo: () => true,
@@ -163,6 +166,38 @@ describe('RecordingRow unknown rows', () => {
     expect(document.querySelector('.chip--neutral')?.textContent).toBe('Unsupported')
     expect(document.body.textContent).not.toContain('Material')
     expect(button('.recording-download-btn').disabled).toBe(true)
+  })
+})
+
+describe('RecordingRow probe-resolved material', () => {
+  const item = { ...ITEM, media: 'unknown', resolvedMedia: 'material' } as Item
+  const mount = () =>
+    render(
+      createElement(I18nProvider, {
+        i18n,
+        children: createElement(MoodleLockProvider, {
+          frame: { moodleBusy: false },
+          children: createElement(RecordingRow, {
+            item,
+            edit: undefined,
+            lock: undefined,
+            course: 'Algebra',
+            onReconnect: vi.fn(),
+          }),
+        }),
+      }),
+    )
+
+  it('is green per target like a declared material', () => {
+    heldAt.value = true
+    mount()
+    expect(document.querySelector('.chip--ok')?.textContent).toContain('In Lecture 3')
+  })
+
+  it('is not green when the typed target lacks the material', () => {
+    heldAt.value = false
+    mount()
+    expect(document.querySelector('.chip--ok')).toBeNull()
   })
 })
 

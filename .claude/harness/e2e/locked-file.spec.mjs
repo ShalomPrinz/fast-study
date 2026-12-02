@@ -1,12 +1,12 @@
 // A viewer-locked summary.pdf stops "Save & update PDF" with the translated file_locked sentence:
 // the editor's DELETE of the old PDF gets the database's 423, so no render (or tectonic) ever starts.
-import { test, expect, lock, reseed, reset } from './fixtures.mjs';
+import { test, expect, iso, lock, reseed, reset } from './fixtures.mjs';
 
 const COURSE = 'hb-pipeline';
 const LECTURE = 'שיעור 5'; // summarised with a seeded summary.pdf
 
 // The catalog's English text for file_locked with `file` set.
-const LOCKED = '"summary.pdf" is open in another program. Close it and try again.';
+const LOCKED = `"${iso('summary.pdf')}" is open in another program. Close it and try again.`;
 
 test.use({ locale: 'en-US' });
 // Back to the seed first, whatever an earlier run left, so the suite reruns on one stack.

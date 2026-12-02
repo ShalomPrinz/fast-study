@@ -38,6 +38,9 @@ The distinction is `skip_existing`, the feature's core rule:
 - **Header button** — `skipExisting=true`, no filter: "Generate Course Overviews", then "Continue Generating" once any
   output exists, then a disabled "All Generated"; only the two enabled labels carry a hover hint. It only fills gaps, so it never overwrites and needs
   no confirm.
+- **Row "Generate"** (a branch not fully done — fresh, failed or partial) — `generate([slug], undefined, true)`: skips
+  every phase whose output already exists and rewrites nothing, so it needs no confirm; on a fresh branch it runs every phase.
+  Like the header button it keeps an existing output even when it is older than its input.
 - **Per-extractor ↺** — `generate([slug])`, overwriting; the confirm lists every `{slug}.*` rebuilt.
 - **Per-phase** — `generate([slug], phase)`: that phase and every later one. A completed phase node is
   itself the control; the confirm lists that suffix.

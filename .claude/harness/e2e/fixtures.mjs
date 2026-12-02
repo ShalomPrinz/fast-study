@@ -21,6 +21,9 @@ function resolveHarness() {
 /** Open the sidebar's courses view (the course header's "Switch course"). */
 export { openCourseSwitcher };
 
+// A coded error wraps its name-like params in Unicode isolates; expected text spells them the same way.
+export const iso = (value) => `\u2068${value}\u2069`;
+
 /** This stack's paths; importing this module binds the lib/ URLs to its ports. */
 export const harness = resolveHarness();
 

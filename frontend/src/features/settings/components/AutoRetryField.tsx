@@ -1,10 +1,17 @@
 import { useState } from 'react'
-import { Trans } from '@lingui/react/macro'
-import { COUNT_RANGE, MINUTES_RANGE, parseRetryInt, type AutoRetryForm } from '../utils/autoRetry'
+import { Trans, useLingui } from '@lingui/react/macro'
+import Tooltip from '@/shared/components/Tooltip'
+import {
+  COUNT_RANGE,
+  MINUTES_RANGE,
+  enterCommits,
+  parseRetryInt,
+  type AutoRetryForm,
+} from '../utils/autoRetry'
 import '@/styles/settings-form.css'
 
 // A number box: an out-of-range integer reports its clamped value, an empty or fractional entry
-// reports NaN (Approve waits); blur shows the reported value.
+// reports NaN (Approve waits); blur or an approving Enter shows the reported value.
 function IntInput({
   id,
   value,
@@ -35,6 +42,9 @@ function IntInput({
         const n = parseRetryInt(e.target.value, range)
         onChange(n ?? NaN)
       }}
+      onKeyDown={(e) => {
+        if (enterCommits(e.key, e.currentTarget.value, range)) setText(null)
+      }}
       onBlur={() => setText(null)}
     />
   )
@@ -47,6 +57,8 @@ export default function AutoRetryField({
   value: AutoRetryForm
   onChange: (v: AutoRetryForm) => void
 }) {
+  const { t } = useLingui()
+  const offHint = value.on ? undefined : t`Turn on automatic retries first`
   return (
     <>
       <div className="settings-field">
@@ -71,34 +83,38 @@ export default function AutoRetryField({
         </span>
       </div>
       <div className="settings-field-row">
-        <div className="settings-field">
-          <div className="settings-label">
-            <label htmlFor="auto-retry-count">
-              <Trans>Number of retries</Trans>
-            </label>
+        <Tooltip content={offHint}>
+          <div className="settings-field">
+            <div className="settings-label">
+              <label htmlFor="auto-retry-count">
+                <Trans>Number of retries</Trans>
+              </label>
+            </div>
+            <IntInput
+              id="auto-retry-count"
+              value={value.count}
+              range={COUNT_RANGE}
+              disabled={!value.on}
+              onChange={(count) => onChange({ ...value, count })}
+            />
           </div>
-          <IntInput
-            id="auto-retry-count"
-            value={value.count}
-            range={COUNT_RANGE}
-            disabled={!value.on}
-            onChange={(count) => onChange({ ...value, count })}
-          />
-        </div>
-        <div className="settings-field">
-          <div className="settings-label">
-            <label htmlFor="auto-retry-minutes">
-              <Trans>Minutes between retries</Trans>
-            </label>
+        </Tooltip>
+        <Tooltip content={offHint}>
+          <div className="settings-field">
+            <div className="settings-label">
+              <label htmlFor="auto-retry-minutes">
+                <Trans>Minutes between retries</Trans>
+              </label>
+            </div>
+            <IntInput
+              id="auto-retry-minutes"
+              value={value.minutes}
+              range={MINUTES_RANGE}
+              disabled={!value.on}
+              onChange={(minutes) => onChange({ ...value, minutes })}
+            />
           </div>
-          <IntInput
-            id="auto-retry-minutes"
-            value={value.minutes}
-            range={MINUTES_RANGE}
-            disabled={!value.on}
-            onChange={(minutes) => onChange({ ...value, minutes })}
-          />
-        </div>
+        </Tooltip>
       </div>
     </>
   )

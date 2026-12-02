@@ -70,12 +70,17 @@ export default function MaterialChip({
     }
   }
 
+  const runningHint = t`A run is in progress on this lecture`
   const switchHint =
-    !canSupport && supported !== null
-      ? t`Gemini can't read this file type`
-      : attached
-        ? t`Sent to Gemini with the summary`
-        : t`Not sent to Gemini`
+    supported === null
+      ? t`Waiting for the supported file types`
+      : !canSupport
+        ? t`Gemini can't read this file type`
+        : inflight
+          ? runningHint
+          : attached
+            ? t`Sent to Gemini with the summary`
+            : t`Not sent to Gemini`
 
   return (
     <span
@@ -116,7 +121,7 @@ export default function MaterialChip({
           onOpenWith={() => openLectureFileWith(course, lecture, material.name, kind)}
         />
       )}
-      <Tooltip content={t`Delete ${name}`}>
+      <Tooltip content={inflight ? runningHint : t`Delete ${name}`}>
         <button
           className="material-chip-delete"
           aria-label={t`Delete ${name}`}

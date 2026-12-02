@@ -46,6 +46,7 @@ export default function SettingsSearchBar({ query, onQuery, current, count, onSt
   const searched = query.trim().length > 0
   const none = searched && count === 0
   const previous = t`Previous match`
+  const noStep = searched ? t`No matches to step through` : t`Type in the search box first`
   const next = t`Next match`
 
   return (
@@ -75,7 +76,7 @@ export default function SettingsSearchBar({ query, onQuery, current, count, onSt
           {none ? t`No matches` : <bdi dir="ltr">{t`${current + 1} / ${count}`}</bdi>}
         </span>
       )}
-      <Tooltip content={previous}>
+      <Tooltip content={count === 0 ? noStep : previous}>
         <button
           className="settings-search-step settings-search-step--up"
           disabled={count === 0}
@@ -85,7 +86,7 @@ export default function SettingsSearchBar({ query, onQuery, current, count, onSt
           <Icon icon="chevron-down" />
         </button>
       </Tooltip>
-      <Tooltip content={next}>
+      <Tooltip content={count === 0 ? noStep : next}>
         <button
           className="settings-search-step"
           disabled={count === 0}

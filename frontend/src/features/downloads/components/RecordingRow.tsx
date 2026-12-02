@@ -28,6 +28,8 @@ import {
   hasResource,
   holdsOtherVideo,
   isAssignmentDone,
+  materialHeldAt,
+  materialHolders,
   materialsOf,
   overwritesVideo,
   splitSiblings,
@@ -86,8 +88,8 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
   const unknown = item.media === 'unknown'
   const unsupported = unknown && resolved === 'unsupported'
   const verdict = resolved === 'video' || resolved === 'unsupported' ? resolved : undefined
-  // A material row attaches a file to an existing lecture instead of creating one from a video.
-  const material = item.media === 'material'
+  // A material row (declared or probe-resolved) attaches a file to an existing lecture instead of creating one.
+  const material = (resolved ?? item.media) === 'material'
   // An assignment row files into a named assignment: no kind, no lecture, so the pipeline never touches it.
   const assignment = item.media === 'assignment'
   // The split siblings on disk a video row could overwrite (a zoom recording lands as `${name}.1`/`.2`),
@@ -125,13 +127,25 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
   // A file into a done assignment keeps the mark, so say so rather than confirm.
   const assignmentDone = assignment && isAssignmentDone(effectiveName, courses, course)
   // Live tree, so a completed download's SSE refresh flips the card green.
-  const alreadyDownloaded = hasResource(
-    { ref: item.ref, media: item.media, resolvedMedia: resolved },
-    effectiveName,
-    kind,
-    courses,
-    course,
-  )
+  // A material is green per target: only the typed lecture holding it counts, the rest is a note.
+  const alreadyDownloaded = material
+    ? materialHeldAt(item.ref, effectiveName, kind, courses, course)
+    : hasResource(
+        { ref: item.ref, media: item.media, resolvedMedia: resolved },
+        effectiveName,
+        kind,
+        courses,
+        course,
+      )
+  const alsoIn =
+    material && !alreadyDownloaded
+      ? materialHolders(item.ref, courses, course)
+          .filter((h) => !(h.name === effectiveName && h.kind === kind))
+          .map((h) => h.name)
+      : []
+  // Past two holders the note stays one line: the first two, then a count.
+  const alsoInNames =
+    alsoIn.length > 2 ? `${alsoIn.slice(0, 2).join(', ')} +${alsoIn.length - 2}` : alsoIn.join(', ')
   // The lecture holds a video from another source: warn instead of "In course"; Download still confirms.
   const otherVideo = holdsOtherVideo(
     { ref: item.ref, media: item.media, resolvedMedia: resolved },
@@ -317,9 +331,17 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
           <span className="recording-settled">
             <span className="chip chip--ok">
               <Icon icon="check" />
-              <Trans>In course</Trans>
+              {material ? <Trans>In {effectiveName}</Trans> : <Trans>In course</Trans>}
             </span>
-            <Tooltip content={inPipeline ? busyTitle : (lockedTitle ?? t`Download again`)}>
+            <Tooltip
+              content={
+                pending
+                  ? t`Starting the download…`
+                  : inPipeline
+                    ? busyTitle
+                    : (lockedTitle ?? t`Download again`)
+              }
+            >
               <button
                 className="pipeline-icon-btn"
                 onClick={onDownloadClick}
@@ -348,11 +370,13 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
             )}
             <Tooltip
               content={
-                unsupported
-                  ? t`The downloader can't fetch this file`
-                  : inPipeline
-                    ? busyTitle
-                    : lockedTitle
+                pending
+                  ? t`Starting the download…`
+                  : unsupported
+                    ? t`The downloader can't fetch this file`
+                    : inPipeline
+                      ? busyTitle
+                      : lockedTitle
               }
             >
               <button
@@ -379,6 +403,12 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
         <div className="recording-done-note">
           <Icon icon="warning" />
           <Trans>You've finished this assignment.</Trans>
+        </div>
+      )}
+
+      {alsoIn.length > 0 && (
+        <div className="recording-also-in">
+          <Trans>Also in {alsoInNames}</Trans>
         </div>
       )}
 

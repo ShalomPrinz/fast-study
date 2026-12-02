@@ -16,9 +16,24 @@ HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 # A markdown horizontal rule on its own line.
 RULE_RE = re.compile(r"^(?:-{3,}|\*{3,}|_{3,})$")
 
-# Mirrors the frontend's nextName.ts PATTERN: any prefix, whitespace, then a TRAILING number with an
-# optional `.sub`; `[0-9]` and fullmatch match JS `\d` and `$` exactly.
-_TRAILING_NUM_RE = re.compile(r"(.+?)\s+([0-9]+)(?:\.([0-9]+))?")
+# Mirrors the frontend's nextName.ts `parseLectureNumber`; `[^\W_]` stands in for `[\p{L}\p{N}]`,
+# `[0-9]` for the ASCII `\d`, `\Z` for JS `$`.
+_KW = (
+    "lecture|lec|lesson|session|class|recitation|tutorial|הרצאה|שיעור|תרגול|תרגיל|מפגש"
+)
+_KEY_RE = re.compile(
+    rf"(.*?(?<![^\W_])(?:{_KW}))\s*#?\s*([0-9]+)(?:\.([0-9]+))?(?![0-9])", re.IGNORECASE
+)
+_END_RE = re.compile(r"(.*?)(?<![0-9.])([0-9]{1,3})(?:\.([0-9]+))?\s*\Z")
+
+
+def parse_lecture_number(name: str) -> tuple[int, int | None] | None:
+    """(n, sub) of a name's session number, or None; keyword match first, else a short trailing number."""
+
+    m = _KEY_RE.match(name) or _END_RE.match(name)
+    if m is None or not m[1].strip():
+        return None
+    return int(m[2]), int(m[3]) if m[3] else None
 
 
 def natural_key(name: str) -> list:
@@ -28,14 +43,15 @@ def natural_key(name: str) -> list:
 
 
 def merged_key(name: str, kind: str) -> tuple:
-    """Lectures-only course order, as the frontend's compareMerged: by the trailing number, a
-    lecture before a recitation on it, then sub; names with no trailing number after, by name."""
+    """Lectures-only course order, as the frontend's compareMerged: by number, a lecture before a
+    recitation on it, then sub; names with no number after, by name."""
 
-    m = _TRAILING_NUM_RE.fullmatch(name)
+    parsed = parse_lecture_number(name)
     rank = 0 if kind == "lecture" else 1
-    if m is None:
+    if parsed is None:
         return (1, natural_key(name), rank)
-    return (0, int(m[2]), rank, int(m[3] or 0), natural_key(name))
+    n, sub = parsed
+    return (0, n, rank, sub or 0, natural_key(name))
 
 
 def ordered_entries(

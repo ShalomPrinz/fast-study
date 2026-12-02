@@ -86,6 +86,14 @@ test('a pasted course link yields the origin, then the prefix before /course/', 
   assert.deepEqual(candidateRoots('https://x.ac.il/'), ['https://x.ac.il']);
   assert.deepEqual(candidateRoots('ftp://x.ac.il'), []);
   assert.deepEqual(candidateRoots('not a url'), []);
+  for (const typo of ['http:/x', 'http:/broken', 'https:x.ac.il', 'mailto:a@b.c']) {
+    assert.deepEqual(candidateRoots(typo), [], typo);
+  }
+  assert.deepEqual(candidateRoots('localhost:3000'), ['https://localhost:3000']);
+  assert.deepEqual(candidateRoots('moodle.x.ac.il:8443/moodle'), [
+    'https://moodle.x.ac.il:8443',
+    'https://moodle.x.ac.il:8443/moodle',
+  ]);
 });
 
 test('a URL is under a site by origin and path prefix, never by a look-alike path', () => {
@@ -303,6 +311,28 @@ test('with no site configured, auth and listing answer moodle_site_not_configure
   await handleList({ body: { courseUrl: 'https://x.ac.il/course/view.php?id=1' } }, list);
   assert.equal(list.code, 409);
   assert.equal(list.body.code, 'moodle_site_not_configured');
+});
+
+test('/config refuses a scheme typo like the probe does, and keeps the site', async () => {
+  setCurrentSite('https://a.ac.il');
+  for (const bad of ['http:/x', 'https:x.ac.il', 'x.ac.il']) {
+    const res = fakeRes();
+    await handleConfig({ body: { moodle_site: bad } }, res);
+    assert.deepEqual(
+      [res.code, res.body.code, res.body.params],
+      [400, 'invalid_request', { field: 'moodle_site' }],
+    );
+    assert.equal(currentSite(), 'https://a.ac.il');
+  }
+  for (const [given, stored] of [
+    ['https://x', 'https://x'],
+    ['https://x.ac.il/moodle/', 'https://x.ac.il/moodle'],
+  ]) {
+    const res = fakeRes();
+    await handleConfig({ body: { moodle_site: given } }, res);
+    assert.equal(res.code, 200);
+    assert.equal(currentSite(), stored);
+  }
 });
 
 test('the same site is a no-op; another one keeps the token for switching back', async () => {

@@ -56,10 +56,10 @@ export default function ExtractorHeader() {
   const phaseLabel = runningPhase ? t(runningPhase.label) : null
   const startedAt = st?.startedAt ? Date.parse(st.startedAt) : null
 
-  // The context never toasts; components do.
+  // The context never toasts; components do. skipExisting: resume from the missing phase, never overwrite.
   async function handleGenerate() {
     try {
-      toastInitResult(await generate([slug]), {
+      toastInitResult(await generate([slug], undefined, true), {
         busy: t`Overview is already running for this course`,
       })
     } catch (e) {

@@ -7,13 +7,15 @@ import { renderHook, act } from '@testing-library/react'
 import type { Item } from '@/features/downloads/services/autoDownloader'
 import { useBulkRun } from './useBulkRun'
 
-const { updateSkipped, toastFailure, startSectionRun, tree, hasResource } = vi.hoisted(() => ({
-  updateSkipped: vi.fn(),
-  toastFailure: vi.fn(),
-  startSectionRun: vi.fn(),
-  tree: { courses: [] as unknown[] },
-  hasResource: vi.fn(),
-}))
+const { updateSkipped, toastFailure, startSectionRun, tree, hasResource, isRowStarting } =
+  vi.hoisted(() => ({
+    isRowStarting: vi.fn(),
+    updateSkipped: vi.fn(),
+    toastFailure: vi.fn(),
+    startSectionRun: vi.fn(),
+    tree: { courses: [] as unknown[] },
+    hasResource: vi.fn(),
+  }))
 vi.mock('@/services/database', () => ({ updateSkipped }))
 vi.mock('@/shared/utils/failure', () => ({ toastFailure }))
 vi.mock('@/services/toaster', () => ({ toast: vi.fn() }))
@@ -29,7 +31,13 @@ vi.mock('@/shared/contexts/CourseTreeContext', () => ({
 vi.mock('@/shared/contexts/RunnerStatusContext', () => ({
   useRunnerStatus: () => ({ status: null }),
 }))
-vi.mock('@/features/downloads/contexts/DownloadJobsContext', () => ({ useJobsByRef: () => ({}) }))
+vi.mock('@/features/downloads/contexts/DownloadJobsContext', () => ({
+  useJobsByRef: () => ({}),
+  getJobsByRef: () => new Map(),
+  isRowStarting,
+  jobsForRef: () => [],
+  jobsForTarget: () => [],
+}))
 vi.mock('@/features/downloads/contexts/SectionRunsContext', () => ({
   useSectionRun: () => null,
 }))
@@ -58,6 +66,7 @@ const item = (ref: string) => ({ ref, title: ref, media: 'video' }) as unknown a
 beforeEach(() => {
   vi.clearAllMocks()
   startSectionRun.mockResolvedValue([])
+  isRowStarting.mockReturnValue(false)
   hasResource.mockImplementation((i: Item) => i.ref === 'done')
   tree.courses = [{ name: 'Algebra', skipped: ['a', 'done', 'b'] }]
 })
@@ -88,5 +97,19 @@ describe('useBulkRun un-skipping', () => {
     await start([item('a')])
     expect(toastFailure).toHaveBeenCalledOnce()
     expect(startSectionRun).toHaveBeenCalledOnce()
+  })
+})
+
+describe('useBulkRun rows whose own download was just started', () => {
+  it('skips a row whose start is sent but has no job yet, and sends the rest as pending', async () => {
+    isRowStarting.mockImplementation((_course: string, ref: string) => ref === 'x')
+    await start([item('x'), item('y')])
+    const { targets } = startSectionRun.mock.calls[0][0]
+    expect(
+      targets.map((t: { ref: string; disposition: string }) => [t.ref, t.disposition]),
+    ).toEqual([
+      ['x', 'skipped'],
+      ['y', 'pending'],
+    ])
   })
 })

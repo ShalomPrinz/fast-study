@@ -100,6 +100,11 @@ const MESSAGES: Record<string, MessageDescriptor> = {
     message:
       '{model, select, undefined {Could not reach Gemini. Check your internet connection and try again.} other {Could not reach the model {model}. Check your internet connection and try again.}}',
   }),
+  // The Groq SDK's own text rides in `detail`.
+  groq_unreachable: msg({
+    message:
+      'Could not reach Groq to transcribe the audio. Check your internet connection and try again.',
+  }),
   // A notice, not a failure: toasted as info when the backend retries a busy model on the next one.
   model_fallback: msg({ message: 'Auto changing to another model: {from} to {to}.' }),
   summarization_failed: msg({ message: 'Summarizing the transcript failed.' }),
@@ -176,7 +181,8 @@ const MESSAGES: Record<string, MessageDescriptor> = {
     message: '"{name}" is reserved for the course\'s own folders. Choose another name.',
   }),
   setting_may_not_contain_quotes: msg({
-    message: 'That setting may not contain quotes or line breaks.',
+    message:
+      '{field, select, moodle_site {The Moodle site may not contain line breaks, apostrophes or backslashes.} gemini_api_key {The API key may not contain line breaks or apostrophes.} groq_api_key {The API key may not contain line breaks or apostrophes.} other {That setting may not contain line breaks.}}',
   }),
   data_root_not_configured: msg({ message: 'No data folder is set. Choose one in Settings.' }),
   data_root_empty: msg({ message: 'Choose a data folder.' }),
@@ -458,6 +464,9 @@ const TOAST_SENTENCE = msg({ message: '{subject} because {reason}.' })
 // own direction without reordering the words around it — the plain-string form of `<bdi>`.
 const isolate = (value: string) => `\u2068${value}\u2069`
 
+// User-chosen names a failure's params can carry; third-party `detail` text is isolated by its renderer.
+const NAME_KEYS = ['name', 'lecture', 'course', 'assignment', 'title', 'folder', 'file']
+
 // One sentence naming the failed step, what it ran on and why, for a transient Gemini failure's toast;
 // null for any other code, which keeps the lead + headline form.
 export function failedRunSentence(failure: ServiceFailure, run: FailedRun): string | null {
@@ -524,7 +533,11 @@ function present(params: ErrorParams, code?: string | null): ErrorParams {
       .filter(([, v]) => v != null)
       .map(([k, v]) => [
         k,
-        modelKeys.includes(k) && typeof v === 'string' ? modelDisplayName(v) : v,
+        modelKeys.includes(k) && typeof v === 'string'
+          ? modelDisplayName(v)
+          : NAME_KEYS.includes(k) && typeof v === 'string'
+            ? isolate(v)
+            : v,
       ]),
   )
 }

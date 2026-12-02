@@ -20,6 +20,7 @@ CONDITION_CODES = frozenset(
         "gemini_unreachable",
         "groq_rate_limited",
         "groq_rate_limit_blocked",
+        "groq_unreachable",
         "material_too_large",
     }
 )

@@ -166,3 +166,18 @@ describe('matchTopics', () => {
     expect(matchTopics(undefined, null)).toEqual(['runner', 'tree', 'settings', 'drive'])
   })
 })
+
+describe('stream errors', () => {
+  it('reports a connection error when the stream errors', async () => {
+    const report = vi.fn()
+    vi.doMock('./serviceHealth', () => ({
+      reportConnectionError: report,
+      reportServiceAnswered: () => {},
+    }))
+    const { subscribeNotify } = await importEvents()
+    subscribeNotify(vi.fn())
+    FakeEventSource.instances[0].fire('error')
+    expect(report).toHaveBeenCalledTimes(1)
+    vi.doUnmock('./serviceHealth')
+  })
+})

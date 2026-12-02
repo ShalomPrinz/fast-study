@@ -5,6 +5,7 @@ import { setAssignmentLectures } from '@/services/database'
 import { toastFailure } from '@/shared/utils/failure'
 import { summarizedLectures } from '@/features/lectures/utils/assignmentDocs'
 import Icon from '@/shared/components/Icon'
+import Tooltip from '@/shared/components/Tooltip'
 import { isOutsidePress } from '@/shared/utils/tooltip'
 import '@/styles/button.css'
 import '@/styles/chip.css'
@@ -24,6 +25,9 @@ const same = (a: AssignmentLecture, b: AssignmentLecture) => a.name === b.name &
 // checklist popover of every summarized entry. Writes go to the database; the tree refresh shows them.
 export default function CourseMaterialBox({ course, assignment, chosen, locked }: Props) {
   const { t } = useLingui()
+  const lockedHint = locked
+    ? t`Can't change the material while a document is being generated`
+    : undefined
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const options = summarizedLectures(course)
@@ -87,16 +91,18 @@ export default function CourseMaterialBox({ course, assignment, chosen, locked }
             <Trans>Course material</Trans>
           </h3>
           <div className="course-material-picker" ref={ref}>
-            <button
-              className="btn"
-              aria-haspopup="dialog"
-              aria-expanded={open}
-              disabled={locked}
-              onClick={() => setOpen((v) => !v)}
-            >
-              <Trans>Add a lecture or recitation</Trans>
-              <Icon icon="chevron-down" />
-            </button>
+            <Tooltip content={lockedHint}>
+              <button
+                className="btn"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                disabled={locked}
+                onClick={() => setOpen((v) => !v)}
+              >
+                <Trans>Add a lecture or recitation</Trans>
+                <Icon icon="chevron-down" />
+              </button>
+            </Tooltip>
             {open && (
               <div
                 className="course-material-popover"
@@ -109,18 +115,20 @@ export default function CourseMaterialBox({ course, assignment, chosen, locked }
                   </p>
                 ) : (
                   options.map((o) => (
-                    <label key={`${o.kind}:${o.name}`} className="course-material-option">
-                      <input
-                        type="checkbox"
-                        checked={chosen.some((c) => same(c, o))}
-                        disabled={locked}
-                        onChange={() => toggle(o)}
-                      />
-                      <span className="course-material-option-name" dir="auto">
-                        {o.name}
-                      </span>
-                      <span className="course-material-option-kind">{kindLabel(o.kind)}</span>
-                    </label>
+                    <Tooltip key={`${o.kind}:${o.name}`} content={lockedHint}>
+                      <label className="course-material-option">
+                        <input
+                          type="checkbox"
+                          checked={chosen.some((c) => same(c, o))}
+                          disabled={locked}
+                          onChange={() => toggle(o)}
+                        />
+                        <span className="course-material-option-name" dir="auto">
+                          {o.name}
+                        </span>
+                        <span className="course-material-option-kind">{kindLabel(o.kind)}</span>
+                      </label>
+                    </Tooltip>
                   ))
                 )}
               </div>
@@ -142,14 +150,16 @@ export default function CourseMaterialBox({ course, assignment, chosen, locked }
             return (
               <li key={`${c.kind}:${c.name}`} className="chip chip--accent course-material-chip">
                 <span dir="auto">{c.name}</span>
-                <button
-                  className="course-material-remove"
-                  aria-label={t`Remove ${name}`}
-                  disabled={locked}
-                  onClick={() => toggle(c)}
-                >
-                  ×
-                </button>
+                <Tooltip content={lockedHint}>
+                  <button
+                    className="course-material-remove"
+                    aria-label={t`Remove ${name}`}
+                    disabled={locked}
+                    onClick={() => toggle(c)}
+                  >
+                    ×
+                  </button>
+                </Tooltip>
               </li>
             )
           })}

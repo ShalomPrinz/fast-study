@@ -765,6 +765,7 @@ def test_run_step_logs_error(caplog):
         ("gemini_unreachable", "WARNING"),
         ("drive_unreachable", "WARNING"),
         ("groq_rate_limited", "WARNING"),
+        ("groq_unreachable", "WARNING"),
         ("material_too_large", "WARNING"),
         ("drive_upload_failed", "ERROR"),
         ("summarization_failed", "ERROR"),
@@ -1733,7 +1734,9 @@ class TestQueueDrain:
                 ),
                 patch.object(runner.db_client, "notify"),
             ):
-                await runner._run_entry(_entry("L1", "audio"))
+                head = _entry("L1", "audio")
+                runner._queue[:] = [head]
+                await runner._run_entry(head)
 
         asyncio.run(go())
         assert steps == ["audio"]
@@ -1750,10 +1753,133 @@ class TestQueueDrain:
                     side_effect=lambda c, l, k, step: steps.append(step),
                 ),
             ):
-                await runner._run_entry(_entry("L1", "audio"))
+                head = _entry("L1", "audio")
+                runner._queue[:] = [head]
+                await runner._run_entry(head)
 
         asyncio.run(go())
         assert steps == []
+
+
+class TestRunAllSkipsNoLongerPending:
+    """A queued lecture with nothing left to run at its turn is skipped quietly; removed and materials count."""
+
+    @pytest.fixture(autouse=True)
+    def _clean(self, clean_queue):
+        yield
+        runner._errors.clear()
+        runner._handover = None
+
+    def _drain(self, states, removed, caplog, materials=(), depth="full"):
+        steps: list[tuple[str, str]] = []
+
+        async def fake_fetch(course, lecture, kind):
+            ran = any(done == lecture for done, _ in steps)
+            return _STATES[-1] if ran else states[lecture]
+
+        async def fake_call(course, lecture, kind, step, **_opts):
+            steps.append((lecture, step))
+            return {"status": "done"}
+
+        async def go():
+            runner._queue[:] = [_entry(lecture, depth) for lecture in states]
+            with (
+                patch.object(runner, "_fetch_files", fake_fetch),
+                patch.object(runner, "_call_step", fake_call),
+                patch.object(runner, "_removed_names", lambda *_a: removed),
+                patch.object(
+                    runner.db_client, "list_materials", return_value=list(materials)
+                ),
+                patch.object(runner.db_client, "notify"),
+            ):
+                await runner.run_all()
+
+        with caplog.at_level("INFO"):
+            asyncio.run(go())
+        return steps
+
+    def test_vanished_video_runs_no_step_and_next_lecture_runs(self, caplog):
+        states = {"L1": _files(), "L2": _files(video=True)}
+        steps = self._drain(states, [], caplog)
+        assert [lecture for lecture, _ in steps if lecture == "L1"] == []
+        assert steps and steps[0][0] == "L2"
+        assert runner._errors == {}
+        assert not [r for r in caplog.records if r.levelname == "ERROR"]
+        assert any(
+            "L1" in r.getMessage() and "nothing to run" in r.getMessage()
+            for r in caplog.records
+            if r.levelname == "INFO"
+        )
+        assert runner._runner_status["done"] == 2
+
+    def test_removed_video_still_runs(self, caplog):
+        states = {"L1": _files(audio=True)}
+        steps = self._drain(states, ["video.mp4"], caplog)
+        assert steps and steps[0] == ("L1", "transcribe")
+        assert runner._errors == {}
+
+    def test_materials_only_retry_still_runs_summarize(self, caplog):
+        mats = [{"name": "notes.pdf"}]
+        with patch.object(runner, "attached_materials", lambda m: m):
+            steps = self._drain({"L1": _files()}, [], caplog, materials=mats)
+        assert steps and steps[0] == ("L1", "summarize")
+        assert runner._errors == {}
+
+    def _run_all_with_check(self, check):
+        notify = Mock()
+
+        async def go():
+            runner._queue[:] = [_entry("L1")]
+            with (
+                patch.object(runner, "_nothing_to_run", check),
+                patch.object(runner, "run_pipeline_for", return_value=False) as run,
+                patch.object(runner.db_client, "notify", notify),
+            ):
+                await runner.run_all()
+            return run
+
+        return asyncio.run(go()), notify
+
+    def test_arrival_refused_during_the_skip_check_runs_the_entry(self):
+        async def check(entry):
+            assert (
+                runner.enqueue(_entry("L1")) is False
+            )  # video landed, refused as queued
+            return True, _files()
+
+        run, _ = self._run_all_with_check(check)
+        run.assert_called_once()
+        assert runner._queue == []
+
+    def test_skip_unqueues_and_notifies_runner(self):
+        async def check(entry):
+            return True, _files()
+
+        run, notify = self._run_all_with_check(check)
+        run.assert_not_called()
+        assert runner._queue == []
+        assert any(c.args[:1] == ("runner",) for c in notify.call_args_list)
+
+    def test_entry_taken_by_a_manual_run_during_the_check_runs_no_step(self):
+        async def check(entry):
+            runner._drop_entry(entry)  # try_run_pipeline pulled it out of the queue
+            return False, _files(video=True)
+
+        run, _ = self._run_all_with_check(check)
+        run.assert_not_called()
+        assert runner._queue == []
+        assert runner._runner_status["done"] == 1
+
+    def test_finished_head_leaves_a_later_same_key_entry(self):
+        later = _entry("L1")
+
+        async def go():
+            head = _entry("L1")
+            runner._queue[:] = [head, later]
+            runner._drop_entry(head)
+
+        asyncio.run(go())
+        assert len(runner._queue) == 1 and runner._queue[0] is later
 
 
 class TestAutoRun:

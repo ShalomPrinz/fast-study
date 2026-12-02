@@ -230,6 +230,14 @@ def transcribe_audio(audio_path: str) -> str:
                 raise CodedError(
                     "Groq rejected the API key", "api_key_rejected", provider="groq"
                 ) from e
+            except groq.APIConnectionError as e:
+                # Includes APITimeoutError: the user's network could not reach Groq.
+                raise CodedError(
+                    "Groq was unreachable (connection failed or timed out)",
+                    "groq_unreachable",
+                    provider="groq",
+                    detail=str(e),
+                ) from e
             except Exception as e:
                 raise CodedError(str(e), "transcription_failed", detail=str(e)) from e
 

@@ -1,6 +1,6 @@
 import Tooltip from '@/shared/components/Tooltip'
 import { useState } from 'react'
-import { Trans, useLingui } from '@lingui/react/macro'
+import { useLingui } from '@lingui/react/macro'
 import { toast } from '@/services/toaster'
 import { useLectureRename } from '@/features/lectures/hooks/useLectureRename'
 import { useSelection } from '@/features/lectures/hooks/useSelection'
@@ -47,11 +47,11 @@ export default function LectureItem({
     selected?.kind === kind
 
   const rename = useLectureRename(course.name, lecture.name, kind, isSelected)
-  // The same set that locks a rename is the one the mark gives way to a spinner for.
+  // The same set that locks a rename is the one the mark gives way to a spinner or clock for.
   const renameLocked = rename.locked
   const pendingName = rename.pendingName
-  // Only a lecture being worked on is labelled; one waiting in line shows the spinner alone.
-  const processing = isLectureRunning(status, course.name, lecture.name, kind)
+  // Motion marks the one being worked on; a lecture only waiting in line shows a still clock.
+  const running = isLectureRunning(status, course.name, lecture.name, kind)
   const current = trackProgress(
     list === 'recitation' ? recitationTrack(course) : lectureTrack(course),
   ).current
@@ -123,9 +123,15 @@ export default function LectureItem({
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
         >
-          <span className={`lecture-mark lecture-mark--${renameLocked ? 'busy' : mark}`}>
+          <span
+            className={`lecture-mark lecture-mark--${renameLocked ? (running ? 'busy' : 'queued') : mark}`}
+          >
             {renameLocked ? (
-              <span className="spinner lecture-mark-spinner" />
+              running ? (
+                <span className="spinner lecture-mark-spinner" />
+              ) : (
+                <Icon icon="clock" />
+              )
             ) : mark === 'done' ? (
               <Icon icon="check" />
             ) : null}
@@ -133,11 +139,6 @@ export default function LectureItem({
           <span className="lecture-name" dir="auto">
             {pendingName ?? lecture.name}
           </span>
-          {processing && (
-            <span className="lecture-status">
-              <Trans>Processing</Trans>
-            </span>
-          )}
         </button>
       </Tooltip>
     </li>

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Course, Lecture } from '@/types'
-import { latestName, suggestName } from './nextName'
+import { latestName, parseLectureNumber, suggestName } from './nextName'
 
 const lecture = (name: string) => ({ name }) as Lecture
 
@@ -20,13 +20,27 @@ const course = (
   },
 ]
 
-describe('latestName', () => {
-  it('reads the prefix off the name rather than assuming one', () => {
-    expect(latestName(['הרצאה 3'], 'lecture')).toMatchObject({ prefix: 'הרצאה', n: 3, sub: 0 })
-    expect(latestName(['Lecture 7'], 'lecture')).toMatchObject({ prefix: 'Lecture', n: 7 })
-    expect(latestName(['Class 2.1'], 'lecture')).toMatchObject({ prefix: 'Class', n: 2, sub: 1 })
+describe('parseLectureNumber', () => {
+  it.each([
+    ['הרצאה 3', 'הרצאה', 3, null],
+    ['שיעור 11 — מבוא', 'שיעור', 11, null],
+    ['הרצאה 1.2', 'הרצאה', 1, 2],
+    ['Lecture 3 (part b)', 'Lecture', 3, null],
+    ['CS 101 Lecture 3', 'CS 101 Lecture', 3, null],
+    ['Week 2 Lecture 5', 'Week 2 Lecture', 5, null],
+    ['שיעור 3 — פרק 2', 'שיעור', 3, null],
+    ['Lecture 4.1 part 2', 'Lecture', 4, 1],
+    ['Intro 3', 'Intro', 3, null],
+  ])('%s', (name, prefix, n, sub) => {
+    expect(parseLectureNumber(name)).toEqual({ prefix, n, sub })
   })
 
+  it.each(['סיכום 2024', 'Intro', '', '3'])('has no number: %s', (name) => {
+    expect(parseLectureNumber(name)).toBeNull()
+  })
+})
+
+describe('latestName', () => {
   it('picks the highest number, then the highest sub, whatever the array order', () => {
     expect(latestName(['הרצאה 2', 'הרצאה 10', 'הרצאה 4'], 'lecture')?.n).toBe(10)
     expect(latestName(['Lecture 5.2', 'Lecture 5', 'Lecture 5.1'], 'lecture')?.sub).toBe(2)
@@ -37,7 +51,7 @@ describe('latestName', () => {
     expect(latestName(['תרגול 3'], 'recitation')).toMatchObject({ prefix: 'תרגול', n: 3 })
   })
 
-  it('is null when nothing carries a trailing number', () => {
+  it('is null when no name carries a number', () => {
     expect(latestName([], 'lecture')).toBeNull()
     expect(latestName(['intro', '2024'], 'lecture')).toBeNull()
   })
@@ -47,6 +61,10 @@ describe('suggestName', () => {
   it('reuses the English prefix a course already established', () => {
     expect(suggestName(course(['Lecture 7']), 'Algebra', 'lecture')).toBe('Lecture 8')
     expect(suggestName(course([], ['Recitation 4']), 'Algebra', 'recitation')).toBe('Recitation 5')
+  })
+
+  it('treats a bare number as no lecture name and falls back', () => {
+    expect(suggestName(course(['3']), 'Algebra', 'lecture')).toBe('Lecture 1')
   })
 
   it('reuses a Hebrew prefix the same way', () => {

@@ -62,7 +62,7 @@ of every existing lecture go for good; Yes saves, pushes `/config`, then awaits 
 /auto-remove/apply` and toasts its counts (`AutoRemoveSummary`); No saves nothing. Narrowing or unchecking (stored `off`) saves with no confirm and no sweep. Apply's action is
 `autoRemoveApply`: with the section matching a stored rule that is on, it re-runs the sweep with no
 confirm, the retry the locked and failed toasts point to; "after Drive" while the form's Drive toggle
-differs from the store disables it with a hint, since the Drive toggle must be stored before sweeping (it can wait on an unapproved Drive folder); an incomplete edit shows a hint from `autoRemoveBlock` (no timing yet, or "after Drive" with Drive off, the latter worded per "What to remove"); nothing to apply (`unchanged`) also shows a hint, a busy page with a complete edit (`null`) none. How removed files
+differs from the store disables it with a hint, since the Drive toggle must be stored before sweeping (it can wait on an unapproved Drive folder); an incomplete edit shows a hint from `autoRemoveBlock` (no timing yet, or "after Drive" with Drive off, the latter worded per "What to remove"); nothing to apply (`unchanged`) also shows a hint, a busy page with a complete edit (`null`) shows "Wait for the page to finish saving". How removed files
 read on a lecture is in [LECTURES.md](LECTURES.md).
 
 **Error reports apply live, and unset means off** — nothing is sent before an explicit yes. The launcher
@@ -183,6 +183,7 @@ stored (where they can be, below) and a data folder. The university is asked but
 without a Moodle account still gets in; the downloads page nudges toward it instead ([DOWNLOADS.md](DOWNLOADS.md)).
 Nothing is preselected, since a wrong guess would sign a student in to someone else's Moodle. An
 unreachable store shows the app anyway: a downed service is not an unconfigured install.
+The wall refetches its options on every `settings`/untagged notify until they load, so a returning backend fills it in without a reload.
 
 The wall also offers the language (so the rest reads in it) and the Drive toggle (so the account is
 connected now, not mid-run); neither blocks, and Drive's folder is required only while it is on. Auto-run
@@ -287,7 +288,7 @@ blocks**: they reach neither `missingEntries` nor `isInitialized`.
   under the university picker and, outside `Layout`, brings its own `AuthStatusProvider`. A down auto-downloader shows one toast, deduped with the
   browser check's.
 - **Google account** (`DriveConnection`, over `services/drive.ts`) — rendered only while Drive is on.
-  States `unknown` / `disconnected` / `pending` / `connected`. `POST /config/drive/connect` opens the
+  States `unknown` (before the first answer only, "checking Drive…") / `unavailable` (the status check failed, backend down: no chip, no button) / `disconnected` / `pending` / `connected`. `POST /config/drive/connect` opens the
   browser on the backend's side and answers the URL, so **Connect** opens nothing itself; the pending
   state's reopen link connects again (same URL, no rival flow) and hands it to `openExternalUrl`. A landed
   token, a failed flow and a disconnect each notify (`drive`), so the chip follows SSE; only `pending` is recorded

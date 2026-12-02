@@ -9,6 +9,8 @@ import {
   type Item,
 } from '@/features/downloads/services/autoDownloader'
 import type { JobProgress } from '@/features/downloads/contexts/DownloadJobsContext'
+import type { DownloadJob } from '@/features/downloads/services/downloadServer'
+import { isRowStarting, publish } from '@/features/downloads/contexts/DownloadJobsContext'
 import { ResolvedMediaContext } from '@/features/downloads/contexts/ResolvedMediaContext'
 import { RowEditsDispatchContext } from '@/features/downloads/contexts/RowEditsContext'
 import {
@@ -409,7 +411,7 @@ describe('un-skipping an accepted download', () => {
   it('removes a skipped row ref once the request is accepted', async () => {
     tree.courses = [{ name: 'Algebra', skipped: ['row-ref', 'other'] }]
     updateSkipped.mockResolvedValue([])
-    downloadItem.mockResolvedValue({ media: 'video', renames: [] })
+    downloadItem.mockResolvedValue({ media: 'video', jobIds: [], renames: [] })
     const { result } = render()
     await act(() => result.current.download())
     expect(updateSkipped).toHaveBeenCalledExactlyOnceWith('Algebra', { remove: ['row-ref'] })
@@ -418,7 +420,7 @@ describe('un-skipping an accepted download', () => {
 
   it('makes no call for a row that is not skipped', async () => {
     tree.courses = [{ name: 'Algebra', skipped: ['other'] }]
-    downloadItem.mockResolvedValue({ media: 'video', renames: [] })
+    downloadItem.mockResolvedValue({ media: 'video', jobIds: [], renames: [] })
     const { result } = render()
     await act(() => result.current.download())
     expect(updateSkipped).not.toHaveBeenCalled()
@@ -427,7 +429,7 @@ describe('un-skipping an accepted download', () => {
   it('toasts a failed write without failing the download', async () => {
     tree.courses = [{ name: 'Algebra', skipped: ['row-ref'] }]
     updateSkipped.mockRejectedValue(new Error('nope'))
-    downloadItem.mockResolvedValue({ media: 'video', renames: [] })
+    downloadItem.mockResolvedValue({ media: 'video', jobIds: [], renames: [] })
     const { result } = render()
     await act(() => result.current.download())
     expect(toastFailure).toHaveBeenCalledOnce()
@@ -440,5 +442,73 @@ describe('un-skipping an accepted download', () => {
     const { result } = render()
     await act(() => result.current.download())
     expect(updateSkipped).not.toHaveBeenCalled()
+  })
+})
+
+describe('a row whose download is sent but has no job yet', () => {
+  it('is visible as starting while the POST is unanswered, and after it succeeds until the next publish', async () => {
+    let finish!: (v: unknown) => void
+    downloadItem.mockReturnValueOnce(new Promise((res) => (finish = res)))
+    const { result } = renderUnderBusyLock(false)
+
+    let done!: Promise<void>
+    act(() => {
+      done = result.current.row.download()
+    })
+    expect(isRowStarting('Algebra', 'row-ref')).toBe(true)
+    await act(async () => {
+      finish({ media: 'video', jobIds: ['j'], renames: [] })
+      await done
+    })
+    expect(isRowStarting('Algebra', 'row-ref')).toBe(true)
+    act(() => publish([], []))
+    expect(isRowStarting('Algebra', 'row-ref')).toBe(false)
+  })
+
+  it('clears at once when a snapshot already carrying the job was published before the POST answered', async () => {
+    let finish!: (v: unknown) => void
+    downloadItem.mockReturnValueOnce(new Promise((res) => (finish = res)))
+    const { result } = renderUnderBusyLock(false)
+
+    let done!: Promise<void>
+    act(() => {
+      done = result.current.row.download()
+    })
+    act(() =>
+      publish(
+        [{ id: 'j', ref: 'row-ref', course: 'Algebra', status: 'done' } as unknown as DownloadJob],
+        [],
+      ),
+    )
+    await act(async () => {
+      finish({ media: 'video', jobIds: ['j'], renames: [] })
+      await done
+    })
+    expect(isRowStarting('Algebra', 'row-ref')).toBe(false)
+    act(() => publish([], []))
+  })
+
+  it('clears at once when the POST started no job', async () => {
+    downloadItem.mockResolvedValueOnce({ media: 'video', jobIds: [], renames: [] })
+    const { result } = renderUnderBusyLock(false)
+    await act(() => result.current.row.download())
+    expect(isRowStarting('Algebra', 'row-ref')).toBe(false)
+  })
+
+  it('clears when the POST fails', async () => {
+    let fail!: (e: unknown) => void
+    downloadItem.mockReturnValueOnce(new Promise((_, rej) => (fail = rej)))
+    const { result } = renderUnderBusyLock(false)
+
+    let done!: Promise<void>
+    act(() => {
+      done = result.current.row.download()
+    })
+    expect(isRowStarting('Algebra', 'row-ref')).toBe(true)
+    await act(async () => {
+      fail(new Error('boom'))
+      await done
+    })
+    expect(isRowStarting('Algebra', 'row-ref')).toBe(false)
   })
 })

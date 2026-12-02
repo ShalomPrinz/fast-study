@@ -7,6 +7,9 @@ import {
   hasResource,
   holdsOtherVideo,
   holdsVideo,
+  holderSuggestion,
+  materialHeldAt,
+  materialHolders,
   materialsOf,
   overwritesVideo,
   targetLanded,
@@ -129,10 +132,13 @@ describe('hasResource', () => {
     resolvedMedia,
   })
 
-  it('is true for a material row when any lecture holds a material from its ref, whatever the name', () => {
+  it('is true for a material row only when the named node holds a material from its ref', () => {
     expect(hasResource(row('material'), 'Lecture 2', 'lecture', courses, 'Algebra')).toBe(true)
-    expect(hasResource(row('material'), 'Lecture 9', 'lecture', courses, 'Algebra')).toBe(true)
-    expect(hasResource(row('material'), 'Lecture 1', 'recitation', courses, 'Algebra')).toBe(true)
+    expect(hasResource(row('material'), 'Lecture 4', 'lecture', courses, 'Algebra')).toBe(true)
+    // Another lecture holds refA, but the typed one does not: the bulk run downloads it.
+    expect(hasResource(row('material'), 'Lecture 3', 'lecture', courses, 'Algebra')).toBe(false)
+    expect(hasResource(row('material'), 'Lecture 9', 'lecture', courses, 'Algebra')).toBe(false)
+    expect(hasResource(row('material'), 'Lecture 2', 'recitation', courses, 'Algebra')).toBe(false)
     expect(
       hasResource(row('material', undefined, 'refZ'), 'Lecture 2', 'lecture', courses, 'Algebra'),
     ).toBe(false)
@@ -383,5 +389,48 @@ describe('holdsOtherVideo', () => {
     expect(other('Lecture 1', { media: 'video' })).toBe(false)
     expect(other('Lecture 1', { ref: 'r9', media: 'unknown' })).toBe(false)
     expect(other('Lecture 1', { ref: 'r9', media: 'material' })).toBe(false)
+  })
+})
+
+describe('per-target material rule', () => {
+  const courses = tree(
+    [node('Lecture 1', { materials: ['material.pdf@refA'] }), node('Lecture 2')],
+    [node('Recitation 1', { materials: ['material.pdf@refA', 'material.2.pdf'] })],
+  )
+
+  it('materialHeldAt is true only for the named node of the kind holding the ref', () => {
+    expect(materialHeldAt('refA', 'Lecture 1', 'lecture', courses, 'Algebra')).toBe(true)
+    expect(materialHeldAt('refA', 'Lecture 2', 'lecture', courses, 'Algebra')).toBe(false)
+    expect(materialHeldAt('refA', 'Lecture 1', 'recitation', courses, 'Algebra')).toBe(false)
+    expect(materialHeldAt('refB', 'Lecture 1', 'lecture', courses, 'Algebra')).toBe(false)
+  })
+
+  it('materialHolders lists lectures then recitations; hasResource and targetLanded follow the typed node', () => {
+    expect(materialHolders('refA', courses, 'Algebra')).toEqual([
+      { name: 'Lecture 1', kind: 'lecture' },
+      { name: 'Recitation 1', kind: 'recitation' },
+    ])
+    expect(materialHolders('refZ', courses, 'Algebra')).toEqual([])
+    const row = { ref: 'refA', media: 'material' as const }
+    expect(hasResource(row, 'Lecture 2', 'lecture', courses, 'Algebra')).toBe(false)
+    expect(hasResource(row, 'Lecture 1', 'lecture', courses, 'Algebra')).toBe(true)
+    const target = (name: string) => ({
+      ref: 'refA',
+      name,
+      kind: 'lecture' as const,
+      media: 'material' as const,
+    })
+    expect(targetLanded(target('Lecture 2'), courses, 'Algebra')).toBe(false)
+    expect(targetLanded(target('Lecture 1'), courses, 'Algebra')).toBe(true)
+  })
+
+  it('holderSuggestion keeps a guess that holds the ref, else the first holder of the kind', () => {
+    expect(holderSuggestion('refA', 'Lecture 1', 'lecture', courses, 'Algebra')).toBe('Lecture 1')
+    expect(holderSuggestion('refA', 'Lecture 2', 'lecture', courses, 'Algebra')).toBe('Lecture 1')
+    expect(holderSuggestion('refA', 'Lecture 2', 'recitation', courses, 'Algebra')).toBe(
+      'Recitation 1',
+    )
+    expect(holderSuggestion('refA', 'Lecture 2', undefined, courses, 'Algebra')).toBe('Lecture 1')
+    expect(holderSuggestion('refZ', 'Lecture 2', 'lecture', courses, 'Algebra')).toBe('Lecture 2')
   })
 })

@@ -9,11 +9,14 @@ import {
   captchaTimeoutCount,
   upstreamErrorCount,
   collidingNames,
+  demoteClashingUnsupported,
+  hasRunningJob,
   anyRunBusy,
   runBusy,
   notStartedCount,
   runningCount,
   summarize,
+  targetDisposition,
   targetOf,
   targetStatus,
   unverifiedCount,
@@ -216,6 +219,51 @@ describe('collidingNames', () => {
       target({ ref: 'r5', disposition: 'unsupported', media: 'unsupported' }),
     ]
     expect(collidingNames(targets)).toEqual([])
+  })
+})
+
+describe('demoteClashingUnsupported', () => {
+  it('sends a dead row back to unsupported when a pending video shares its name, leaving the good one', () => {
+    const out = demoteClashingUnsupported([
+      target({ ref: 'r1', name: 'Lecture 7', disposition: 'pending', media: 'unsupported' }),
+      target({ ref: 'r2', name: 'Lecture 7', disposition: 'pending' }),
+    ])
+    expect(out.map((t) => t.disposition)).toEqual(['unsupported', 'pending'])
+    expect(collidingNames(out)).toEqual([])
+  })
+
+  it('keeps a lone unsupported row pending, and still refuses a clash between live rows', () => {
+    const lone = demoteClashingUnsupported([
+      target({ ref: 'r1', name: 'Lecture 7', disposition: 'pending', media: 'unsupported' }),
+      target({ ref: 'r2', name: 'Lecture 7', kind: 'recitation', disposition: 'pending' }),
+      target({ ref: 'r3', name: 'Lecture 7', disposition: 'skipped' }),
+      target({ ref: 'r4', name: 'Lecture 7', disposition: 'pending', media: 'material' }),
+    ])
+    expect(lone[0].disposition).toBe('pending')
+    const live = demoteClashingUnsupported([
+      target({ ref: 'r1', name: 'Lecture 8', disposition: 'pending' }),
+      target({ ref: 'r2', name: 'Lecture 8', disposition: 'pending', media: 'unknown' }),
+    ])
+    expect(collidingNames(live)).toEqual(['Lecture 8'])
+  })
+})
+
+describe('hasRunningJob', () => {
+  it('is true for a running or queued job on the ref', () => {
+    expect(hasRunningJob(groupJobsByRef([job({ id: 'a' })]), 'Algebra', 'r1')).toBe(true)
+    expect(
+      hasRunningJob(groupJobsByRef([job({ id: 'a', status: 'queued' })]), 'Algebra', 'r1'),
+    ).toBe(true)
+  })
+
+  it('is false for settled jobs, another ref or another course', () => {
+    const jobs = groupJobsByRef([
+      job({ id: 'a', status: 'done' }),
+      job({ id: 'b', status: 'error' }),
+      job({ id: 'c', ref: 'r2' }),
+      job({ id: 'd', course: 'Logic' }),
+    ])
+    expect(hasRunningJob(jobs, 'Algebra', 'r1')).toBe(false)
   })
 })
 
@@ -527,5 +575,21 @@ describe('upstreamErrorCount', () => {
       NO_JOBS,
     )
     expect(state).toMatchObject({ upstreamFailed: 1, stalled: 0, notStarted: 0 })
+  })
+})
+
+describe('targetDisposition', () => {
+  it('re-resolves an unsupported row in a course run', () => {
+    expect(targetDisposition({ scope: 'course', unsupported: true, skip: false })).toBe('pending')
+  })
+  it('keeps an unsupported row decided in a section run', () => {
+    expect(targetDisposition({ unsupported: true, skip: false })).toBe('unsupported')
+    expect(targetDisposition({ unsupported: true, skip: true })).toBe('unsupported')
+  })
+  it('leaves the other skip reasons alone in both scopes', () => {
+    expect(targetDisposition({ scope: 'course', unsupported: false, skip: true })).toBe('skipped')
+    expect(targetDisposition({ unsupported: false, skip: true })).toBe('skipped')
+    expect(targetDisposition({ scope: 'course', unsupported: false, skip: false })).toBe('pending')
+    expect(targetDisposition({ unsupported: false, skip: false })).toBe('pending')
   })
 })
