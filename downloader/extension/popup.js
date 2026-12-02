@@ -121,15 +121,28 @@ const isolate = (text) => `⁨${text}⁩`;
 
 // ── Name suggestions: a port of frontend/src/features/lectures/utils/nextName.ts ──
 
-// Prefix, then the first number; text after it is ignored.
-const PATTERN = /^(.+?)\s+(\d+)(?:\.(\d+))?/;
+const KW = 'lecture|lec|lesson|session|class|recitation|tutorial|הרצאה|שיעור|תרגול|תרגיל|מפגש';
+// The first keyword followed by a number wins; else a short number ending the name.
+const KEY = new RegExp(
+  `^(.*?(?<![\\p{L}\\p{N}])(?:${KW}))\\s*#?\\s*(\\d+)(?:\\.(\\d+))?(?!\\d)`,
+  'iu',
+);
+const END = /^(.*?)(?<![\d.])(\d{1,3})(?:\.(\d+))?\s*$/u;
 
+// A recitation has no sub-sessions, so a name with a sub is no recitation's.
 function parseName(name, kind) {
-  const m = name.match(PATTERN);
+  const m = name.match(KEY) ?? name.match(END);
   if (!m) return null;
   if (kind === 'recitation' && m[3]) return null;
-  const sub = m[3] ? parseInt(m[3], 10) : 0;
-  return { name, kind, prefix: m[1], n: parseInt(m[2], 10), sub };
+  const prefix = m[1].trim();
+  if (!prefix) return null;
+  return {
+    name,
+    kind,
+    prefix,
+    n: parseInt(m[2], 10),
+    sub: m[3] ? parseInt(m[3], 10) : 0,
+  };
 }
 
 // The newest parsed name: highest number, then a recitation after a lecture on the same number (the

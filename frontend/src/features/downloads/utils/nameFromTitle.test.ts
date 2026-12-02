@@ -36,6 +36,10 @@ describe('suggestItemName', () => {
     expect(suggestItemName('lesson 3', 'lecture', course(['הרצאה 3']), 'Nope')).toBe('Lecture 3')
   })
 
+  it('falls back when the only lecture is a bare number, with no leading space', () => {
+    expect(suggestItemName('lesson 11', 'lecture', course(['3']), 'Algebra')).toBe('Lecture 11')
+  })
+
   it('falls back to the tree suggestion when the title has no number', () => {
     expect(suggestItemName('רועי', 'recitation', course([], ['תרגול 3']), 'Algebra')).toBe(
       'תרגול 4',

@@ -1,25 +1,16 @@
 import type { Kind } from '@/types'
-import { PATTERN } from './nextName'
+import { parseLectureNumber } from './nextName'
 
-interface Parsed {
-  n: number
-  sub: number
-}
-
-function parse(name: string): Parsed | null {
-  // Same parse as nextName's suggestion, so both agree on which names carry a number.
-  const m = name.match(PATTERN)
-  return m ? { n: parseInt(m[2], 10), sub: m[3] ? parseInt(m[3], 10) : 0 } : null
-}
+const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true })
 
 function compareLectureNames(a: string, b: string): number {
-  const pa = parse(a)
-  const pb = parse(b)
-  if (pa && pb) return pa.n - pb.n || pa.sub - pb.sub || a.localeCompare(b)
-  // Names with no number sort to the head.
-  if (pa) return 1
-  if (pb) return -1
-  return a.localeCompare(b)
+  const pa = parseLectureNumber(a)
+  const pb = parseLectureNumber(b)
+  if (pa && pb) return pa.n - pb.n || (pa.sub ?? 0) - (pb.sub ?? 0) || natural(a, b)
+  // Names with no number sort after the numbered ones.
+  if (pa) return -1
+  if (pb) return 1
+  return natural(a, b)
 }
 
 export function sortLectures<T extends { name: string }>(items: T[]): T[] {
@@ -32,15 +23,18 @@ export function compareMerged(
   a: { name: string; kind: Kind },
   b: { name: string; kind: Kind },
 ): number {
-  const pa = parse(a.name)
-  const pb = parse(b.name)
+  const pa = parseLectureNumber(a.name)
+  const pb = parseLectureNumber(b.name)
   const rank = (kind: Kind) => (kind === 'lecture' ? 0 : 1)
   if (pa && pb) {
     return (
-      pa.n - pb.n || rank(a.kind) - rank(b.kind) || pa.sub - pb.sub || a.name.localeCompare(b.name)
+      pa.n - pb.n ||
+      rank(a.kind) - rank(b.kind) ||
+      (pa.sub ?? 0) - (pb.sub ?? 0) ||
+      natural(a.name, b.name)
     )
   }
   if (pa) return -1
   if (pb) return 1
-  return a.name.localeCompare(b.name) || rank(a.kind) - rank(b.kind)
+  return natural(a.name, b.name) || rank(a.kind) - rank(b.kind)
 }
