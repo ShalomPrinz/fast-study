@@ -161,6 +161,7 @@ the `build` block in `package.json`.
   extraResources — already outside the asar. Nothing that ships inside the asar spawns anything.
 - **Updates are packaged-only, shown as the sidebar's update row (and on a failed boot's screen)**, and replace `resources/` wholesale — see
   [`docs/UPDATES.md`](docs/UPDATES.md).
+- **`scripts/afterPack.js` (`build.afterPack`) deletes `dxcompiler.dll` and `dxil.dll` from the Windows output** (-6.9 MB installer, -26.5 MB installed): they are WebGPU's D3D12 shader compiler and the app uses no WebGPU. It throws when neither is found, so an Electron upgrade that renames them is noticed; it lives in `scripts/` because `files` ships every top-level `*.js`.
 - **The icon is `assets/icon.ico`, named explicitly** rather than left to electron-builder's default
   `buildResources` directory: that default is `build/`, and the repo's root `.gitignore` ignores
   `build/` wholesale as PyInstaller's output. The output directory stays the default `dist/`, which
