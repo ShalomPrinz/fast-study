@@ -25,7 +25,9 @@ Anyway in System Settings. Unsigned code does not run at all on arm64 macOS, so 
 `codesign --verify --deep --strict` passes on the bundle and `smoke/lib/macho.js` verifies every
 Mach-O inside it, each native one (`MacOS/`, `bin/`, `services/`) carrying an arm64 slice — a
 Mac with Rosetta runs an x86_64 one, a user's Mac may have none. Everything is staged before `npm run dist:mac`, which seals
-the bundle; a file changed afterwards breaks the signature.
+the bundle; a file changed afterwards breaks the signature. The dmg is then recompressed in place with
+`hdiutil convert -format ULMO` (LZMA, macOS 10.15+) for a smaller download; the app inside is unchanged, the dmg is
+unsigned, and the step prints the before and after sizes to the run summary.
 
 Both builds `need` the small `version` job (ubuntu) and nothing else: it reads the app version, the previous version and the
 extension version once, so both platforms ship one version and `extension-version.txt` stays one file, and neither build waits on the other.

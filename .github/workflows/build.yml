@@ -636,6 +636,17 @@ jobs:
             [ -x "$APP/Contents/Resources/$tool" ] || { echo "::error::$tool lost its exec bit in the bundle"; ls -l "$APP/Contents/Resources/$(dirname "$tool")"; exit 1; }
           done
 
+      # electron-builder's dmg is zlib-compressed; ULMO (LZMA) is smaller. The app inside keeps its bytes.
+      - name: Recompress the dmg with LZMA
+        working-directory: electron/dist
+        run: |
+          set -eu
+          before=$(stat -f %z FastStudy-mac-arm64.dmg)
+          hdiutil convert FastStudy-mac-arm64.dmg -format ULMO -o FastStudy-mac-arm64.ulmo.dmg
+          mv FastStudy-mac-arm64.ulmo.dmg FastStudy-mac-arm64.dmg
+          after=$(stat -f %z FastStudy-mac-arm64.dmg)
+          echo "dmg: $before bytes -> $after bytes (saved $((before - after)))" | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Unsigned code does not run on arm64 macOS: the bundle's seal, then every Mach-O inside it.
       - name: Check every signature
         run: |
