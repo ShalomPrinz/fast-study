@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { doneSnapshot, foldKey, foldTrack, type FoldItem } from './foldTrack'
+import { doneSnapshot, foldKey, foldTrack, renameInSnapshot, type FoldItem } from './foldTrack'
 import type { Course } from '@/types'
 
 const it_ = (name: string, done: boolean): FoldItem => ({ name, done, kind: 'lecture' })
@@ -92,5 +92,19 @@ describe('doneSnapshot', () => {
       'lecture::L1',
       'recitation::R1',
     ])
+  })
+})
+
+describe('renameInSnapshot', () => {
+  const snap = new Set(['lecture::a', 'recitation::a'])
+  it('keeps a folded item folded under its new name', () => {
+    const next = renameInSnapshot(snap, 'lecture', 'a', 'b')
+    expect([...next].sort()).toEqual(['lecture::b', 'recitation::a'])
+  })
+  it('leaves an item outside the snapshot out', () => {
+    expect(renameInSnapshot(snap, 'lecture', 'c', 'd')).toBe(snap)
+  })
+  it('leaves the same name in another kind alone', () => {
+    expect(renameInSnapshot(snap, 'recitation', 'a', 'b').has('lecture::a')).toBe(true)
   })
 })

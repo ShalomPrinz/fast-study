@@ -8,6 +8,7 @@ import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { isLectureRenameLocked } from './renameLock'
 import { renameAndFollow } from './renameFlow'
+import { useItemRenames } from '@/features/lectures/ItemRenamesContext'
 import { lectureNotFound } from '@/shared/utils/notFound'
 
 // One lecture's inline rename, shared by the sidebar row and the page title. `follow` is whether the
@@ -16,6 +17,7 @@ export function useLectureRename(course: string, lecture: string, kind: Kind, fo
   const { onSelect } = useSelection()
   const { refreshUntil } = useCourseTreeContext()
   const { status } = useRunnerStatus()
+  const { announce } = useItemRenames()
   const [renaming, setRenaming] = useState(false)
   const [pendingName, setPendingName] = useState<string | null>(null)
   const edit = useInlineEdit(renaming ? lecture : null)
@@ -46,6 +48,7 @@ export function useLectureRename(course: string, lecture: string, kind: Kind, fo
           refreshUntil((tree) => !lectureNotFound(tree, course, effective, kind)),
         // The database may sanitize the typed name, so the page follows the folder it answers with.
         follow: (effective) => {
+          announce(course, kind, lecture, effective)
           if (follow) onSelect(course, effective, kind, { replace: true })
         },
         show: setPendingName,

@@ -28,6 +28,21 @@ export function doneSnapshot(
   return new Set(items.filter((i) => i.done).map(foldKey))
 }
 
+// The snapshot after `kind`'s item `from` is renamed `to`: a folded item stays folded, any other stays out.
+export function renameInSnapshot(
+  snapshot: ReadonlySet<string>,
+  kind: RunKind,
+  from: string,
+  to: string,
+): ReadonlySet<string> {
+  const old = foldKey({ kind, name: from })
+  if (!snapshot.has(old)) return snapshot
+  const next = new Set(snapshot)
+  next.delete(old)
+  next.add(foldKey({ kind, name: to }))
+  return next
+}
+
 // A track's rows: each item done at the snapshot and still done folds into one summary row at the first
 // one's place (all of them shown after it when `expanded`). The timeline runs over the visible rows, the
 // summary counting as done; `pending` placeholder rows follow them, never folded, and get timeline classes too.

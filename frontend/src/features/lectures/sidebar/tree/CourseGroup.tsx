@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Course, RunKind } from '@/types'
-import { doneSnapshot } from './foldTrack'
+import { doneSnapshot, renameInSnapshot } from './foldTrack'
 import { useAddLecture } from '@/features/lectures/create/useAddLecture'
+import { useItemRenames } from '@/features/lectures/ItemRenamesContext'
 import { CourseGroupContext } from './CourseGroupContext'
 import { LectureListProvider } from './LectureListContext'
 import CourseHeader from './CourseHeader'
@@ -25,7 +26,16 @@ export default function CourseGroup({
 }) {
   const add = useAddLecture(course)
   // Both live as long as this group, which remounts per course, so each course open starts folded.
-  const [studied] = useState(() => doneSnapshot(course))
+  const [studied, setStudied] = useState<ReadonlySet<string>>(() => doneSnapshot(course))
+  // A renamed item keeps its place in the fold under its new name.
+  const { subscribe } = useItemRenames()
+  useEffect(
+    () =>
+      subscribe((c, kind, from, to) => {
+        if (c === course.name) setStudied((prev) => renameInSnapshot(prev, kind, from, to))
+      }),
+    [subscribe, course.name],
+  )
   const [expanded, setExpanded] = useState<ReadonlySet<RunKind>>(new Set())
   const toggleExpanded = (track: RunKind) =>
     setExpanded((prev) => {
