@@ -2190,7 +2190,7 @@ msgstr "הרצאה"
 msgid "Lecture"
 msgstr "הרצאה"
 
-#: src/features/lectures/utils/nextName.ts:54
+#: src/features/lectures/utils/nextName.ts:65
 msgctxt "directory name"
 msgid "Lecture"
 msgstr "הרצאה"
@@ -2945,7 +2945,7 @@ msgstr "תרגול"
 msgid "Recitation"
 msgstr "תרגול"
 
-#: src/features/lectures/utils/nextName.ts:53
+#: src/features/lectures/utils/nextName.ts:64
 msgctxt "directory name"
 msgid "Recitation"
 msgstr "תרגול"

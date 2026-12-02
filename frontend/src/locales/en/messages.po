@@ -2190,7 +2190,7 @@ msgstr "lecture"
 msgid "Lecture"
 msgstr "Lecture"
 
-#: src/features/lectures/utils/nextName.ts:54
+#: src/features/lectures/utils/nextName.ts:65
 msgctxt "directory name"
 msgid "Lecture"
 msgstr "Lecture"
@@ -2945,7 +2945,7 @@ msgstr "recitation"
 msgid "Recitation"
 msgstr "Recitation"
 
-#: src/features/lectures/utils/nextName.ts:53
+#: src/features/lectures/utils/nextName.ts:64
 msgctxt "directory name"
 msgid "Recitation"
 msgstr "Recitation"
