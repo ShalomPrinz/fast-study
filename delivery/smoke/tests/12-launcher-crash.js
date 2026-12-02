@@ -3,6 +3,7 @@ import { abandon } from '../lib/app.js';
 import * as paths from '../lib/paths.js';
 import {
   expectAudioUnfinished,
+  isHelper,
   isJobTool,
   JOB_TOOL_GRACE_MS,
   jobToolsAfterKill,
@@ -28,7 +29,7 @@ export default async function launcherCrash() {
   // as node) and the tools the backend's job holds. yt-dlp, curl and Chromium are an accepted gap.
   const covered = (p) =>
     p.exe.toLowerCase() === paths.servicesExe().toLowerCase() ||
-    (p.exe.toLowerCase() === paths.appExe().toLowerCase() && !p.commandLine.includes('--type=')) ||
+    (p.exe.toLowerCase() === paths.appExe().toLowerCase() && !isHelper(p)) ||
     isJobTool(p);
   const tracked = withDescendants(table, old).filter(covered);
 

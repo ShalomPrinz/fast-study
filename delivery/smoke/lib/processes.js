@@ -40,15 +40,18 @@ export function named(p) {
   return `pid ${p.pid} ${p.name} (${p.commandLine || p.exe || 'no command line'})${held}`;
 }
 
-/** The services main runs: its direct children out of the install dir, minus Electron's own
- *  `--type=` helpers (renderer, GPU, crashpad) — `faststudy-services.exe` twice and `FastStudy.exe` as node twice. */
+/** An Electron helper: `--type=` on Windows, where every helper is `FastStudy.exe`; on macOS its exe under
+ *  `Contents/Frameworks/`, since `ps` prints a bare `(name)` for an argv it cannot read at that moment. */
+export function isHelper(p) {
+  return p.commandLine.includes('--type=') || /\.app\/Contents\/Frameworks\//.test(p.exe);
+}
+
+/** The services main runs: its direct children out of the install dir, minus Electron's own helpers
+ *  — `faststudy-services.exe` twice and `FastStudy.exe` as node twice. */
 export function serviceChildren(table, mainPid) {
   const prefix = path.join(paths.installDir(), path.sep).toLowerCase();
   return table.filter(
-    (p) =>
-      p.ppid === mainPid &&
-      p.exe.toLowerCase().startsWith(prefix) &&
-      !p.commandLine.includes('--type='),
+    (p) => p.ppid === mainPid && p.exe.toLowerCase().startsWith(prefix) && !isHelper(p),
   );
 }
 
@@ -65,7 +68,7 @@ export function withDescendants(table, roots) {
 }
 
 /** The four services as their ready ports' owners, each `{ ...process, service, port }`, and main
- *  as their one parent — proven to be the installed exe without `--type=` and to have no other service child. */
+ *  as their one parent — proven to be the installed exe, not an Electron helper, and to have no other service child. */
 export async function serviceTree() {
   const ready = readyPorts(readLaunchLog());
   expect(ready, `ready lines: ${JSON.stringify(ready)}`).toHaveLength(4);
@@ -88,10 +91,8 @@ export async function serviceTree() {
   ).toHaveLength(1);
   const main = table.find((p) => p.pid === parents[0]);
   expect(
-    main &&
-      main.exe.toLowerCase() === paths.appExe().toLowerCase() &&
-      !main.commandLine.includes('--type='),
-    `the ready ports' owners (${old.map(named).join('; ')}) have parent ${parentsNamed}, not ${paths.appExe()} without --type=`,
+    main && main.exe.toLowerCase() === paths.appExe().toLowerCase() && !isHelper(main),
+    `the ready ports' owners (${old.map(named).join('; ')}) have parent ${parentsNamed}, not ${paths.appExe()} as a non-helper`,
   ).toBe(true);
   const children = serviceChildren(table, main.pid);
   expect(
