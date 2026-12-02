@@ -51,7 +51,6 @@ export default function StudiedSummaryRow({
       <Tooltip content={hint} placement="inline-end">
         <button
           className="lecture-btn studied-summary"
-          data-testid="studied-summary"
           data-track={track}
           aria-expanded={open}
           onClick={() => toggleExpanded(track)}

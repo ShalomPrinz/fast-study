@@ -23,7 +23,7 @@ test('done lectures fold into one summary row, a fresh mark stays visible until 
   });
   const row = (name) =>
     group.locator(`[data-testid="lecture"][data-lecture="${name}"][data-kind="lecture"]`);
-  const summary = group.locator('[data-testid="studied-summary"][data-track="lecture"]');
+  const summary = group.locator('.studied-summary[data-track="lecture"]');
   const count = summary.locator('.lecture-mark--stack');
 
   await page.goto(`/${encodeURIComponent(COURSE)}/${encodeURIComponent('שיעור 3')}`);
