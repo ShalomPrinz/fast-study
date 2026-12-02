@@ -252,6 +252,13 @@ rules are [`delivery/CLAUDE.md`](../CLAUDE.md#the-frozen-bundles-invariants); th
   collect pdfium (about 11MB with Pillow, on Linux) and the `version.json` read at import; PyInstaller's
   `hook-PIL.Image` collects the lazily imported `*ImagePlugin`s. The backend imports both at boot,
   so a lost library fails smoke test 3, not a user's first figure.
+- **Excludes, `optimize=2` and `strip`.** `excludes` drops what nothing reaches: `uvloop` (uvicorn's
+  `loops.auto` falls back to asyncio, so it is not a hidden import either), `yaml`, `watchfiles`, the
+  `setuptools`/`pkg_resources` family, `pydoc_data`, `tkinter`, and Pillow's AVIF, Tk, Qt and Grab
+  modules (figures open only png/jpg/jpeg/gif). `optimize=2` is `-OO`: the services and their deps
+  neither read `__doc__` nor rely on `assert`. `strip` on EXE and COLLECT shrinks Linux and macOS
+  binaries; it is off on Windows, where GNU strip would break the MSVC DLLs' signatures. On macOS it
+  runs before the signing in build.yml. Linux freeze: 98 to 62MB.
 - **UTF-8 mode** (`X utf8=1`): piped stdio on Windows otherwise takes the ANSI codepage, and a Hebrew
   log line reaches `launch.log` escaped or not at all.
 - **`console=True`**: the launcher reads the port line off stdout, and tool spawns stay hidden by
