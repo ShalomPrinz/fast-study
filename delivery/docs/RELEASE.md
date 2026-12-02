@@ -188,7 +188,7 @@ moving one re-opens that measurement, so surface it rather than bump it:
   both move together ([`backend/docs/PDF.md`](../../backend/docs/PDF.md#the-pandoc-pin-and-the-template));
   a move also re-opens the sink ([LATEX.md](LATEX.md#kitchen-sinkmd)). Its `pandoc.exe` is 239MB
   unpacked; pinning 3.13 over 2.9 makes the installer 14MB larger.
-- **ffmpeg 9.1** — pinned only so a build is reproducible; bump it for upstream security fixes.
+- **ffmpeg 9.1** (with LAME 3.100 and, on Windows, zlib 1.3.1) — built from sha256-pinned source on both platforms, pinned only so a build is reproducible; bump for upstream security fixes.
 - **PyInstaller 6.22.3** — installed from its sdist with the bootloader compiled by MSVC on the
   runner, because Defender quarantines the stock prebuilt one, which malware shares. The sdist
   still carries the stock `run.exe`, so the freeze step fails if ours hashes equal to the
@@ -201,6 +201,28 @@ moving one re-opens that measurement, so surface it rather than bump it:
 macOS takes the same pins as official darwin-arm64 releases —
 `tectonic-0.17.0-aarch64-apple-darwin.tar.gz`, `pandoc-3.13-arm64-macOS.zip` and the unpinned,
 universal `yt-dlp_macos` — except ffmpeg.
+
+### The ffmpeg builds
+
+Both platforms ship an ffmpeg compiled here, LGPL 2.1, every native codec, format and filter. The
+Windows one is about 30MB unpacked, against 110.6MB for a GPLv3 "essentials" build of external libs
+the app never uses.
+
+**Windows.** `ffmpeg-win.sh` cross-compiles with mingw-w64 on an `ubuntu-24.04` job, `ffmpeg-win`,
+that `build-win` needs and takes `ffmpeg.exe` from as an artifact. Cross over MSYS2 on the Windows
+runner because a Linux compile is faster, needs no MSYS2 bootstrap and a cache hit costs seconds; the
+cost is that the Windows job waits for it, which only a cold build (minutes) makes noticeable. Cached
+under `ffmpeg-windows-x64-<ffmpeg>-lame<lame>-zlib<zlib>-<hash of the script>`, saved only after the
+Linux checks pass. LAME and zlib are built static first (tarballs pinned by sha256, zlib from its
+GitHub release); the toolchain is the runner image's `gcc-mingw-w64-x86-64-win32`, so there is no
+`libwinpthread` or `libgcc_s` to ship, and `-static` leaves only Windows' own DLLs. The configure
+line is the table below with `--arch=x86_64 --target-os=mingw32 --cross-prefix=x86_64-w64-mingw32-
+--pkg-config=false --enable-static`, `--enable-schannel` in place of `--enable-securetransport` (TLS
+through Windows' own SChannel) and `-static` in the link flags. `ffmpeg-win` checks the PE imports with
+`objdump -p` and the configuration string for the licence flags; `build-win` then runs the binary
+(`-encoders` libmp3lame, `-protocols` https, `-decoders` zlib, no licence flag) and reads its imports
+with the smoke suite's `lib/pe.js`, requiring each to be in System32 or an API set. The smoke suite's
+test 2 covers the same for the installed tree.
 
 ### The macOS ffmpeg
 
