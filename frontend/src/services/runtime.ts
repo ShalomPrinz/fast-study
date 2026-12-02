@@ -42,7 +42,7 @@ declare global {
       settings?: SettingsBacking
       secret?: string
       checks?: { secureStorage: boolean }
-      // The installed app version and the OS language, straight from `app.getVersion()`/`getLocale()`.
+      // The installed app version and the OS language, straight from `app.getVersion()`/`getPreferredSystemLanguages()`.
       version?: string
       locale?: string
       // `app.isPackaged`; an unpackaged launcher never updates and its version is not a release.

@@ -34,8 +34,10 @@ The preload script exposes exactly `{ urls, secret, settings, checks, version, l
 `{ backend, database, downloadServer, autoDownloader }`.
 
 `version` is `app.getVersion()` rather than a Vite `define`, so it is what the installer put on
-disk with no build-time coupling to `electron/package.json`. `locale` is `app.getLocale()`, the
+disk with no build-time coupling to `electron/package.json`. `locale` is `app.getPreferredSystemLanguages()[0]` (falling back to `app.getLocale()` when empty), the
 frontend's initial language when the profile holds no pick ([`I18N.md`](../../frontend/docs/I18N.md)).
+The package ships only the `en-US` and `he` Chromium packs (`build.electronLanguages`), so `app.getLocale()` resolves any other OS language to `en-US`; `locale` reads the OS preference instead, which is independent of the packs, so a French OS still reaches the frontend as `fr` and lands on Hebrew.
+The list is `en-US`, not `en`, because electron-builder keeps a file when a wanted name equals it or starts with `<file>-`/`<file>_`: `en-US` keeps `en-US.pak` and macOS `en.lproj`, while `en` would drop `en-US.pak`.
 `defaultDataRoot` is `data` under the state root (`%LOCALAPPDATA%\FastStudy\data` packaged,
 `.state/data` in dev) — only the init wall's prefill: main creates nothing, the database does on save.
 `errorReports` is the stored switch as the page loaded, `false` when unset; after a save, the write's
