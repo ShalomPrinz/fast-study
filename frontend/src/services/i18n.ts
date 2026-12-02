@@ -48,8 +48,8 @@ export function isRtl(locale: string): boolean {
   return locale === 'he'
 }
 
-// Stored pick, then the OS locale off the bridge, then `navigator.language`. `||`, not `??`: Chromium
-// answers `''` when it cannot read the OS locale, which would otherwise resolve to Hebrew.
+// Stored pick, then the bridge's OS language (preferred system language, else `app.getLocale()`), then `navigator.language`.
+// `||`, not `??`: `''` means neither the OS preference nor Chromium's locale could be read, and would resolve to Hebrew.
 export function initialLocale(): Locale {
   return resolveLocale(readStored(), runtimeBridge()?.locale || navigator.language)
 }
