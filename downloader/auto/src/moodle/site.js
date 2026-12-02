@@ -2,8 +2,14 @@
 // A site is an origin plus an optional path prefix (Moodle may live under /moodle), no trailing slash.
 import '../lib/config.js'; // dotenv first, so a MOODLE_SITE in the repo-root .env is seen below
 
-/** `url` as a site root — origin + path, no query, no trailing slash — or null when it is not http(s). */
+/** True for a `scheme:` followed by neither `//` nor a port digit (`http:/x`, `mailto:a@b.c`): a typo, not a host. */
+export function hasSchemeTypo(url) {
+  return /^[a-z][a-z0-9+.-]*:(?!\/\/|\d)/i.test(String(url).trim());
+}
+
+/** `url` as a site root — origin + path, no query, no trailing slash — or null when it is not http(s) or has a scheme typo. */
 export function normalizeSite(url) {
+  if (hasSchemeTypo(url)) return null;
   let u;
   try {
     u = new URL(String(url).trim());
@@ -57,9 +63,10 @@ const MOODLE_PATHS = ['/course/', '/login/', '/my/', '/admin/', '/mod/'];
 /**
  * Site roots a pasted link could belong to, most likely first: the origin, then each path prefix
  * that sits before a Moodle path segment. A bare root pasted with its own prefix comes last.
- * @returns {string[]}  empty when `url` is not an http(s) URL
+ * @returns {string[]}  empty when `url` is not an http(s) URL or has a scheme typo
  */
 export function candidateRoots(url) {
+  if (hasSchemeTypo(url)) return [];
   const pasted = normalizeSite(/^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? url : `https://${url}`);
   if (!pasted) return [];
   const u = new URL(pasted);

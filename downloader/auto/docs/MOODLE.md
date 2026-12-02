@@ -25,7 +25,7 @@ The mobile flow needs three things a Moodle can switch off, so a site is checked
 
 **Before login — `POST /site/probe {url}`** (`src/moodle/probe.js`), on the settings field's blur.
 From whatever was pasted, `candidateRoots` derives the origin, then each path prefix before
-`/course/`, `/login/`, `/my/`, `/admin/` or `/mod/` (or the pasted path itself when it has none).
+`/course/`, `/login/`, `/my/`, `/admin/` or `/mod/` (or the pasted path itself when it has none). A scheme typo (`http:/x`, `mailto:a@b.c`: a `scheme:` followed by neither `//` nor a port digit) fails one shared `hasSchemeTypo` check in `site.js`: `POST /config` refuses it (`400 invalid_request {field:'moodle_site'}`), a `MOODLE_SITE` seed with one leaves no site configured, and the probe answers `400 invalid_request {field:'url'}` with no `site` and no network call.
 Each root in turn is asked the mobile app's own first question, which needs no account:
 
 ```

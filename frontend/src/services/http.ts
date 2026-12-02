@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro'
 import { secretHeaders } from '@/services/runtime'
-import { reportConnectionError } from '@/services/serviceHealth'
+import { reportConnectionError, reportServiceAnswered } from '@/services/serviceHealth'
 import type { ErrorParams, ServiceFailure } from '@/shared/i18n/serviceErrors'
 
 // A request a service refused. It carries the protocol's machine `code` and flat `params` beside
@@ -111,12 +111,14 @@ export function createClient(baseUrl: string, serviceName: string): Client {
   const send = async (path: string, method: string, init?: RequestOptions): Promise<Response> => {
     const reqInit = buildInit(init, method)
     try {
-      return await fetch(url(path), reqInit)
+      const res = await fetch(url(path), reqInit)
+      reportServiceAnswered(baseUrl)
+      return res
     } catch (err) {
       // Per the Fetch spec only network failures reject as TypeError; aborts are DOMException.
       if (err instanceof TypeError) {
         const ce = new ConnectionError(serviceName, baseUrl, err)
-        reportConnectionError()
+        reportConnectionError(baseUrl)
         throw ce
       }
       throw err

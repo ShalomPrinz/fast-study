@@ -9,7 +9,12 @@ import type { Item } from '@/features/downloads/services/autoDownloader'
 import { saveZoomPasscode } from '@/features/downloads/services/autoDownloader'
 import type { RunTarget, SectionRun } from '@/features/downloads/services/downloadServer'
 import { cancelRun, resumeRun, startSectionRun } from '@/features/downloads/services/downloadServer'
-import { useJobsByRef } from '@/features/downloads/contexts/DownloadJobsContext'
+import type { JobsByRef } from '@/features/downloads/contexts/DownloadJobsContext'
+import {
+  getJobsByRef,
+  isRowStarting,
+  useJobsByRef,
+} from '@/features/downloads/contexts/DownloadJobsContext'
 import type { RowEdit, RowLock } from '@/features/downloads/contexts/RowEditsContext'
 import { resolveRow, useRowEditsDispatch } from '@/features/downloads/contexts/RowEditsContext'
 import { useSectionRun } from '@/features/downloads/contexts/SectionRunsContext'
@@ -24,7 +29,10 @@ import type { BulkRunState } from '@/features/downloads/utils/runStatus'
 import {
   bulkRunState,
   collidingNames,
+  demoteClashingUnsupported,
+  hasRunningJob,
   summarize,
+  targetDisposition,
   targetOf,
 } from '@/features/downloads/utils/runStatus'
 import { toastDownloadError } from '@/features/downloads/utils/downloadErrors'
@@ -90,7 +98,14 @@ export function useBulkRun(
 
   async function start(queue: Item[], gated: boolean) {
     if (!runKey) return
-    const built = buildTargets(queue, { ...read(), courses, course, runner })
+    const built = buildTargets(queue, {
+      ...read(),
+      courses,
+      course,
+      runner,
+      jobsByRef: getJobsByRef(),
+      scope,
+    })
     if (!built.length) return
     // Refused rather than deduped: which row should own the name is the user's call.
     const clashes = collidingNames(built)
@@ -160,8 +175,8 @@ export function useBulkRun(
   return { run, state: { ...derived, summary }, start, passcode: { saving, submit, cancel } }
 }
 
-// The queue, resolved once at submit, with the verdicts only the page can give because they read
-// the live tree or the runner: already on disk, already known unsupported, and pipeline-locked.
+// The queue resolved once at submit, with the verdicts only the page can give from the live tree,
+// runner and jobs (docs/BULK.md §Submit).
 function buildTargets(
   queue: Item[],
   ctx: {
@@ -170,14 +185,16 @@ function buildTargets(
     courses: Course[]
     course: string
     runner: RunnerStatus | null
+    jobsByRef: JobsByRef
+    scope?: 'course'
   },
 ): RunTarget[] {
-  const { edits, locks, courses, course, runner } = ctx
-  return queue.map((item) => {
+  const { edits, locks, courses, course, runner, jobsByRef, scope } = ctx
+  const targets = queue.map((item) => {
     const { name, kind } = resolveRow(item, edits[item.ref], courses, course, locks[item.ref])
     const target = targetOf(item, name, kind)
     const { media } = target
-    if (item.resolvedMedia === 'unsupported') return { ...target, disposition: 'unsupported' }
+    const unsupported = item.resolvedMedia === 'unsupported'
     // The lectures this target may write — a video's split siblings too, as the row's own lock.
     // An assignment file lands in no lecture, so the pipeline never locks it.
     const lands =
@@ -186,14 +203,15 @@ function buildTargets(
         : media === 'material'
           ? [name]
           : [name, ...splitSiblings(name, kind, courses, course)]
-    // A run never overwrites, so a target that would replace a stored video is skipped too — and so
-    // is one whose lecture the pipeline is running or queued on, as a single row refuses it.
-    if (
+    // Skipped: a row already stored, overwriting a video, running or just clicked, or on a lecture
+    // the pipeline holds (docs/BULK.md §Submit).
+    const skip =
+      hasRunningJob(jobsByRef, course, item.ref) ||
+      isRowStarting(course, item.ref) ||
       hasResource(item, name, kind, courses, course) ||
       overwritesVideo(item, name, kind, courses, course) ||
       lands.some((n) => isLectureRenameLocked(runner, course, n, kind))
-    )
-      return { ...target, disposition: 'skipped' }
-    return { ...target, disposition: 'pending' }
+    return { ...target, disposition: targetDisposition({ scope, unsupported, skip }) }
   })
+  return demoteClashingUnsupported(targets)
 }

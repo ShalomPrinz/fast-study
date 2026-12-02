@@ -1,9 +1,29 @@
 import { t } from '@lingui/core/macro'
 import type { Course, Kind } from '@/types'
 
-// Any prefix then a number, so a course names sessions in its own language; recitations reject the
-// `.N` form; `lectureSort.ts` orders by it too. A stray `סיכום 2024` parses — see docs/I18N.md.
-export const PATTERN = /^(.+?)\s+(\d+)(?:\.(\d+))?$/
+const KW = 'lecture|lec|lesson|session|class|recitation|tutorial|הרצאה|שיעור|תרגול|תרגיל|מפגש'
+// The first keyword followed by a number wins; else a short number ending the name. Mirrored in the extension.
+const KEY = new RegExp(
+  `^(.*?(?<![\\p{L}\\p{N}])(?:${KW}))\\s*#?\\s*(\\d+)(?:\\.(\\d+))?(?!\\d)`,
+  'iu',
+)
+const END = /^(.*?)(?<![\d.])(\d{1,3})(?:\.(\d+))?\s*$/u
+
+export interface LectureNumber {
+  prefix: string
+  n: number
+  sub: number | null
+}
+
+// The one reading of a name's session number; null when the name carries none.
+export function parseLectureNumber(name: string): LectureNumber | null {
+  const m = name.match(KEY) ?? name.match(END)
+  if (!m) return null
+  const prefix = m[1].trim()
+  // A bare number is not a lecture name; a nameless prefix would leak a leading space into new names.
+  if (!prefix) return null
+  return { prefix, n: parseInt(m[2], 10), sub: m[3] ? parseInt(m[3], 10) : null }
+}
 
 export interface LatestName {
   name: string
@@ -13,21 +33,12 @@ export interface LatestName {
 }
 
 // The newest name in a list — highest number, then highest sub. Array order is ignored, so listing
-// order can't change the answer. Null when none parse.
+// order can't change the answer. Null when none parse; recitations have no sub-sessions.
 export function latestName(names: string[], kind: Kind): LatestName | null {
   const parsed = names
-    .map((name) => {
-      const m = name.match(PATTERN)
-      if (!m) return null
-      if (kind === 'recitation' && m[3]) return null
-      return {
-        name,
-        prefix: m[1],
-        n: parseInt(m[2], 10),
-        sub: m[3] ? parseInt(m[3], 10) : 0,
-      }
-    })
-    .filter((x): x is LatestName => x !== null)
+    .map((name) => ({ name, p: parseLectureNumber(name) }))
+    .filter((x) => x.p && !(kind === 'recitation' && x.p.sub !== null))
+    .map(({ name, p }) => ({ name, prefix: p!.prefix, n: p!.n, sub: p!.sub ?? 0 }))
   if (!parsed.length) return null
   return parsed.reduce((a, b) => (a.n > b.n || (a.n === b.n && a.sub > b.sub) ? a : b))
 }

@@ -246,7 +246,8 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-function publish(snapshot: DownloadJob[], folders: readonly FolderJob[]) {
+export function publish(snapshot: DownloadJob[], folders: readonly FolderJob[]) {
+  for (const [key, phase] of startingRows) if (phase === 'posted') startingRows.delete(key)
   jobsByRef = groupJobsByRef(snapshot)
   activeCourses = coursesWithActiveJobs(snapshot)
   jobsById = indexJobsById(snapshot)
@@ -261,6 +262,30 @@ const DownloadJobsContext = createContext(false)
 function useProviderGuard() {
   const mounted = useContext(DownloadJobsContext)
   if (!mounted) throw new Error('download job hooks must be used inside <DownloadJobsProvider>')
+}
+
+// The store's current map, for code that decides at an event (a submit) and must not read a render's snapshot.
+export function getJobsByRef(): JobsByRef {
+  return jobsByRef
+}
+
+// Rows whose `/download-item` POST is unanswered ('posting') or answered with jobs the store has not
+// yet reflected ('posted'): the server holds the job back until auto resolves the item.
+const startingRows = new Map<string, 'posting' | 'posted'>()
+
+// Marks the row as starting; the returned settle clears it at once, or keeps it until the next `publish`
+// when a returned job id is not yet in the store (a snapshot already carrying them proves the row reflected).
+export function markRowStarting(course: string, ref: string): (jobIds?: readonly string[]) => void {
+  const key = rowKey(course, ref)
+  startingRows.set(key, 'posting')
+  return (jobIds = []) => {
+    if (jobIds.some((id) => !jobsById.has(id))) startingRows.set(key, 'posted')
+    else startingRows.delete(key)
+  }
+}
+
+export function isRowStarting(course: string, ref: string): boolean {
+  return startingRows.has(rowKey(course, ref))
 }
 
 // One row's jobs, by course and `ref`. A row with none reads the shared `EMPTY_JOBS` and never re-renders on a

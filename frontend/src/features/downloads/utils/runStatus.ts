@@ -27,25 +27,56 @@ function targetJobs(
   return jobsForTarget(jobsForRef(jobsByRef, course, target.ref), target.name, target.kind)
 }
 
+// Whether the row's own download is still going (queued reads as running), so a run must not start a second one.
+export function hasRunningJob(jobsByRef: JobsByRef, course: string, ref: string): boolean {
+  return jobsForRef(jobsByRef, course, ref).some((j) => j.status === 'running')
+}
+
 // A queue leaf as a target, before its disposition: the row's resolved name and kind, its best-known
 // media, and auto's `moodle` flag, which lets the server fail later Moodle rows after a captcha timeout.
 export function targetOf(item: Item, name: string, kind: Kind): Omit<RunTarget, 'disposition'> {
   return { ref: item.ref, name, kind, media: item.resolvedMedia ?? item.media, moodle: item.moodle }
 }
 
-// Names two or more about-to-download video targets share. They would race into one lecture, the
-// later PUT replacing the earlier, so a run holding any is refused. A material adds to its lecture
-// and an assignment file lands beside its siblings in the named folder, so neither collides.
+// A row's disposition at submit. A course run leaves `unsupported` rows pending so the server
+// re-resolves them and its auto-skip drops the dead ones from New; a section run keeps the verdict.
+export function targetDisposition(args: {
+  scope?: 'course'
+  unsupported: boolean
+  skip: boolean
+}): 'pending' | 'skipped' | 'unsupported' {
+  if (args.unsupported && args.scope !== 'course') return 'unsupported'
+  return args.skip ? 'skipped' : 'pending'
+}
+
+// Names two or more about-to-download video targets share, which would race into one lecture (docs/BULK.md).
+// Materials and assignment files never collide.
 export function collidingNames(targets: readonly RunTarget[]): string[] {
   const seen = new Set<string>()
   const clashes = new Set<string>()
   for (const t of targets) {
-    if (t.disposition !== 'pending' || t.media === 'material' || t.media === 'assignment') continue
+    if (t.disposition !== 'pending') continue
+    if (t.media === 'material' || t.media === 'assignment') continue
     const key = `${t.kind}\0${t.name}`
     if (seen.has(key)) clashes.add(t.name)
     else seen.add(key)
   }
   return [...clashes]
+}
+
+// A course run's pending `unsupported` row that shares a kind and name with another pending video target
+// goes back to `unsupported`, so a dead link never blocks the working one (docs/BULK.md).
+export function demoteClashingUnsupported(targets: readonly RunTarget[]): RunTarget[] {
+  const count = new Map<string, number>()
+  const key = (t: RunTarget) => `${t.kind}\0${t.name}`
+  const video = (t: RunTarget) =>
+    t.disposition === 'pending' && t.media !== 'material' && t.media !== 'assignment'
+  for (const t of targets) if (video(t)) count.set(key(t), (count.get(key(t)) ?? 0) + 1)
+  return targets.map((t) =>
+    video(t) && t.media === 'unsupported' && (count.get(key(t)) ?? 0) > 1
+      ? { ...t, disposition: 'unsupported' }
+      : t,
+  )
 }
 
 // One target's outcome, derived on every render: running job, then tree, then `error` job, then

@@ -40,3 +40,9 @@ export function formatRange(entry: OverviewMeta[string], lecturesOnly = false): 
   if (lecturesOnly) return lecturePart(combinedRange(entry.lectures, entry.recitations))
   return `${lecturePart(entry.lectures)}, ${recitationPart(entry.recitations)}`
 }
+
+/** A phase being generated reads as running even when an earlier run left its file on disk. */
+export function phaseState(exists: boolean, running: boolean): 'running' | 'done' | 'idle' {
+  if (running) return 'running'
+  return exists ? 'done' : 'idle'
+}

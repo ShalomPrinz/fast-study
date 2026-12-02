@@ -1,10 +1,31 @@
 """Tests for course/summary_md.py's overview ordering — merged_key and ordered_entries."""
 
-from course.summary_md import merged_key, ordered_entries
+import pytest
+from course.summary_md import merged_key, ordered_entries, parse_lecture_number
 
 
 def _order(items):
     return [n for n, k in sorted(items, key=lambda t: merged_key(*t))]
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("הרצאה 3", (3, None)),
+        ("שיעור 11 — מבוא", (11, None)),
+        ("הרצאה 1.2", (1, 2)),
+        ("Lecture 3 (part b)", (3, None)),
+        ("CS 101 Lecture 3", (3, None)),
+        ("Week 2 Lecture 5", (5, None)),
+        ("שיעור 3 — פרק 2", (3, None)),
+        ("Lecture 4.1 part 2", (4, 1)),
+        ("סיכום 2024", None),
+        ("Intro 3", (3, None)),
+        ("3", None),
+    ],
+)
+def test_parse_lecture_number(name, expected):
+    assert parse_lecture_number(name) == expected
 
 
 class TestMergedKey:
@@ -33,14 +54,19 @@ class TestMergedKey:
         ]
         assert _order(items) == ["L 3.1", "L 3.2", "R 3", "L 4"]
 
-    def test_only_trailing_number_counts(self):
-        # A number mid-name is prefix; with nothing trailing the name is unnumbered.
+    def test_keyword_number_wins_over_other_numbers(self):
         items = [
-            ("Part 2 Lecture 5", "lecture"),
-            ("Lecture 3", "lecture"),
-            ("2024 review", "lecture"),
+            ("CS 101 Lecture 7", "lecture"),
+            ("Lecture 3 (part b)", "lecture"),
+            ("סיכום 2024", "lecture"),
+            ("Intro 4", "lecture"),
         ]
-        assert _order(items) == ["Lecture 3", "Part 2 Lecture 5", "2024 review"]
+        assert _order(items) == [
+            "Lecture 3 (part b)",
+            "Intro 4",
+            "CS 101 Lecture 7",
+            "סיכום 2024",
+        ]
 
     def test_unnumbered_after_numbered_by_name(self):
         items = [

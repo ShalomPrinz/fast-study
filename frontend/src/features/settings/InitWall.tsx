@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { toAiProvider } from '@/features/lectures/utils/aiChat'
 import { AuthStatusProvider } from '@/features/downloads/contexts/AuthStatusContext'
@@ -20,6 +20,7 @@ import DataRootField from './components/DataRootField'
 import DriveFields from './components/DriveFields'
 import ErrorReportsField from './components/ErrorReportsField'
 import PrivacyPolicyModal from './components/PrivacyPolicyModal'
+import { useNotify } from '@/shared/hooks/useNotify'
 import Tooltip from '@/shared/components/Tooltip'
 import LanguageField from './components/LanguageField'
 import MoodleAccountField from './components/MoodleAccountField'
@@ -111,18 +112,24 @@ export default function InitWall({ stored: initial, onDone }: Props) {
   const [askingPrivacy, setAskingPrivacy] = useState(false)
   const browser = useBrowserPrereq()
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const opts = await fetchConfigOptions()
-        setOptions(opts)
-        setForm((f) => ({ ...f, geminiModel: f.geminiModel || (opts.geminiModels[0]?.id ?? '') }))
-      } catch {
-        // A downed service is already toasted centrally by the http client.
-      }
+  // Refetched on every settings notify while missing, so a backend that returns after boot fills in.
+  const optionsLoaded = useRef(false)
+  const loadOptions = useCallback(async () => {
+    if (optionsLoaded.current) return
+    try {
+      const opts = await fetchConfigOptions()
+      optionsLoaded.current = true
+      setOptions(opts)
+      setForm((f) => ({ ...f, geminiModel: f.geminiModel || (opts.geminiModels[0]?.id ?? '') }))
+    } catch {
+      // The http client already reports a downed service; the next notify retries.
     }
-    void load()
   }, [])
+
+  useEffect(() => {
+    void loadOptions()
+  }, [loadOptions])
+  useNotify(() => void loadOptions(), ['settings'])
 
   const missing = missingEntries({
     geminiKey: form.geminiApiKey,
@@ -223,8 +230,9 @@ export default function InitWall({ stored: initial, onDone }: Props) {
                 </p>
                 <p className="settings-note">
                   <Trans>
-                    Your keys are kept only on this computer, encrypted by Windows. FastStudy has no
-                    servers of its own — each key is sent only to the service it belongs to.
+                    Your keys are kept only on this computer, encrypted by your computer's secure
+                    storage. FastStudy has no servers of its own — each key is sent only to the
+                    service it belongs to.
                   </Trans>
                 </p>
                 {keyField(
