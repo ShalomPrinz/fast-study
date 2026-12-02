@@ -47,5 +47,8 @@ or "centred", and screenshot every row/card shape at more than one width.
 The user checks frontend work by querying the live DOM over CDP in the real Electron app, so a new UI
 state — a notice, a disabled control, an empty state — needs a stable selector, named in the report of the
 change. Prefer an existing `id` (`#key-gemini`); otherwise add a modifier class
-(`.settings-note--no-key-storage`). `data-testid` is reserved for the smoke suite's contract
-([ARCHITECTURE.md](ARCHITECTURE.md) §Smoke-suite test ids).
+(`.settings-note--no-key-storage`).
+
+`data-testid` exists only for ids `delivery/smoke/` asserts ([ARCHITECTURE.md](ARCHITECTURE.md)
+§Smoke-suite test ids). Never add one for a unit test, a harness e2e spec, a CDP check, or because a
+brief asks; use an `id` or modifier class. Harness specs may read an existing smoke id, never cause a new one.
