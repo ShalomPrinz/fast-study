@@ -136,6 +136,12 @@ jobs:
           sudo apt-get install -y --no-install-recommends binutils-mingw-w64-x86-64 gcc-mingw-w64-x86-64-win32 mingw-w64-x86-64-dev nasm make
           bash delivery/ffmpeg-win.sh "$PWD/ffmpeg-build"
 
+      # Only the objdump below needs this on a cache hit; the heavy toolchain stays in the build step.
+      - name: Install objdump
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils-mingw-w64-x86-64
+
       # What a Linux box can prove; build-win runs the binary. Nothing but Windows' own DLLs may be
       # imported, and the configuration stays LGPL 2.1. A restored binary is checked too.
       - name: Check ffmpeg
