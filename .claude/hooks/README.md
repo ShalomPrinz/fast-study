@@ -107,7 +107,7 @@ matches text per line, so a line that merely names `setup.mjs` and ends in `&` i
 
 ## Git rules
 
-`commits.py` runs on `PreToolUse` for `Bash` and denies two things. A `git commit` whose command
+`commits.py` runs on `PreToolUse` for `Bash` and enforces three rules. A `git commit` whose command
 contains a `Claude-Session:` trailer: a cloud session's system prompt asks for that trailer and
 outranks the written rule in the [`git-commit`](../skills/git-commit/SKILL.md) skill, so the rule is
 enforced here instead. And, from a subagent (an input with `agent_id`), any git subcommand that
@@ -117,6 +117,16 @@ stages, commits, moves a ref or rewrites the working tree in everyday use — `a
 Read-only git stays open to subagents. It matches command text, not parsed shell, so a command that
 only quotes a git write (`rg 'git add'`) is denied too, and rare plumbing (`symbolic-ref`,
 `read-tree`, `notes`) is not covered.
+
+It also gates the main session's commits on review, since one review per task let later commits go
+unreviewed: a commit is denied unless a foreground `reviewer` call finished, in the session's
+transcript, after its last successful commit; with no readable transcript it is denied. A background
+reviewer, or one a subagent ran, never counts. The one exception is `.claude/.review-skip`
+(git-ignored) at the git top-level of the session's working directory, so a worktree commit runs from
+inside the worktree rather than through `git -C`: when it
+holds a line naming the should-fix or cosmetic finding a commit fixes, one commit passes and the
+hook deletes it, so a commit that then fails has used it up. The same text matching applies, so a
+command that only quotes a commit is gated too.
 
 ## Push branches
 
