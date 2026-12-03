@@ -1,6 +1,6 @@
 ---
 name: pdf-debug
-description: Fix rendering defects the user found in their real lecture/recitation summary PDFs. Use when the user says to fix PDF issues and gives a list of lectures, each with a snippet of text the defect is near. Analyses and groups the issues by root cause, stops for approval, then fixes each group through its own orchestrator subagent.
+description: Fix rendering defects the user found in their real lecture/recitation summary PDFs. Use when the user says to fix PDF issues and gives a list of lectures, each with a snippet of text the defect is near. Analyses and groups the issues by root cause, stops for approval, then fixes each group in turn through backend-dev, the reviewer and a commit.
 ---
 
 The user reads the app's summary PDFs on Windows and reports defects as a loose list: a lecture name (course and number abbreviated or wrong — "אותה הרצאה" may not be the same one) and a short snippet of Hebrew/English text the defect sits near. The defect itself is not described; you find it.
@@ -27,26 +27,10 @@ Do it yourself, not in subagents: it is a few greps and image reads, and you nee
 
 ## Phase 2 — fix (after approval)
 
-Groups run **one at a time**, in order: they usually touch the same `backend/pipeline/pdf/` files and the LaTeX golden, so parallel runs collide. For each group, launch one `general-purpose` agent as that group's orchestrator, with this brief (fill the brackets; paste the group's section of `issues.md` verbatim):
+Groups run **one at a time**, in order, and the main session drives each one itself: they usually touch the same `backend/pipeline/pdf/` files and the LaTeX golden, so parallel runs collide. For each group:
 
-```
-You orchestrate the fix for one group of PDF rendering defects. Repo: /home/shalom/fast_study. You write no code yourself.
-Group: <the group's section from issues.md, verbatim>
-Affected summaries (read-only): <paths>; issues.md: <path>.
-1. Launch backend-dev with a brief in the delegate skill's format (.claude/skills/delegate/SKILL.md):
-   Goal: fix the root cause above. Do: fix it in the named helper; add regression tests in the
-   helper's class under backend/tests/pipeline/pdf/ using each reported markdown line, plus the
-   neighbouring cases the rule must keep (BIDI.md lists them); re-bless the golden only if its diff
-   is the intended change and say so; update backend/docs/BIDI.md (or PDF.md) for the changed rule.
-   Verify: `cd backend && uv run pytest tests/ -q` green; for each affected summary run
-   .claude/skills/pdf-debug/scripts/rerender.py then crop.py on the anchor and Read the PNG to
-   confirm the defect is gone and nothing nearby regressed.
-2. Launch reviewer on the uncommitted diff. For each blocking finding, launch a fresh backend-dev
-   with the finding, then reviewer again on that fix, until none block.
-3. Commit with the git-commit skill (.claude/skills/git-commit/SKILL.md) — the user authorised this
-   orchestrator to commit. Stage only this group's files; leave the user's untracked files alone.
-4. Report in 150 words or fewer: commit hash and subject, tests added, the crops checked
-   (paths), reviewer findings and how each was resolved, anything left open.
-```
+1. **backend-dev.** Launch it with a brief written by the [`delegate`](../delegate/SKILL.md) skill. Context: the group's section of `issues.md` verbatim, the affected summaries (read-only) and the `issues.md` path. Do: fix the root cause in the named helper; add regression tests in the helper's class under `backend/tests/pipeline/pdf/` using each reported markdown line, plus the neighbouring cases the rule must keep (`backend/docs/BIDI.md` lists them); re-bless the golden only if its diff is the intended change, and say so; update `backend/docs/BIDI.md` (or `PDF.md`) for the changed rule. Verify: `cd backend && uv run pytest tests/ -q` green; for each affected summary, `.claude/skills/pdf-debug/scripts/rerender.py` then `crop.py` beside it on the anchor (usage above; out dirs under `<scratchpad>/pdf-debug/`), and Read the PNG to confirm the defect is gone and nothing nearby regressed.
+2. **Check the crops yourself.** Read the PNGs backend-dev names: unlike most delegated work, a rendering fix is proven only by the picture, not by its report.
+3. **Commit** with the [`git-commit`](../git-commit/SKILL.md) skill: reviewer on the diff, a fresh backend-dev per blocking finding and reviewer again on that fix, then one commit staging only this group's files and leaving the user's untracked files alone.
 
-After each orchestrator returns, check `git log -1 --stat` and `git status --short`, then launch the next group. Report once at the end: one line per group with its commit, plus anything left open. The stored PDFs in the data dir stay stale until the user re-runs the PDF step in the app — say so.
+Then start the next group. Report once at the end: one line per group with its commit, the tests added, the crops checked and anything left open. The stored PDFs in the data dir stay stale until the user re-runs the PDF step in the app — say so.
