@@ -808,6 +808,8 @@ function createWindow(checks) {
     captureState();
     if (lastWindowState) windowState.save(lastWindowState);
   });
+  // The OS preference, not app.getLocale(): the latter resolves against the shipped packs and would report en-US for French.
+  const osLocale = () => app.getPreferredSystemLanguages()[0] || app.getLocale();
   // The app's bridge; the URLs are filled in by the time the window navigates to the frontend.
   ipcMain.on('faststudy:config', (event) => {
     event.returnValue = {
@@ -815,7 +817,7 @@ function createWindow(checks) {
       secret: SECRET,
       checks,
       version: app.getVersion(),
-      locale: app.getLocale(),
+      locale: osLocale(),
       defaultDataRoot: DEFAULT_DATA_ROOT,
       errorReports: reportsOn(),
       packaged: app.isPackaged,

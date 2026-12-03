@@ -117,7 +117,7 @@ export function noMediaRequest(url) {
 /**
  * Show the window until the player shows with no captcha frame, handing a bare gate to `passGate`;
  * `zoom_captcha_timeout` after solveMs. The state clears and the window hides however it ends.
- * @param {import('playwright').Page} page
+ * @param {import('playwright-core').Page} page
  * @param {string} url  the share
  * @param {() => Promise<unknown>} passGate  submits the stored passcode (throws PasscodeError)
  */

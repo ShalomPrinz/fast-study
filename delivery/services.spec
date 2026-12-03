@@ -1,9 +1,13 @@
 # PyInstaller spec for `services`, the one-dir bundle holding both Python services, picked by entry.py's
 # argv[1]; built from backend/'s environment, paths off SPECPATH — see docs/RELEASE.md.
 
+import sys
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_data_files
+
+# GNU strip off the runner's PATH would rewrite MSVC-built, Authenticode-signed DLLs; PyInstaller has no Windows guard.
+_STRIP = sys.platform != "win32"
 
 _REPO = Path(SPECPATH).parent  # noqa: F821 — SPECPATH is injected by PyInstaller
 _BACKEND = _REPO / "backend"
@@ -38,7 +42,25 @@ hiddenimports = [
     "uvicorn.lifespan.off",
     "uvicorn.loops.auto",
     "uvicorn.loops.asyncio",
-    "uvicorn.loops.uvloop",
+]
+
+# Dead weight no service reaches: uvloop (loops.auto falls back to asyncio), optional uvicorn extras, the
+# setuptools family, and Pillow's AVIF/Tk/Qt/Grab pieces (figures open only png/jpg/jpeg/gif).
+EXCLUDES = [
+    "uvloop",
+    "yaml",
+    "watchfiles",
+    "setuptools",
+    "pkg_resources",
+    "pydoc_data",
+    "tkinter",
+    "_tkinter",
+    "PIL._avif",
+    "PIL.AvifImagePlugin",
+    "PIL._imagingtk",
+    "PIL.ImageTk",
+    "PIL.ImageQt",
+    "PIL.ImageGrab",
 ]
 
 a = Analysis(  # noqa: F821
@@ -52,6 +74,9 @@ a = Analysis(  # noqa: F821
     ],
     datas=datas,
     hiddenimports=hiddenimports,
+    excludes=EXCLUDES,
+    # -OO: no asserts, no docstrings; nothing in the services or their deps reads either at runtime.
+    optimize=2,
 )
 
 # The app builds one client — build("drive", "v3") in backend/pipeline/upload_to_drive.py, which
@@ -94,11 +119,13 @@ exe = EXE(  # noqa: F821
     # Console, not windowed: the launcher reads the FASTSTUDY_PORT line off stdout, and tool spawns (no
     # CREATE_NO_WINDOW) stay hidden only by sharing this console, which windowsHide hides for console exes.
     console=True,
+    strip=_STRIP,
 )
 
 coll = COLLECT(  # noqa: F821
     exe,
     a.binaries,
     a.datas,
+    strip=_STRIP,
     name="services",
 )

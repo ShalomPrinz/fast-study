@@ -11,8 +11,8 @@ const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
  */
 export class BrowserSession {
   /**
-   * @param {() => Promise<import('playwright').Browser>} launch  profile-specific launcher
-   * @param {{ opened?: (browser: import('playwright').Browser) => void }} [hooks]  `opened` runs once per launched browser, after its page exists
+   * @param {() => Promise<import('playwright-core').Browser>} launch  profile-specific launcher
+   * @param {{ opened?: (browser: import('playwright-core').Browser) => void }} [hooks]  `opened` runs once per launched browser, after its page exists
    */
   constructor(launch, { opened } = {}) {
     this._launch = launch;

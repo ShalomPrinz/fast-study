@@ -40,7 +40,7 @@ describe('the stored language', () => {
   })
 })
 
-// The packaged app takes its language from the OS, which reaches the renderer as `app.getLocale()`
+// The packaged app takes its language from the OS, which reaches the renderer as `app.getPreferredSystemLanguages()[0]`
 // on the preload bridge. jsdom's `navigator.language` is `en-US`, so a Hebrew bridge locale
 // resolving to `he` is the whole proof that the bridge outranks the browser.
 describe('the OS locale off the bridge', () => {
@@ -56,7 +56,7 @@ describe('the OS locale off the bridge', () => {
     expect(initialLocale()).toBe('en')
   })
 
-  // Chromium's `app.getLocale()` answers `''` when it cannot determine one, and `resolveLocale`
+  // The bridge locale can be `''` when it cannot determine one, and `resolveLocale`
   // reads an empty language as Hebrew — so an unanswered bridge has to fall through to the browser.
   it('falls through to the browser when the OS reports no locale', () => {
     setBridgeLocale('')

@@ -23,11 +23,13 @@ env:
   FFMPEG_VERSION: '9.1'
   # Pinned so the bootloader check below compares against the same version's stock wheel.
   PYINSTALLER_VERSION: '6.22.3'
-  # The macOS ffmpeg is built from source at FFMPEG_VERSION with this LAME, both tarballs pinned by
-  # sha256 — delivery/docs/RELEASE.md#the-macos-ffmpeg.
+  # Both ffmpegs are built from source at FFMPEG_VERSION with this LAME and zlib (the Windows one only),
+  # every tarball pinned by sha256 — delivery/docs/RELEASE.md#the-ffmpeg-builds.
   FFMPEG_SHA256: 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
   LAME_VERSION: '3.100'
   LAME_SHA256: ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e
+  ZLIB_VERSION: '1.3.1'
+  ZLIB_SHA256: 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
   STAGE: delivery/stage
 
 jobs:
@@ -105,8 +107,73 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "shipping extension $version against ${latest:-no previous release}"
 
+  # The Windows ffmpeg, cross-compiled with mingw on Linux — a cold build is minutes there against a
+  # slow MSYS2 setup on the Windows runner, and a cache hit costs seconds. build-win runs the result.
+  ffmpeg-win:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # Keyed by everything that shapes the binary: the three versions and the script. The runner image's
+      # mingw toolchain is not a key, so a toolchain bump never rebuilds a cached binary.
+      - name: Restore the ffmpeg build
+        id: ffmpeg-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ffmpeg-build/out
+          key: ffmpeg-windows-x64-${{ env.FFMPEG_VERSION }}-lame${{ env.LAME_VERSION }}-zlib${{ env.ZLIB_VERSION }}-${{ hashFiles('delivery/ffmpeg-win.sh') }}
+
+      - name: Build ffmpeg
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils-mingw-w64-x86-64 gcc-mingw-w64-x86-64-win32 mingw-w64-x86-64-dev nasm make
+          bash delivery/ffmpeg-win.sh "$PWD/ffmpeg-build"
+
+      # Only the objdump below needs this on a cache hit; the heavy toolchain stays in the build step.
+      - name: Install objdump
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils-mingw-w64-x86-64
+
+      # What a Linux box can prove; build-win runs the binary. Nothing but Windows' own DLLs may be
+      # imported, and the configuration stays LGPL 2.1. A restored binary is checked too.
+      - name: Check ffmpeg
+        run: |
+          set -eu
+          ff=ffmpeg-build/out/ffmpeg.exe
+          imports=$(x86_64-w64-mingw32-objdump -p "$ff" | awk '/DLL Name:/ {print tolower($3)}' | sort -u)
+          echo "$imports"
+          [ -n "$imports" ] || { echo "::error::objdump lists no imports for ffmpeg.exe"; exit 1; }
+          foreign=$(echo "$imports" | grep -E '^(lib|zlib)' || true)
+          [ -z "$foreign" ] || { echo "::error::ffmpeg.exe imports non-system DLLs: $foreign"; exit 1; }
+          if strings -a "$ff" | grep -E -- '--enable-(gpl|nonfree|version3)'; then
+            echo "::error::ffmpeg is configured beyond LGPL 2.1"; exit 1
+          fi
+          ls -l "$ff"
+
+      # After the checks, so a binary that failed them is never the one a later run restores.
+      - name: Save the ffmpeg build
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ffmpeg-build/out
+          key: ${{ steps.ffmpeg-cache.outputs.cache-primary-key }}
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ffmpeg-win
+          path: ffmpeg-build/out/ffmpeg.exe
+          if-no-files-found: error
+
   build-win:
-    needs: version
+    needs: [version, ffmpeg-win]
     runs-on: windows-latest
     permissions:
       contents: read
@@ -162,16 +229,41 @@ jobs:
           nohup bash -c 'uv run python ../delivery/prime_cache.py "../$STAGE/latex"; echo $? > "$RUNNER_TEMP/prime.exit.tmp"; mv "$RUNNER_TEMP/prime.exit.tmp" "$RUNNER_TEMP/prime.exit"' > "$RUNNER_TEMP/prime.log" 2>&1 < /dev/null &
           echo "prime started as pid $!, logging to $RUNNER_TEMP/prime.log"
 
-      # Nothing spawns ffprobe, so the ffmpeg zip's second binary — 105MB unpacked — stays behind.
-      - name: Download ffmpeg and yt-dlp
+      - name: Download yt-dlp
         run: |
-          base=https://github.com
-          curl -fsSL --retry 5 --retry-delay 10 -o downloads/ffmpeg.zip "$base/GyanD/codexffmpeg/releases/download/$FFMPEG_VERSION/ffmpeg-$FFMPEG_VERSION-essentials_build.zip"
           # Unpinned on purpose: yt-dlp rots as YouTube changes signatures, so a build ships the
           # newest one and the app self-updates from there.
-          curl -fsSL --retry 5 --retry-delay 10 -o "$STAGE/bin/yt-dlp.exe" "$base/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe"
-          7z x -y -o"downloads/ffmpeg" "downloads/ffmpeg.zip" > /dev/null
-          cp "downloads/ffmpeg/ffmpeg-$FFMPEG_VERSION-essentials_build/bin/ffmpeg.exe" "$STAGE/bin/"
+          curl -fsSL --retry 5 --retry-delay 10 -o "$STAGE/bin/yt-dlp.exe" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: ffmpeg-win
+          path: ffmpeg-win
+
+      # Run here because only Windows can: the binary starts, stays LGPL with the encoder, TLS and zlib
+      # the app needs, and imports only what Windows has without a VC++ redistributable (the smoke suite's own PE reader).
+      - name: Check ffmpeg
+        run: |
+          set -eu
+          ff=ffmpeg-win/ffmpeg.exe
+          if "$ff" -hide_banner -version | grep -E -- '--enable-(gpl|nonfree|version3)'; then
+            echo "::error::ffmpeg is configured beyond LGPL 2.1"; exit 1
+          fi
+          "$ff" -hide_banner -encoders | grep libmp3lame || { echo "::error::ffmpeg has no libmp3lame encoder"; exit 1; }
+          "$ff" -hide_banner -protocols | grep -x '[[:space:]]*https' || { echo "::error::ffmpeg has no https protocol"; exit 1; }
+          "$ff" -hide_banner -decoders | grep -E '^ [A-Z.]{6} zlib ' || { echo "::error::ffmpeg is built without zlib"; exit 1; }
+          probe=$(mktemp -d)
+          cp "$ff" "$probe/"
+          node --input-type=module -e '
+            import path from "node:path";
+            import { importedDlls, unresolvedImports } from "./delivery/smoke/lib/pe.js";
+            const dir = process.argv[1];
+            const system32 = path.join(process.env.SystemRoot || "C:\\Windows", "System32");
+            console.log([...new Set(importedDlls(path.join(dir, "ffmpeg.exe")).map((d) => d.toLowerCase()))].join(" "));
+            const { failures } = unresolvedImports(dir, system32);
+            if (failures.length) { console.error(`::error::ffmpeg.exe imports DLLs Windows lacks: ${failures.flatMap((f) => f.missing)}`); process.exit(1); }
+          ' "$probe"
+          cp "$ff" "$STAGE/bin/ffmpeg.exe"
           ls -l "$STAGE/bin"
 
       # The one build input that is not committed: it is gitignored so the client secret never
@@ -549,6 +641,17 @@ jobs:
           for tool in bin/ffmpeg bin/pandoc bin/tectonic bin/yt-dlp services/faststudy-services; do
             [ -x "$APP/Contents/Resources/$tool" ] || { echo "::error::$tool lost its exec bit in the bundle"; ls -l "$APP/Contents/Resources/$(dirname "$tool")"; exit 1; }
           done
+
+      # electron-builder's dmg is zlib-compressed; ULMO (LZMA) is smaller. The app inside keeps its bytes.
+      - name: Recompress the dmg with LZMA
+        working-directory: electron/dist
+        run: |
+          set -eu
+          before=$(stat -f %z FastStudy-mac-arm64.dmg)
+          hdiutil convert FastStudy-mac-arm64.dmg -format ULMO -o FastStudy-mac-arm64.ulmo.dmg
+          mv FastStudy-mac-arm64.ulmo.dmg FastStudy-mac-arm64.dmg
+          after=$(stat -f %z FastStudy-mac-arm64.dmg)
+          echo "dmg: $before bytes -> $after bytes (saved $((before - after)))" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Unsigned code does not run on arm64 macOS: the bundle's seal, then every Mach-O inside it.
       - name: Check every signature

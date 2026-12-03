@@ -86,7 +86,7 @@ export class ZoomExtractor extends VideoExtractor {
   /**
    * DOWNLOAD PHASE: open the share, clear the passcode gate, sniff the `.mp4`(s).
    * Returns 1-or-2 captures (a share can hold two recordings); core.js splits the name.
-   * @param {import('playwright').Page} page
+   * @param {import('playwright-core').Page} page
    * @param {import('./VideoExtractor.js').Recording} rec
    * @param {{ passcode?: string|null, onCaptchaSolved?: () => void }} [opts]  passcode resolved per
    *   course/lecture upstream; onCaptchaSolved runs when an on-screen wait ended with the player
@@ -145,7 +145,7 @@ export class ZoomExtractor extends VideoExtractor {
    * no gate). Throws PasscodeError so the caller can steer the user to enter/fix it:
    * `missing` (gate present, no passcode) up front; `incorrect` (gate never clears). → 'captcha'
    * instead when the gate outlasts its attempts under a visible captcha frame, which a wrong code is not.
-   * @param {import('playwright').Page} page
+   * @param {import('playwright-core').Page} page
    * @param {string|null|undefined} passcode
    * @returns {Promise<'none'|'cleared'|'captcha'>}
    */
@@ -181,7 +181,7 @@ export class ZoomExtractor extends VideoExtractor {
   /**
    * Does the player expose more than one clip? The `.vjs-multiple-clip-control`
    * strip renders "Total N Recordings" only for multi-clip shares.
-   * @param {import('playwright').Page} page
+   * @param {import('playwright-core').Page} page
    * @returns {Promise<boolean>}
    */
   async #hasMultipleClips(page) {
@@ -197,9 +197,9 @@ export class ZoomExtractor extends VideoExtractor {
   /**
    * Advance to the next clip (the "Go Forward to next clip" control) and sniff a
    * DISTINCT .mp4. Only kept when it's genuinely a different stream.
-   * @param {import('playwright').Page} page
+   * @param {import('playwright-core').Page} page
    * @param {Set<string>} seen  keys of already-captured .mp4s
-   * @returns {Promise<import('playwright').Request|null>}
+   * @returns {Promise<import('playwright-core').Request|null>}
    */
   async #captureSecond(page, seen) {
     const wait = page

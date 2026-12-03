@@ -18,6 +18,11 @@
   "build": {
     "appId": "com.faststudy.app",
     "productName": "FastStudy",
+    "electronLanguages": [
+      "en-US",
+      "he"
+    ],
+    "afterPack": "scripts/afterPack.js",
     "directories": {
       "output": "dist"
     },

@@ -25,9 +25,11 @@ Anyway in System Settings. Unsigned code does not run at all on arm64 macOS, so 
 `codesign --verify --deep --strict` passes on the bundle and `smoke/lib/macho.js` verifies every
 Mach-O inside it, each native one (`MacOS/`, `bin/`, `services/`) carrying an arm64 slice — a
 Mac with Rosetta runs an x86_64 one, a user's Mac may have none. Everything is staged before `npm run dist:mac`, which seals
-the bundle; a file changed afterwards breaks the signature.
+the bundle; a file changed afterwards breaks the signature. The dmg is then recompressed in place with
+`hdiutil convert -format ULMO` (LZMA, macOS 10.15+) for a smaller download; the app inside is unchanged, the dmg is
+unsigned, and the step prints the before and after sizes to the run summary.
 
-Both builds `need` the small `version` job (ubuntu) and nothing else: it reads the app version, the previous version and the
+Both builds `need` the small `version` job (ubuntu), and `build-win` also the `ffmpeg-win` compile ([below](#the-ffmpeg-builds)): `version` reads the app version, the previous version and the
 extension version once, so both platforms ship one version and `extension-version.txt` stays one file, and neither build waits on the other.
 The frontend is built again there with the same inputs, the freeze uses PyInstaller's stock
 bootloader (the Windows job compiles its own only for Defender), and the LaTeX cache is primed on
@@ -188,7 +190,7 @@ moving one re-opens that measurement, so surface it rather than bump it:
   both move together ([`backend/docs/PDF.md`](../../backend/docs/PDF.md#the-pandoc-pin-and-the-template));
   a move also re-opens the sink ([LATEX.md](LATEX.md#kitchen-sinkmd)). Its `pandoc.exe` is 239MB
   unpacked; pinning 3.13 over 2.9 makes the installer 14MB larger.
-- **ffmpeg 9.1** — pinned only so a build is reproducible; bump it for upstream security fixes.
+- **ffmpeg 9.1** (with LAME 3.100 and, on Windows, zlib 1.3.1) — built from sha256-pinned source on both platforms, pinned only so a build is reproducible; bump it for upstream security fixes.
 - **PyInstaller 6.22.3** — installed from its sdist with the bootloader compiled by MSVC on the
   runner, because Defender quarantines the stock prebuilt one, which malware shares. The sdist
   still carries the stock `run.exe`, so the freeze step fails if ours hashes equal to the
@@ -201,6 +203,28 @@ moving one re-opens that measurement, so surface it rather than bump it:
 macOS takes the same pins as official darwin-arm64 releases —
 `tectonic-0.17.0-aarch64-apple-darwin.tar.gz`, `pandoc-3.13-arm64-macOS.zip` and the unpinned,
 universal `yt-dlp_macos` — except ffmpeg.
+
+### The ffmpeg builds
+
+Both platforms ship an ffmpeg compiled here, LGPL 2.1, every native codec, format and filter. The
+Windows one is about 30MB unpacked, against 110.6MB for a GPLv3 "essentials" build of external libs
+the app never uses.
+
+**Windows.** `ffmpeg-win.sh` cross-compiles with mingw-w64 on an `ubuntu-24.04` job, `ffmpeg-win`,
+that `build-win` needs and takes `ffmpeg.exe` from as an artifact. Cross over MSYS2 on the Windows
+runner because a Linux compile is faster, needs no MSYS2 bootstrap and a cache hit costs seconds; the
+cost is that the Windows job waits for it, which only a cold build (minutes) makes noticeable. Cached
+under `ffmpeg-windows-x64-<ffmpeg>-lame<lame>-zlib<zlib>-<hash of the script>`, saved only after the
+Linux checks pass. LAME and zlib are built static first (tarballs pinned by sha256, zlib from its
+GitHub release); the toolchain is the runner image's `gcc-mingw-w64-x86-64-win32`, so there is no
+`libwinpthread` or `libgcc_s` to ship, and `-static` leaves only Windows' own DLLs. The configure
+line is the table below with `--arch=x86_64 --target-os=mingw32 --cross-prefix=x86_64-w64-mingw32-
+--pkg-config=false --enable-static`, `--enable-schannel` in place of `--enable-securetransport` (TLS
+through Windows' own SChannel) and `-static` in the link flags. `ffmpeg-win` checks the PE imports with
+`objdump -p` and the configuration string for the licence flags; `build-win` then runs the binary
+(`-encoders` libmp3lame, `-protocols` https, `-decoders` zlib, no licence flag) and reads its imports
+with the smoke suite's `lib/pe.js`, requiring each to be in System32 or an API set. The smoke suite's
+test 2 covers the same for the installed tree.
 
 ### The macOS ffmpeg
 
@@ -252,6 +276,13 @@ rules are [`delivery/CLAUDE.md`](../CLAUDE.md#the-frozen-bundles-invariants); th
   collect pdfium (about 11MB with Pillow, on Linux) and the `version.json` read at import; PyInstaller's
   `hook-PIL.Image` collects the lazily imported `*ImagePlugin`s. The backend imports both at boot,
   so a lost library fails smoke test 3, not a user's first figure.
+- **Excludes, `optimize=2` and `strip`.** `excludes` drops what nothing reaches: `uvloop` (uvicorn's
+  `loops.auto` falls back to asyncio, so it is not a hidden import either), `yaml`, `watchfiles`, the
+  `setuptools`/`pkg_resources` family, `pydoc_data`, `tkinter`, and Pillow's AVIF, Tk, Qt and Grab
+  modules (figures open only png/jpg/jpeg/gif). `optimize=2` is `-OO`: the services and their deps
+  neither read `__doc__` nor rely on `assert`. `strip` on EXE and COLLECT shrinks Linux and macOS
+  binaries; it is off on Windows, where GNU strip would break the MSVC DLLs' signatures. On macOS it
+  runs before the signing in build.yml. Linux freeze: 98 to 62MB.
 - **UTF-8 mode** (`X utf8=1`): piped stdio on Windows otherwise takes the ANSI codepage, and a Hebrew
   log line reaches `launch.log` escaped or not at all.
 - **`console=True`**: the launcher reads the port line off stdout, and tool spawns stay hidden by
@@ -268,7 +299,7 @@ and the build fails if a tool or `faststudy-services` lost its exec bit on the w
 
 `auto` and `server` stage under `downloader/` beside the workspace's one hoisted `node_modules`, so
 the installer carries a single copy of their shared dependencies; the workspace's links to its own
-packages are dropped. It refuses to finish if a `@faststudy/*` dependency is a symlink: `file:` deps
+packages are dropped, along with every `*.md` except license and notice files, and `playwright-core/lib/vite` (its trace viewer, recorder and report UIs, which `auto` never loads; `prune.mjs`'s `prunedModule`). It refuses to finish if a `@faststudy/*` dependency is a symlink: `file:` deps
 install as links by default, and a link into `lib/` dangles once the tree leaves the repo — so
 `downloader/.npmrc` sets `install-links`.
 

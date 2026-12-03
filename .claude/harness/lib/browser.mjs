@@ -1,4 +1,4 @@
-// The headless browser the session driver and the self-check both launch. Playwright comes from
+// The headless browser the session driver and the self-check both launch. Playwright (core) comes from
 // downloader/auto/, the one service that already installs it, so the harness adds no dependency.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -9,7 +9,7 @@ import { probe, wrapperScript } from './netns.mjs';
 import { unixToTcp } from './relay.mjs';
 
 const { chromium } = createRequire(path.join(REPO_ROOT, 'downloader', 'auto', 'package.json'))(
-  'playwright',
+  'playwright-core',
 );
 
 // localhost, never 127.0.0.1: a dev service's CORS allowlist takes any localhost port and no other host.

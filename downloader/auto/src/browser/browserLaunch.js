@@ -8,11 +8,11 @@ export const COMMON_LAUNCH_ARGS = ['--mute-audio'];
  * The launcher without stealth, for the headed token grab. The user's Chrome or Edge, falling back
  * to bundled Chromium. The zoom launcher is zoomBrowser.js.
  * @param {{ headless: boolean }} opts
- * @returns {Promise<import('playwright').Browser>}
+ * @returns {Promise<import('playwright-core').Browser>}
  */
 export async function launchBrowser(opts) {
   const args = [...COMMON_LAUNCH_ARGS, ...(opts.args ?? [])];
-  const { chromium } = await import('playwright');
+  const { chromium } = await import('playwright-core');
   let channelErr;
   try {
     const { channel } = await resolveBrowserChannel();
@@ -34,11 +34,11 @@ export async function launchBrowser(opts) {
  * challenge window, whose bot-manager clearance lives in that profile (docs/MOODLE.md).
  * @param {string} dir
  * @param {{ headless: boolean, args?: string[], viewport?: null }} opts
- * @returns {Promise<import('playwright').BrowserContext>}
+ * @returns {Promise<import('playwright-core').BrowserContext>}
  */
 export async function launchPersistentBrowser(dir, opts) {
   const args = [...COMMON_LAUNCH_ARGS, ...(opts.args ?? [])];
-  const { chromium } = await import('playwright');
+  const { chromium } = await import('playwright-core');
   let channelErr;
   try {
     const { channel } = await resolveBrowserChannel();

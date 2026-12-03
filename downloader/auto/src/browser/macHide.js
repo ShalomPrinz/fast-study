@@ -62,7 +62,7 @@ export async function browserPid(browser) {
 /**
  * `{ hide(), show() }` for one browser instance, `show` unhiding and activating it; never rejects.
  * Changes run one at a time in call order, so a hide asked for mid-show lands after it.
- * @param {import('playwright').Browser} browser
+ * @param {import('playwright-core').Browser} browser
  */
 export function macHider(browser) {
   let warned = false;

@@ -181,7 +181,9 @@ export async function openEditor(page) {
 
 // Chromium cut off from the internet, one context with the locale and `storage` entries preset.
 export async function launchBrowser({ viewport, deviceScaleFactor, locale, storage = {} }) {
-  const { chromium } = createRequire(path.join(REPO, 'downloader/auto/package.json'))('playwright');
+  const { chromium } = createRequire(path.join(REPO, 'downloader/auto/package.json'))(
+    'playwright-core',
+  );
   const browser = await chromium.launch({
     executablePath: installedChromium(),
     args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'],

@@ -12,7 +12,7 @@ workspaces of `downloader/`, which installs them into one shared `node_modules`.
 
 ```bash
 (cd .. && npm ci)   # from downloader/: installs auto and server together
-npx playwright install chromium
+npx playwright-core install chromium
 ```
 
 **Google Chrome or Microsoft Edge is required** — every browser here launches whichever

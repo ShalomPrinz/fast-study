@@ -428,7 +428,7 @@ with `MoodleMobile` appended comes from it.
 **Live checks.** Only the user runs them, on Windows, never this repo's tests (they stub `fetch` and
 Playwright, see `test/challenge.test.js`). A check closes FastStudy first, uses a fresh temporary
 profile rather than `moodle-profile`, runs as `ELECTRON_RUN_AS_NODE=1` FastStudy.exe importing the
-installed `resources\auto\node_modules\playwright`, waits 30 s between requests with no loops or
+installed `resources\downloader\node_modules\playwright-core`, waits 30 s between requests with no loops or
 retries, and never prints or writes a token, key or cookie value.
 
 **Run 2 — window state** (Chrome 154 via `launchPersistentContext`, headed, `viewport:null`):

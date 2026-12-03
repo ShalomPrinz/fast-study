@@ -10,8 +10,9 @@ job, which `build.yml` and the dispatch-only `smoke.yml` both call — the latte
 | `services.spec` + `entry.py`        | The PyInstaller one-dir bundle holding `backend/` and `database/`, `argv[1]` |
 | `stage.mjs`                         | Assembles `stage/`, the tree electron-builder ships as `resources/`          |
 | `extension-version.mjs`             | Computes the packaged extension's version against the previous Release       |
-| `prune.mjs`                         | What a pruned copy drops, shared by the two above                            |
+| `prune.mjs`                         | What a pruned copy drops (and a staged node_modules), shared by the two above |
 | `ffmpeg-mac.sh`                     | Compiles the macOS ffmpeg with a static LAME; its flags are RELEASE.md's      |
+| `ffmpeg-win.sh`                     | Cross-compiles the Windows ffmpeg (mingw, static LAME and zlib); RELEASE.md's |
 | `prime_cache.py`                    | Fills tectonic's LaTeX package cache with everything the app can render      |
 | `kitchen-sink.md` + `probe.{png,pdf}` | The document the prime renders and its two figures                         |
 | `cache-supplement.txt`              | Cache files the sink does not pull, added by name                            |
@@ -79,6 +80,6 @@ resolves through `resource_path()`** (`backend/services/resources.py`), never a 
 
 | Doc                                | Covers                                                                          |
 | ---------------------------------- | ------------------------------------------------------------------------------- |
-| [RELEASE.md](docs/RELEASE.md)      | The installer, the macOS app and its ffmpeg, build → test → publish, versions, pins, the frozen bundle, stage |
+| [RELEASE.md](docs/RELEASE.md)      | The installer, the macOS app, both ffmpeg builds, build → test → publish, versions, pins, the frozen bundle, stage |
 | [LATEX.md](docs/LATEX.md)          | Priming the shipped tectonic cache: the sink, the supplement, the baseline      |
 | [SMOKE.md](docs/SMOKE.md)          | The release smoke suite's scope, rules and the macOS suite, what only a runner proves          |
