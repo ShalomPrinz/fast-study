@@ -34,9 +34,9 @@ not drive still has to boot.
 
 ## Step 0 — Ground yourself
 
-Flow agents ground themselves — their brief names the `CLAUDE.md` files, the harness README and the
+Flow agents ground themselves — their brief names the `CLAUDE.md` files, the harness's `CLAUDE.md` and the
 `docs/` pages to read. You need only this skill; do not read service `CLAUDE.md` files, `docs/`
-or the harness README beyond what a failed start sends you to.
+or the harness docs beyond what a failed start sends you to.
 
 Never read the repo-root `.env`. It is permission-denied, it holds real keys, and the harness needs
 nothing from it.
@@ -149,7 +149,7 @@ run as a rolling window of three:
 
 3. When a flow agent reports back, `--down` its stack and start the next flow's.
 
-Never run `brief` yourself: it prints [`brief.md`](../hunt-bugs/brief.md) filled in for that stack
+Never run `brief` yourself: it prints [`brief.md`](../../hunt-bugs/brief.md) filled in for that stack
 and tag — the flow's first setup steps, sweep items, course, browser session, the rules below,
 Step 3 and the fragment format — and that belongs in the agent's context, not yours. Each agent
 writes `<wave>/<tag>/fragments/<tag>.md` and replies with one line. Wait for the completion
