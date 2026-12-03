@@ -16,7 +16,7 @@ Lint, format, typecheck and the services' tests are already verified; do not rer
 
 ## First step: the change preview
 
-Before any check, run `python3 <tree>/.claude/scripts/review_preview.py <paths>` ([.claude/scripts/README.md](../scripts/README.md)). It prints the change set (including untracked files), the owning agent and docs per path, and flags for stale references, changed values, contract surfaces, the invariants trigger, doc hygiene and multi-line comments. Its flags are leads: confirm each against the diff before reporting it, and do not report a flag you have not confirmed. Its invariants trigger line tells you whether check 3 applies.
+Before any check, run `python3 <tree>/.claude/scripts/review_preview.py <paths>` ([.claude/scripts/CLAUDE.md](../scripts/CLAUDE.md)). It prints the change set (including untracked files), the owning agent and docs per path, and flags for stale references, changed values, contract surfaces, the invariants trigger, doc hygiene and multi-line comments. Its flags are leads: confirm each against the diff before reporting it, and do not report a flag you have not confirmed. Its invariants trigger line tells you whether check 3 applies.
 
 ## Checks
 

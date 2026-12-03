@@ -1,4 +1,4 @@
-# Claude Code scripts
+# CLAUDE.md — scripts
 
 Scripts that project agents run themselves; unlike the [hooks](../hooks/CLAUDE.md), the harness never triggers them. Stdlib and git only, read-only, plain `python3`.
 

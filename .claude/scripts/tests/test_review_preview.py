@@ -1,4 +1,4 @@
-"""Tests for review_preview.py, run as a subprocess against a throwaway git repo (.claude/scripts/README.md)."""
+"""Tests for review_preview.py, run as a subprocess against a throwaway git repo (.claude/scripts/CLAUDE.md)."""
 
 from __future__ import annotations
 

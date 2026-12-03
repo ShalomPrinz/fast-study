@@ -1,4 +1,4 @@
-"""Print a Markdown preview of the uncommitted diff for the reviewer; read-only (.claude/scripts/README.md)."""
+"""Print a Markdown preview of the uncommitted diff for the reviewer; read-only (.claude/scripts/CLAUDE.md)."""
 
 from __future__ import annotations
 
