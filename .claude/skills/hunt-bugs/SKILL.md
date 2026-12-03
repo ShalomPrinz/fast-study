@@ -1,9 +1,11 @@
 ---
+name: hunt-bugs
 description: Run the real app offline on the app harness and report every bug found in real user flows.
 argument-hint: [optional flow or area to focus on]
+disable-model-invocation: true
 ---
 
-This command **finds bugs by using the app**, not by reading it. You run the four services and the
+This skill **finds bugs by using the app**, not by reading it. You run the four services and the
 SPA, and take the flows a user takes. Reading code is for _explaining_ a symptom you already
 reproduced — never for predicting one.
 
@@ -18,7 +20,7 @@ wave's brief and findings merge on top. **You do not build a harness; you use th
 you start a flow's stack and spawn its agent, tear the stack down when the agent reports and start
 the next flow, then spawn one merge agent and relay its summary table. You never drive a flow,
 triage an anomaly or read a fragment, a `/health` line or the merged file: each of those lands in a
-subagent's context, so yours holds this command, one line per flow agent, any failed boot's line
+subagent's context, so yours holds this skill, one line per flow agent, any failed boot's line
 and the final table.
 
 Flow agents read this file too. What is theirs is labelled **Flow agents:**, and the hard rules bind
@@ -33,7 +35,7 @@ not drive still has to boot.
 ## Step 0 — Ground yourself
 
 Flow agents ground themselves — their brief names the `CLAUDE.md` files, the harness README and the
-`docs/` pages to read. You need only this command; do not read service `CLAUDE.md` files, `docs/`
+`docs/` pages to read. You need only this skill; do not read service `CLAUDE.md` files, `docs/`
 or the harness README beyond what a failed start sends you to.
 
 Never read the repo-root `.env`. It is permission-denied, it holds real keys, and the harness needs
@@ -221,7 +223,7 @@ When every flow agent has reported, spawn one merge agent (`subagent_type: "gene
 only:
 
 ```
-Do the merge agent's job in Step 4 of .claude/commands/hunt-bugs.md for wave <absolute wave dir>,
+Do the merge agent's job in Step 4 of .claude/skills/hunt-bugs/SKILL.md for wave <absolute wave dir>,
 area <area-or-sweep>, date <YYYY-MM-DD>, wave start <wave start>. <Each failed boot's line.>
 <Each flow skipped, failed or with no fragment, and why.>
 ```
@@ -283,7 +285,7 @@ into it; the next wave starts on a fresh one.
 
 - **No network off loopback.** If `hb refused --since <wave start>` prints anything but
   `no escapes`, stop: something wanted the real internet. Fix the fake, re-run the flow, then judge the finding.
-- **No production code edits.** This command reports; it does not fix. Do not write prompt files or
+- **No production code edits.** This skill reports; it does not fix. Do not write prompt files or
   branches either — the user decides what gets fixed and routes it to the owning service subagent.
   Editing `.claude/harness/` to correct or extend a fake is allowed and expected.
 - **No git writes**, ever. No `add`, `commit`, `stash`, `checkout`.
