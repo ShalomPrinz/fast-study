@@ -93,6 +93,29 @@ def push_targets(args):
     return targets
 
 
+# Long options of `git push` that force, delete or push every branch; git takes any unique prefix of one.
+REWRITING = (
+    "force",
+    "force-with-lease",
+    "force-if-includes",
+    "delete",
+    "mirror",
+    "all",
+    "branches",
+    "prune",
+)
+
+
+def rewrites(arg):
+    # A forcing or deleting flag, a `+` refspec, or an empty-source `:dst` refspec, which deletes `dst`.
+    if arg.startswith("--"):
+        name = arg[2:].split("=")[0]
+        return name.startswith("force") or any(w.startswith(name) for w in REWRITING)
+    if arg.startswith("-"):
+        return bool(re.fullmatch(r"-[a-zA-Z]*[fd][a-zA-Z]*", arg))
+    return arg.startswith("+") or (arg.startswith(":") and arg != ":")
+
+
 def git_commands():
     try:
         return [g for words in commands(cmd) if (g := git(words))]
@@ -109,6 +132,8 @@ def git_commands():
 for _, sub, args in git_commands():
     if sub != "push":
         continue
+    if any(rewrites(a) for a in args):
+        deny("A force push, or one that deletes or mirrors branches, is not allowed.")
     targets = push_targets(args)
     if targets is None:
         deny(

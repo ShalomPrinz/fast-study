@@ -39,7 +39,8 @@ def test_acts_only_in_cloud_sessions(push):
         "git push -u origin claude/my-task",
         "git push",
         "git push origin HEAD",
-        "git -C . push origin +HEAD:refs/heads/claude/my-task",
+        "git push -u -o ci.skip origin claude/my-task",
+        "git push --set-upstream --dry-run origin claude/my-task",
         'git commit -m "a; git push origin main"',
     ],
 )
@@ -57,6 +58,16 @@ def test_allows_a_claude_slug_branch(push, cmd):
         "FOO=1 git push origin claude/Bad_Name",
         "git push origin 'unbalanced",
         'bash -c "git push origin main"',
+        "git push -u origin claude/my-task --force",
+        "git push -uf origin claude/my-task",
+        "git push --force-with-lease origin claude/my-task",
+        "git push origin +claude/my-task",
+        "git push origin --delete claude/my-task",
+        "git push -d origin claude/my-task",
+        "git push origin --dele claude/my-task",
+        "git push origin :claude/my-task",
+        "git push --mirr origin",
+        "git push --prune origin claude/my-task",
     ],
 )
 def test_denies_any_other_branch(push, cmd):

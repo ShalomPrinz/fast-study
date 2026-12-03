@@ -26,6 +26,7 @@ cannot be read (no transcript, no reflog, a missing directory) the commit is ref
 
 `branches.py` runs on `PreToolUse` for `Bash` in cloud sessions only and denies a `git push` to a branch
 that is not `claude/<kebab-slug>`, or to the branch the session started on unless a user prompt names it
-exactly. That start branch is assigned by the cloud system prompt with a random `claude/` name, so it
+exactly, and any force push or branch delete, since `.claude/settings.json` allows `git push -u origin claude/*`
+without the auto-mode check and this hook is then the only guard. That start branch is assigned by the cloud system prompt with a random `claude/` name, so it
 looked compliant and sessions kept it; [`docs/CLOUD.md`](../../../docs/CLOUD.md) holds the rule, and
 the hook reads the start branch from the transcript's first `gitBranch`.
