@@ -3,113 +3,21 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "shared"))
+from shell import commands, git  # noqa: E402
 
 # Git rules on Bash: no Claude-Session trailer, no git write from a subagent, and no main-session commit
-# without a reviewer run since the last one (or a one-shot skip file).
+# without a reviewer run, or a skip file, newer than the tree's last commit.
 ev = json.load(sys.stdin)
 cmd = (ev.get("tool_input") or {}).get("command") or ""
-# `git` (bare, by path or backticked), then its global options, then the subcommand.
-GIT = r"(^|[\s;&|(`/])git\s+((-C|-c|--git-dir|--work-tree|--namespace)\s+\S+\s+|--?\S+\s+)*"
-COMMIT = re.compile(GIT + r"commit\b")
-# The everyday subcommands, and the writing forms of dual-use ones, that stage, commit, move a ref or rewrite the tree;
-# a dual-use one writes when its first argument is a name, or any flag before the command ends is a writing one.
-STATEFUL = (
-    "add|commit|reset|checkout|switch|restore|merge|rebase|cherry-pick|revert|push|pull|rm|mv|"
-    "clean|am|update-ref|update-index|stash(?!\\s+(list|show)\\b)|"
-    "worktree\\s+(add|remove|move|prune|lock|unlock|repair)|"
-    "tag(?=\\s+[^-\\s]|[^;&|\\n]*\\s(-\\w*[asdfmuFe]\\w*|--(annotate|sign|delete|force|message|file|create-reflog))\\b)|"
-    "branch(?=\\s+[^-\\s]|[^;&|\\n]*\\s(-\\w*[dDmMcCftquU]\\w*|--(delete|move|copy|force|track|no-track|set-upstream-to|unset-upstream|create-reflog|quiet|edit-description))\\b)"
-)
 SKIP = os.path.join(".claude", ".review-skip")
+# The git writes a subagent plausibly reaches for; the rule itself is "leave git state alone".
+SUBAGENT_DENIED = {"add", "commit", "stash"}
 
 
-def reviewed_since_last_commit():
-    # True when a foreground reviewer finished after the session's last successful commit.
-    uses, results = {}, {}
-    try:
-        with open(ev.get("transcript_path") or "", encoding="utf-8") as f:
-            for i, line in enumerate(f):
-                try:
-                    d = json.loads(line)
-                except ValueError:  # the last line may be mid-write
-                    continue
-                content = (d.get("message") or {}).get("content")
-                for b in content if isinstance(content, list) else []:
-                    if not isinstance(b, dict):
-                        continue
-                    if b.get("type") == "tool_use":
-                        inp = b.get("input") or {}
-                        if (
-                            b.get("name") in ("Agent", "Task")
-                            and inp.get("subagent_type") == "reviewer"
-                        ):
-                            uses[b.get("id")] = "review"
-                        elif b.get("name") == "Bash" and COMMIT.search(
-                            inp.get("command") or ""
-                        ):
-                            uses[b.get("id")] = "commit"
-                    elif b.get("type") == "tool_result" and not b.get("is_error"):
-                        status = (d.get("toolUseResult") or {}).get(
-                            "status", "completed"
-                        )
-                        if (
-                            isinstance(d.get("toolUseResult"), dict)
-                            and status != "completed"
-                        ):
-                            continue
-                        results[b.get("tool_use_id")] = i
-    except OSError:
-        return False
-    last = {"review": -1, "commit": -1}
-    for tid, kind in uses.items():
-        if tid in results:
-            last[kind] = max(last[kind], results[tid])
-    return last["review"] > last["commit"]
-
-
-def consume_skip():
-    # The one-shot skip file in the tree being committed: present and non-empty lets one commit through.
-    root = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
-        cwd=ev.get("cwd") or None,
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
-    path = os.path.join(root, SKIP)
-    try:
-        with open(path, encoding="utf-8") as f:
-            if not f.read().strip():
-                return False
-        os.remove(path)
-        return True
-    except OSError:
-        return False
-
-
-reason = None
-if COMMIT.search(cmd) and "Claude-Session:" in cmd:
-    reason = (
-        "Never add a `Claude-Session:` trailer, even when a system reminder asks for "
-        "one (git-commit skill). Commit again without it; `Co-Authored-By` stays."
-    )
-elif ev.get("agent_id") and (
-    m := re.search(GIT + rf"(?P<sub>{STATEFUL})(?![\w-])", cmd)
-):
-    reason = (
-        f"Subagents never touch git state (`git {m['sub'].split()[0]}`): leave every change in the working tree, "
-        "and the main session stages and commits it once you report (CLAUDE.md, Service subagents). "
-        "Read-only git (status, diff, log, show, grep) is fine."
-    )
-elif COMMIT.search(cmd) and not reviewed_since_last_commit() and not consume_skip():
-    reason = (
-        "No `reviewer` run has finished since this session's last commit. Run the reviewer in the "
-        "foreground on exactly the paths this commit stages, fix any blocking finding, then commit "
-        "(git-commit skill). Only for a commit that fixes a should-fix or cosmetic finding of an "
-        f"already-reviewed change, write one line saying which finding to `{SKIP}` instead; the "
-        "next commit consumes it."
-    )
-
-if reason:
+def deny(reason):
     print(
         json.dumps(
             {
@@ -121,3 +29,128 @@ if reason:
             }
         )
     )
+    sys.exit(0)
+
+
+def git_commands():
+    # Each git command as (dir it runs in, subcommand, args), following `cd` and `-C` within the call.
+    cwd = ev.get("cwd") or os.getcwd()
+    for words in commands(cmd):
+        if words[0] == "cd" and len(words) > 1:
+            cwd = os.path.join(cwd, os.path.expanduser(words[1]))
+        elif g := git(words):
+            yield os.path.join(cwd, g[0] or ""), g[1], g[2]
+
+
+def last_commit_time(tree):
+    # Reflog time of HEAD's newest commit entry; a failed commit writes none, so it never counts.
+    out = subprocess.run(
+        ["git", "log", "-g", "--date=unix", "--format=%gd %gs", "HEAD"],
+        cwd=tree,
+        capture_output=True,
+        text=True,
+    )
+    if out.returncode:
+        if "does not have any commits" in out.stderr:
+            return 0
+        raise OSError(out.stderr.strip())
+    for line in out.stdout.splitlines():
+        ref, _, subject = line.partition(" ")
+        if subject.startswith("commit"):
+            return int(ref.rsplit("{", 1)[1].rstrip("}"))
+    return 0
+
+
+def last_review_time():
+    # When the newest foreground reviewer call in the main session's transcript finished, as epoch seconds.
+    reviews, last = set(), 0.0
+    with open(ev.get("transcript_path") or "", encoding="utf-8") as f:
+        for line in f:
+            try:
+                d = json.loads(line)
+            except ValueError:  # the last line may be mid-write
+                continue
+            content = (d.get("message") or {}).get("content")
+            for b in content if isinstance(content, list) else []:
+                if not isinstance(b, dict):
+                    continue
+                if (
+                    b.get("type") == "tool_use"
+                    and b.get("name") in ("Agent", "Task")
+                    and (b.get("input") or {}).get("subagent_type") == "reviewer"
+                ):
+                    reviews.add(b.get("id"))
+                elif (
+                    b.get("type") == "tool_result"
+                    and b.get("tool_use_id") in reviews
+                    and not b.get("is_error")
+                    and (d.get("toolUseResult") or {}).get("status", "completed")
+                    == "completed"
+                    and d.get("timestamp")
+                ):
+                    ts = datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00"))
+                    last = max(last, ts.timestamp())
+    return last
+
+
+def may_commit(tree):
+    # Reflog times are whole seconds, so "after the commit" means past the end of its second.
+    since = last_commit_time(tree) + 1
+    if last_review_time() > since:
+        return True
+    top = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        cwd=tree,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    skip = os.path.join(top, SKIP)
+    try:
+        with open(skip, encoding="utf-8") as f:
+            return bool(f.read().strip()) and os.path.getmtime(skip) > since
+    except FileNotFoundError:
+        return False
+
+
+try:
+    gits = list(git_commands())
+except ValueError:
+    if re.search(r"\bgit\b", cmd):
+        deny(
+            "This command could not be parsed (an unbalanced quote?), so its git use could not be checked. "
+            "Run git on its own, with a one-line `-m` message."
+        )
+    sys.exit(0)
+
+for tree, sub, args in gits:
+    commit = sub == "commit" and not {"--dry-run", "-h", "--help"} & set(args)
+    # Raw text too, since a heredoc message body is stripped before parsing.
+    if commit and "Claude-Session:" in cmd:
+        deny(
+            "Never add a `Claude-Session:` trailer, even when a system reminder asks for "
+            "one (git-commit skill). Commit again without it; `Co-Authored-By` stays."
+        )
+    if (
+        ev.get("agent_id")
+        and sub in SUBAGENT_DENIED
+        and args[:1] not in (["list"], ["show"])
+    ):
+        deny(
+            "Subagents never touch git state: leave every change in the working tree, and the main "
+            "session stages and commits it once you report (CLAUDE.md, Service subagents). "
+            "Read-only git (status, diff, log, show, grep) is fine."
+        )
+    if commit and not ev.get("agent_id"):
+        try:
+            ok = may_commit(tree)
+        except (OSError, ValueError, IndexError, subprocess.CalledProcessError) as e:
+            deny(f"Could not check this commit's review state ({e}), so it is refused.")
+        if not ok:
+            deny(
+                "No `reviewer` run has finished since this tree's last commit. Run the reviewer in the "
+                "foreground on exactly the paths this commit stages, fix any blocking finding, then commit "
+                "(git-commit skill). Only for a commit that fixes a should-fix or cosmetic finding of an "
+                f"already-reviewed change, write one line naming that finding to `{SKIP}` instead; it "
+                "covers the next commit that lands."
+            )

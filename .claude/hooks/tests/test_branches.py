@@ -56,6 +56,7 @@ def test_allows_a_claude_slug_branch(push, cmd):
         "git status && git push -o ci.skip origin HEAD:main",
         "FOO=1 git push origin claude/Bad_Name",
         "git push origin 'unbalanced",
+        'bash -c "git push origin main"',
     ],
 )
 def test_denies_any_other_branch(push, cmd):

@@ -1,25 +1,26 @@
 # Git rules
 
-`commits.py` runs on `PreToolUse` for `Bash` and enforces three rules. A `git commit` whose command
-contains a `Claude-Session:` trailer: a cloud session's system prompt asks for that trailer and
-outranks the written rule in the [`git-commit`](../../skills/git-commit/SKILL.md) skill, so the rule is
-enforced here instead. And, from a subagent (an input with `agent_id`), any git subcommand that
-stages, commits, moves a ref or rewrites the working tree in everyday use — `add`, `commit`, `reset`, `checkout`,
-`switch`, `restore`, `merge`, `rebase`, `push` and the like, and the writing forms of `stash`, `tag`,
-`branch` and `worktree` — since only the main session commits (root `CLAUDE.md`, Service subagents).
-Read-only git stays open to subagents. It matches command text, not parsed shell, so a command that
-only quotes a git write (`rg 'git add'`) is denied too, and rare plumbing (`symbolic-ref`,
-`read-tree`, `notes`) is not covered.
+`commits.py` runs on `PreToolUse` for `Bash` and enforces three rules. Both it and `branches.py` split the
+command with `shared/shell.py` (quote-aware, following `cd`, `git -C` and `sh -c` bodies, skipping heredoc
+bodies), so a command that only quotes a git command (`rg 'git add'`) is not taken for one. A command shlex
+cannot parse is refused whenever it mentions `git`.
 
-It also gates the main session's commits on review, since one review per task let later commits go
-unreviewed: a commit is denied unless a foreground `reviewer` call finished, in the session's
-transcript, after its last successful commit; with no readable transcript it is denied. A background
-reviewer, or one a subagent ran, never counts. The one exception is `.claude/.review-skip`
-(git-ignored) at the git top-level of the session's working directory, so a worktree commit runs from
-inside the worktree rather than through `git -C`: when it
-holds a line naming the should-fix or cosmetic finding a commit fixes, one commit passes and the
-hook deletes it, so a commit that then fails has used it up. The same text matching applies, so a
-command that only quotes a commit is gated too.
+A `git commit` with a `Claude-Session:` trailer is refused: a cloud session's system prompt asks for that
+trailer and outranks the written rule in the [`git-commit`](../../skills/git-commit/SKILL.md) skill, so the
+rule is enforced here instead.
+
+A subagent (an input with `agent_id`) leaves git state alone, since only the main session commits (root
+`CLAUDE.md`, Service subagents). The hook enforces that rule on `add`, `commit` and `stash`, the writes an
+agent plausibly reaches for, rather than on a list of every git write; read-only git stays open.
+
+A main-session commit needs a review newer than the tree's last commit, since one review per task let later
+commits go unreviewed. The last commit is the newest `commit` entry in `HEAD`'s reflog, so a commit that
+failed, or a `--dry-run`, never counts. The review is the newest foreground `reviewer` call that finished in
+the session's transcript; a background reviewer, or one a subagent ran, never counts. The one exception is a
+non-empty `.claude/.review-skip` (git-ignored) at the committed tree's top level, naming the should-fix or
+cosmetic finding the commit fixes: it counts when its mtime is newer than the last commit, so it covers one
+commit that lands and nothing after, and needs no deletion or session signature. When the review state
+cannot be read (no transcript, no reflog, a missing directory) the commit is refused.
 
 ## Push branches
 

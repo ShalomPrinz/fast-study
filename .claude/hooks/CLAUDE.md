@@ -39,6 +39,6 @@ Read the relevant doc before changing that area, and update it in the same pass 
 ## Rules
 
 - Every hook lands with its tests, and every change to a hook's behaviour changes them in the same commit ([docs/TESTS.md](docs/TESTS.md)).
-- A `PreToolUse` hook matches command text, not parsed shell (`branches.py` aside), so a command that only quotes what it guards is treated as doing it.
+- A `PreToolUse` hook that judges git commands parses them with `shared/shell.py` rather than matching text, so a command that only quotes `git add` is not taken for one. `shared/` holds helpers, not hooks, and is tested through the hooks that import it.
 - Linter configuration is not here: `ruff.toml` and `eslint.config.js` at the repo root are the single config for every service, and `.prettierrc` carries the per-service semicolon split. A hook that needs a new rule almost always wants a config change instead.
 - A green hook means the code parses, typechecks, and has no undefined or dead symbols. It never means the code works.

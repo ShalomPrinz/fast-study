@@ -15,8 +15,8 @@ Start by reading the actual diff (`git status --short`, `git diff`, `git diff --
 - Then, before **every** commit, run the `reviewer` subagent in the foreground on exactly the paths that commit stages, with a brief naming what the commit is meant to do, the tree it lives in (the worktree path in worktree mode), and the paths it covers.
 - Nothing is committed while a blocking finding is open. Fix it, then run the reviewer again with a brief naming only the fix and the paths it touched — however small the fix — until no blocking finding remains.
 - Fix each should-fix finding, or name it in the final report to the user with why it was left; cosmetic findings are optional.
-- A commit that only fixes a should-fix or cosmetic finding of an already-reviewed change may skip its own review: write one line naming the finding to `.claude/.review-skip` (git-ignored), and the next commit consumes it. Run the reviewer anyway whenever you judge the fix needs one.
-- `.claude/hooks/commits.py` refuses a main-session commit with no finished reviewer run since the session's last commit and no skip file ([hook git rules](../../hooks/docs/GIT.md)).
+- A commit that only fixes a should-fix or cosmetic finding of an already-reviewed change may skip its own review: write one line naming the finding to `.claude/.review-skip` (git-ignored); it covers the next commit that lands, since a skip file older than the tree's last commit no longer counts. Run the reviewer anyway whenever you judge the fix needs one.
+- `.claude/hooks/commits.py` refuses a main-session commit when neither a finished reviewer run nor the skip file is newer than the tree's last commit ([hook git rules](../../hooks/docs/GIT.md)).
 - A behaviour change carries its owning `CLAUDE.md`/`docs/` update in the same commit, and a new error code its `docs/ERROR-CODES.md` row.
 - Nothing secret is staged: never `.env`, `backend/credentials.json`, `backend/token*.json`, or anything under `.state/`.
 

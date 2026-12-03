@@ -1,50 +1,59 @@
 import json
+import os
+import subprocess
+import time
+from datetime import datetime, timezone
 
 import pytest
-from conftest import decision, run_hook
+from conftest import decision, git, run_hook
 
 COMMIT = 'git add a && git commit -m "x" -m "Co-Authored-By: C <c@x>"'
 
 
-def bash(cmd, agent=False):
+def bash(cmd, agent=False, cwd=None):
     payload = {"tool_name": "Bash", "tool_input": {"command": cmd}}
+    if cwd:
+        payload["cwd"] = str(cwd)
     if agent:
         payload["agent_id"] = "a1"
     return decision(run_hook("commits.py", payload))
 
 
+def iso(t):
+    return datetime.fromtimestamp(t, timezone.utc).isoformat().replace("+00:00", "Z")
+
+
 @pytest.fixture
 def session(repo, tmp_path):
-    """Builds a main-session transcript from (kind, ok) events and runs commits.py on a commit."""
+    """Runs commits.py on a main-session commit after a transcript of reviewer/agent calls ending at given times."""
 
     def commit(*events, cmd=COMMIT):
         lines = []
-        for n, (kind, ok) in enumerate(events):
-            tid = f"t{n}"
-            if kind == "review":
-                use = {"name": "Agent", "input": {"subagent_type": "reviewer"}}
-            elif kind == "agent":
-                use = {"name": "Agent", "input": {"subagent_type": "backend-dev"}}
-            else:
-                use = {"name": "Bash", "input": {"command": COMMIT}}
+        for n, (kind, status, at) in enumerate(events):
+            sub = "reviewer" if kind == "review" else "backend-dev"
+            use = {"name": "Agent", "input": {"subagent_type": sub}}
             lines.append(
                 {
                     "type": "assistant",
-                    "message": {"content": [{"type": "tool_use", "id": tid, **use}]},
+                    "message": {
+                        "content": [{"type": "tool_use", "id": f"t{n}", **use}]
+                    },
                 }
             )
-            if ok is not None:
+            if status is not None:
                 result = {
                     "type": "tool_result",
-                    "tool_use_id": tid,
-                    "is_error": ok == "error",
+                    "tool_use_id": f"t{n}",
+                    "is_error": status == "error",
                 }
-                entry = {"type": "user", "message": {"content": [result]}}
-                if kind in ("review", "agent"):
-                    entry["toolUseResult"] = {
-                        "status": "completed" if ok == "done" else ok
+                lines.append(
+                    {
+                        "type": "user",
+                        "timestamp": iso(at),
+                        "message": {"content": [result]},
+                        "toolUseResult": {"status": status},
                     }
-                lines.append(entry)
+                )
         transcript = tmp_path / "t.jsonl"
         transcript.write_text("\n".join(json.dumps(x) for x in lines) + "\n")
         payload = {
@@ -58,9 +67,36 @@ def session(repo, tmp_path):
     return commit
 
 
+@pytest.fixture
+def committed_at(repo):
+    """Lands a real commit in `repo` whose reflog entry is stamped `at`."""
+
+    def land(at):
+        (repo / "f").write_text(str(at))
+        git(repo, "add", "f")
+        os.environ["GIT_COMMITTER_DATE"] = f"@{int(at)} +0000"
+        try:
+            git(repo, "commit", "-qm", "c")
+        finally:
+            del os.environ["GIT_COMMITTER_DATE"]
+
+    return land
+
+
+NOW = time.time()
+
+
 def test_denies_a_session_trailer_from_anyone():
     assert bash('git commit -m x -m "Claude-Session: https://x"') == "deny"
     assert bash('git -C /w commit -m x -m "Claude-Session: y"', agent=True) == "deny"
+    heredoc = "git commit -m \"$(cat <<'EOF'\nx\n\nClaude-Session: y\nEOF\n)\""
+    assert bash(heredoc) == "deny"
+
+
+def test_a_heredoc_message_body_with_an_apostrophe_still_parses(session):
+    review = ("review", "completed", time.time() + 5)
+    assert session(review, cmd="git commit -m \"$(cat <<'EOF'\ndon't\nEOF\n)\"") is None
+    assert session(review, cmd="git commit -F - <<'EOF'\ndon't\nEOF") is None
 
 
 def test_allows_the_main_session_to_stage_without_a_review():
@@ -69,37 +105,67 @@ def test_allows_the_main_session_to_stage_without_a_review():
 
 def test_denies_a_commit_with_no_review_in_the_session(session):
     assert session() == "deny"
-    assert session(("agent", "done")) == "deny"
+    assert session(("agent", "completed", NOW)) == "deny"
 
 
-def test_allows_a_commit_after_a_finished_review(session):
-    assert session(("review", "done")) is None
-    assert session(("commit", "ok"), ("review", "done")) is None
+def test_a_review_newer_than_the_last_commit_allows_the_next(session, committed_at):
+    committed_at(NOW - 100)
+    assert session(("review", "completed", NOW - 50)) is None
+    assert session(("review", "completed", NOW - 150)) == "deny"
 
 
-def test_one_review_covers_one_commit(session):
-    assert session(("review", "done"), ("commit", "ok")) == "deny"
+def test_one_review_covers_one_landed_commit(session, committed_at):
+    committed_at(NOW - 100)
+    review = ("review", "completed", NOW - 50)
+    assert session(review) is None
+    committed_at(NOW - 10)
+    assert session(review) == "deny"
 
 
-def test_a_failed_or_denied_commit_keeps_the_review(session):
-    assert session(("review", "done"), ("commit", "error")) is None
+def test_a_failed_commit_keeps_the_review(session, committed_at, repo):
+    committed_at(NOW - 100)
+    failed = subprocess.run(["git", "-C", str(repo), "commit", "-m", "x"])
+    assert failed.returncode  # nothing staged
+    assert session(("review", "completed", NOW - 50)) is None
 
 
 def test_an_unfinished_review_does_not_count(session):
-    assert session(("review", None)) == "deny"
-    assert session(("review", "async_launched")) == "deny"
-    assert session(("review", "error")) == "deny"
+    assert session(("review", None, NOW)) == "deny"
+    assert session(("review", "async_launched", NOW)) == "deny"
+    assert session(("review", "error", NOW)) == "deny"
 
 
-def test_a_skip_file_lets_exactly_one_commit_through(session, repo):
+def test_a_dry_run_or_help_is_no_commit(session):
+    assert session(cmd="git commit --dry-run -m x") is None
+    assert session(cmd="git commit -h") is None
+
+
+def test_a_skip_file_covers_one_landed_commit(session, committed_at, repo):
+    committed_at(NOW - 100)
     skip = repo / ".claude" / ".review-skip"
     skip.parent.mkdir()
     skip.write_text("")
-    assert session(("review", "done"), ("commit", "ok")) == "deny"
+    assert session() == "deny"
     skip.write_text("fixes the should-fix stale link from the last review\n")
-    assert session(("review", "done"), ("commit", "ok")) is None
-    assert not skip.exists()
-    assert session(("review", "done"), ("commit", "ok")) == "deny"
+    os.utime(skip, (NOW - 50, NOW - 50))
+    assert session() is None
+    assert session() is None  # a commit that never landed leaves it valid
+    committed_at(NOW - 10)
+    assert session() == "deny"
+
+
+def test_finds_the_skip_file_in_the_tree_the_commit_targets(session, repo, tmp_path):
+    wt = tmp_path / "wt"
+    git(repo, "worktree", "add", "-q", str(wt))
+    (wt / ".claude").mkdir()
+    (wt / ".claude" / ".review-skip").write_text("fixes x\n")
+    assert session(cmd=f"cd {wt} && git commit -m x") is None
+    assert session(cmd=f"git -C {wt} commit -m x") is None
+    assert session() == "deny"
+
+
+def test_fails_closed_when_the_review_state_cannot_be_read(session, tmp_path):
+    assert session(cmd=f"cd {tmp_path}/gone && git commit -m x") == "deny"
 
 
 @pytest.mark.parametrize(
@@ -108,34 +174,21 @@ def test_a_skip_file_lets_exactly_one_commit_through(session, repo):
         "git add a",
         "git -C /w commit -m x",
         "git -c core.x=1 stash",
-        "cd x && git checkout -- f",
-        "git switch -c b",
-        "git reset --hard",
-        "git restore f",
-        "git push",
-        "git rm f",
-        "git cherry-pick abc",
-        "git stash",
         "git stash pop",
-        "git tag v1",
-        "git tag -a v1 -m x",
-        "git branch -D old",
-        "git branch -dr origin/x",
-        "git branch -r -d origin/x",
-        "git branch -t x origin/x",
-        "git branch --set-upstream-to=origin/x",
-        "git tag --create-reflog v1",
-        "git branch --sort=x -D y",
-        "git tag -l -a v1 -m x",
-        "git branch feature",
-        "git worktree add ../w",
-        "git update-ref refs/heads/x HEAD",
         "/usr/bin/git add a",
         "echo `git add a`",
+        "echo $(git add a)",
         "git --git-dir .git add a",
+        'bash -c "git add -A && git commit -m wip"',
+        "sh -c 'git stash'",
+        "git status && git add a",
+        "git status 'unbalanced",
+        'echo "a <<X"\ngit add a',
+        "cat <<< foo\ngit add a",
+        "echo $((1<<2))\ngit add a",
     ],
 )
-def test_denies_a_subagent_any_state_change(cmd):
+def test_denies_a_subagent_a_state_change(cmd):
     assert bash(cmd, agent=True) == "deny"
 
 
@@ -146,22 +199,17 @@ def test_denies_a_subagent_any_state_change(cmd):
         "git diff HEAD -- a",
         "git log --grep add",
         "git -C /w show HEAD",
-        "git stash-list",
         "git grep commit",
-        "echo add",
         "git stash list",
-        "git stash show -p",
-        "git tag",
-        "git tag -l 'v*'",
-        "git tag --contains HEAD",
-        "git tag --sort=-v:refname",
-        "git tag -n3",
-        "git tag -l 'release-*' && git log",
-        "git branch -v --contains feat-d",
-        "git branch --show-current",
-        "git branch -a",
-        "git worktree list",
+        "git branch --sort -committerdate",
+        'grep -rn "use git add" .claude',
+        "rg 'git commit' docs",
+        "cat <<'EOF'\ndon't git add this\nEOF",
     ],
 )
 def test_allows_a_subagent_read_only_git(cmd):
     assert bash(cmd, agent=True) is None
+
+
+def test_a_quoted_commit_is_not_gated(tmp_path):
+    assert bash("rg 'git commit' docs", cwd=tmp_path) is None

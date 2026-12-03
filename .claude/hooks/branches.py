@@ -1,9 +1,11 @@
 import json
 import os
 import re
-import shlex
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "shared"))
+from shell import commands, git  # noqa: E402
 
 # Cloud sessions only: denies a `git push` to any branch but a `claude/<task-slug>` the session created (docs/CLOUD.md).
 if os.environ.get("CLAUDE_CODE_REMOTE") != "true":
@@ -91,28 +93,9 @@ def push_targets(args):
     return targets
 
 
-def commands():
-    # Quote-aware split into simple commands, so a `;` or newline inside a commit message is not a separator.
-    lex = shlex.shlex(cmd, posix=True, punctuation_chars="();<>|&\n")
-    lex.whitespace = " \t\r"
-    lex.whitespace_split = True
-    words, redirect = [], False
+def git_commands():
     try:
-        for tok in lex:
-            if redirect:
-                redirect = False  # the redirection's target (`1` in `2>&1`, a file, a heredoc tag)
-            elif tok and set(tok) <= set("();<>|&\n"):
-                # shlex glues a punctuation run into one token (`;>`, `>&`), so a token can both end
-                # a command and open a redirection; `<(`/`>(` start a subshell, not a redirection.
-                if set(tok) & set(";|()\n") or "&&" in tok or tok == "&":
-                    yield words
-                    words = []
-                if ("<" in tok or ">" in tok) and "(" not in tok:
-                    redirect = True
-                    if words and words[-1].isdigit():
-                        words.pop()  # the fd number in `2>`
-            else:
-                words.append(tok)
+        return [g for words in commands(cmd) if (g := git(words))]
     except ValueError:
         # Unparseable (an unbalanced quote, say in a heredoc body): fail closed on any line pushing.
         for line in cmd.splitlines():
@@ -120,24 +103,13 @@ def commands():
                 deny(
                     "This command could not be parsed, so its `git push` could not be checked."
                 )
-    yield words
+        return []
 
 
-for words in commands():
-    while words and re.fullmatch(r"\w+=.*", words[0]):
-        words = words[1:]
-    if words[:1] != ["git"]:
+for _, sub, args in git_commands():
+    if sub != "push":
         continue
-    words = words[1:]
-    while words and words[0].startswith("-"):
-        words = (
-            words[2:]
-            if words[0] in ("-C", "-c", "--git-dir", "--work-tree")
-            else words[1:]
-        )
-    if words[:1] != ["push"]:
-        continue
-    targets = push_targets(words[1:])
+    targets = push_targets(args)
     if targets is None:
         deny(
             "Pushing every branch at once (`--all`, `--mirror`, `--branches`) is not allowed."
