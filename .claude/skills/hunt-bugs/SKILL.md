@@ -90,7 +90,7 @@ wall or switch a fake's mode whenever your flow needs to. What you will use most
   only through a `browser.mjs` session — never write your own Playwright driver. Each flow owns one
   session, at `url browser-<tag>`; another comes from `hb.mjs --harness <your harness> browser <tag>`. `hb goto`, `click`, `fill`,
   `press` and `eval` drive it with plain arguments (`--browser <tag>`, `--shot <name>`); over curl
-  also `text`, `screenshot` (lands as `evidence/<tag>-<name>.png`), `log`, `mutations` — the README
+  also `text`, `screenshot` (lands as `evidence/<tag>-<name>.png`), `log`, `mutations` — [BROWSER.md](../../harness/docs/BROWSER.md)
   has the exact calls. Every answer ends with the console errors and failed or 4xx/5xx requests the
   command caused, and every non-GET request is kept in `evidence/<tag>-mutations.jsonl` with its
   body and answer: quote both as evidence.
@@ -106,9 +106,9 @@ wall or switch a fake's mode whenever your flow needs to. What you will use most
   A provider failure can target one lecture and the next N calls —
   `-d '{"gemini":{"mode":"429","match":"hb-fail/שיעור 4","times":1}}'` — so it hits that lecture
   and leaves the rest of the course working. `{"groq":{"mode":"slow","ms":20000,"match":…}}` holds
-  that lecture's step in flight for cancel, rename, reload or queue flows. The README lists every mode.
+  that lecture's step in flight for cancel, rename, reload or queue flows. [FAILURES.md](../../harness/docs/FAILURES.md) lists every mode.
 - `node .claude/harness/setup.mjs --harness <your harness> --restart <service> [ENV=val…]` — restart
-  one service mid-flow with its exact recorded environment, plus any overrides; the README lists
+  one service mid-flow with its exact recorded environment, plus any overrides; [STACK.md](../../harness/docs/STACK.md) lists
   the service names.
 - `node .claude/harness/hb.mjs --harness <your harness> <command>` — `set NAME=value…` (a setting,
   saved as the settings screen saves it), `reseed` (baseline + flow courses on the live stack),
@@ -120,11 +120,11 @@ wall or switch a fake's mode whenever your flow needs to. What you will use most
 - `node .claude/hunt-bugs/hunt.mjs --harness <your harness> brief <tag>` — a flow agent's brief
   (Step 2); `--wave <wave> findings` is the merge (Step 4).
 - PDFs: no `pdftotext`/`pdftoppm` here — read and render them with PyMuPDF through
-  `cd backend && uv run python`; the README has the two one-liners.
+  `cd backend && uv run --extra test python`; [FAILURES.md](../../harness/docs/FAILURES.md) has the two one-liners.
 
 The stack starts from a known baseline: fake keys, Drive **connected**, Moodle connected, both fakes
 `ok`, `AUTO_RUN=full`. Every stack seeds every flow's course — `hb-mgmt`, `hb-dl`, `hb-edit`,
-`hb-nav`, `hb-pipeline`, `hb-fail` (the README's table says what each holds); `hb-selfcheck` is the
+`hb-nav`, `hb-pipeline`, `hb-fail` ([STACK.md](../../harness/docs/STACK.md)'s table says what each holds); `hb-selfcheck` is the
 self-check's. A flow works in the course seeded for it.
 Step 2's flows map onto them as: management → `hb-mgmt`, downloads → `hb-dl`, pipeline and course
 overview → `hb-pipeline`, failure surfacing → `hb-fail`, editor and PDF → `hb-edit`, search,
@@ -206,7 +206,7 @@ For every anomaly, in this order:
 1. **Reproduce it.** Run it twice. A one-off that will not repeat is recorded as flaky with that
    word, or dropped.
 2. **Rule out the harness.** Prove the symptom is the app's and not a fake's — read the code path
-   and say which line produces it. The README's "what is faked" table is the first place to check;
+   and say which line produces it. [FAKES.md](../../harness/docs/FAKES.md)'s "what is faked" table is the first place to check;
    a fake returning the wrong shape is your bug, so fix it in `.claude/harness/` and re-run.
 3. **Locate it.** Name the file and line where the defect lives, and the service that owns it.
 4. **Classify severity** by what it costs a user: data loss > a flow that cannot complete > wrong
@@ -261,7 +261,7 @@ merged file, so delete that file first.
 Then finish the merged file by hand:
 
 - **Run:** add what the self-checks proved and any failed boot the orchestrator passed.
-- **Not covered:** say why each missing flow was skipped, and which of the README's blind spots
+- **Not covered:** say why each missing flow was skipped, and which of the harness's [blind spots](../../harness/CLAUDE.md#blind-spots)
   affected this sweep.
 - **Overlaps:** each entry is a probable duplicate at the same `path:line`. Where it is one bug,
   keep the fuller write-up, list every flow in its table row, and delete the other row and section.
