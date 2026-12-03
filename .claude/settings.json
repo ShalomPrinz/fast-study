@@ -9,7 +9,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/cloud-install.sh\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/cloud-install.sh\" ]; then bash \"$d/.claude/hooks/cloud-install.sh\"; fi",
+            "command": "s=cloud-install.sh; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 900
           }
         ]
@@ -21,17 +21,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/waits.py\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/waits.py\" ]; then python3 \"$d/.claude/hooks/waits.py\"; fi",
+            "command": "s=waits.py; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/commits.py\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/commits.py\" ]; then python3 \"$d/.claude/hooks/commits.py\"; fi",
+            "command": "s=commits.py; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/branches.py\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/branches.py\" ]; then python3 \"$d/.claude/hooks/branches.py\"; fi",
+            "command": "s=branches.py; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 10
           }
         ]
@@ -42,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/checkpoint.py\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/checkpoint.py\" ]; then python3 \"$d/.claude/hooks/checkpoint.py\"; fi",
+            "command": "s=checkpoint.py; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 10
           }
         ]
@@ -53,17 +53,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/format.sh\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/format.sh\" ]; then bash \"$d/.claude/hooks/format.sh\"; fi",
+            "command": "s=format.sh; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 300
           },
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/lint.sh\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/lint.sh\" ]; then bash \"$d/.claude/hooks/lint.sh\"; fi",
+            "command": "s=lint.sh; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 120
           },
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/typecheck.sh\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/typecheck.sh\" ]; then bash \"$d/.claude/hooks/typecheck.sh\"; fi",
+            "command": "s=typecheck.sh; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 120
           }
         ]
@@ -74,22 +74,22 @@
         "hooks": [
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/format.sh\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/format.sh\" ]; then bash \"$d/.claude/hooks/format.sh\"; fi",
+            "command": "s=format.sh; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 300
           },
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/lint.sh\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/lint.sh\" ]; then bash \"$d/.claude/hooks/lint.sh\"; fi",
+            "command": "s=lint.sh; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 120
           },
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/typecheck.sh\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/typecheck.sh\" ]; then bash \"$d/.claude/hooks/typecheck.sh\"; fi",
+            "command": "s=typecheck.sh; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 120
           },
           {
             "type": "command",
-            "command": "d=\"${CLAUDE_PROJECT_DIR:-}\"; [ -f \"$d/.claude/hooks/extract.sh\" ] || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; if [ -f \"$d/.claude/hooks/extract.sh\" ]; then bash \"$d/.claude/hooks/extract.sh\"; fi",
+            "command": "s=extract.sh; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
             "timeout": 120
           }
         ]

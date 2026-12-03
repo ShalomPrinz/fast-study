@@ -24,6 +24,11 @@ and re-extracts the whole catalog. It runs for `frontend-dev` alone, read from t
 
 ## Why they look the way they do
 
+**Every entry calls `run.sh <script>`.** The settings command looks for the script and `run.sh`
+under `CLAUDE_PROJECT_DIR`, else under the git top-level of the session's cwd (a worktree holding a
+hook `main` lacks), and does nothing when neither has them. `run.sh` picks the interpreter by extension and
+does nothing for a missing script. Adding a hook is one entry that starts with its file name.
+
 **A passing hook's stdout is invisible.** It reaches the debug log, not the user, so the one channel
 that shows up in the transcript is a `systemMessage` in JSON on stdout. That's why each script ends
 in a `report()` that emits `{systemMessage, suppressOutput}` even when it did nothing — the `-`
