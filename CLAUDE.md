@@ -137,8 +137,8 @@ The repo-root `.env` is permission-denied — it holds the Groq/Gemini keys, so 
 
 Whether to ask is decided before the work starts, by how the task arrives (a handoff is the exception: its skill asks nothing and defers every question to the prompt file):
 
-- **A plain task with no description** (a line or two): before starting, ask about every architecture and product decision it involves, small or big — what the user sees, a cross-service contract, the shape of the system — with 2-3 options and their tradeoffs, and wait for the answers. I prefer being sure of what's going to happen before you do it, so no redundant work is ever done.
-- **A detailed task** (a prompt file, a written plan) is already planned: implement it without asking. Ask only the open questions it carries itself, before the work they block.
+- **A plain task**, any request not structured like a Markdown file: before starting, ask about every architecture and product decision it involves, small or big — what the user sees, a cross-service contract, the shape of the system — with 2-3 options and their tradeoffs, and wait for the answers. I prefer being sure of what's going to happen before you do it, so no redundant work is ever done.
+- **A detailed task**, structured like a Markdown file (a prompt file, a written plan with sections), is already planned: implement it without asking. Ask only the open questions it carries itself, before the work they block.
 
 Code-level choices with a clear best practice (where a fix lives, fixing a shared helper at its root rather than patching a caller) are yours: decide, and name the choice in one line of the final report.
 When you catch yourself reading a phrase like "if possible I'd like X" or "what do you recommend" as approval to implement X — it isn't. Answer the question, then wait.
