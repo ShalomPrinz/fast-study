@@ -46,6 +46,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Edit|MultiEdit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=owners.py; h=.claude/hooks; d=\"${CLAUDE_PROJECT_DIR:-}\"; { [ -f \"$d/$h/$s\" ] && [ -f \"$d/$h/run.sh\" ]; } || d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ ! -f \"$d/$h/run.sh\" ] || bash \"$d/$h/run.sh\" \"$s\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "Stop": [

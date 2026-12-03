@@ -23,5 +23,5 @@ on success.
 
 **The tree is the session's `cwd`, not `CLAUDE_PROJECT_DIR`.** A session started in the main
 checkout that edits a worktree by absolute path keeps `CLAUDE_PROJECT_DIR` on main, so a hook keyed
-on it checks the wrong tree and reports `-`. Each script takes the git top-level of the hook input's
-`cwd`, falling back to `CLAUDE_PROJECT_DIR` and then its own `git rev-parse --show-toplevel`.
+on it checks the wrong tree and reports `-`. Each script that checks a tree takes the git top-level of the hook input's
+`cwd`, falling back to `CLAUDE_PROJECT_DIR` and then its own `git rev-parse --show-toplevel`; `owners.py` instead walks up from the file it was given.
