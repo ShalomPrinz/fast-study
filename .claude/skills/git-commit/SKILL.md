@@ -16,7 +16,7 @@ Start by reading the actual diff (`git status --short`, `git diff`, `git diff --
 - Nothing is committed while a blocking finding is open. Fix it, then run the reviewer again with a brief naming only the fix and the paths it touched — however small the fix — until no blocking finding remains.
 - Fix each should-fix finding, or name it in the final report to the user with why it was left; cosmetic findings are optional.
 - A commit that only fixes a should-fix or cosmetic finding of an already-reviewed change may skip its own review: write one line naming the finding to `.claude/.review-skip` (git-ignored), and the next commit consumes it. Run the reviewer anyway whenever you judge the fix needs one.
-- `.claude/hooks/commits.py` refuses a main-session commit with no finished reviewer run since the session's last commit and no skip file ([hooks README](../../hooks/README.md#git-rules)).
+- `.claude/hooks/commits.py` refuses a main-session commit with no finished reviewer run since the session's last commit and no skip file ([hook git rules](../../hooks/docs/GIT.md)).
 - A behaviour change carries its owning `CLAUDE.md`/`docs/` update in the same commit, and a new error code its `docs/ERROR-CODES.md` row.
 - Nothing secret is staged: never `.env`, `backend/credentials.json`, `backend/token*.json`, or anything under `.state/`.
 

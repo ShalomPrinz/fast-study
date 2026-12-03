@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Stop/SubagentStop hook: typechecks frontend/ when its sources changed — the one
-# check no linter here does. Blocks the turn on failure. See README.md.
+# check no linter here does. Blocks the turn on failure. See docs/END-OF-TURN.md.
 set -uo pipefail
 
 payload="$(cat)"
-# The tree the session is working in, not the one it started in — see README.md.
+# The tree the session is working in, not the one it started in — see docs/DESIGN.md.
 cwd="$(printf '%s' "$payload" | jq -r '.cwd // empty' 2>/dev/null)"
 ROOT="$(git -C "${cwd:-.}" rev-parse --show-toplevel 2>/dev/null)"
 [ -d "$ROOT" ] || ROOT="${CLAUDE_PROJECT_DIR:-}"
@@ -34,7 +34,7 @@ for f in "${changed[@]}"; do
 done
 [ "$ts" -eq 0 ] && { report "typecheck -"; exit 0; }
 
-# Shared by every session and subagent on this tree, keyed by its path — see README.md.
+# Shared by every session and subagent on this tree, keyed by its path — see docs/END-OF-TURN.md.
 cache="${TMPDIR:-/tmp}/claude-typecheck-tree-$(printf '%s' "$ROOT" | md5sum | cut -c1-12)"
 mkdir -p "$cache"
 
@@ -76,7 +76,7 @@ if out="$(cd frontend && npx tsc --noEmit "${incr[@]}" 2>&1)"; then
 fi
 failures="[frontend] tsc --noEmit failed:"$'\n'"$(printf '%s\n' "$out" | head -30)"
 
-# An identical failure twice downgrades to a warning instead of looping — see README.md.
+# An identical failure twice downgrades to a warning instead of looping — see docs/DESIGN.md.
 sig="$(printf '%s' "$failures" | md5sum | cut -d' ' -f1)"
 if [ "$(cat "$state" 2>/dev/null)" = "$sig" ]; then
   rm -f "$state"

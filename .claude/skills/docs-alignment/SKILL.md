@@ -54,7 +54,7 @@ keeps the `delivery` ↔ `electron` cycle intact: `electron` runs second, repoin
 
 - align the root `CLAUDE.md` against the services' final docs
 - update doc references in `.claude/agents/*.md`, `.claude/skills/**` and
-  `.claude/hooks/README.md`
+  `.claude/hooks/` (its `CLAUDE.md` and `docs/`)
 - apply the cross-service findings the subagents reported
 
 A new cross-service doc link changes the order: add the service to the wave after its link target.

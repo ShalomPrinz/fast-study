@@ -7,7 +7,7 @@ SCRIPTS = sorted(p.name for p in HOOKS.iterdir() if p.suffix in (".py", ".sh"))
 
 
 def test_every_hook_has_its_own_test_file():
-    # The rule in README.md: a hook lands with tests, so adding one without them fails here.
+    # The rule in docs/TESTS.md: a hook lands with tests, so adding one without them fails here.
     missing = [
         s
         for s in SCRIPTS

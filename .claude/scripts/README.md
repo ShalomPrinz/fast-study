@@ -1,6 +1,6 @@
 # Claude Code scripts
 
-Scripts that project agents run themselves; unlike the [hooks](../hooks/README.md), the harness never triggers them. Stdlib and git only, read-only, plain `python3`.
+Scripts that project agents run themselves; unlike the [hooks](../hooks/CLAUDE.md), the harness never triggers them. Stdlib and git only, read-only, plain `python3`.
 
 ## `review_preview.py`
 
