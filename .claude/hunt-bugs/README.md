@@ -1,6 +1,6 @@
 # hunt-bugs
 
-The `/hunt-bugs` wave's own pieces, on top of the app harness in [`../harness/`](../harness/README.md),
+The `/hunt-bugs` wave's own pieces, on top of the app harness in [`../harness/`](../harness/CLAUDE.md),
 which runs the stack, the fakes and the browser sessions. This folder holds only what a bug hunt adds:
 the flow agents' brief, the fragment format, and the merge into one findings file.
 

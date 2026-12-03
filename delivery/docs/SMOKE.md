@@ -20,7 +20,7 @@ has not implemented throws "not implemented on macOS".
 
 The suite asks one question: did build, freeze, stage and install produce the app the source tests
 proved? It never asserts flow behaviour — UI wording, step order, how an error code renders — which
-the app-harness E2E specs own ([`.claude/harness/README.md`](../../.claude/harness/README.md)); a step
+the app-harness E2E specs own ([`.claude/harness/docs/TESTS.md`](../../.claude/harness/docs/TESTS.md)); a step
 status, an error code or a provider's verbatim text (test 5's `lecture-error-message`) is read only as
 evidence of a packaging fact. Flow checks stay here only because no harness spec covers them yet,
 two in `lib/firstRun.js`: the privacy gate — the wall's first save opens the policy, and Confirm stays

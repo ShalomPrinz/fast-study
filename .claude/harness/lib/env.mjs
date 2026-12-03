@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const HARNESS_ROOT = path.resolve(fileURLToPath(import.meta.url), '../..');
 export const REPO_ROOT = path.resolve(HARNESS_ROOT, '../..');
 
-// This stack's ports by name (README, Ports): filled by setup as each child reports, elsewhere from
+// This stack's ports by name (docs/STACK.md, Ports): filled by setup as each child reports, elsewhere from
 // `<harness>/ports.json` through `bindPorts`.
 export const PORTS = {};
 

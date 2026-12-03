@@ -171,7 +171,7 @@ A control exempt from this is exempt only where its own service docs say so, wit
 - When a workaround fails twice, stop implementing and research the root cause — official docs, the API surface, community threads — instead of trying a third variant.
 - Before surfacing an incidental finding — git history, branch state, earlier attempts, side effects — ask whether the user would decide or act differently knowing it. If yes, say it in one line with what it changes; if not, drop it, from replies and prompt files alike.
 - Commit as you go, one commit per concern, following the [`git-commit`](.claude/skills/git-commit/SKILL.md) skill — no need to be asked. Only the main session commits, after the `reviewer` subagent has seen the task's diff and re-reviewed the fix to every blocking finding; never `push`/`stash`/`checkout`/`reset`/merge/rebase.
-- Verify empirically — start the service, curl it, kill it, quote the exact output — rather than asserting it works. For anything a user would see, run it on the `app-harness` skill's private offline stack ([`.claude/harness/`](.claude/harness/README.md)).
+- Verify empirically — start the service, curl it, kill it, quote the exact output — rather than asserting it works. For anything a user would see, run it on the `app-harness` skill's private offline stack ([`.claude/harness/`](.claude/harness/CLAUDE.md)).
 - WSL interop is off, so no `.exe` runs from this shell — but the user has a Windows machine with PowerShell and Claude Code. When something needs verifying on Windows, ask them to run it there: give exact PowerShell commands or a self-contained prompt for that Claude Code, rather than leaving the Windows behavior unproven. That Claude Code is allowed to access this repo too, so when a check needs the code on the Windows side, tell the user it should work from the repo.
 
 ## Cloud sessions
@@ -183,7 +183,7 @@ In a cloud session (`CLAUDE_CODE_REMOTE=true`), [`docs/CLOUD.md`](docs/CLOUD.md)
 Each fact is tested once, at the cheapest layer that can prove it — broad tests are slow and brittle, so a fact proven twice is paid for twice and fails twice:
 
 1. **Unit tests**, in the owning service: anything one module can get wrong on its own, edge cases included.
-2. **The app-harness E2E specs** ([`.claude/harness/`](.claude/harness/README.md)): a main user flow across services, run from source with every third party faked. They never assert what only the installed app has — bundled binaries, the frozen bundle, DLL imports, the launcher, the installer, the updater.
+2. **The app-harness E2E specs** ([`.claude/harness/docs/TESTS.md`](.claude/harness/docs/TESTS.md)): a main user flow across services, run from source with every third party faked. They never assert what only the installed app has — bundled binaries, the frozen bundle, DLL imports, the launcher, the installer, the updater.
 3. **The release smoke suite** ([`delivery/docs/SMOKE.md`](delivery/docs/SMOKE.md)): whether build, freeze, stage and install produced the app the source tests proved. Each test names a failure only packaging can cause, and never re-proves flow behaviour — UI wording, step order, how an error code renders.
 
 A check that needs both splits: the flow goes in the harness, and smoke keeps only the packaging fact. Smoke may read a step status, an error code or a third party's verbatim text as the evidence of that fact, never assert the flow around it. A flow check smoke holds because no harness spec covers it yet is named as such in its own doc. Each suite's own doc holds its detailed scope.

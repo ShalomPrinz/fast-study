@@ -10,8 +10,8 @@ Put any helper script you write under `{{harness}}/work/`.
 ## Ground yourself
 
 Read `.claude/skills/hunt-bugs/SKILL.md` (the parts labelled **Flow agents:** and the hard rules are
-your job; the rest is the orchestrator's), `.claude/harness/README.md` (what is faked, and its blind
-spots), the root `CLAUDE.md`, the `CLAUDE.md` of each service your flow touches, and the `docs/`
+your job; the rest is the orchestrator's), `.claude/harness/CLAUDE.md` (its blind spots) and
+`.claude/harness/docs/FAKES.md` (what is faked), the root `CLAUDE.md`, the `CLAUDE.md` of each service your flow touches, and the `docs/`
 page for your flow. Never read the repo-root `.env`.
 
 ## Before you start

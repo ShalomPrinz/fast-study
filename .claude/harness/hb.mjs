@@ -437,7 +437,7 @@ function help() {
   set changes the stack's settings for every agent on it, not just you.
   kill <service> and setup.mjs --restart <service> take: database, backend, downloader-auto,
   downloader-server, frontend, fake-providers, fake-site, browser-<tag> (hb url names differ).
-  Full reference: .claude/harness/README.md`);
+  Full reference: .claude/harness/CLAUDE.md (index of docs/)`);
 }
 
 async function main() {

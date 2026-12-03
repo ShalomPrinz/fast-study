@@ -3,8 +3,8 @@ name: app-harness
 description: Run the real app — all four services and the SPA, every third party faked, fully offline — on a private stack with its own ports and scratch data, and drive it through a headless browser. Use for development (see a change in the running app), verification (prove a change works end to end before calling it done) and debugging (reproduce a reported bug, force provider/site failures, a locked file, a vanished lecture). Several agents can each run their own stack at once.
 ---
 
-The harness lives in `.claude/harness/`; its [README](../../harness/README.md) is the full reference —
-what is faked and how, the `hb` helpers, every fake mode, the seeded courses, the blind spots. This
+The harness lives in `.claude/harness/`; its [CLAUDE.md](../../harness/CLAUDE.md) indexes the reference pages —
+what is faked and how ([FAKES](../../harness/docs/FAKES.md)), the `hb` helpers ([HB](../../harness/docs/HB.md)), every fake mode ([FAILURES](../../harness/docs/FAILURES.md)), the seeded courses ([STACK](../../harness/docs/STACK.md#the-baseline-and-one-course-per-flow)), the blind spots. This
 skill is the short path through it. Run `node .claude/harness/hb.mjs help` once at the start: it is the
 complete command list, and use an `hb` command wherever one exists, not a curl or script against a service.
 
@@ -56,7 +56,7 @@ Drive the UI only through a browser session, never your own Playwright script. E
 with the console errors and failed requests the command caused. Service logs are in
 `$HARNESS_DIR/logs/`.
 
-The seeded `hb-*` courses are ready-made fixtures (the README's table says what each holds). Force a
+The seeded `hb-*` courses are ready-made fixtures ([the table](../../harness/docs/STACK.md#the-baseline-and-one-course-per-flow) says what each holds). Force a
 failure with `curl -s $(hb url providers)/control …` or `$(hb url site)/control …`, or with
 `hb lock` (the file refuses writes with `423 file_locked`, its lecture and course folders refuse a
 rename with `423 folder_in_use` while that file exists on disk) / `hb rm-lecture`. The site also takes
