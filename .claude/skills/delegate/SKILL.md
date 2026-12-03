@@ -13,7 +13,7 @@ A task that touches two owners becomes one brief per agent, run in sequence, wit
 
 ### 2. Scope it to what the user asked
 
-Brief exactly the items the user named. Delegate the items already decided; an ambiguous one is not briefed, but asked in the end-of-task list the root CLAUDE.md's "always ask" rule describes. Delegated scope creep is expensive to undo.
+Brief exactly the items the user named. An item with an open decision is not briefed until the user answers it, per the root CLAUDE.md's "When to ask". Delegated scope creep is expensive to undo.
 
 ### 3. Write the brief
 

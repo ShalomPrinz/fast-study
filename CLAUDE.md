@@ -115,7 +115,7 @@ Each service has a dedicated dev subagent (in `.claude/agents/`) that owns all w
 
 A service agent reports in 300 words or fewer: files changed, docs updated and why, test and lint results, deviations and decisions made, follow-ups another owner needs, and anything left open. A brief or an agent file may ask for more; `reviewer` has its own format.
 
-`reviewer` is the exception: read-only, owning nothing, it reviews each commit's uncommitted diff before the main session commits it.
+`reviewer` is the exception: read-only, owning nothing, it reviews uncommitted diffs before the main session commits them, as the [`git-commit`](.claude/skills/git-commit/SKILL.md) skill sets out.
 
 `lib-dev` owns `lib/`, `electron-dev` owns `electron/` and `delivery-dev` owns `delivery/` plus `.github/workflows/{build,publish,smoke,smoke-suite-win,smoke-suite-mac}.yml`, all under the same one difference: none edits a consumer. `lib/`'s packages are live in all four services at once, the launcher spells the same launch contract from the other side, and `delivery/` builds and smoke-tests a tree whose every name a service or the launcher owns — so each reports the follow-up a service needs and that follow-up goes to that service's subagent.
 
@@ -133,13 +133,15 @@ Everything else — a throwaway one-liner, a standalone script that imports no s
 
 The repo-root `.env` is permission-denied — it holds the Groq/Gemini keys, so it is blocked wholesale. Read the resolved value from `curl -s localhost:8001/settings` instead; the database service reports both keys as set/unset and never returns them.
 
-## Always ask user for clarifications
+## When to ask
 
-For every architecture or product decision, small or big, ask the user to clarify his intention — what the user sees, a cross-service contract, the shape of the system.
+Whether to ask is decided before the work starts, by how the task arrives (a handoff is the exception: its skill asks nothing and defers every question to the prompt file):
+
+- **A plain task with no description** (a line or two): before starting, ask about every architecture and product decision it involves, small or big — what the user sees, a cross-service contract, the shape of the system — with 2-3 options and their tradeoffs, and wait for the answers. I prefer being sure of what's going to happen before you do it, so no redundant work is ever done.
+- **A detailed task** (a prompt file, a written plan) is already planned: implement it without asking. Ask only the open questions it carries itself, before the work they block.
+
 Code-level choices with a clear best practice (where a fix lives, fixing a shared helper at its root rather than patching a caller) are yours: decide, and name the choice in one line of the final report.
 When you catch yourself reading a phrase like "if possible I'd like X" or "what do you recommend" as approval to implement X — it isn't. Answer the question, then wait.
-I prefer being sure of what's going to happen before you actually do it, so no redundant work is ever done by you.
-An open question blocks only the work that depends on it: do every part of the task that is already decided, then ask all the open questions together at the end, as one short plain-text list rather than a question dialog.
 
 ## Documentation and code style
 
@@ -167,11 +169,11 @@ A control exempt from this is exempt only where its own service docs say so, wit
 
 ## Workflow
 
-- For non-trivial changes: ground yourself in the actual code first, present 2-3 options with tradeoffs for any architecture or product choice, and wait for a decision before implementing. Don't start editing the part of a request that is still ambiguous.
+- For non-trivial changes, ground yourself in the actual code first; whether to stop and ask before implementing is in [When to ask](#when-to-ask).
 - Send no status updates mid-task. Report once, after the main session and every subagent it started have finished.
 - When a workaround fails twice, stop implementing and research the root cause — official docs, the API surface, community threads — instead of trying a third variant.
 - Before surfacing an incidental finding — git history, branch state, earlier attempts, side effects — ask whether the user would decide or act differently knowing it. If yes, say it in one line with what it changes; if not, drop it, from replies and prompt files alike.
-- Commit as you go, one commit per concern, following the [`git-commit`](.claude/skills/git-commit/SKILL.md) skill — no need to be asked. Only the main session commits, after the `reviewer` subagent has reviewed that commit's diff and re-reviewed the fix to every blocking finding; never `push`/`stash`/`checkout`/`reset`/merge/rebase.
+- Commit as you go, one commit per concern, following the [`git-commit`](.claude/skills/git-commit/SKILL.md) skill — no need to be asked. Only the main session commits, reviewed as that skill sets out; never `push`/`stash`/`checkout`/`reset`/merge/rebase.
 - Verify empirically — start the service, curl it, kill it, quote the exact output — rather than asserting it works. For anything a user would see, run it on the `app-harness` skill's private offline stack ([`.claude/harness/`](.claude/harness/CLAUDE.md)).
 - WSL interop is off, so no `.exe` runs from this shell — but the user has a Windows machine with PowerShell and Claude Code. When something needs verifying on Windows, ask them to run it there: give exact PowerShell commands or a self-contained prompt for that Claude Code, rather than leaving the Windows behavior unproven. That Claude Code is allowed to access this repo too, so when a check needs the code on the Windows side, tell the user it should work from the repo.
 

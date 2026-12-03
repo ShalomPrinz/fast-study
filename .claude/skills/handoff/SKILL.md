@@ -11,7 +11,7 @@ The task is what the user named: their words in this request, or the work this s
 
 Default to one file. Split only when the task holds changes that touch unrelated parts of the codebase or differ in type (bug fix, feature, refactor), and say in each which other it depends on.
 
-If an architecture or product decision is still open, do not decide it in the file: ask the user now, and put what stays unanswered under **Open questions** for the next session to ask.
+Ask the user nothing. Every architecture or product decision still open goes, undecided, under **Open questions** for the next session to ask; write the file even when there are none.
 
 ## 2. Write it
 
