@@ -27,7 +27,7 @@ def deny(reason):
                     "permissionDecisionReason": reason
                     + " Cloud sessions push only to `claude/<task-slug>` (docs/CLOUD.md): the branch or slug "
                     "the prompt names, else a short kebab-case name for the task, created from HEAD with "
-                    "`git switch -c claude/<task-slug>`. The branch the session started on never counts "
+                    "`git switch -c claude/<task-slug>` or, when the prompt names one that exists on origin, fetched and switched to. The branch the session started on never counts "
                     "unless the user's prompt names exactly that branch.",
                 }
             }

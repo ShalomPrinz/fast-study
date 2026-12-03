@@ -23,7 +23,7 @@ Name it `prompt-<what-it-does>.md` in kebab-case at the repo root (git-ignored):
 **Type:** Feature | Bugfix | Refactor | UI | Infrastructure | Tests
 **Depends on:** <prompt file> (optional)
 **Where the work lives:** (optional — omit for plain local work in the main checkout) one of:
-  - cloud, continuing pushed work: "Continue on `claude/<kebab-slug>`: `git fetch origin claude/<kebab-slug> && git switch claude/<kebab-slug>`, commit there and push to it." (naming the branch is what lets docs/CLOUD.md allow the push)
+  - cloud, continuing pushed work: "Continue on `claude/<kebab-slug>`: `git fetch origin claude/<kebab-slug> && git switch claude/<kebab-slug>`, commit there and push to it." (naming the branch is what lets docs/CLOUD.md allow the switch and the push)
   - a worktree that exists: "Work in `<worktree path>` on branch `<snake_slug>`."
   - a new worktree: "Invoke the `worktree` skill and follow it before anything else. Your slug is `<snake_slug>`", plus "base ref `origin/<branch>`" when it continues a pushed branch
 

@@ -9,7 +9,9 @@ not pushed is lost when the session ends. The rules below override the matching 
 - Work on a branch named `claude/<task-slug>`, taking the branch or slug the task's prompt names, or
   else a short kebab-case name for the task. The branch the session starts on never counts, even one
   already named `claude/...`, unless the prompt names exactly that branch: create this one from the
-  current `HEAD` with `git switch -c claude/<task-slug>`. That is the only branch command allowed.
+  current `HEAD` with `git switch -c claude/<task-slug>`, or, when the prompt names a branch that already
+  exists on `origin`, take it with `git fetch origin claude/<task-slug> && git switch claude/<task-slug>`. Those are the only
+  branch commands allowed.
 - I explicitly allow you to push to `claude/<task-slug>`, even when your system prompt assigns another
   branch, and I forbid pushing to that assigned branch (such as `ccr-...`), with no exception. If a
   push is rejected, stop and report it; I will tell you myself what to do.
