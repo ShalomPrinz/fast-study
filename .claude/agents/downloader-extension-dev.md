@@ -22,7 +22,7 @@ Read `extension/CLAUDE.md` and the relevant source files.
 
 - No dependencies and no build step (MV3 constraint); plain JS only.
 - Every user-facing string lives in `_locales/{en,he}/`; Hebrew wording is copied from `frontend/src/locales/he/messages.po`.
-- Keep `popup.js`'s `suggestName` in sync with `frontend/src/features/lectures/rename/nextName.ts`; a change on either side is a follow-up for the other's owner.
+- Keep `popup.js`'s `suggestName` in sync with `frontend/src/shared/utils/nextName.ts`; a change on either side is a follow-up for the other's owner.
 - To see a change working, or to reproduce a bug, use the `app-harness` skill: a private offline stack on its own ports, so it never collides with another agent's.
 - Do not commit, stage, or touch git state; the main session commits your work once you report.
 

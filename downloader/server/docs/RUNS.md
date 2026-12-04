@@ -135,7 +135,7 @@ signal to move the rule is that happening often enough to waste real bandwidth.
 
 ## `RunTarget` is a cross-wire contract
 
-The target shape is TypeScript in `frontend/src/features/downloads/services/downloadServer.ts`
+The target shape is TypeScript in `frontend/src/services/downloadServer.ts`
 (`RunTarget`) and plain JS here (`routes/runs.js`). **Change one, change the other.**
 
 `name` is **canonicalized on arrival** by `validate.js::storedName` (a port of
