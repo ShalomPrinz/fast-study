@@ -72,6 +72,12 @@ if [ "$css_changed" = 1 ] && [ -d frontend/src ]; then
     [ -n "$ties" ] && css_bad+="the same selector sets the same property in two stylesheets, so source order decides — qualify one (more specific) or merge them:"$'\n'"$ties"$'\n'
   fi
 fi
+# A module path that differs from a sibling's only in case resolves to either on Windows and macOS.
+if [ -d frontend/src ]; then
+  clash="$(find frontend/src -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.css' \) \
+    | sed -E 's/\.test\.tsx?$//; s/\.tsx?$//' | sort -u | awk '{ k = tolower($0); if (k in seen) print seen[k] " / " $0; else seen[k] = $0 }')"
+  [ -n "$clash" ] && css_bad+="module paths that differ only in case (break the build on Windows and macOS) — rename one:"$'\n'"$clash"$'\n'
+fi
 if [ -n "$css_bad" ]; then
   failures+="[css]"$'\n'"$css_bad"$'\n'
 fi

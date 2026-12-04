@@ -58,3 +58,10 @@ def test_passes_disjoint_properties_qualified_overrides_and_media_variants(
     )
     p = lint(repo, tmpdir_env)
     assert p.returncode == 0, p.stderr
+
+
+def test_blocks_sibling_module_paths_that_differ_only_in_case(repo, tmpdir_env):
+    _css(repo, "x/CoursePicker.tsx", "export {}\n")
+    _css(repo, "x/coursePicker.test.ts", "export {}\n")
+    p = lint(repo, tmpdir_env)
+    assert p.returncode == 2 and "differ only in case" in p.stderr
