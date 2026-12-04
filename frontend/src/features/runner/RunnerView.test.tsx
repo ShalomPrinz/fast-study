@@ -24,8 +24,8 @@ vi.mock('@/shared/contexts/SupportedMaterialsContext', () => ({
   useSupportedMaterials: () => ({}),
 }))
 // The tree's file layout is notQueued's own test; here it only has to name one row with work left.
-vi.mock('./utils/notQueued', async (orig) => {
-  const actual = await orig<typeof import('./utils/notQueued')>()
+vi.mock('./notQueued', async (orig) => {
+  const actual = await orig<typeof import('./notQueued')>()
   return {
     ...actual,
     notQueued: (_c: unknown, queue: { lecture: string }[]) =>

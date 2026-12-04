@@ -21,7 +21,7 @@ import {
 import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { CSS } from '@dnd-kit/utilities'
 import type { MergedPart } from '@/types'
-import { partKey } from '../utils/mergedSelection'
+import { partKey } from './mergedSelection'
 import './MergedOrder.css'
 
 // Press-and-hold arms a drag after this long; a move past TOLERANCE_PX before it is a scroll or a click-drift, not a drag.

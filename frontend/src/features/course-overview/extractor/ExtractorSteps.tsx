@@ -1,5 +1,5 @@
-import { stepsFor, generatedFiles } from '@/features/course-overview/constants/overview'
-import { useExtractor } from '@/features/course-overview/contexts/ExtractorContext'
+import { stepsFor, generatedFiles } from '@/features/course-overview/branches'
+import { useExtractor } from './ExtractorContext'
 import StepRow from './StepRow'
 import '@/styles/chip.css'
 import './ExtractorSteps.css'

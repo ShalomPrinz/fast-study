@@ -9,7 +9,7 @@ import ServiceError from '@/shared/components/ServiceError'
 import StatusNode, { type StatusNodeState } from '@/shared/components/StatusNode'
 import OpenWithMenu from '@/features/lectures/materials/OpenWithMenu'
 import type { MergedPrefill } from '../types'
-import type { MergedRow } from '../utils/mergedRows'
+import type { MergedRow } from './mergedRows'
 import './MergedRow.css'
 
 const NODE: Record<MergedRow['run']['state'], StatusNodeState> = {

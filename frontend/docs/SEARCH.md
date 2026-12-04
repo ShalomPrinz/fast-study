@@ -17,7 +17,7 @@ non-empty query — a course switch with an empty box is nothing the user waits 
 **The corpus is never invalidated.** A summary edited mid-session matches its old text until reload;
 re-fetching on every notify would re-download the course for edits the searcher isn't looking at.
 
-## Matching — `utils/search.ts`
+## Matching — `search.ts`
 
 Three pure phases: `findMatches` returns every occurrence as a position only; `groupMatches` merges them
 into groups with the content window their snippet covers; `buildHit` builds strings for one group. The

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { CourseExtractorState, CourseFile, CoursePhase, CourseStatus } from '@/types'
-import { branchBadge, branchStatus, extractorTitle, isBare, isBranchStale } from './overview'
+import { branchBadge, branchStatus, extractorTitle, isBare, isBranchStale } from './branches'
 
 const PHASES: CoursePhase[] = ['extract', 'analyze', 'to_pdf']
 const SLUG = 'exams'

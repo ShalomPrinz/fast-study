@@ -12,8 +12,8 @@ import ConfirmModal from '@/shared/components/ConfirmModal'
 import NotFoundPanel from '@/shared/components/NotFoundPanel'
 import Tooltip from '@/shared/components/Tooltip'
 import PageHeader from '@/shared/components/PageHeader'
-import MergedOrder from './components/MergedOrder'
-import MergedPicker from './components/MergedPicker'
+import MergedOrder from './MergedOrder'
+import MergedPicker from './MergedPicker'
 import {
   applyPrefill,
   canCreate,
@@ -28,7 +28,7 @@ import {
   toggleInOrder,
   toggleSection,
   type SubmitOutcome,
-} from './utils/mergedSelection'
+} from './mergedSelection'
 import '@/styles/spinner.css'
 import '@/styles/panel.css'
 import '@/styles/button.css'

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import type { RunError, RunnerStatus } from '@/types'
 import { isFiguresError } from '@/shared/utils/runError'
-import { notQueuedState, notQueuedTitle } from '@/features/runner/utils/notQueued'
-import { waitingRetries } from '@/features/runner/utils/runnerState'
+import { notQueuedState, notQueuedTitle } from '@/features/runner/notQueued'
+import { waitingRetries } from '@/features/runner/runnerState'
 import { figuresWarning } from './figuresView'
 
 const idle = { pending: true, complete: false, stepsOpen: false, inflightStep: null }

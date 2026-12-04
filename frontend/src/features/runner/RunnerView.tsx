@@ -26,8 +26,8 @@ import RetryLine from '@/shared/components/RetryLine'
 import { toast, toastInitResult } from '@/services/toaster'
 import { toastFailure } from '@/shared/utils/failure'
 import { assignmentRoute, lectureRoute } from '@/shared/utils/url'
-import { assignmentStepLabel } from './utils/assignmentSteps'
-import { notQueued, notQueuedState, notQueuedTitle, optimisticQueue } from './utils/notQueued'
+import { assignmentStepLabel } from './assignmentSteps'
+import { notQueued, notQueuedState, notQueuedTitle, optimisticQueue } from './notQueued'
 import {
   canMoveToFront,
   headerState,
@@ -35,7 +35,7 @@ import {
   isPipelineRun,
   waitingRetries,
   type LectureRun,
-} from './utils/runnerState'
+} from './runnerState'
 import '@/styles/panel.css'
 import '@/styles/button.css'
 import '@/styles/chip.css'

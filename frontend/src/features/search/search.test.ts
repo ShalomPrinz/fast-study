@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildHit, findMatches, groupMatches } from '@/features/search/utils/search'
+import { buildHit, findMatches, groupMatches } from './search'
 import type { CourseSummary } from '@/types'
 
 const lecture = (content: string, name = 'Lecture 1'): CourseSummary => ({

@@ -90,7 +90,7 @@ msgid "{0, plural, one {# material} other {# materials}}"
 msgstr "{0, plural, one {# material} other {# materials}}"
 
 #. placeholder {0}: rows.length
-#: src/features/merged-pdfs/MergedPdfsView.tsx:34
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:34
 msgid "{0, plural, one {# merged PDF} other {# merged PDFs}}"
 msgstr "{0, plural, one {# merged PDF} other {# merged PDFs}}"
 
@@ -360,11 +360,11 @@ msgstr "{model, select, undefined {the Gemini model is under high demand} other 
 msgid "{more_count, plural, =0 {Something in the summary stopped the PDF from being built.} other {Something in the summary stopped the PDF from being built, along with # more problems.}}"
 msgstr "{more_count, plural, =0 {Something in the summary stopped the PDF from being built.} other {Something in the summary stopped the PDF from being built, along with # more problems.}}"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:164
+#: src/features/merged-pdfs/create/MergedOrder.tsx:164
 msgid "{name} dropped at position {position} of {total}."
 msgstr "{name} dropped at position {position} of {total}."
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:159
+#: src/features/merged-pdfs/create/MergedOrder.tsx:159
 msgid "{name} moved to position {position} of {total}."
 msgstr "{name} moved to position {position} of {total}."
 
@@ -394,7 +394,7 @@ msgstr "{pct}% · {0} of {1}"
 msgid "{phase, select, analyze {Analyzing \"{title}\" failed in the course \"{course}\"} other {Generating \"{title}\" failed in the course \"{course}\"}}"
 msgstr "{phase, select, analyze {Analyzing \"{title}\" failed in the course \"{course}\"} other {Generating \"{title}\" failed in the course \"{course}\"}}"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:91
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:91
 msgid "{phaseLabel}…"
 msgstr "{phaseLabel}…"
 
@@ -422,7 +422,7 @@ msgstr "{reason, select, incorrect {The Zoom passcode is wrong. Enter it again.}
 msgid "{reason, select, not_moodle {This address isn't a Moodle site. Check it and try again.} mobile_service_off {This university's Moodle doesn't allow signing in from the Moodle app, which FastStudy relies on.} maintenance {This university's Moodle is under maintenance right now. Try again later.} missing_function {This university's Moodle doesn't let the Moodle app read course contents ({function}), so FastStudy can't use it.} downloads_disabled {This university's Moodle doesn't let the Moodle app download files, so FastStudy can't use it.} videostream_unavailable {This university's Moodle doesn't let the Moodle app open its lecture videos. Other recordings and course files still work.} other {This university's Moodle can't be used with FastStudy.}}"
 msgstr "{reason, select, not_moodle {This address isn't a Moodle site. Check it and try again.} mobile_service_off {This university's Moodle doesn't allow signing in from the Moodle app, which FastStudy relies on.} maintenance {This university's Moodle is under maintenance right now. Try again later.} missing_function {This university's Moodle doesn't let the Moodle app read course contents ({function}), so FastStudy can't use it.} downloads_disabled {This university's Moodle doesn't let the Moodle app download files, so FastStudy can't use it.} videostream_unavailable {This university's Moodle doesn't let the Moodle app open its lecture videos. Other recordings and course files still work.} other {This university's Moodle can't be used with FastStudy.}}"
 
-#: src/features/search/components/SearchResult.tsx:67
+#: src/features/search/SearchResult.tsx:67
 msgid "{remaining, plural, one {Show # more} other {Show # more}}"
 msgstr "{remaining, plural, one {Show # more} other {Show # more}}"
 
@@ -551,7 +551,7 @@ msgstr "A lecture running now would save some files in the old folder and the re
 msgid "A lectures-only course lists its recitations among its lectures, and everything you add to it is a lecture. Nothing already saved moves."
 msgstr "A lectures-only course lists its recitations among its lectures, and everything you add to it is a lecture. Nothing already saved moves."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:177
+#: src/features/merged-pdfs/create/MergedNewView.tsx:177
 msgid "A merged PDF titled \"{overwriteTitle}\" already exists. Create it anyway and replace it?"
 msgstr "A merged PDF titled \"{overwriteTitle}\" already exists. Create it anyway and replace it?"
 
@@ -642,19 +642,19 @@ msgstr "All courses"
 msgid "All edits will be discarded and the original AI summary restored."
 msgstr "All edits will be discarded and the original AI summary restored."
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:55
+#: src/features/course-overview/GenerateAllButton.tsx:55
 msgid "All Generated"
 msgstr "All Generated"
 
-#: src/features/course-overview/constants/overview.ts:29
+#: src/features/course-overview/branches.ts:29
 msgid "All Lectures"
 msgstr "All Lectures"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:31
+#: src/features/course-overview/CurrentStudy.tsx:31
 msgid "All lectures done"
 msgstr "All lectures done"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:37
+#: src/features/course-overview/CurrentStudy.tsx:37
 msgid "All recitations done"
 msgstr "All recitations done"
 
@@ -691,7 +691,7 @@ msgstr "Also in {alsoInNames}"
 msgid "An import into this lecture is already running"
 msgstr "An import into this lecture is already running"
 
-#: src/features/course-overview/constants/overview.ts:17
+#: src/features/course-overview/branches.ts:17
 msgid "Analyze"
 msgstr "Analyze"
 
@@ -720,7 +720,7 @@ msgstr "Apply"
 msgid "Approve"
 msgstr "Approve"
 
-#: src/features/course-overview/components/StepRow.tsx:91
+#: src/features/course-overview/extractor/StepRow.tsx:91
 msgid "Are you sure you want to re-generate?"
 msgstr "Are you sure you want to re-generate?"
 
@@ -877,8 +877,8 @@ msgstr "Can't replace the video while it's being processed or waiting in line"
 #: src/features/downloads/jobs/FolderJobList.tsx:103
 #: src/features/downloads/manual/ManualImportList.tsx:117
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:215
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:60
-#: src/features/merged-pdfs/MergedNewView.tsx:179
+#: src/features/merged-pdfs/create/MergedNewView.tsx:179
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:60
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -1113,11 +1113,11 @@ msgstr "Close"
 msgid "Close the course list to change the language"
 msgstr "Close the course list to change the language"
 
-#: src/features/course-overview/constants/overview.ts:18
+#: src/features/course-overview/branches.ts:18
 msgid "Collect"
 msgstr "Collect"
 
-#: src/features/course-overview/constants/overview.ts:19
+#: src/features/course-overview/branches.ts:19
 msgid "Compile"
 msgstr "Compile"
 
@@ -1177,7 +1177,7 @@ msgstr "Content type"
 msgid "Continue"
 msgstr "Continue"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:57
+#: src/features/course-overview/GenerateAllButton.tsx:57
 msgid "Continue Generating"
 msgstr "Continue Generating"
 
@@ -1318,7 +1318,7 @@ msgstr "Couldn't load entries. Try again."
 msgid "Couldn't load recordings for \"{name}\""
 msgstr "Couldn't load recordings for \"{name}\""
 
-#: src/features/search/hooks/useCourseSummaries.ts:44
+#: src/features/search/useCourseSummaries.ts:44
 msgid "Couldn't load summaries for {course}."
 msgstr "Couldn't load summaries for {course}."
 
@@ -1408,12 +1408,12 @@ msgstr "Create {input} first"
 msgid "Create guide"
 msgstr "Create guide"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:96
-#: src/features/merged-pdfs/MergedNewView.tsx:167
+#: src/features/merged-pdfs/create/MergedNewView.tsx:96
+#: src/features/merged-pdfs/create/MergedNewView.tsx:167
 msgid "Create merged summary"
 msgstr "Create merged summary"
 
-#: src/features/merged-pdfs/MergedPdfsView.tsx:43
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:43
 msgid "Create new"
 msgstr "Create new"
 
@@ -1425,7 +1425,7 @@ msgstr "Create PDF"
 msgid "Create solution"
 msgstr "Create solution"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:42
+#: src/features/course-overview/GenerateAllButton.tsx:42
 msgid "Creates comprehensive summaries for all lectures and recitations in the course"
 msgstr "Creates comprehensive summaries for all lectures and recitations in the course"
 
@@ -1433,7 +1433,7 @@ msgstr "Creates comprehensive summaries for all lectures and recitations in the 
 msgid "Creating the course…"
 msgstr "Creating the course…"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:68
+#: src/features/merged-pdfs/create/MergedNewView.tsx:68
 msgid "Creating the merged summary..."
 msgstr "Creating the merged summary..."
 
@@ -1449,7 +1449,7 @@ msgstr "Cropping the images…"
 msgid "Crops the graphs from the slide PDFs and PPTXs attached to a lecture. Graphs drawn with PowerPoint shapes need the deck saved as PDF."
 msgstr "Crops the graphs from the slide PDFs and PPTXs attached to a lecture. Graphs drawn with PowerPoint shapes need the deck saved as PDF."
 
-#: src/features/course-overview/components/CurrentStudy.tsx:46
+#: src/features/course-overview/CurrentStudy.tsx:46
 msgid "Current lecture"
 msgstr "Current lecture"
 
@@ -1457,7 +1457,7 @@ msgstr "Current lecture"
 msgid "Current PDF"
 msgstr "Current PDF"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:54
+#: src/features/course-overview/CurrentStudy.tsx:54
 msgid "Current recitation"
 msgstr "Current recitation"
 
@@ -1695,11 +1695,11 @@ msgstr "Enter a Drive folder first"
 msgid "Enter a name first"
 msgstr "Enter a name first"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:67
+#: src/features/merged-pdfs/create/MergedNewView.tsx:67
 msgid "Enter a title and tick at least one summary."
 msgstr "Enter a title and tick at least one summary."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:65
+#: src/features/merged-pdfs/create/MergedNewView.tsx:65
 msgid "Enter a title to create the merged summary."
 msgstr "Enter a title to create the merged summary."
 
@@ -1753,7 +1753,7 @@ msgstr "Every attached material is empty, so there is nothing to summarize. Repl
 msgid "Every course, lecture, video and summary is stored here. Use a folder on this computer that is not synced to the cloud."
 msgstr "Every course, lecture, video and summary is stored here. Use a folder on this computer that is not synced to the cloud."
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:46
+#: src/features/course-overview/GenerateAllButton.tsx:46
 msgid "Every overview is already generated. Re-run one from its own row."
 msgstr "Every overview is already generated. Re-run one from its own row."
 
@@ -1765,7 +1765,7 @@ msgstr "Everything here is already downloading or queued"
 msgid "Everything stays on this computer. FastStudy has no servers of its own and keeps no copy of your lectures or summaries."
 msgstr "Everything stays on this computer. FastStudy has no servers of its own and keeps no copy of your lectures or summaries."
 
-#: src/features/course-overview/constants/overview.ts:25
+#: src/features/course-overview/branches.ts:25
 msgid "Exam Hints"
 msgstr "Exam Hints"
 
@@ -1777,7 +1777,7 @@ msgstr "Expand every playlist in this section first"
 msgid "Expand this playlist first"
 msgstr "Expand this playlist first"
 
-#: src/features/course-overview/constants/overview.ts:20
+#: src/features/course-overview/branches.ts:20
 #: src/features/lectures/pipeline/pipeline.ts:48
 msgid "Export PDF"
 msgstr "Export PDF"
@@ -1790,7 +1790,7 @@ msgstr "Exporting PDF"
 msgid "Extension"
 msgstr "Extension"
 
-#: src/features/course-overview/constants/overview.ts:16
+#: src/features/course-overview/branches.ts:16
 msgid "Extract"
 msgstr "Extract"
 
@@ -1806,7 +1806,7 @@ msgstr "Extract the audio only"
 msgid "Extracting audio"
 msgstr "Extracting audio"
 
-#: src/features/course-overview/constants/overview.ts:117
+#: src/features/course-overview/branches.ts:117
 #: src/features/course-overview/CourseView.tsx:74
 msgid "failed"
 msgstr "failed"
@@ -1929,7 +1929,7 @@ msgid "From now on, each lecture's files are removed the same way once it reache
 msgstr "From now on, each lecture's files are removed the same way once it reaches that point."
 
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:55
-#: src/features/runner/utils/assignmentSteps.ts:7
+#: src/features/runner/assignmentSteps.ts:7
 msgid "Full Solution"
 msgstr "Full Solution"
 
@@ -1978,11 +1978,11 @@ msgstr "Gemini's daily quota is used up. It resets at midnight Pacific time."
 msgid "Gemini's rate limit was reached."
 msgstr "Gemini's rate limit was reached."
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:120
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:120
 msgid "Generate"
 msgstr "Generate"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:58
+#: src/features/course-overview/GenerateAllButton.tsx:58
 msgid "Generate Course Overviews"
 msgstr "Generate Course Overviews"
 
@@ -1990,7 +1990,7 @@ msgstr "Generate Course Overviews"
 msgid "Generate the summary first"
 msgstr "Generate the summary first"
 
-#: src/features/course-overview/components/StepRow.tsx:58
+#: src/features/course-overview/extractor/StepRow.tsx:58
 msgid "Generate this step first"
 msgstr "Generate this step first"
 
@@ -1998,12 +1998,12 @@ msgstr "Generate this step first"
 msgid "Generating · {runningTitle}"
 msgstr "Generating · {runningTitle}"
 
-#: src/features/course-overview/components/StepRow.tsx:90
+#: src/features/course-overview/extractor/StepRow.tsx:90
 msgid "Generating from {stepLabel} step will rebuild:"
 msgstr "Generating from {stepLabel} step will rebuild:"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:91
-#: src/features/course-overview/components/GenerateAllButton.tsx:53
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:91
+#: src/features/course-overview/GenerateAllButton.tsx:53
 msgid "Generating…"
 msgstr "Generating…"
 
@@ -2139,7 +2139,7 @@ msgid "Install Chrome"
 msgstr "Install Chrome"
 
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:55
-#: src/features/runner/utils/assignmentSteps.ts:6
+#: src/features/runner/assignmentSteps.ts:6
 msgid "Intuition Guide"
 msgstr "Intuition Guide"
 
@@ -2180,7 +2180,7 @@ msgstr "Last error:"
 msgid "Last modified on Moodle"
 msgstr "Last modified on Moodle"
 
-#: src/features/search/components/SearchResult.tsx:47
+#: src/features/search/SearchResult.tsx:47
 msgid "lecture"
 msgstr "lecture"
 
@@ -2196,7 +2196,7 @@ msgid "Lecture"
 msgstr "Lecture"
 
 #. placeholder {0}: range.start
-#: src/features/course-overview/utils/overview.ts:8
+#: src/features/course-overview/overview.ts:8
 msgid "Lecture {0}"
 msgstr "Lecture {0}"
 
@@ -2212,7 +2212,7 @@ msgstr "Lecture name"
 msgid "Lecture name…"
 msgstr "Lecture name…"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:144
+#: src/features/merged-pdfs/create/MergedPicker.tsx:138
 #: src/features/search/SearchView.tsx:191
 #: src/shared/sidebar/Sidebar.tsx:81
 msgid "Lectures"
@@ -2220,7 +2220,7 @@ msgstr "Lectures"
 
 #. placeholder {0}: range.start
 #. placeholder {1}: range.end
-#: src/features/course-overview/utils/overview.ts:9
+#: src/features/course-overview/overview.ts:9
 msgid "Lectures {0}-{1}"
 msgstr "Lectures {0}-{1}"
 
@@ -2240,7 +2240,7 @@ msgstr "Lectures only, in the courses I choose"
 msgid "Lectures you marked done"
 msgstr "Lectures you marked done"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:120
+#: src/features/merged-pdfs/create/MergedNewView.tsx:120
 msgid "Left out, no longer in the course or without a summary PDF:"
 msgstr "Left out, no longer in the course or without a summary PDF:"
 
@@ -2327,7 +2327,7 @@ msgstr "Match whole word"
 msgid "Materials"
 msgstr "Materials"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:144
+#: src/features/merged-pdfs/create/MergedNewView.tsx:144
 msgid "Merge order"
 msgstr "Merge order"
 
@@ -2335,11 +2335,11 @@ msgstr "Merge order"
 msgid "Merge summaries"
 msgstr "Merge summaries"
 
-#: src/features/merged-pdfs/MergedPdfsView.tsx:30
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:30
 msgid "Merged summaries"
 msgstr "Merged summaries"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:114
+#: src/features/merged-pdfs/create/MergedNewView.tsx:114
 msgid "Merged summary title"
 msgstr "Merged summary title"
 
@@ -2347,7 +2347,7 @@ msgstr "Merged summary title"
 msgid "Minutes between retries"
 msgstr "Minutes between retries"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:55
+#: src/features/merged-pdfs/history/MergedRow.tsx:55
 msgid "missing"
 msgstr "missing"
 
@@ -2418,7 +2418,7 @@ msgstr "New"
 msgid "New course"
 msgstr "New course"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:73
+#: src/features/merged-pdfs/history/MergedRow.tsx:73
 msgid "Newer version available"
 msgstr "Newer version available"
 
@@ -2478,11 +2478,11 @@ msgstr "No Google Drive folder is set. Choose one in Settings."
 msgid "No lecture in this course has a summary yet."
 msgstr "No lecture in this course has a summary yet."
 
-#: src/features/course-overview/utils/overview.ts:7
+#: src/features/course-overview/overview.ts:7
 msgid "No Lectures"
 msgstr "No Lectures"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:30
+#: src/features/course-overview/CurrentStudy.tsx:30
 msgid "No lectures yet"
 msgstr "No lectures yet"
 
@@ -2518,11 +2518,11 @@ msgstr "No materials found."
 msgid "No original saved"
 msgstr "No original saved"
 
-#: src/features/search/components/SearchResult.tsx:54
+#: src/features/search/SearchResult.tsx:54
 msgid "no PDF"
 msgstr "no PDF"
 
-#: src/features/search/components/SearchResult.tsx:34
+#: src/features/search/SearchResult.tsx:34
 msgid "No PDF for this lecture"
 msgstr "No PDF for this lecture"
 
@@ -2530,11 +2530,11 @@ msgstr "No PDF for this lecture"
 msgid "No PDF yet — use \"Save & update PDF\" to create one."
 msgstr "No PDF yet — use \"Save & update PDF\" to create one."
 
-#: src/features/course-overview/utils/overview.ts:13
+#: src/features/course-overview/overview.ts:13
 msgid "No Recitations"
 msgstr "No Recitations"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:36
+#: src/features/course-overview/CurrentStudy.tsx:36
 msgid "No recitations yet"
 msgstr "No recitations yet"
 
@@ -2546,11 +2546,11 @@ msgstr "No recordings found."
 msgid "No source URL yet. Use the pencil to choose one."
 msgstr "No source URL yet. Use the pencil to choose one."
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:56
+#: src/features/merged-pdfs/create/MergedPicker.tsx:50
 msgid "No summary in this section has a PDF yet"
 msgstr "No summary in this section has a PDF yet"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:81
+#: src/features/merged-pdfs/create/MergedPicker.tsx:75
 msgid "No summary PDF yet"
 msgstr "No summary PDF yet"
 
@@ -2668,7 +2668,7 @@ msgstr "Only technical error details are sent, never your files or keys. It's an
 msgid "Only YouTube playlists can be opened up; {host} cannot."
 msgstr "Only YouTube playlists can be opened up; {host} cannot."
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:77
+#: src/features/merged-pdfs/history/MergedRow.tsx:77
 msgid "Open"
 msgstr "Open"
 
@@ -2725,14 +2725,14 @@ msgstr "Open lecture"
 msgid "Open Microsoft Edge, paste this address into the address bar at the top and press Enter:"
 msgstr "Open Microsoft Edge, paste this address into the address bar at the top and press Enter:"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:98
-#: src/features/course-overview/components/ExtractorHeader.tsx:101
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:98
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:101
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:167
 #: src/features/lectures/MainView.tsx:554
 #: src/features/lectures/pdf/PdfHero.tsx:192
 #: src/features/lectures/pdf/PdfViewer.tsx:127
 #: src/features/lectures/pdf/PdfViewer.tsx:128
-#: src/features/search/components/SearchResult.tsx:34
+#: src/features/search/SearchResult.tsx:34
 msgid "Open PDF"
 msgstr "Open PDF"
 
@@ -2744,11 +2744,11 @@ msgstr "Open the captcha again"
 msgid "Open the FastStudy app to choose a folder."
 msgstr "Open the FastStudy app to choose a folder."
 
-#: src/features/course-overview/components/CurrentStudy.tsx:47
+#: src/features/course-overview/CurrentStudy.tsx:47
 msgid "Open the first lecture you haven't finished yet"
 msgstr "Open the first lecture you haven't finished yet"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:55
+#: src/features/course-overview/CurrentStudy.tsx:55
 msgid "Open the first recitation you haven't finished yet"
 msgstr "Open the first recitation you haven't finished yet"
 
@@ -2794,7 +2794,7 @@ msgstr "Other links"
 msgid "Other…"
 msgstr "Other…"
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:53
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:53
 msgid "Outdated PDF"
 msgstr "Outdated PDF"
 
@@ -2812,12 +2812,12 @@ msgstr "Over 10 MB — Summarize will fail while this is attached"
 msgid "Overview"
 msgstr "Overview"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:63
-#: src/features/course-overview/components/ExtractorRow.tsx:32
-#: src/features/course-overview/components/GenerateAllButton.tsx:29
-#: src/features/course-overview/components/GenerateAllButton.tsx:44
-#: src/features/course-overview/components/StepRow.tsx:40
-#: src/features/course-overview/components/StepRow.tsx:56
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:63
+#: src/features/course-overview/extractor/ExtractorRow.tsx:32
+#: src/features/course-overview/extractor/StepRow.tsx:40
+#: src/features/course-overview/extractor/StepRow.tsx:56
+#: src/features/course-overview/GenerateAllButton.tsx:29
+#: src/features/course-overview/GenerateAllButton.tsx:44
 msgid "Overview is already running for this course"
 msgstr "Overview is already running for this course"
 
@@ -2856,8 +2856,8 @@ msgid "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgstr "Paste the lecture content with Ctrl+V, we already copied it for you."
 
 #: src/features/lectures/pipeline/pipeline.ts:45
-#: src/features/runner/utils/assignmentSteps.ts:8
-#: src/features/runner/utils/assignmentSteps.ts:9
+#: src/features/runner/assignmentSteps.ts:8
+#: src/features/runner/assignmentSteps.ts:9
 msgid "PDF"
 msgstr "PDF"
 
@@ -2869,7 +2869,7 @@ msgstr "PDF is older than this summary"
 msgid "PDF rendered with warnings"
 msgstr "PDF rendered with warnings"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:152
+#: src/features/merged-pdfs/create/MergedOrder.tsx:152
 msgid "Picked up {name}. Position {position} of {total}."
 msgstr "Picked up {name}. Position {position} of {total}."
 
@@ -2890,7 +2890,7 @@ msgstr "Pipeline already running"
 msgid "Pipeline steps"
 msgstr "Pipeline steps"
 
-#: src/features/course-overview/constants/overview.ts:27
+#: src/features/course-overview/branches.ts:27
 msgid "Pitfalls"
 msgstr "Pitfalls"
 
@@ -2912,7 +2912,7 @@ msgstr "Questions go to the project's GitHub issues page: <0>github.com/ShalomPr
 msgid "Queued"
 msgstr "Queued"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:83
+#: src/features/merged-pdfs/history/MergedRow.tsx:83
 msgid "Re-create"
 msgstr "Re-create"
 
@@ -2920,12 +2920,12 @@ msgstr "Re-create"
 msgid "Re-download ↻"
 msgstr "Re-download ↻"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:109
-#: src/features/course-overview/components/ExtractorHeader.tsx:112
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:109
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:112
 msgid "Re-generate {title}"
 msgstr "Re-generate {title}"
 
-#: src/features/course-overview/components/StepRow.tsx:59
+#: src/features/course-overview/extractor/StepRow.tsx:59
 msgid "Re-generate from {stepLabel}"
 msgstr "Re-generate from {stepLabel}"
 
@@ -2934,14 +2934,14 @@ msgid "Ready"
 msgstr "Ready"
 
 #: src/features/runner/RunnerView.tsx:83
-#: src/features/search/components/SearchResult.tsx:47
+#: src/features/search/SearchResult.tsx:47
 msgid "recitation"
 msgstr "recitation"
 
 #: src/features/downloads/manual/ManualDownload.tsx:336
 #: src/features/downloads/rows/RecordingRow.tsx:270
 #: src/features/lectures/assignment/CourseMaterialBox.tsx:84
-#: src/features/merged-pdfs/components/MergedOrder.tsx:53
+#: src/features/merged-pdfs/create/MergedOrder.tsx:53
 msgid "Recitation"
 msgstr "Recitation"
 
@@ -2951,7 +2951,7 @@ msgid "Recitation"
 msgstr "Recitation"
 
 #. placeholder {0}: range.start
-#: src/features/course-overview/utils/overview.ts:14
+#: src/features/course-overview/overview.ts:14
 msgid "Recitation {0}"
 msgstr "Recitation {0}"
 
@@ -2960,14 +2960,14 @@ msgid "Recitation name…"
 msgstr "Recitation name…"
 
 #: src/features/lectures/sidebar/tree/RecitationsGroup.tsx:26
-#: src/features/merged-pdfs/components/MergedPicker.tsx:149
+#: src/features/merged-pdfs/create/MergedPicker.tsx:143
 #: src/features/search/SearchView.tsx:199
 msgid "Recitations"
 msgstr "Recitations"
 
 #. placeholder {0}: range.start
 #. placeholder {1}: range.end
-#: src/features/course-overview/utils/overview.ts:15
+#: src/features/course-overview/overview.ts:15
 msgid "Recitations {0}-{1}"
 msgstr "Recitations {0}-{1}"
 
@@ -2991,11 +2991,11 @@ msgstr "Recordings. Downloading one starts its full summary right away."
 msgid "Recordings. Downloading one starts nothing; you run the summary yourself."
 msgstr "Recordings. Downloading one starts nothing; you run the summary yourself."
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:59
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:59
 msgid "Recreate"
 msgstr "Recreate"
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:58
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:58
 msgid "Recreate the PDF of \"{name}\" from its latest summary?"
 msgstr "Recreate the PDF of \"{name}\" from its latest summary?"
 
@@ -3046,15 +3046,15 @@ msgstr "Renamed {count} downloads — some characters can't be used in a folder 
 msgid "Renamed to \"{name}\" — some characters can't be used in a folder name."
 msgstr "Renamed to \"{name}\" — some characters can't be used in a folder name."
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:38
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:38
 msgid "Rendering…"
 msgstr "Rendering…"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:169
+#: src/features/merged-pdfs/create/MergedOrder.tsx:169
 msgid "Reordering cancelled. {name} is back at position {position} of {total}."
 msgstr "Reordering cancelled. {name} is back at position {position} of {total}."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:178
+#: src/features/merged-pdfs/create/MergedNewView.tsx:178
 msgid "Replace"
 msgstr "Replace"
 
@@ -3274,7 +3274,7 @@ msgstr "Select {0}"
 msgid "Select a lecture to get started"
 msgstr "Select a lecture to get started"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:144
+#: src/features/merged-pdfs/create/MergedPicker.tsx:138
 msgid "Select all"
 msgstr "Select all"
 
@@ -3354,7 +3354,7 @@ msgstr "Skip"
 msgid "Skip all"
 msgstr "Skip all"
 
-#: src/features/course-overview/constants/overview.ts:91
+#: src/features/course-overview/branches.ts:91
 msgid "skipped"
 msgstr "skipped"
 
@@ -3427,7 +3427,7 @@ msgstr "Step {0} of {1}"
 #: src/features/lectures/MainView.tsx:426
 #: src/features/lectures/MainView.tsx:449
 #: src/features/lectures/pdf/FiguresWarning.tsx:53
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:27
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:27
 msgid "Step already running"
 msgstr "Step already running"
 
@@ -3435,7 +3435,7 @@ msgstr "Step already running"
 msgid "Storage"
 msgstr "Storage"
 
-#: src/features/course-overview/constants/overview.ts:26
+#: src/features/course-overview/branches.ts:26
 msgid "Student QA"
 msgstr "Student QA"
 
@@ -3452,7 +3452,7 @@ msgstr "Submit"
 msgid "Submitting the passcode…"
 msgstr "Submitting the passcode…"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:132
+#: src/features/merged-pdfs/create/MergedPicker.tsx:126
 msgid "Summaries"
 msgstr "Summaries"
 
@@ -3670,7 +3670,7 @@ msgstr "The folder path and its buttons are available in the FastStudy desktop a
 msgid "The following files will be deleted:"
 msgstr "The following files will be deleted:"
 
-#: src/features/course-overview/components/ExtractorRow.tsx:66
+#: src/features/course-overview/extractor/ExtractorRow.tsx:66
 msgid "The following files will be re-generated:"
 msgstr "The following files will be re-generated:"
 
@@ -3711,11 +3711,11 @@ msgstr "The PDF could not be created."
 msgid "The PDF is missing."
 msgstr "The PDF is missing."
 
-#: src/features/course-overview/constants/overview.ts:132
+#: src/features/course-overview/branches.ts:132
 msgid "The PDF is older than an earlier step's output. Re-generate it."
 msgstr "The PDF is older than an earlier step's output. Re-generate it."
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:44
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:44
 msgid "The PDF is older than the latest summary text. Click to recreate it."
 msgstr "The PDF is older than the latest summary text. Click to recreate it."
 
@@ -3918,7 +3918,7 @@ msgstr "This cannot be undone."
 msgid "This computer can't keep API keys safely, so they can't be saved here. Everything else on this screen works as usual."
 msgstr "This computer can't keep API keys safely, so they can't be saved here. Everything else on this screen works as usual."
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:137
+#: src/features/merged-pdfs/create/MergedPicker.tsx:131
 msgid "This course has no lectures yet."
 msgstr "This course has no lectures yet."
 
@@ -3992,11 +3992,11 @@ msgstr "This summary changed in another window or was regenerated. Load the new 
 msgid "Three ways to download"
 msgstr "Three ways to download"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:66
+#: src/features/merged-pdfs/create/MergedNewView.tsx:66
 msgid "Tick at least one summary to merge."
 msgstr "Tick at least one summary to merge."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:149
+#: src/features/merged-pdfs/create/MergedNewView.tsx:149
 msgid "Tick summaries to add them here, then drag to set their order."
 msgstr "Tick summaries to add them here, then drag to set their order."
 
@@ -4008,11 +4008,11 @@ msgstr "Tick the items to download first"
 msgid "Tick the items to mark first"
 msgstr "Tick the items to mark first"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:101
+#: src/features/merged-pdfs/create/MergedNewView.tsx:101
 msgid "Title"
 msgstr "Title"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:193
+#: src/features/merged-pdfs/create/MergedOrder.tsx:193
 msgid "To pick up a part, press Space. Use the arrow keys to move it, Space to drop it, or Escape to cancel."
 msgstr "To pick up a part, press Space. Use the arrow keys to move it, Space to drop it, or Escape to cancel."
 
@@ -4024,7 +4024,7 @@ msgstr "Too late to cancel, finishing…"
 msgid "Too late to cancel: the file is already copied, finishing up"
 msgstr "Too late to cancel: the file is already copied, finishing up"
 
-#: src/features/course-overview/constants/overview.ts:28
+#: src/features/course-overview/branches.ts:28
 msgid "Topics"
 msgstr "Topics"
 
@@ -4196,11 +4196,11 @@ msgstr "Wait for the PDF update or load to finish"
 msgid "Wait for the summary to finish loading"
 msgstr "Wait for the summary to finish loading"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:62
+#: src/features/merged-pdfs/history/MergedRow.tsx:62
 msgid "Waiting for another merge to finish"
 msgstr "Waiting for another merge to finish"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:47
+#: src/features/course-overview/GenerateAllButton.tsx:47
 msgid "Waiting for the course's lectures to load"
 msgstr "Waiting for the course's lectures to load"
 
@@ -4285,7 +4285,7 @@ msgstr "Yes"
 msgid "You can connect the account once your university is saved."
 msgstr "You can connect the account once your university is saved."
 
-#: src/features/merged-pdfs/MergedPdfsView.tsx:51
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:51
 msgid "You haven't created any merged summaries yet"
 msgstr "You haven't created any merged summaries yet"
 

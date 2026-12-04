@@ -1,4 +1,4 @@
-import type { Hit } from '../utils/search'
+import type { Hit } from './search'
 import './SearchSnippet.css'
 
 // One snippet with each occurrence highlighted by slicing at the hit's offsets — never raw HTML.

@@ -9,7 +9,7 @@ vi.mock('@/shared/utils/failure', () => ({ toastFailure: vi.fn() }))
 vi.mock('@/shared/contexts/CourseTreeContext', () => ({
   useCourseTreeContext: () => ({ courses: [] }),
 }))
-vi.mock('@/features/course-overview/contexts/CourseOverviewContext', () => ({
+vi.mock('@/features/course-overview/CourseOverviewContext', () => ({
   useCourseOverview: () => ({
     course: 'c',
     files: [],
@@ -18,7 +18,7 @@ vi.mock('@/features/course-overview/contexts/CourseOverviewContext', () => ({
     generate,
   }),
 }))
-vi.mock('@/features/course-overview/contexts/ExtractorContext', () => ({
+vi.mock('@/features/course-overview/extractor/ExtractorContext', () => ({
   useExtractor: () => ({
     extractor: { slug: 's', title: 'S', phases: [] },
     expanded: false,

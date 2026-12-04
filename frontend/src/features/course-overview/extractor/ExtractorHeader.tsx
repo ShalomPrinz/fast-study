@@ -2,7 +2,7 @@ import Tooltip from '@/shared/components/Tooltip'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { openOverviewFile } from '@/services/open'
 import { formatDuration, formatMonthDate, formatFullTimestamp } from '@/shared/utils/format'
-import { formatRange } from '@/features/course-overview/utils/overview'
+import { formatRange } from './overview'
 import { toastInitResult } from '@/services/toaster'
 import { toastFailure } from '@/shared/utils/failure'
 import {
@@ -11,14 +11,14 @@ import {
   branchBadge,
   stepsFor,
   extractorTitle,
-} from '@/features/course-overview/constants/overview'
+} from '@/features/course-overview/branches'
 import Icon from '@/shared/components/Icon'
 import StatusNode from '@/shared/components/StatusNode'
 import type { StatusNodeState } from '@/shared/components/StatusNode'
 import PdfWarningBadge from '@/shared/components/PdfWarningBadge'
-import { useCourseOverview } from '@/features/course-overview/contexts/CourseOverviewContext'
+import { useCourseOverview } from '@/features/course-overview/CourseOverviewContext'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
-import { useExtractor } from '@/features/course-overview/contexts/ExtractorContext'
+import { useExtractor } from './ExtractorContext'
 import '@/styles/pipeline-card.css'
 import '@/styles/button.css'
 import './ExtractorHeader.css'

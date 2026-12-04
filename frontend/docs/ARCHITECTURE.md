@@ -15,25 +15,22 @@ never add a backend endpoint answering "does file X exist" — that is the datab
 | `app/`                   | the shell: `Layout` (providers, sidebar, captcha banner, outlet, Drive consent prompt), `InitGate`, error boundary |
 | `services/`              | one file per external concern, shared by all features, never split per feature                   |
 | `shared/`                | building blocks with cross-feature consumers (components, contexts, hooks, utils, sidebar shell) |
-| `features/<x>/`          | one slice per page, split into sub-features — see Folder layout                                  |
+| `features/<x>/`          | one slice per page: flat, or split into sub-features — see Folder layout                        |
 
 A primitive lives in its sub-feature folder until a second feature needs it, then moves to `shared/`.
 
 ## Folder layout
 
-Inside a feature, folders are sub-features (vertical slices), never file types. The exception is a feature small
-enough to read whole — `merged-pdfs/`, `search/`, `course-overview/`, `runner/`, `tour/`, `extension/` — which keeps
-its few files flat or in its existing folders; one that grows enough to need splitting gets sub-features, not more
-type folders. The rules:
+Inside a feature, folders are sub-features (vertical slices), never file types. A small feature is flat at its root; a larger one is split into sub-features (rule 4). `shared/` is the exception: a cross-feature primitives library, organised by kind. The rules:
 
 1. A sub-feature folder holds its components, their `.css`, their pure-logic `.ts`, hooks, contexts and tests side by side, so one piece of UI is edited in one folder.
 2. Logic or a context used by several sub-features of the feature lives at the feature root, or in a named folder for a concern the whole feature shares (`downloads/session/`). Logic used by one sub-feature lives in it.
 3. `features/<x>/services/` is a service boundary, not a type folder.
 4. Split a folder when it passes ~20 files. No `index.ts` barrels.
 5. Import with `@/` for anything outside the current directory, relative for siblings.
-6. Filenames in one folder must differ by more than case (`CaptchaBanner.tsx` beside `captchaBanner.ts` breaks on a case-insensitive checkout).
+6. Module paths in one folder (filename without extension or `.test`) must differ by more than case: `CoursePicker.tsx` beside `coursePicker.ts` breaks the Windows and macOS builds (TS1149). `.claude/hooks/lint.sh` enforces it.
 
-`features/downloads/` is the worked example: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus `services/` and the root files only the view or several sub-features share. `features/lectures/` and `features/settings/` follow the same shape; `settings/` has one folder per settings field family (`api-keys/`, `data-root/`, `moodle/`, `summary-models/`, `drive/`, `privacy/`, ...) beside `SettingsView`, `InitWall` and the form logic (`patch`, `required`) both share.
+`features/downloads/` is the worked example: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus `services/` and the root files only the view or several sub-features share. `features/lectures/` and `features/settings/` follow the same shape, as do `merged-pdfs/` (`history/`, `create/`, `types.ts`) and `course-overview/` (`extractor/` beside the view, its context and the branch logic), while `search/`, `runner/`, `tour/` and `extension/` are small enough to stay flat; `settings/` has one folder per settings field family (`api-keys/`, `data-root/`, `moodle/`, `summary-models/`, `drive/`, `privacy/`, ...) beside `SettingsView`, `InitWall` and the form logic (`patch`, `required`) both share.
 
 **UI belongs in components.** Contexts and hooks hold state and expose callbacks; they never render toasts
 and never import `react-toastify`. A context that must surface a message takes a `sendUpdate(kind,

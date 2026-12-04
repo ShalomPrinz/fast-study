@@ -1,14 +1,8 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { MergedPart } from '@/types'
 import Tooltip from '@/shared/components/Tooltip'
-import {
-  checkboxDisabled,
-  mergeable,
-  partKey,
-  sectionTick,
-  type PickItem,
-} from '../utils/mergedSelection'
-import { useCourseHeadings } from '../hooks/useCourseHeadings'
+import { checkboxDisabled, mergeable, partKey, sectionTick, type PickItem } from './mergedSelection'
+import { useCourseHeadings } from './useCourseHeadings'
 import OutdatedChip from './OutdatedChip'
 import '@/features/downloads/recordings/GroupHeader.css'
 import '@/styles/button.css'

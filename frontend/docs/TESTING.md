@@ -4,8 +4,8 @@
 
 `npm run test` runs vitest (config in `vite.config.ts`; `test:watch` for watch mode). Tests are
 `*.test.ts` colocated with the logic they cover and assert **decisions** — never markup, CSS or translated
-copy. So components go untested by design; what they decide is pulled into pure functions (`utils/`,
-`constants/`) that are. A UI-state bug fix — a flash, flicker, stale value or wrong count — moves the
+copy. So components go untested by design; what they decide is pulled into tested pure functions,
+in a `.ts` beside the component. A UI-state bug fix — a flash, flicker, stale value or wrong count — moves the
 deciding logic into such a function and tests it in the same change.
 
 One test reads outside `frontend/`: `shared/i18n/errorCodeDrift.test.ts` walks the service sources, the

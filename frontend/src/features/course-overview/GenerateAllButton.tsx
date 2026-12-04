@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
-import { useCourseOverview } from '@/features/course-overview/contexts/CourseOverviewContext'
-import { branchStatus, startedSlug } from '@/features/course-overview/constants/overview'
+import { useCourseOverview } from './CourseOverviewContext'
+import { branchStatus, startedSlug } from './branches'
 import { toastInitResult } from '@/services/toaster'
 import Tooltip from '@/shared/components/Tooltip'
 import { toastFailure } from '@/shared/utils/failure'

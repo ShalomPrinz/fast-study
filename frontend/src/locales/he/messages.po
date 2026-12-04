@@ -90,7 +90,7 @@ msgid "{0, plural, one {# material} other {# materials}}"
 msgstr "{0, plural, one {חומר אחד} two {# חומרים} other {# חומרים}}"
 
 #. placeholder {0}: rows.length
-#: src/features/merged-pdfs/MergedPdfsView.tsx:34
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:34
 msgid "{0, plural, one {# merged PDF} other {# merged PDFs}}"
 msgstr "{0, plural, one {קובץ PDF מאוחד אחד} two {# קבצי PDF מאוחדים} other {# קבצי PDF מאוחדים}}"
 
@@ -360,11 +360,11 @@ msgstr "{model, select, undefined {מודל Gemini בביקוש גבוה} other 
 msgid "{more_count, plural, =0 {Something in the summary stopped the PDF from being built.} other {Something in the summary stopped the PDF from being built, along with # more problems.}}"
 msgstr "{more_count, plural, =0 {משהו בסיכום מנע את בניית ה-PDF.} one {משהו בסיכום מנע את בניית ה-PDF, ועוד בעיה אחת.} two {משהו בסיכום מנע את בניית ה-PDF, ועוד # בעיות.} other {משהו בסיכום מנע את בניית ה-PDF, ועוד # בעיות.}}"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:164
+#: src/features/merged-pdfs/create/MergedOrder.tsx:164
 msgid "{name} dropped at position {position} of {total}."
 msgstr "{name} הונח במיקום {position} מתוך {total}."
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:159
+#: src/features/merged-pdfs/create/MergedOrder.tsx:159
 msgid "{name} moved to position {position} of {total}."
 msgstr "{name} הועבר למיקום {position} מתוך {total}."
 
@@ -394,7 +394,7 @@ msgstr "{pct}% · {0} מתוך {1}"
 msgid "{phase, select, analyze {Analyzing \"{title}\" failed in the course \"{course}\"} other {Generating \"{title}\" failed in the course \"{course}\"}}"
 msgstr "{phase, select, analyze {הניתוח של \"{title}\" נכשל בקורס \"{course}\"} other {היצירה של \"{title}\" נכשלה בקורס \"{course}\"}}"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:91
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:91
 msgid "{phaseLabel}…"
 msgstr "{phaseLabel}…"
 
@@ -422,7 +422,7 @@ msgstr "{reason, select, incorrect {קוד הגישה של Zoom שגוי. הזן
 msgid "{reason, select, not_moodle {This address isn't a Moodle site. Check it and try again.} mobile_service_off {This university's Moodle doesn't allow signing in from the Moodle app, which FastStudy relies on.} maintenance {This university's Moodle is under maintenance right now. Try again later.} missing_function {This university's Moodle doesn't let the Moodle app read course contents ({function}), so FastStudy can't use it.} downloads_disabled {This university's Moodle doesn't let the Moodle app download files, so FastStudy can't use it.} videostream_unavailable {This university's Moodle doesn't let the Moodle app open its lecture videos. Other recordings and course files still work.} other {This university's Moodle can't be used with FastStudy.}}"
 msgstr "{reason, select, not_moodle {הכתובת הזו אינה אתר Moodle. בדוק אותה ונסה שוב.} mobile_service_off {ה-Moodle של האוניברסיטה הזו לא מאפשר התחברות מאפליקציית Moodle, ו-FastStudy נשענת עליה.} maintenance {ה-Moodle של האוניברסיטה הזו בתחזוקה כרגע. נסה שוב מאוחר יותר.} missing_function {ה-Moodle של האוניברסיטה הזו לא מאפשר לאפליקציית Moodle לקרוא את תוכן הקורסים ({function}), ולכן FastStudy לא יכולה לעבוד איתו.} downloads_disabled {ה-Moodle של האוניברסיטה הזו לא מאפשר לאפליקציית Moodle להוריד קבצים, ולכן FastStudy לא יכולה לעבוד איתו.} videostream_unavailable {ה-Moodle של האוניברסיטה הזו לא מאפשר לאפליקציית Moodle לפתוח את סרטוני ההרצאות. שאר ההקלטות וקובצי הקורס עדיין עובדים.} other {אי אפשר להשתמש ב-Moodle של האוניברסיטה הזו עם FastStudy.}}"
 
-#: src/features/search/components/SearchResult.tsx:67
+#: src/features/search/SearchResult.tsx:67
 msgid "{remaining, plural, one {Show # more} other {Show # more}}"
 msgstr "{remaining, plural, one {הצג עוד אחד} two {הצג עוד #} other {הצג עוד #}}"
 
@@ -551,7 +551,7 @@ msgstr "הרצאה שנמצאת בעיבוד תשמור חלק מהקבצים ב
 msgid "A lectures-only course lists its recitations among its lectures, and everything you add to it is a lecture. Nothing already saved moves."
 msgstr "בקורס של הרצאות בלבד התרגולים מופיעים בין ההרצאות, וכל מה שתוסיף אליו יישמר כהרצאה. שום דבר שכבר נשמר לא זז."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:177
+#: src/features/merged-pdfs/create/MergedNewView.tsx:177
 msgid "A merged PDF titled \"{overwriteTitle}\" already exists. Create it anyway and replace it?"
 msgstr "קובץ PDF ממוזג בשם \"{overwriteTitle}\" כבר קיים. ליצור אותו בכל זאת ולהחליף אותו?"
 
@@ -642,19 +642,19 @@ msgstr "כל הקורסים"
 msgid "All edits will be discarded and the original AI summary restored."
 msgstr "כל השינויים יבוטלו והסיכום המקורי של ה-AI ישוחזר."
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:55
+#: src/features/course-overview/GenerateAllButton.tsx:55
 msgid "All Generated"
 msgstr "הכול נוצר"
 
-#: src/features/course-overview/constants/overview.ts:29
+#: src/features/course-overview/branches.ts:29
 msgid "All Lectures"
 msgstr "כל ההרצאות"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:31
+#: src/features/course-overview/CurrentStudy.tsx:31
 msgid "All lectures done"
 msgstr "סיימת את כל ההרצאות"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:37
+#: src/features/course-overview/CurrentStudy.tsx:37
 msgid "All recitations done"
 msgstr "סיימת את כל התרגולים"
 
@@ -691,7 +691,7 @@ msgstr "קיים גם ב: {alsoInNames}"
 msgid "An import into this lecture is already running"
 msgstr "ייבוא לשיעור הזה כבר רץ"
 
-#: src/features/course-overview/constants/overview.ts:17
+#: src/features/course-overview/branches.ts:17
 msgid "Analyze"
 msgstr "ניתוח"
 
@@ -720,7 +720,7 @@ msgstr "החל"
 msgid "Approve"
 msgstr "אישור"
 
-#: src/features/course-overview/components/StepRow.tsx:91
+#: src/features/course-overview/extractor/StepRow.tsx:91
 msgid "Are you sure you want to re-generate?"
 msgstr "בטוח שאתה רוצה ליצור מחדש?"
 
@@ -877,8 +877,8 @@ msgstr "אי אפשר להחליף את הווידאו בזמן עיבוד או 
 #: src/features/downloads/jobs/FolderJobList.tsx:103
 #: src/features/downloads/manual/ManualImportList.tsx:117
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:215
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:60
-#: src/features/merged-pdfs/MergedNewView.tsx:179
+#: src/features/merged-pdfs/create/MergedNewView.tsx:179
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:60
 msgid "Cancel"
 msgstr "ביטול"
 
@@ -1113,11 +1113,11 @@ msgstr "סגור"
 msgid "Close the course list to change the language"
 msgstr "סגרו את רשימת הקורסים כדי להחליף שפה"
 
-#: src/features/course-overview/constants/overview.ts:18
+#: src/features/course-overview/branches.ts:18
 msgid "Collect"
 msgstr "איסוף"
 
-#: src/features/course-overview/constants/overview.ts:19
+#: src/features/course-overview/branches.ts:19
 msgid "Compile"
 msgstr "הרכבה"
 
@@ -1177,7 +1177,7 @@ msgstr "סוג תוכן"
 msgid "Continue"
 msgstr "המשך"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:57
+#: src/features/course-overview/GenerateAllButton.tsx:57
 msgid "Continue Generating"
 msgstr "המשך יצירה"
 
@@ -1318,7 +1318,7 @@ msgstr "לא ניתן לטעון את הפריטים. נסה שוב."
 msgid "Couldn't load recordings for \"{name}\""
 msgstr "לא ניתן לטעון את ההקלטות של \"{name}\""
 
-#: src/features/search/hooks/useCourseSummaries.ts:44
+#: src/features/search/useCourseSummaries.ts:44
 msgid "Couldn't load summaries for {course}."
 msgstr "לא ניתן לטעון את הסיכומים של {course}."
 
@@ -1408,12 +1408,12 @@ msgstr "צור קודם את {input}"
 msgid "Create guide"
 msgstr "יצירת מדריך"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:96
-#: src/features/merged-pdfs/MergedNewView.tsx:167
+#: src/features/merged-pdfs/create/MergedNewView.tsx:96
+#: src/features/merged-pdfs/create/MergedNewView.tsx:167
 msgid "Create merged summary"
 msgstr "צור סיכום מאוחד"
 
-#: src/features/merged-pdfs/MergedPdfsView.tsx:43
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:43
 msgid "Create new"
 msgstr "צור חדש"
 
@@ -1425,7 +1425,7 @@ msgstr "יצירת PDF"
 msgid "Create solution"
 msgstr "יצירת פתרון"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:42
+#: src/features/course-overview/GenerateAllButton.tsx:42
 msgid "Creates comprehensive summaries for all lectures and recitations in the course"
 msgstr "יוצר סיכומים מקיפים עבור כל ההרצאות והתרגולים בקורס"
 
@@ -1433,7 +1433,7 @@ msgstr "יוצר סיכומים מקיפים עבור כל ההרצאות והת
 msgid "Creating the course…"
 msgstr "יוצר את הקורס…"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:68
+#: src/features/merged-pdfs/create/MergedNewView.tsx:68
 msgid "Creating the merged summary..."
 msgstr "יוצר את הסיכום המאוחד..."
 
@@ -1449,7 +1449,7 @@ msgstr "חיתוך התמונות מתבצע…"
 msgid "Crops the graphs from the slide PDFs and PPTXs attached to a lecture. Graphs drawn with PowerPoint shapes need the deck saved as PDF."
 msgstr "חותך את הגרפים מקובצי ה-PDF וה-PPTX של המצגות המצורפות להרצאה. גרפים שצוירו בצורות של PowerPoint דורשים לשמור את המצגת כ-PDF."
 
-#: src/features/course-overview/components/CurrentStudy.tsx:46
+#: src/features/course-overview/CurrentStudy.tsx:46
 msgid "Current lecture"
 msgstr "ההרצאה הנוכחית"
 
@@ -1457,7 +1457,7 @@ msgstr "ההרצאה הנוכחית"
 msgid "Current PDF"
 msgstr "ה-PDF הנוכחי"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:54
+#: src/features/course-overview/CurrentStudy.tsx:54
 msgid "Current recitation"
 msgstr "התרגול הנוכחי"
 
@@ -1695,11 +1695,11 @@ msgstr "יש להזין תיקיית Drive קודם"
 msgid "Enter a name first"
 msgstr "הזן קודם שם"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:67
+#: src/features/merged-pdfs/create/MergedNewView.tsx:67
 msgid "Enter a title and tick at least one summary."
 msgstr "יש להזין כותרת ולסמן לפחות סיכום אחד."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:65
+#: src/features/merged-pdfs/create/MergedNewView.tsx:65
 msgid "Enter a title to create the merged summary."
 msgstr "יש להזין כותרת כדי ליצור את הסיכום המאוחד."
 
@@ -1753,7 +1753,7 @@ msgstr "כל החומרים המצורפים ריקים, ולכן אין מה ל
 msgid "Every course, lecture, video and summary is stored here. Use a folder on this computer that is not synced to the cloud."
 msgstr "כל קורס, הרצאה, וידאו וסיכום נשמרים כאן. בחר תיקייה במחשב הזה שאינה מסונכרנת לענן."
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:46
+#: src/features/course-overview/GenerateAllButton.tsx:46
 msgid "Every overview is already generated. Re-run one from its own row."
 msgstr "כל הסקירות כבר נוצרו. אפשר להריץ שוב אחת מהשורה שלה."
 
@@ -1765,7 +1765,7 @@ msgstr "כל מה שכאן כבר בהורדה או בתור"
 msgid "Everything stays on this computer. FastStudy has no servers of its own and keeps no copy of your lectures or summaries."
 msgstr "הכול נשאר במחשב הזה. ל-FastStudy אין שרתים משלה, והיא לא שומרת עותק של ההרצאות או הסיכומים שלך."
 
-#: src/features/course-overview/constants/overview.ts:25
+#: src/features/course-overview/branches.ts:25
 msgid "Exam Hints"
 msgstr "רמזים למבחן"
 
@@ -1777,7 +1777,7 @@ msgstr "טען קודם כל פלייליסט ביחידה הזו"
 msgid "Expand this playlist first"
 msgstr "טען קודם את הפלייליסט"
 
-#: src/features/course-overview/constants/overview.ts:20
+#: src/features/course-overview/branches.ts:20
 #: src/features/lectures/pipeline/pipeline.ts:48
 msgid "Export PDF"
 msgstr "ייצוא PDF"
@@ -1790,7 +1790,7 @@ msgstr "מייצא PDF"
 msgid "Extension"
 msgstr "תוסף"
 
-#: src/features/course-overview/constants/overview.ts:16
+#: src/features/course-overview/branches.ts:16
 msgid "Extract"
 msgstr "חילוץ"
 
@@ -1806,7 +1806,7 @@ msgstr "לחלץ רק את השמע"
 msgid "Extracting audio"
 msgstr "מחלץ שמע"
 
-#: src/features/course-overview/constants/overview.ts:117
+#: src/features/course-overview/branches.ts:117
 #: src/features/course-overview/CourseView.tsx:74
 msgid "failed"
 msgstr "נכשל"
@@ -1929,7 +1929,7 @@ msgid "From now on, each lecture's files are removed the same way once it reache
 msgstr "מעכשיו, הקבצים של כל הרצאה יוסרו באותו אופן ברגע שהיא תגיע לשלב הזה."
 
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:55
-#: src/features/runner/utils/assignmentSteps.ts:7
+#: src/features/runner/assignmentSteps.ts:7
 msgid "Full Solution"
 msgstr "פתרון מלא"
 
@@ -1978,11 +1978,11 @@ msgstr "המכסה היומית של Gemini נוצלה. היא מתאפסת בח
 msgid "Gemini's rate limit was reached."
 msgstr "יותר מדי בקשות ל-Gemini."
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:120
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:120
 msgid "Generate"
 msgstr "יצירה"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:58
+#: src/features/course-overview/GenerateAllButton.tsx:58
 msgid "Generate Course Overviews"
 msgstr "יצירת סקירות הקורס"
 
@@ -1990,7 +1990,7 @@ msgstr "יצירת סקירות הקורס"
 msgid "Generate the summary first"
 msgstr "צור קודם את הסיכום"
 
-#: src/features/course-overview/components/StepRow.tsx:58
+#: src/features/course-overview/extractor/StepRow.tsx:58
 msgid "Generate this step first"
 msgstr "צור קודם את השלב הזה"
 
@@ -1998,12 +1998,12 @@ msgstr "צור קודם את השלב הזה"
 msgid "Generating · {runningTitle}"
 msgstr "יוצר · {runningTitle}"
 
-#: src/features/course-overview/components/StepRow.tsx:90
+#: src/features/course-overview/extractor/StepRow.tsx:90
 msgid "Generating from {stepLabel} step will rebuild:"
 msgstr "יצירה משלב {stepLabel} תבנה מחדש את:"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:91
-#: src/features/course-overview/components/GenerateAllButton.tsx:53
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:91
+#: src/features/course-overview/GenerateAllButton.tsx:53
 msgid "Generating…"
 msgstr "יוצר…"
 
@@ -2139,7 +2139,7 @@ msgid "Install Chrome"
 msgstr "התקנת Chrome"
 
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:55
-#: src/features/runner/utils/assignmentSteps.ts:6
+#: src/features/runner/assignmentSteps.ts:6
 msgid "Intuition Guide"
 msgstr "מדריך לאינטואיציה"
 
@@ -2180,7 +2180,7 @@ msgstr "השגיאה האחרונה:"
 msgid "Last modified on Moodle"
 msgstr "עודכן לאחרונה ב-Moodle"
 
-#: src/features/search/components/SearchResult.tsx:47
+#: src/features/search/SearchResult.tsx:47
 msgid "lecture"
 msgstr "הרצאה"
 
@@ -2196,7 +2196,7 @@ msgid "Lecture"
 msgstr "הרצאה"
 
 #. placeholder {0}: range.start
-#: src/features/course-overview/utils/overview.ts:8
+#: src/features/course-overview/overview.ts:8
 msgid "Lecture {0}"
 msgstr "הרצאה {0}"
 
@@ -2212,7 +2212,7 @@ msgstr "שם ההרצאה"
 msgid "Lecture name…"
 msgstr "שם ההרצאה…"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:144
+#: src/features/merged-pdfs/create/MergedPicker.tsx:138
 #: src/features/search/SearchView.tsx:191
 #: src/shared/sidebar/Sidebar.tsx:81
 msgid "Lectures"
@@ -2220,7 +2220,7 @@ msgstr "הרצאות"
 
 #. placeholder {0}: range.start
 #. placeholder {1}: range.end
-#: src/features/course-overview/utils/overview.ts:9
+#: src/features/course-overview/overview.ts:9
 msgid "Lectures {0}-{1}"
 msgstr "הרצאות {0}-{1}"
 
@@ -2240,7 +2240,7 @@ msgstr "הרצאות בלבד, בקורסים שאבחר"
 msgid "Lectures you marked done"
 msgstr "הרצאות שסיימת"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:120
+#: src/features/merged-pdfs/create/MergedNewView.tsx:120
 msgid "Left out, no longer in the course or without a summary PDF:"
 msgstr "לא נכללו, כי אינם בקורס עוד או שאין להם PDF של סיכום:"
 
@@ -2327,7 +2327,7 @@ msgstr "התאמת מילה שלמה"
 msgid "Materials"
 msgstr "חומרים"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:144
+#: src/features/merged-pdfs/create/MergedNewView.tsx:144
 msgid "Merge order"
 msgstr "סדר המיזוג"
 
@@ -2335,11 +2335,11 @@ msgstr "סדר המיזוג"
 msgid "Merge summaries"
 msgstr "איחוד סיכומים"
 
-#: src/features/merged-pdfs/MergedPdfsView.tsx:30
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:30
 msgid "Merged summaries"
 msgstr "איחודי סיכומים"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:114
+#: src/features/merged-pdfs/create/MergedNewView.tsx:114
 msgid "Merged summary title"
 msgstr "כותרת הסיכום המאוחד"
 
@@ -2347,7 +2347,7 @@ msgstr "כותרת הסיכום המאוחד"
 msgid "Minutes between retries"
 msgstr "דקות בין ניסיונות"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:55
+#: src/features/merged-pdfs/history/MergedRow.tsx:55
 msgid "missing"
 msgstr "חסר"
 
@@ -2418,7 +2418,7 @@ msgstr "חדשים"
 msgid "New course"
 msgstr "קורס חדש"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:73
+#: src/features/merged-pdfs/history/MergedRow.tsx:73
 msgid "Newer version available"
 msgstr "יש גרסה חדשה יותר"
 
@@ -2478,11 +2478,11 @@ msgstr "לא נבחרה תיקייה ב-Google Drive. בחר אחת בהגדרו
 msgid "No lecture in this course has a summary yet."
 msgstr "לאף הרצאה בקורס אין עדיין סיכום."
 
-#: src/features/course-overview/utils/overview.ts:7
+#: src/features/course-overview/overview.ts:7
 msgid "No Lectures"
 msgstr "אין הרצאות"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:30
+#: src/features/course-overview/CurrentStudy.tsx:30
 msgid "No lectures yet"
 msgstr "אין עדיין הרצאות"
 
@@ -2518,11 +2518,11 @@ msgstr "לא נמצאו חומרים."
 msgid "No original saved"
 msgstr "אין גרסה מקורית שמורה"
 
-#: src/features/search/components/SearchResult.tsx:54
+#: src/features/search/SearchResult.tsx:54
 msgid "no PDF"
 msgstr "אין PDF"
 
-#: src/features/search/components/SearchResult.tsx:34
+#: src/features/search/SearchResult.tsx:34
 msgid "No PDF for this lecture"
 msgstr "אין PDF להרצאה הזו"
 
@@ -2530,11 +2530,11 @@ msgstr "אין PDF להרצאה הזו"
 msgid "No PDF yet — use \"Save & update PDF\" to create one."
 msgstr "אין עדיין PDF — השתמש ב\"שמירה ועדכון PDF\" כדי ליצור אותו."
 
-#: src/features/course-overview/utils/overview.ts:13
+#: src/features/course-overview/overview.ts:13
 msgid "No Recitations"
 msgstr "אין תרגולים"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:36
+#: src/features/course-overview/CurrentStudy.tsx:36
 msgid "No recitations yet"
 msgstr "אין עדיין תרגולים"
 
@@ -2546,11 +2546,11 @@ msgstr "לא נמצאו הקלטות."
 msgid "No source URL yet. Use the pencil to choose one."
 msgstr "אין עדיין כתובת מקור. בחרו אותה בעזרת העיפרון."
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:56
+#: src/features/merged-pdfs/create/MergedPicker.tsx:50
 msgid "No summary in this section has a PDF yet"
 msgstr "לאף סיכום בקבוצה הזו אין עדיין קובץ PDF"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:81
+#: src/features/merged-pdfs/create/MergedPicker.tsx:75
 msgid "No summary PDF yet"
 msgstr "עדיין אין PDF של הסיכום"
 
@@ -2668,7 +2668,7 @@ msgstr "נשלחים רק פרטים טכניים על שגיאות, אף פעם
 msgid "Only YouTube playlists can be opened up; {host} cannot."
 msgstr "אפשר לטעון רק פלייליסטים של YouTube, לא של {host}."
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:77
+#: src/features/merged-pdfs/history/MergedRow.tsx:77
 msgid "Open"
 msgstr "פתיחה"
 
@@ -2725,14 +2725,14 @@ msgstr "פתיחת ההרצאה"
 msgid "Open Microsoft Edge, paste this address into the address bar at the top and press Enter:"
 msgstr "פתח את Microsoft Edge, הדבק את הכתובת הזו בשורת הכתובת שבראש החלון והקש Enter:"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:98
-#: src/features/course-overview/components/ExtractorHeader.tsx:101
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:98
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:101
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:167
 #: src/features/lectures/MainView.tsx:554
 #: src/features/lectures/pdf/PdfHero.tsx:192
 #: src/features/lectures/pdf/PdfViewer.tsx:127
 #: src/features/lectures/pdf/PdfViewer.tsx:128
-#: src/features/search/components/SearchResult.tsx:34
+#: src/features/search/SearchResult.tsx:34
 msgid "Open PDF"
 msgstr "פתיחת ה-PDF"
 
@@ -2744,11 +2744,11 @@ msgstr "פתיחת החידה מחדש"
 msgid "Open the FastStudy app to choose a folder."
 msgstr "כדי לבחור תיקייה, פתח את FastStudy."
 
-#: src/features/course-overview/components/CurrentStudy.tsx:47
+#: src/features/course-overview/CurrentStudy.tsx:47
 msgid "Open the first lecture you haven't finished yet"
 msgstr "פתיחת ההרצאה הראשונה שעוד לא סיימת"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:55
+#: src/features/course-overview/CurrentStudy.tsx:55
 msgid "Open the first recitation you haven't finished yet"
 msgstr "פתיחת התרגול הראשון שעוד לא סיימת"
 
@@ -2794,7 +2794,7 @@ msgstr "קישורים אחרים"
 msgid "Other…"
 msgstr "אחר…"
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:53
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:53
 msgid "Outdated PDF"
 msgstr "PDF לא עדכני"
 
@@ -2812,12 +2812,12 @@ msgstr "מעל 10 MB — הסיכום ייכשל כל עוד הקובץ מצור
 msgid "Overview"
 msgstr "סקירה"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:63
-#: src/features/course-overview/components/ExtractorRow.tsx:32
-#: src/features/course-overview/components/GenerateAllButton.tsx:29
-#: src/features/course-overview/components/GenerateAllButton.tsx:44
-#: src/features/course-overview/components/StepRow.tsx:40
-#: src/features/course-overview/components/StepRow.tsx:56
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:63
+#: src/features/course-overview/extractor/ExtractorRow.tsx:32
+#: src/features/course-overview/extractor/StepRow.tsx:40
+#: src/features/course-overview/extractor/StepRow.tsx:56
+#: src/features/course-overview/GenerateAllButton.tsx:29
+#: src/features/course-overview/GenerateAllButton.tsx:44
 msgid "Overview is already running for this course"
 msgstr "יצירת הסקירה כבר מתבצעת בקורס הזה"
 
@@ -2856,8 +2856,8 @@ msgid "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgstr "הדבק את תוכן ההרצאה עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
 #: src/features/lectures/pipeline/pipeline.ts:45
-#: src/features/runner/utils/assignmentSteps.ts:8
-#: src/features/runner/utils/assignmentSteps.ts:9
+#: src/features/runner/assignmentSteps.ts:8
+#: src/features/runner/assignmentSteps.ts:9
 msgid "PDF"
 msgstr "PDF"
 
@@ -2869,7 +2869,7 @@ msgstr "ה-PDF ישן יותר מהסיכום הזה"
 msgid "PDF rendered with warnings"
 msgstr "ה-PDF נוצר עם אזהרות"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:152
+#: src/features/merged-pdfs/create/MergedOrder.tsx:152
 msgid "Picked up {name}. Position {position} of {total}."
 msgstr "{name} הורם. מיקום {position} מתוך {total}."
 
@@ -2890,7 +2890,7 @@ msgstr "ההרצאה כבר בעיבוד"
 msgid "Pipeline steps"
 msgstr "שלבי העיבוד"
 
-#: src/features/course-overview/constants/overview.ts:27
+#: src/features/course-overview/branches.ts:27
 msgid "Pitfalls"
 msgstr "טעויות נפוצות"
 
@@ -2912,7 +2912,7 @@ msgstr "שאלות אפשר לשלוח לדף ה-issues של הפרויקט ב-G
 msgid "Queued"
 msgstr "בתור"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:83
+#: src/features/merged-pdfs/history/MergedRow.tsx:83
 msgid "Re-create"
 msgstr "יצירה מחדש"
 
@@ -2920,12 +2920,12 @@ msgstr "יצירה מחדש"
 msgid "Re-download ↻"
 msgstr "הורדה מחדש ↻"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:109
-#: src/features/course-overview/components/ExtractorHeader.tsx:112
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:109
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:112
 msgid "Re-generate {title}"
 msgstr "יצירה מחדש של {title}"
 
-#: src/features/course-overview/components/StepRow.tsx:59
+#: src/features/course-overview/extractor/StepRow.tsx:59
 msgid "Re-generate from {stepLabel}"
 msgstr "יצירה מחדש משלב {stepLabel}"
 
@@ -2934,14 +2934,14 @@ msgid "Ready"
 msgstr "מוכן"
 
 #: src/features/runner/RunnerView.tsx:83
-#: src/features/search/components/SearchResult.tsx:47
+#: src/features/search/SearchResult.tsx:47
 msgid "recitation"
 msgstr "תרגול"
 
 #: src/features/downloads/manual/ManualDownload.tsx:336
 #: src/features/downloads/rows/RecordingRow.tsx:270
 #: src/features/lectures/assignment/CourseMaterialBox.tsx:84
-#: src/features/merged-pdfs/components/MergedOrder.tsx:53
+#: src/features/merged-pdfs/create/MergedOrder.tsx:53
 msgid "Recitation"
 msgstr "תרגול"
 
@@ -2951,7 +2951,7 @@ msgid "Recitation"
 msgstr "תרגול"
 
 #. placeholder {0}: range.start
-#: src/features/course-overview/utils/overview.ts:14
+#: src/features/course-overview/overview.ts:14
 msgid "Recitation {0}"
 msgstr "תרגול {0}"
 
@@ -2960,14 +2960,14 @@ msgid "Recitation name…"
 msgstr "שם התרגול…"
 
 #: src/features/lectures/sidebar/tree/RecitationsGroup.tsx:26
-#: src/features/merged-pdfs/components/MergedPicker.tsx:149
+#: src/features/merged-pdfs/create/MergedPicker.tsx:143
 #: src/features/search/SearchView.tsx:199
 msgid "Recitations"
 msgstr "תרגולים"
 
 #. placeholder {0}: range.start
 #. placeholder {1}: range.end
-#: src/features/course-overview/utils/overview.ts:15
+#: src/features/course-overview/overview.ts:15
 msgid "Recitations {0}-{1}"
 msgstr "תרגולים {0}-{1}"
 
@@ -2991,11 +2991,11 @@ msgstr "הקלטות. הורדת הקלטה מתחילה מיד את יצירת 
 msgid "Recordings. Downloading one starts nothing; you run the summary yourself."
 msgstr "הקלטות. הורדת הקלטה לא מפעילה דבר, ואת הסיכום תריץ בעצמך."
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:59
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:59
 msgid "Recreate"
 msgstr "יצירה מחדש"
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:58
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:58
 msgid "Recreate the PDF of \"{name}\" from its latest summary?"
 msgstr "ליצור מחדש את ה-PDF של \"{name}\" מהסיכום העדכני?"
 
@@ -3046,15 +3046,15 @@ msgstr "שמות של {count} הורדות שונו — יש תווים שאי �
 msgid "Renamed to \"{name}\" — some characters can't be used in a folder name."
 msgstr "השם שונה ל-\"{name}\" — יש תווים שאי אפשר להשתמש בהם בשם תיקייה."
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:38
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:38
 msgid "Rendering…"
 msgstr "מרנדר…"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:169
+#: src/features/merged-pdfs/create/MergedOrder.tsx:169
 msgid "Reordering cancelled. {name} is back at position {position} of {total}."
 msgstr "שינוי הסדר בוטל. {name} חזר למיקום {position} מתוך {total}."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:178
+#: src/features/merged-pdfs/create/MergedNewView.tsx:178
 msgid "Replace"
 msgstr "החלפה"
 
@@ -3274,7 +3274,7 @@ msgstr "בחירת {0}"
 msgid "Select a lecture to get started"
 msgstr "בחר הרצאה כדי להתחיל"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:144
+#: src/features/merged-pdfs/create/MergedPicker.tsx:138
 msgid "Select all"
 msgstr "בחירת הכול"
 
@@ -3354,7 +3354,7 @@ msgstr "דילוג"
 msgid "Skip all"
 msgstr "דילוג על הכול"
 
-#: src/features/course-overview/constants/overview.ts:91
+#: src/features/course-overview/branches.ts:91
 msgid "skipped"
 msgstr "דולג"
 
@@ -3427,7 +3427,7 @@ msgstr "שלב {0} מתוך {1}"
 #: src/features/lectures/MainView.tsx:426
 #: src/features/lectures/MainView.tsx:449
 #: src/features/lectures/pdf/FiguresWarning.tsx:53
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:27
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:27
 msgid "Step already running"
 msgstr "השלב כבר רץ"
 
@@ -3435,7 +3435,7 @@ msgstr "השלב כבר רץ"
 msgid "Storage"
 msgstr "אחסון"
 
-#: src/features/course-overview/constants/overview.ts:26
+#: src/features/course-overview/branches.ts:26
 msgid "Student QA"
 msgstr "שאלות סטודנטים"
 
@@ -3452,7 +3452,7 @@ msgstr "שליחה"
 msgid "Submitting the passcode…"
 msgstr "שולח את קוד הגישה…"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:132
+#: src/features/merged-pdfs/create/MergedPicker.tsx:126
 msgid "Summaries"
 msgstr "סיכומים"
 
@@ -3670,7 +3670,7 @@ msgstr "נתיב התיקייה והכפתורים שלו זמינים באפל�
 msgid "The following files will be deleted:"
 msgstr "הקבצים הבאים יימחקו:"
 
-#: src/features/course-overview/components/ExtractorRow.tsx:66
+#: src/features/course-overview/extractor/ExtractorRow.tsx:66
 msgid "The following files will be re-generated:"
 msgstr "הקבצים הבאים ייווצרו מחדש:"
 
@@ -3711,11 +3711,11 @@ msgstr "לא ניתן ליצור את ה-PDF."
 msgid "The PDF is missing."
 msgstr "ה-PDF חסר."
 
-#: src/features/course-overview/constants/overview.ts:132
+#: src/features/course-overview/branches.ts:132
 msgid "The PDF is older than an earlier step's output. Re-generate it."
 msgstr "ה-PDF ישן יותר מהפלט של שלב קודם. יש ליצור אותו מחדש."
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:44
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:44
 msgid "The PDF is older than the latest summary text. Click to recreate it."
 msgstr "ה-PDF ישן מהסיכום העדכני. לחיצה תיצור אותו מחדש."
 
@@ -3918,7 +3918,7 @@ msgstr "לא ניתן לבטל את הפעולה."
 msgid "This computer can't keep API keys safely, so they can't be saved here. Everything else on this screen works as usual."
 msgstr "המחשב הזה לא יכול לשמור מפתחות API בבטחה, ולכן אי אפשר לשמור אותם כאן. כל שאר ההגדרות במסך הזה פועלות כרגיל."
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:137
+#: src/features/merged-pdfs/create/MergedPicker.tsx:131
 msgid "This course has no lectures yet."
 msgstr "עדיין אין הרצאות בקורס הזה."
 
@@ -3992,11 +3992,11 @@ msgstr "הסיכום הזה השתנה בחלון אחר או נוצר מחדש.
 msgid "Three ways to download"
 msgstr "שלוש דרכים להוריד"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:66
+#: src/features/merged-pdfs/create/MergedNewView.tsx:66
 msgid "Tick at least one summary to merge."
 msgstr "יש לסמן לפחות סיכום אחד למיזוג."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:149
+#: src/features/merged-pdfs/create/MergedNewView.tsx:149
 msgid "Tick summaries to add them here, then drag to set their order."
 msgstr "סמן סיכומים כדי להוסיף אותם לכאן, ואז גרור כדי לקבוע את הסדר."
 
@@ -4008,11 +4008,11 @@ msgstr "סמנו תחילה את הפריטים להורדה"
 msgid "Tick the items to mark first"
 msgstr "סמנו תחילה את הפריטים לסימון"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:101
+#: src/features/merged-pdfs/create/MergedNewView.tsx:101
 msgid "Title"
 msgstr "כותרת"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:193
+#: src/features/merged-pdfs/create/MergedOrder.tsx:193
 msgid "To pick up a part, press Space. Use the arrow keys to move it, Space to drop it, or Escape to cancel."
 msgstr "כדי להרים פריט, לחץ על רווח. הזז אותו במקשי החצים, הנח אותו ברווח, או בטל ב-Escape."
 
@@ -4024,7 +4024,7 @@ msgstr "מאוחר מדי לבטל, מסיימים…"
 msgid "Too late to cancel: the file is already copied, finishing up"
 msgstr "מאוחר מדי לבטל: הקובץ כבר הועתק, מסיימים"
 
-#: src/features/course-overview/constants/overview.ts:28
+#: src/features/course-overview/branches.ts:28
 msgid "Topics"
 msgstr "נושאים"
 
@@ -4196,11 +4196,11 @@ msgstr "המתינו לסיום עדכון ה-PDF או הטעינה"
 msgid "Wait for the summary to finish loading"
 msgstr "יש להמתין לסיום טעינת הסיכום"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:62
+#: src/features/merged-pdfs/history/MergedRow.tsx:62
 msgid "Waiting for another merge to finish"
 msgstr "ממתין לסיום איחוד אחר"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:47
+#: src/features/course-overview/GenerateAllButton.tsx:47
 msgid "Waiting for the course's lectures to load"
 msgstr "ממתין לטעינת ההרצאות של הקורס"
 
@@ -4285,7 +4285,7 @@ msgstr "כן"
 msgid "You can connect the account once your university is saved."
 msgstr "אפשר לחבר את החשבון אחרי שמירת האוניברסיטה."
 
-#: src/features/merged-pdfs/MergedPdfsView.tsx:51
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:51
 msgid "You haven't created any merged summaries yet"
 msgstr "עדיין לא יצרת איחודי סיכומים"
 
