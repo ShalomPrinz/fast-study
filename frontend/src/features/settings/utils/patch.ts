@@ -7,7 +7,7 @@ import {
   type Settings,
   type SettingsPatch,
 } from '@/services/settings'
-import { toAiProvider, type AiProvider } from '@/features/lectures/utils/aiChat'
+import { toAiProvider, type AiProvider } from '@/features/lectures/study/aiChat'
 import { effectiveFallback, formModel, sameList } from './geminiOrder'
 import { autoRetryFromStore, autoRetryPatch, type AutoRetryForm } from './autoRetry'
 import { autoRemoveFromStore, autoRemovePatch, type AutoRemoveForm } from './autoRemove'

@@ -2,7 +2,7 @@ import type { Course, InFlightEntry, Kind, QueueEntry, RunError } from '@/types'
 import type { StatusNodeState } from '@/shared/components/StatusNode'
 import { isFiguresError, isQuotaError } from '@/shared/utils/runError'
 import { serviceErrorText } from '@/shared/i18n/serviceErrors'
-import { holdsFile, isLectureComplete } from '@/features/lectures/utils/lectureProgress'
+import { holdsFile, isLectureComplete } from '@/features/lectures/study/lectureProgress'
 import { inFlightKey } from '@/shared/utils/inFlightKey'
 
 export interface PendingLecture {

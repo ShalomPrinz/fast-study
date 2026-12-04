@@ -3,7 +3,7 @@ import {
   timelineClass,
   timelineCurrentIndex,
   trackProgress,
-} from '@/features/lectures/utils/studyProgress'
+} from '@/features/lectures/study/studyProgress'
 import { Trans } from '@lingui/react/macro'
 import { useMatch, useNavigate } from 'react-router-dom'
 import { ROUTES, routeParam } from '@/shared/utils/routes'

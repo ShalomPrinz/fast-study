@@ -21,7 +21,7 @@ import { isMoodleBusyError } from '@/services/http'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { unskipForDownload } from '@/features/downloads/unskip'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
-import { isLectureRenameLocked } from '@/features/lectures/utils/renameLock'
+import { isLectureRenameLocked } from '@/features/lectures/rename/renameLock'
 
 type Result = 'fail' | null
 

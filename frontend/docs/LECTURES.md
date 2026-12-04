@@ -5,7 +5,7 @@ The sidebar, the lectures tree pane and the lecture page (`MainView`). The summa
 
 ## Pipeline steps are declared once
 
-`constants/pipeline.ts`'s `PIPELINE` is the ordered chain (video → audio → transcript → summary.md →
+`pipeline/pipeline.ts`'s `PIPELINE` is the ordered chain (video → audio → transcript → summary.md →
 summary.pdf → drive_url.txt); `STEP_FILE`, `STEP_INPUT_FILE`, `STEP_LABEL` and friends derive from it.
 Never hard-code a step name, its output file or its prerequisite elsewhere.
 
@@ -34,17 +34,17 @@ A complete lecture (`filesComplete`) shows the pipeline as one `Summary ready` r
 and the last-error block. The modal closes on its one floating Close pill, Escape (not while the rotate confirm is above it) or a backdrop
 click; confirming a rotate closes it, since the lecture is then incomplete and the page shows the running step itself. Under the row, in the
 same column, sits `PdfHero` — a static page-1 render of `summary.pdf` (react-pdf, no viewer) in one card whose header strip holds
-`summary.pdf` and the text links "Open in full screen" and, where `canOpenWith()`, "Choose app". The thumbnail shows the top of page 1 at a fixed 1.15x zoom (`PREVIEW_ZOOM`, mirroring the backend template's `geometry:margin=2.5cm` on pandoc's default US Letter page, so the text column is always the same and nothing is measured): centred, with equal side margins and the same length cropped off the top; the canvas is rendered wider than the card, offset by whole device pixels and clipped, snapped to a whole number of device pixels and shown 1:1 with its buffer on the device grid by an absolute canvas under a `scale(1/dpr)` transform, via `utils/pdfSnap.ts` (a devicePixelRatio change re-renders): its max height is the scroll container's content height less the rest of the column and one `--space-4`, floored at 160px (below that the page scrolls), recomputed by a `ResizeObserver` on the container and column; a cropped bottom fades into `--surface`. Until the first render lands (`.pdf-skeleton`, `utils/pdfSkeleton.ts`) faint page-shaped bars hold the card at the height the cropped page will take, with the Document drawing off-flow; a failed load shows the `document` icon instead. The modal state resets per lecture.
+`summary.pdf` and the text links "Open in full screen" and, where `canOpenWith()`, "Choose app". The thumbnail shows the top of page 1 at a fixed 1.15x zoom (`PREVIEW_ZOOM`, mirroring the backend template's `geometry:margin=2.5cm` on pandoc's default US Letter page, so the text column is always the same and nothing is measured): centred, with equal side margins and the same length cropped off the top; the canvas is rendered wider than the card, offset by whole device pixels and clipped, snapped to a whole number of device pixels and shown 1:1 with its buffer on the device grid by an absolute canvas under a `scale(1/dpr)` transform, via `pdf/pdfSnap.ts` (a devicePixelRatio change re-renders): its max height is the scroll container's content height less the rest of the column and one `--space-4`, floored at 160px (below that the page scrolls), recomputed by a `ResizeObserver` on the container and column; a cropped bottom fades into `--surface`. Until the first render lands (`.pdf-skeleton`, `pdf/pdfSkeleton.ts`) faint page-shaped bars hold the card at the height the cropped page will take, with the Document drawing off-flow; a failed load shows the `document` icon instead. The modal state resets per lecture.
 Completion is carried by the `StatusNode` alone, never a row tint; the running row sits on
 `--surface-sunken` with `ProgressBar`'s ETA at the end of the stage line.
 `ProgressBar` keeps its track in every state — the whole track pulsing in the accent while estimating, flat gray with
 no estimate — so a host never changes height when the stats arrive; the real fill then grows from 0.
 A missing file whose step is the lecture's `error.step` shows `failed`, or `quota` for a Gemini quota
-code (`utils/stepState.ts`); the row's `data-status` carries the same state.
+code (`pipeline/stepState.ts`); the row's `data-status` carries the same state.
 
 **Graphs waiting to be cropped** (`Lecture.figuresPending`, the backend's `.figures_pending` marker) show one line,
 `FiguresWarning`: "Gemini didn't answer how to crop the images" with Retry (`runFigures`, `POST /run/figures`).
-`figuresWarning` (`utils/figuresWarning.ts`) decides its placement — above the pipeline card while the pipeline is
+`figuresWarning` (`pdf/figuresView.ts`) decides its placement — above the pipeline card while the pipeline is
 collapsed (`.figures-warning--banner`), else under the Summary row's file name (`--row`; the steps modal's rows show it too, whatever the
 placement) — and its state: while the in-flight `step` is `figures` it reads as cropping progress with no button
 (`data-figures-state="cropping"`), and Retry is disabled while any step runs. `figures` is not a `PIPELINE` stage: it is
@@ -151,7 +151,7 @@ The `_pdf` render's ETA uses the `pdf` bucket with no size.
 
 ## Study with AI
 
-`components/StudyWithAiCard` (shared with the assignment page, which differs only in its copy source and texts; that page shares the split layout via `styles/ai-split.css`, and there `.ai-split` holds only Materials and Course material beside the card, and the solution section sits below it) sits in a column on the inline-end side of the pipeline list, top-aligned
+`study/StudyWithAiCard` (shared with the assignment page, which differs only in its copy source and texts; that page shares the split layout via `styles/ai-split.css`, and there `.ai-split` holds only Materials and Course material beside the card, and the solution section sits below it) sits in a column on the inline-end side of the pipeline list, top-aligned
 with it, once the page body (a container) is 640px wide — 334px of steps + 26px gap + a 280px card, so a
 1280px window with the sidebar and tree pane open (664px) splits even with a 17px scrollbar. The card grows
 to 340px as the steps reach 380px (where the English Summary row's material chip stops wrapping, at 746px);
@@ -162,7 +162,7 @@ centred. The card lays out tile, title and split button side by side, the subtit
 (`fetchSummaryContent`, via the card's `collect`), copies it under a fixed study prompt in the UI language, then opens the chosen
 chat's fresh-chat page through `openExternalUrl`; nothing is prefilled or sent, the user pastes. A failed
 read toasts its failure and a refused clipboard its own error, and neither opens the chat. The clipboard
-text (`utils/aiChat.ts`'s `clipboardText`, with `"` in either name turned to `'`):
+text (`study/aiChat.ts`'s `clipboardText`, with `"` in either name turned to `'`):
 
 ```
 {prompt}
@@ -254,14 +254,14 @@ end — the bridge's `version` when `packaged`, else `dev`. `UpdateRow` follows 
 runs, then grays the window until the app quits; a refusal that arrives drops the gray
 ([electron/docs/UPDATES.md](../../electron/docs/UPDATES.md)).
 
-Lectures reopens the last lecture page `LecturesLayout` showed (`utils/lastLecture.ts`, never the overview
+Lectures reopens the last lecture page `LecturesLayout` showed (`navigation/lastLecture.ts`, never the overview
 page) while the tree still has it, else `/`.
 
 ## Tree pane
 
 `LecturesTreePane` renders beside `/`, the overview, an assignment and `/:course/:lecture` only. It holds the
 `CourseGroup`s and `New course`, inside `PendingUploadProvider` so an mp4 dropped on a
-lecture row can prompt. With no course, `courseLoadNotice` centres a `.tree-pane-empty` note in the nav: one pointing at Downloads and `New course` once a load succeeds, or "Courses failed to load." (`.tree-pane-empty--failed`, a `--danger-soft` card) whenever the latest load failed. Before the first load settles, `isCourseTreeLoading` centres a labelled `.spinner` there instead. The pane has two views of one scroll region (`.sidebar-nav`), switched by the sticky header row. The course view shows the one open course: its header (a "Switch course" button row with the `switch` icon (two-way arrows), the course name as plain text with "+ Add lecture" at its end, then "N of M studied" above the 4px progress bar of lectures marked done) is `position: sticky` (`.pane-sticky-head`) so it stays frozen while the lists scroll under it; the button row (`.pane-switch-btn`) switches to the courses view; the title has no hover styling except a pointer cursor while Shift is held (`useShiftHeld`) and the course is unlocked (`.course-head-title--shift`); Shift+click, or Enter / Space / F2 while it has keyboard focus (`tabIndex=0`, `role=button`, focus ring on `:focus-visible` only; `utils/renameKey.ts`), renames, or toasts the lock reason while the course is locked. Under the header come an Overview row and a "Merge summaries" row (`tree/CourseMergedRow.tsx`, opens `/course/:course/merged`, selected there and on `/merged/new`), then the lectures, Recitations and Assignments. The courses view (`CourseList.tsx`) shows a sticky header with the same-sized `.pane-switch-btn` row reading "Back to <course>" with the back arrow (returns to the course view), then the plain "All courses" title, then every course with its `done/total`, the open one highlighted; clicking any course (the open one too) opens it, returns to the course view and navigates the main pane to that course's overview. The `New course` footer is in both. The view is remembered in `localStorage` `fastStudyCoursesView` (`course`|`courses`, via `readCoursesView`/`writeCoursesView`), but a route naming a course (search, deep link, Downloads, a selected lecture) always forces the course view (`showsCoursesView`, on mount and when the route course changes) without overwriting the saved choice. The tree's scroll position is saved on every scroll in the course view and restored on returning to it; the saved offset is tagged with its course (`treeScrollTop`), so opening a different course starts its tree at the top, and the courses list always starts at the top. A hand switch moves focus (`viewFocusSelectors`): to the current course row (else the back button) in the list, to the "Switch course" button in the tree; a route-forced switch leaves focus alone. The pane owns the open-course choice (`utils/openCourse.ts`): remembered in `localStorage` (`fastStudyOpenCourse`, every access in try/catch) and resolved against the tree, falling back to the first course when the remembered one is gone. Navigating into a course by route opens it; a rename keeps the course open under its new name. Creating a course with `New course` opens it (remembered too) and shows the course view; drag-and-drop leaves the open course alone (rows exist only in the open course). A rename keeps its old name as a fallback until the tree holds the new one, so no other course jumps up meanwhile.
+lecture row can prompt. With no course, `courseLoadNotice` centres a `.tree-pane-empty` note in the nav: one pointing at Downloads and `New course` once a load succeeds, or "Courses failed to load." (`.tree-pane-empty--failed`, a `--danger-soft` card) whenever the latest load failed. Before the first load settles, `isCourseTreeLoading` centres a labelled `.spinner` there instead. The pane has two views of one scroll region (`.sidebar-nav`), switched by the sticky header row. The course view shows the one open course: its header (a "Switch course" button row with the `switch` icon (two-way arrows), the course name as plain text with "+ Add lecture" at its end, then "N of M studied" above the 4px progress bar of lectures marked done) is `position: sticky` (`.pane-sticky-head`) so it stays frozen while the lists scroll under it; the button row (`.pane-switch-btn`) switches to the courses view; the title has no hover styling except a pointer cursor while Shift is held (`useShiftHeld`) and the course is unlocked (`.course-head-title--shift`); Shift+click, or Enter / Space / F2 while it has keyboard focus (`tabIndex=0`, `role=button`, focus ring on `:focus-visible` only; `rename/renameKey.ts`), renames, or toasts the lock reason while the course is locked. Under the header come an Overview row and a "Merge summaries" row (`tree/CourseMergedRow.tsx`, opens `/course/:course/merged`, selected there and on `/merged/new`), then the lectures, Recitations and Assignments. The courses view (`CourseList.tsx`) shows a sticky header with the same-sized `.pane-switch-btn` row reading "Back to <course>" with the back arrow (returns to the course view), then the plain "All courses" title, then every course with its `done/total`, the open one highlighted; clicking any course (the open one too) opens it, returns to the course view and navigates the main pane to that course's overview. The `New course` footer is in both. The view is remembered in `localStorage` `fastStudyCoursesView` (`course`|`courses`, via `readCoursesView`/`writeCoursesView`), but a route naming a course (search, deep link, Downloads, a selected lecture) always forces the course view (`showsCoursesView`, on mount and when the route course changes) without overwriting the saved choice. The tree's scroll position is saved on every scroll in the course view and restored on returning to it; the saved offset is tagged with its course (`treeScrollTop`), so opening a different course starts its tree at the top, and the courses list always starts at the top. A hand switch moves focus (`viewFocusSelectors`): to the current course row (else the back button) in the list, to the "Switch course" button in the tree; a route-forced switch leaves focus alone. The pane owns the open-course choice (`navigation/openCourse.ts`): remembered in `localStorage` (`fastStudyOpenCourse`, every access in try/catch) and resolved against the tree, falling back to the first course when the remembered one is gone. Navigating into a course by route opens it; a rename keeps the course open under its new name. Creating a course with `New course` opens it (remembered too) and shows the course view; drag-and-drop leaves the open course alone (rows exist only in the open course). A rename keeps its old name as a fallback until the tree holds the new one, so no other course jumps up meanwhile.
 
 The home route `/` is an `EmptyCard` asking to pick a lecture. With no course, `courseLoadNotice`
 (`shared/utils/`, shared with Search) swaps it for a hint to add one (`.main-view--no-courses`) once a load
@@ -273,9 +273,9 @@ when the latest load failed, since a stale or empty tree can't prove the target 
 
 When the latest load failed and left the tree empty, three notices show at once by design: the tree pane's `--danger-soft` "Courses failed to load." card, the main pane's `.main-view--failed` card (on `/`, or via `NotFoundPanel` on a route miss), and the top `ServiceBanner` ("Part of FastStudy isn't responding.") when a service is unreachable. Do not dedupe them.
 
-`utils/lectureProgress.ts`'s `isLectureComplete` (the last pipeline output exists, mirroring the backend's
+`study/lectureProgress.ts`'s `isLectureComplete` (the last pipeline output exists, mirroring the backend's
 `final_output()`, whatever earlier file is gone) reads `Complete` on the lecture page; the tree shows study
-progress instead. Lectures, recitations and assignments are three tracks, and `utils/studyProgress.ts`'s `trackProgress`
+progress instead. Lectures, recitations and assignments are three tracks, and `study/studyProgress.ts`'s `trackProgress`
 reads one in the tree's order: the user's manual `done` marks count toward `done/total`, and its current item
 is the first not done, strictly — an earlier gap stays current. The pane is light, each track a timeline: a 2px line
 runs through the 16px marks, in the section's colour (`--tl-done`: green lectures, `--accent` recitations, amber assignments, as the progress fills below) from the first row to the current one (`timelineSegments`; every row's `.tl`
@@ -286,7 +286,7 @@ spinner in its place and a queued one a still accent clock, with no label — mo
 (`AssignmentsGroup`, through the same `trackProgress`); assignments never count toward the course header. All three draw the shared `TreeProgress` (4px, `--line` track) under their title, below the same "N of M studied" line the course header shows (same message and `.course-head-sub`), always, each with its own fill (`--ok-dot` lectures, `--accent` recitations, `--progress-assignment` assignments) and none when its total is 0.
 
 **A lectures-only course** (the tree's resolved `lectures_only`, never the setting — [SETTINGS.md](SETTINGS.md))
-has one track: `utils/courseTree.ts`'s `lectureTrack` merges its recitations into the lecture list with no
+has one track: `navigation/courseTree.ts`'s `lectureTrack` merges its recitations into the lecture list with no
 badge and no Recitations group, in `lectureSort.ts`'s `compareMerged` order — by number, a lecture before
 the recitation of the same number, then sub; unnumbered names last, by name. Each `TrackItem` keeps its real
 kind, so routes, requests and the header count, `CurrentStudy` and next-name logic all read the same list.
@@ -316,13 +316,13 @@ mousedown is default-prevented so the input's blur-cancel doesn't fire first). A
 or queued lecture, and a course holding one, a generating overview (`/status`'s `overview_running`) or a
 non-terminal download job, a `running`/`paused` section run (`useCourseDownloading`, extension jobs
 included) or a running/waiting merged PDF run (the data-root switch refuses it too, via `dataRootGuard`), refuse the rename
-(`utils/renameLock.ts`): each writes by the name it was given, so a mid-run rename splits the lecture in two.
+(`rename/renameLock.ts`): each writes by the name it was given, so a mid-run rename splits the lecture in two.
 A running or queued lecture refuses a video drop too, checked again on the replace confirm: the upload wipes
 the folder under a run that would finish from the old video. The replace confirm lists audio, transcript, summary and PDF and says materials are kept; it leaves out `drive_url.txt`, which the wipe also removes (the Drive file itself is never deleted, so only the local link, and "Open in Drive" with it, goes). An open page — lecture, overview, assignment, or the course's merged history or create page — follows the
-name the rename answers (`utils/renameFollow.ts` decides where), since the database may sanitize the typed one, in the render of the first tree that
+name the rename answers (`rename/renameFollow.ts` decides where), since the database may sanitize the typed one, in the render of the first tree that
 holds it — usually the database's own notify, which lands before the rename's refetch does — through
 `refreshUntil`, which falls back to that refetch settling. The row shows the new name from Enter until then
-(`utils/renameFlow.ts`). `useShiftHeld`
+(`rename/renameFlow.ts`). `useShiftHeld`
 resets on window blur, because an alt-tab mid-hold never delivers `keyup`.
 
 `nextName.ts` suggests `<prefix> N+1`, except a trailing `N.1` suggests `N.2` (a split session's second

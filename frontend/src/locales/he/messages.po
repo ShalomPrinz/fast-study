@@ -63,7 +63,7 @@ msgstr "\"<0>{lecture}</0>\" ב\"<1>{course}</1>\""
 
 #. placeholder {0}: inputs.files
 #. placeholder {1}: inputs.summaries
-#: src/features/lectures/AssignmentView.tsx:246
+#: src/features/lectures/assignment/AssignmentView.tsx:246
 msgid "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 msgstr "{0, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}} · {1, plural, one {סיכום אחד} two {# סיכומים} other {# סיכומים}}"
 
@@ -85,7 +85,7 @@ msgid "{0, plural, one {# lecture} other {# lectures}}"
 msgstr "{0, plural, one {הרצאה אחת} two {# הרצאות} other {# הרצאות}}"
 
 #. placeholder {0}: materials.length
-#: src/features/lectures/MainView.tsx:541
+#: src/features/lectures/MainView.tsx:539
 msgid "{0, plural, one {# material} other {# materials}}"
 msgstr "{0, plural, one {חומר אחד} two {# חומרים} other {# חומרים}}"
 
@@ -178,7 +178,7 @@ msgid "{0} remaining"
 msgstr "נותרו {0}"
 
 #. placeholder {0}: formatDuration(videoDuration)
-#: src/features/lectures/MainView.tsx:538
+#: src/features/lectures/MainView.tsx:536
 msgid "{0} video"
 msgstr "וידאו באורך {0}"
 
@@ -194,15 +194,15 @@ msgstr "{challengeWindow, select, captcha {אתר האוניברסיטה מבק�
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {פריט אחד} two {# פריטים} other {# פריטים}}"
 
-#: src/features/lectures/utils/materialIndicator.ts:55
+#: src/features/lectures/materials/materialIndicator.ts:55
 msgid "{count, plural, other {# materials were used}}"
 msgstr "{count, plural, one {סוכם עם PDF אחד} two {סוכם עם # PDFs} other {סוכם עם # PDFs}}"
 
-#: src/features/lectures/utils/materialIndicator.ts:67
+#: src/features/lectures/materials/materialIndicator.ts:67
 msgid "{count, plural, other {summary used only {used} of # materials}}"
 msgstr "{count, plural, one {הסיכום השתמש ב-{used} מתוך חומר אחד בלבד} two {הסיכום השתמש ב-{used} מתוך # חומרים בלבד} other {הסיכום השתמש ב-{used} מתוך # חומרים בלבד}}"
 
-#: src/features/lectures/utils/materialIndicator.ts:34
+#: src/features/lectures/materials/materialIndicator.ts:34
 msgid "{count, plural, other {summary with # materials}}"
 msgstr "{count, plural, one {סיכום עם חומר אחד} two {סיכום עם # חומרים} other {סיכום עם # חומרים}}"
 
@@ -222,11 +222,11 @@ msgstr "{course} · PDF מאוחד {name}"
 msgid "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 msgstr "{deferred, plural, one {הרצאה אחת בעיבוד כרגע; הקבצים שלה יוסרו כשההרצה שלה תסתיים.} two {# הרצאות בעיבוד כרגע; הקבצים שלהן יוסרו כשההרצה שלהן תסתיים.} other {# הרצאות בעיבוד כרגע; הקבצים שלהן יוסרו כשההרצה שלהן תסתיים.}}"
 
-#: src/features/lectures/MainView.tsx:739
+#: src/features/lectures/MainView.tsx:737
 msgid "{deleteName} will be deleted."
 msgstr "{deleteName} יימחק."
 
-#: src/features/lectures/MainView.tsx:628
+#: src/features/lectures/MainView.tsx:626
 msgid "{doneCount} of {stageCount} complete"
 msgstr "{doneCount} מתוך {stageCount} הושלמו"
 
@@ -283,7 +283,7 @@ msgstr "{file} לא נמצא."
 msgid "{fileCount, plural, one {# file} other {# files}}"
 msgstr "{fileCount, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}}"
 
-#: src/features/lectures/AssignmentView.tsx:131
+#: src/features/lectures/assignment/AssignmentView.tsx:131
 msgid "{files, plural, one {# file} other {# files}} · {lectures, plural, =0 {no course material} one {# lecture attached} other {# lectures attached}}"
 msgstr "{files, plural, one {קובץ אחד} other {# קבצים}} · {lectures, plural, =0 {בלי חומר מהקורס} one {הרצאה אחת מצורפת} other {# הרצאות מצורפות}}"
 
@@ -296,7 +296,7 @@ msgstr "{generated} מתוך {0} נוצרו"
 msgid "{host} could not be reached. Check your internet connection and try again."
 msgstr "לא ניתן להתחבר אל {host}. בדוק את החיבור לאינטרנט ונסה שוב."
 
-#: src/features/lectures/MainView.tsx:326
+#: src/features/lectures/MainView.tsx:324
 msgid "{input} was removed"
 msgstr "{input} הוסר"
 
@@ -368,7 +368,7 @@ msgstr "{name} הונח במיקום {position} מתוך {total}."
 msgid "{name} moved to position {position} of {total}."
 msgstr "{name} הועבר למיקום {position} מתוך {total}."
 
-#: src/features/lectures/utils/materialIndicator.ts:55
+#: src/features/lectures/materials/materialIndicator.ts:55
 msgid "{name} was used"
 msgstr "סוכם עם {name}"
 
@@ -438,11 +438,11 @@ msgstr "{scope, select, daily {המכסה היומית של Gemini נוצלה ע
 msgid "{scope, select, daily {Gemini's daily quota is used up. It resets at midnight Pacific time.} other {Gemini's rate limit was reached. Try again in a minute.}}"
 msgstr "{scope, select, daily {המכסה היומית של Gemini נוצלה. היא מתאפסת בחצות לפי שעון החוף המערבי בארה״ב.} other {יותר מדי בקשות ל-Gemini. נסה שוב בעוד דקה.}}"
 
-#: src/features/lectures/MainView.tsx:518
+#: src/features/lectures/MainView.tsx:516
 msgid "{stage} · step {stepNumber} of {stepCount}"
 msgstr "{stage} · שלב {stepNumber} מתוך {stepCount}"
 
-#: src/features/lectures/MainView.tsx:648
+#: src/features/lectures/MainView.tsx:646
 msgid "{stageCount, plural, one {# step} other {# steps}}"
 msgstr "{stageCount, plural, one {שלב אחד} two {# שלבים} other {# שלבים}}"
 
@@ -507,7 +507,7 @@ msgstr "+ הוספת קורס"
 msgid "<0>University website</0> — access is limited to the content of the courses you chose, and is read-only."
 msgstr "<0>אתר האוניברסיטה</0> — גישה לתוכן הקורסים שנבחרו בלבד, והגישה מוגבלת לקריאת תוכן בלבד."
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:59
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:59
 msgid "A complete, step-by-step solution to every question"
 msgstr "פתרון מלא, צעד אחר צעד, לכל שאלה"
 
@@ -515,7 +515,7 @@ msgstr "פתרון מלא, צעד אחר צעד, לכל שאלה"
 msgid "A course or lecture named \"{name}\" already exists."
 msgstr "כבר קיים קורס או הרצאה בשם \"{name}\"."
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:64
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:64
 msgid "A document is being generated for this assignment"
 msgstr "מסמך נוצר כרגע עבור המטלה הזו"
 
@@ -567,11 +567,11 @@ msgstr "הגדרה חד־פעמית של כשלוש דקות."
 msgid "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
 msgstr "מוגדר פרוקסי במחשב הזה, ויתכן שהאפליקציה לא מצליחה להגיע דרכו אל האתר. נסה רשת אחרת או כבה את הפרוקסי."
 
-#: src/features/lectures/components/RunRemainingButton.tsx:15
+#: src/features/lectures/pipeline/RunRemainingButton.tsx:15
 msgid "A run is already in progress here."
 msgstr "כבר מתבצעת כאן הרצה."
 
-#: src/features/lectures/components/MaterialChip.tsx:73
+#: src/features/lectures/materials/MaterialChip.tsx:68
 msgid "A run is in progress on this lecture"
 msgstr "הרצה מתבצעת כרגע על ההרצאה הזו"
 
@@ -595,8 +595,8 @@ msgstr "הוסף קורס דרך \"הורדות\" או \"קורס חדש\" כד�
 msgid "Add a course to search its summaries."
 msgstr "הוסף קורס כדי לחפש בסיכומים שלו."
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:102
-#: src/features/lectures/components/CourseMaterialBox.tsx:110
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:102
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:110
 msgid "Add a lecture or recitation"
 msgstr "הוספת הרצאה או תרגול"
 
@@ -638,7 +638,7 @@ msgstr "הכול מעודכן — כל ההרצאות הושלמו."
 msgid "All courses"
 msgstr "כל הקורסים"
 
-#: src/features/lectures/DocEditor.tsx:440
+#: src/features/lectures/editor/DocEditor.tsx:440
 msgid "All edits will be discarded and the original AI summary restored."
 msgstr "כל השינויים יבוטלו והסיכום המקורי של ה-AI ישוחזר."
 
@@ -678,7 +678,7 @@ msgstr "המקור של הקורס הזה כבר בעריכה"
 msgid "Already generated."
 msgstr "כבר נוצר."
 
-#: src/features/lectures/DocEditor.tsx:333
+#: src/features/lectures/editor/DocEditor.tsx:333
 msgid "Already up to date"
 msgstr "כבר מעודכן"
 
@@ -715,7 +715,7 @@ msgstr "מראה והעדפות"
 msgid "Apply"
 msgstr "החל"
 
-#: src/features/lectures/components/RenamableTitle.tsx:38
+#: src/features/lectures/rename/RenamableTitle.tsx:38
 #: src/features/settings/components/ApproveRow.tsx:40
 msgid "Approve"
 msgstr "אישור"
@@ -732,11 +732,11 @@ msgstr "מטלה"
 msgid "Assignment · {assignment}"
 msgstr "מטלה · {assignment}"
 
-#: src/features/lectures/AssignmentView.tsx:87
+#: src/features/lectures/assignment/AssignmentView.tsx:87
 msgid "Assignment material copied — paste it in the chat with Ctrl+V."
 msgstr "חומר המטלה הועתק — הדבק אותו בצ'אט עם Ctrl+V."
 
-#: src/features/lectures/AssignmentView.tsx:243
+#: src/features/lectures/assignment/AssignmentView.tsx:243
 msgid "Assignment Solution"
 msgstr "פתרון המטלה"
 
@@ -754,11 +754,11 @@ msgstr "בראש הדף, הפעל את המתג \"מצב פיתוח\". תופי�
 msgid "Attach material to"
 msgstr "צירוף חומר אל"
 
-#: src/features/lectures/utils/materialIndicator.ts:41
+#: src/features/lectures/materials/materialIndicator.ts:41
 msgid "Attachments changed since the summary"
 msgstr "הקבצים המצורפים השתנו מאז הסיכום"
 
-#: src/features/lectures/constants/pipeline.ts:21
+#: src/features/lectures/pipeline/pipeline.ts:21
 msgid "Audio"
 msgstr "שמע"
 
@@ -790,16 +790,16 @@ msgstr "הרצה אוטומטית: כל השלבים"
 msgid "Automatic retry"
 msgstr "ניסיון חוזר אוטומטי"
 
-#: src/features/lectures/MainView.tsx:489
+#: src/features/lectures/MainView.tsx:487
 msgid "Available once the summary is generated."
 msgstr "זמין אחרי יצירת הסיכום."
 
-#: src/features/lectures/AssignmentView.tsx:84
-#: src/features/lectures/AssignmentView.tsx:85
+#: src/features/lectures/assignment/AssignmentView.tsx:84
+#: src/features/lectures/assignment/AssignmentView.tsx:85
 msgid "Available once you choose course material or generate a guide."
 msgstr "זמין אחרי שתבחר חומר מהקורס או תיצור מדריך."
 
-#: src/features/lectures/DocEditor.tsx:283
+#: src/features/lectures/editor/DocEditor.tsx:283
 #: src/features/lectures/sidebar/CourseList.tsx:24
 #: src/features/tour/TourCallout.tsx:81
 msgid "Back"
@@ -829,11 +829,11 @@ msgstr "דפדפן להורדת הקלטות"
 msgid "Building the PDF took too long and was stopped after {seconds} seconds."
 msgstr "בניית ה-PDF נמשכה יותר מדי זמן ונעצרה אחרי {seconds} שניות."
 
-#: src/features/lectures/AssignmentView.tsx:168
+#: src/features/lectures/assignment/AssignmentView.tsx:168
 msgid "Can't change the inputs while a document is being generated"
 msgstr "אי אפשר לשנות את הקלטים בזמן יצירת מסמך"
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:29
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:29
 msgid "Can't change the material while a document is being generated"
 msgstr "אי אפשר לשנות את החומר בזמן יצירת מסמך"
 
@@ -853,7 +853,7 @@ msgstr "אי אפשר להוריד כשההרצאה הזו בעיבוד או מ�
 msgid "Can't reach the downloader"
 msgstr "אין חיבור למוריד"
 
-#: src/features/lectures/components/RenamableTitle.tsx:47
+#: src/features/lectures/rename/RenamableTitle.tsx:47
 #: src/features/lectures/sidebar/tree/LectureItem.tsx:103
 msgid "Can't rename while it's being processed or waiting in line"
 msgstr "אי אפשר לשנות את השם בזמן עיבוד או המתנה בתור"
@@ -876,7 +876,7 @@ msgstr "אי אפשר להחליף את הווידאו בזמן עיבוד או 
 #: src/features/downloads/course-picker/CourseUrlPaste.tsx:82
 #: src/features/downloads/jobs/FolderJobList.tsx:103
 #: src/features/downloads/manual/ManualImportList.tsx:117
-#: src/features/lectures/components/AssignmentDocCard.tsx:215
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:215
 #: src/features/merged-pdfs/components/OutdatedChip.tsx:60
 #: src/features/merged-pdfs/MergedNewView.tsx:179
 msgid "Cancel"
@@ -961,7 +961,7 @@ msgstr "בודק את אתר האוניברסיטה…"
 msgid "Checking…"
 msgstr "בודק…"
 
-#: src/features/lectures/DocEditor.tsx:325
+#: src/features/lectures/editor/DocEditor.tsx:325
 msgid "Choose \"Load new version\" or \"Keep my edits\" first"
 msgstr "יש לבחור קודם ב\"טעינת הגרסה החדשה\" או ב\"שמירה על השינויים שלי\""
 
@@ -987,8 +987,8 @@ msgstr "בחרו תחילה אתר אוניברסיטה אחר"
 msgid "Choose a name for the recording and download it."
 msgstr "בחר שם להקלטה והורד אותה."
 
-#: src/features/lectures/components/StudyWithAiCard.tsx:117
-#: src/features/lectures/components/StudyWithAiCard.tsx:126
+#: src/features/lectures/study/StudyWithAiCard.tsx:117
+#: src/features/lectures/study/StudyWithAiCard.tsx:126
 msgid "Choose AI provider"
 msgstr "בחירת ספק AI"
 
@@ -996,7 +996,7 @@ msgstr "בחירת ספק AI"
 msgid "Choose an .mp4 file first"
 msgstr "בחר קובץ mp4 קודם"
 
-#: src/features/lectures/components/PdfHero.tsx:173
+#: src/features/lectures/pdf/PdfHero.tsx:173
 msgid "Choose app"
 msgstr "בחירת אפליקציה"
 
@@ -1066,7 +1066,7 @@ msgctxt "edge"
 msgid "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 msgstr "לחץ על \"טען הרחבה שהועלתה\". בחלון שנפתח, הדבק את נתיב התיקייה שלמטה בשורת הכתובת שבראש החלון, הקש Enter ולחץ על \"בחר תיקייה\"."
 
-#: src/features/lectures/MainView.tsx:488
+#: src/features/lectures/MainView.tsx:486
 msgid "Click \"Open chat\" to study this lecture with {provider}."
 msgstr "לחץ על \"פתיחת צ'אט\" בשביל ללמוד את ההרצאה הזו עם {provider}."
 
@@ -1086,20 +1086,20 @@ msgstr "לחץ על צילום מסך כדי להגדיל אותו."
 msgid "Click the puzzle-piece icon next to the address bar, then click the pin beside FastStudy. Its icon now stays in the toolbar."
 msgstr "לחץ על סמל חלק הפאזל שליד שורת הכתובת, ואז על הנעץ שליד FastStudy. הסמל שלה יישאר מעכשיו בסרגל הכלים."
 
-#: src/features/lectures/components/StudyDoneButton.tsx:61
+#: src/features/lectures/study/StudyDoneButton.tsx:61
 msgid "Click to mark this assignment as not done"
 msgstr "לחץ כדי לסמן שעוד לא סיימת את המטלה הזו"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:64
+#: src/features/lectures/study/StudyDoneButton.tsx:64
 msgid "Click to mark this lecture as not done"
 msgstr "לחץ כדי לסמן שעוד לא סיימת את ההרצאה הזו"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:63
+#: src/features/lectures/study/StudyDoneButton.tsx:63
 msgid "Click to mark this recitation as not done"
 msgstr "לחץ כדי לסמן שעוד לא סיימת את התרגול הזה"
 
 #: src/features/downloads/DownloadsView.tsx:436
-#: src/features/lectures/components/PipelineStepsModal.tsx:50
+#: src/features/lectures/pipeline/PipelineStepsModal.tsx:50
 #: src/features/tour/Tour.tsx:81
 msgid "Close"
 msgstr "סגירה"
@@ -1121,7 +1121,7 @@ msgstr "איסוף"
 msgid "Compile"
 msgstr "הרכבה"
 
-#: src/features/lectures/MainView.tsx:532
+#: src/features/lectures/MainView.tsx:530
 msgid "Complete"
 msgstr "הושלם"
 
@@ -1181,7 +1181,7 @@ msgstr "המשך"
 msgid "Continue Generating"
 msgstr "המשך יצירה"
 
-#: src/features/lectures/MainView.tsx:330
+#: src/features/lectures/MainView.tsx:328
 msgid "Continue transcription"
 msgstr "המשך תמלול"
 
@@ -1198,7 +1198,7 @@ msgstr "הועתק ✓"
 msgid "Copied!"
 msgstr "הועתק!"
 
-#: src/features/lectures/AssignmentView.tsx:83
+#: src/features/lectures/assignment/AssignmentView.tsx:83
 msgid "Copies the chosen summaries and the generated guides, then opens {provider}."
 msgstr "מעתיק את הסיכומים שנבחרו ואת המדריכים שנוצרו, ופותח את {provider}."
 
@@ -1288,11 +1288,11 @@ msgstr "לא ניתן לשנות את השם מ\"{from}\" ל\"{to}\"."
 msgid "Could not tell what {url} is — the site didn't answer usefully."
 msgstr "לא ניתן לזהות מה יש ב-{url} — האתר לא החזיר תשובה ברורה."
 
-#: src/features/lectures/AssignmentView.tsx:88
+#: src/features/lectures/assignment/AssignmentView.tsx:88
 msgid "Couldn't copy the assignment material. Try again."
 msgstr "לא הצלחנו להעתיק את חומר המטלה. נסה שוב."
 
-#: src/features/lectures/MainView.tsx:493
+#: src/features/lectures/MainView.tsx:491
 msgid "Couldn't copy the summary. Try again."
 msgstr "לא הצלחנו להעתיק את הסיכום. נסה שוב."
 
@@ -1322,7 +1322,7 @@ msgstr "לא ניתן לטעון את ההקלטות של \"{name}\""
 msgid "Couldn't load summaries for {course}."
 msgstr "לא ניתן לטעון את הסיכומים של {course}."
 
-#: src/features/lectures/DocEditor.tsx:423
+#: src/features/lectures/editor/DocEditor.tsx:423
 msgid "Couldn't load the summary"
 msgstr "לא הצלחנו לטעון את הסיכום"
 
@@ -1359,7 +1359,7 @@ msgstr "קורס"
 msgid "Course \"{course}\" doesn't exist."
 msgstr "הקורס \"{course}\" לא קיים."
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:91
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:91
 msgid "Course material"
 msgstr "חומר מהקורס"
 
@@ -1400,11 +1400,11 @@ msgstr "לא הצלחנו לטעון את הקורסים."
 msgid "Create"
 msgstr "יצירה"
 
-#: src/features/lectures/MainView.tsx:453
+#: src/features/lectures/MainView.tsx:451
 msgid "Create {input} first"
 msgstr "צור קודם את {input}"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:65
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:65
 msgid "Create guide"
 msgstr "יצירת מדריך"
 
@@ -1417,11 +1417,11 @@ msgstr "צור סיכום מאוחד"
 msgid "Create new"
 msgstr "צור חדש"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:157
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:157
 msgid "Create PDF"
 msgstr "יצירת PDF"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:65
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:65
 msgid "Create solution"
 msgstr "יצירת פתרון"
 
@@ -1437,11 +1437,11 @@ msgstr "יוצר את הקורס…"
 msgid "Creating the merged summary..."
 msgstr "יוצר את הסיכום המאוחד..."
 
-#: src/features/lectures/components/CreateStatus.tsx:15
+#: src/features/lectures/create/CreateStatus.tsx:15
 msgid "Creating…"
 msgstr "יוצר…"
 
-#: src/features/lectures/constants/pipeline.ts:69
+#: src/features/lectures/pipeline/pipeline.ts:69
 msgid "Cropping the images…"
 msgstr "חיתוך התמונות מתבצע…"
 
@@ -1453,7 +1453,7 @@ msgstr "חותך את הגרפים מקובצי ה-PDF וה-PPTX של המצגו
 msgid "Current lecture"
 msgstr "ההרצאה הנוכחית"
 
-#: src/features/lectures/components/PdfViewer.tsx:103
+#: src/features/lectures/pdf/PdfViewer.tsx:99
 msgid "Current PDF"
 msgstr "ה-PDF הנוכחי"
 
@@ -1470,12 +1470,12 @@ msgctxt "privacy policy"
 msgid "Decline"
 msgstr "סירוב"
 
-#: src/features/lectures/components/MaterialChip.tsx:124
-#: src/features/lectures/components/MaterialChip.tsx:127
+#: src/features/lectures/materials/MaterialChip.tsx:119
+#: src/features/lectures/materials/MaterialChip.tsx:122
 msgid "Delete {name}"
 msgstr "מחיקת {name}"
 
-#: src/features/lectures/DocEditor.tsx:308
+#: src/features/lectures/editor/DocEditor.tsx:308
 msgid "Discard all edits"
 msgstr "ביטול כל השינויים"
 
@@ -1514,7 +1514,7 @@ msgstr "סגור"
 msgid "Do nothing — I'll start runs myself"
 msgstr "לא לעשות דבר — אתחיל הרצות בעצמי"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:74
+#: src/features/lectures/study/StudyDoneButton.tsx:74
 #: src/features/tour/TourCallout.tsx:85
 msgid "Done"
 msgstr "סיימתי"
@@ -1624,7 +1624,7 @@ msgstr "הורדות"
 msgid "Downloads to a folder"
 msgstr "הורדות לתיקייה"
 
-#: src/features/lectures/constants/pipeline.ts:53
+#: src/features/lectures/pipeline/pipeline.ts:53
 msgid "Drive"
 msgstr "Drive"
 
@@ -1665,7 +1665,7 @@ msgid "Each time it starts, FastStudy checks GitHub for a new version."
 msgstr "בכל הפעלה, FastStudy בודקת ב-GitHub אם יש גרסה חדשה."
 
 #: src/features/downloads/course-picker/CourseCheckFailure.tsx:32
-#: src/features/lectures/components/AssignmentDocCard.tsx:177
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:177
 msgid "Edit"
 msgstr "עריכה"
 
@@ -1674,7 +1674,7 @@ msgstr "עריכה"
 msgid "Edit source URL"
 msgstr "עריכת כתובת מקור"
 
-#: src/features/lectures/MainView.tsx:551
+#: src/features/lectures/MainView.tsx:549
 msgid "Edit summary"
 msgstr "עריכת סיכום"
 
@@ -1778,11 +1778,11 @@ msgid "Expand this playlist first"
 msgstr "טען קודם את הפלייליסט"
 
 #: src/features/course-overview/constants/overview.ts:20
-#: src/features/lectures/constants/pipeline.ts:48
+#: src/features/lectures/pipeline/pipeline.ts:48
 msgid "Export PDF"
 msgstr "ייצוא PDF"
 
-#: src/features/lectures/constants/pipeline.ts:47
+#: src/features/lectures/pipeline/pipeline.ts:47
 msgid "Exporting PDF"
 msgstr "מייצא PDF"
 
@@ -1794,7 +1794,7 @@ msgstr "תוסף"
 msgid "Extract"
 msgstr "חילוץ"
 
-#: src/features/lectures/constants/pipeline.ts:24
+#: src/features/lectures/pipeline/pipeline.ts:24
 msgid "Extract Audio"
 msgstr "חילוץ שמע"
 
@@ -1802,7 +1802,7 @@ msgstr "חילוץ שמע"
 msgid "Extract the audio only"
 msgstr "לחלץ רק את השמע"
 
-#: src/features/lectures/constants/pipeline.ts:23
+#: src/features/lectures/pipeline/pipeline.ts:23
 msgid "Extracting audio"
 msgstr "מחלץ שמע"
 
@@ -1815,15 +1815,15 @@ msgstr "נכשל"
 msgid "Failed ✗"
 msgstr "נכשל ✗"
 
-#: src/features/lectures/DocEditor.tsx:245
+#: src/features/lectures/editor/DocEditor.tsx:245
 msgid "Failed to generate PDF"
 msgstr "יצירת ה-PDF נכשלה"
 
-#: src/features/lectures/DocEditor.tsx:219
+#: src/features/lectures/editor/DocEditor.tsx:219
 msgid "Failed to restore the original summary"
 msgstr "שחזור הסיכום המקורי נכשל"
 
-#: src/features/lectures/DocEditor.tsx:202
+#: src/features/lectures/editor/DocEditor.tsx:202
 msgid "Failed to save summary"
 msgstr "שמירת הסיכום נכשלה"
 
@@ -1883,7 +1883,7 @@ msgstr "קובץ מהמחשב"
 msgid "File type"
 msgstr "סוג קובץ"
 
-#: src/features/lectures/AssignmentView.tsx:154
+#: src/features/lectures/assignment/AssignmentView.tsx:154
 msgid "Files that are switched on are sent to Gemini."
 msgstr "קבצים שמסומנים נשלחים ל-Gemini."
 
@@ -1928,12 +1928,12 @@ msgstr "מפנה מקום במחשב אחרי שהרצאה הושלמה. התמ�
 msgid "From now on, each lecture's files are removed the same way once it reaches that point."
 msgstr "מעכשיו, הקבצים של כל הרצאה יוסרו באותו אופן ברגע שהיא תגיע לשלב הזה."
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:55
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:55
 #: src/features/runner/utils/assignmentSteps.ts:7
 msgid "Full Solution"
 msgstr "פתרון מלא"
 
-#: src/features/lectures/hooks/useAssignmentDocSource.ts:35
+#: src/features/lectures/editor/useAssignmentDocSource.ts:35
 msgid "Full Solution — {assignment}"
 msgstr "פתרון מלא — {assignment}"
 
@@ -1941,8 +1941,8 @@ msgstr "פתרון מלא — {assignment}"
 msgid "Gemini 4 Hydrogen is now the default model. You can change the model any time in Settings."
 msgstr "Gemini 4 Hydrogen הוא כעת מודל ברירת המחדל. אפשר להחליף מודל בכל עת בהגדרות."
 
-#: src/features/lectures/AssignmentView.tsx:166
-#: src/features/lectures/components/MaterialChip.tsx:78
+#: src/features/lectures/assignment/AssignmentView.tsx:166
+#: src/features/lectures/materials/MaterialChip.tsx:73
 msgid "Gemini can't read this file type"
 msgstr "Gemini לא יכול לקרוא סוג קובץ כזה"
 
@@ -1950,7 +1950,7 @@ msgstr "Gemini לא יכול לקרוא סוג קובץ כזה"
 msgid "Gemini couldn't write this document."
 msgstr "‏Gemini לא הצליח לכתוב את המסמך."
 
-#: src/features/lectures/components/FiguresWarning.tsx:50
+#: src/features/lectures/pdf/FiguresWarning.tsx:50
 msgid "Gemini didn't answer how to crop the images."
 msgstr "Gemini לא ענה איך לחתוך את התמונות."
 
@@ -1962,11 +1962,11 @@ msgstr "Gemini לא סימן איפה התמונות בשקפים, ולכן הן
 msgid "Gemini gets the transcript and any materials you add, to write the summary."
 msgstr "Gemini מקבל את התמלול ואת כל החומרים שתוסיף, כדי לכתוב את הסיכום."
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:113
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:113
 msgid "Gemini is writing…"
 msgstr "‏Gemini כותב…"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:213
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:213
 msgid "Gemini will write it again."
 msgstr "‏Gemini יכתוב אותו מחדש."
 
@@ -1986,7 +1986,7 @@ msgstr "יצירה"
 msgid "Generate Course Overviews"
 msgstr "יצירת סקירות הקורס"
 
-#: src/features/lectures/MainView.tsx:490
+#: src/features/lectures/MainView.tsx:488
 msgid "Generate the summary first"
 msgstr "צור קודם את הסיכום"
 
@@ -2052,7 +2052,7 @@ msgstr "האוניברסיטה העברית"
 msgid "Hide past courses"
 msgstr "הסתרת קורסים קודמים"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:58
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:58
 msgid "Hints and a direction of thought for each question, without solving it"
 msgstr "רמזים וכיוון חשיבה לכל שאלה, בלי לפתור"
 
@@ -2073,7 +2073,7 @@ msgstr "אישרתי, לנסות שוב"
 msgid "I solved the captcha"
 msgstr "פתרתי את החידה"
 
-#: src/features/lectures/MainView.tsx:498
+#: src/features/lectures/MainView.tsx:496
 msgid "I want to study this lecture in depth, and soon I'll ask you specific questions about it. Its summary is below.\n"
 "\n"
 "To start, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
@@ -2081,7 +2081,7 @@ msgstr "אני רוצה ללמוד את ההרצאה הזו לעומק, ובקר
 "\n"
 "כדי להתחיל, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך ההרצאה לבחירה."
 
-#: src/features/lectures/AssignmentView.tsx:99
+#: src/features/lectures/assignment/AssignmentView.tsx:99
 msgid "I'm working on this assignment and want to understand it in depth, not just get answers. Below are the course material I chose and any guides I already have.\n"
 "\n"
 "To start, reply with a single sentence — \"Which question do you want to work on first?\" — followed by a numbered list of the assignment's questions, each with a one-line description."
@@ -2089,7 +2089,7 @@ msgstr "אני עובד על המטלה הזו ורוצה להבין אותה ל
 "\n"
 "כדי להתחיל, ענה במשפט אחד — \"על איזו שאלה תרצה לעבוד קודם?\" — ואחריו רשימה ממוספרת של שאלות המטלה, לכל אחת תיאור בשורה אחת."
 
-#: src/features/lectures/AssignmentView.tsx:102
+#: src/features/lectures/assignment/AssignmentView.tsx:102
 msgid "I'm working on this assignment and want to understand it in depth, not just get answers. Below is the course material I chose. The assignment itself is not included.\n"
 "\n"
 "To start, reply with a single sentence asking me to paste the question I want to work on, or to attach the assignment file or text. After that, help me work through it in depth."
@@ -2138,12 +2138,12 @@ msgstr "בחלונית הצד של הדף, הפעל את המתג \"מצב מפ�
 msgid "Install Chrome"
 msgstr "התקנת Chrome"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:55
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:55
 #: src/features/runner/utils/assignmentSteps.ts:6
 msgid "Intuition Guide"
 msgstr "מדריך לאינטואיציה"
 
-#: src/features/lectures/hooks/useAssignmentDocSource.ts:35
+#: src/features/lectures/editor/useAssignmentDocSource.ts:35
 msgid "Intuition Guide — {assignment}"
 msgstr "מדריך לאינטואיציה — {assignment}"
 
@@ -2159,7 +2159,7 @@ msgstr "רק להרצאה הזו"
 msgid "Keep at least one model."
 msgstr "צריך להשאיר לפחות מודל אחד."
 
-#: src/features/lectures/DocEditor.tsx:372
+#: src/features/lectures/editor/DocEditor.tsx:372
 msgid "Keep my edits"
 msgstr "שמירה על השינויים שלי"
 
@@ -2172,7 +2172,7 @@ msgstr "המפתח אומת"
 msgid "Language"
 msgstr "שפה"
 
-#: src/features/lectures/MainView.tsx:479
+#: src/features/lectures/MainView.tsx:477
 msgid "Last error:"
 msgstr "השגיאה האחרונה:"
 
@@ -2186,11 +2186,11 @@ msgstr "הרצאה"
 
 #: src/features/downloads/manual/ManualDownload.tsx:328
 #: src/features/downloads/rows/RecordingRow.tsx:263
-#: src/features/lectures/components/CourseMaterialBox.tsx:84
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:84
 msgid "Lecture"
 msgstr "הרצאה"
 
-#: src/features/lectures/utils/nextName.ts:65
+#: src/features/lectures/rename/nextName.ts:65
 msgctxt "directory name"
 msgid "Lecture"
 msgstr "הרצאה"
@@ -2200,7 +2200,7 @@ msgstr "הרצאה"
 msgid "Lecture {0}"
 msgstr "הרצאה {0}"
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:139
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:139
 msgid "Lecture and recitation summaries to include with this assignment"
 msgstr "סיכומי הרצאות ותרגולים שיצורפו למטלה"
 
@@ -2256,7 +2256,7 @@ msgstr "בוא נגדיר כמה דברים"
 msgid "Link"
 msgstr "קישור"
 
-#: src/features/lectures/DocEditor.tsx:369
+#: src/features/lectures/editor/DocEditor.tsx:369
 msgid "Load new version"
 msgstr "טעינת הגרסה החדשה"
 
@@ -2284,7 +2284,7 @@ msgstr "טוען את הפריטים…"
 msgid "Loading the settings options…"
 msgstr "טוען את אפשרויות ההגדרות…"
 
-#: src/features/lectures/DocEditor.tsx:409
+#: src/features/lectures/editor/DocEditor.tsx:409
 msgid "Loading the summary…"
 msgstr "טוען את הסיכום…"
 
@@ -2322,8 +2322,8 @@ msgstr "התאמת מילה שלמה"
 
 #: src/features/downloads/DownloadsView.tsx:207
 #: src/features/downloads/recordings/NewView.tsx:142
-#: src/features/lectures/AssignmentView.tsx:151
-#: src/features/lectures/MainView.tsx:693
+#: src/features/lectures/assignment/AssignmentView.tsx:151
+#: src/features/lectures/MainView.tsx:691
 msgid "Materials"
 msgstr "חומרים"
 
@@ -2355,8 +2355,8 @@ msgstr "חסר"
 msgid "Moodle refused the request."
 msgstr "Moodle דחה את הבקשה."
 
-#: src/features/lectures/components/OpenWithMenu.tsx:49
-#: src/features/lectures/components/OpenWithMenu.tsx:52
+#: src/features/lectures/materials/OpenWithMenu.tsx:49
+#: src/features/lectures/materials/OpenWithMenu.tsx:52
 #: src/shared/components/OverflowMenu.tsx:66
 #: src/shared/components/OverflowMenu.tsx:72
 msgid "More actions"
@@ -2406,7 +2406,7 @@ msgstr "העברת הווידאו נכשלה. המקור נשמר בתיקיית
 msgid "Name in the course"
 msgstr "השם בקורס"
 
-#: src/features/lectures/AssignmentView.tsx:214
+#: src/features/lectures/assignment/AssignmentView.tsx:214
 msgid "Needs the desktop app"
 msgstr "דורש את אפליקציית שולחן העבודה"
 
@@ -2474,7 +2474,7 @@ msgstr "לא נמצאו קבצים מסוג לא ידוע."
 msgid "No Google Drive folder is set. Choose one in Settings."
 msgstr "לא נבחרה תיקייה ב-Google Drive. בחר אחת בהגדרות."
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:114
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:114
 msgid "No lecture in this course has a summary yet."
 msgstr "לאף הרצאה בקורס אין עדיין סיכום."
 
@@ -2502,11 +2502,11 @@ msgstr "אין התאמות"
 msgid "No matches to step through"
 msgstr "אין התאמות לדפדף ביניהן"
 
-#: src/features/lectures/utils/materialIndicator.ts:27
+#: src/features/lectures/materials/materialIndicator.ts:27
 msgid "no material found"
 msgstr "לא נמצא חומר"
 
-#: src/features/lectures/utils/materialIndicator.ts:29
+#: src/features/lectures/materials/materialIndicator.ts:29
 msgid "no material will be sent"
 msgstr "אף חומר לא יישלח"
 
@@ -2514,7 +2514,7 @@ msgstr "אף חומר לא יישלח"
 msgid "No materials found."
 msgstr "לא נמצאו חומרים."
 
-#: src/features/lectures/DocEditor.tsx:303
+#: src/features/lectures/editor/DocEditor.tsx:303
 msgid "No original saved"
 msgstr "אין גרסה מקורית שמורה"
 
@@ -2526,7 +2526,7 @@ msgstr "אין PDF"
 msgid "No PDF for this lecture"
 msgstr "אין PDF להרצאה הזו"
 
-#: src/features/lectures/components/PdfViewer.tsx:148
+#: src/features/lectures/pdf/PdfViewer.tsx:144
 msgid "No PDF yet — use \"Save & update PDF\" to create one."
 msgstr "אין עדיין PDF — השתמש ב\"שמירה ועדכון PDF\" כדי ליצור אותו."
 
@@ -2570,7 +2570,7 @@ msgstr "לא זוהה וידאו בדף ה-Zoom הזה. ייתכן שצריך ל
 msgid "None"
 msgstr "אין"
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:144
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:144
 msgid "None chosen — only the assignment files will be used."
 msgstr "לא נבחר חומר — נשתמש רק בקבצי המטלה."
 
@@ -2592,7 +2592,7 @@ msgstr "אין מספיק נתונים להערכה"
 msgid "Not in course"
 msgstr "לא בקורס"
 
-#: src/features/lectures/MainView.tsx:467
+#: src/features/lectures/MainView.tsx:465
 msgid "not provided"
 msgstr "חסר"
 
@@ -2600,8 +2600,8 @@ msgstr "חסר"
 msgid "Not queued"
 msgstr "לא בתור"
 
-#: src/features/lectures/AssignmentView.tsx:171
-#: src/features/lectures/components/MaterialChip.tsx:83
+#: src/features/lectures/assignment/AssignmentView.tsx:171
+#: src/features/lectures/materials/MaterialChip.tsx:78
 msgid "Not sent to Gemini"
 msgstr "לא נשלח ל-Gemini"
 
@@ -2672,7 +2672,7 @@ msgstr "אפשר לטעון רק פלייליסטים של YouTube, לא של {h
 msgid "Open"
 msgstr "פתיחה"
 
-#: src/features/lectures/components/MaterialChip.tsx:92
+#: src/features/lectures/materials/MaterialChip.tsx:87
 msgid "Open {name}"
 msgstr "פתיחת {name}"
 
@@ -2684,7 +2684,7 @@ msgstr "פתח צ'אט עם תוכן ההרצאה על מנת ללמוד אות�
 msgid "Open a lecture on the course site and press play. Click the FastStudy icon, choose the course and the lecture, then click \"Download\". Once it finishes, the lecture appears under its course."
 msgstr "פתח הקלטה בכל אתר שתבחר (אפשר גם באתר האוניברסיטה) והפעל אותה. לחץ על הסמל של FastStudy, בחר את הקורס ואת ההרצאה ולחץ על \"הורדה\". בסיום ההורדה, ההרצאה מופיעה תחת הקורס שלה."
 
-#: src/features/lectures/components/StudyWithAiCard.tsx:112
+#: src/features/lectures/study/StudyWithAiCard.tsx:112
 msgid "Open chat"
 msgstr "פתיחת צ'אט"
 
@@ -2696,7 +2696,7 @@ msgstr "פתיחת דף התוספים של Chrome"
 msgid "Open Edge's extensions page"
 msgstr "פתיחת דף התוספים של Edge"
 
-#: src/features/lectures/AssignmentView.tsx:177
+#: src/features/lectures/assignment/AssignmentView.tsx:177
 msgid "Open file"
 msgstr "פתיחת הקובץ"
 
@@ -2708,11 +2708,11 @@ msgstr "פתיחת התיקייה"
 msgid "Open Google Chrome, paste this address into the address bar at the top and press Enter:"
 msgstr "פתח את Google Chrome, הדבק את הכתובת הזו בשורת הכתובת שבראש החלון והקש Enter:"
 
-#: src/features/lectures/MainView.tsx:562
+#: src/features/lectures/MainView.tsx:560
 msgid "Open in Drive"
 msgstr "פתיחה ב-Drive"
 
-#: src/features/lectures/components/PdfHero.tsx:177
+#: src/features/lectures/pdf/PdfHero.tsx:177
 msgid "Open in full screen"
 msgstr "פתיחה במסך מלא"
 
@@ -2727,11 +2727,11 @@ msgstr "פתח את Microsoft Edge, הדבק את הכתובת הזו בשורת
 
 #: src/features/course-overview/components/ExtractorHeader.tsx:98
 #: src/features/course-overview/components/ExtractorHeader.tsx:101
-#: src/features/lectures/components/AssignmentDocCard.tsx:167
-#: src/features/lectures/components/PdfHero.tsx:192
-#: src/features/lectures/components/PdfViewer.tsx:131
-#: src/features/lectures/components/PdfViewer.tsx:132
-#: src/features/lectures/MainView.tsx:556
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:167
+#: src/features/lectures/MainView.tsx:554
+#: src/features/lectures/pdf/PdfHero.tsx:192
+#: src/features/lectures/pdf/PdfViewer.tsx:127
+#: src/features/lectures/pdf/PdfViewer.tsx:128
 #: src/features/search/components/SearchResult.tsx:34
 msgid "Open PDF"
 msgstr "פתיחת ה-PDF"
@@ -2760,7 +2760,7 @@ msgstr "פתיחת דף ההתחברות"
 msgid "Open the university site in your browser and solve the captcha there, then press “I confirmed, try again”."
 msgstr "פתח את אתר האוניברסיטה בדפדפן שלך ופתור שם את החידה, ואז לחץ על \"אישרתי, לנסות שוב\"."
 
-#: src/features/lectures/components/OpenWithMenu.tsx:70
+#: src/features/lectures/materials/OpenWithMenu.tsx:70
 msgid "Open with…"
 msgstr "פתיחה באמצעות…"
 
@@ -2772,7 +2772,7 @@ msgstr "פתח בדפדפן את ה-Moodle של האוניברסיטה (האתר
 msgid "Opening the captcha window…"
 msgstr "פותח את חלון הקאפצ'ה…"
 
-#: src/features/lectures/components/StudyWithAiCard.tsx:106
+#: src/features/lectures/study/StudyWithAiCard.tsx:106
 msgid "Opening the chat…"
 msgstr "פותח את הצ'אט…"
 
@@ -2798,13 +2798,13 @@ msgstr "אחר…"
 msgid "Outdated PDF"
 msgstr "PDF לא עדכני"
 
-#: src/features/lectures/AssignmentView.tsx:185
-#: src/features/lectures/AssignmentView.tsx:190
+#: src/features/lectures/assignment/AssignmentView.tsx:185
+#: src/features/lectures/assignment/AssignmentView.tsx:190
 msgid "Over 10 MB — generating might fail while this is attached"
 msgstr "מעל 10 MB — היצירה עלולה להיכשל כל עוד הקובץ מצורף"
 
-#: src/features/lectures/components/MaterialChip.tsx:96
-#: src/features/lectures/components/MaterialChip.tsx:100
+#: src/features/lectures/materials/MaterialChip.tsx:91
+#: src/features/lectures/materials/MaterialChip.tsx:95
 msgid "Over 10 MB — Summarize will fail while this is attached"
 msgstr "מעל 10 MB — הסיכום ייכשל כל עוד הקובץ מצורף"
 
@@ -2843,7 +2843,7 @@ msgstr "הדבקת כתובת במקום"
 msgid "Paste a video link first"
 msgstr "הדבק קודם קישור לוידאו"
 
-#: src/features/lectures/AssignmentView.tsx:86
+#: src/features/lectures/assignment/AssignmentView.tsx:86
 msgid "Paste the assignment material with Ctrl+V, we already copied it for you."
 msgstr "הדבק את חומר המטלה עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
@@ -2851,21 +2851,21 @@ msgstr "הדבק את חומר המטלה עם Ctrl+V בחלון שייפתח, �
 msgid "Paste the course page's address (…/course/view.php?id=…)"
 msgstr "הדבק את כתובת עמוד הקורס (…/course/view.php?id=…)"
 
-#: src/features/lectures/MainView.tsx:491
+#: src/features/lectures/MainView.tsx:489
 msgid "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgstr "הדבק את תוכן ההרצאה עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
-#: src/features/lectures/constants/pipeline.ts:45
+#: src/features/lectures/pipeline/pipeline.ts:45
 #: src/features/runner/utils/assignmentSteps.ts:8
 #: src/features/runner/utils/assignmentSteps.ts:9
 msgid "PDF"
 msgstr "PDF"
 
-#: src/features/lectures/DocEditor.tsx:294
+#: src/features/lectures/editor/DocEditor.tsx:294
 msgid "PDF is older than this summary"
 msgstr "ה-PDF ישן יותר מהסיכום הזה"
 
-#: src/features/lectures/DocEditor.tsx:295
+#: src/features/lectures/editor/DocEditor.tsx:295
 msgid "PDF rendered with warnings"
 msgstr "ה-PDF נוצר עם אזהרות"
 
@@ -2877,16 +2877,16 @@ msgstr "{name} הורם. מיקום {position} מתוך {total}."
 msgid "Pin FastStudy to the toolbar"
 msgstr "הצמדת FastStudy לסרגל הכלים"
 
-#: src/features/lectures/MainView.tsx:626
+#: src/features/lectures/MainView.tsx:624
 msgid "Pipeline"
 msgstr "שלבים"
 
-#: src/features/lectures/MainView.tsx:257
+#: src/features/lectures/MainView.tsx:255
 #: src/features/runner/RunnerView.tsx:284
 msgid "Pipeline already running"
 msgstr "ההרצאה כבר בעיבוד"
 
-#: src/features/lectures/components/PipelineStepsModal.tsx:37
+#: src/features/lectures/pipeline/PipelineStepsModal.tsx:37
 msgid "Pipeline steps"
 msgstr "שלבי העיבוד"
 
@@ -2929,7 +2929,7 @@ msgstr "יצירה מחדש של {title}"
 msgid "Re-generate from {stepLabel}"
 msgstr "יצירה מחדש משלב {stepLabel}"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:103
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:103
 msgid "Ready"
 msgstr "מוכן"
 
@@ -2940,12 +2940,12 @@ msgstr "תרגול"
 
 #: src/features/downloads/manual/ManualDownload.tsx:336
 #: src/features/downloads/rows/RecordingRow.tsx:270
-#: src/features/lectures/components/CourseMaterialBox.tsx:84
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:84
 #: src/features/merged-pdfs/components/MergedOrder.tsx:53
 msgid "Recitation"
 msgstr "תרגול"
 
-#: src/features/lectures/utils/nextName.ts:64
+#: src/features/lectures/rename/nextName.ts:64
 msgctxt "directory name"
 msgid "Recitation"
 msgstr "תרגול"
@@ -2999,13 +2999,13 @@ msgstr "יצירה מחדש"
 msgid "Recreate the PDF of \"{name}\" from its latest summary?"
 msgstr "ליצור מחדש את ה-PDF של \"{name}\" מהסיכום העדכני?"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:180
-#: src/features/lectures/components/AssignmentDocCard.tsx:183
-#: src/features/lectures/components/AssignmentDocCard.tsx:214
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:180
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:183
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:214
 msgid "Regenerate"
 msgstr "יצירה מחדש"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:61
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:61
 msgid "Regenerate {doc}?"
 msgstr "ליצור מחדש את {doc}?"
 
@@ -3013,7 +3013,7 @@ msgstr "ליצור מחדש את {doc}?"
 msgid "Reload"
 msgstr "רענון"
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:156
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:156
 msgid "Remove {name}"
 msgstr "הסרת {name}"
 
@@ -3026,11 +3026,11 @@ msgstr "הסרת הקובץ"
 msgid "Remove files from every existing lecture?"
 msgstr "להסיר קבצים מכל ההרצאות הקיימות?"
 
-#: src/features/lectures/MainView.tsx:408
+#: src/features/lectures/MainView.tsx:406
 msgid "Removed"
 msgstr "הוסר"
 
-#: src/features/lectures/components/RenamableTitle.tsx:61
+#: src/features/lectures/rename/RenamableTitle.tsx:61
 msgid "Rename"
 msgstr "שינוי שם"
 
@@ -3109,7 +3109,7 @@ msgstr "מופעל מחדש כדי להתקין את העדכון…"
 msgid "Restore"
 msgstr "שחזור"
 
-#: src/features/lectures/DocEditor.tsx:316
+#: src/features/lectures/editor/DocEditor.tsx:316
 msgid "Restore original"
 msgstr "שחזור המקור"
 
@@ -3117,8 +3117,8 @@ msgstr "שחזור המקור"
 msgid "Results"
 msgstr "תוצאות"
 
-#: src/features/lectures/components/FiguresWarning.tsx:60
-#: src/features/lectures/DocEditor.tsx:415
+#: src/features/lectures/editor/DocEditor.tsx:415
+#: src/features/lectures/pdf/FiguresWarning.tsx:60
 #: src/features/settings/SettingsView.tsx:258
 msgid "Retry"
 msgstr "ניסיון חוזר"
@@ -3142,8 +3142,8 @@ msgstr "ניסיון חוזר בעוד {time} (ניסיון {attempt}/{of})"
 msgid "Retrying the download..."
 msgstr "מנסה שוב את ההורדה..."
 
-#: src/features/lectures/MainView.tsx:428
-#: src/features/lectures/MainView.tsx:432
+#: src/features/lectures/MainView.tsx:426
+#: src/features/lectures/MainView.tsx:430
 msgid "Rotate {file}"
 msgstr "יצירה מחדש של {file}"
 
@@ -3151,7 +3151,7 @@ msgstr "יצירה מחדש של {file}"
 msgid "Run now"
 msgstr "הרצה מיידית"
 
-#: src/features/lectures/components/RunRemainingButton.tsx:17
+#: src/features/lectures/pipeline/RunRemainingButton.tsx:17
 msgid "Run Remaining"
 msgstr "הרצת השלבים הנותרים"
 
@@ -3178,7 +3178,7 @@ msgstr "עיבוד הרצאות"
 msgid "Save"
 msgstr "שמירה"
 
-#: src/features/lectures/DocEditor.tsx:348
+#: src/features/lectures/editor/DocEditor.tsx:348
 msgid "Save & update PDF"
 msgstr "שמירה ועדכון PDF"
 
@@ -3282,11 +3282,11 @@ msgstr "בחירת הכול"
 msgid "Select all in this section"
 msgstr "בחירת כל היחידה"
 
-#: src/features/lectures/AssignmentView.tsx:203
+#: src/features/lectures/assignment/AssignmentView.tsx:203
 msgid "Send {name} to Gemini"
 msgstr "לשלוח את {name} ל-Gemini"
 
-#: src/features/lectures/components/MaterialChip.tsx:113
+#: src/features/lectures/materials/MaterialChip.tsx:108
 msgid "Send {name} to Gemini with the summary"
 msgstr "שליחת {name} ל-Gemini עם הסיכום"
 
@@ -3294,11 +3294,11 @@ msgstr "שליחת {name} ל-Gemini עם הסיכום"
 msgid "Send error reports"
 msgstr "שליחת דיווחי שגיאות"
 
-#: src/features/lectures/AssignmentView.tsx:170
+#: src/features/lectures/assignment/AssignmentView.tsx:170
 msgid "Sent to Gemini"
 msgstr "נשלח ל-Gemini"
 
-#: src/features/lectures/components/MaterialChip.tsx:82
+#: src/features/lectures/materials/MaterialChip.tsx:77
 msgid "Sent to Gemini with the summary"
 msgstr "נשלח ל-Gemini עם הסיכום"
 
@@ -3324,7 +3324,7 @@ msgstr "כמה הקלטות יורדו לאותה הרצאה ({names}). שנה �
 msgid "Show captcha window"
 msgstr "הצגת חלון החידה"
 
-#: src/features/lectures/AssignmentView.tsx:221
+#: src/features/lectures/assignment/AssignmentView.tsx:221
 msgid "Show in folder"
 msgstr "הצגה בתיקייה"
 
@@ -3336,8 +3336,8 @@ msgstr "הצג עוד"
 msgid "Show screenshot"
 msgstr "הצג צילום מסך"
 
-#: src/features/lectures/MainView.tsx:651
-#: src/features/lectures/MainView.tsx:654
+#: src/features/lectures/MainView.tsx:649
+#: src/features/lectures/MainView.tsx:652
 msgid "Show steps"
 msgstr "הצגת השלבים"
 
@@ -3362,7 +3362,7 @@ msgstr "דולג"
 msgid "Skipped"
 msgstr "דולגו"
 
-#: src/features/lectures/MainView.tsx:442
+#: src/features/lectures/MainView.tsx:440
 msgid "skipped (no video)"
 msgstr "דולג (אין וידאו)"
 
@@ -3418,15 +3418,15 @@ msgstr "מתחילים איתו"
 msgid "Step {0} of {1}"
 msgstr "שלב {0} מתוך {1}"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:83
-#: src/features/lectures/components/FiguresWarning.tsx:53
-#: src/features/lectures/DocEditor.tsx:240
-#: src/features/lectures/DocEditor.tsx:323
-#: src/features/lectures/MainView.tsx:204
-#: src/features/lectures/MainView.tsx:225
-#: src/features/lectures/MainView.tsx:416
-#: src/features/lectures/MainView.tsx:428
-#: src/features/lectures/MainView.tsx:451
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:83
+#: src/features/lectures/editor/DocEditor.tsx:240
+#: src/features/lectures/editor/DocEditor.tsx:323
+#: src/features/lectures/MainView.tsx:202
+#: src/features/lectures/MainView.tsx:223
+#: src/features/lectures/MainView.tsx:414
+#: src/features/lectures/MainView.tsx:426
+#: src/features/lectures/MainView.tsx:449
+#: src/features/lectures/pdf/FiguresWarning.tsx:53
 #: src/features/merged-pdfs/components/OutdatedChip.tsx:27
 msgid "Step already running"
 msgstr "השלב כבר רץ"
@@ -3439,7 +3439,7 @@ msgstr "אחסון"
 msgid "Student QA"
 msgstr "שאלות סטודנטים"
 
-#: src/features/lectures/components/StudyWithAiCard.tsx:102
+#: src/features/lectures/study/StudyWithAiCard.tsx:102
 #: src/features/tour/tourSteps.ts:73
 msgid "Study with AI"
 msgstr "ללמוד עם AI"
@@ -3460,15 +3460,15 @@ msgstr "סיכומים"
 msgid "Summaries upload to this account's Drive. Connecting opens a Google sign-in page in your browser, and you can do it later."
 msgstr "הסיכומים מועלים ל-Drive של החשבון הזה. חיבור פותח דף התחברות של Google בדפדפן, ואפשר לחבר גם מאוחר יותר."
 
-#: src/features/lectures/constants/pipeline.ts:40
+#: src/features/lectures/pipeline/pipeline.ts:40
 msgid "Summarize"
 msgstr "סיכום"
 
-#: src/features/lectures/MainView.tsx:373
+#: src/features/lectures/MainView.tsx:371
 msgid "summarized from materials only"
 msgstr "סוכם מהחומרים בלבד"
 
-#: src/features/lectures/constants/pipeline.ts:39
+#: src/features/lectures/pipeline/pipeline.ts:39
 msgid "Summarizing"
 msgstr "מסכם"
 
@@ -3476,19 +3476,19 @@ msgstr "מסכם"
 msgid "Summarizing the transcript failed."
 msgstr "סיכום התמלול נכשל."
 
-#: src/features/lectures/constants/pipeline.ts:37
+#: src/features/lectures/pipeline/pipeline.ts:37
 msgid "Summary"
 msgstr "סיכום"
 
-#: src/features/lectures/MainView.tsx:492
+#: src/features/lectures/MainView.tsx:490
 msgid "Summary copied — paste it in the chat with Ctrl+V."
 msgstr "הסיכום הועתק — הדבק אותו בצ'אט עם Ctrl+V."
 
-#: src/features/lectures/utils/materialIndicator.ts:61
+#: src/features/lectures/materials/materialIndicator.ts:61
 msgid "summary did not use {name}"
 msgstr "הסיכום לא השתמש ב-{name}"
 
-#: src/features/lectures/utils/materialIndicator.ts:61
+#: src/features/lectures/materials/materialIndicator.ts:61
 msgid "summary did not use any material"
 msgstr "הסיכום לא השתמש באף חומר"
 
@@ -3496,11 +3496,11 @@ msgstr "הסיכום לא השתמש באף חומר"
 msgid "Summary models"
 msgstr "מודלי הסיכום"
 
-#: src/features/lectures/MainView.tsx:644
+#: src/features/lectures/MainView.tsx:642
 msgid "Summary ready"
 msgstr "הסיכום מוכן"
 
-#: src/features/lectures/utils/materialIndicator.ts:33
+#: src/features/lectures/materials/materialIndicator.ts:33
 msgid "summary with {name}"
 msgstr "סיכום עם {name}"
 
@@ -3508,7 +3508,7 @@ msgstr "סיכום עם {name}"
 msgid "Switch course"
 msgstr "החלפת קורס"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:134
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:134
 msgid "Switch on a file or choose course material first"
 msgstr "קודם סמן קובץ או בחר חומר מהקורס"
 
@@ -3642,7 +3642,7 @@ msgstr "אי אפשר להוריד את הקובץ הזה"
 msgid "The Downloads screen, with the University, Extension and Manual tabs"
 msgstr "מסך ההורדות, עם הלשוניות אוניברסיטה, תוסף וידני"
 
-#: src/features/lectures/utils/pdfBadge.ts:61
+#: src/features/lectures/pdf/pdfBadge.ts:61
 msgid "The Drive copy is older than the PDF. Upload it again."
 msgstr "עותק ה-Drive ישן יותר מה-PDF. העלה אותו שוב."
 
@@ -3666,7 +3666,7 @@ msgstr "התיקייה ב-Drive שאליה מועלים הסיכומים. היא
 msgid "The folder path and its buttons are available in the FastStudy desktop app."
 msgstr "נתיב התיקייה והכפתורים שלו זמינים באפליקציית FastStudy למחשב."
 
-#: src/features/lectures/MainView.tsx:723
+#: src/features/lectures/MainView.tsx:721
 msgid "The following files will be deleted:"
 msgstr "הקבצים הבאים יימחקו:"
 
@@ -3695,7 +3695,7 @@ msgstr "ההתחברות ל-Moodle לא הושלמה בזמן. נסה להתחב
 msgid "The Moodle session expired. Reconnect the account and try again."
 msgstr "תוקף החיבור ל-Moodle פג. חבר מחדש את החשבון ונסה שוב."
 
-#: src/features/lectures/MainView.tsx:740
+#: src/features/lectures/MainView.tsx:738
 msgid "The other materials keep their names."
 msgstr "שאר החומרים ישמרו על שמם."
 
@@ -3707,7 +3707,7 @@ msgstr "החלק של FastStudy שמוריד הקלטות לא מגיב. הפע�
 msgid "The PDF could not be created."
 msgstr "לא ניתן ליצור את ה-PDF."
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:124
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:124
 msgid "The PDF is missing."
 msgstr "ה-PDF חסר."
 
@@ -3719,7 +3719,7 @@ msgstr "ה-PDF ישן יותר מהפלט של שלב קודם. יש ליצור 
 msgid "The PDF is older than the latest summary text. Click to recreate it."
 msgstr "ה-PDF ישן מהסיכום העדכני. לחיצה תיצור אותו מחדש."
 
-#: src/features/lectures/utils/pdfBadge.ts:25
+#: src/features/lectures/pdf/pdfBadge.ts:25
 msgid "The PDF is older than the summary. Re-generate it."
 msgstr "ה-PDF ישן יותר מהסיכום. יש ליצור אותו מחדש."
 
@@ -3799,12 +3799,12 @@ msgstr "האתר סירב לקובץ הזה."
 msgid "The summary contains invalid characters Gemini wrote"
 msgstr "הסיכום מכיל תווים לא חוקיים ש- Gemini כתב"
 
-#: src/features/lectures/DocEditor.tsx:305
-#: src/features/lectures/DocEditor.tsx:327
+#: src/features/lectures/editor/DocEditor.tsx:305
+#: src/features/lectures/editor/DocEditor.tsx:327
 msgid "The summary couldn't be loaded"
 msgstr "לא ניתן לטעון את הסיכום"
 
-#: src/features/lectures/DocEditor.tsx:331
+#: src/features/lectures/editor/DocEditor.tsx:331
 msgid "The summary is empty"
 msgstr "הסיכום ריק"
 
@@ -3886,7 +3886,7 @@ msgid "The Zoom window was closed during the capture. Try the download again."
 msgstr "חלון ה-Zoom נסגר במהלך ההורדה. נסה להוריד שוב."
 
 #. placeholder {0}: rotateTarget.file
-#: src/features/lectures/MainView.tsx:724
+#: src/features/lectures/MainView.tsx:722
 msgid "Then {0} will be regenerated."
 msgstr "לאחר מכן {0} ייווצר מחדש."
 
@@ -3910,7 +3910,7 @@ msgstr "שירותי צד שלישי"
 msgid "This applies only to work that starts on its own: a video you drop in or a video that finishes downloading. Runs you start yourself are not affected."
 msgstr "זה חל רק על עבודה שמתחילה מעצמה: וידאו שגררת או וידאו שסיים לרדת. הרצות שאתה מתחיל בעצמך לא מושפעות."
 
-#: src/features/lectures/DocEditor.tsx:441
+#: src/features/lectures/editor/DocEditor.tsx:441
 msgid "This cannot be undone."
 msgstr "לא ניתן לבטל את הפעולה."
 
@@ -3944,7 +3944,7 @@ msgstr "השגיאה דווחה אוטומטית. מזהה: <0>{eventId}</0>"
 msgid "This Google Drive file is not shared publicly, or was removed. Open it in a browser and download it yourself."
 msgstr "הקובץ הזה ב-Google Drive אינו משותף לכולם, או שהוסר. פתח אותו בדפדפן והורד ידנית."
 
-#: src/features/lectures/components/MarkdownEditor.tsx:158
+#: src/features/lectures/editor/MarkdownEditor.tsx:158
 msgid "This image won't appear in the PDF. Use a figure from the figures/ folder."
 msgstr "התמונה הזו לא תופיע ב-PDF. השתמש בתמונה מתיקיית figures/."
 
@@ -3984,7 +3984,7 @@ msgstr "לא ניתן להוריד הקלטה מהסוג הזה."
 msgid "This source can't be downloaded automatically."
 msgstr "לא ניתן להוריד את המקור הזה אוטומטית."
 
-#: src/features/lectures/DocEditor.tsx:357
+#: src/features/lectures/editor/DocEditor.tsx:357
 msgid "This summary changed in another window or was regenerated. Load the new version, or keep your edits and save over it."
 msgstr "הסיכום הזה השתנה בחלון אחר או נוצר מחדש. טען את הגרסה החדשה, או השאר את השינויים שלך ושמור אותם במקומה."
 
@@ -4028,11 +4028,11 @@ msgstr "מאוחר מדי לבטל: הקובץ כבר הועתק, מסיימים
 msgid "Topics"
 msgstr "נושאים"
 
-#: src/features/lectures/constants/pipeline.ts:32
+#: src/features/lectures/pipeline/pipeline.ts:32
 msgid "Transcribe"
 msgstr "תמלול"
 
-#: src/features/lectures/constants/pipeline.ts:31
+#: src/features/lectures/pipeline/pipeline.ts:31
 msgid "Transcribing"
 msgstr "מתמלל"
 
@@ -4040,7 +4040,7 @@ msgstr "מתמלל"
 msgid "Transcribing the audio failed."
 msgstr "תמלול השמע נכשל."
 
-#: src/features/lectures/constants/pipeline.ts:29
+#: src/features/lectures/pipeline/pipeline.ts:29
 msgid "Transcript"
 msgstr "תמלול"
 
@@ -4105,7 +4105,7 @@ msgstr "האוניברסיטה מגיבה לאט. הורדה מחדש יכולה
 msgid "Unknown"
 msgstr "לא ידוע"
 
-#: src/features/lectures/DocEditor.tsx:399
+#: src/features/lectures/editor/DocEditor.tsx:399
 msgid "Unsaved changes"
 msgstr "שינויים שלא נשמרו"
 
@@ -4125,11 +4125,11 @@ msgstr "עדכונים"
 msgid "Updates arrive with the app: when FastStudy updates, the extension updates itself, so you set it up only once."
 msgstr "העדכונים מגיעים עם האפליקציה: כש־FastStudy מתעדכנת, גם התוסף מתעדכן מעצמו, כך שמגדירים אותו פעם אחת בלבד."
 
-#: src/features/lectures/DocEditor.tsx:348
+#: src/features/lectures/editor/DocEditor.tsx:348
 msgid "Updating PDF…"
 msgstr "מעדכן PDF…"
 
-#: src/features/lectures/MainView.tsx:422
+#: src/features/lectures/MainView.tsx:420
 msgid "Upload again"
 msgstr "העלאה מחדש"
 
@@ -4137,11 +4137,11 @@ msgstr "העלאה מחדש"
 msgid "Upload finished summaries to Google Drive"
 msgstr "העלאת סיכומים מוכנים ל-Google Drive"
 
-#: src/features/lectures/constants/pipeline.ts:56
+#: src/features/lectures/pipeline/pipeline.ts:56
 msgid "Upload to Drive"
 msgstr "העלאה ל-Drive"
 
-#: src/features/lectures/constants/pipeline.ts:55
+#: src/features/lectures/pipeline/pipeline.ts:55
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
@@ -4162,7 +4162,7 @@ msgid "Use your university account, the browser extension, or a link."
 msgstr "אפשר להשתמש בחשבון האוניברסיטה, בתוסף לדפדפן או באמצעות קישור."
 
 #: src/features/downloads/rows/RecordingRow.tsx:58
-#: src/features/lectures/constants/pipeline.ts:18
+#: src/features/lectures/pipeline/pipeline.ts:18
 #: src/features/settings/components/AutoRemoveField.tsx:31
 msgid "Video"
 msgstr "וידאו"
@@ -4188,11 +4188,11 @@ msgstr "וידאו"
 msgid "Wait for the page to finish saving"
 msgstr "המתינו לסיום השמירה בעמוד"
 
-#: src/features/lectures/DocEditor.tsx:307
+#: src/features/lectures/editor/DocEditor.tsx:307
 msgid "Wait for the PDF update or load to finish"
 msgstr "המתינו לסיום עדכון ה-PDF או הטעינה"
 
-#: src/features/lectures/DocEditor.tsx:329
+#: src/features/lectures/editor/DocEditor.tsx:329
 msgid "Wait for the summary to finish loading"
 msgstr "יש להמתין לסיום טעינת הסיכום"
 
@@ -4204,8 +4204,8 @@ msgstr "ממתין לסיום איחוד אחר"
 msgid "Waiting for the course's lectures to load"
 msgstr "ממתין לטעינת ההרצאות של הקורס"
 
-#: src/features/lectures/AssignmentView.tsx:164
-#: src/features/lectures/components/MaterialChip.tsx:76
+#: src/features/lectures/assignment/AssignmentView.tsx:164
+#: src/features/lectures/materials/MaterialChip.tsx:71
 msgid "Waiting for the supported file types"
 msgstr "ממתין לסוגי הקבצים הנתמכים"
 
@@ -4333,8 +4333,8 @@ msgstr "כתובת ה-Moodle של האוניברסיטה"
 msgid "Zoom asked for a captcha, and solving it is only supported on Windows and macOS."
 msgstr "Zoom ביקש לפתור חידה, ופתרון החידה נתמך רק ב-Windows וב-macOS."
 
-#: src/features/lectures/components/PdfViewer.tsx:117
-#: src/features/lectures/components/PdfViewer.tsx:120
+#: src/features/lectures/pdf/PdfViewer.tsx:113
+#: src/features/lectures/pdf/PdfViewer.tsx:116
 msgid "Zoom in"
 msgstr "הגדלה"
 
@@ -4342,7 +4342,7 @@ msgstr "הגדלה"
 msgid "Zoom is asking for a captcha in a Chrome window. The download continues once you solve it."
 msgstr "Zoom מבקש לפתור חידה בחלון Chrome. ההורדה תמשיך אחרי שתפתור אותה."
 
-#: src/features/lectures/components/PdfViewer.tsx:107
-#: src/features/lectures/components/PdfViewer.tsx:110
+#: src/features/lectures/pdf/PdfViewer.tsx:103
+#: src/features/lectures/pdf/PdfViewer.tsx:106
 msgid "Zoom out"
 msgstr "הקטנה"

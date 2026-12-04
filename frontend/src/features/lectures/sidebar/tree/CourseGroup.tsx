@@ -1,5 +1,5 @@
 import type { Course } from '@/types'
-import { useAddLecture } from '@/features/lectures/hooks/useAddLecture'
+import { useAddLecture } from '@/features/lectures/create/useAddLecture'
 import { CourseGroupContext } from './CourseGroupContext'
 import { LectureListProvider } from './LectureListContext'
 import CourseHeader from './CourseHeader'

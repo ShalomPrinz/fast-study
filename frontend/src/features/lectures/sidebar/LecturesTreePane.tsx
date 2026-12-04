@@ -5,7 +5,7 @@ import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { courseLoadNotice, isCourseTreeLoading } from '@/shared/utils/courseLoadNotice'
 import { ROUTES, routeParam } from '@/shared/utils/routes'
 import { courseRoute } from '@/shared/utils/url'
-import { useSelection } from '@/features/lectures/hooks/useSelection'
+import { useSelection } from '@/features/lectures/navigation/useSelection'
 import {
   nextWanted,
   readCoursesView,
@@ -19,7 +19,7 @@ import {
   scrollTag,
   treeScrollTop,
   viewFocusSelectors,
-} from '@/features/lectures/utils/openCourse'
+} from '@/features/lectures/navigation/openCourse'
 import { PendingUploadProvider } from './PendingUploadModal'
 import NewCourseRow from './NewCourseRow'
 import CourseList from './CourseList'

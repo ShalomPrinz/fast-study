@@ -4,8 +4,8 @@ import LectureItem from './LectureItem'
 import PlaceholderLectureItem from './PlaceholderLectureItem'
 import { useCourseJobs } from '@/features/downloads/jobs/DownloadJobsContext'
 import { placeholderJobs } from '@/features/downloads/jobs/placeholders'
-import { lectureTrack, recitationTrack } from '@/features/lectures/utils/courseTree'
-import { timelineClass, timelineCurrentIndex } from '@/features/lectures/utils/studyProgress'
+import { lectureTrack, recitationTrack } from '@/features/lectures/navigation/courseTree'
+import { timelineClass, timelineCurrentIndex } from '@/features/lectures/study/studyProgress'
 
 export default function LectureList() {
   const { course } = useCourseGroup()

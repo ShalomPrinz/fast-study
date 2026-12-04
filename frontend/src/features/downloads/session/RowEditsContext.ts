@@ -4,7 +4,7 @@ import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import type { Item } from '@/features/downloads/services/autoDownloader'
 import { suggestItemName } from './nameFromTitle'
 import { holderSuggestion } from '@/features/downloads/existingItems'
-import { lecturesOnly, lecturesOnlyKind } from '@/features/lectures/utils/courseTree'
+import { lecturesOnly, lecturesOnlyKind } from '@/features/lectures/navigation/courseTree'
 
 // Overrides only — an absent field means "still following the suggestion".
 export interface RowEdit {

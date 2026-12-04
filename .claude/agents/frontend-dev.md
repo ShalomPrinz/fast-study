@@ -19,7 +19,7 @@ Read only what the task needs: `frontend/CLAUDE.md`, the `frontend/docs/` page f
 
 ## Agent rules
 
-- Each file under `src/services/` is the single boundary for one external concern (no raw `fetch`/`react-toastify` at call sites); steps derive from `constants/pipeline.ts`; URLs build via `utils/url.ts`; UI lives in components, not contexts or hooks; import via `@/`.
+- Each file under `src/services/` is the single boundary for one external concern (no raw `fetch`/`react-toastify` at call sites); steps derive from `features/lectures/pipeline/pipeline.ts`; URLs build via `utils/url.ts`; UI lives in components, not contexts or hooks; import via `@/`.
 - Use `npm run dev` to run locally. To see a change working in the real app, or to reproduce a bug, use the `app-harness` skill: a private offline stack on its own ports, so it never collides with another agent's.
 - Do not commit, stage, or touch git state; the main session commits your work once you report.
 

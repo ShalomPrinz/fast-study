@@ -3,7 +3,7 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import Tooltip from '@/shared/components/Tooltip'
 import ServiceError from '@/shared/components/ServiceError'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
-import { isLectureRenameLocked } from '@/features/lectures/utils/renameLock'
+import { isLectureRenameLocked } from '@/features/lectures/rename/renameLock'
 import {
   cancelImport,
   retryImport,

@@ -6,16 +6,16 @@ import type { InFlightEntry, Kind, Lecture, QueueEntry } from '@/types'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { useAutoRun, useDriveEnabled } from '@/shared/contexts/SettingsContext'
-import { useRemoteInflightState } from '@/features/lectures/hooks/useRemoteInflightState'
+import { useRemoteInflightState } from '@/features/lectures/pipeline/useRemoteInflightState'
 import {
   FIGURES_RUNNING_LABEL,
   PIPELINE,
   stepPosition,
   visiblePipeline,
-} from '@/features/lectures/constants/pipeline'
+} from '@/features/lectures/pipeline/pipeline'
 import { FIGURES_STEP } from '@/shared/utils/runError'
-import { markRemoved, skippedStage } from '@/features/lectures/utils/lectureProgress'
-import { attachedMaterials } from '@/features/lectures/utils/materials'
+import { markRemoved, skippedStage } from '@/features/lectures/study/lectureProgress'
+import { attachedMaterials } from '@/features/lectures/materials/materials'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
 import PageHeader, { PageHeaderDot } from '@/shared/components/PageHeader'
 import ProgressBar from '@/shared/components/ProgressBar'

@@ -25,12 +25,12 @@ Inside a feature, folders are sub-features (vertical slices), never file types. 
 
 1. A sub-feature folder holds its components, their `.css`, their pure-logic `.ts`, hooks, contexts and tests side by side, so one piece of UI is edited in one folder.
 2. Logic or a context used by several sub-features of the feature lives at the feature root, or in a named folder for a concern the whole feature shares (`downloads/session/`). Logic used by one sub-feature lives in it.
-3. `features/<x>/services/` stays as it is: a service boundary, not a type folder.
+3. `features/<x>/services/` is a service boundary, not a type folder.
 4. Split a folder when it passes ~20 files. No `index.ts` barrels.
 5. Import with `@/` for anything outside the current directory, relative for siblings.
 6. Filenames in one folder must differ by more than case (`CaptchaBanner.tsx` beside `captchaBanner.ts` breaks on a case-insensitive checkout).
 
-`features/downloads/` is laid out this way: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus `services/` and the root files only the view or several sub-features share.
+`features/downloads/` is the worked example: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus `services/` and the root files only the view or several sub-features share.
 
 **UI belongs in components.** Contexts and hooks hold state and expose callbacks; they never render toasts
 and never import `react-toastify`. A context that must surface a message takes a `sendUpdate(kind,
@@ -183,7 +183,8 @@ named `src/styles/` stylesheet, and **every component using it imports it** rath
 parent — Vite dedupes, and a component's imports stay the exhaustive list of what can style it.
 `styles/tokens.css` is the only global sheet (reset, `html/body/#root`, the link-drag rule, custom properties, no class
 selector), and `main.tsx` imports only it and the fonts; `.claude/hooks/lint.sh` enforces both, plus the
-absence of a root `index.css`.
+absence of a root `index.css`. It also blocks when the same selector sets the same property in two stylesheets (an
+equal-specificity tie only source order decides); a qualified override is a different selector and passes.
 
 Every colour, size and space step resolves to a `tokens.css` property, whose comments give each its role.
 The filled primary button is the accent. Buttons use the palette: blue (`--accent` family), white and
@@ -233,7 +234,7 @@ translated string.
 
 `lecture-actions-menu` and `open-pdf` follow the lecture header's two shapes: from 960px the actions sit
 inline and the menu is absent; below, `open-pdf` appears only once the ⋮ menu is open
-(`features/lectures/hooks/useCompactHeaderActions.ts`).
+(`features/lectures/useCompactHeaderActions.ts`).
 
 | id                            | extra attributes                                                                                                         | component                                         | marks                                           |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------- |
@@ -249,14 +250,14 @@ inline and the menu is absent; below, `open-pdf` appears only once the ⋮ menu 
 | `step-status`                 | `data-step`: `audio` \| `transcribe` \| `summarize` \| `pdf` \| `drive`; `data-status`: `done` \| `running` \| `pending` \| `failed` \| `quota` | `features/lectures/MainView.tsx`                  | one pipeline row that has a step                |
 | `lecture-error`               | —                                                                                                                        | `features/lectures/MainView.tsx`                  | the lecture's last run error                    |
 | `lecture-error-message`       | —                                                                                                                        | `features/lectures/MainView.tsx`                  | that error's sentence, and any raw detail       |
-| `lecture-actions-menu`        | —                                                                                                                        | `features/lectures/components/LectureActionsMenu` | the ⋮ trigger, only below 960px                 |
+| `lecture-actions-menu`        | —                                                                                                                        | `features/lectures/LectureActionsMenu` | the ⋮ trigger, only below 960px                 |
 | `open-pdf`                    | —                                                                                                                        | `features/lectures/MainView.tsx`                  | "Open PDF", through `services/open.ts`'s bridge |
-| `pdf-hero` | — | `features/lectures/components/PdfHero.tsx` | the complete lecture's PDF hero |
-| `pdf-thumbnail` | — | `features/lectures/components/PdfHero.tsx` | its page-1 thumbnail, a button opening the PDF |
+| `pdf-hero` | — | `features/lectures/pdf/PdfHero.tsx` | the complete lecture's PDF hero |
+| `pdf-thumbnail` | — | `features/lectures/pdf/PdfHero.tsx` | its page-1 thumbnail, a button opening the PDF |
 | `pipeline-collapsed` | — | `features/lectures/MainView.tsx` | the collapsed "Summary ready" row |
 | `pipeline-steps-open` | — | `features/lectures/MainView.tsx` | the collapsed row's button that opens the steps modal |
-| `pipeline-steps-modal` | — | `features/lectures/components/PipelineStepsModal.tsx` | the steps modal's panel |
-| `pipeline-steps-close` | — | `features/lectures/components/PipelineStepsModal.tsx` | the steps modal's floating Close |
+| `pipeline-steps-modal` | — | `features/lectures/pipeline/PipelineStepsModal.tsx` | the steps modal's panel |
+| `pipeline-steps-close` | — | `features/lectures/pipeline/PipelineStepsModal.tsx` | the steps modal's floating Close |
 | `drive-consent-modal`         | —                                                                                                                        | `app/DriveConsentPrompt.tsx`                      | the Drive consent modal's body                  |
 | `downloads-tab` | `data-tab`: `university` \| `extension` \| `manual` | `features/downloads/tabs/DownloadsTabs.tsx` | one tab trigger |
 | `manual-source` | `data-source`: `link` \| `file` | `features/downloads/manual/ManualDownload.tsx` | the Link / File from computer switch |

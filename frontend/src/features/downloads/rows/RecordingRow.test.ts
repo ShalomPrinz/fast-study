@@ -34,7 +34,7 @@ vi.mock('@/shared/contexts/CourseTreeContext', () => ({
 vi.mock('@/shared/contexts/RunnerStatusContext', () => ({
   useRunnerStatus: () => ({ status: null }),
 }))
-vi.mock('@/features/lectures/utils/renameLock', () => ({ isLectureRenameLocked: () => false }))
+vi.mock('@/features/lectures/rename/renameLock', () => ({ isLectureRenameLocked: () => false }))
 vi.mock('@/features/downloads/jobs/DownloadJobsContext', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRowJobs: () => hook.jobs,
