@@ -12,7 +12,7 @@ Start by reading the actual diff (`git status --short`, `git diff`, `git diff --
 - Format: `bash .claude/hooks/format.sh </dev/null` — the format hook otherwise runs only at the end of the turn and would reformat files after they were committed.
 - `npm run lint` passes from the repo root.
 - Each touched service's tests passed — in the subagent's report, or rerun when the main session edited that service itself.
-- Then, before **every** commit, run the `reviewer` subagent in the foreground on exactly the paths that commit stages, with a brief naming what the commit is meant to do, the tree it lives in (the worktree path in worktree mode), and the paths it covers.
+- Then, before **every** commit, run the `reviewer` subagent on exactly the paths that commit stages, and wait for it to finish, with a brief naming what the commit is meant to do, the tree it lives in (the worktree path in worktree mode), and the paths it covers.
 - Nothing is committed while a blocking finding is open. Fix it, then run the reviewer again with a brief naming only the fix and the paths it touched — however small the fix — until no blocking finding remains.
 - Fix each should-fix finding, or name it in the final report to the user with why it was left; cosmetic findings are optional.
 - A commit that only fixes a should-fix or cosmetic finding of an already-reviewed change may skip its own review: write one line naming the finding to `.claude/.review-skip` (git-ignored); it covers the next commit that lands, since a skip file older than the tree's last commit no longer counts. Run the reviewer anyway whenever you judge the fix needs one.

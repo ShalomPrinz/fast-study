@@ -61,8 +61,19 @@ def last_commit_time(tree):
     return 0
 
 
+# A background agent's completion, queued into the main session as a <task-notification>.
+NOTICE = re.compile(
+    r"<tool-use-id>([^<]+)</tool-use-id>.*?<status>completed</status>", re.S
+)
+
+
+def stamp(d):
+    return datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00")).timestamp()
+
+
 def last_review_time():
-    # When the newest foreground reviewer call in the main session's transcript finished, as epoch seconds.
+    # When the newest reviewer call in the main session's transcript finished, as epoch seconds: a foreground
+    # call by its tool result, a background one by its completion notice.
     reviews, last = set(), 0.0
     with open(ev.get("transcript_path") or "", encoding="utf-8") as f:
         for line in f:
@@ -70,6 +81,10 @@ def last_review_time():
                 d = json.loads(line)
             except ValueError:  # the last line may be mid-write
                 continue
+            queued = d.get("content") if d.get("type") == "queue-operation" else None
+            notice = NOTICE.search(queued) if isinstance(queued, str) else None
+            if notice and notice.group(1) in reviews and d.get("timestamp"):
+                last = max(last, stamp(d))
             content = (d.get("message") or {}).get("content")
             for b in content if isinstance(content, list) else []:
                 if not isinstance(b, dict):
@@ -88,8 +103,7 @@ def last_review_time():
                     == "completed"
                     and d.get("timestamp")
                 ):
-                    ts = datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00"))
-                    last = max(last, ts.timestamp())
+                    last = max(last, stamp(d))
     return last
 
 
@@ -148,8 +162,8 @@ for tree, sub, args in gits:
             deny(f"Could not check this commit's review state ({e}), so it is refused.")
         if not ok:
             deny(
-                "No `reviewer` run has finished since this tree's last commit. Run the reviewer in the "
-                "foreground on exactly the paths this commit stages, fix any blocking finding, then commit "
+                "No `reviewer` run has finished since this tree's last commit. Run the reviewer, and wait "
+                "for it to finish, on exactly the paths this commit stages, fix any blocking finding, then commit "
                 "(git-commit skill). Only for a commit that fixes a should-fix or cosmetic finding of an "
                 f"already-reviewed change, write one line naming that finding to `{SKIP}` instead; it "
                 "covers the next commit that lands."

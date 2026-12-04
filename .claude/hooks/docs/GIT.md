@@ -15,12 +15,14 @@ agent plausibly reaches for, rather than on a list of every git write; read-only
 
 A main-session commit needs a review newer than the tree's last commit, since one review per task let later
 commits go unreviewed. The last commit is the newest `commit` entry in `HEAD`'s reflog, so a commit that
-failed, or a `--dry-run`, never counts. The review is the newest foreground `reviewer` call that finished in
-the session's transcript; a background reviewer, or one a subagent ran, never counts. The one exception is a
-non-empty `.claude/.review-skip` (git-ignored) at the committed tree's top level, naming the should-fix or
-cosmetic finding the commit fixes: it counts when its mtime is newer than the last commit, so it covers one
-commit that lands and nothing after, and needs no deletion or session signature. When the review state
-cannot be read (no transcript, no reflog, a missing directory) the commit is refused.
+failed, or a `--dry-run`, never counts. The review is the newest `reviewer` call that finished in the
+session's transcript: a foreground call at its tool result, a background one at the `<task-notification>` with
+`<status>completed</status>` and its tool-use id that Claude Code queues in (a `queue-operation` line, so the
+same text quoted in a tool result does not count). One still running, or one a subagent ran, never counts. The
+one exception is a non-empty `.claude/.review-skip` (git-ignored) at the committed tree's top level, naming
+the should-fix or cosmetic finding the commit fixes: it counts when its mtime is newer than the last commit,
+so it covers one commit that lands and nothing after, and needs no deletion or session signature. When the
+review state cannot be read (no transcript, no reflog, a missing directory) the commit is refused.
 
 ## Push branches
 

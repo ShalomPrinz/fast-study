@@ -23,6 +23,17 @@ def iso(t):
     return datetime.fromtimestamp(t, timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+def notice(use_id, status, at):
+    """A background agent's completion notice as Claude Code queues it into the main transcript."""
+    text = f"<task-notification>\n<tool-use-id>{use_id}</tool-use-id>\n<status>{status}</status>\n"
+    return {
+        "type": "queue-operation",
+        "operation": "enqueue",
+        "timestamp": iso(at),
+        "content": text,
+    }
+
+
 @pytest.fixture
 def session(repo, tmp_path):
     """Runs commits.py on a main-session commit after a transcript of reviewer/agent calls ending at given times."""
@@ -40,7 +51,9 @@ def session(repo, tmp_path):
                     },
                 }
             )
-            if status is not None:
+            if status == "background":
+                lines.append(notice(f"t{n}", "completed", at))
+            elif status is not None:
                 result = {
                     "type": "tool_result",
                     "tool_use_id": f"t{n}",
@@ -133,6 +146,59 @@ def test_an_unfinished_review_does_not_count(session):
     assert session(("review", None, NOW)) == "deny"
     assert session(("review", "async_launched", NOW)) == "deny"
     assert session(("review", "error", NOW)) == "deny"
+
+
+def test_a_background_review_counts_once_its_completion_notice_lands(
+    session, committed_at
+):
+    committed_at(NOW - 100)
+    assert session(("review", "background", NOW - 50)) is None
+    assert session(("review", "background", NOW - 150)) == "deny"
+    assert session(("agent", "background", NOW - 50)) == "deny"
+
+
+def test_a_completion_notice_counts_only_as_a_queued_notification(
+    session, tmp_path, repo
+):
+    launch = {
+        "type": "assistant",
+        "message": {
+            "content": [
+                {
+                    "type": "tool_use",
+                    "id": "t0",
+                    "name": "Agent",
+                    "input": {"subagent_type": "reviewer"},
+                }
+            ]
+        },
+    }
+    quoted = notice("t0", "completed", NOW)
+    quoted = {
+        "type": "user",
+        "timestamp": quoted["timestamp"],
+        "message": {
+            "content": [
+                {
+                    "type": "tool_result",
+                    "tool_use_id": "x",
+                    "content": quoted["content"],
+                }
+            ]
+        },
+    }
+    running = notice("t0", "running", NOW)
+    transcript = tmp_path / "t.jsonl"
+    transcript.write_text(
+        "\n".join(json.dumps(x) for x in (launch, quoted, running)) + "\n"
+    )
+    payload = {
+        "tool_name": "Bash",
+        "tool_input": {"command": COMMIT},
+        "cwd": str(repo),
+        "transcript_path": str(transcript),
+    }
+    assert decision(run_hook("commits.py", payload)) == "deny"
 
 
 def test_a_dry_run_or_help_is_no_commit(session):
