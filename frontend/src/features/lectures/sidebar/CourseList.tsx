@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { Course } from '@/types'
 import Icon from '@/shared/components/Icon'
-import { lectureTrack } from '@/features/lectures/navigation/courseTree'
+import { lectureTrack } from '@/shared/utils/courseTree'
 import { trackProgress } from '@/features/lectures/study/studyProgress'
 import '@/styles/sidebar-tree.css'
 import './tree/CourseHeader.css'

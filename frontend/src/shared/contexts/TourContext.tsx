@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
-import { isTourSeen, markTourSeen } from '@/features/tour/tourFlag'
+import { isTourSeen, markTourSeen } from '@/shared/utils/tourFlag'
 
 interface TourValue {
   active: boolean

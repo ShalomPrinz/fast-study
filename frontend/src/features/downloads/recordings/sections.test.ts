@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { i18n } from '@lingui/core'
 import { messages as en } from '@/locales/en/messages.po'
 import { messages as he } from '@/locales/he/messages.po'
-import type { Item, Media, ResolvedMedia } from '@/features/downloads/services/autoDownloader'
+import type { Item, Media, ResolvedMedia } from '@/services/autoDownloader'
 import type { Section } from './sections'
 import {
   OTHER_SECTION,

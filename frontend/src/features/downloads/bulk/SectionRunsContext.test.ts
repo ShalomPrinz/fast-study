@@ -3,7 +3,7 @@ import { createElement } from 'react'
 import type { ReactNode } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import type { SectionRun } from '@/features/downloads/services/downloadServer'
+import type { SectionRun } from '@/services/downloadServer'
 import { playlistRunId } from '@/features/downloads/recordings/sections'
 import { coursesWithActiveRuns, engagedRefs, nestedRuns } from './SectionRunsContext'
 
@@ -54,7 +54,7 @@ describe('passcode dismissal', () => {
     vi.resetModules()
     let snapshot: SectionRun[] = [run('Logic', 'paused')]
     let ping = () => {}
-    vi.doMock('@/features/downloads/services/downloadServer', () => ({
+    vi.doMock('@/services/downloadServer', () => ({
       fetchRuns: () => Promise.resolve(snapshot),
       subscribeRuns: (onChange: () => void) => {
         ping = onChange

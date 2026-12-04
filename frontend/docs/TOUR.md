@@ -10,7 +10,7 @@ element highlighted on the screenshot by the app.
   titles, bodies and the per-screenshot alt text are Lingui `msg` descriptors.
 - **Start.** `shared/contexts/TourContext` is mounted in `Layout` and starts the tour on mount only while the seen
   flag is unset, so it shows right after the first-run wall. Settings → "Replay tutorial" calls `start()` and ignores the flag.
-- **Seen flag.** `localStorage['fast-study:tour-dismissed'] = '1'` (`tourFlag.ts`), written by the context's `stop()`,
+- **Seen flag.** `localStorage['fast-study:tour-dismissed'] = '1'` (`shared/utils/tourFlag.ts`), written by the context's `stop()`,
   which every ending goes through: Done, Skip/Finish, the close button, Esc. The key name is fixed: the app harness presets it
   in every browser (`HB_TOUR=1` leaves it unset). Reads and writes are wrapped; a failed read counts as unseen.
 - **Controls.** The box holds the title, body, Back and Next (Done on the last step). Back is absent on step 1. The footer holds seven clickable

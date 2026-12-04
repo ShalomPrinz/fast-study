@@ -8,17 +8,10 @@ import {
 } from 'react'
 import type { ReactNode } from 'react'
 import type { DownloadOperation, Kind } from '@/types'
-import type {
-  DownloadJob,
-  FolderJob,
-  JobSource,
-  JobsSnapshot,
-} from '@/features/downloads/services/downloadServer'
-import { fetchJobs, subscribeJobs } from '@/features/downloads/services/downloadServer'
-import { toastJobError } from '@/features/downloads/downloadErrors'
-import { isManualJob } from '@/features/downloads/manual/ManualDownloadsContext'
-import { sequencedRefresh } from '@/features/downloads/sequencedRefresh'
-import { useCourseRunActive } from '@/features/downloads/bulk/SectionRunsContext'
+import type { DownloadJob, FolderJob, JobSource, JobsSnapshot } from '@/services/downloadServer'
+import { fetchJobs, subscribeJobs } from '@/services/downloadServer'
+import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
+import { sequencedRefresh } from '@/shared/utils/sequencedRefresh'
 
 // One download job as the display atom for a titled ETA bar, whatever started it.
 export interface JobState {
@@ -310,13 +303,11 @@ export function useJobsByRef(): JobsByRef {
   return useSyncExternalStore(subscribe, () => jobsByRef)
 }
 
-// Whether a download is still writing into this course — a non-terminal job, or a section run still
-// walking it. Boolean snapshots, so a ping re-renders only the courses whose answer flipped.
-export function useCourseDownloading(course: string): boolean {
+// Whether a non-terminal download job is still writing into this course. Boolean snapshots, so a
+// ping re-renders only the courses whose answer flipped; `useCourseDownloading` adds the section runs.
+export function useCourseJobActive(course: string): boolean {
   useProviderGuard()
-  const jobActive = useSyncExternalStore(subscribe, () => activeCourses.has(course))
-  const runActive = useCourseRunActive(course)
-  return jobActive || runActive
+  return useSyncExternalStore(subscribe, () => activeCourses.has(course))
 }
 
 // Whether any download job is still live; the restart confirmation reads it.
@@ -351,14 +342,18 @@ export function useFolderJobs(): readonly FolderJob[] {
   return useSyncExternalStore(subscribe, () => folderJobs)
 }
 
-// The label a failed job's toast names: the lecture, or a folder job's file name.
-export function failedJobLabel(job: DownloadJob | FolderJob): string {
-  return ('fileName' in job ? job.fileName : job.lecture) || 'recording'
-}
-
 // Reflects the downloader server's jobs: each contentless `job:change` ping refetches `GET /jobs`,
 // trusted as-is. See docs/JOBS.md.
-export function DownloadJobsProvider({ children }: { children: ReactNode }) {
+// `onJobFailed` reports each job that failed after load, once; the caller owns how it is shown.
+export function DownloadJobsProvider({
+  children,
+  onJobFailed,
+}: {
+  children: ReactNode
+  onJobFailed: (job: DownloadJob | FolderJob, failure: ServiceFailure | null) => void
+}) {
+  const onFailed = useRef(onJobFailed)
+  onFailed.current = onJobFailed
   // Ids already toasted, so a failed job toasts once.
   // `primed` guards the first snapshot: its errors are history from before load and must not toast.
   const toastedIds = useRef<Set<string>>(new Set())
@@ -390,7 +385,7 @@ export function DownloadJobsProvider({ children }: { children: ReactNode }) {
           const failure = job.message
             ? { message: job.message, code: job.code, params: job.params }
             : null
-          toastJobError(failedJobLabel(job), failure, isManualJob(job.id))
+          onFailed.current(job, failure)
           toastedIds.current.add(job.id)
         }
       }

@@ -1,6 +1,6 @@
 import { memo, useId } from 'react'
-import type { Item } from '@/features/downloads/services/autoDownloader'
-import { expandItem, isReconnectError } from '@/features/downloads/services/autoDownloader'
+import type { Item } from '@/services/autoDownloader'
+import { expandItem, isReconnectError } from '@/services/autoDownloader'
 import {
   expansionOf,
   patchExpansion,

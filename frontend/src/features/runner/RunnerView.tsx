@@ -14,8 +14,8 @@ import {
   visiblePipeline,
 } from '@/features/lectures/pipeline/pipeline'
 import { FIGURES_STEP } from '@/shared/utils/runError'
-import { markRemoved, skippedStage } from '@/features/lectures/study/lectureProgress'
-import { attachedMaterials } from '@/features/lectures/materials/materials'
+import { markRemoved, skippedStage } from '@/shared/utils/lectureProgress'
+import { attachedMaterials } from '@/shared/utils/materials'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
 import PageHeader, { PageHeaderDot } from '@/shared/components/PageHeader'
 import ProgressBar from '@/shared/components/ProgressBar'

@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import type { DownloadJob, FolderJob, WireJob } from '@/features/downloads/services/downloadServer'
-import { splitJobs } from '@/features/downloads/services/downloadServer'
+import type { DownloadJob, FolderJob, WireJob } from '@/services/downloadServer'
+import { splitJobs } from '@/services/downloadServer'
 import {
   coursesWithActiveJobs,
-  failedJobLabel,
   groupJobsByCourse,
   groupJobsByRef,
   indexJobsById,
@@ -299,11 +298,6 @@ describe('folder jobs', () => {
     const lost = reconcileVanishedFolder(first, [], 'b2')
     const again = reconcileVanishedFolder(lost, [folderJob({ id: 'b', status: 'queued' })], 'b2')
     expect(again.jobs.map((j) => j.id)).toEqual(['b'])
-  })
-
-  it('labels a failure by the file name for a folder job, the lecture for an app job', () => {
-    expect(failedJobLabel(folderJob({ id: 'a', fileName: 'Talk (2).mp4' }))).toBe('Talk (2).mp4')
-    expect(failedJobLabel(job({ id: 'b', lecture: 'lecture 3' }))).toBe('lecture 3')
   })
 })
 

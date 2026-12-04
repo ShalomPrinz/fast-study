@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { FileName, FileStatus, Lecture, MaterialInfo } from '@/types'
 import {
-  canRunRemaining,
   isLectureComplete,
   isMaterialsOnly,
   markRemoved,
@@ -9,7 +8,7 @@ import {
   stagePrereqMet,
   summarizedFromMaterials,
 } from './lectureProgress'
-import { attachedMaterials } from '@/features/lectures/materials/materials'
+import { attachedMaterials } from '@/shared/utils/materials'
 
 const FILES: FileName[] = [
   'video.mp4',
@@ -58,48 +57,6 @@ describe('isLectureComplete', () => {
   })
 })
 
-describe('canRunRemaining', () => {
-  it('runs a lecture whose next step has its input', () => {
-    expect(canRunRemaining(files(['video.mp4']), [], true)).toBe(true)
-    expect(canRunRemaining(files(['video.mp4', 'transcript.txt']), [], true)).toBe(true)
-    expect(canRunRemaining(files(['video.mp4', 'audio.mp3', 'transcript.txt']), [], true)).toBe(
-      true,
-    )
-  })
-
-  it('refuses a lecture with no video, whose first step cannot start', () => {
-    expect(canRunRemaining(files([]), [], true)).toBe(false)
-    expect(canRunRemaining(files(['transcript.txt', 'summary.md']), [], true)).toBe(false)
-  })
-
-  it('refuses a complete lecture even with an earlier output missing', () => {
-    expect(canRunRemaining(files(['video.mp4', 'summary.md', 'drive_url.txt']), [], true)).toBe(
-      false,
-    )
-    expect(canRunRemaining(files(['video.mp4', 'summary.pdf']), [], false)).toBe(false)
-  })
-
-  it('stops at summary.pdf with Drive off', () => {
-    const upToPdf = files(['video.mp4', 'audio.mp3', 'transcript.txt', 'summary.md'])
-    expect(canRunRemaining(upToPdf, [], false)).toBe(true)
-  })
-
-  it('runs a materials-only lecture straight to summarize', () => {
-    expect(canRunRemaining(files([]), MATS, true)).toBe(true)
-    expect(canRunRemaining(files(['summary.md']), MATS, false)).toBe(true)
-    expect(canRunRemaining(files(['summary.md', 'summary.pdf']), MATS, false)).toBe(false)
-  })
-
-  it('refuses a lecture with neither a video nor materials', () => {
-    expect(canRunRemaining(files([]), [], true)).toBe(false)
-  })
-
-  it('keeps a lecture with a video on its normal chain, materials or not', () => {
-    expect(canRunRemaining(files(['video.mp4']), MATS, true)).toBe(true)
-    expect(canRunRemaining(files(['video.mp4', 'audio.mp3']), MATS, true)).toBe(true)
-  })
-})
-
 describe('materials-only predicates', () => {
   it('is materials-only with materials and no video', () => {
     expect(isMaterialsOnly(files([]), MATS)).toBe(true)
@@ -112,7 +69,6 @@ describe('materials-only predicates', () => {
     const audioOnly = files(['audio.mp3'])
     expect(skippedStage('transcript.txt', audioOnly, MATS)).toBe(false)
     expect(stagePrereqMet(SUMMARIZE, audioOnly, MATS)).toBe(false)
-    expect(canRunRemaining(audioOnly, MATS, true)).toBe(true)
   })
 
   it('skips the video, audio and transcript stages while materials-only', () => {
@@ -164,11 +120,6 @@ describe('removed files count as present', () => {
     expect(stagePrereqMet({ file: 'transcript.txt', prereq: 'audio.mp3' }, stripped, [])).toBe(true)
   })
 
-  it('resumes at Drive rather than at audio', () => {
-    expect(canRunRemaining(stripped, [], true)).toBe(true)
-    expect(canRunRemaining(stripped, [], false)).toBe(false)
-  })
-
   it('leaves an empty record as the same map', () => {
     const f = files(['video.mp4'])
     expect(markRemoved(f, [])).toBe(f)
@@ -184,7 +135,6 @@ describe('materials-only follows the attached set', () => {
     const odd = [{ name: 'material.pptx', size: 1, mtime: 1 }]
     for (const mats of [off, odd]) {
       expect(isMaterialsOnly(files([]), only(mats))).toBe(false)
-      expect(canRunRemaining(files([]), only(mats), true)).toBe(false)
       expect(skippedStage('transcript.txt', files([]), only(mats))).toBe(false)
     }
   })

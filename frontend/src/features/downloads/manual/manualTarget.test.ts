@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Course, Lecture } from '@/types'
-import type { DownloadJob } from '@/features/downloads/services/downloadServer'
+import type { DownloadJob } from '@/services/downloadServer'
 import {
   manualStatus,
   matchCourse,

@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useState } from 'react'
 import type { Course, Kind } from '@/types'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
-import type { Item } from '@/features/downloads/services/autoDownloader'
+import type { Item } from '@/services/autoDownloader'
 import { suggestItemName } from './nameFromTitle'
 import { holderSuggestion } from '@/features/downloads/existingItems'
-import { lecturesOnly, lecturesOnlyKind } from '@/features/lectures/navigation/courseTree'
+import { lecturesOnly, lecturesOnlyKind } from '@/shared/utils/courseTree'
 
 // Overrides only — an absent field means "still following the suggestion".
 export interface RowEdit {

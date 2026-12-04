@@ -6,7 +6,7 @@ import {
   UnsupportedError,
   type AuthStatus,
   type EnrolledCourse,
-} from '@/features/downloads/services/autoDownloader'
+} from '@/services/autoDownloader'
 import {
   CODE_COLUMN_CAP,
   addFormDraft,

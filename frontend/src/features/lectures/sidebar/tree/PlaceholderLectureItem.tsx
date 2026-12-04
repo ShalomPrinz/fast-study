@@ -1,5 +1,5 @@
-import { jobState } from '@/features/downloads/jobs/DownloadJobsContext'
-import type { DownloadJob } from '@/features/downloads/services/downloadServer'
+import { jobState } from '@/shared/contexts/DownloadJobsContext'
+import type { DownloadJob } from '@/services/downloadServer'
 import { JobProgressBar } from '@/features/downloads/jobs/RecordingJobList'
 import '@/styles/sidebar-tree.css'
 

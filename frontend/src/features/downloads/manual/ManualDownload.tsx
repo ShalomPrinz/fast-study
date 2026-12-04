@@ -8,7 +8,7 @@ import { createCourse } from '@/services/database'
 import { runtimeBridge } from '@/services/runtime'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { isLectureRenameLocked } from '@/features/lectures/rename/renameLock'
-import { jobState, useJobById } from '@/features/downloads/jobs/DownloadJobsContext'
+import { jobState, useJobById } from '@/shared/contexts/DownloadJobsContext'
 import type { ManualEntry } from './ManualDownloadsContext'
 import {
   addManualEntry,
@@ -39,7 +39,7 @@ import {
 } from '@/features/downloads/downloadErrors'
 import { useManualStart } from './useManualStart'
 import { useNewCoursesLecturesOnly } from '@/shared/hooks/useNewCoursesLecturesOnly'
-import { lecturesOnly, lecturesOnlyKind } from '@/features/lectures/navigation/courseTree'
+import { lecturesOnly, lecturesOnlyKind } from '@/shared/utils/courseTree'
 import { JobProgressBar } from '@/features/downloads/jobs/RecordingJobList'
 import Combobox from '@/shared/components/Combobox'
 import '@/styles/pipeline-card.css'

@@ -7,10 +7,10 @@ import {
   ReconnectError,
   UnsupportedError,
   type Item,
-} from '@/features/downloads/services/autoDownloader'
-import type { JobProgress } from '@/features/downloads/jobs/DownloadJobsContext'
-import type { DownloadJob } from '@/features/downloads/services/downloadServer'
-import { isRowStarting, publish } from '@/features/downloads/jobs/DownloadJobsContext'
+} from '@/services/autoDownloader'
+import type { JobProgress } from '@/shared/contexts/DownloadJobsContext'
+import type { DownloadJob } from '@/services/downloadServer'
+import { isRowStarting, publish } from '@/shared/contexts/DownloadJobsContext'
 import { ResolvedMediaContext } from '@/features/downloads/session/ResolvedMediaContext'
 import { RowEditsDispatchContext } from '@/features/downloads/session/RowEditsContext'
 import {
@@ -39,14 +39,14 @@ const {
   toastLectureBusy: vi.fn(),
   runner: { status: null as unknown },
 }))
-vi.mock('@/features/downloads/services/downloadServer', () => ({ downloadItem }))
+vi.mock('@/services/downloadServer', () => ({ downloadItem }))
 vi.mock('@/services/database', () => ({ updateSkipped }))
 vi.mock('@/shared/utils/failure', () => ({ toastFailure }))
 vi.mock('@/shared/contexts/CourseTreeContext', () => ({
   useCourseTreeContext: () => ({ courses: tree.courses }),
 }))
 // Partial: the hook's `is*` guards are `instanceof` checks, so the real error classes must stay.
-vi.mock('@/features/downloads/services/autoDownloader', async (importOriginal) => ({
+vi.mock('@/services/autoDownloader', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   saveZoomPasscode,
 }))

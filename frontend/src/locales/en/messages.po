@@ -63,7 +63,7 @@ msgstr "\"<0>{lecture}</0>\" in \"<1>{course}</1>\""
 
 #. placeholder {0}: inputs.files
 #. placeholder {1}: inputs.summaries
-#: src/features/lectures/assignment/AssignmentView.tsx:246
+#: src/features/lectures/assignment/AssignmentView.tsx:242
 msgid "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 msgstr "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 
@@ -80,7 +80,7 @@ msgid "{0, plural, one {# lecture running} other {# lectures running}}"
 msgstr "{0, plural, one {# lecture running} other {# lectures running}}"
 
 #. placeholder {0}: lectures.length
-#: src/features/course-overview/CourseView.tsx:108
+#: src/features/course-overview/CourseView.tsx:105
 msgid "{0, plural, one {# lecture} other {# lectures}}"
 msgstr "{0, plural, one {# lecture} other {# lectures}}"
 
@@ -95,7 +95,7 @@ msgid "{0, plural, one {# merged PDF} other {# merged PDFs}}"
 msgstr "{0, plural, one {# merged PDF} other {# merged PDFs}}"
 
 #. placeholder {0}: recitations.length
-#: src/features/course-overview/CourseView.tsx:112
+#: src/features/course-overview/CourseView.tsx:109
 msgid "{0, plural, one {# recitation} other {# recitations}}"
 msgstr "{0, plural, one {# recitation} other {# recitations}}"
 
@@ -283,12 +283,12 @@ msgstr "{file} was not found."
 msgid "{fileCount, plural, one {# file} other {# files}}"
 msgstr "{fileCount, plural, one {# file} other {# files}}"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:131
+#: src/features/lectures/assignment/AssignmentView.tsx:127
 msgid "{files, plural, one {# file} other {# files}} · {lectures, plural, =0 {no course material} one {# lecture attached} other {# lectures attached}}"
 msgstr "{files, plural, one {# file} other {# files}} · {lectures, plural, =0 {no course material} one {# lecture attached} other {# lectures attached}}"
 
 #. placeholder {0}: extractors.length
-#: src/features/course-overview/CourseView.tsx:140
+#: src/features/course-overview/CourseView.tsx:137
 msgid "{generated} of {0} generated"
 msgstr "{generated} of {0} generated"
 
@@ -398,7 +398,7 @@ msgstr "{phase, select, analyze {Analyzing \"{title}\" failed in the course \"{c
 msgid "{phaseLabel}…"
 msgstr "{phaseLabel}…"
 
-#: src/features/course-overview/CourseView.tsx:115
+#: src/features/course-overview/CourseView.tsx:112
 msgid "{processed} fully processed"
 msgstr "{processed} fully processed"
 
@@ -571,7 +571,7 @@ msgstr "A proxy is set on this computer, and the app may not reach the site thro
 msgid "A run is already in progress here."
 msgstr "A run is already in progress here."
 
-#: src/features/lectures/materials/MaterialChip.tsx:68
+#: src/features/lectures/materials/MaterialChip.tsx:73
 msgid "A run is in progress on this lecture"
 msgstr "A run is in progress on this lecture"
 
@@ -732,11 +732,11 @@ msgstr "Assignment"
 msgid "Assignment · {assignment}"
 msgstr "Assignment · {assignment}"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:87
+#: src/features/lectures/assignment/AssignmentView.tsx:83
 msgid "Assignment material copied — paste it in the chat with Ctrl+V."
 msgstr "Assignment material copied — paste it in the chat with Ctrl+V."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:243
+#: src/features/lectures/assignment/AssignmentView.tsx:239
 msgid "Assignment Solution"
 msgstr "Assignment Solution"
 
@@ -794,8 +794,8 @@ msgstr "Automatic retry"
 msgid "Available once the summary is generated."
 msgstr "Available once the summary is generated."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:84
-#: src/features/lectures/assignment/AssignmentView.tsx:85
+#: src/features/lectures/assignment/AssignmentView.tsx:80
+#: src/features/lectures/assignment/AssignmentView.tsx:81
 msgid "Available once you choose course material or generate a guide."
 msgstr "Available once you choose course material or generate a guide."
 
@@ -829,7 +829,7 @@ msgstr "Browser for downloading recordings"
 msgid "Building the PDF took too long and was stopped after {seconds} seconds."
 msgstr "Building the PDF took too long and was stopped after {seconds} seconds."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:168
+#: src/features/lectures/assignment/AssignmentView.tsx:164
 msgid "Can't change the inputs while a document is being generated"
 msgstr "Can't change the inputs while a document is being generated"
 
@@ -1198,7 +1198,7 @@ msgstr "Copied ✓"
 msgid "Copied!"
 msgstr "Copied!"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:83
+#: src/features/lectures/assignment/AssignmentView.tsx:79
 msgid "Copies the chosen summaries and the generated guides, then opens {provider}."
 msgstr "Copies the chosen summaries and the generated guides, then opens {provider}."
 
@@ -1288,7 +1288,7 @@ msgstr "Could not rename \"{from}\" to \"{to}\"."
 msgid "Could not tell what {url} is — the site didn't answer usefully."
 msgstr "Could not tell what {url} is — the site didn't answer usefully."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:88
+#: src/features/lectures/assignment/AssignmentView.tsx:84
 msgid "Couldn't copy the assignment material. Try again."
 msgstr "Couldn't copy the assignment material. Try again."
 
@@ -1368,7 +1368,7 @@ msgstr "Course material"
 msgid "Course name…"
 msgstr "Course name…"
 
-#: src/features/course-overview/CourseView.tsx:137
+#: src/features/course-overview/CourseView.tsx:134
 msgid "Course overview"
 msgstr "Course overview"
 
@@ -1470,8 +1470,8 @@ msgctxt "privacy policy"
 msgid "Decline"
 msgstr "Decline"
 
-#: src/features/lectures/materials/MaterialChip.tsx:119
-#: src/features/lectures/materials/MaterialChip.tsx:122
+#: src/features/lectures/materials/MaterialChip.tsx:124
+#: src/features/lectures/materials/MaterialChip.tsx:127
 msgid "Delete {name}"
 msgstr "Delete {name}"
 
@@ -1807,7 +1807,7 @@ msgid "Extracting audio"
 msgstr "Extracting audio"
 
 #: src/features/course-overview/branches.ts:117
-#: src/features/course-overview/CourseView.tsx:74
+#: src/features/course-overview/CourseView.tsx:71
 msgid "failed"
 msgstr "failed"
 
@@ -1883,7 +1883,7 @@ msgstr "File from computer"
 msgid "File type"
 msgstr "File type"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:154
+#: src/features/lectures/assignment/AssignmentView.tsx:150
 msgid "Files that are switched on are sent to Gemini."
 msgstr "Files that are switched on are sent to Gemini."
 
@@ -1941,8 +1941,8 @@ msgstr "Full Solution — {assignment}"
 msgid "Gemini 4 Hydrogen is now the default model. You can change the model any time in Settings."
 msgstr "Gemini 4 Hydrogen is now the default model. You can change the model any time in Settings."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:166
-#: src/features/lectures/materials/MaterialChip.tsx:73
+#: src/features/lectures/assignment/AssignmentView.tsx:162
+#: src/features/lectures/materials/MaterialChip.tsx:78
 msgid "Gemini can't read this file type"
 msgstr "Gemini can't read this file type"
 
@@ -1994,7 +1994,7 @@ msgstr "Generate the summary first"
 msgid "Generate this step first"
 msgstr "Generate this step first"
 
-#: src/features/course-overview/CourseView.tsx:104
+#: src/features/course-overview/CourseView.tsx:101
 msgid "Generating · {runningTitle}"
 msgstr "Generating · {runningTitle}"
 
@@ -2081,7 +2081,7 @@ msgstr "I want to study this lecture in depth, and soon I'll ask you specific qu
 "\n"
 "To start, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:99
+#: src/features/lectures/assignment/AssignmentView.tsx:95
 msgid "I'm working on this assignment and want to understand it in depth, not just get answers. Below are the course material I chose and any guides I already have.\n"
 "\n"
 "To start, reply with a single sentence — \"Which question do you want to work on first?\" — followed by a numbered list of the assignment's questions, each with a one-line description."
@@ -2089,7 +2089,7 @@ msgstr "I'm working on this assignment and want to understand it in depth, not j
 "\n"
 "To start, reply with a single sentence — \"Which question do you want to work on first?\" — followed by a numbered list of the assignment's questions, each with a one-line description."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:102
+#: src/features/lectures/assignment/AssignmentView.tsx:98
 msgid "I'm working on this assignment and want to understand it in depth, not just get answers. Below is the course material I chose. The assignment itself is not included.\n"
 "\n"
 "To start, reply with a single sentence asking me to paste the question I want to work on, or to attach the assignment file or text. After that, help me work through it in depth."
@@ -2190,13 +2190,13 @@ msgstr "lecture"
 msgid "Lecture"
 msgstr "Lecture"
 
-#: src/features/lectures/rename/nextName.ts:65
+#: src/shared/utils/nextName.ts:65
 msgctxt "directory name"
 msgid "Lecture"
 msgstr "Lecture"
 
 #. placeholder {0}: range.start
-#: src/features/course-overview/overview.ts:8
+#: src/features/course-overview/extractor/overview.ts:8
 msgid "Lecture {0}"
 msgstr "Lecture {0}"
 
@@ -2220,7 +2220,7 @@ msgstr "Lectures"
 
 #. placeholder {0}: range.start
 #. placeholder {1}: range.end
-#: src/features/course-overview/overview.ts:9
+#: src/features/course-overview/extractor/overview.ts:9
 msgid "Lectures {0}-{1}"
 msgstr "Lectures {0}-{1}"
 
@@ -2322,7 +2322,7 @@ msgstr "Match whole word"
 
 #: src/features/downloads/DownloadsView.tsx:207
 #: src/features/downloads/recordings/NewView.tsx:142
-#: src/features/lectures/assignment/AssignmentView.tsx:151
+#: src/features/lectures/assignment/AssignmentView.tsx:147
 #: src/features/lectures/MainView.tsx:691
 msgid "Materials"
 msgstr "Materials"
@@ -2406,7 +2406,7 @@ msgstr "Moving the video failed. The original is kept in the lecture's folder as
 msgid "Name in the course"
 msgstr "Name in the course"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:214
+#: src/features/lectures/assignment/AssignmentView.tsx:210
 msgid "Needs the desktop app"
 msgstr "Needs the desktop app"
 
@@ -2478,7 +2478,7 @@ msgstr "No Google Drive folder is set. Choose one in Settings."
 msgid "No lecture in this course has a summary yet."
 msgstr "No lecture in this course has a summary yet."
 
-#: src/features/course-overview/overview.ts:7
+#: src/features/course-overview/extractor/overview.ts:7
 msgid "No Lectures"
 msgstr "No Lectures"
 
@@ -2530,7 +2530,7 @@ msgstr "No PDF for this lecture"
 msgid "No PDF yet — use \"Save & update PDF\" to create one."
 msgstr "No PDF yet — use \"Save & update PDF\" to create one."
 
-#: src/features/course-overview/overview.ts:13
+#: src/features/course-overview/extractor/overview.ts:13
 msgid "No Recitations"
 msgstr "No Recitations"
 
@@ -2600,8 +2600,8 @@ msgstr "not provided"
 msgid "Not queued"
 msgstr "Not queued"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:171
-#: src/features/lectures/materials/MaterialChip.tsx:78
+#: src/features/lectures/assignment/AssignmentView.tsx:167
+#: src/features/lectures/materials/MaterialChip.tsx:83
 msgid "Not sent to Gemini"
 msgstr "Not sent to Gemini"
 
@@ -2672,7 +2672,7 @@ msgstr "Only YouTube playlists can be opened up; {host} cannot."
 msgid "Open"
 msgstr "Open"
 
-#: src/features/lectures/materials/MaterialChip.tsx:87
+#: src/features/lectures/materials/MaterialChip.tsx:92
 msgid "Open {name}"
 msgstr "Open {name}"
 
@@ -2696,7 +2696,7 @@ msgstr "Open Chrome's extensions page"
 msgid "Open Edge's extensions page"
 msgstr "Open Edge's extensions page"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:177
+#: src/features/lectures/assignment/AssignmentView.tsx:173
 msgid "Open file"
 msgstr "Open file"
 
@@ -2798,13 +2798,13 @@ msgstr "Other…"
 msgid "Outdated PDF"
 msgstr "Outdated PDF"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:185
-#: src/features/lectures/assignment/AssignmentView.tsx:190
+#: src/features/lectures/assignment/AssignmentView.tsx:181
+#: src/features/lectures/assignment/AssignmentView.tsx:186
 msgid "Over 10 MB — generating might fail while this is attached"
 msgstr "Over 10 MB — generating might fail while this is attached"
 
-#: src/features/lectures/materials/MaterialChip.tsx:91
-#: src/features/lectures/materials/MaterialChip.tsx:95
+#: src/features/lectures/materials/MaterialChip.tsx:96
+#: src/features/lectures/materials/MaterialChip.tsx:100
 msgid "Over 10 MB — Summarize will fail while this is attached"
 msgstr "Over 10 MB — Summarize will fail while this is attached"
 
@@ -2843,7 +2843,7 @@ msgstr "Paste a URL instead"
 msgid "Paste a video link first"
 msgstr "Paste a video link first"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:86
+#: src/features/lectures/assignment/AssignmentView.tsx:82
 msgid "Paste the assignment material with Ctrl+V, we already copied it for you."
 msgstr "Paste the assignment material with Ctrl+V, we already copied it for you."
 
@@ -2945,13 +2945,13 @@ msgstr "recitation"
 msgid "Recitation"
 msgstr "Recitation"
 
-#: src/features/lectures/rename/nextName.ts:64
+#: src/shared/utils/nextName.ts:64
 msgctxt "directory name"
 msgid "Recitation"
 msgstr "Recitation"
 
 #. placeholder {0}: range.start
-#: src/features/course-overview/overview.ts:14
+#: src/features/course-overview/extractor/overview.ts:14
 msgid "Recitation {0}"
 msgstr "Recitation {0}"
 
@@ -2967,7 +2967,7 @@ msgstr "Recitations"
 
 #. placeholder {0}: range.start
 #. placeholder {1}: range.end
-#: src/features/course-overview/overview.ts:15
+#: src/features/course-overview/extractor/overview.ts:15
 msgid "Recitations {0}-{1}"
 msgstr "Recitations {0}-{1}"
 
@@ -3282,11 +3282,11 @@ msgstr "Select all"
 msgid "Select all in this section"
 msgstr "Select all in this section"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:203
+#: src/features/lectures/assignment/AssignmentView.tsx:199
 msgid "Send {name} to Gemini"
 msgstr "Send {name} to Gemini"
 
-#: src/features/lectures/materials/MaterialChip.tsx:108
+#: src/features/lectures/materials/MaterialChip.tsx:113
 msgid "Send {name} to Gemini with the summary"
 msgstr "Send {name} to Gemini with the summary"
 
@@ -3294,11 +3294,11 @@ msgstr "Send {name} to Gemini with the summary"
 msgid "Send error reports"
 msgstr "Send error reports"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:170
+#: src/features/lectures/assignment/AssignmentView.tsx:166
 msgid "Sent to Gemini"
 msgstr "Sent to Gemini"
 
-#: src/features/lectures/materials/MaterialChip.tsx:77
+#: src/features/lectures/materials/MaterialChip.tsx:82
 msgid "Sent to Gemini with the summary"
 msgstr "Sent to Gemini with the summary"
 
@@ -3316,7 +3316,7 @@ msgstr "session expired"
 msgid "Settings"
 msgstr "Settings"
 
-#: src/features/downloads/bulk/useBulkRun.ts:112
+#: src/features/downloads/bulk/useBulkRun.ts:108
 msgid "Several rows would download into the same lecture ({names}). Rename them, then run again."
 msgstr "Several rows would download into the same lecture ({names}). Rename them, then run again."
 
@@ -3324,7 +3324,7 @@ msgstr "Several rows would download into the same lecture ({names}). Rename them
 msgid "Show captcha window"
 msgstr "Show captcha window"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:221
+#: src/features/lectures/assignment/AssignmentView.tsx:217
 msgid "Show in folder"
 msgstr "Show in folder"
 
@@ -4204,8 +4204,8 @@ msgstr "Waiting for another merge to finish"
 msgid "Waiting for the course's lectures to load"
 msgstr "Waiting for the course's lectures to load"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:164
-#: src/features/lectures/materials/MaterialChip.tsx:71
+#: src/features/lectures/assignment/AssignmentView.tsx:160
+#: src/features/lectures/materials/MaterialChip.tsx:76
 msgid "Waiting for the supported file types"
 msgstr "Waiting for the supported file types"
 
@@ -4321,7 +4321,7 @@ msgstr "Your university"
 msgid "Your university account can't open that course. It may not exist, or you may not be enrolled in it: {url}."
 msgstr "Your university account can't open that course. It may not exist, or you may not be enrolled in it: {url}."
 
-#: src/features/downloads/session/DownloadsSessionContext.tsx:94
+#: src/features/downloads/session/DownloadsSessionContext.tsx:90
 msgid "Your university session expired. Reconnect your account."
 msgstr "Your university session expired. Reconnect your account."
 

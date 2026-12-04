@@ -7,10 +7,7 @@ import type {
   InFlightEntry,
   RunError,
 } from '@/types'
-import {
-  attachedMaterials,
-  type SupportedExtensions,
-} from '@/features/lectures/materials/materials'
+import { attachedMaterials, type SupportedExtensions } from '@/shared/utils/materials'
 
 /** Whether a run's or error's step belongs to this doc: its generation or its PDF render. */
 export function stepIsDoc(step: string, doc: AssignmentDocName): boolean {

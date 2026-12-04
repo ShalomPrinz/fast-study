@@ -4,7 +4,7 @@ import { Link, Navigate, useLocation, useMatch, useNavigate } from 'react-router
 import { ResolvedMediaContext } from '@/features/downloads/session/ResolvedMediaContext'
 import ModeToggle from '@/shared/components/ModeToggle'
 import type { ModeConfig } from '@/shared/components/ModeToggle'
-import type { Media } from './services/autoDownloader'
+import type { Media } from '@/services/autoDownloader'
 import type { Course } from '@/types'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import PageHeader, { PageHeaderDot } from '@/shared/components/PageHeader'

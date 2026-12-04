@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { useKindParam } from '@/shared/hooks/useKindParam'
-import { findLecture } from './courseTree'
+import { findLecture } from '@/shared/utils/courseTree'
 import { routeParam } from '@/shared/utils/routes'
 
 export function useLectureRoute() {

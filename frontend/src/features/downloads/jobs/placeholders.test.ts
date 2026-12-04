@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { DownloadJob } from '@/features/downloads/services/downloadServer'
+import type { DownloadJob } from '@/services/downloadServer'
 import { placeholderJobs } from './placeholders'
 
 function job(over: Partial<DownloadJob> = {}): DownloadJob {

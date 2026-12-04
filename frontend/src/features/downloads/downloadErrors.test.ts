@@ -1,9 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import {
-  BlockedError,
-  ReconnectError,
-  UnsupportedError,
-} from '@/features/downloads/services/autoDownloader'
+import { BlockedError, ReconnectError, UnsupportedError } from '@/services/autoDownloader'
 import { ConnectionError, MoodleBusyError, RequestError } from '@/services/http'
 import { serviceErrorText } from '@/shared/i18n/serviceErrors'
 import { failureOf } from '@/shared/utils/failure'

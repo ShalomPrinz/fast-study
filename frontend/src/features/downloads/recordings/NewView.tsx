@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
-import type { Item, Media } from '@/features/downloads/services/autoDownloader'
+import type { Item, Media } from '@/services/autoDownloader'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { updateSkipped } from '@/services/database'
 import { toastFailure } from '@/shared/utils/failure'
-import { jobsForRef, useJobsByRef } from '@/features/downloads/jobs/DownloadJobsContext'
+import { jobsForRef, useJobsByRef } from '@/shared/contexts/DownloadJobsContext'
 import { useMoodleLockState } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import {
   resolveRow,

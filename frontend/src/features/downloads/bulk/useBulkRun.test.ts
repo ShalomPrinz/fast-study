@@ -4,7 +4,7 @@ import { createElement, type ReactNode } from 'react'
 import { I18nProvider } from '@lingui/react'
 import { setupI18n } from '@lingui/core'
 import { renderHook, act } from '@testing-library/react'
-import type { Item } from '@/features/downloads/services/autoDownloader'
+import type { Item } from '@/services/autoDownloader'
 import { useBulkRun } from './useBulkRun'
 
 const { updateSkipped, toastFailure, startSectionRun, tree, hasResource, isRowStarting } =
@@ -19,19 +19,19 @@ const { updateSkipped, toastFailure, startSectionRun, tree, hasResource, isRowSt
 vi.mock('@/services/database', () => ({ updateSkipped }))
 vi.mock('@/shared/utils/failure', () => ({ toastFailure }))
 vi.mock('@/services/toaster', () => ({ toast: vi.fn() }))
-vi.mock('@/features/downloads/services/downloadServer', () => ({
+vi.mock('@/services/downloadServer', () => ({
   startSectionRun,
   cancelRun: vi.fn(),
   resumeRun: vi.fn(),
 }))
-vi.mock('@/features/downloads/services/autoDownloader', () => ({ saveZoomPasscode: vi.fn() }))
+vi.mock('@/services/autoDownloader', () => ({ saveZoomPasscode: vi.fn() }))
 vi.mock('@/shared/contexts/CourseTreeContext', () => ({
   useCourseTreeContext: () => ({ courses: tree.courses }),
 }))
 vi.mock('@/shared/contexts/RunnerStatusContext', () => ({
   useRunnerStatus: () => ({ status: null }),
 }))
-vi.mock('@/features/downloads/jobs/DownloadJobsContext', () => ({
+vi.mock('@/shared/contexts/DownloadJobsContext', () => ({
   useJobsByRef: () => ({}),
   getJobsByRef: () => new Map(),
   isRowStarting,

@@ -1,15 +1,15 @@
 import { useRef, useState } from 'react'
 import type { Kind } from '@/types'
-import type { Item, PasscodeError } from '@/features/downloads/services/autoDownloader'
+import type { Item, PasscodeError } from '@/services/autoDownloader'
 import {
   isPasscodeError,
   isReconnectError,
   isUnsupportedError,
   saveZoomPasscode,
-} from '@/features/downloads/services/autoDownloader'
-import { downloadItem } from '@/features/downloads/services/downloadServer'
-import type { JobProgress } from '@/features/downloads/jobs/DownloadJobsContext'
-import { markRowStarting } from '@/features/downloads/jobs/DownloadJobsContext'
+} from '@/services/autoDownloader'
+import { downloadItem } from '@/services/downloadServer'
+import type { JobProgress } from '@/shared/contexts/DownloadJobsContext'
+import { markRowStarting } from '@/shared/contexts/DownloadJobsContext'
 import type { PasscodePromptProps } from '@/features/downloads/bulk/PasscodePrompt'
 import { toastDownloadError, toastLectureBusy } from '@/features/downloads/downloadErrors'
 import { applyRenames } from '@/features/downloads/renames'

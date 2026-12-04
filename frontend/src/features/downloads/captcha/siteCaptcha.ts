@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro'
-import type { AuthStatus } from '@/features/downloads/services/autoDownloader'
+import type { AuthStatus } from '@/services/autoDownloader'
 import { toast } from '@/services/toaster'
 
 // Which captcha a FastStudy-opened Chrome window waits on, or null for none. The university site's

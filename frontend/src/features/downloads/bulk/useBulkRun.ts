@@ -5,16 +5,12 @@ import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { isLectureRenameLocked } from '@/features/lectures/rename/renameLock'
 import { toast } from '@/services/toaster'
-import type { Item } from '@/features/downloads/services/autoDownloader'
-import { saveZoomPasscode } from '@/features/downloads/services/autoDownloader'
-import type { RunTarget, SectionRun } from '@/features/downloads/services/downloadServer'
-import { cancelRun, resumeRun, startSectionRun } from '@/features/downloads/services/downloadServer'
-import type { JobsByRef } from '@/features/downloads/jobs/DownloadJobsContext'
-import {
-  getJobsByRef,
-  isRowStarting,
-  useJobsByRef,
-} from '@/features/downloads/jobs/DownloadJobsContext'
+import type { Item } from '@/services/autoDownloader'
+import { saveZoomPasscode } from '@/services/autoDownloader'
+import type { RunTarget, SectionRun } from '@/services/downloadServer'
+import { cancelRun, resumeRun, startSectionRun } from '@/services/downloadServer'
+import type { JobsByRef } from '@/shared/contexts/DownloadJobsContext'
+import { getJobsByRef, isRowStarting, useJobsByRef } from '@/shared/contexts/DownloadJobsContext'
 import type { RowEdit, RowLock } from '@/features/downloads/session/RowEditsContext'
 import { resolveRow, useRowEditsDispatch } from '@/features/downloads/session/RowEditsContext'
 import { useSectionRun } from './SectionRunsContext'

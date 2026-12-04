@@ -17,20 +17,21 @@ never add a backend endpoint answering "does file X exist" — that is the datab
 | `shared/`                | building blocks with cross-feature consumers (components, contexts, hooks, utils, sidebar shell) |
 | `features/<x>/`          | one slice per page: flat, or split into sub-features — see Folder layout                        |
 
-A primitive lives in its sub-feature folder until a second feature needs it, then moves to `shared/`.
+- `App.tsx` and `app/` are the composition root: they may import anything from any feature.
+- `shared/` and `services/` never import from `features/`; `eslint.config.js` enforces it.
+- A module another feature imports stays in its owner's sub-feature folder while one other feature uses it. Once a second other feature, or `shared/` or `services/`, needs it, it moves to `shared/`, into the folder for its kind.
 
 ## Folder layout
 
-Inside a feature, folders are sub-features (vertical slices), never file types. A small feature is flat at its root; a larger one is split into sub-features (rule 4). `shared/` is the exception: a cross-feature primitives library, organised by kind. The rules:
+Inside a feature, folders are sub-features (vertical slices), never file types. A small feature is flat at its root; a larger one is split into sub-features (rule 3). `shared/` is the exception: a cross-feature primitives library, organised by kind (`utils/` is the largest folder and may exceed the ~20-file rule). The rules:
 
 1. A sub-feature folder holds its components, their `.css`, their pure-logic `.ts`, hooks, contexts and tests side by side, so one piece of UI is edited in one folder.
 2. Logic or a context used by several sub-features of the feature lives at the feature root, or in a named folder for a concern the whole feature shares (`downloads/session/`). Logic used by one sub-feature lives in it.
-3. `features/<x>/services/` is a service boundary, not a type folder.
-4. Split a folder when it passes ~20 files. No `index.ts` barrels.
-5. Import with `@/` for anything outside the current directory, relative for siblings.
-6. Module paths in one folder (filename without extension or `.test`) must differ by more than case: `CoursePicker.tsx` beside `coursePicker.ts` breaks the Windows and macOS builds (TS1149). `.claude/hooks/lint.sh` enforces it.
+3. Split a folder when it passes ~20 files. No `index.ts` barrels.
+4. Import with `@/` for anything outside the current directory, relative for siblings.
+5. Module paths in one folder (filename without extension or `.test`) must differ by more than case: `CoursePicker.tsx` beside `coursePicker.ts` breaks the Windows and macOS builds (TS1149). `.claude/hooks/lint.sh` enforces it.
 
-`features/downloads/` is the worked example: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus `services/` and the root files only the view or several sub-features share. `features/lectures/` and `features/settings/` follow the same shape, as do `merged-pdfs/` (`history/`, `create/`, `types.ts`) and `course-overview/` (`extractor/` beside the view, its context and the branch logic), while `search/`, `runner/`, `tour/` and `extension/` are small enough to stay flat; `settings/` has one folder per settings field family (`api-keys/`, `data-root/`, `moodle/`, `summary-models/`, `drive/`, `privacy/`, ...) beside `SettingsView`, `InitWall` and the form logic (`patch`, `required`) both share.
+`features/downloads/` is the worked example: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus the root files only the view or several sub-features share. `features/lectures/` and `features/settings/` follow the same shape, as do `merged-pdfs/` (`history/`, `create/`, `types.ts`) and `course-overview/` (`extractor/` beside the view, its context and the branch logic), while `search/`, `runner/`, `tour/` and `extension/` are small enough to stay flat; `settings/` has one folder per settings field family (`api-keys/`, `data-root/`, `moodle/`, `summary-models/`, `drive/`, `privacy/`, ...) beside `SettingsView`, `InitWall` and the form logic (`patch`, `required`) both share.
 
 **UI belongs in components.** Contexts and hooks hold state and expose callbacks; they never render toasts
 and never import `react-toastify`. A context that must surface a message takes a `sendUpdate(kind,
@@ -54,7 +55,7 @@ outside the vocabulary at any notify call site.
 `SnapshotProvider` fetches `/status` and `/tree` as one pair and applies both in one render, since pages
 combine them — a step's button, the lecture header's state, `/running`'s not-queued list. On mount, every untagged or
 both-topic notify and every `refreshCourses()` it refetches both; a `runner`-only notify refetches `/status` alone and a `tree`-only one `/tree` alone
-(`utils/refreshSides.ts`), with a separate `useNewestRequest()` gate per side so a lone `/status` never drops an older pair's `/tree`.
+(`shared/utils/refreshSides.ts`), with a separate `useNewestRequest()` gate per side so a lone `/status` never drops an older pair's `/tree`.
 A finished step never shows as pending beside a stale listing because senders include `tree` whenever anything was written since
 their last notify on that path, so a `runner`-only notify follows only pure live-state changes and the listing on screen is current
 (rule in [../../database/docs/EVENTS.md](../../database/docs/EVENTS.md)). If one side fails the other still applies; a failed `/tree`

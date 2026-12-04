@@ -7,7 +7,7 @@ import {
   type Settings,
   type SettingsPatch,
 } from '@/services/settings'
-import { toAiProvider, type AiProvider } from '@/features/lectures/study/aiChat'
+import { toAiProvider, type AiProvider } from '@/shared/utils/aiChat'
 import {
   effectiveFallback,
   formModel,

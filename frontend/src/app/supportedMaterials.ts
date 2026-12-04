@@ -1,5 +1,5 @@
 import { fetchSupportedMaterials } from '@/services/backend'
-import { FALLBACK_SUPPORTED } from '@/features/lectures/materials/materials'
+import { FALLBACK_SUPPORTED } from '@/shared/utils/materials'
 
 // The boot read of which material types Gemini accepts; a failed read leaves PDF alone supported.
 export async function loadSupportedMaterials(): Promise<ReadonlySet<string>> {

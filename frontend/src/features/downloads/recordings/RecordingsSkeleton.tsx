@@ -1,6 +1,6 @@
 import { Plural, Trans } from '@lingui/react/macro'
 import type { Scope } from '@/features/downloads/source/scope'
-import type { Media } from '@/features/downloads/services/autoDownloader'
+import type { Media } from '@/services/autoDownloader'
 import MediaNote from '@/features/downloads/media-note/MediaNote'
 import PausedRunsBanner from '@/features/downloads/bulk/PausedRunsBanner'
 import './RecordingsSkeleton.css'

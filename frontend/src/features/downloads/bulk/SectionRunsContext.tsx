@@ -7,10 +7,11 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { ReactNode } from 'react'
-import type { SectionRun } from '@/features/downloads/services/downloadServer'
-import { fetchRuns, subscribeRuns } from '@/features/downloads/services/downloadServer'
+import type { SectionRun } from '@/services/downloadServer'
+import { fetchRuns, subscribeRuns } from '@/services/downloadServer'
 import { runSectionKey } from '@/features/downloads/recordings/sections'
-import { sequencedRefresh } from '@/features/downloads/sequencedRefresh'
+import { useCourseJobActive } from '@/shared/contexts/DownloadJobsContext'
+import { sequencedRefresh } from '@/shared/utils/sequencedRefresh'
 import { createCaptchaCatches } from '@/features/downloads/captcha/zoomCaptcha'
 import { useDownloadsActions } from '@/features/downloads/session/DownloadsSessionContext'
 
@@ -160,10 +161,18 @@ export function useEngagedRefs(course: string): ReadonlySet<string> {
 
 // Whether a section run is still walking this course; read through `useCourseDownloading`, the one
 // "something is downloading into this course" answer.
-export function useCourseRunActive(course: string): boolean {
+function useCourseRunActive(course: string): boolean {
   if (!useContext(SectionRunsContext))
     throw new Error('useCourseRunActive must be used inside <SectionRunsProvider>')
   return useSyncExternalStore(subscribe, () => activeCourses.has(course))
+}
+
+// Whether a download is still writing into this course: a non-terminal job, or a section run still
+// walking it.
+export function useCourseDownloading(course: string): boolean {
+  const jobActive = useCourseJobActive(course)
+  const runActive = useCourseRunActive(course)
+  return jobActive || runActive
 }
 
 // Whether any section run is still walking; the restart confirmation reads it.

@@ -27,21 +27,21 @@ import { driveBadge, pdfBadge } from '@/features/lectures/pdf/pdfBadge'
 import { stageControl, stepState } from '@/features/lectures/pipeline/stepState'
 import { claimStart } from '@/features/lectures/pipeline/startGuard'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
-import { attachedMaterials, displayName } from '@/features/lectures/materials/materials'
+import { attachedMaterials, displayName } from '@/shared/utils/materials'
 import PdfHero from '@/features/lectures/pdf/PdfHero'
 import PipelineStepsModal from '@/features/lectures/pipeline/PipelineStepsModal'
 import MaterialChip from '@/features/lectures/materials/MaterialChip'
-import { clipboardText } from '@/features/lectures/study/aiChat'
+import { clipboardText } from '@/shared/utils/aiChat'
 import { materialIndicator } from '@/features/lectures/materials/materialIndicator'
+import { canRunRemaining } from '@/features/lectures/pipeline/canRunRemaining'
 import {
-  canRunRemaining,
   filesComplete,
   showsPdfHero,
   markRemoved,
   skippedStage,
   stagePrereqMet,
   summarizedFromMaterials,
-} from '@/features/lectures/study/lectureProgress'
+} from '@/shared/utils/lectureProgress'
 import { lectureNotFound, routeMiss } from '@/shared/utils/notFound'
 import NotFoundPanel from '@/shared/components/NotFoundPanel'
 import FiguresWarning from '@/features/lectures/pdf/FiguresWarning'

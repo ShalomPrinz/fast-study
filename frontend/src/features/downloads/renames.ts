@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro'
 import { toast } from '@/services/toaster'
-import type { Rename } from '@/features/downloads/services/downloadServer'
+import type { Rename } from '@/services/downloadServer'
 
 // Adopts the server's on-disk spelling as the row's name, so every "already there" check compares
 // against what lands. `submitted` only names the change in the toast.

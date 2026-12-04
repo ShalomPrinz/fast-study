@@ -13,7 +13,7 @@ const { checkCourseUrl, createCourse, fetchEnrolledCourses } = vi.hoisted(() => 
   createCourse: vi.fn(),
   fetchEnrolledCourses: vi.fn(),
 }))
-vi.mock('@/features/downloads/services/autoDownloader', async (importOriginal) => ({
+vi.mock('@/services/autoDownloader', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   checkCourseUrl,
   fetchEnrolledCourses,

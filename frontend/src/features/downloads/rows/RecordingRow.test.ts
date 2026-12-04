@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent, cleanup, screen } from '@testing-library/react'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import type { Item } from '@/features/downloads/services/autoDownloader'
+import type { Item } from '@/services/autoDownloader'
 import type { PasscodePromptProps } from '@/features/downloads/bulk/PasscodePrompt'
 import { MoodleLockProvider } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import RecordingRow from './RecordingRow'
@@ -35,7 +35,7 @@ vi.mock('@/shared/contexts/RunnerStatusContext', () => ({
   useRunnerStatus: () => ({ status: null }),
 }))
 vi.mock('@/features/lectures/rename/renameLock', () => ({ isLectureRenameLocked: () => false }))
-vi.mock('@/features/downloads/jobs/DownloadJobsContext', async (importOriginal) => ({
+vi.mock('@/shared/contexts/DownloadJobsContext', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRowJobs: () => hook.jobs,
 }))

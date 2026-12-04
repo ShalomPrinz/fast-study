@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Course } from '@/types'
-import type { Item } from '@/features/downloads/services/autoDownloader'
+import type { Item } from '@/services/autoDownloader'
 import type { NewViewInput } from './recordingGroups'
 import {
   buildNewView,

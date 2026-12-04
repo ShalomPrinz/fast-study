@@ -1,9 +1,9 @@
 import { plural } from '@lingui/core/macro'
 import type { Course, Kind } from '@/types'
-import type { JobProgress, JobsByRef } from '@/features/downloads/jobs/DownloadJobsContext'
-import { jobsForRef, jobsForTarget } from '@/features/downloads/jobs/DownloadJobsContext'
-import type { Item } from '@/features/downloads/services/autoDownloader'
-import type { RunTarget, SectionRun } from '@/features/downloads/services/downloadServer'
+import type { JobProgress, JobsByRef } from '@/shared/contexts/DownloadJobsContext'
+import { jobsForRef, jobsForTarget } from '@/shared/contexts/DownloadJobsContext'
+import type { Item } from '@/services/autoDownloader'
+import type { RunTarget, SectionRun } from '@/services/downloadServer'
 import { hasResource, targetLanded } from '@/features/downloads/existingItems'
 
 // `unsupported` is a permanent verdict, not a run failure; `pending` is a row the queue has not

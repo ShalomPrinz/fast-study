@@ -49,7 +49,7 @@ collapsed (`.figures-warning--banner`), else under the Summary row's file name (
 placement) — and its state: while the in-flight `step` is `figures` it reads as cropping progress with no button
 (`data-figures-state="cropping"`), and Retry is disabled while any step runs. `figures` is not a `PIPELINE` stage: it is
 in no `STEP_SET`, so `useRemoteInflightState` yields no `remote` for it, and its error record is told apart by
-`isFiguresError` (`utils/runError.ts`). `getError` hides that record, so it never reaches the "Last error" box, a row
+`isFiguresError` (`shared/utils/runError.ts`). `getError` hides that record, so it never reaches the "Last error" box, a row
 glyph, the editor's error or a toast (`SnapshotProvider` skips it); `getFiguresError` hands it to the line, whose
 tooltip is its reason and which shows the `RetryLine` while an automatic retry waits. `/running` ignores it too
 (`waitingRetries`, `notQueuedState`/`notQueuedTitle`). A failed manual retry toasts nothing; the new record is the answer.
@@ -96,10 +96,10 @@ made before it existed) each material's mtime against the summary's picks all us
 model"** — re-downloading an unchanged file reads as unused.
 
 **Materials-only lectures.** No `video.mp4`, no `audio.mp3` and at least one attached material (`isMaterialsOnly`, mirroring the
-backend) summarizes from the materials alone. `lectureProgress.ts` holds the shared predicates: `skippedStage`
+backend) summarizes from the materials alone. `shared/utils/lectureProgress.ts` holds the shared predicates: `skippedStage`
 marks the missing Video, Audio and Transcript rows "skipped (no video)" with no button, and leaves them out
 of "N of M complete", "step N of M" and the runner rail; `stagePrereqMet` lets Summarize start without a
-transcript; `canRunRemaining` skips them as `next_step` does. Runs are manual only — `notQueued` and the
+transcript; `pipeline/canRunRemaining.ts` skips them as `next_step` does. Runs are manual only — `notQueued` and the
 sidebar stay video-only. "summarized from materials only" under the Summary row
 (`.pipeline-materials-note`) is derived from files alone (`summarizedFromMaterials`: summary, no
 transcript, materials-only); there is no marker, and a later video upload takes the usual wipe. So once `video.mp4`, `audio.mp3` and
@@ -109,7 +109,7 @@ marker to tell them apart.
 **Removed files.** The tree's `removed` lists a video or audio missing from disk with later evidence
 (video: audio or transcript there; audio: transcript there), whoever deleted it — auto-remove
 ([SETTINGS.md](SETTINGS.md)) or the user by hand.
-`markRemoved` flags them present, mirroring the backend's `_mark_removed`, and every `lectureProgress.ts`
+`markRemoved` flags them present, mirroring the backend's `_mark_removed`, and every `shared/utils/lectureProgress.ts`
 rule reads that map, so a stripped lecture is never materials-only and resumes where the backend's
 `next_step` does; `notQueued` and the sidebar's drop confirm count a removed video too (`holdsFile`).
 Its row shows the grey `removed` `StatusNode`, a greyed name and "Removed", with no action (`stageControl`);
@@ -162,7 +162,7 @@ centred. The card lays out tile, title and split button side by side, the subtit
 (`fetchSummaryContent`, via the card's `collect`), copies it under a fixed study prompt in the UI language, then opens the chosen
 chat's fresh-chat page through `openExternalUrl`; nothing is prefilled or sent, the user pastes. A failed
 read toasts its failure and a refused clipboard its own error, and neither opens the chat. The clipboard
-text (`study/aiChat.ts`'s `clipboardText`, with `"` in either name turned to `'`):
+text (`shared/utils/aiChat.ts`'s `clipboardText`, with `"` in either name turned to `'`):
 
 ```
 {prompt}
@@ -199,7 +199,7 @@ moves to the front (the head row's text is inert). Either way the reorder arrive
 `errors` maps each key to `{ step, message, code, params, provider, blocked, retry }`. The "Last error" box and
 the toast both render it through `ServiceError` ([I18N.md](I18N.md)), the toast led by `LectureLead`, the lecture and course
 `parseInFlightKey` reads off the key, since it shows on any page. A transient Gemini code (`gemini_overloaded`, `gemini_timeout`, `gemini_unreachable`, `gemini_quota_exhausted`, daily quota included) toasts
-instead as one sentence from `failedRunSentence` naming the failed `step`, the lecture or assignment, the course and the reason, with no advice so a waiting retry never contradicts it; `isQuotaError` (`utils/runError.ts`)
+instead as one sentence from `failedRunSentence` naming the failed `step`, the lecture or assignment, the course and the reason, with no advice so a waiting retry never contradicts it; `isQuotaError` (`shared/utils/runError.ts`)
 tests the four quota codes (two Gemini, two Groq) `backend/pipeline/runner.py` spells, which is also what marks the row's glyph.
 
 **A waiting Gemini auto retry** is `errors[key].retry = { attempt, of, at }`; the lecture is then in neither
@@ -249,12 +249,12 @@ The link rows render through `SidebarLink`. The nav is light (`--nav-*` tokens):
 
 The footer is `UpdateRow` above a row with `LanguageSwitcher` at the inline start and the version tag at the
 end — the bridge's `version` when `packaged`, else `dev`. `UpdateRow` follows the launcher's update phase
-(`hooks/useAppUpdate.ts`: a snapshot, then pushes; hidden for `null` and without the bridge):
+(`shared/hooks/useAppUpdate.ts`: a snapshot, then pushes; hidden for `null` and without the bridge):
 `downloading` is a spinner, `downloaded` is a white card reading "Update ready" over the launcher's `updates.version()` as `v1.4.2` (LTR; omitted when `null` or rejected), with an accent Restart now. That asks first while the runner or a download
 runs, then grays the window until the app quits; a refusal that arrives drops the gray
 ([electron/docs/UPDATES.md](../../electron/docs/UPDATES.md)).
 
-Lectures reopens the last lecture page `LecturesLayout` showed (`navigation/lastLecture.ts`, never the overview
+Lectures reopens the last lecture page `LecturesLayout` showed (`shared/utils/lastLecture.ts`, never the overview
 page) while the tree still has it, else `/`.
 
 ## Tree pane
@@ -273,7 +273,7 @@ when the latest load failed, since a stale or empty tree can't prove the target 
 
 When the latest load failed and left the tree empty, three notices show at once by design: the tree pane's `--danger-soft` "Courses failed to load." card, the main pane's `.main-view--failed` card (on `/`, or via `NotFoundPanel` on a route miss), and the top `ServiceBanner` ("Part of FastStudy isn't responding.") when a service is unreachable. Do not dedupe them.
 
-`study/lectureProgress.ts`'s `isLectureComplete` (the last pipeline output exists, mirroring the backend's
+`shared/utils/lectureProgress.ts`'s `isLectureComplete` (the last pipeline output exists, mirroring the backend's
 `final_output()`, whatever earlier file is gone) reads `Complete` on the lecture page; the tree shows study
 progress instead. Lectures, recitations and assignments are three tracks, and `study/studyProgress.ts`'s `trackProgress`
 reads one in the tree's order: the user's manual `done` marks count toward `done/total`, and its current item
@@ -286,8 +286,8 @@ spinner in its place and a queued one a still accent clock, with no label — mo
 (`AssignmentsGroup`, through the same `trackProgress`); assignments never count toward the course header. All three draw the shared `TreeProgress` (4px, `--line` track) under their title, below the same "N of M studied" line the course header shows (same message and `.course-head-sub`), always, each with its own fill (`--ok-dot` lectures, `--accent` recitations, `--progress-assignment` assignments) and none when its total is 0.
 
 **A lectures-only course** (the tree's resolved `lectures_only`, never the setting — [SETTINGS.md](SETTINGS.md))
-has one track: `navigation/courseTree.ts`'s `lectureTrack` merges its recitations into the lecture list with no
-badge and no Recitations group, in `lectureSort.ts`'s `compareMerged` order — by number, a lecture before
+has one track: `shared/utils/courseTree.ts`'s `lectureTrack` merges its recitations into the lecture list with no
+badge and no Recitations group, in `shared/utils/lectureSort.ts`'s `compareMerged` order — by number, a lecture before
 the recitation of the same number, then sub; unnumbered names last, by name. Each `TrackItem` keeps its real
 kind, so routes, requests and the header count, `CurrentStudy` and next-name logic all read the same list.
 Only new items are forced to `lecture` (add-item, both download forms); a name that is an existing
@@ -314,7 +314,7 @@ inline through one hook (`useLectureRename`); `MainView` keys the title by `cour
 navigating away discards an open box. The title's box has an Approve button that commits like Enter (its
 mousedown is default-prevented so the input's blur-cancel doesn't fire first). A running
 or queued lecture, and a course holding one, a generating overview (`/status`'s `overview_running`) or a
-non-terminal download job, a `running`/`paused` section run (`useCourseDownloading`, extension jobs
+non-terminal download job, a `running`/`paused` section run (`useCourseDownloading` in `SectionRunsContext`, extension jobs
 included) or a running/waiting merged PDF run (the data-root switch refuses it too, via `dataRootGuard`), refuse the rename
 (`rename/renameLock.ts`): each writes by the name it was given, so a mid-run rename splits the lecture in two.
 A running or queued lecture refuses a video drop too, checked again on the replace confirm: the upload wipes
@@ -325,7 +325,7 @@ holds it — usually the database's own notify, which lands before the rename's 
 (`rename/renameFlow.ts`). `useShiftHeld`
 resets on window blur, because an alt-tab mid-hold never delivers `keyup`.
 
-`nextName.ts` suggests `<prefix> N+1`, except a trailing `N.1` suggests `N.2` (a split session's second
+`shared/utils/nextName.ts` suggests `<prefix> N+1`, except a trailing `N.1` suggests `N.2` (a split session's second
 half); recitations have no sub-sessions ([I18N.md](I18N.md) for the prefix). In a lectures-only course the
 newest item in merged order decides — a recitation newest suggests the next whole number — and the prefix
-is always the lectures', matching the extension popup. `lectureSort.ts` orders by `(number, sub-number, natural name)` using `parseLectureNumber` ([I18N.md](I18N.md)), so text after the number never moves a name (`שיעור 10` < `שיעור 10 - המשך` < `שיעור 11 — מבוא`); names with no number sort last. `latestName` reads the same number, so the next suggestion follows past a titled name.
+is always the lectures', matching the extension popup. `shared/utils/lectureSort.ts` orders by `(number, sub-number, natural name)` using `parseLectureNumber` ([I18N.md](I18N.md)), so text after the number never moves a name (`שיעור 10` < `שיעור 10 - המשך` < `שיעור 11 — מבוא`); names with no number sort last. `latestName` reads the same number, so the next suggestion follows past a titled name.

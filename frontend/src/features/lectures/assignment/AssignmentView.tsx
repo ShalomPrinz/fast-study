@@ -17,12 +17,8 @@ import {
 import { toastFailure } from '@/shared/utils/failure'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
-import {
-  materialAttached,
-  materialSupported,
-  materialTooLarge,
-} from '@/features/lectures/materials/materials'
-import { assignmentClipboardText, hasAssignmentGuides } from '@/features/lectures/study/aiChat'
+import { materialAttached, materialSupported, materialTooLarge } from '@/shared/utils/materials'
+import { assignmentClipboardText, hasAssignmentGuides } from '@/shared/utils/aiChat'
 import { chosenSummaries, docInputs, inputsLocked } from './assignmentDocs'
 import {
   canOpenWith,

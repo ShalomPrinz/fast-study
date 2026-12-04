@@ -7,7 +7,7 @@ import {
   isReconnectError,
   isUnsupportedError,
   type ChallengeWindow,
-} from '@/features/downloads/services/autoDownloader'
+} from '@/services/autoDownloader'
 import { serviceErrorNode } from '@/shared/components/ServiceError'
 import {
   resolveServiceError,

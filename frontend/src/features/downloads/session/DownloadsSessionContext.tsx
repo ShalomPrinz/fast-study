@@ -5,12 +5,8 @@ import type { Course, Kind } from '@/types'
 import { isConnectionError, isMoodleBusyError } from '@/services/http'
 import { serviceErrorNode } from '@/shared/components/ServiceError'
 import { failureOf } from '@/shared/utils/failure'
-import type { Item, ResolvedMedia } from '@/features/downloads/services/autoDownloader'
-import {
-  isBlockedError,
-  isReconnectError,
-  listRecordings,
-} from '@/features/downloads/services/autoDownloader'
+import type { Item, ResolvedMedia } from '@/services/autoDownloader'
+import { isBlockedError, isReconnectError, listRecordings } from '@/services/autoDownloader'
 import { blockedMessage, blockedToastKind } from '@/features/downloads/downloadErrors'
 import { useWithMoodleLock } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { clearExpansions } from './RowExpansionsContext'

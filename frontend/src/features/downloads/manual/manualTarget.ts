@@ -1,6 +1,6 @@
 import type { Course, Kind, Lecture } from '@/types'
-import type { DownloadJob } from '@/features/downloads/services/downloadServer'
-import { suggestName } from '@/features/lectures/rename/nextName'
+import type { DownloadJob } from '@/services/downloadServer'
+import { suggestName } from '@/shared/utils/nextName'
 
 // Where a manual download lands, in the spelling the server stored it under.
 export interface StoredTarget {

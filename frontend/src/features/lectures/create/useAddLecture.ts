@@ -6,7 +6,7 @@ import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { useCreateAttempt, type CreateAttempt } from './useCreateAttempt'
 import { useInlineEdit } from '@/features/lectures/inline-edit/useInlineEdit'
 import { useSelection } from '@/features/lectures/navigation/useSelection'
-import { suggestName } from '@/features/lectures/rename/nextName'
+import { suggestName } from '@/shared/utils/nextName'
 
 export interface AddLecture {
   // null = not adding.

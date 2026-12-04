@@ -1,5 +1,5 @@
 import type { Course, FileStatus, MergedPart } from '@/types'
-import { lectureTrack, recitationTrack } from '@/features/lectures/navigation/courseTree'
+import { lectureTrack, recitationTrack } from '@/shared/utils/courseTree'
 import { failureOf } from '@/shared/utils/failure'
 import type { MergedPrefill } from '../types'
 

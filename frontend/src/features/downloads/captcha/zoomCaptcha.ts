@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro'
-import type { SectionRun } from '@/features/downloads/services/downloadServer'
+import type { SectionRun } from '@/services/downloadServer'
 import { toast } from '@/services/toaster'
 
 // A `captchaSolved` this item's capture reported: says so briefly. The waiting banner follows the

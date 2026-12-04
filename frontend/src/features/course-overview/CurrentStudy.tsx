@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { useNavigate } from 'react-router-dom'
 import type { Kind } from '@/types'
-import type { TrackItem } from '@/features/lectures/navigation/courseTree'
+import type { TrackItem } from '@/shared/utils/courseTree'
 import { trackProgress } from '@/features/lectures/study/studyProgress'
 import { lectureRoute } from '@/shared/utils/url'
 import Icon from '@/shared/components/Icon'

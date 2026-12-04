@@ -1,5 +1,5 @@
-import { downloadUrl } from '@/features/downloads/services/downloadServer'
-import type { UrlDownload } from '@/features/downloads/services/downloadServer'
+import { downloadUrl } from '@/services/downloadServer'
+import type { UrlDownload } from '@/services/downloadServer'
 import {
   useMoodleLockState,
   useWithMoodleLock,

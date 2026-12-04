@@ -1,6 +1,6 @@
 import type { AssignmentFile, Course, Kind, Lecture, MaterialInfo } from '@/types'
-import { holdsFile } from '@/features/lectures/study/lectureProgress'
-import type { Media, ResolvedMedia } from '@/features/downloads/services/autoDownloader'
+import { holdsFile } from '@/shared/utils/lectureProgress'
+import type { Media, ResolvedMedia } from '@/services/autoDownloader'
 
 // The live tree's nodes for one course+kind
 function existingNodes(kind: Kind, courses: Course[], course: string): Lecture[] {

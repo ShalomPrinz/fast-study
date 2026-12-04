@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import type { Kind } from '@/types'
 import { useKindParam } from '@/shared/hooks/useKindParam'
 import { lectureRoute } from '@/shared/utils/url'
-import { lectureToRemember } from './lastLecture'
+import { lectureToRemember } from '@/shared/utils/lastLecture'
 
 // The open lecture, derived from the route + ?kind, plus a navigate helper; an overview page selects none.
 export function useSelection() {

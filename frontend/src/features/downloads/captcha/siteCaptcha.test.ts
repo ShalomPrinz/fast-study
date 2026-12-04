@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { AuthStatus } from '@/features/downloads/services/autoDownloader'
+import type { AuthStatus } from '@/services/autoDownloader'
 import { captchaWait, createSiteCaptchaSolves } from './siteCaptcha'
 
 const base: AuthStatus = { connected: true, expired: false }

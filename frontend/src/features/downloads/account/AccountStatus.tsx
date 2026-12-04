@@ -7,7 +7,7 @@ import {
   disconnectAuth,
   isBlockedError,
   isReconnectError,
-} from '@/features/downloads/services/autoDownloader'
+} from '@/services/autoDownloader'
 import { useAccountPanelShown, useAuthStatus } from './AuthStatusContext'
 import {
   useMoodleLockState,

@@ -4,7 +4,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import type { AuthStatus } from '@/features/downloads/services/autoDownloader'
+import type { AuthStatus } from '@/services/autoDownloader'
 import CaptchaBanner from './CaptchaBanner'
 
 const { auth, showWindow, toastFailure } = vi.hoisted(() => ({
@@ -15,7 +15,7 @@ const { auth, showWindow, toastFailure } = vi.hoisted(() => ({
 vi.mock('@/features/downloads/account/AuthStatusContext', () => ({
   useAuthStatus: () => ({ status: auth.status }),
 }))
-vi.mock('@/features/downloads/services/autoDownloader', () => ({ showWindow }))
+vi.mock('@/services/autoDownloader', () => ({ showWindow }))
 vi.mock('@/shared/utils/failure', () => ({ toastFailure }))
 
 i18n.activate('en')

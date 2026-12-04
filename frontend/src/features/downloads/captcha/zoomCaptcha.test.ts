@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { SectionRun } from '@/features/downloads/services/downloadServer'
+import type { SectionRun } from '@/services/downloadServer'
 import { createCaptchaCatches, toastCaptchaSolved } from './zoomCaptcha'
 
 const { toast } = vi.hoisted(() => ({ toast: vi.fn() }))

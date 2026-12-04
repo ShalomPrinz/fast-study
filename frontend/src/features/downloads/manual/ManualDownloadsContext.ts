@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Kind } from '@/types'
-import type { UrlDownload } from '@/features/downloads/services/downloadServer'
+import type { UrlDownload } from '@/services/downloadServer'
 import type { StoredTarget } from './manualTarget'
 import { readSource, writeSource, type ManualSource } from './manualSource'
 

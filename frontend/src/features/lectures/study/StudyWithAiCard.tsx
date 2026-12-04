@@ -8,7 +8,7 @@ import { useAiProvider, useSettingsContext } from '@/shared/contexts/SettingsCon
 import Icon from '@/shared/components/Icon'
 import { isOutsidePress } from '@/shared/utils/tooltip'
 import Tooltip from '@/shared/components/Tooltip'
-import { AI_PROVIDER_IDS, AI_PROVIDERS, type AiProvider } from './aiChat'
+import { AI_PROVIDER_IDS, AI_PROVIDERS, type AiProvider } from '@/shared/utils/aiChat'
 import '@/styles/button.css'
 import './StudyWithAiCard.css'
 

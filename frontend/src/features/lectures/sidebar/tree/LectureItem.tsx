@@ -10,10 +10,10 @@ import {
   lectureTrack,
   recitationTrack,
   type TrackItem,
-} from '@/features/lectures/navigation/courseTree'
+} from '@/shared/utils/courseTree'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { isLectureRunning } from '@/features/lectures/rename/renameLock'
-import { holdsFile } from '@/features/lectures/study/lectureProgress'
+import { holdsFile } from '@/shared/utils/lectureProgress'
 import { trackProgress } from '@/features/lectures/study/studyProgress'
 import Icon from '@/shared/components/Icon'
 import InlineEditInput from '@/features/lectures/inline-edit/InlineEditInput'

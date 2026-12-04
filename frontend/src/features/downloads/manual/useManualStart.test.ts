@@ -15,7 +15,7 @@ const { downloadUrl, toast, settings } = vi.hoisted(() => ({
   toast: vi.fn(),
   settings: { moodleSite: 'https://moodle.example.ac.il' as string | null },
 }))
-vi.mock('@/features/downloads/services/downloadServer', () => ({ downloadUrl }))
+vi.mock('@/services/downloadServer', () => ({ downloadUrl }))
 vi.mock('@/services/toaster', () => ({ toast }))
 vi.mock('@/shared/contexts/SettingsContext', () => ({
   useSettingsContext: () => ({ settings }),

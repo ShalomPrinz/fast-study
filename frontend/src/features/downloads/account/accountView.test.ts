@@ -6,7 +6,7 @@ import {
   loginToast,
   siteSolveToasts,
 } from './accountView'
-import type { AuthStatus } from '@/features/downloads/services/autoDownloader'
+import type { AuthStatus } from '@/services/autoDownloader'
 
 const ok: AuthStatus = { connected: true, expired: false, phase: 'connected' }
 const pending: AuthStatus = { connected: false, expired: false, phase: 'pending' }

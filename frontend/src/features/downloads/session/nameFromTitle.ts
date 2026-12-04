@@ -1,5 +1,5 @@
 import type { Course, Kind } from '@/types'
-import { fallbackPrefix, sessionPrefix, suggestName } from '@/features/lectures/rename/nextName'
+import { fallbackPrefix, sessionPrefix, suggestName } from '@/shared/utils/nextName'
 
 const HEBREW_SUB = 'אבגדהוזחטי' // ordered, א -> 1 … י -> 10; later letters and final forms don't count
 

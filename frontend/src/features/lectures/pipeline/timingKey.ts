@@ -1,6 +1,6 @@
 import type { FileStatus, MaterialInfo, Step, TimingOperation } from '@/types'
 import { STEP_INPUT_FILE } from './pipeline'
-import { isMaterialsOnly } from '@/features/lectures/study/lectureProgress'
+import { isMaterialsOnly } from '@/shared/utils/lectureProgress'
 
 // The ETA bucket for a running step: its input file's size, except a summarize with no transcript
 // on a materials-only lecture, which the backend times as `summarize_materials` over the attached materials' bytes.

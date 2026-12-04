@@ -6,7 +6,12 @@ import { toastFailure } from '@/shared/utils/failure'
 import { setMaterialAttach } from '@/services/database'
 import { canOpenWith, openLectureFile, openLectureFileWith } from '@/services/open'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
-import { displayName, materialAttached, materialSupported, materialTooLarge } from './materials'
+import {
+  displayName,
+  materialAttached,
+  materialSupported,
+  materialTooLarge,
+} from '@/shared/utils/materials'
 import OpenWithMenu from './OpenWithMenu'
 import '@/styles/chip.css'
 import './MaterialChip.css'

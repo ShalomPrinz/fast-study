@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import type { Course, FileInfo, FileStatus, Lecture } from '@/types'
-import type { Item, Media } from '@/features/downloads/services/autoDownloader'
+import type { Item, Media } from '@/services/autoDownloader'
 import { resolveRow, useRowLocks } from './RowEditsContext'
 
 const EMPTY: FileInfo = { exists: false, size: null, mtime: null }

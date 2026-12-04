@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { ResolvedMedia } from '@/features/downloads/services/autoDownloader'
+import type { ResolvedMedia } from '@/services/autoDownloader'
 
 /** Record what a download (or its 422) proved an 'unknown' row to be, keyed by item ref. */
 export type ResolveMedia = (ref: string, media: ResolvedMedia) => void

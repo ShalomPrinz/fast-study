@@ -1,5 +1,5 @@
 import type { Course } from '@/types'
-import type { Item, Media } from '@/features/downloads/services/autoDownloader'
+import type { Item, Media } from '@/services/autoDownloader'
 import { materialSourceHeld, videoSourceHeld } from '@/features/downloads/existingItems'
 import { groupSections } from './sections'
 

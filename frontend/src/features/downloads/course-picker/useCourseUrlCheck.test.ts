@@ -7,7 +7,7 @@ import { RequestError } from '@/services/http'
 import { useCourseUrlCheck } from './useCourseUrlCheck'
 
 const { checkCourseUrl } = vi.hoisted(() => ({ checkCourseUrl: vi.fn() }))
-vi.mock('@/features/downloads/services/autoDownloader', async (importOriginal) => ({
+vi.mock('@/services/autoDownloader', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   checkCourseUrl,
 }))

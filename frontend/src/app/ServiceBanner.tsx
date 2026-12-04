@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { useAnyJobActive } from '@/features/downloads/jobs/DownloadJobsContext'
+import { useAnyJobActive } from '@/shared/contexts/DownloadJobsContext'
 import { useAnyRunActive } from '@/features/downloads/bulk/SectionRunsContext'
 import { runtimeBridge } from '@/services/runtime'
 import {

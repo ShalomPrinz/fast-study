@@ -4,12 +4,8 @@ import { isConnectionError } from '@/services/http'
 import { toastFailure } from '@/shared/utils/failure'
 import { useDownloadsActions } from '@/features/downloads/session/DownloadsSessionContext'
 import { useWithMoodleLock } from '@/features/downloads/moodle-lock/MoodleLockContext'
-import type { EnrolledCourses } from '@/features/downloads/services/autoDownloader'
-import {
-  fetchEnrolledCourses,
-  isBlockedError,
-  isReconnectError,
-} from '@/features/downloads/services/autoDownloader'
+import type { EnrolledCourses } from '@/services/autoDownloader'
+import { fetchEnrolledCourses, isBlockedError, isReconnectError } from '@/services/autoDownloader'
 import type { PickerList } from './pickerView'
 import { toastBlocked } from '@/features/downloads/downloadErrors'
 import { MoodleLockAbandoned } from '@/features/downloads/moodle-lock/moodleLock'

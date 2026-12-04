@@ -5,7 +5,7 @@ import {
   attachmentsChanged,
   displayName,
   type SupportedExtensions,
-} from './materials'
+} from '@/shared/utils/materials'
 
 export type MaterialIndicatorState = { text: string; cls: string }
 

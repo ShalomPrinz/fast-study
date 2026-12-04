@@ -1,5 +1,4 @@
 import type { FileName, FileStatus, Lecture, MaterialInfo, RemovableFile } from '@/types'
-import { PIPELINE } from '@/features/lectures/pipeline/pipeline'
 
 // The files map every rule below reads: a removed file counts as present, mirroring the
 // backend's `_mark_removed`, so a lecture stripped after its PDF never looks undone or materials-only.
@@ -68,22 +67,4 @@ export function stagePrereqMet(
 ): boolean {
   if (!stage.prereq || files[stage.prereq].exists) return true
   return stage.file === 'summary.md' && isMaterialsOnly(files, materials)
-}
-
-// Whether Run Remaining would do anything: the backend's `next_step` (the first enabled, non-skipped
-// step whose output is missing, none once complete) must exist and have its input, or the run fails.
-export function canRunRemaining(
-  files: FileStatus,
-  materials: MaterialInfo[],
-  driveEnabled: boolean,
-): boolean {
-  if (filesComplete(files, driveEnabled)) return false
-  const next = PIPELINE.find(
-    (p) =>
-      p.step &&
-      (driveEnabled || p.step !== 'drive') &&
-      !files[p.file].exists &&
-      !skippedStage(p.file, files, materials),
-  )
-  return !!next && stagePrereqMet(next, files, materials)
 }

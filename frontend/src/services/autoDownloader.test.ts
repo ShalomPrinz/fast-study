@@ -11,7 +11,6 @@ import {
   isReconnectError,
   isUnsupportedError,
 } from './autoDownloader'
-import { loginFailure } from '@/features/downloads/downloadErrors'
 
 const { reportConnectionError } = vi.hoisted(() => ({ reportConnectionError: vi.fn() }))
 vi.mock('@/services/toaster', () => ({ toast: vi.fn() }))
@@ -161,7 +160,7 @@ describe('a login the site refuses', () => {
     )
     const err = await completeAuth().catch((e) => e)
     expect(isUnsupportedError(err)).toBe(true)
-    expect(loginFailure(err)).toMatchObject({ code: 'moodle_site_unsupported', params })
+    expect(err).toMatchObject({ code: 'moodle_site_unsupported', params })
   })
 
   it('throws a bot challenge during login as a block, and leaves it and the rest to the caller', async () => {
@@ -174,8 +173,8 @@ describe('a login the site refuses', () => {
     )
     const err = await completeAuth().catch((e) => e)
     expect(err).toMatchObject({ name: 'BlockedError', challengeWindow: 'captcha' })
-    expect(loginFailure(err)).toBeNull()
-    expect(loginFailure(new RequestError('timed out', 'moodle_login_timeout'))).toBeNull()
+    expect(isUnsupportedError(err)).toBe(false)
+    expect(isUnsupportedError(new RequestError('timed out', 'moodle_login_timeout'))).toBe(false)
   })
 })
 

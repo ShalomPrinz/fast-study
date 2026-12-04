@@ -1,5 +1,5 @@
 import type { Kind } from '@/types'
-import { parseLectureNumber } from '@/features/lectures/rename/nextName'
+import { parseLectureNumber } from '@/shared/utils/nextName'
 
 const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true })
 

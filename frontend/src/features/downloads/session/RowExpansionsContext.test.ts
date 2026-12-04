@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import type { Item } from '@/features/downloads/services/autoDownloader'
+import type { Item } from '@/services/autoDownloader'
 import { IDLE_EXPAND, clearExpansions, expansionOf, patchExpansion } from './RowExpansionsContext'
 
 function child(ref: string): Item {

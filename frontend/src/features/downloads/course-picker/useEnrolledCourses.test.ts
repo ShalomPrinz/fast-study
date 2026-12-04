@@ -8,7 +8,7 @@ import { MoodleLockProvider } from '@/features/downloads/moodle-lock/MoodleLockC
 import { useEnrolledCourses } from './useEnrolledCourses'
 
 const { fetchEnrolledCourses } = vi.hoisted(() => ({ fetchEnrolledCourses: vi.fn() }))
-vi.mock('@/features/downloads/services/autoDownloader', async (importOriginal) => ({
+vi.mock('@/services/autoDownloader', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fetchEnrolledCourses,
 }))

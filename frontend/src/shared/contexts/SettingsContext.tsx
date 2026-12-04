@@ -1,7 +1,7 @@
 import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
 import { toAutoRun, type AutoRun, type Settings } from '@/services/settings'
-import { toAiProvider, type AiProvider } from '@/features/lectures/study/aiChat'
+import { toAiProvider, type AiProvider } from '@/shared/utils/aiChat'
 
 interface SettingsValue {
   settings: Settings | null
