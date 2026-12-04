@@ -4,8 +4,8 @@ import Icon from '@/shared/components/Icon'
 import { useAutoRun } from '@/shared/contexts/SettingsContext'
 import { ROUTES } from '@/shared/utils/routes'
 import type { Media } from '@/features/downloads/services/autoDownloader'
-import { mediaNote, noteLinksSettings } from './mediaNote'
-import type { MediaNote as Note } from './mediaNote'
+import { mediaNote, noteLinksSettings } from './noteKind'
+import type { MediaNote as Note } from './noteKind'
 import './MediaNote.css'
 
 // The hint under the media cards: what the chosen side holds and what downloading one sets off.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useCourseUrlCheck } from './useCourseUrlCheck'
-import { needsCheck } from './coursePicker'
+import { needsCheck } from './pickerView'
 import Tooltip from '@/shared/components/Tooltip'
 import CourseCheckFailure from './CourseCheckFailure'
 import '@/styles/source-row.css'

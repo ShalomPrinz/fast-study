@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
 import { useWithMoodleLock } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { checkCourseUrl } from '@/features/downloads/services/autoDownloader'
-import { checkFailure } from './coursePicker'
+import { checkFailure } from './pickerView'
 
 // One pasted course URL's check before it is saved. `check` answers whether to save; a refusal of any
 // kind — a busy lock included, since the user pressed it — is kept as `failure` for "Save anyway".

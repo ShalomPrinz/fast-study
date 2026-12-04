@@ -10,7 +10,7 @@ import {
   isBlockedError,
   isReconnectError,
 } from '@/features/downloads/services/autoDownloader'
-import type { PickerList } from './coursePicker'
+import type { PickerList } from './pickerView'
 import { toastBlocked } from '@/features/downloads/downloadErrors'
 import { MoodleLockAbandoned } from '@/features/downloads/moodle-lock/moodleLock'
 

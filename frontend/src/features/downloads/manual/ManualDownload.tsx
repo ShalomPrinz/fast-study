@@ -31,7 +31,7 @@ import ManualFileSource, { useRejectedDrop } from './ManualFileSource'
 import ManualImportList from './ManualImportList'
 import ManualImportAnnouncer from './ManualImportAnnouncer'
 import { hasResource, overwritesVideo } from '@/features/downloads/existingItems'
-import { manualStatus, matchCourse, suggestManualName } from './manualDownload'
+import { manualStatus, matchCourse, suggestManualName } from './manualTarget'
 import {
   manualFailureHeadline,
   moodleBusyMessage,

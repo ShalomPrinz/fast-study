@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Kind } from '@/types'
 import type { UrlDownload } from '@/features/downloads/services/downloadServer'
-import type { StoredTarget } from './manualDownload'
+import type { StoredTarget } from './manualTarget'
 import { readSource, writeSource, type ManualSource } from './manualSource'
 
 // One manual download this session: the body a retry re-posts, the job it currently follows, and

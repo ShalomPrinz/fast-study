@@ -323,7 +323,7 @@ load when a course is picked — on demand, never on launch.
 
 `NewView` (mounted per load, `key={loadKey}` from the session, so checks reset on every
 reload) lists the rows that are neither downloaded nor skipped, grouped by media (Videos, Materials, Assignments, Unknown) and then Moodle
-section, each section header with a select-all checkbox; `buildNewView` in `recordings/newView.ts` holds the rules. Every row keeps its
+section, each section header with a select-all checkbox; `buildNewView` in `recordings/recordingGroups.ts` holds the rules. Every row keeps its
 editable name, kind and target and starts checked; a sticky bar acts on exactly the checked rows:
 **Download selected (n)** (one course run — [BULK.md](BULK.md) §Course run) and **Mark selected as irrelevant**
 (`updateSkipped(course, { add })`).

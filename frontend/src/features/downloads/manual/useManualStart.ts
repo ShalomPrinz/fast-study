@@ -5,7 +5,7 @@ import {
   useWithMoodleLock,
 } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { rowLocked } from '@/features/downloads/moodle-lock/moodleLock'
-import { onMoodleSite, parseTarget } from './manualDownload'
+import { onMoodleSite, parseTarget } from './manualTarget'
 import { useSettingsContext } from '@/shared/contexts/SettingsContext'
 
 // The manual form's two Moodle-lock decisions, shared by Download and Retry: a link on the configured

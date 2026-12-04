@@ -15,7 +15,7 @@ import {
   needsCheck,
   pickerView,
   splitCourses,
-} from './coursePicker'
+} from './pickerView'
 
 const course = (id: number, past = false): EnrolledCourse => ({
   id,

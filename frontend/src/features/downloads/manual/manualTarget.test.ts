@@ -7,7 +7,7 @@ import {
   onMoodleSite,
   parseTarget,
   suggestManualName,
-} from './manualDownload'
+} from './manualTarget'
 
 function job(status: DownloadJob['status']): DownloadJob {
   return {

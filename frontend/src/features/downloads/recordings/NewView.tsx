@@ -28,8 +28,8 @@ import {
   showsSkipBanner,
   skippableRefs,
   toggleSection,
-} from './newView'
-import type { NewEntry } from './newView'
+} from './recordingGroups'
+import type { NewEntry } from './recordingGroups'
 import { courseRunId, sectionTitle, OTHER_LINKS_SECTION } from './sections'
 import { moodleBusyMessage } from '@/features/downloads/downloadErrors'
 import Tooltip from '@/shared/components/Tooltip'

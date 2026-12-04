@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import type { Course } from '@/types'
 import type { Item } from '@/features/downloads/services/autoDownloader'
-import type { NewViewInput } from './newView'
+import type { NewViewInput } from './recordingGroups'
 import {
   buildNewView,
   courseSubmitGated,
@@ -14,7 +14,7 @@ import {
   showsSkipBanner,
   skippableRefs,
   toggleSection,
-} from './newView'
+} from './recordingGroups'
 
 function item(ref: string, section: string, over: Partial<Item> = {}): Item {
   return {

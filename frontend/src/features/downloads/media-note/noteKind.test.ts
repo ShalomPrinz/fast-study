@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mediaNote, noteLinksSettings } from './mediaNote'
+import { mediaNote, noteLinksSettings } from './noteKind'
 
 describe('mediaNote', () => {
   it('follows AUTO_RUN on the video side', () => {
