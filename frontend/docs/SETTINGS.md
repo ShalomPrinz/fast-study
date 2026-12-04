@@ -28,7 +28,7 @@ edits them all, and the prerequisites and accounts both screens show.
 The model list comes from `GET /config/options` as `{id, name}` (the wall's dropdown and the Settings list show the name, stores the id; `modelDisplayName`, filled by every options fetch incl. `InitGate`'s at boot, swaps ids for names in `serviceErrors.ts` error params and `model_fallback` notices, an unmapped id staying raw), so a model the free tier does not serve can never be
 typed in and fail minutes later mid-pipeline.
 
-**Summary models** (`SummaryModelsField`, order rules in `utils/geminiOrder.ts`) is one ordered list: row 1 is `geminiModel`,
+**Summary models** (`SummaryModelsField`, order rules in `summary-models/geminiOrder.ts`) is one ordered list: row 1 is `geminiModel`,
 rows 2+ are `geminiFallbackModels` (`[]` = never switch, `null` = never saved). ▲/▼ reorder: the two rows slide into each other's place together (FLIP, 200ms, the clicked row on top; clicks mid-slide are ignored, reduced motion swaps instantly), the top row has no ▲ and the bottom no ▼ (slot kept empty, `visibility: hidden`), focus stays on the moved row's arrow (the other one when it is gone),
 ✕ removes (disabled on the last row, its `Tooltip` says why); each fallback row's place name carries a small badge with the previous row's number, the dashed rows under "Not used" add at the end. Never saved,
 `effectiveFallback` derives the rows as the backend does (auto-fallback unset/on: every other model after the main, wrapping; off: none),
@@ -37,7 +37,7 @@ and the first save writes the list explicitly; a change sends both fields whenev
 is read only for the derivation and never written. Selectors: `#summary-models`, `.summary-model-row[data-model-id]` with
 `.summary-model-up/-down/-remove`, `.summary-model-add[data-model-id]`.
 
-**Auto retry** (`AutoRetryField`, rules in `utils/autoRetry.ts`) is its own section: a switch plus "Number of
+**Auto retry** (`AutoRetryField`, rules in `auto-retry/autoRetry.ts`) is its own section: a switch plus "Number of
 retries" and "Minutes between retries", disabled while off. Unset reads as the defaults; the switch saves at once, the two
 boxes share one row and wait for the section's Approve (`ApproveRow` id `retry`, Enter approves). A box holds a whole number
 clamped to the range (`parseRetryInt`); empty or fractional text makes it NaN, so Approve stays disabled and a patch never
@@ -52,7 +52,7 @@ never caps a run the user starts. An unset value reads as the backend's own fall
 both ends agree on a fresh install.
 
 **Auto-remove deletes a finished lecture's video (and audio) from disk**, and saves differently from
-the rest of the page. Its section (`AutoRemoveField`, rules in `utils/autoRemove.ts`) has its own Apply,
+the rest of the page. Its section (`AutoRemoveField`, rules in `auto-remove/autoRemove.ts`) has its own Apply,
 enabled once it differs from the store and both values are chosen; checking the box always starts from
 video and no timing, and "after Drive" is disabled while the form's Drive toggle is off. A stored "after
 Drive" rule may stay saved beside Drive turned off, by design: it removes nothing until the rule changes
@@ -137,7 +137,7 @@ the options only resolve the model (`withOptions`), never resetting an edit. It 
 The form is read from the store (`formFromStore`) on load; a stored model the options no longer list reads as the first.
 **Saving.** There is no Save button. A change saves at once on its own: checkboxes, dropdowns, the summary-model list,
 the auto-retry switch, error reports and the privacy answer, the Drive toggle, a preset university. `autoPatch`
-(`utils/autosave.ts`) is `buildPatch` minus the held entries, so a patch holds only what changed. Typed or sensitive
+(`autosave/autosave.ts`) is `buildPatch` minus the held entries, so a patch holds only what changed. Typed or sensitive
 entries save through their own **Approve** (`ApproveRow`, hidden until the entry has an unsaved edit; Enter in its text box
 approves too): each API key, the data folder, the Drive folder, the two auto-retry numbers and a pasted university address. `approvePatch`
 stays empty while the entry is blank or invalid, so that field alone waits (Approve disabled, its hint shown; a blank data folder shows the red `Required` chip) while every
@@ -157,7 +157,7 @@ shared 880px measure): left is API keys, Storage, Google Drive; right is Downloa
 Appearance and behaviour, Disk space, Error reports. Each column stacks independently, so a section never changes column when
 another grows; below two 440px columns the grid collapses to one, left above right. DOM order is left then right, so match order
 reads column 1 then column 2. A search bar pinned between the header and the
-scrolling body (`SettingsSearchBar`, `useSettingsSearch`, matcher in `utils/settingsSearch.ts`) highlights every
+scrolling body (`SettingsSearchBar`, `useSettingsSearch`, matcher in `search/settingsSearch.ts`) highlights every
 case-insensitive match of the text rendered in the columns: titles, labels, hints, notes, buttons and every dropdown's option
 text, never input values, placeholders or modals. It is highlight only, nothing hides. Text is painted with the CSS Custom
 Highlight API (no `<mark>`, React's DOM untouched); a dropdown with a matching option counts once (its trigger's `data-options`) and the whole trigger is
@@ -171,14 +171,14 @@ A saved key shows an "a key is saved" placeholder; a blank key field is never se
 clear the stored key. The language applies the moment it is picked and reaches no save.
 
 **The data folder is guarded**:
-`utils/dataRootGuard.ts` reads the SSE-fed `RunnerStatusContext` and raises a `ConfirmModal` naming runs in flight, since a mid-run change splits a lecture across two roots.
+`data-root/dataRootGuard.ts` reads the SSE-fed `RunnerStatusContext` and raises a `ConfirmModal` naming runs in flight, since a mid-run change splits a lecture across two roots.
 Advisory only; the route also warns that a change re-points and never moves data. A key or a model cannot
 corrupt anything, so nothing else is checked.
 
 ## The first-run wall
 
 `app/InitGate.tsx` reads the store once at boot and shows either `features/settings/InitWall.tsx` or the
-app — no sidebar, no route, no way past. `isInitialized` (`utils/required.ts`) is the whole gate: both keys
+app — no sidebar, no route, no way past. `isInitialized` (`required.ts`) is the whole gate: both keys
 stored (where they can be, below) and a data folder. The university is asked but optional, so a user
 without a Moodle account still gets in; the downloads page nudges toward it instead ([DOWNLOADS.md](DOWNLOADS.md)).
 Nothing is preselected, since a wrong guess would sign a student in to someone else's Moodle. An
@@ -218,10 +218,10 @@ under the section heading. The keys stop counting in `missingEntries` and `isIni
 staying pure), or the wall would have no way past. A save stays safe: a blank key is never sent, and an
 unrendered list still holds the stored or default order.
 
-## Key validation — `components/ApiKeyField.tsx`
+## Key validation — `api-keys/ApiKeyField.tsx`
 
 Probes through `probeKey` on blur and paste, only when the value changed and is non-empty
-(`utils/keyStatus.ts`). An edit resets the probe memory — the sequence number, so an old probe cannot land
+(`api-keys/keyStatus.ts`). An edit resets the probe memory — the sequence number, so an old probe cannot land
 on new text, and the last-probed value, so retyping a rejected key asks again.
 
 `probeKey` answers `valid`, `rejected` or `unverified`, and every failure short of a verdict is
@@ -229,12 +229,12 @@ on new text, and the last-probed value, so retyping a rejected key asks again.
 The key-prefix mismatch is an instant offline warning in the same slot, overwritten by any probe result;
 prefixes are convention, not contract, so it never blocks.
 
-## The university — `components/MoodleSiteField.tsx`
+## The university — `moodle/MoodleSiteField.tsx`
 
-A `Select` of presets (`utils/moodleSites.ts`, frontend-only) plus "Other…", under a greyed "Choose your university…" row, which reveals a URL input
+A `Select` of presets (`moodle/moodleSites.ts`, frontend-only) plus "Other…", under a greyed "Choose your university…" row, which reveals a URL input
 and a plain-words hint on copying the address from the browser.
 Picking a preset or blurring the input calls `probeMoodleSite` (`POST /site/probe` on the auto-downloader),
-with `ApiKeyField`'s sequence-number and last-probed-value discipline (`utils/siteStatus.ts`). The status
+with `ApiKeyField`'s sequence-number and last-probed-value discipline (`moodle/siteStatus.ts`). The status
 slot reads `supported` (the canonical site), `unsupported` (the `moodle_site_unsupported` sentence for its
 `reason`) or `unverified` ("couldn't check", or "solve the captcha in the window that opened" when the probe's
 `challengeWindow` is `'captcha'`) or `invalid` (text that is no web address: danger tone, saves
@@ -259,7 +259,7 @@ read as cleared. The wall saves either at once; `/settings` saves only the "Choo
 through `saveSettings` (store, then auto's `/config`), chained so a quicker second pick never lands first,
 which makes Connect live at once. The rest of the form keeps its unsaved edits (`withSavedSite`).
 `unverified` waits: the wall for its Start, `/settings` for the University section's Approve. `/settings` does it in
-`hooks/useSiteSave.ts`, whose chain every save of the page joins, so saves land in the order made.
+`moodle/useSiteSave.ts`, whose chain every save of the page joins, so saves land in the order made.
 
 **Switching sites keeps the account.** The auto-downloader holds one session and keeps it across a switch:
 the chip reads not connected on any other site and connected again once its own site is picked back, with
@@ -278,7 +278,7 @@ blocks**: they reach neither `missingEntries` nor `isInitialized`.
   costs auto-download and Zoom capture only, and the copy says a hand-added video still becomes a summary.
   Only success is cached server-side, so **Check again** re-probes. The link is Chrome's: Edge ships with
   Windows, so only a machine missing both sees it. `detail` is English fine print, `dir="ltr"`.
-  The check lives in `hooks/useBrowserPrereq.ts`, so the wall can show its section only once a check
+  The check lives in `browser-prereq/useBrowserPrereq.ts`, so the wall can show its section only once a check
   says missing (then keeps it, so **Check again** answers in place); `/settings` always shows it.
 - **University account** (`MoodleAccountField`) — the downloads page's `AccountStatus`
   ([DOWNLOADS.md](DOWNLOADS.md)), with `--danger` retoned to neutral: red belongs on the page the session

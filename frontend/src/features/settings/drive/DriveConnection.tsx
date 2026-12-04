@@ -9,7 +9,7 @@ import { failureNode } from '@/shared/utils/failure'
 import '@/styles/button.css'
 import '@/styles/chip.css'
 import '@/styles/settings-form.css'
-import { driveStateOf } from '../utils/driveState'
+import { driveStateOf } from './driveState'
 import './DriveConnection.css'
 
 // The Google account summaries upload to. Failures fill the status slot, never a toast — the init

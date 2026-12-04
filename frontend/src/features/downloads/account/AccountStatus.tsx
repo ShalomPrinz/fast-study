@@ -15,7 +15,7 @@ import {
 } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { useUnreachable } from './useUnreachable'
 import { moodleLocked } from '@/features/downloads/moodle-lock/moodleLock'
-import { foreignSiteName } from '@/features/settings/utils/moodleSites'
+import { foreignSiteName } from '@/features/settings/moodle/moodleSites'
 import { isMoodleBusyError } from '@/services/http'
 import ConfirmModal from '@/shared/components/ConfirmModal'
 import Icon from '@/shared/components/Icon'

@@ -7,7 +7,7 @@ import {
   enterCommits,
   parseRetryInt,
   type AutoRetryForm,
-} from '../utils/autoRetry'
+} from './autoRetry'
 import '@/styles/settings-form.css'
 
 // A number box: an out-of-range integer reports its clamped value, an empty or fractional entry

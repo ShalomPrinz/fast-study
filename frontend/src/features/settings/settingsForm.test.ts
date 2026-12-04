@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import type { RunnerStatus } from '@/types'
 import { type Settings } from '@/services/settings'
 import { isInitialized, missingEntries, type RequiredInput } from './required'
-import { runsAtRisk } from './dataRootGuard'
+import { runsAtRisk } from '@/features/settings/data-root/dataRootGuard'
 
 const FILLED: RequiredInput = {
   geminiKey: 'AIzaabc',

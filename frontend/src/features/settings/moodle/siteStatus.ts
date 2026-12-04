@@ -1,6 +1,6 @@
 import type { SiteProbe } from '@/services/settings'
 import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
-import { shouldProbe } from './keyStatus'
+import { shouldProbe } from '@/features/settings/api-keys/keyStatus'
 
 // The one status the site field shows; `null` is "nothing probed since the last edit".
 export type SiteStatus =

@@ -8,7 +8,7 @@ import {
   withSavedSite,
   type SettingsForm,
 } from './patch'
-import { effectiveFallback } from './geminiOrder'
+import { effectiveFallback } from '@/features/settings/summary-models/geminiOrder'
 
 const STORED: Settings = {
   dataRoot: '/data',

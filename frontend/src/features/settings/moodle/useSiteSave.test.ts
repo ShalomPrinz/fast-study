@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import type { Settings } from '@/services/settings'
 import { useSiteSave } from './useSiteSave'
-import { accountView } from '../utils/moodleSites'
+import { accountView } from './moodleSites'
 
 const { saveSettings } = vi.hoisted(() => ({ saveSettings: vi.fn() }))
 vi.mock('@/services/settings', () => ({ saveSettings }))

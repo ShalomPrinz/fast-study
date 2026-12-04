@@ -4,8 +4,8 @@ import { probeMoodleSite } from '@/services/settings'
 import Select from '@/shared/components/Select'
 import ServiceError from '@/shared/components/ServiceError'
 import { useWithMoodleLock } from '@/features/downloads/moodle-lock/MoodleLockContext'
-import { choiceForSite, choosesNoSite, MOODLE_SITE_PRESETS, OTHER_SITE } from '../utils/moodleSites'
-import { savableSite, siteProber, type SiteStatus } from '../utils/siteStatus'
+import { choiceForSite, choosesNoSite, MOODLE_SITE_PRESETS, OTHER_SITE } from './moodleSites'
+import { savableSite, siteProber, type SiteStatus } from './siteStatus'
 import '@/styles/settings-form.css'
 
 interface Props {

@@ -8,7 +8,7 @@ import {
   type AutoRemoveApply,
   type AutoRemoveForm,
   type RemoveWhat,
-} from '../utils/autoRemove'
+} from './autoRemove'
 import '@/styles/settings-form.css'
 import '@/styles/button.css'
 import './AutoRemoveField.css'

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { ConfigOptions, Settings } from '@/services/settings'
-import { formFromStore } from './patch'
+import { formFromStore } from '@/features/settings/patch'
 import { approvePatch, approveVisible, autoPatch, mergeApproved } from './autosave'
 
 const STORED: Settings = {

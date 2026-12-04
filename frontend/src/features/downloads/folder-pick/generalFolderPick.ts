@@ -1,4 +1,4 @@
-import { createFolderPick, type PickFolder } from '@/features/settings/utils/folderPick'
+import { createFolderPick, type PickFolder } from '@/features/settings/data-root/folderPick'
 
 // Answers the popup's `folder:pick`: opens the dialog at the current folder and saves the choice.
 // A request while it is up is dropped, a cancel saves nothing, and any failure goes to `onError`.

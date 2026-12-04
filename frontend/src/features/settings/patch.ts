@@ -8,9 +8,21 @@ import {
   type SettingsPatch,
 } from '@/services/settings'
 import { toAiProvider, type AiProvider } from '@/features/lectures/study/aiChat'
-import { effectiveFallback, formModel, sameList } from './geminiOrder'
-import { autoRetryFromStore, autoRetryPatch, type AutoRetryForm } from './autoRetry'
-import { autoRemoveFromStore, autoRemovePatch, type AutoRemoveForm } from './autoRemove'
+import {
+  effectiveFallback,
+  formModel,
+  sameList,
+} from '@/features/settings/summary-models/geminiOrder'
+import {
+  autoRetryFromStore,
+  autoRetryPatch,
+  type AutoRetryForm,
+} from '@/features/settings/auto-retry/autoRetry'
+import {
+  autoRemoveFromStore,
+  autoRemovePatch,
+  type AutoRemoveForm,
+} from '@/features/settings/auto-remove/autoRemove'
 
 export interface SettingsForm {
   geminiApiKey: string

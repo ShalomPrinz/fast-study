@@ -1,5 +1,5 @@
 import type { JobSource } from '@/features/downloads/services/downloadServer'
-import { choiceForSite } from '@/features/settings/utils/moodleSites'
+import { choiceForSite } from '@/features/settings/moodle/moodleSites'
 
 export type StallWho = 'lemida' | 'university' | 'server'
 

@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { openExternalUrl } from '@/services/open'
 import Icon from '@/shared/components/Icon'
-import type { BrowserPrereqState } from '../hooks/useBrowserPrereq'
+import type { BrowserPrereqState } from './useBrowserPrereq'
 import '@/styles/button.css'
 import '@/styles/settings-form.css'
 import './BrowserPrereqField.css'

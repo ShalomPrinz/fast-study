@@ -56,7 +56,7 @@ There are no sub-services under `frontend/` — this is the only CLAUDE.md.
   `message`; adding a failure means a row there and one in [../docs/ERROR-CODES.md](../docs/ERROR-CODES.md),
   which `shared/i18n/errorCodeDrift.test.ts` holds in step with what the services emit.
 - Inside a feature, folders are sub-features (components, `.css`, logic, hooks and tests together), never file
-  types; shared logic sits at the feature root, `services/` is a service boundary ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §Folder layout).
+  types; shared logic sits at the feature root, `services/` is a service boundary ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §Folder layout). The small features that section names keep their existing layout until they need splitting.
 - UI lives in components, not contexts or hooks — those expose state and callbacks only.
 - Import via `@/` (`src/*`, set in `tsconfig.json` and `vite.config.ts`) for anything outside the current
   directory; siblings may be relative.

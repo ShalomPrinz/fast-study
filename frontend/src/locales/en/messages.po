@@ -140,7 +140,7 @@ msgid "{0, plural, other {# unsupported}}"
 msgstr "{0, plural, other {# unsupported}}"
 
 #. placeholder {0}: current + 1
-#: src/features/settings/components/SettingsSearchBar.tsx:76
+#: src/features/settings/search/SettingsSearchBar.tsx:76
 msgid "{0} / {count}"
 msgstr "{0} / {count}"
 
@@ -150,12 +150,12 @@ msgid "{0} already exists in {course}. Download again and overwrite?"
 msgstr "{0} already exists in {course}. Download again and overwrite?"
 
 #. placeholder {0}: provider.displayName
-#: src/features/settings/components/ApiKeyField.tsx:166
+#: src/features/settings/api-keys/ApiKeyField.tsx:166
 msgid "{0} API key"
 msgstr "{0} API key"
 
 #. placeholder {0}: state.browser
-#: src/features/settings/components/BrowserPrereqField.tsx:35
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:35
 msgid "{0} is installed — downloading is ready to use."
 msgstr "{0} is installed — downloading is ready to use."
 
@@ -168,7 +168,7 @@ msgid "{0} of {1} studied"
 msgstr "{0} of {1} studied"
 
 #. placeholder {0}: provider.displayName
-#: src/features/settings/components/ApiKeyField.tsx:127
+#: src/features/settings/api-keys/ApiKeyField.tsx:127
 msgid "{0} rejected this key. Generate a new one in its console."
 msgstr "{0} rejected this key. Generate a new one in its console."
 
@@ -218,7 +218,7 @@ msgstr "{course} · assignment {assignment}"
 msgid "{course} · merged PDF {name}"
 msgstr "{course} · merged PDF {name}"
 
-#: src/features/settings/components/AutoRemoveSummary.tsx:29
+#: src/features/settings/auto-remove/AutoRemoveSummary.tsx:29
 msgid "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 msgstr "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 
@@ -242,7 +242,7 @@ msgstr "{effectiveName} may split into parts that overwrite existing {existing} 
 msgid "{ext, select, undefined {{url} is a web page, not a file. Open it in a browser and download it yourself.} other {{url} is a {ext} file, not a video. Open it in a browser and download it yourself.}}"
 msgstr "{ext, select, undefined {{url} is a web page, not a file. Open it in a browser and download it yourself.} other {{url} is a {ext} file, not a video. Open it in a browser and download it yourself.}}"
 
-#: src/features/settings/components/AutoRemoveSummary.tsx:38
+#: src/features/settings/auto-remove/AutoRemoveSummary.tsx:38
 msgid "{failed, plural, one {Couldn't remove the files of # lecture.} other {Couldn't remove the files of # lectures.}}"
 msgstr "{failed, plural, one {Couldn't remove the files of # lecture.} other {Couldn't remove the files of # lectures.}}"
 
@@ -312,7 +312,7 @@ msgstr "{lecture} already exists in {course}. Download again and overwrite?"
 msgid "{lectures, plural, one {in # lecture} other {in # lectures}}"
 msgstr "{lectures, plural, one {in # lecture} other {in # lectures}}"
 
-#: src/features/settings/components/AutoRemoveSummary.tsx:20
+#: src/features/settings/auto-remove/AutoRemoveSummary.tsx:20
 msgid "{locked, plural, one {# lecture was skipped: a file is open in another program. Close it and press Apply under “Disk space” again.} other {# lectures were skipped: a file is open in another program. Close it and press Apply under “Disk space” again.}}"
 msgstr "{locked, plural, one {# lecture was skipped: a file is open in another program. Close it and press Apply under “Disk space” again.} other {# lectures were skipped: a file is open in another program. Close it and press Apply under “Disk space” again.}}"
 
@@ -426,7 +426,7 @@ msgstr "{reason, select, not_moodle {This address isn't a Moodle site. Check it 
 msgid "{remaining, plural, one {Show # more} other {Show # more}}"
 msgstr "{remaining, plural, one {Show # more} other {Show # more}}"
 
-#: src/features/settings/components/AutoRemoveSummary.tsx:11
+#: src/features/settings/auto-remove/AutoRemoveSummary.tsx:11
 msgid "{removed, plural, =0 {No lecture had files to remove.} one {Removed files from # lecture.} other {Removed files from # lectures.}}"
 msgstr "{removed, plural, =0 {No lecture had files to remove.} one {Removed files from # lecture.} other {Removed files from # lectures.}}"
 
@@ -503,7 +503,7 @@ msgstr "{withSource} courses with a source"
 msgid "+ Add course"
 msgstr "+ Add course"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:147
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:147
 msgid "<0>University website</0> — access is limited to the content of the courses you chose, and is read-only."
 msgstr "<0>University website</0> — access is limited to the content of the courses you chose, and is read-only."
 
@@ -539,7 +539,7 @@ msgstr "A finished summary is waiting to upload, and FastStudy has no permission
 msgid "A font the PDF needs is missing."
 msgstr "A font the PDF needs is missing."
 
-#: src/features/settings/components/ApiKeyField.tsx:196
+#: src/features/settings/api-keys/ApiKeyField.tsx:196
 msgid "A key is saved — type to replace it"
 msgstr "A key is saved — type to replace it"
 
@@ -547,7 +547,7 @@ msgstr "A key is saved — type to replace it"
 msgid "A lecture running now would save some files in the old folder and the rest in the new one."
 msgstr "A lecture running now would save some files in the old folder and the rest in the new one."
 
-#: src/features/settings/components/CourseStructureField.tsx:44
+#: src/features/settings/course-structure/CourseStructureField.tsx:44
 msgid "A lectures-only course lists its recitations among its lectures, and everything you add to it is a lecture. Nothing already saved moves."
 msgstr "A lectures-only course lists its recitations among its lectures, and everything you add to it is a lecture. Nothing already saved moves."
 
@@ -579,7 +579,7 @@ msgstr "A run is in progress on this lecture"
 msgid "A section is waiting for a passcode"
 msgstr "A section is waiting for a passcode"
 
-#: src/features/settings/components/AutoRetryField.tsx:79
+#: src/features/settings/auto-retry/AutoRetryField.tsx:79
 msgid "A summary or assignment step that fails on a temporary Gemini problem runs again on its own, and you can cancel the wait. A used-up daily quota is never retried."
 msgstr "A summary or assignment step that fails on a temporary Gemini problem runs again on its own, and you can cancel the wait. A used-up daily quota is never retried."
 
@@ -614,11 +614,11 @@ msgstr "Add lecture"
 msgid "Add recitation"
 msgstr "Add recitation"
 
-#: src/features/settings/components/AutoRemoveField.tsx:35
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:35
 msgid "After the PDF is created"
 msgstr "After the PDF is created"
 
-#: src/features/settings/components/AutoRemoveField.tsx:36
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:36
 msgid "After the PDF is uploaded to Drive"
 msgstr "After the PDF is uploaded to Drive"
 
@@ -711,12 +711,12 @@ msgstr "API keys"
 msgid "Appearance and behaviour"
 msgstr "Appearance and behaviour"
 
-#: src/features/settings/components/AutoRemoveField.tsx:146
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:146
 msgid "Apply"
 msgstr "Apply"
 
 #: src/features/lectures/rename/RenamableTitle.tsx:38
-#: src/features/settings/components/ApproveRow.tsx:40
+#: src/features/settings/autosave/ApproveRow.tsx:40
 msgid "Approve"
 msgstr "Approve"
 
@@ -770,7 +770,7 @@ msgstr "Audio only"
 msgid "Auto changing to another model: {from} to {to}."
 msgstr "Auto changing to another model: {from} to {to}."
 
-#: src/features/settings/components/AutoRemoveField.tsx:64
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:64
 msgid "Auto-remove files from computer"
 msgstr "Auto-remove files from computer"
 
@@ -805,7 +805,7 @@ msgstr "Available once you choose course material or generate a guide."
 msgid "Back"
 msgstr "Back"
 
-#: src/features/settings/components/ApiKeyField.tsx:61
+#: src/features/settings/api-keys/ApiKeyField.tsx:61
 msgid "Back in the key window, click \"Create key\"."
 msgstr "Back in the key window, click \"Create key\"."
 
@@ -813,15 +813,15 @@ msgstr "Back in the key window, click \"Create key\"."
 msgid "Back to {openName}"
 msgstr "Back to {openName}"
 
-#: src/features/settings/utils/moodleSites.ts:13
+#: src/features/settings/moodle/moodleSites.ts:13
 msgid "Bar-Ilan University"
 msgstr "Bar-Ilan University"
 
-#: src/features/settings/utils/moodleSites.ts:18
+#: src/features/settings/moodle/moodleSites.ts:18
 msgid "Ben-Gurion University"
 msgstr "Ben-Gurion University"
 
-#: src/features/settings/components/BrowserPrereqField.tsx:54
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:54
 msgid "Browser for downloading recordings"
 msgstr "Browser for downloading recordings"
 
@@ -928,11 +928,11 @@ msgstr "Change in Settings"
 msgid "Change the data folder while lectures are being processed?"
 msgstr "Change the data folder while lectures are being processed?"
 
-#: src/features/settings/components/BrowserPrereqField.tsx:98
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:98
 msgid "Check again"
 msgstr "Check again"
 
-#: src/features/settings/components/DriveConnection.tsx:95
+#: src/features/settings/drive/DriveConnection.tsx:95
 msgid "checking Drive…"
 msgstr "checking Drive…"
 
@@ -955,9 +955,9 @@ msgstr "Checking the university site…"
 #: src/features/downloads/account/AccountStatus.tsx:148
 #: src/features/downloads/course-picker/AddCoursePanel.tsx:130
 #: src/features/downloads/course-picker/CourseUrlPaste.tsx:78
-#: src/features/settings/components/ApiKeyField.tsx:123
-#: src/features/settings/components/BrowserPrereqField.tsx:33
-#: src/features/settings/components/MoodleSiteField.tsx:89
+#: src/features/settings/api-keys/ApiKeyField.tsx:123
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:33
+#: src/features/settings/moodle/MoodleSiteField.tsx:89
 msgid "Checking…"
 msgstr "Checking…"
 
@@ -1000,24 +1000,24 @@ msgstr "Choose an .mp4 file first"
 msgid "Choose app"
 msgstr "Choose app"
 
-#: src/features/settings/components/DataRootField.tsx:85
-#: src/features/settings/components/DataRootField.tsx:89
+#: src/features/settings/data-root/DataRootField.tsx:85
+#: src/features/settings/data-root/DataRootField.tsx:89
 msgid "Choose folder"
 msgstr "Choose folder"
 
-#: src/features/settings/components/AutoRemoveField.tsx:127
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:127
 msgid "Choose when the files are removed."
 msgstr "Choose when the files are removed."
 
-#: src/features/settings/utils/autoRemove.ts:115
+#: src/features/settings/auto-remove/autoRemove.ts:115
 msgid "Choose when to remove the files first"
 msgstr "Choose when to remove the files first"
 
-#: src/features/settings/utils/autoRemove.ts:113
+#: src/features/settings/auto-remove/autoRemove.ts:113
 msgid "Choose when to remove the video"
 msgstr "Choose when to remove the video"
 
-#: src/features/settings/utils/autoRemove.ts:114
+#: src/features/settings/auto-remove/autoRemove.ts:114
 msgid "Choose when to remove the video and audio"
 msgstr "Choose when to remove the video and audio"
 
@@ -1025,7 +1025,7 @@ msgstr "Choose when to remove the video and audio"
 msgid "Choose your browser:"
 msgstr "Choose your browser:"
 
-#: src/features/settings/components/MoodleAccountField.tsx:38
+#: src/features/settings/moodle/MoodleAccountField.tsx:38
 msgid "Choose your university above to connect its account."
 msgstr "Choose your university above to connect its account."
 
@@ -1037,23 +1037,23 @@ msgstr "Choose your university in <0>Settings</0> to download from Moodle."
 msgid "Choose your university in Settings first"
 msgstr "Choose your university in Settings first"
 
-#: src/features/settings/components/MoodleSiteField.tsx:125
+#: src/features/settings/moodle/MoodleSiteField.tsx:125
 msgid "Choose your university…"
 msgstr "Choose your university…"
 
-#: src/features/settings/components/ApiKeyField.tsx:62
+#: src/features/settings/api-keys/ApiKeyField.tsx:62
 msgid "Click \"Copy key\" and paste the key here."
 msgstr "Click \"Copy key\" and paste the key here."
 
-#: src/features/settings/components/ApiKeyField.tsx:72
+#: src/features/settings/api-keys/ApiKeyField.tsx:72
 msgid "Click \"Copy\" and paste the key here. Groq shows the key only once, so copy it before you close the window."
 msgstr "Click \"Copy\" and paste the key here. Groq shows the key only once, so copy it before you close the window."
 
-#: src/features/settings/components/ApiKeyField.tsx:58
+#: src/features/settings/api-keys/ApiKeyField.tsx:58
 msgid "Click \"Create API key\"."
 msgstr "Click \"Create API key\"."
 
-#: src/features/settings/components/ApiKeyField.tsx:70
+#: src/features/settings/api-keys/ApiKeyField.tsx:70
 msgid "Click \"Create API Key\"."
 msgstr "Click \"Create API Key\"."
 
@@ -1070,11 +1070,11 @@ msgstr "Click \"Load unpacked\". In the window that opens, paste the folder path
 msgid "Click \"Open chat\" to study this lecture with {provider}."
 msgstr "Click \"Open chat\" to study this lecture with {provider}."
 
-#: src/features/settings/components/ApiKeyField.tsx:67
+#: src/features/settings/api-keys/ApiKeyField.tsx:67
 msgid "Click <0>Get a key</0> and sign in with Google or your email."
 msgstr "Click <0>Get a key</0> and sign in with Google or your email."
 
-#: src/features/settings/components/ApiKeyField.tsx:55
+#: src/features/settings/api-keys/ApiKeyField.tsx:55
 msgid "Click <0>Get a key</0> and sign in with your Google account."
 msgstr "Click <0>Get a key</0> and sign in with your Google account."
 
@@ -1125,18 +1125,18 @@ msgstr "Compile"
 msgid "Complete"
 msgstr "Complete"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:222
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:222
 msgctxt "privacy policy"
 msgid "Confirm"
 msgstr "Confirm"
 
-#: src/features/settings/components/ErrorReportsField.tsx:53
+#: src/features/settings/privacy/ErrorReportsField.tsx:53
 msgctxt "privacy policy"
 msgid "Confirmed ✓"
 msgstr "Confirmed ✓"
 
 #: src/features/downloads/account/AccountStatus.tsx:231
-#: src/features/settings/components/DriveConnection.tsx:129
+#: src/features/settings/drive/DriveConnection.tsx:129
 msgid "Connect"
 msgstr "Connect"
 
@@ -1157,15 +1157,15 @@ msgstr "Connect your university account first"
 msgid "Connecting again needs a full login in a browser window, including two-step verification."
 msgstr "Connecting again needs a full login in a browser window, including two-step verification."
 
-#: src/features/settings/components/DriveConnection.tsx:127
+#: src/features/settings/drive/DriveConnection.tsx:127
 msgid "Connecting Drive…"
 msgstr "Connecting Drive…"
 
-#: src/features/settings/components/DriveConnection.tsx:129
+#: src/features/settings/drive/DriveConnection.tsx:129
 msgid "connecting…"
 msgstr "connecting…"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:197
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:197
 msgid "Contact"
 msgstr "Contact"
 
@@ -1372,7 +1372,7 @@ msgstr "Course name…"
 msgid "Course overview"
 msgstr "Course overview"
 
-#: src/features/settings/components/CourseStructureField.tsx:30
+#: src/features/settings/course-structure/CourseStructureField.tsx:30
 msgid "Course structure"
 msgstr "Course structure"
 
@@ -1461,11 +1461,11 @@ msgstr "Current PDF"
 msgid "Current recitation"
 msgstr "Current recitation"
 
-#: src/features/settings/components/DataRootField.tsx:53
+#: src/features/settings/data-root/DataRootField.tsx:53
 msgid "Data folder"
 msgstr "Data folder"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:226
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:226
 msgctxt "privacy policy"
 msgid "Decline"
 msgstr "Decline"
@@ -1481,7 +1481,7 @@ msgstr "Discard all edits"
 
 #: src/features/downloads/account/AccountStatus.tsx:190
 #: src/features/downloads/account/AccountStatus.tsx:212
-#: src/features/settings/components/DriveConnection.tsx:117
+#: src/features/settings/drive/DriveConnection.tsx:117
 msgid "Disconnect"
 msgstr "Disconnect"
 
@@ -1489,7 +1489,7 @@ msgstr "Disconnect"
 msgid "Disconnect the university account?"
 msgstr "Disconnect the university account?"
 
-#: src/features/settings/components/DriveConnection.tsx:115
+#: src/features/settings/drive/DriveConnection.tsx:115
 msgid "Disconnecting Drive…"
 msgstr "Disconnecting Drive…"
 
@@ -1498,7 +1498,7 @@ msgid "Disconnecting the account…"
 msgstr "Disconnecting the account…"
 
 #: src/features/downloads/account/AccountStatus.tsx:212
-#: src/features/settings/components/DriveConnection.tsx:117
+#: src/features/settings/drive/DriveConnection.tsx:117
 msgid "disconnecting…"
 msgstr "disconnecting…"
 
@@ -1628,15 +1628,15 @@ msgstr "Downloads to a folder"
 msgid "Drive"
 msgstr "Drive"
 
-#: src/features/settings/components/DriveConnection.tsx:113
+#: src/features/settings/drive/DriveConnection.tsx:113
 msgid "Drive connected"
 msgstr "Drive connected"
 
-#: src/features/settings/components/DriveFields.tsx:45
+#: src/features/settings/drive/DriveFields.tsx:45
 msgid "Drive folder name"
 msgstr "Drive folder name"
 
-#: src/features/settings/components/AutoRemoveField.tsx:137
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:137
 msgid "Drive upload isn't saved yet. Approve the Drive folder first."
 msgstr "Drive upload isn't saved yet. Approve the Drive folder first."
 
@@ -1656,11 +1656,11 @@ msgstr "Drop the .mp4 to upload it"
 msgid "Each course shows the lectures, recitations and assignments you downloaded to it."
 msgstr "Each course shows the lectures, recitations and assignments you downloaded to it."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:154
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:154
 msgid "Each service handles the data under its own privacy policy, and your API keys are stored encrypted on this computer."
 msgstr "Each service handles the data under its own privacy policy, and your API keys are stored encrypted on this computer."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:193
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:193
 msgid "Each time it starts, FastStudy checks GitHub for a new version."
 msgstr "Each time it starts, FastStudy checks GitHub for a new version."
 
@@ -1727,8 +1727,8 @@ msgstr "Enter the zoom passcode for this recording"
 msgid "Enter whole numbers within the allowed range first"
 msgstr "Enter whole numbers within the allowed range first"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:171
 #: src/features/settings/InitWall.tsx:298
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:171
 #: src/features/settings/SettingsView.tsx:646
 msgid "Error reports"
 msgstr "Error reports"
@@ -1749,7 +1749,7 @@ msgstr "Estimating…"
 msgid "Every attached material is empty, so there is nothing to summarize. Replace them and try again."
 msgstr "Every attached material is empty, so there is nothing to summarize. Replace them and try again."
 
-#: src/features/settings/components/DataRootField.tsx:63
+#: src/features/settings/data-root/DataRootField.tsx:63
 msgid "Every course, lecture, video and summary is stored here. Use a folder on this computer that is not synced to the cloud."
 msgstr "Every course, lecture, video and summary is stored here. Use a folder on this computer that is not synced to the cloud."
 
@@ -1761,7 +1761,7 @@ msgstr "Every overview is already generated. Re-run one from its own row."
 msgid "Everything here is already downloading or queued"
 msgstr "Everything here is already downloading or queued"
 
-#: src/features/settings/components/DataRootField.tsx:105
+#: src/features/settings/data-root/DataRootField.tsx:105
 msgid "Everything stays on this computer. FastStudy has no servers of its own and keeps no copy of your lectures or summaries."
 msgstr "Everything stays on this computer. FastStudy has no servers of its own and keeps no copy of your lectures or summaries."
 
@@ -1831,7 +1831,7 @@ msgstr "Failed to save summary"
 msgid "Failed to save the course's source URL"
 msgstr "Failed to save the course's source URL"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:131
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:131
 msgid "FastStudy asks only for the <0><1>{DRIVE_SCOPE}</1></0> permission, which gives it access only to the specific Google Drive files you use with this app — in practice, the summary PDFs it uploads."
 msgstr "FastStudy asks only for the <0><1>{DRIVE_SCOPE}</1></0> permission, which gives it access only to the specific Google Drive files you use with this app — in practice, the summary PDFs it uploads."
 
@@ -1843,27 +1843,27 @@ msgstr "FastStudy can't save into {folder}. Choose another folder."
 msgid "FastStudy couldn't reach your files. Try again."
 msgstr "FastStudy couldn't reach your files. Try again."
 
-#: src/features/settings/components/MoodleSiteField.tsx:162
+#: src/features/settings/moodle/MoodleSiteField.tsx:162
 msgid "FastStudy finds your recordings on your university's Moodle site. If it isn't listed, choose \"Other…\" and paste the address of its Moodle."
 msgstr "FastStudy finds your recordings on your university's Moodle site. If it isn't listed, choose \"Other…\" and paste the address of its Moodle."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:103
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:103
 msgid "FastStudy privacy policy"
 msgstr "FastStudy privacy policy"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:106
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:106
 msgid "FastStudy runs on your computer. Your lectures, transcripts and summaries stay in the folder you chose. There are no accounts, ads or usage tracking, and nothing is sold."
 msgstr "FastStudy runs on your computer. Your lectures, transcripts and summaries stay in the folder you chose. There are no accounts, ads or usage tracking, and nothing is sold."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:116
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:116
 msgid "FastStudy sends data only to services you set up yourself:"
 msgstr "FastStudy sends data only to services you set up yourself:"
 
-#: src/features/settings/components/MoodleAccountField.tsx:49
+#: src/features/settings/moodle/MoodleAccountField.tsx:49
 msgid "FastStudy signs in to <0>{host}</0> with this account to find and fetch recordings. You can connect it later."
 msgstr "FastStudy signs in to <0>{host}</0> with this account to find and fetch recordings. You can connect it later."
 
-#: src/features/settings/components/BrowserPrereqField.tsx:72
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:72
 msgid "FastStudy uses Google Chrome or Microsoft Edge to fetch recordings from your course site. Turning a video into a summary doesn't need it."
 msgstr "FastStudy uses Google Chrome or Microsoft Edge to fetch recordings from your course site. Turning a video into a summary doesn't need it."
 
@@ -1871,7 +1871,7 @@ msgstr "FastStudy uses Google Chrome or Microsoft Edge to fetch recordings from 
 msgid "FastStudy uses two free services: one turns the recording into text, the other writes the summary. Both need a key of your own, and both are free to create."
 msgstr "FastStudy uses two free services: one turns the recording into text, the other writes the summary. Both need a key of your own, and both are free to create."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:160
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:160
 msgid "FastStudy's use and transfer of information received from Google APIs will adhere to the <0>Google API Services User Data Policy</0>, including the Limited Use requirements."
 msgstr "FastStudy's use and transfer of information received from Google APIs will adhere to the <0>Google API Services User Data Policy</0>, including the Limited Use requirements."
 
@@ -1907,7 +1907,7 @@ msgstr "Finish"
 msgid "finish login in the browser window"
 msgstr "finish login in the browser window"
 
-#: src/features/settings/components/DriveConnection.tsx:101
+#: src/features/settings/drive/DriveConnection.tsx:101
 msgid "finish signing in to Google"
 msgstr "finish signing in to Google"
 
@@ -1916,11 +1916,11 @@ msgid "Finish signing in to Google in the browser tab that opened."
 msgstr "Finish signing in to Google in the browser tab that opened."
 
 #. placeholder {0}: status.site
-#: src/features/settings/components/MoodleSiteField.tsx:92
+#: src/features/settings/moodle/MoodleSiteField.tsx:92
 msgid "Found your university's Moodle: <0>{0}</0>"
 msgstr "Found your university's Moodle: <0>{0}</0>"
 
-#: src/features/settings/components/AutoRemoveField.tsx:67
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:67
 msgid "Frees up disk space once a lecture is finished. The transcript, the summary and the PDF are always kept."
 msgstr "Frees up disk space once a lecture is finished. The transcript, the summary and the PDF are always kept."
 
@@ -1958,7 +1958,7 @@ msgstr "Gemini didn't answer how to crop the images."
 msgid "Gemini didn't say where the images are in the slides, so they were not cropped."
 msgstr "Gemini didn't say where the images are in the slides, so they were not cropped."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:123
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:123
 msgid "Gemini gets the transcript and any materials you add, to write the summary."
 msgstr "Gemini gets the transcript and any materials you add, to write the summary."
 
@@ -2007,11 +2007,11 @@ msgstr "Generating from {stepLabel} step will rebuild:"
 msgid "Generating…"
 msgstr "Generating…"
 
-#: src/features/settings/components/ApiKeyField.tsx:60
+#: src/features/settings/api-keys/ApiKeyField.tsx:60
 msgid "Give the project any name and click \"Create project\"."
 msgstr "Give the project any name and click \"Create project\"."
 
-#: src/features/settings/components/DriveConnection.tsx:83
+#: src/features/settings/drive/DriveConnection.tsx:83
 msgid "Google account"
 msgstr "Google account"
 
@@ -2024,7 +2024,7 @@ msgstr "Google Drive"
 msgid "Google Drive can't be connected: a file FastStudy needs is missing from {path}."
 msgstr "Google Drive can't be connected: a file FastStudy needs is missing from {path}."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:128
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:128
 msgid "Google Drive gets the summary PDF, and only if you turned Drive upload on."
 msgstr "Google Drive gets the summary PDF, and only if you turned Drive upload on."
 
@@ -2032,7 +2032,7 @@ msgstr "Google Drive gets the summary PDF, and only if you turned Drive upload o
 msgid "Google Drive is not connected. Connect it in Settings."
 msgstr "Google Drive is not connected. Connect it in Settings."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:120
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:120
 msgid "Groq gets a lecture's audio to transcribe it."
 msgstr "Groq gets a lecture's audio to transcribe it."
 
@@ -2044,7 +2044,7 @@ msgstr "Groq's rate limit was reached, so this step was not attempted."
 msgid "Groq's rate limit was reached. Try again in a few minutes."
 msgstr "Groq's rate limit was reached. Try again in a few minutes."
 
-#: src/features/settings/utils/moodleSites.ts:15
+#: src/features/settings/moodle/moodleSites.ts:15
 msgid "Hebrew University"
 msgstr "Hebrew University"
 
@@ -2061,7 +2061,7 @@ msgstr "Hints and a direction of thought for each question, without solving it"
 msgid "Home"
 msgstr "Home"
 
-#: src/features/settings/components/ApiKeyField.tsx:137
+#: src/features/settings/api-keys/ApiKeyField.tsx:137
 msgid "How do I get a key?"
 msgstr "How do I get a key?"
 
@@ -2097,11 +2097,11 @@ msgstr "I'm working on this assignment and want to understand it in depth, not j
 "\n"
 "To start, reply with a single sentence asking me to paste the question I want to work on, or to attach the assignment file or text. After that, help me work through it in depth."
 
-#: src/features/settings/components/SummaryModelsField.tsx:27
+#: src/features/settings/summary-models/SummaryModelsField.tsx:27
 msgid "If <0/> is busy"
 msgstr "If <0/> is busy"
 
-#: src/features/settings/components/SummaryModelsField.tsx:32
+#: src/features/settings/summary-models/SummaryModelsField.tsx:32
 msgid "If <0/> is busy too"
 msgstr "If <0/> is busy too"
 
@@ -2126,7 +2126,7 @@ msgstr "In {effectiveName}"
 msgid "In course"
 msgstr "In course"
 
-#: src/features/settings/components/ApiKeyField.tsx:59
+#: src/features/settings/api-keys/ApiKeyField.tsx:59
 msgid "In the project list, choose \"Create project\"."
 msgstr "In the project list, choose \"Create project\"."
 
@@ -2134,7 +2134,7 @@ msgstr "In the project list, choose \"Create project\"."
 msgid "In the side pane of the page, turn on the \"Developer mode\" switch. If the pane is hidden because the window is narrow, click the ☰ menu at the top corner of the page to show it. A row of new buttons appears."
 msgstr "In the side pane of the page, turn on the \"Developer mode\" switch. If the pane is hidden because the window is narrow, click the ☰ menu at the top corner of the page to show it. A row of new buttons appears."
 
-#: src/features/settings/components/BrowserPrereqField.tsx:66
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:66
 msgid "Install Chrome"
 msgstr "Install Chrome"
 
@@ -2147,7 +2147,7 @@ msgstr "Intuition Guide"
 msgid "Intuition Guide — {assignment}"
 msgstr "Intuition Guide — {assignment}"
 
-#: src/features/settings/components/SummaryModelsField.tsx:129
+#: src/features/settings/summary-models/SummaryModelsField.tsx:129
 msgid "It starts with the top model. If that one is busy, it moves on to the next. The arrows change the order."
 msgstr "It starts with the top model. If that one is busy, it moves on to the next. The arrows change the order."
 
@@ -2155,7 +2155,7 @@ msgstr "It starts with the top model. If that one is busy, it moves on to the ne
 msgid "just this lecture"
 msgstr "just this lecture"
 
-#: src/features/settings/components/SummaryModelsField.tsx:162
+#: src/features/settings/summary-models/SummaryModelsField.tsx:162
 msgid "Keep at least one model."
 msgstr "Keep at least one model."
 
@@ -2163,11 +2163,11 @@ msgstr "Keep at least one model."
 msgid "Keep my edits"
 msgstr "Keep my edits"
 
-#: src/features/settings/components/ApiKeyField.tsx:125
+#: src/features/settings/api-keys/ApiKeyField.tsx:125
 msgid "Key verified"
 msgstr "Key verified"
 
-#: src/features/settings/components/LanguageField.tsx:19
+#: src/features/settings/LanguageField.tsx:19
 #: src/shared/sidebar/LanguageSwitcher.tsx:23
 msgid "Language"
 msgstr "Language"
@@ -2224,15 +2224,15 @@ msgstr "Lectures"
 msgid "Lectures {0}-{1}"
 msgstr "Lectures {0}-{1}"
 
-#: src/features/settings/components/CourseStructureField.tsx:38
+#: src/features/settings/course-structure/CourseStructureField.tsx:38
 msgid "Lectures and recitations"
 msgstr "Lectures and recitations"
 
-#: src/features/settings/components/CourseStructureField.tsx:39
+#: src/features/settings/course-structure/CourseStructureField.tsx:39
 msgid "Lectures only, in every course"
 msgstr "Lectures only, in every course"
 
-#: src/features/settings/components/CourseStructureField.tsx:40
+#: src/features/settings/course-structure/CourseStructureField.tsx:40
 msgid "Lectures only, in the courses I choose"
 msgstr "Lectures only, in the courses I choose"
 
@@ -2343,7 +2343,7 @@ msgstr "Merged summaries"
 msgid "Merged summary title"
 msgstr "Merged summary title"
 
-#: src/features/settings/components/AutoRetryField.tsx:106
+#: src/features/settings/auto-retry/AutoRetryField.tsx:106
 msgid "Minutes between retries"
 msgstr "Minutes between retries"
 
@@ -2366,11 +2366,11 @@ msgstr "More actions"
 msgid "Move"
 msgstr "Move"
 
-#: src/features/settings/components/SummaryModelsField.tsx:156
+#: src/features/settings/summary-models/SummaryModelsField.tsx:156
 msgid "Move down"
 msgstr "Move down"
 
-#: src/features/settings/components/SummaryModelsField.tsx:147
+#: src/features/settings/summary-models/SummaryModelsField.tsx:147
 msgid "Move up"
 msgstr "Move up"
 
@@ -2426,7 +2426,7 @@ msgstr "Newer version available"
 msgid "Next"
 msgstr "Next"
 
-#: src/features/settings/components/SettingsSearchBar.tsx:50
+#: src/features/settings/search/SettingsSearchBar.tsx:50
 msgid "Next match"
 msgstr "Next match"
 
@@ -2438,11 +2438,11 @@ msgstr "No"
 msgid "No assignments found."
 msgstr "No assignments found."
 
-#: src/features/settings/components/AutoRemoveField.tsx:46
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:46
 msgid "No changes to apply"
 msgstr "No changes to apply"
 
-#: src/features/settings/components/BrowserPrereqField.tsx:37
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:37
 msgid "No Chrome or Edge found on this computer."
 msgstr "No Chrome or Edge found on this computer."
 
@@ -2454,7 +2454,7 @@ msgstr "No Chrome or Edge was found on this computer. Install Chrome and try aga
 msgid "No Chrome window is waiting on a captcha anymore."
 msgstr "No Chrome window is waiting on a captcha anymore."
 
-#: src/features/settings/components/CourseStructureField.tsx:79
+#: src/features/settings/course-structure/CourseStructureField.tsx:79
 msgid "No courses yet."
 msgstr "No courses yet."
 
@@ -2494,11 +2494,11 @@ msgstr "No lectures yet. Add one from Downloads, or add a course manually."
 msgid "No login is in progress. Connect again."
 msgstr "No login is in progress. Connect again."
 
-#: src/features/settings/components/SettingsSearchBar.tsx:76
+#: src/features/settings/search/SettingsSearchBar.tsx:76
 msgid "No matches"
 msgstr "No matches"
 
-#: src/features/settings/components/SettingsSearchBar.tsx:49
+#: src/features/settings/search/SettingsSearchBar.tsx:49
 msgid "No matches to step through"
 msgstr "No matches to step through"
 
@@ -2574,13 +2574,13 @@ msgstr "None"
 msgid "None chosen — only the assignment files will be used."
 msgstr "None chosen — only the assignment files will be used."
 
-#: src/features/settings/components/ErrorReportsField.tsx:57
+#: src/features/settings/privacy/ErrorReportsField.tsx:57
 msgctxt "privacy policy"
 msgid "Not confirmed yet"
 msgstr "Not confirmed yet"
 
 #: src/features/downloads/account/AccountStatus.tsx:223
-#: src/features/settings/components/DriveConnection.tsx:125
+#: src/features/settings/drive/DriveConnection.tsx:125
 msgid "not connected"
 msgstr "not connected"
 
@@ -2605,7 +2605,7 @@ msgstr "Not queued"
 msgid "Not sent to Gemini"
 msgstr "Not sent to Gemini"
 
-#: src/features/settings/components/SummaryModelsField.tsx:179
+#: src/features/settings/summary-models/SummaryModelsField.tsx:179
 msgid "Not used — tap to add"
 msgstr "Not used — tap to add"
 
@@ -2647,7 +2647,7 @@ msgstr "Nothing was found to analyze in this course."
 msgid "Now running"
 msgstr "Now running"
 
-#: src/features/settings/components/AutoRetryField.tsx:90
+#: src/features/settings/auto-retry/AutoRetryField.tsx:90
 msgid "Number of retries"
 msgstr "Number of retries"
 
@@ -2660,7 +2660,7 @@ msgstr "Once a lecture is processed, its summary appears on this page."
 msgid "Only .mp4 files are allowed"
 msgstr "Only .mp4 files are allowed"
 
-#: src/features/settings/components/ErrorReportsField.tsx:36
+#: src/features/settings/privacy/ErrorReportsField.tsx:36
 msgid "Only technical error details are sent, never your files or keys. It's anonymous, and it helps us improve FastStudy."
 msgstr "Only technical error details are sent, never your files or keys. It's anonymous, and it helps us improve FastStudy."
 
@@ -2752,7 +2752,7 @@ msgstr "Open the first lecture you haven't finished yet"
 msgid "Open the first recitation you haven't finished yet"
 msgstr "Open the first recitation you haven't finished yet"
 
-#: src/features/settings/components/DriveConnection.tsx:104
+#: src/features/settings/drive/DriveConnection.tsx:104
 msgid "Open the sign-in page"
 msgstr "Open the sign-in page"
 
@@ -2764,7 +2764,7 @@ msgstr "Open the university site in your browser and solve the captcha there, th
 msgid "Open with…"
 msgstr "Open with…"
 
-#: src/features/settings/components/MoodleSiteField.tsx:137
+#: src/features/settings/moodle/MoodleSiteField.tsx:137
 msgid "Open your university's Moodle (the site with your courses and lecture recordings) in the browser, copy the address from the bar at the top, and paste it here."
 msgstr "Open your university's Moodle (the site with your courses and lecture recordings) in the browser, copy the address from the bar at the top, and paste it here."
 
@@ -2790,7 +2790,7 @@ msgstr "Other"
 msgid "Other links"
 msgstr "Other links"
 
-#: src/features/settings/components/MoodleSiteField.tsx:131
+#: src/features/settings/moodle/MoodleSiteField.tsx:131
 msgid "Other…"
 msgstr "Other…"
 
@@ -2894,15 +2894,15 @@ msgstr "Pipeline steps"
 msgid "Pitfalls"
 msgstr "Pitfalls"
 
-#: src/features/settings/components/SettingsSearchBar.tsx:48
+#: src/features/settings/search/SettingsSearchBar.tsx:48
 msgid "Previous match"
 msgstr "Previous match"
 
-#: src/features/settings/components/ErrorReportsField.tsx:49
+#: src/features/settings/privacy/ErrorReportsField.tsx:49
 msgid "Privacy policy"
 msgstr "Privacy policy"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:200
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:200
 msgid "Questions go to the project's GitHub issues page: <0>github.com/ShalomPrinz/fast-study/issues</0>"
 msgstr "Questions go to the project's GitHub issues page: <0>github.com/ShalomPrinz/fast-study/issues</0>"
 
@@ -3069,8 +3069,8 @@ msgstr "Replace the existing video in \"{0}\"?"
 msgid "Replay tutorial"
 msgstr "Replay tutorial"
 
-#: src/features/settings/components/DataRootField.tsx:58
-#: src/features/settings/components/DriveFields.tsx:49
+#: src/features/settings/data-root/DataRootField.tsx:58
+#: src/features/settings/drive/DriveFields.tsx:49
 msgid "Required"
 msgstr "Required"
 
@@ -3130,7 +3130,7 @@ msgstr "Retry"
 msgid "Retry ✗"
 msgstr "Retry ✗"
 
-#: src/features/settings/components/AutoRetryField.tsx:74
+#: src/features/settings/auto-retry/AutoRetryField.tsx:74
 msgid "Retry automatically when Gemini is busy or unreachable"
 msgstr "Retry automatically when Gemini is busy or unreachable"
 
@@ -3190,11 +3190,11 @@ msgstr "Save anyway"
 msgid "Save as"
 msgstr "Save as"
 
-#: src/features/settings/components/AutoRemoveField.tsx:42
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:42
 msgid "Save the Drive upload first"
 msgstr "Save the Drive upload first"
 
-#: src/features/settings/components/SaveStatus.tsx:11
+#: src/features/settings/autosave/SaveStatus.tsx:11
 msgid "Saved"
 msgstr "Saved"
 
@@ -3202,7 +3202,7 @@ msgstr "Saved"
 msgid "Saved to {lecture}"
 msgstr "Saved to {lecture}"
 
-#: src/features/settings/components/CourseStructureField.tsx:87
+#: src/features/settings/course-structure/CourseStructureField.tsx:87
 msgid "Saving the change…"
 msgstr "Saving the change…"
 
@@ -3223,7 +3223,7 @@ msgstr "Saving your settings…"
 msgid "Saving…"
 msgstr "Saving…"
 
-#: src/features/settings/components/ApiKeyField.tsx:153
+#: src/features/settings/api-keys/ApiKeyField.tsx:153
 msgid "Screenshot of {name}, step {step}"
 msgstr "Screenshot of {name}, step {step}"
 
@@ -3231,11 +3231,11 @@ msgstr "Screenshot of {name}, step {step}"
 msgid "Screenshot of step {step}"
 msgstr "Screenshot of step {step}"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:215
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:215
 msgid "Scroll to the end of the policy first"
 msgstr "Scroll to the end of the policy first"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:212
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:212
 msgid "Scroll to the end to confirm."
 msgstr "Scroll to the end to confirm."
 
@@ -3243,8 +3243,8 @@ msgstr "Scroll to the end to confirm."
 msgid "Search"
 msgstr "Search"
 
-#: src/features/settings/components/SettingsSearchBar.tsx:68
-#: src/features/settings/components/SettingsSearchBar.tsx:69
+#: src/features/settings/search/SettingsSearchBar.tsx:68
+#: src/features/settings/search/SettingsSearchBar.tsx:69
 msgid "Search settings"
 msgstr "Search settings"
 
@@ -3290,7 +3290,7 @@ msgstr "Send {name} to Gemini"
 msgid "Send {name} to Gemini with the summary"
 msgstr "Send {name} to Gemini with the summary"
 
-#: src/features/settings/components/ErrorReportsField.tsx:33
+#: src/features/settings/privacy/ErrorReportsField.tsx:33
 msgid "Send error reports"
 msgstr "Send error reports"
 
@@ -3332,7 +3332,7 @@ msgstr "Show in folder"
 msgid "Show more"
 msgstr "Show more"
 
-#: src/features/settings/components/ApiKeyField.tsx:151
+#: src/features/settings/api-keys/ApiKeyField.tsx:151
 msgid "Show screenshot"
 msgstr "Show screenshot"
 
@@ -3408,7 +3408,7 @@ msgstr "Starting this clip…"
 msgid "Starting…"
 msgstr "Starting…"
 
-#: src/features/settings/components/SummaryModelsField.tsx:24
+#: src/features/settings/summary-models/SummaryModelsField.tsx:24
 msgid "Starts with this"
 msgstr "Starts with this"
 
@@ -3456,7 +3456,7 @@ msgstr "Submitting the passcode…"
 msgid "Summaries"
 msgstr "Summaries"
 
-#: src/features/settings/components/DriveConnection.tsx:87
+#: src/features/settings/drive/DriveConnection.tsx:87
 msgid "Summaries upload to this account's Drive. Connecting opens a Google sign-in page in your browser, and you can do it later."
 msgstr "Summaries upload to this account's Drive. Connecting opens a Google sign-in page in your browser, and you can do it later."
 
@@ -3492,7 +3492,7 @@ msgstr "summary did not use {name}"
 msgid "summary did not use any material"
 msgstr "summary did not use any material"
 
-#: src/features/settings/components/SummaryModelsField.tsx:125
+#: src/features/settings/summary-models/SummaryModelsField.tsx:125
 msgid "Summary models"
 msgstr "Summary models"
 
@@ -3516,7 +3516,7 @@ msgstr "Switch on a file or choose course material first"
 msgid "Switch to the new Gemini model?"
 msgstr "Switch to the new Gemini model?"
 
-#: src/features/settings/components/SummaryModelsField.tsx:166
+#: src/features/settings/summary-models/SummaryModelsField.tsx:166
 msgid "Take out of the list"
 msgstr "Take out of the list"
 
@@ -3526,7 +3526,7 @@ msgstr "Take out of the list"
 msgid "Taking longer than expected · {0} · longest recorded: {1}"
 msgstr "Taking longer than expected · {0} · longest recorded: {1}"
 
-#: src/features/settings/utils/moodleSites.ts:16
+#: src/features/settings/moodle/moodleSites.ts:16
 msgid "Technion"
 msgstr "Technion"
 
@@ -3606,7 +3606,7 @@ msgstr "The course download is waiting for a passcode"
 msgid "The course's assignments. Each assignment can take several files."
 msgstr "The course's assignments. Each assignment can take several files."
 
-#: src/features/settings/components/CourseStructureField.tsx:51
+#: src/features/settings/course-structure/CourseStructureField.tsx:51
 msgid "The courses appear once the change is saved."
 msgstr "The courses appear once the change is saved."
 
@@ -3658,7 +3658,7 @@ msgstr "The file “{file}” couldn't be read."
 msgid "The files weren't removed. Press Apply under “Disk space” to try again."
 msgstr "The files weren't removed. Press Apply under “Disk space” to try again."
 
-#: src/features/settings/components/DriveFields.tsx:60
+#: src/features/settings/drive/DriveFields.tsx:60
 msgid "The folder in your Drive that summaries are uploaded into. It is created if it does not exist yet."
 msgstr "The folder in your Drive that summaries are uploaded into. It is created if it does not exist yet."
 
@@ -3674,7 +3674,7 @@ msgstr "The following files will be deleted:"
 msgid "The following files will be re-generated:"
 msgstr "The following files will be re-generated:"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:139
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:139
 msgid "The Google access token is stored only on your computer and is never sent to FastStudy's author, who receives no Google user data. You can disconnect Drive in Settings, which deletes the token, or revoke access in your <0>Google account permissions</0>."
 msgstr "The Google access token is stored only on your computer and is never sent to FastStudy's author, who receives no Google user data. You can disconnect Drive in Settings, which deletes the token, or revoke access in your <0>Google account permissions</0>."
 
@@ -3845,7 +3845,7 @@ msgstr "The university site is busy with another request. Try again in a moment.
 msgid "The university site is refusing requests right now. Wait a few minutes, then press “Try again”."
 msgstr "The university site is refusing requests right now. Wait a few minutes, then press “Try again”."
 
-#: src/features/settings/components/MoodleSiteField.tsx:100
+#: src/features/settings/moodle/MoodleSiteField.tsx:100
 msgid "The university site wants you to solve a captcha. Solve it in the window that opened. You can still save the site."
 msgstr "The university site wants you to solve a captcha. Solve it in the window that opened. You can still save the site."
 
@@ -3902,7 +3902,7 @@ msgstr "These won't start until you run them."
 msgid "They'll no longer show under New, but stay listed under All."
 msgstr "They'll no longer show under New, but stay listed under All."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:113
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:113
 msgid "Third-party services"
 msgstr "Third-party services"
 
@@ -3914,7 +3914,7 @@ msgstr "This applies only to work that starts on its own: a video you drop in or
 msgid "This cannot be undone."
 msgstr "This cannot be undone."
 
-#: src/features/settings/components/SecureStorageNotice.tsx:11
+#: src/features/settings/SecureStorageNotice.tsx:11
 msgid "This computer can't keep API keys safely, so they can't be saved here. Everything else on this screen works as usual."
 msgstr "This computer can't keep API keys safely, so they can't be saved here. Everything else on this screen works as usual."
 
@@ -3928,7 +3928,7 @@ msgstr "This course has no summaries yet."
 
 #. placeholder {0}: provider.displayName
 #. placeholder {1}: provider.keyPrefix
-#: src/features/settings/components/ApiKeyField.tsx:131
+#: src/features/settings/api-keys/ApiKeyField.tsx:131
 msgid "This doesn't look like a {0} key — those start with {1}. You can still save it."
 msgstr "This doesn't look like a {0} key — those start with {1}. You can still save it."
 
@@ -3948,7 +3948,7 @@ msgstr "This Google Drive file is not shared publicly, or was removed. Open it i
 msgid "This image won't appear in the PDF. Use a figure from the figures/ folder."
 msgstr "This image won't appear in the PDF. Use a figure from the figures/ folder."
 
-#: src/features/settings/components/MoodleSiteField.tsx:103
+#: src/features/settings/moodle/MoodleSiteField.tsx:103
 msgid "This isn't a web address. Copy the address from your browser's address bar."
 msgstr "This isn't a web address. Copy the address from your browser's address bar."
 
@@ -3964,7 +3964,7 @@ msgstr "This lecture's video is no longer available in BIU's video store."
 msgid "This lecture's video isn't a downloadable MP4 file."
 msgstr "This lecture's video isn't a downloadable MP4 file."
 
-#: src/features/settings/components/DataRootField.tsx:112
+#: src/features/settings/data-root/DataRootField.tsx:112
 msgid "This only changes where the app looks — it never moves your files. The old folder stays as it is, and choosing it again brings everything back."
 msgstr "This only changes where the app looks — it never moves your files. The old folder stays as it is, and choosing it again brings everything back."
 
@@ -4049,7 +4049,7 @@ msgstr "Transcript"
 msgid "Try again"
 msgstr "Try again"
 
-#: src/features/settings/components/AutoRetryField.tsx:61
+#: src/features/settings/auto-retry/AutoRetryField.tsx:61
 msgid "Turn on automatic retries first"
 msgstr "Turn on automatic retries first"
 
@@ -4062,8 +4062,8 @@ msgctxt "edge"
 msgid "Turn on Developer mode"
 msgstr "Turn on Developer mode"
 
-#: src/features/settings/components/AutoRemoveField.tsx:101
-#: src/features/settings/components/AutoRemoveField.tsx:118
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:101
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:118
 msgid "Turn on the Google Drive upload above to choose this."
 msgstr "Turn on the Google Drive upload above to choose this."
 
@@ -4075,20 +4075,20 @@ msgstr "Tutorial"
 msgid "Type"
 msgstr "Type"
 
-#: src/features/settings/components/ApiKeyField.tsx:71
+#: src/features/settings/api-keys/ApiKeyField.tsx:71
 msgid "Type any name (for example FastStudy) and click \"Submit\"."
 msgstr "Type any name (for example FastStudy) and click \"Submit\"."
 
-#: src/features/settings/components/SettingsSearchBar.tsx:49
+#: src/features/settings/search/SettingsSearchBar.tsx:49
 msgid "Type in the search box first"
 msgstr "Type in the search box first"
 
 #: src/features/downloads/tabs/DownloadsTabs.tsx:16
-#: src/features/settings/components/MoodleSiteField.tsx:116
+#: src/features/settings/moodle/MoodleSiteField.tsx:116
 msgid "University"
 msgstr "University"
 
-#: src/features/settings/components/MoodleAccountField.tsx:33
+#: src/features/settings/moodle/MoodleAccountField.tsx:33
 msgid "University account"
 msgstr "University account"
 
@@ -4117,7 +4117,7 @@ msgstr "Unsupported"
 msgid "Update ready"
 msgstr "Update ready"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:190
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:190
 msgid "Updates"
 msgstr "Updates"
 
@@ -4133,7 +4133,7 @@ msgstr "Updating PDF…"
 msgid "Upload again"
 msgstr "Upload again"
 
-#: src/features/settings/components/DriveFields.tsx:29
+#: src/features/settings/drive/DriveFields.tsx:29
 msgid "Upload finished summaries to Google Drive"
 msgstr "Upload finished summaries to Google Drive"
 
@@ -4163,11 +4163,11 @@ msgstr "Use your university account, the browser extension, or a link."
 
 #: src/features/downloads/rows/RecordingRow.tsx:58
 #: src/features/lectures/pipeline/pipeline.ts:18
-#: src/features/settings/components/AutoRemoveField.tsx:31
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:31
 msgid "Video"
 msgstr "Video"
 
-#: src/features/settings/components/AutoRemoveField.tsx:32
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:32
 msgid "Video and audio"
 msgstr "Video and audio"
 
@@ -4184,7 +4184,7 @@ msgstr "Video link"
 msgid "Videos"
 msgstr "Videos"
 
-#: src/features/settings/components/AutoRemoveField.tsx:48
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:48
 msgid "Wait for the page to finish saving"
 msgstr "Wait for the page to finish saving"
 
@@ -4213,19 +4213,19 @@ msgstr "Waiting for the supported file types"
 msgid "waiting for you to solve the captcha"
 msgstr "waiting for you to solve the captcha"
 
-#: src/features/settings/components/BrowserPrereqField.tsx:39
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:39
 msgid "We couldn't check right now."
 msgstr "We couldn't check right now."
 
-#: src/features/settings/components/ApiKeyField.tsx:129
+#: src/features/settings/api-keys/ApiKeyField.tsx:129
 msgid "We couldn't check this key right now. You can still save it."
 msgstr "We couldn't check this key right now. You can still save it."
 
-#: src/features/settings/components/MoodleSiteField.tsx:101
+#: src/features/settings/moodle/MoodleSiteField.tsx:101
 msgid "We couldn't check this site right now. You can still save it."
 msgstr "We couldn't check this site right now. You can still save it."
 
-#: src/features/settings/components/AutoRemoveField.tsx:79
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:79
 msgid "What to remove"
 msgstr "What to remove"
 
@@ -4237,11 +4237,11 @@ msgstr "What to show"
 msgid "When a new video arrives"
 msgstr "When a new video arrives"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:174
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:174
 msgid "When something fails, FastStudy sends a report to Sentry. It contains the error, where in the code it happened, the app version, your operating system and the end of the app's log. <0>Folder paths, Hebrew text, your user and computer names and API keys are removed before it's sent. Your API keys always stay encrypted on your computer, are sent only to the service that issued them, and are never sent to any other external service.</0> Reports are used only to fix bugs, and Sentry keeps them for a limited time. You can turn them off at any time in Settings, and nothing more is sent from that moment on."
 msgstr "When something fails, FastStudy sends a report to Sentry. It contains the error, where in the code it happened, the app version, your operating system and the end of the app's log. <0>Folder paths, Hebrew text, your user and computer names and API keys are removed before it's sent. Your API keys always stay encrypted on your computer, are sent only to the service that issued them, and are never sent to any other external service.</0> Reports are used only to fix bugs, and Sentry keeps them for a limited time. You can turn them off at any time in Settings, and nothing more is sent from that moment on."
 
-#: src/features/settings/components/AutoRemoveField.tsx:95
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:95
 msgid "When to remove"
 msgstr "When to remove"
 
@@ -4257,11 +4257,11 @@ msgstr "Where to keep everything"
 msgid "Whole word only"
 msgstr "Whole word only"
 
-#: src/features/settings/components/DriveFields.tsx:32
+#: src/features/settings/drive/DriveFields.tsx:32
 msgid "With this off, a lecture is done once its PDF is ready. If you turn it back on, every lecture that finished meanwhile counts as unfinished, and all of them will upload."
 msgstr "With this off, a lecture is done once its PDF is ready. If you turn it back on, every lecture that finished meanwhile counts as unfinished, and all of them will upload."
 
-#: src/features/settings/components/BrowserPrereqField.tsx:83
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:83
 msgid "Without one, FastStudy can't fetch recordings from your course site and can't capture a Zoom recording. Everything else works as usual — add a video yourself and it still becomes a summary. Install Chrome with the link above, then check again."
 msgstr "Without one, FastStudy can't fetch recordings from your course site and can't capture a Zoom recording. Everything else works as usual — add a video yourself and it still becomes a summary. Install Chrome with the link above, then check again."
 
@@ -4281,7 +4281,7 @@ msgstr "Works only for video links, and only if they open without signing in."
 msgid "Yes"
 msgstr "Yes"
 
-#: src/features/settings/components/MoodleAccountField.tsx:43
+#: src/features/settings/moodle/MoodleAccountField.tsx:43
 msgid "You can connect the account once your university is saved."
 msgstr "You can connect the account once your university is saved."
 
@@ -4325,7 +4325,7 @@ msgstr "Your university account can't open that course. It may not exist, or you
 msgid "Your university session expired. Reconnect your account."
 msgstr "Your university session expired. Reconnect your account."
 
-#: src/features/settings/components/MoodleSiteField.tsx:148
+#: src/features/settings/moodle/MoodleSiteField.tsx:148
 msgid "Your university's Moodle address"
 msgstr "Your university's Moodle address"
 

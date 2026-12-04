@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { paint, scan, scrollToMatch, type DomMatch } from '../utils/searchDom'
-import { stepMatch } from '../utils/settingsSearch'
+import { paint, scan, scrollToMatch, type DomMatch } from './searchDom'
+import { stepMatch } from './settingsSearch'
 
 // Highlights a query across the text under `rootRef`, keeps its matches current as that DOM changes,
 // and scrolls to the one in focus. Highlight only: nothing hides.

@@ -6,7 +6,7 @@ import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import Tooltip from '@/shared/components/Tooltip'
 import Select from '@/shared/components/Select'
 import { toastFailure } from '@/shared/utils/failure'
-import { checklistState } from '../utils/courseStructure'
+import { checklistState } from './courseStructure'
 import '@/styles/settings-form.css'
 import './CourseStructureField.css'
 

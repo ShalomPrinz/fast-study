@@ -21,7 +21,10 @@ A primitive lives in its sub-feature folder until a second feature needs it, the
 
 ## Folder layout
 
-Inside a feature, folders are sub-features (vertical slices), never file types. The rules:
+Inside a feature, folders are sub-features (vertical slices), never file types. The exception is a feature small
+enough to read whole — `merged-pdfs/`, `search/`, `course-overview/`, `runner/`, `tour/`, `extension/` — which keeps
+its few files flat or in its existing folders; one that grows enough to need splitting gets sub-features, not more
+type folders. The rules:
 
 1. A sub-feature folder holds its components, their `.css`, their pure-logic `.ts`, hooks, contexts and tests side by side, so one piece of UI is edited in one folder.
 2. Logic or a context used by several sub-features of the feature lives at the feature root, or in a named folder for a concern the whole feature shares (`downloads/session/`). Logic used by one sub-feature lives in it.
@@ -30,7 +33,7 @@ Inside a feature, folders are sub-features (vertical slices), never file types. 
 5. Import with `@/` for anything outside the current directory, relative for siblings.
 6. Filenames in one folder must differ by more than case (`CaptchaBanner.tsx` beside `captchaBanner.ts` breaks on a case-insensitive checkout).
 
-`features/downloads/` is the worked example: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus `services/` and the root files only the view or several sub-features share.
+`features/downloads/` is the worked example: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus `services/` and the root files only the view or several sub-features share. `features/lectures/` and `features/settings/` follow the same shape; `settings/` has one folder per settings field family (`api-keys/`, `data-root/`, `moodle/`, `summary-models/`, `drive/`, `privacy/`, ...) beside `SettingsView`, `InitWall` and the form logic (`patch`, `required`) both share.
 
 **UI belongs in components.** Contexts and hooks hold state and expose callbacks; they never render toasts
 and never import `react-toastify`. A context that must surface a message takes a `sendUpdate(kind,
@@ -240,11 +243,11 @@ inline and the menu is absent; below, `open-pdf` appears only once the ⋮ menu 
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------- |
 | `init-wall`                   | —                                                                                                                        | `features/settings/InitWall.tsx`                  | the first-run wall's root                       |
 | `init-wall-submit`            | —                                                                                                                        | `features/settings/InitWall.tsx`                  | its save button (`disabled` until complete)     |
-| `api-key-input`               | `data-provider`: `gemini` \| `groq`                                                                                      | `features/settings/components/ApiKeyField`        | a key input, wall and `/settings`               |
-| `api-key-status`              | `data-provider`; `data-status`: `prefix` \| `checking` \| `valid` \| `rejected` \| `unverified`, absent when blank       | `features/settings/components/ApiKeyField`        | that key's probe line                           |
-| `data-root-input`             | —                                                                                                                        | `features/settings/components/DataRootField`      | the data folder input, wall and `/settings`     |
-| `browser-prereq`              | `data-status`: `checking` \| `available` \| `missing` \| `unknown`; `data-channel`: `chrome` \| `msedge` when available  | `features/settings/components/BrowserPrereqField` | the browser prerequisite; on the wall only once missing |
-| `browser-prereq-install-link` | —                                                                                                                        | `features/settings/components/BrowserPrereqField` | the install link, rendered only when missing    |
+| `api-key-input`               | `data-provider`: `gemini` \| `groq`                                                                                      | `features/settings/api-keys/ApiKeyField`        | a key input, wall and `/settings`               |
+| `api-key-status`              | `data-provider`; `data-status`: `prefix` \| `checking` \| `valid` \| `rejected` \| `unverified`, absent when blank       | `features/settings/api-keys/ApiKeyField`        | that key's probe line                           |
+| `data-root-input`             | —                                                                                                                        | `features/settings/data-root/DataRootField`      | the data folder input, wall and `/settings`     |
+| `browser-prereq`              | `data-status`: `checking` \| `available` \| `missing` \| `unknown`; `data-channel`: `chrome` \| `msedge` when available  | `features/settings/browser-prereq/BrowserPrereqField` | the browser prerequisite; on the wall only once missing |
+| `browser-prereq-install-link` | —                                                                                                                        | `features/settings/browser-prereq/BrowserPrereqField` | the install link, rendered only when missing    |
 | `lecture`                     | `data-course`, `data-lecture`; `data-kind`: `lecture` \| `recitation`                                                    | `features/lectures/sidebar/tree/LectureItem`      | a tree pane lecture row                         |
 | `lecture-view`                | `data-course`, `data-lecture`, `data-kind`                                                                               | `features/lectures/MainView.tsx`                  | the lecture page's root                         |
 | `step-status`                 | `data-step`: `audio` \| `transcribe` \| `summarize` \| `pdf` \| `drive`; `data-status`: `done` \| `running` \| `pending` \| `failed` \| `quota` | `features/lectures/MainView.tsx`                  | one pipeline row that has a step                |

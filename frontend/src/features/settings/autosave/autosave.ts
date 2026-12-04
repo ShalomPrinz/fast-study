@@ -1,6 +1,6 @@
 import type { Settings, SettingsPatch } from '@/services/settings'
-import { autoRetryFromStore, autoRetryPatch } from './autoRetry'
-import { buildPatch, type SettingsForm } from './patch'
+import { autoRetryFromStore, autoRetryPatch } from '@/features/settings/auto-retry/autoRetry'
+import { buildPatch, type SettingsForm } from '@/features/settings/patch'
 import type { ConfigOptions } from '@/services/settings'
 
 // A typed or sensitive entry that saves only when its section's Approve is pressed.
