@@ -102,7 +102,8 @@ test('lectures marked done move the current arrow, the counts and the overview b
   await expect(page.getByRole('button', { name: 'Current lecture' })).toBeEnabled();
 
   // Reverting from the page walks the mark and the count back; the arrow stays at the first gap.
-  await row('שיעור 3').click();
+  // The reload folded lectures 1 and 3 into the studied summary, so open 3 by URL, not its row.
+  await page.goto(lecturePath('שיעור 3'));
   await toggleDone('שיעור 3', 'lecture', false);
   await expect(mark('שיעור 3')).toHaveClass(/lecture-mark--todo/);
   await expect(mark('שיעור 2')).toHaveClass(/lecture-mark--current/);
