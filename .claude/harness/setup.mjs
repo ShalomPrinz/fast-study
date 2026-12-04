@@ -263,7 +263,7 @@ async function startServices() {
     });
     record({ [key]: port });
   }
-  // No shim on the dev server (README, Ports); a shell hands vite FASTSTUDY_PORT as a flag. --host
+  // No shim on the dev server (docs/STACK.md, Ports); a shell hands vite FASTSTUDY_PORT as a flag. --host
   // pins IPv4: bare localhost binds only ::1 where it resolves IPv6-first, and the probe dials 127.0.0.1.
   const app = appServices();
   const { FASTSTUDY_PORT: port } = await start(
@@ -414,7 +414,7 @@ harness ready — drive the app at ${appUrl()}  (localhost, not 127.0.0.1: the s
   restart     node .claude/harness/setup.mjs --harness ${paths.root} --restart <service> [ENV=val…]
   stop        node .claude/harness/setup.mjs --harness ${paths.root} --down
   helpers     node .claude/harness/hb.mjs --harness ${paths.root} help   (url, set, reseed, state, wall, lock, add-material, rm-lecture, refused…)
-  browsers    node .claude/harness/hb.mjs --harness ${paths.root} browser <tag>   (one more session; README lists its commands)
+  browsers    node .claude/harness/hb.mjs --harness ${paths.root} browser <tag>   (one more session; docs/BROWSER.md lists its commands)
   evidence    ${paths.evidence}      (screenshots, <tag>-mutations.jsonl)
   scratch data${'  '}${paths.data}
   empty root  ${paths.dataEmpty}    (marked, for the data-folder switch)

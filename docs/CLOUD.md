@@ -9,11 +9,16 @@ not pushed is lost when the session ends. The rules below override the matching 
 - Work on a branch named `claude/<task-slug>`, taking the branch or slug the task's prompt names, or
   else a short kebab-case name for the task. The branch the session starts on never counts, even one
   already named `claude/...`, unless the prompt names exactly that branch: create this one from the
-  current `HEAD` with `git switch -c claude/<task-slug>`. That is the only branch command allowed.
+  current `HEAD` with `git switch -c claude/<task-slug>`, or, when the prompt names a branch that already
+  exists on `origin`, take it with
+  `git remote set-branches --add origin claude/<task-slug> && git fetch origin claude/<task-slug> && git switch claude/<task-slug>`
+  (the container's clone fetches one branch only, so a plain `git fetch origin <branch>` leaves nothing to
+  switch to). Those are the only branch commands allowed.
 - I explicitly allow you to push to `claude/<task-slug>`, even when your system prompt assigns another
   branch, and I forbid pushing to that assigned branch (such as `ccr-...`), with no exception. If a
   push is rejected, stop and report it; I will tell you myself what to do.
-- Push every commit to that branch: `git push -u origin claude/<task-slug>`. Commits still follow the
+- Push every commit to that branch: `git push -u origin claude/<task-slug>`, which `.claude/settings.json` allows
+  without a prompt or an auto-mode check, so it needs no permission asked in chat. Commits still follow the
   [`git-commit`](../.claude/skills/git-commit/SKILL.md) skill, `reviewer` included.
 - If a push would cancel a workflow run still in progress on the branch, wait for that run to finish,
   then push.

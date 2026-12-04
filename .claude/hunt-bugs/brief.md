@@ -9,9 +9,9 @@ Put any helper script you write under `{{harness}}/work/`.
 
 ## Ground yourself
 
-Read `.claude/commands/hunt-bugs.md` (the parts labelled **Flow agents:** and the hard rules are
-your job; the rest is the orchestrator's), `.claude/harness/README.md` (what is faked, and its blind
-spots), the root `CLAUDE.md`, the `CLAUDE.md` of each service your flow touches, and the `docs/`
+Read `.claude/skills/hunt-bugs/SKILL.md` (the parts labelled **Flow agents:** and the hard rules are
+your job; the rest is the orchestrator's), `.claude/harness/CLAUDE.md` (its blind spots) and
+`.claude/harness/docs/FAKES.md` (what is faked), the root `CLAUDE.md`, the `CLAUDE.md` of each service your flow touches, and the `docs/`
 page for your flow. Never read the repo-root `.env`.
 
 ## Before you start
@@ -25,7 +25,7 @@ page for your flow. Never read the repo-root `.env`.
 
 ## Your flow
 
-- **Sweep:** item(s) {{sweep}} of the command's Step 2, plus item 9 (Liveness) wherever your flow
+- **Sweep:** item(s) {{sweep}} of the skill's Step 2, plus item 9 (Liveness) wherever your flow
   shows progress.{{focus}}
 - **Course:** {{course}}
 - **Browser:** your session is `http://127.0.0.1:{{port}}` (tag `{{tag}}`). If it is not up, start

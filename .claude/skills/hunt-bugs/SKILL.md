@@ -1,9 +1,11 @@
 ---
+name: hunt-bugs
 description: Run the real app offline on the app harness and report every bug found in real user flows.
 argument-hint: [optional flow or area to focus on]
+disable-model-invocation: true
 ---
 
-This command **finds bugs by using the app**, not by reading it. You run the four services and the
+This skill **finds bugs by using the app**, not by reading it. You run the four services and the
 SPA, and take the flows a user takes. Reading code is for _explaining_ a symptom you already
 reproduced — never for predicting one.
 
@@ -18,7 +20,7 @@ wave's brief and findings merge on top. **You do not build a harness; you use th
 you start a flow's stack and spawn its agent, tear the stack down when the agent reports and start
 the next flow, then spawn one merge agent and relay its summary table. You never drive a flow,
 triage an anomaly or read a fragment, a `/health` line or the merged file: each of those lands in a
-subagent's context, so yours holds this command, one line per flow agent, any failed boot's line
+subagent's context, so yours holds this skill, one line per flow agent, any failed boot's line
 and the final table.
 
 Flow agents read this file too. What is theirs is labelled **Flow agents:**, and the hard rules bind
@@ -32,9 +34,9 @@ not drive still has to boot.
 
 ## Step 0 — Ground yourself
 
-Flow agents ground themselves — their brief names the `CLAUDE.md` files, the harness README and the
-`docs/` pages to read. You need only this command; do not read service `CLAUDE.md` files, `docs/`
-or the harness README beyond what a failed start sends you to.
+Flow agents ground themselves — their brief names the `CLAUDE.md` files, the harness's `CLAUDE.md` and the
+`docs/` pages to read. You need only this skill; do not read service `CLAUDE.md` files, `docs/`
+or the harness docs beyond what a failed start sends you to.
 
 Never read the repo-root `.env`. It is permission-denied, it holds real keys, and the harness needs
 nothing from it.
@@ -88,7 +90,7 @@ wall or switch a fake's mode whenever your flow needs to. What you will use most
   only through a `browser.mjs` session — never write your own Playwright driver. Each flow owns one
   session, at `url browser-<tag>`; another comes from `hb.mjs --harness <your harness> browser <tag>`. `hb goto`, `click`, `fill`,
   `press` and `eval` drive it with plain arguments (`--browser <tag>`, `--shot <name>`); over curl
-  also `text`, `screenshot` (lands as `evidence/<tag>-<name>.png`), `log`, `mutations` — the README
+  also `text`, `screenshot` (lands as `evidence/<tag>-<name>.png`), `log`, `mutations` — [BROWSER.md](../../harness/docs/BROWSER.md)
   has the exact calls. Every answer ends with the console errors and failed or 4xx/5xx requests the
   command caused, and every non-GET request is kept in `evidence/<tag>-mutations.jsonl` with its
   body and answer: quote both as evidence.
@@ -104,9 +106,9 @@ wall or switch a fake's mode whenever your flow needs to. What you will use most
   A provider failure can target one lecture and the next N calls —
   `-d '{"gemini":{"mode":"429","match":"hb-fail/שיעור 4","times":1}}'` — so it hits that lecture
   and leaves the rest of the course working. `{"groq":{"mode":"slow","ms":20000,"match":…}}` holds
-  that lecture's step in flight for cancel, rename, reload or queue flows. The README lists every mode.
+  that lecture's step in flight for cancel, rename, reload or queue flows. [FAILURES.md](../../harness/docs/FAILURES.md) lists every mode.
 - `node .claude/harness/setup.mjs --harness <your harness> --restart <service> [ENV=val…]` — restart
-  one service mid-flow with its exact recorded environment, plus any overrides; the README lists
+  one service mid-flow with its exact recorded environment, plus any overrides; [STACK.md](../../harness/docs/STACK.md) lists
   the service names.
 - `node .claude/harness/hb.mjs --harness <your harness> <command>` — `set NAME=value…` (a setting,
   saved as the settings screen saves it), `reseed` (baseline + flow courses on the live stack),
@@ -118,11 +120,11 @@ wall or switch a fake's mode whenever your flow needs to. What you will use most
 - `node .claude/hunt-bugs/hunt.mjs --harness <your harness> brief <tag>` — a flow agent's brief
   (Step 2); `--wave <wave> findings` is the merge (Step 4).
 - PDFs: no `pdftotext`/`pdftoppm` here — read and render them with PyMuPDF through
-  `cd backend && uv run python`; the README has the two one-liners.
+  `cd backend && uv run --extra test python`; [FAILURES.md](../../harness/docs/FAILURES.md) has the two one-liners.
 
 The stack starts from a known baseline: fake keys, Drive **connected**, Moodle connected, both fakes
 `ok`, `AUTO_RUN=full`. Every stack seeds every flow's course — `hb-mgmt`, `hb-dl`, `hb-edit`,
-`hb-nav`, `hb-pipeline`, `hb-fail` (the README's table says what each holds); `hb-selfcheck` is the
+`hb-nav`, `hb-pipeline`, `hb-fail` ([STACK.md](../../harness/docs/STACK.md)'s table says what each holds); `hb-selfcheck` is the
 self-check's. A flow works in the course seeded for it.
 Step 2's flows map onto them as: management → `hb-mgmt`, downloads → `hb-dl`, pipeline and course
 overview → `hb-pipeline`, failure surfacing → `hb-fail`, editor and PDF → `hb-edit`, search,
@@ -147,7 +149,7 @@ run as a rolling window of three:
 
 3. When a flow agent reports back, `--down` its stack and start the next flow's.
 
-Never run `brief` yourself: it prints [`brief.md`](../hunt-bugs/brief.md) filled in for that stack
+Never run `brief` yourself: it prints [`brief.md`](../../hunt-bugs/brief.md) filled in for that stack
 and tag — the flow's first setup steps, sweep items, course, browser session, the rules below,
 Step 3 and the fragment format — and that belongs in the agent's context, not yours. Each agent
 writes `<wave>/<tag>/fragments/<tag>.md` and replies with one line. Wait for the completion
@@ -204,7 +206,7 @@ For every anomaly, in this order:
 1. **Reproduce it.** Run it twice. A one-off that will not repeat is recorded as flaky with that
    word, or dropped.
 2. **Rule out the harness.** Prove the symptom is the app's and not a fake's — read the code path
-   and say which line produces it. The README's "what is faked" table is the first place to check;
+   and say which line produces it. [FAKES.md](../../harness/docs/FAKES.md)'s "what is faked" table is the first place to check;
    a fake returning the wrong shape is your bug, so fix it in `.claude/harness/` and re-run.
 3. **Locate it.** Name the file and line where the defect lives, and the service that owns it.
 4. **Classify severity** by what it costs a user: data loss > a flow that cannot complete > wrong
@@ -221,7 +223,7 @@ When every flow agent has reported, spawn one merge agent (`subagent_type: "gene
 only:
 
 ```
-Do the merge agent's job in Step 4 of .claude/commands/hunt-bugs.md for wave <absolute wave dir>,
+Do the merge agent's job in Step 4 of .claude/skills/hunt-bugs/SKILL.md for wave <absolute wave dir>,
 area <area-or-sweep>, date <YYYY-MM-DD>, wave start <wave start>. <Each failed boot's line.>
 <Each flow skipped, failed or with no fragment, and why.>
 ```
@@ -259,7 +261,7 @@ merged file, so delete that file first.
 Then finish the merged file by hand:
 
 - **Run:** add what the self-checks proved and any failed boot the orchestrator passed.
-- **Not covered:** say why each missing flow was skipped, and which of the README's blind spots
+- **Not covered:** say why each missing flow was skipped, and which of the harness's [blind spots](../../harness/CLAUDE.md#blind-spots)
   affected this sweep.
 - **Overlaps:** each entry is a probable duplicate at the same `path:line`. Where it is one bug,
   keep the fuller write-up, list every flow in its table row, and delete the other row and section.
@@ -283,7 +285,7 @@ into it; the next wave starts on a fresh one.
 
 - **No network off loopback.** If `hb refused --since <wave start>` prints anything but
   `no escapes`, stop: something wanted the real internet. Fix the fake, re-run the flow, then judge the finding.
-- **No production code edits.** This command reports; it does not fix. Do not write prompt files or
+- **No production code edits.** This skill reports; it does not fix. Do not write prompt files or
   branches either — the user decides what gets fixed and routes it to the owning service subagent.
   Editing `.claude/harness/` to correct or extend a fake is allowed and expected.
 - **No git writes**, ever. No `add`, `commit`, `stash`, `checkout`.

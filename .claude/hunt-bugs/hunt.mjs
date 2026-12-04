@@ -32,7 +32,7 @@ const COMMANDS = {
           sweep: flow.sweep,
           focus: focus.length ? ` Narrowed to: ${focus.join(' ')}.` : '',
           course: flow.course
-            ? `\`${flow.course}\`, seeded for your flow (the harness README's table says what it holds).`
+            ? `\`${flow.course}\`, seeded for your flow (the course table in .claude/harness/docs/STACK.md says what it holds).`
             : 'none of your own.',
           port: String(port),
           harness: paths.root,

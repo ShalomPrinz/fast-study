@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Stop/SubagentStop hook: formats changed files in place — ruff format + import sort
-# for Python, prettier for everything else it parses. Never blocks; always exits 0. See README.md.
+# for Python, prettier for everything else it parses. Never blocks; always exits 0. See docs/END-OF-TURN.md.
 set -uo pipefail
 
 payload="$(cat)"
-# The tree the session is working in, not the one it started in — see README.md.
+# The tree the session is working in, not the one it started in — see docs/DESIGN.md.
 cwd="$(printf '%s' "$payload" | jq -r '.cwd // empty' 2>/dev/null)"
 ROOT="$(git -C "${cwd:-.}" rev-parse --show-toplevel 2>/dev/null)"
 [ -d "$ROOT" ] || ROOT="${CLAUDE_PROJECT_DIR:-}"
@@ -29,7 +29,7 @@ skip() {
 }
 
 RUFF="ruff@0.17.3"   # pinned so a ruff release can't reformat the repo; bump with lint.sh and package.json
-# Only the repo's lockfile-pinned prettier: a global one formats differently — see README.md.
+# Only the repo's lockfile-pinned prettier: a global one formats differently — see docs/END-OF-TURN.md.
 PRETTIER="node_modules/.bin/prettier"
 note=""
 [ -x "$PRETTIER" ] || note=", prettier skipped: not installed (npm ci)"
@@ -43,7 +43,7 @@ run_prettier() {
   "$PRETTIER" --write --ignore-unknown --no-error-on-unmatched-pattern "$@" >/dev/null 2>&1
 }
 
-# One-time whole-repo sweep the first time this runs in a tree — see README.md. Without the repo's
+# One-time whole-repo sweep the first time this runs in a tree — see docs/END-OF-TURN.md. Without the repo's
 # prettier the sweep is incomplete, so the marker waits for a run that has it.
 if [ ! -f "$marker" ]; then
   run_ruff .

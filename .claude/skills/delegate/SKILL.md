@@ -13,7 +13,7 @@ A task that touches two owners becomes one brief per agent, run in sequence, wit
 
 ### 2. Scope it to what the user asked
 
-Brief exactly the items the user named. If the request is ambiguous, ask before delegating — the root CLAUDE.md's "always ask" rule holds for a brief too. Delegated scope creep is expensive to undo.
+Brief exactly the items the user named. An item with an open decision is not briefed until the user answers it, per the root CLAUDE.md's "When to ask". Delegated scope creep is expensive to undo.
 
 ### 3. Write the brief
 
@@ -39,6 +39,7 @@ Launch with the Agent tool and the agent's `subagent_type`, one task at a time. 
 
 - Verify with commands only: `git status --short`, `git diff --stat`, and the service's suite when the report does not quote it.
 - Check the report for deviations and decisions, and relay them to the user.
+- Name in the reviewer's brief any write the report lists outside the agent's ownership (the [`owners.py`](../../hooks/docs/OWNERS.md) hook asks it to list them).
 - Route each follow-up the report names for another owner as its own brief.
 - If the agent handed back at a CHECKPOINT, brief the remainder to a **fresh** agent of the same type, with the handback as context. Never continue the same agent with SendMessage: that keeps its full context.
-- Commit with the `git-commit` skill, which runs the `reviewer` first.
+- Commit with the `git-commit` skill, which runs the `reviewer` before every commit.

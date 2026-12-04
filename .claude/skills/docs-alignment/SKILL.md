@@ -1,5 +1,7 @@
 ---
+name: docs-alignment
 argument-hint: <service> | all
+disable-model-invocation: true
 description: Align a service's docs, CLAUDE.md, and code comments — persist durable knowledge, drop plan/step history.
 ---
 
@@ -18,7 +20,7 @@ its place only when it is minimal and rare.
 **Plan-agnostic.** Docs and comments describe the **current state** and the durable WHY — never
 plans, phased steps, or "how we got here" history.
 
-**Documentation-only.** This command changes markdown and comments. It never changes behavior: no
+**Documentation-only.** This skill changes markdown and comments. It never changes behavior: no
 logic edits, no renames, no dead-code removal. Note anything you find and leave it.
 
 **Stay inside the service.** A subagent edits only its own folder. Anything it finds outside —
@@ -37,7 +39,7 @@ every service its docs link to, so each subagent links to names that are already
 | 1    | `lib` — `runtime`, `tools`, `logging`                | Linked to by most services; links to none.    |
 | 2    | `database`, `backend`, `downloader`, `frontend`      | Link only to `lib`, not to each other.        |
 | 3    | `delivery`, then `electron` — sequentially           | Link to each other; see the cycle rule below. |
-| 4    | The agent running this command                       | Owns what no service does; see below.         |
+| 4    | The agent running this skill                       | Owns what no service does; see below.         |
 
 In wave 1, one `lib-dev` per package runs sequentially — `logging`, then `runtime`, then `tools`,
 since each links to the one before — then one `lib-dev` aligns `lib/CLAUDE.md`.
@@ -48,11 +50,11 @@ too: renaming one breaks every `#anchor` pointing at it, so the same rule applie
 keeps the `delivery` ↔ `electron` cycle intact: `electron` runs second, repoints its links at
 `delivery`'s new docs, and keeps the names `delivery` points at.
 
-**Wave 4** — the agent running this command, not a subagent:
+**Wave 4** — the agent running this skill, not a subagent:
 
 - align the root `CLAUDE.md` against the services' final docs
-- update doc references in `.claude/agents/*.md`, `.claude/commands/**`, `.claude/skills/**` and
-  `.claude/hooks/README.md`
+- update doc references in `.claude/agents/*.md`, `.claude/skills/**` and
+  `.claude/hooks/` (its `CLAUDE.md` and `docs/`)
 - apply the cross-service findings the subagents reported
 
 A new cross-service doc link changes the order: add the service to the wave after its link target.

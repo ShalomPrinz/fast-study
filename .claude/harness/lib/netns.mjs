@@ -1,4 +1,4 @@
-// Decides and builds the browser's private network namespace (see the README for why).
+// Decides and builds the browser's private network namespace (see docs/BROWSER.md for why).
 // Side-effect-free apart from `probe`, so tests import it without a port.
 import { execFile } from 'node:child_process';
 import path from 'node:path';

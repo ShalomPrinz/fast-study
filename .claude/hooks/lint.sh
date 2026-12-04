@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Stop/SubagentStop hook: lints changed files — ruff for backend/ + database/ + lib/,
-# eslint for frontend/ + downloader/ + lib/ + site/. Blocks the turn on failure. See README.md.
+# eslint for frontend/ + downloader/ + lib/ + site/. Blocks the turn on failure. See docs/END-OF-TURN.md.
 set -uo pipefail
 
 payload="$(cat)"
-# The tree the session is working in, not the one it started in — see README.md.
+# The tree the session is working in, not the one it started in — see docs/DESIGN.md.
 cwd="$(printf '%s' "$payload" | jq -r '.cwd // empty' 2>/dev/null)"
 ROOT="$(git -C "${cwd:-.}" rev-parse --show-toplevel 2>/dev/null)"
 [ -d "$ROOT" ] || ROOT="${CLAUDE_PROJECT_DIR:-}"
@@ -75,7 +75,7 @@ if [ -z "$failures" ]; then
   exit 0
 fi
 
-# An identical failure twice downgrades to a warning instead of looping — see README.md.
+# An identical failure twice downgrades to a warning instead of looping — see docs/DESIGN.md.
 sig="$(printf '%s' "$failures" | md5sum | cut -d' ' -f1)"
 if [ "$(cat "$state" 2>/dev/null)" = "$sig" ]; then
   rm -f "$state"
