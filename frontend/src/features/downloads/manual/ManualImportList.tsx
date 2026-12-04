@@ -9,14 +9,14 @@ import {
   retryImport,
   useImportEntries,
   type ImportEntry,
-} from '@/features/downloads/contexts/ManualImportsContext'
-import { canCancelImport, formatBytes, percentOf } from '@/features/downloads/utils/fileImport'
+} from './ManualImportsContext'
+import { canCancelImport, formatBytes, percentOf } from './fileImport'
 import '@/styles/pipeline-card.css'
 import '@/styles/button.css'
 import '@/styles/chip.css'
 import '@/shared/components/ProgressBar.css'
-import './RecordingRow.css'
-import './RecordingJobList.css'
+import '@/features/downloads/rows/RecordingRow.css'
+import '@/features/downloads/jobs/RecordingJobList.css'
 import './ManualDownload.css'
 
 // The session's local-file imports, newest first, above the link cards.

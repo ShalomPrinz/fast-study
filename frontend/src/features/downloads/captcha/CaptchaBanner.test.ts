@@ -12,7 +12,7 @@ const { auth, showWindow, toastFailure } = vi.hoisted(() => ({
   showWindow: vi.fn(),
   toastFailure: vi.fn(),
 }))
-vi.mock('@/features/downloads/contexts/AuthStatusContext', () => ({
+vi.mock('@/features/downloads/account/AuthStatusContext', () => ({
   useAuthStatus: () => ({ status: auth.status }),
 }))
 vi.mock('@/features/downloads/services/autoDownloader', () => ({ showWindow }))

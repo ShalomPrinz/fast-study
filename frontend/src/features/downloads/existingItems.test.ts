@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Course, FileInfo, FileStatus, Lecture, MaterialInfo } from '@/types'
-import type { Media, ResolvedMedia } from '../services/autoDownloader'
+import type { Media, ResolvedMedia } from '@/features/downloads/services/autoDownloader'
 import {
   isAssignmentDone,
   existingNames,

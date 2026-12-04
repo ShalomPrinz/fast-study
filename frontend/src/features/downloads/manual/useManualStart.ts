@@ -3,9 +3,9 @@ import type { UrlDownload } from '@/features/downloads/services/downloadServer'
 import {
   useMoodleLockState,
   useWithMoodleLock,
-} from '@/features/downloads/contexts/MoodleLockContext'
-import { rowLocked } from '@/features/downloads/utils/moodleLock'
-import { onMoodleSite, parseTarget } from '@/features/downloads/utils/manualDownload'
+} from '@/features/downloads/moodle-lock/MoodleLockContext'
+import { rowLocked } from '@/features/downloads/moodle-lock/moodleLock'
+import { onMoodleSite, parseTarget } from './manualDownload'
 import { useSettingsContext } from '@/shared/contexts/SettingsContext'
 
 // The manual form's two Moodle-lock decisions, shared by Download and Retry: a link on the configured

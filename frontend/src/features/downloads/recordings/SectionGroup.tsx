@@ -1,25 +1,25 @@
 import { useEffect, useId } from 'react'
 import { useLingui } from '@lingui/react/macro'
 import type { Item } from '@/features/downloads/services/autoDownloader'
-import RecordingRow from './RecordingRow'
+import RecordingRow from '@/features/downloads/rows/RecordingRow'
 import PlaylistGroup from './PlaylistGroup'
 import GroupHeader from './GroupHeader'
-import BulkRunControls from './BulkRunControls'
-import BulkRunNotes from './BulkRunNotes'
-import { useJobsByRef } from '@/features/downloads/contexts/DownloadJobsContext'
-import { useRowEdits, useRowLocksMap } from '@/features/downloads/contexts/RowEditsContext'
-import { IDLE_EXPAND, useAllExpansions } from '@/features/downloads/contexts/RowExpansionsContext'
-import { usePlaylistRuns, useSectionRun } from '@/features/downloads/contexts/SectionRunsContext'
-import { useMoodleLockState } from '@/features/downloads/contexts/MoodleLockContext'
-import { moodleLocked } from '@/features/downloads/utils/moodleLock'
+import BulkRunControls from '@/features/downloads/bulk/BulkRunControls'
+import BulkRunNotes from '@/features/downloads/bulk/BulkRunNotes'
+import { useJobsByRef } from '@/features/downloads/jobs/DownloadJobsContext'
+import { useRowEdits, useRowLocksMap } from '@/features/downloads/session/RowEditsContext'
+import { IDLE_EXPAND, useAllExpansions } from '@/features/downloads/session/RowExpansionsContext'
+import { usePlaylistRuns, useSectionRun } from '@/features/downloads/bulk/SectionRunsContext'
+import { useMoodleLockState } from '@/features/downloads/moodle-lock/MoodleLockContext'
+import { moodleLocked } from '@/features/downloads/moodle-lock/moodleLock'
 import {
   expandSection,
   toggleSection,
   useSectionOpen,
-} from '@/features/downloads/contexts/SectionCollapseContext'
-import { useBulkRun } from '@/features/downloads/hooks/useBulkRun'
-import { anyRunBusy, bulkGate } from '@/features/downloads/utils/runStatus'
-import { courseRunId, leafCount, sectionTitle } from '@/features/downloads/utils/sections'
+} from '@/features/downloads/session/SectionCollapseContext'
+import { useBulkRun } from '@/features/downloads/bulk/useBulkRun'
+import { anyRunBusy, bulkGate } from '@/features/downloads/bulk/runStatus'
+import { courseRunId, leafCount, sectionTitle } from './sections'
 import './SectionGroup.css'
 
 interface Props {

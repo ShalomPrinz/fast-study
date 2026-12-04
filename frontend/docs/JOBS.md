@@ -15,7 +15,7 @@ each answered by a refetch. **No byte count is transported** — the bar is a cl
 download costs one connection and a refetch per transition. `open` fires on connect and every reconnect
 and refetches too, covering the initial sync and any gap. A failed refetch is a no-op.
 
-Refetches go through `utils/sequencedRefresh.ts`, so only the newest reply publishes: the last `done` is
+Refetches go through `sequencedRefresh.ts`, so only the newest reply publishes: the last `done` is
 the final ping, and an older reply landing after it would republish the job as `running` — a live bar and
 a section wedged busy, with nothing left to correct it.
 

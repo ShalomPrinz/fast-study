@@ -7,12 +7,12 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { ReactNode } from 'react'
-import type { SectionRun } from '../services/downloadServer'
-import { fetchRuns, subscribeRuns } from '../services/downloadServer'
-import { runSectionKey } from '../utils/sections'
-import { sequencedRefresh } from '../utils/sequencedRefresh'
-import { createCaptchaCatches } from '../utils/zoomCaptcha'
-import { useDownloadsActions } from './DownloadsSessionContext'
+import type { SectionRun } from '@/features/downloads/services/downloadServer'
+import { fetchRuns, subscribeRuns } from '@/features/downloads/services/downloadServer'
+import { runSectionKey } from '@/features/downloads/recordings/sections'
+import { sequencedRefresh } from '@/features/downloads/sequencedRefresh'
+import { createCaptchaCatches } from '@/features/downloads/captcha/zoomCaptcha'
+import { useDownloadsActions } from '@/features/downloads/session/DownloadsSessionContext'
 
 // Module store of `GET /runs` by section id with per-section subscriptions; it outlives the provider,
 // which clears it on unmount.

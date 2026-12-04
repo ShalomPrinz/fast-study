@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useLingui } from '@lingui/react/macro'
-import type { Scope } from '@/features/downloads/utils/scope'
+import type { Scope } from './scope'
 import '@/styles/segmented.css'
 import './ScopeControls.css'
 

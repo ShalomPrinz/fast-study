@@ -1,8 +1,8 @@
 import { Plural, Trans } from '@lingui/react/macro'
-import type { Scope } from '../utils/scope'
-import type { Media } from '../services/autoDownloader'
-import MediaNote from './MediaNote'
-import PausedRunsBanner from './PausedRunsBanner'
+import type { Scope } from '@/features/downloads/source/scope'
+import type { Media } from '@/features/downloads/services/autoDownloader'
+import MediaNote from '@/features/downloads/media-note/MediaNote'
+import PausedRunsBanner from '@/features/downloads/bulk/PausedRunsBanner'
 import './RecordingsSkeleton.css'
 
 // Skeleton rows' name-bar widths: decreasing, for the ragged look of real titles.

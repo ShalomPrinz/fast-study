@@ -1,7 +1,7 @@
 import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
 import { failureOf } from '@/shared/utils/failure'
-import type { AuthStatus, EnrolledCourse } from '../services/autoDownloader'
-import { isBlockedError, isReconnectError } from '../services/autoDownloader'
+import type { AuthStatus, EnrolledCourse } from '@/features/downloads/services/autoDownloader'
+import { isBlockedError, isReconnectError } from '@/features/downloads/services/autoDownloader'
 
 // The picker's course list: still fetching, the account's courses, or none to offer (the site's
 // list is closed to the Moodle app, or the fetch failed).

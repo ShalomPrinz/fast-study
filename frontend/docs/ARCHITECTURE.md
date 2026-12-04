@@ -15,9 +15,22 @@ never add a backend endpoint answering "does file X exist" — that is the datab
 | `app/`                   | the shell: `Layout` (providers, sidebar, captcha banner, outlet, Drive consent prompt), `InitGate`, error boundary |
 | `services/`              | one file per external concern, shared by all features, never split per feature                   |
 | `shared/`                | building blocks with cross-feature consumers (components, contexts, hooks, utils, sidebar shell) |
-| `features/<x>/`          | one slice per page: views, layout routes, components, hooks, contexts, constants, utils          |
+| `features/<x>/`          | one slice per page, split into sub-features — see Folder layout                                  |
 
-A primitive lives in `features/<x>/components` until a second feature needs it, then moves to `shared/`.
+A primitive lives in its sub-feature folder until a second feature needs it, then moves to `shared/`.
+
+## Folder layout
+
+Inside a feature, folders are sub-features (vertical slices), never file types. The rules:
+
+1. A sub-feature folder holds its components, their `.css`, their pure-logic `.ts`, hooks, contexts and tests side by side, so one piece of UI is edited in one folder.
+2. Logic or a context used by several sub-features of the feature lives at the feature root, or in a named folder for a concern the whole feature shares (`downloads/session/`). Logic used by one sub-feature lives in it.
+3. `features/<x>/services/` stays as it is: a service boundary, not a type folder.
+4. Split a folder when it passes ~20 files. No `index.ts` barrels.
+5. Import with `@/` for anything outside the current directory, relative for siblings.
+6. Filenames in one folder must differ by more than case (`CaptchaBanner.tsx` beside `captchaBanner.ts` breaks on a case-insensitive checkout).
+
+`features/downloads/` is laid out this way: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus `services/` and the root files only the view or several sub-features share.
 
 **UI belongs in components.** Contexts and hooks hold state and expose callbacks; they never render toasts
 and never import `react-toastify`. A context that must surface a message takes a `sendUpdate(kind,
@@ -245,11 +258,11 @@ inline and the menu is absent; below, `open-pdf` appears only once the ⋮ menu 
 | `pipeline-steps-modal` | — | `features/lectures/components/PipelineStepsModal.tsx` | the steps modal's panel |
 | `pipeline-steps-close` | — | `features/lectures/components/PipelineStepsModal.tsx` | the steps modal's floating Close |
 | `drive-consent-modal`         | —                                                                                                                        | `app/DriveConsentPrompt.tsx`                      | the Drive consent modal's body                  |
-| `downloads-tab` | `data-tab`: `university` \| `extension` \| `manual` | `features/downloads/components/DownloadsTabs.tsx` | one tab trigger |
-| `manual-source` | `data-source`: `link` \| `file` | `features/downloads/components/ManualDownload.tsx` | the Link / File from computer switch |
-| `manual-file-input` | — | `features/downloads/components/ManualFileSource.tsx` | the hidden file input (`setInputFiles`), present in File mode while no file is chosen |
-| `manual-course-input` | — | `features/downloads/components/ManualDownload.tsx` | the course combobox's input; `fill` commits a typed name (a new or existing course), no Enter needed |
-| `manual-kind` | `data-kind`: `lecture` \| `recitation` | `features/downloads/components/ManualDownload.tsx` | the Type buttons, absent while only lectures are allowed |
-| `manual-name-input` | — | `features/downloads/components/ManualDownload.tsx` | the lecture name input |
-| `manual-import-start` | `data-mode`: `copy` \| `move` | `features/downloads/components/ManualDownload.tsx` | the Copy / Move buttons (`disabled` with a tooltip until startable) |
-| `manual-import` | `data-course`, `data-lecture`, `data-mode`; `data-status`: `running` \| `done` \| `error` \| `cancelled`; `data-original-kept`: `true` \| `false`, only when done; `data-code`: the failure's code, only when error | `features/downloads/components/ManualImportList.tsx` | one local-file import card |
+| `downloads-tab` | `data-tab`: `university` \| `extension` \| `manual` | `features/downloads/tabs/DownloadsTabs.tsx` | one tab trigger |
+| `manual-source` | `data-source`: `link` \| `file` | `features/downloads/manual/ManualDownload.tsx` | the Link / File from computer switch |
+| `manual-file-input` | — | `features/downloads/manual/ManualFileSource.tsx` | the hidden file input (`setInputFiles`), present in File mode while no file is chosen |
+| `manual-course-input` | — | `features/downloads/manual/ManualDownload.tsx` | the course combobox's input; `fill` commits a typed name (a new or existing course), no Enter needed |
+| `manual-kind` | `data-kind`: `lecture` \| `recitation` | `features/downloads/manual/ManualDownload.tsx` | the Type buttons, absent while only lectures are allowed |
+| `manual-name-input` | — | `features/downloads/manual/ManualDownload.tsx` | the lecture name input |
+| `manual-import-start` | `data-mode`: `copy` \| `move` | `features/downloads/manual/ManualDownload.tsx` | the Copy / Move buttons (`disabled` with a tooltip until startable) |
+| `manual-import` | `data-course`, `data-lecture`, `data-mode`; `data-status`: `running` \| `done` \| `error` \| `cancelled`; `data-original-kept`: `true` \| `false`, only when done; `data-code`: the failure's code, only when error | `features/downloads/manual/ManualImportList.tsx` | one local-file import card |

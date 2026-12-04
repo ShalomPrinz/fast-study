@@ -10,17 +10,13 @@ import { lectureTrack, lecturesOnly } from '@/features/lectures/utils/courseTree
 import ConfirmModal from '@/shared/components/ConfirmModal'
 import Combobox from '@/shared/components/Combobox'
 import type { Item, ProbedMedia } from '@/features/downloads/services/autoDownloader'
-import PasscodePrompt from './PasscodePrompt'
-import RecordingJobList from './RecordingJobList'
+import PasscodePrompt from '@/features/downloads/bulk/PasscodePrompt'
+import RecordingJobList from '@/features/downloads/jobs/RecordingJobList'
 import SkippedMark from './SkippedMark'
-import type { JobProgress } from '@/features/downloads/contexts/DownloadJobsContext'
-import {
-  jobsForTarget,
-  rowStatus,
-  useRowJobs,
-} from '@/features/downloads/contexts/DownloadJobsContext'
-import type { RowEdit, RowLock } from '@/features/downloads/contexts/RowEditsContext'
-import { useRowEdit } from '@/features/downloads/contexts/RowEditsContext'
+import type { JobProgress } from '@/features/downloads/jobs/DownloadJobsContext'
+import { jobsForTarget, rowStatus, useRowJobs } from '@/features/downloads/jobs/DownloadJobsContext'
+import type { RowEdit, RowLock } from '@/features/downloads/session/RowEditsContext'
+import { useRowEdit } from '@/features/downloads/session/RowEditsContext'
 import {
   assignmentFilesOf,
   existingAssignmentNames,
@@ -33,12 +29,12 @@ import {
   materialsOf,
   overwritesVideo,
   splitSiblings,
-} from '@/features/downloads/utils/existingItems'
-import { useRecordingDownload } from '@/features/downloads/hooks/useRecordingDownload'
-import { rowAction } from '@/features/downloads/utils/rowAction'
-import { useMoodleLockState } from '@/features/downloads/contexts/MoodleLockContext'
-import { rowLocked } from '@/features/downloads/utils/moodleLock'
-import { moodleBusyMessage } from '@/features/downloads/utils/downloadErrors'
+} from '@/features/downloads/existingItems'
+import { useRecordingDownload } from './useRecordingDownload'
+import { rowAction } from './rowAction'
+import { useMoodleLockState } from '@/features/downloads/moodle-lock/MoodleLockContext'
+import { rowLocked } from '@/features/downloads/moodle-lock/moodleLock'
+import { moodleBusyMessage } from '@/features/downloads/downloadErrors'
 import '@/styles/source-row.css'
 import '@/styles/button.css'
 import '@/styles/chip.css'

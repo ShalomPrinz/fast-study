@@ -1,5 +1,5 @@
 import type { Kind } from '@/types'
-import type { DownloadJob } from '../services/downloadServer'
+import type { DownloadJob } from '@/features/downloads/services/downloadServer'
 
 // What a placeholder row needs of a course: the names it already lists.
 interface TreeCourse {

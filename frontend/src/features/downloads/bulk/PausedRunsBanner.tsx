@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro'
-import { reopenPasscode, usePausedRuns } from '@/features/downloads/contexts/SectionRunsContext'
-import { expandSection } from '@/features/downloads/contexts/SectionCollapseContext'
-import { parseSectionId, sectionTitle } from '@/features/downloads/utils/sections'
+import { reopenPasscode, usePausedRuns } from './SectionRunsContext'
+import { expandSection } from '@/features/downloads/session/SectionCollapseContext'
+import { parseSectionId, sectionTitle } from '@/features/downloads/recordings/sections'
 import type { Media } from '@/features/downloads/services/autoDownloader'
 import './PausedRunsBanner.css'
 

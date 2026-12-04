@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import type { Kind } from '@/types'
 import type { UrlDownload } from '@/features/downloads/services/downloadServer'
-import type { StoredTarget } from '@/features/downloads/utils/manualDownload'
-import { readSource, writeSource, type ManualSource } from '@/features/downloads/utils/manualSource'
+import type { StoredTarget } from './manualDownload'
+import { readSource, writeSource, type ManualSource } from './manualSource'
 
 // One manual download this session: the body a retry re-posts, the job it currently follows, and
 // where the server stored it. `key` is stable across retries, which swap in a new job.

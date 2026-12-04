@@ -11,7 +11,7 @@ import {
   isReconnectError,
   isUnsupportedError,
 } from './autoDownloader'
-import { loginFailure } from '../utils/downloadErrors'
+import { loginFailure } from '@/features/downloads/downloadErrors'
 
 const { reportConnectionError } = vi.hoisted(() => ({ reportConnectionError: vi.fn() }))
 vi.mock('@/services/toaster', () => ({ toast: vi.fn() }))

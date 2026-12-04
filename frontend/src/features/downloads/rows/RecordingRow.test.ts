@@ -5,8 +5,8 @@ import { render, fireEvent, cleanup, screen } from '@testing-library/react'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import type { Item } from '@/features/downloads/services/autoDownloader'
-import type { PasscodePromptProps } from './PasscodePrompt'
-import { MoodleLockProvider } from '@/features/downloads/contexts/MoodleLockContext'
+import type { PasscodePromptProps } from '@/features/downloads/bulk/PasscodePrompt'
+import { MoodleLockProvider } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import RecordingRow from './RecordingRow'
 
 const { hook } = vi.hoisted(() => ({
@@ -18,7 +18,7 @@ const { hook } = vi.hoisted(() => ({
     jobs: [] as object[],
   },
 }))
-vi.mock('@/features/downloads/hooks/useRecordingDownload', () => ({
+vi.mock('./useRecordingDownload', () => ({
   useRecordingDownload: () => ({
     download: hook.download,
     retryClip: vi.fn(),
@@ -35,11 +35,11 @@ vi.mock('@/shared/contexts/RunnerStatusContext', () => ({
   useRunnerStatus: () => ({ status: null }),
 }))
 vi.mock('@/features/lectures/utils/renameLock', () => ({ isLectureRenameLocked: () => false }))
-vi.mock('@/features/downloads/contexts/DownloadJobsContext', async (importOriginal) => ({
+vi.mock('@/features/downloads/jobs/DownloadJobsContext', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRowJobs: () => hook.jobs,
 }))
-vi.mock('@/features/downloads/contexts/RowEditsContext', async (importOriginal) => ({
+vi.mock('@/features/downloads/session/RowEditsContext', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRowEdit: () => ({
     kind: 'lecture',
@@ -52,7 +52,7 @@ vi.mock('@/features/downloads/contexts/RowEditsContext', async (importOriginal) 
 }))
 // A downloaded video row: its re-download button opens the overwrite confirm.
 const heldAt = { value: false }
-vi.mock('@/features/downloads/utils/existingItems', () => ({
+vi.mock('@/features/downloads/existingItems', () => ({
   existingNames: () => [],
   materialsOf: () => [],
   materialHeldAt: () => heldAt.value,

@@ -2,7 +2,7 @@ import {
   challengeWindowOf,
   type AuthStatus,
   type ChallengeWindow,
-} from '../services/autoDownloader'
+} from '@/features/downloads/services/autoDownloader'
 import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
 
 // What this tab itself is doing: reading the status the first time, posting a connect, retrying the

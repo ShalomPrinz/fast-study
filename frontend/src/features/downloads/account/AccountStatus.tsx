@@ -8,16 +8,13 @@ import {
   isBlockedError,
   isReconnectError,
 } from '@/features/downloads/services/autoDownloader'
-import {
-  useAccountPanelShown,
-  useAuthStatus,
-} from '@/features/downloads/contexts/AuthStatusContext'
+import { useAccountPanelShown, useAuthStatus } from './AuthStatusContext'
 import {
   useMoodleLockState,
   useWithMoodleLock,
-} from '@/features/downloads/contexts/MoodleLockContext'
-import { useUnreachable } from '@/features/downloads/hooks/useUnreachable'
-import { moodleLocked } from '@/features/downloads/utils/moodleLock'
+} from '@/features/downloads/moodle-lock/MoodleLockContext'
+import { useUnreachable } from './useUnreachable'
+import { moodleLocked } from '@/features/downloads/moodle-lock/moodleLock'
 import { foreignSiteName } from '@/features/settings/utils/moodleSites'
 import { isMoodleBusyError } from '@/services/http'
 import ConfirmModal from '@/shared/components/ConfirmModal'
@@ -25,11 +22,7 @@ import Icon from '@/shared/components/Icon'
 import { toastFailure } from '@/shared/utils/failure'
 import { toast } from '@/services/toaster'
 import { serviceErrorNode } from '@/shared/components/ServiceError'
-import {
-  loginFailure,
-  moodleBusyMessage,
-  toastBlocked,
-} from '@/features/downloads/utils/downloadErrors'
+import { loginFailure, moodleBusyMessage, toastBlocked } from '@/features/downloads/downloadErrors'
 import {
   accountView,
   captchaSeen,
@@ -38,7 +31,7 @@ import {
   type AccountPanel,
   type LoginPhase,
   type LoginToast,
-} from '@/features/downloads/utils/accountView'
+} from './accountView'
 import './AccountStatus.css'
 import '@/styles/chip.css'
 import '@/styles/button.css'

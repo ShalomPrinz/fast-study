@@ -8,12 +8,17 @@ import {
 } from 'react'
 import type { ReactNode } from 'react'
 import type { DownloadOperation, Kind } from '@/types'
-import type { DownloadJob, FolderJob, JobSource, JobsSnapshot } from '../services/downloadServer'
-import { fetchJobs, subscribeJobs } from '../services/downloadServer'
-import { toastJobError } from '../utils/downloadErrors'
-import { isManualJob } from './ManualDownloadsContext'
-import { sequencedRefresh } from '../utils/sequencedRefresh'
-import { useCourseRunActive } from './SectionRunsContext'
+import type {
+  DownloadJob,
+  FolderJob,
+  JobSource,
+  JobsSnapshot,
+} from '@/features/downloads/services/downloadServer'
+import { fetchJobs, subscribeJobs } from '@/features/downloads/services/downloadServer'
+import { toastJobError } from '@/features/downloads/downloadErrors'
+import { isManualJob } from '@/features/downloads/manual/ManualDownloadsContext'
+import { sequencedRefresh } from '@/features/downloads/sequencedRefresh'
+import { useCourseRunActive } from '@/features/downloads/bulk/SectionRunsContext'
 
 // One download job as the display atom for a titled ETA bar, whatever started it.
 export interface JobState {

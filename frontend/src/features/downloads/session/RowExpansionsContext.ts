@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react'
-import type { Item } from '../services/autoDownloader'
+import type { Item } from '@/features/downloads/services/autoDownloader'
 
 // One playlist row's expand state: whether it is open, its fetched children (cached, so
 // collapse/re-expand never refetches), and the in-flight/error state of that fetch.

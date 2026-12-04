@@ -4,7 +4,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { stallLatched } from '@/features/downloads/utils/stallNote'
+import { stallLatched } from './stallNote'
 import { JobProgressBar } from './RecordingJobList'
 
 vi.mock('@/shared/hooks/useTimingStats', () => ({ useTimingStats: () => ({ message: 'x' }) }))

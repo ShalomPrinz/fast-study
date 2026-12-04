@@ -1,6 +1,6 @@
-import { jobState } from '@/features/downloads/contexts/DownloadJobsContext'
+import { jobState } from '@/features/downloads/jobs/DownloadJobsContext'
 import type { DownloadJob } from '@/features/downloads/services/downloadServer'
-import { JobProgressBar } from '@/features/downloads/components/RecordingJobList'
+import { JobProgressBar } from '@/features/downloads/jobs/RecordingJobList'
 import '@/styles/sidebar-tree.css'
 
 // A not-yet-existing lecture: its download's name and ETA bar. Not clickable, as its page would 404.

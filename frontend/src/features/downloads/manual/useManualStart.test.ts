@@ -5,8 +5,8 @@ import { renderHook, act } from '@testing-library/react'
 import {
   MoodleLockProvider,
   useMoodleLockState,
-} from '@/features/downloads/contexts/MoodleLockContext'
-import { toastDownloadError } from '@/features/downloads/utils/downloadErrors'
+} from '@/features/downloads/moodle-lock/MoodleLockContext'
+import { toastDownloadError } from '@/features/downloads/downloadErrors'
 import { MoodleBusyError } from '@/services/http'
 import { useManualStart } from './useManualStart'
 

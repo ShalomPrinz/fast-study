@@ -1,5 +1,5 @@
-import type { RowLock } from '../contexts/RowEditsContext'
-import type { RunTarget } from '../services/downloadServer'
+import type { RowLock } from '@/features/downloads/session/RowEditsContext'
+import type { RunTarget } from '@/features/downloads/services/downloadServer'
 
 // Starts a section run and, only once the server accepts it, pins each queued row's name — a refused
 // run downloads nothing, so its rows keep following the suggestion.

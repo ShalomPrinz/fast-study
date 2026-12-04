@@ -4,18 +4,18 @@ import type { Item, Media } from '@/features/downloads/services/autoDownloader'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { updateSkipped } from '@/services/database'
 import { toastFailure } from '@/shared/utils/failure'
-import { jobsForRef, useJobsByRef } from '@/features/downloads/contexts/DownloadJobsContext'
-import { useMoodleLockState } from '@/features/downloads/contexts/MoodleLockContext'
+import { jobsForRef, useJobsByRef } from '@/features/downloads/jobs/DownloadJobsContext'
+import { useMoodleLockState } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import {
   resolveRow,
   useRowEdits,
   useRowLocksMap,
-} from '@/features/downloads/contexts/RowEditsContext'
-import { useAllExpansions } from '@/features/downloads/contexts/RowExpansionsContext'
-import { useEngagedRefs } from '@/features/downloads/contexts/SectionRunsContext'
-import { useBulkRun } from '@/features/downloads/hooks/useBulkRun'
-import { hasResource } from '@/features/downloads/utils/existingItems'
-import { moodleLocked } from '@/features/downloads/utils/moodleLock'
+} from '@/features/downloads/session/RowEditsContext'
+import { useAllExpansions } from '@/features/downloads/session/RowExpansionsContext'
+import { useEngagedRefs } from '@/features/downloads/bulk/SectionRunsContext'
+import { useBulkRun } from '@/features/downloads/bulk/useBulkRun'
+import { hasResource } from '@/features/downloads/existingItems'
+import { moodleLocked } from '@/features/downloads/moodle-lock/moodleLock'
 import {
   anyRecognised,
   buildNewView,
@@ -28,15 +28,15 @@ import {
   showsSkipBanner,
   skippableRefs,
   toggleSection,
-} from '@/features/downloads/utils/newView'
-import type { NewEntry } from '@/features/downloads/utils/newView'
-import { courseRunId, sectionTitle, OTHER_LINKS_SECTION } from '@/features/downloads/utils/sections'
-import { moodleBusyMessage } from '@/features/downloads/utils/downloadErrors'
+} from './newView'
+import type { NewEntry } from './newView'
+import { courseRunId, sectionTitle, OTHER_LINKS_SECTION } from './sections'
+import { moodleBusyMessage } from '@/features/downloads/downloadErrors'
 import Tooltip from '@/shared/components/Tooltip'
-import BulkRunNotes from './BulkRunNotes'
-import PausedRunsBanner from './PausedRunsBanner'
+import BulkRunNotes from '@/features/downloads/bulk/BulkRunNotes'
+import PausedRunsBanner from '@/features/downloads/bulk/PausedRunsBanner'
 import PlaylistGroup from './PlaylistGroup'
-import RecordingRow from './RecordingRow'
+import RecordingRow from '@/features/downloads/rows/RecordingRow'
 import '@/styles/button.css'
 import './NewView.css'
 

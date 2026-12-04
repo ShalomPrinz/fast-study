@@ -3,8 +3,8 @@ import { createElement } from 'react'
 import type { ReactNode } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import type { SectionRun } from '../services/downloadServer'
-import { playlistRunId } from '../utils/sections'
+import type { SectionRun } from '@/features/downloads/services/downloadServer'
+import { playlistRunId } from '@/features/downloads/recordings/sections'
 import { coursesWithActiveRuns, engagedRefs, nestedRuns } from './SectionRunsContext'
 
 const noop = () => {}
@@ -54,7 +54,7 @@ describe('passcode dismissal', () => {
     vi.resetModules()
     let snapshot: SectionRun[] = [run('Logic', 'paused')]
     let ping = () => {}
-    vi.doMock('../services/downloadServer', () => ({
+    vi.doMock('@/features/downloads/services/downloadServer', () => ({
       fetchRuns: () => Promise.resolve(snapshot),
       subscribeRuns: (onChange: () => void) => {
         ping = onChange
@@ -62,7 +62,7 @@ describe('passcode dismissal', () => {
         return () => {}
       },
     }))
-    vi.doMock('./DownloadsSessionContext', () => ({
+    vi.doMock('@/features/downloads/session/DownloadsSessionContext', () => ({
       useDownloadsActions: () => ({ reconnectHint: noop }),
     }))
     const ctx = await import('./SectionRunsContext')

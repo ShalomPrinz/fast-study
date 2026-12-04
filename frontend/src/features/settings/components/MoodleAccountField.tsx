@@ -1,5 +1,5 @@
 import { Trans } from '@lingui/react/macro'
-import AccountStatus from '@/features/downloads/components/AccountStatus'
+import AccountStatus from '@/features/downloads/account/AccountStatus'
 import { accountView } from '../utils/moodleSites'
 import '@/styles/settings-form.css'
 import './MoodleAccountField.css'

@@ -8,20 +8,16 @@ import { createCourse } from '@/services/database'
 import { runtimeBridge } from '@/services/runtime'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { isLectureRenameLocked } from '@/features/lectures/utils/renameLock'
-import { jobState, useJobById } from '@/features/downloads/contexts/DownloadJobsContext'
-import type { ManualEntry } from '@/features/downloads/contexts/ManualDownloadsContext'
+import { jobState, useJobById } from '@/features/downloads/jobs/DownloadJobsContext'
+import type { ManualEntry } from './ManualDownloadsContext'
 import {
   addManualEntry,
   retargetManualEntry,
   updateManualDraft,
   useManualDraft,
   useManualEntries,
-} from '@/features/downloads/contexts/ManualDownloadsContext'
-import {
-  claimedByImports,
-  startImport,
-  useImportEntries,
-} from '@/features/downloads/contexts/ManualImportsContext'
+} from './ManualDownloadsContext'
+import { claimedByImports, startImport, useImportEntries } from './ManualImportsContext'
 import {
   classifyDrop,
   importBlocker,
@@ -30,33 +26,29 @@ import {
   pathOf,
   type ImportBlocker,
   type ImportMode,
-} from '@/features/downloads/utils/fileImport'
+} from './fileImport'
 import ManualFileSource, { useRejectedDrop } from './ManualFileSource'
 import ManualImportList from './ManualImportList'
 import ManualImportAnnouncer from './ManualImportAnnouncer'
-import { hasResource, overwritesVideo } from '@/features/downloads/utils/existingItems'
-import {
-  manualStatus,
-  matchCourse,
-  suggestManualName,
-} from '@/features/downloads/utils/manualDownload'
+import { hasResource, overwritesVideo } from '@/features/downloads/existingItems'
+import { manualStatus, matchCourse, suggestManualName } from './manualDownload'
 import {
   manualFailureHeadline,
   moodleBusyMessage,
   toastDownloadError,
-} from '@/features/downloads/utils/downloadErrors'
-import { useManualStart } from '@/features/downloads/hooks/useManualStart'
+} from '@/features/downloads/downloadErrors'
+import { useManualStart } from './useManualStart'
 import { useNewCoursesLecturesOnly } from '@/shared/hooks/useNewCoursesLecturesOnly'
 import { lecturesOnly, lecturesOnlyKind } from '@/features/lectures/utils/courseTree'
-import { JobProgressBar } from './RecordingJobList'
+import { JobProgressBar } from '@/features/downloads/jobs/RecordingJobList'
 import Combobox from '@/shared/components/Combobox'
 import '@/styles/pipeline-card.css'
 import '@/styles/source-row.css'
 import '@/styles/button.css'
 import '@/styles/chip.css'
 import '@/styles/segmented.css'
-import './RecordingRow.css'
-import './RecordingJobList.css'
+import '@/features/downloads/rows/RecordingRow.css'
+import '@/features/downloads/jobs/RecordingJobList.css'
 import './ManualDownload.css'
 
 // The Downloads page's Manual tab: a "paste a link" form for any video that opens without signing in.

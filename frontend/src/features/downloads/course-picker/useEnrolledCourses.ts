@@ -2,13 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { useLingui } from '@lingui/react'
 import { isConnectionError } from '@/services/http'
 import { toastFailure } from '@/shared/utils/failure'
-import { useDownloadsActions } from '../contexts/DownloadsSessionContext'
-import { useWithMoodleLock } from '../contexts/MoodleLockContext'
-import type { EnrolledCourses } from '../services/autoDownloader'
-import { fetchEnrolledCourses, isBlockedError, isReconnectError } from '../services/autoDownloader'
-import type { PickerList } from '../utils/coursePicker'
-import { toastBlocked } from '../utils/downloadErrors'
-import { MoodleLockAbandoned } from '../utils/moodleLock'
+import { useDownloadsActions } from '@/features/downloads/session/DownloadsSessionContext'
+import { useWithMoodleLock } from '@/features/downloads/moodle-lock/MoodleLockContext'
+import type { EnrolledCourses } from '@/features/downloads/services/autoDownloader'
+import {
+  fetchEnrolledCourses,
+  isBlockedError,
+  isReconnectError,
+} from '@/features/downloads/services/autoDownloader'
+import type { PickerList } from './coursePicker'
+import { toastBlocked } from '@/features/downloads/downloadErrors'
+import { MoodleLockAbandoned } from '@/features/downloads/moodle-lock/moodleLock'
 
 // The account's courses, named in the UI locale at open, fetched once per open while `enabled`, waiting out the
 // Moodle lock. A failure leaves 'unavailable' after the usual word: reconnect hint, block toast, or reason.

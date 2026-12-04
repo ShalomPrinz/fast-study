@@ -31,23 +31,23 @@ vi.mock('@/shared/contexts/CourseTreeContext', () => ({
 vi.mock('@/shared/contexts/RunnerStatusContext', () => ({
   useRunnerStatus: () => ({ status: null }),
 }))
-vi.mock('@/features/downloads/contexts/DownloadJobsContext', () => ({
+vi.mock('@/features/downloads/jobs/DownloadJobsContext', () => ({
   useJobsByRef: () => ({}),
   getJobsByRef: () => new Map(),
   isRowStarting,
   jobsForRef: () => [],
   jobsForTarget: () => [],
 }))
-vi.mock('@/features/downloads/contexts/SectionRunsContext', () => ({
+vi.mock('./SectionRunsContext', () => ({
   useSectionRun: () => null,
 }))
-vi.mock('@/features/downloads/contexts/MoodleLockContext', () => ({
+vi.mock('@/features/downloads/moodle-lock/MoodleLockContext', () => ({
   useWithMoodleLock: () => (f: () => Promise<unknown>) => f(),
 }))
-vi.mock('@/features/downloads/contexts/ResolvedMediaContext', () => ({
+vi.mock('@/features/downloads/session/ResolvedMediaContext', () => ({
   useResolveMedia: () => vi.fn(),
 }))
-vi.mock('@/features/downloads/contexts/RowEditsContext', () => ({
+vi.mock('@/features/downloads/session/RowEditsContext', () => ({
   useRowEditsDispatch: () => ({
     setName: vi.fn(),
     lock: vi.fn(),
@@ -55,7 +55,7 @@ vi.mock('@/features/downloads/contexts/RowEditsContext', () => ({
   }),
   resolveRow: (item: Item) => ({ name: item.title, kind: 'lecture' }),
 }))
-vi.mock('@/features/downloads/utils/existingItems', () => ({
+vi.mock('@/features/downloads/existingItems', () => ({
   hasResource,
   overwritesVideo: () => false,
   splitSiblings: () => [],

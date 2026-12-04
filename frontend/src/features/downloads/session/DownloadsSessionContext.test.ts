@@ -8,7 +8,7 @@ import {
   useDownloadsActions,
   useDownloadsSession,
 } from './DownloadsSessionContext'
-import { MoodleLockProvider } from './MoodleLockContext'
+import { MoodleLockProvider } from '@/features/downloads/moodle-lock/MoodleLockContext'
 
 const { reportConnectionError } = vi.hoisted(() => ({ reportConnectionError: vi.fn() }))
 vi.mock('@/services/toaster', () => ({ toast: vi.fn() }))

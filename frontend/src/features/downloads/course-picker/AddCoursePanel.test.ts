@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent, act, cleanup, screen, waitFor } from '@testing-library/react'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { MoodleLockProvider } from '@/features/downloads/contexts/MoodleLockContext'
+import { MoodleLockProvider } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import LanguageSwitcher from '@/shared/sidebar/LanguageSwitcher'
 import AddCoursePanel from './AddCoursePanel'
 
@@ -18,10 +18,10 @@ vi.mock('@/features/downloads/services/autoDownloader', async (importOriginal) =
   checkCourseUrl,
   fetchEnrolledCourses,
 }))
-vi.mock('@/features/downloads/contexts/AuthStatusContext', () => ({
+vi.mock('@/features/downloads/account/AuthStatusContext', () => ({
   useAuthStatus: () => ({ status: { connected: true, expired: false } }),
 }))
-vi.mock('@/features/downloads/contexts/DownloadsSessionContext', () => ({
+vi.mock('@/features/downloads/session/DownloadsSessionContext', () => ({
   useDownloadsActions: () => ({ reconnectHint: vi.fn() }),
 }))
 vi.mock('@/services/database', () => ({ createCourse }))

@@ -10,7 +10,7 @@ import {
 } from '../utils/mergedSelection'
 import { useCourseHeadings } from '../hooks/useCourseHeadings'
 import OutdatedChip from './OutdatedChip'
-import '@/features/downloads/components/GroupHeader.css'
+import '@/features/downloads/recordings/GroupHeader.css'
 import '@/styles/button.css'
 import '@/styles/chip.css'
 import './MergedPicker.css'

@@ -2,7 +2,7 @@
 import { createElement, type ReactNode } from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { MoodleLockProvider } from '@/features/downloads/contexts/MoodleLockContext'
+import { MoodleLockProvider } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { RequestError } from '@/services/http'
 import { useCourseUrlCheck } from './useCourseUrlCheck'
 

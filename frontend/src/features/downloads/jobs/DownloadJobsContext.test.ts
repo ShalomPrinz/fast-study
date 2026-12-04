@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import type { DownloadJob, FolderJob, WireJob } from '../services/downloadServer'
-import { splitJobs } from '../services/downloadServer'
+import type { DownloadJob, FolderJob, WireJob } from '@/features/downloads/services/downloadServer'
+import { splitJobs } from '@/features/downloads/services/downloadServer'
 import {
   coursesWithActiveJobs,
   failedJobLabel,

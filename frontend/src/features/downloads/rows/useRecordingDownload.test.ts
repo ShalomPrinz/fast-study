@@ -8,15 +8,15 @@ import {
   UnsupportedError,
   type Item,
 } from '@/features/downloads/services/autoDownloader'
-import type { JobProgress } from '@/features/downloads/contexts/DownloadJobsContext'
+import type { JobProgress } from '@/features/downloads/jobs/DownloadJobsContext'
 import type { DownloadJob } from '@/features/downloads/services/downloadServer'
-import { isRowStarting, publish } from '@/features/downloads/contexts/DownloadJobsContext'
-import { ResolvedMediaContext } from '@/features/downloads/contexts/ResolvedMediaContext'
-import { RowEditsDispatchContext } from '@/features/downloads/contexts/RowEditsContext'
+import { isRowStarting, publish } from '@/features/downloads/jobs/DownloadJobsContext'
+import { ResolvedMediaContext } from '@/features/downloads/session/ResolvedMediaContext'
+import { RowEditsDispatchContext } from '@/features/downloads/session/RowEditsContext'
 import {
   MoodleLockProvider,
   useMoodleLockState,
-} from '@/features/downloads/contexts/MoodleLockContext'
+} from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { MoodleBusyError } from '@/services/http'
 import { useRecordingDownload } from './useRecordingDownload'
 
@@ -50,7 +50,7 @@ vi.mock('@/features/downloads/services/autoDownloader', async (importOriginal) =
   ...(await importOriginal<object>()),
   saveZoomPasscode,
 }))
-vi.mock('@/features/downloads/utils/downloadErrors', () => ({
+vi.mock('@/features/downloads/downloadErrors', () => ({
   toastDownloadError,
   toastLectureBusy,
 }))

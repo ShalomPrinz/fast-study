@@ -119,7 +119,7 @@ export function isUnsupportedError(err: unknown): err is UnsupportedError {
 }
 
 // 503 `blocked`: a transient bot-protection challenge, never a reconnect. The body's `message` is a
-// log line, so the UI writes its own copy (`utils/downloadErrors`).
+// log line, so the UI writes its own copy (`downloads/downloadErrors`).
 // `challengeWindow` is only on a block from a call the challenge window can carry (`ChallengeWindow`).
 export class BlockedError extends Error {
   constructor(public challengeWindow: ChallengeWindow = null) {

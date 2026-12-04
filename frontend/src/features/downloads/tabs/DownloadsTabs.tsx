@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
-import { DOWNLOADS_TABS } from '@/features/downloads/utils/downloadsTab'
-import type { DownloadsTab } from '@/features/downloads/utils/downloadsTab'
+import { DOWNLOADS_TABS } from './downloadsTab'
+import type { DownloadsTab } from './downloadsTab'
 import '@/styles/segmented.css'
 
 interface Props {

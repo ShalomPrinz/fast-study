@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import type { RunTarget } from '../services/downloadServer'
+import type { RunTarget } from '@/features/downloads/services/downloadServer'
 import { startAndLock } from './rowLocks'
 
 const TARGETS: RunTarget[] = [

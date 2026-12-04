@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import { Plural, useLingui } from '@lingui/react/macro'
 import Tooltip from '@/shared/components/Tooltip'
 import Chevron from '@/shared/components/Chevron'
-import type { GroupScope } from '@/features/downloads/utils/sections'
-import { GROUP_SELECTOR } from '@/features/downloads/utils/sections'
+import type { GroupScope } from './sections'
+import { GROUP_SELECTOR } from './sections'
 import './GroupHeader.css'
-import './RecordingRow.css'
+import '@/features/downloads/rows/RecordingRow.css'
 
 interface Props {
   // Names the stable selectors: `${GROUP_SELECTOR[scope]}-header`, `-toggle`, `-title`, `-count`.

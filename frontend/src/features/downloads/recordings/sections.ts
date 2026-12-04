@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro'
-import type { Item, Media } from '../services/autoDownloader'
+import type { Item, Media } from '@/features/downloads/services/autoDownloader'
 
 // Items whose Moodle heading is blank still need a home.
 export const OTHER_SECTION = 'Other'

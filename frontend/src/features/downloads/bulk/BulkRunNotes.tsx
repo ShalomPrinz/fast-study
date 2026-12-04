@@ -1,16 +1,10 @@
 import { Plural, useLingui } from '@lingui/react/macro'
 import { plural } from '@lingui/core/macro'
-import type { BulkRun } from '@/features/downloads/hooks/useBulkRun'
-import {
-  dismissPasscode,
-  usePasscodeDismissed,
-} from '@/features/downloads/contexts/SectionRunsContext'
-import {
-  captchaTimeoutReason,
-  upstreamErrorReason,
-} from '@/features/downloads/utils/downloadErrors'
-import type { GroupScope } from '@/features/downloads/utils/sections'
-import { GROUP_SELECTOR } from '@/features/downloads/utils/sections'
+import type { BulkRun } from './useBulkRun'
+import { dismissPasscode, usePasscodeDismissed } from './SectionRunsContext'
+import { captchaTimeoutReason, upstreamErrorReason } from '@/features/downloads/downloadErrors'
+import type { GroupScope } from '@/features/downloads/recordings/sections'
+import { GROUP_SELECTOR } from '@/features/downloads/recordings/sections'
 import PasscodePrompt from './PasscodePrompt'
 import './BulkRunNotes.css'
 

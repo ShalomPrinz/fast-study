@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { AuthStatus } from '../services/autoDownloader'
-import { fetchAuthStatus, subscribeAuth } from '../services/autoDownloader'
-import { MoodleLockProvider } from './MoodleLockContext'
-import { createSiteCaptchaSolves } from '../utils/captchaBanner'
-import type { SiteCaptchaSolve } from '../utils/captchaBanner'
-import { siteSolveToasts } from '../utils/accountView'
+import type { AuthStatus } from '@/features/downloads/services/autoDownloader'
+import { fetchAuthStatus, subscribeAuth } from '@/features/downloads/services/autoDownloader'
+import { MoodleLockProvider } from '@/features/downloads/moodle-lock/MoodleLockContext'
+import { createSiteCaptchaSolves } from '@/features/downloads/captcha/siteCaptcha'
+import type { SiteCaptchaSolve } from '@/features/downloads/captcha/siteCaptcha'
+import { siteSolveToasts } from './accountView'
 
 interface AuthStatusValue {
   // null means "unknown", never "disconnected": nothing has landed yet, or the one-shot read failed.

@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLingui } from '@lingui/react/macro'
-import {
-  useImportEntries,
-  type ImportEntry,
-} from '@/features/downloads/contexts/ManualImportsContext'
-import { importAnnouncement, seenAtMount } from '@/features/downloads/utils/fileImport'
+import { useImportEntries, type ImportEntry } from './ManualImportsContext'
+import { importAnnouncement, seenAtMount } from './fileImport'
 
 // A polite live region for imports: start, done and failure only, never progress.
 export default function ManualImportAnnouncer() {

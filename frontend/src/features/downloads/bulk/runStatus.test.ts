@@ -1,8 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import type { Course, FileInfo, FileStatus, Lecture } from '@/types'
-import type { DownloadJob, RunTarget, SectionRun } from '../services/downloadServer'
-import { groupJobsByRef } from '../contexts/DownloadJobsContext'
-import type { Item } from '../services/autoDownloader'
+import type {
+  DownloadJob,
+  RunTarget,
+  SectionRun,
+} from '@/features/downloads/services/downloadServer'
+import { groupJobsByRef } from '@/features/downloads/jobs/DownloadJobsContext'
+import type { Item } from '@/features/downloads/services/autoDownloader'
 import {
   bulkGate,
   bulkRunState,

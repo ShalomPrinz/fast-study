@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { toAiProvider } from '@/features/lectures/utils/aiChat'
-import { AuthStatusProvider } from '@/features/downloads/contexts/AuthStatusContext'
+import { AuthStatusProvider } from '@/features/downloads/account/AuthStatusContext'
 import { failureNode } from '@/shared/utils/failure'
 import { canSetErrorReports, canStoreApiKeys, runtimeBridge } from '@/services/runtime'
 import {

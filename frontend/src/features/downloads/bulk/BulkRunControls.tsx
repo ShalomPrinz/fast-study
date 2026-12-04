@@ -1,12 +1,12 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import Tooltip from '@/shared/components/Tooltip'
-import type { BulkRun } from '@/features/downloads/hooks/useBulkRun'
-import type { bulkGate } from '@/features/downloads/utils/runStatus'
-import { moodleBusyMessage } from '@/features/downloads/utils/downloadErrors'
-import type { GroupScope } from '@/features/downloads/utils/sections'
-import { GROUP_SELECTOR } from '@/features/downloads/utils/sections'
+import type { BulkRun } from './useBulkRun'
+import type { bulkGate } from './runStatus'
+import { moodleBusyMessage } from '@/features/downloads/downloadErrors'
+import type { GroupScope } from '@/features/downloads/recordings/sections'
+import { GROUP_SELECTOR } from '@/features/downloads/recordings/sections'
 import '@/styles/button.css'
-import './GroupHeader.css'
+import '@/features/downloads/recordings/GroupHeader.css'
 
 interface Props {
   // Names the stable selectors `${GROUP_SELECTOR[scope]}-progress` and `-run`.

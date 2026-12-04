@@ -5,12 +5,7 @@ import { reportVideoArrived } from '@/services/backend'
 import { runtimeBridge } from '@/services/runtime'
 import { failureOf } from '@/shared/utils/failure'
 import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
-import {
-  canCancelImport,
-  importRoute,
-  pathOf,
-  type ImportMode,
-} from '@/features/downloads/utils/fileImport'
+import { canCancelImport, importRoute, pathOf, type ImportMode } from './fileImport'
 
 // One local-file import this session. `key` is stable across retries; `file` stays for Retry.
 export interface ImportEntry {

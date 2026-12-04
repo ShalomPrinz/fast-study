@@ -4,8 +4,8 @@ import { toast } from '@/services/toaster'
 import { isConnectionError } from '@/services/http'
 import { serviceErrorNode } from '@/shared/components/ServiceError'
 import { failureOf } from '@/shared/utils/failure'
-import { setGeneralFolder, subscribeFolderPick } from '../services/downloadServer'
-import { createGeneralFolderPick } from '../utils/generalFolderPick'
+import { setGeneralFolder, subscribeFolderPick } from '@/features/downloads/services/downloadServer'
+import { createGeneralFolderPick } from './generalFolderPick'
 
 // App-wide answer to the extension popup's "Choose folder…", which can come while any page is open.
 // With no native dialog (browser dev, an older launcher) nothing subscribes; see docs/EXTENSION.md.

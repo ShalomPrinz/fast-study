@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
-import type { MoodleLock, MoodleLockState, WithMoodleLock } from '../utils/moodleLock'
-import { createMoodleLock } from '../utils/moodleLock'
+import type { MoodleLock, MoodleLockState, WithMoodleLock } from './moodleLock'
+import { createMoodleLock } from './moodleLock'
 
 const MoodleLockContext = createContext<MoodleLock | null>(null)
 

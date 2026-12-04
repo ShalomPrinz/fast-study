@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { MoodleLockProvider } from '@/features/downloads/contexts/MoodleLockContext'
+import { MoodleLockProvider } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { useEnrolledCourses } from './useEnrolledCourses'
 
 const { fetchEnrolledCourses } = vi.hoisted(() => ({ fetchEnrolledCourses: vi.fn() }))
@@ -12,7 +12,7 @@ vi.mock('@/features/downloads/services/autoDownloader', async (importOriginal) =
   ...(await importOriginal<object>()),
   fetchEnrolledCourses,
 }))
-vi.mock('@/features/downloads/contexts/DownloadsSessionContext', () => ({
+vi.mock('@/features/downloads/session/DownloadsSessionContext', () => ({
   useDownloadsActions: () => ({ reconnectHint: vi.fn() }),
 }))
 vi.mock('@/services/toaster', () => ({ toast: vi.fn() }))

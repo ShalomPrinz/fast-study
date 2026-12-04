@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useAuthStatus } from '@/features/downloads/contexts/AuthStatusContext'
-import { defaultTab, TAB_STORAGE_KEY } from '@/features/downloads/utils/downloadsTab'
-import type { DownloadsTab } from '@/features/downloads/utils/downloadsTab'
+import { useAuthStatus } from '@/features/downloads/account/AuthStatusContext'
+import { defaultTab, TAB_STORAGE_KEY } from './downloadsTab'
+import type { DownloadsTab } from './downloadsTab'
 
 // The account-based default, fixed for the app session the first time the account read settles, so a
 // later sign-out or a return to the page never moves it.

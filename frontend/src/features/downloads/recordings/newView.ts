@@ -1,6 +1,6 @@
 import type { Course } from '@/types'
-import type { Item, Media } from '../services/autoDownloader'
-import { materialSourceHeld, videoSourceHeld } from './existingItems'
+import type { Item, Media } from '@/features/downloads/services/autoDownloader'
+import { materialSourceHeld, videoSourceHeld } from '@/features/downloads/existingItems'
 import { groupSections } from './sections'
 
 // The New view lists the four media in this order, one big header each.

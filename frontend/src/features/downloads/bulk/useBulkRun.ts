@@ -9,23 +9,19 @@ import type { Item } from '@/features/downloads/services/autoDownloader'
 import { saveZoomPasscode } from '@/features/downloads/services/autoDownloader'
 import type { RunTarget, SectionRun } from '@/features/downloads/services/downloadServer'
 import { cancelRun, resumeRun, startSectionRun } from '@/features/downloads/services/downloadServer'
-import type { JobsByRef } from '@/features/downloads/contexts/DownloadJobsContext'
+import type { JobsByRef } from '@/features/downloads/jobs/DownloadJobsContext'
 import {
   getJobsByRef,
   isRowStarting,
   useJobsByRef,
-} from '@/features/downloads/contexts/DownloadJobsContext'
-import type { RowEdit, RowLock } from '@/features/downloads/contexts/RowEditsContext'
-import { resolveRow, useRowEditsDispatch } from '@/features/downloads/contexts/RowEditsContext'
-import { useSectionRun } from '@/features/downloads/contexts/SectionRunsContext'
-import { useWithMoodleLock } from '@/features/downloads/contexts/MoodleLockContext'
-import { useResolveMedia } from '@/features/downloads/contexts/ResolvedMediaContext'
-import {
-  hasResource,
-  overwritesVideo,
-  splitSiblings,
-} from '@/features/downloads/utils/existingItems'
-import type { BulkRunState } from '@/features/downloads/utils/runStatus'
+} from '@/features/downloads/jobs/DownloadJobsContext'
+import type { RowEdit, RowLock } from '@/features/downloads/session/RowEditsContext'
+import { resolveRow, useRowEditsDispatch } from '@/features/downloads/session/RowEditsContext'
+import { useSectionRun } from './SectionRunsContext'
+import { useWithMoodleLock } from '@/features/downloads/moodle-lock/MoodleLockContext'
+import { useResolveMedia } from '@/features/downloads/session/ResolvedMediaContext'
+import { hasResource, overwritesVideo, splitSiblings } from '@/features/downloads/existingItems'
+import type { BulkRunState } from './runStatus'
 import {
   bulkRunState,
   collidingNames,
@@ -34,11 +30,11 @@ import {
   summarize,
   targetDisposition,
   targetOf,
-} from '@/features/downloads/utils/runStatus'
-import { toastDownloadError } from '@/features/downloads/utils/downloadErrors'
-import { applyRenames } from '@/features/downloads/utils/renames'
-import { unskipForDownload } from '@/features/downloads/utils/unskip'
-import { startAndLock } from '@/features/downloads/utils/rowLocks'
+} from './runStatus'
+import { toastDownloadError } from '@/features/downloads/downloadErrors'
+import { applyRenames } from '@/features/downloads/renames'
+import { unskipForDownload } from '@/features/downloads/unskip'
+import { startAndLock } from './rowLocks'
 
 export interface BulkRun {
   run: SectionRun | null
