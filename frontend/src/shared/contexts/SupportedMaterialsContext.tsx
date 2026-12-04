@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
-import type { SupportedExtensions } from '@/features/lectures/utils/materials'
+import type { SupportedExtensions } from '@/shared/utils/materials'
 
 const SupportedMaterialsContext = createContext<SupportedExtensions>(null)
 

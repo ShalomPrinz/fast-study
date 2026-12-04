@@ -6,16 +6,16 @@ import type { InFlightEntry, Kind, Lecture, QueueEntry } from '@/types'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { useAutoRun, useDriveEnabled } from '@/shared/contexts/SettingsContext'
-import { useRemoteInflightState } from '@/features/lectures/hooks/useRemoteInflightState'
+import { useRemoteInflightState } from '@/features/lectures/pipeline/useRemoteInflightState'
 import {
   FIGURES_RUNNING_LABEL,
   PIPELINE,
   stepPosition,
   visiblePipeline,
-} from '@/features/lectures/constants/pipeline'
+} from '@/features/lectures/pipeline/pipeline'
 import { FIGURES_STEP } from '@/shared/utils/runError'
-import { markRemoved, skippedStage } from '@/features/lectures/utils/lectureProgress'
-import { attachedMaterials } from '@/features/lectures/utils/materials'
+import { markRemoved, skippedStage } from '@/shared/utils/lectureProgress'
+import { attachedMaterials } from '@/shared/utils/materials'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
 import PageHeader, { PageHeaderDot } from '@/shared/components/PageHeader'
 import ProgressBar from '@/shared/components/ProgressBar'
@@ -26,8 +26,8 @@ import RetryLine from '@/shared/components/RetryLine'
 import { toast, toastInitResult } from '@/services/toaster'
 import { toastFailure } from '@/shared/utils/failure'
 import { assignmentRoute, lectureRoute } from '@/shared/utils/url'
-import { assignmentStepLabel } from './utils/assignmentSteps'
-import { notQueued, notQueuedState, notQueuedTitle, optimisticQueue } from './utils/notQueued'
+import { assignmentStepLabel } from './assignmentSteps'
+import { notQueued, notQueuedState, notQueuedTitle, optimisticQueue } from './notQueued'
 import {
   canMoveToFront,
   headerState,
@@ -35,7 +35,7 @@ import {
   isPipelineRun,
   waitingRetries,
   type LectureRun,
-} from './utils/runnerState'
+} from './runnerState'
 import '@/styles/panel.css'
 import '@/styles/button.css'
 import '@/styles/chip.css'

@@ -26,7 +26,11 @@ pushes to `claude/*`, so a cloud branch formatted without the pinned versions is
 
 **`lint.sh` also enforces the frontend CSS layout** — three greps asserting `main.tsx` imports no
 stylesheet but `styles/tokens.css`, that `tokens.css` holds no class selector, and that a root
-`index.css` hasn't come back. The rule and its rationale live in
+`index.css` hasn't come back — plus a find that blocks two module paths in one folder differing only in case (`CoursePicker.tsx` beside `coursePicker.ts`, which Windows and macOS resolve to either), and, when a frontend `.css` changed, `shared/css_ties.py`, which lists every
+byte-identical selector that sets the same property in two stylesheets under the same at-rules, a tie
+invisible from either file alone. It catches identical selectors only: two different selectors of equal
+specificity on one element (`.a.b` vs `.b.a`, a block vs its modifier) still pass, so a green hook is not
+proof of no source-order dependence. The rule and its rationale live in
 [`frontend/docs/ARCHITECTURE.md`](../../../frontend/docs/ARCHITECTURE.md); the greps are only its
 enforcement.
 

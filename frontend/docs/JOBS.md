@@ -9,13 +9,13 @@ How a started download is followed. The same reflection serves single rows and b
 status. Treating the 200 as the outcome would report "Downloaded ✓" mid-download and swallow every
 background failure.
 
-`DownloadJobsProvider` mirrors `RunnerStatusContext`: `GET /jobs` is the single source of truth, and the
+`DownloadJobsProvider` (`shared/contexts/`) mirrors `RunnerStatusContext`: `GET /jobs` is the single source of truth, and the
 downloader server's `GET /events` is a contentless `job:change` ping per transition (queued, start, end),
 each answered by a refetch. **No byte count is transported** — the bar is a client-side ETA, so following a
 download costs one connection and a refetch per transition. `open` fires on connect and every reconnect
 and refetches too, covering the initial sync and any gap. A failed refetch is a no-op.
 
-Refetches go through `utils/sequencedRefresh.ts`, so only the newest reply publishes: the last `done` is
+Refetches go through `shared/utils/sequencedRefresh.ts`, so only the newest reply publishes: the last `done` is
 the final ping, and an older reply landing after it would republish the job as `running` — a live bar and
 a section wedged busy, with nothing left to correct it.
 
@@ -35,7 +35,7 @@ tracking is per window. A missing `boot` (older server) is treated as a restart.
 Every job carries the discovery-row `ref` it belongs to — a zoom before/after-break pair lands as
 `<name>.1`/`<name>.2`, both under the parent's `ref` — so the row-to-job link is server-side: no client id
 map, and a reload re-attaches for free. A null `ref` is a Chrome-extension or manual-form job and is dropped from the
-rows, but still counts for `useCourseDownloading`, the course-rename lock.
+rows, but still counts for `useCourseDownloading` (`bulk/SectionRunsContext.tsx`), the course-rename lock.
 
 The server guarantees **one job per target**: `createJob` evicts any prior terminal job for the same
 `(course, lecture, kind, ref)`, so the client trusts the snapshot with no dedupe. A `done` job is evicted
@@ -129,6 +129,6 @@ already left `/jobs`, its own ping on the way) does not toast (`cancelFailure`).
 
 ## Failure toasts
 
-The provider, not the row, toasts a job failure (`toastJobError`), so single and bulk rows share one
+The provider, not the row, reports a job failure through its `onJobFailed` prop (`Layout` passes `jobs/jobFailure.ts`'s `toastFailedJob`, which calls `toastJobError`), so single and bulk rows share one
 place, labelled by the lecture or a folder job's `fileName` (`failedJobLabel`). Each error id toasts once; a `primed` flag seeds the first snapshot's errors as history. Because
 the provider is app-wide, a job that fails while the user is elsewhere toasts there and then.

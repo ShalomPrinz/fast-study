@@ -3,7 +3,7 @@ import {
   timelineClass,
   timelineCurrentIndex,
   trackProgress,
-} from '@/features/lectures/utils/studyProgress'
+} from '@/features/lectures/study/studyProgress'
 import { Trans } from '@lingui/react/macro'
 import { useMatch, useNavigate } from 'react-router-dom'
 import { ROUTES, routeParam } from '@/shared/utils/routes'
@@ -11,8 +11,8 @@ import { assignmentRoute } from '@/shared/utils/url'
 import { useCourseGroup } from './CourseGroupContext'
 import TreeProgress from './TreeProgress'
 import PlaceholderLectureItem from './PlaceholderLectureItem'
-import { useCourseJobs } from '@/features/downloads/contexts/DownloadJobsContext'
-import { placeholderJobs } from '@/features/downloads/utils/placeholders'
+import { useCourseJobs } from '@/shared/contexts/DownloadJobsContext'
+import { placeholderJobs } from '@/features/downloads/jobs/placeholders'
 import '@/styles/sidebar-tree.css'
 import './RecitationsGroup.css'
 

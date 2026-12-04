@@ -159,4 +159,21 @@ export default [
       ],
     },
   },
+  // Layering: shared/ and services/ sit below every feature — see frontend/docs/ARCHITECTURE.md.
+  {
+    files: ['frontend/src/shared/**/*.{ts,tsx}', 'frontend/src/services/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(@/features/|(\\.\\./)+features/)',
+              message: 'shared/ and services/ never import a feature; move the module to shared/',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];

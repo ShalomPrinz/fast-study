@@ -2,6 +2,7 @@
 # Stop/SubagentStop hook: lints changed files — ruff for backend/ + database/ + lib/,
 # eslint for frontend/ + downloader/ + lib/ + site/. Blocks the turn on failure. See docs/END-OF-TURN.md.
 set -uo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 payload="$(cat)"
 # The tree the session is working in, not the one it started in — see docs/DESIGN.md.
@@ -61,6 +62,22 @@ if [ -f frontend/src/styles/tokens.css ]; then
   [ -n "$cls" ] && css_bad+="tokens.css holds the reset and :root only — no class selectors:"$'\n'"$cls"$'\n'
 fi
 [ -f frontend/src/index.css ] && css_bad+="frontend/src/index.css is back; component CSS belongs beside its component."$'\n'
+css_changed=0
+for f in "${changed[@]}"; do case "$f" in frontend/*.css) css_changed=1 ;; esac; done
+if [ "$css_changed" = 1 ] && [ -d frontend/src ]; then
+  if ! ties="$(python3 "$here/shared/css_ties.py" frontend/src 2>&1)"; then
+    css_bad+="shared/css_ties.py crashed:"$'\n'"$(printf '%s\n' "$ties" | tail -5)"$'\n'
+  else
+    ties="$(printf '%s\n' "$ties" | head -20)"
+    [ -n "$ties" ] && css_bad+="the same selector sets the same property in two stylesheets, so source order decides — qualify one (more specific) or merge them:"$'\n'"$ties"$'\n'
+  fi
+fi
+# A module path that differs from a sibling's only in case resolves to either on Windows and macOS.
+if [ -d frontend/src ]; then
+  clash="$(find frontend/src -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.css' \) \
+    | sed -E 's/\.test\.tsx?$//; s/\.tsx?$//' | sort -u | awk '{ k = tolower($0); if (k in seen) print seen[k] " / " $0; else seen[k] = $0 }')"
+  [ -n "$clash" ] && css_bad+="module paths that differ only in case (break the build on Windows and macOS) — rename one:"$'\n'"$clash"$'\n'
+fi
 if [ -n "$css_bad" ]; then
   failures+="[css]"$'\n'"$css_bad"$'\n'
 fi

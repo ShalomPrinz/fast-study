@@ -6,7 +6,7 @@ import { toast, toastPending } from '@/services/toaster'
 import { toastFailure } from '@/shared/utils/failure'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
-import { isLectureRenameLocked } from '@/features/lectures/utils/renameLock'
+import { isLectureRenameLocked } from '@/features/lectures/rename/renameLock'
 import ConfirmModal from '@/shared/components/ConfirmModal'
 
 interface PendingUpload {

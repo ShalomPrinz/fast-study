@@ -14,7 +14,7 @@ with a prompt the user was one keystroke from answering.
 the section on "Downloading…"), and a module store keyed by `sectionId`, read per section by
 `useSectionRun(id)`. The key is `${course}:${media}:${title}` — both qualifiers matter, since one heading
 usually holds a video and its slides and a run outlives the course it started in. `sectionId` /
-`parseSectionId` (`utils/sections.ts`) build and parse it; parsing takes the first two colons as
+`parseSectionId` (`recordings/sections.ts`) build and parse it; parsing takes the first two colons as
 delimiters, which holds because a course name cannot contain one and media is an enum. A playlist's run
 key is `playlistRunId(sectionKey, ref)` — the section key, U+001F, the playlist's ref — which no
 Moodle heading or ref contains, so it never collides with a section key and `runSectionKey` splits it back.
@@ -83,7 +83,7 @@ busy meaning queue walking or a download it started still running.
 
 ## Deriving the outcome
 
-**Nothing about the outcome is stored.** `utils/runStatus.ts` derives each target on every render, in
+**Nothing about the outcome is stored.** `bulk/runStatus.ts` derives each target on every render, in
 order: `pending` stops there; a non-`queued` disposition wins; a `running` job → `in-flight`; the tree has
 it → `downloaded`; an `error` job → `failed`; a `cancelled` job → `cancelled`; else `in-flight`.
 `summarize` counts the result into `N downloaded, N failed, N cancelled, N unsupported, N already there, N skipped`; `targetStatus` reads `already-there` for a skipped target only when `hasResource` holds, else `skipped`. Both are pure and unit-tested; the run, the

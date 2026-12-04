@@ -186,7 +186,7 @@ instructions (`'captcha'`, `'ready'`) info toasts and the waits errors, wherever
 itself, a section run included.
 
 **Unverified is its own state.** `unverified: true` (a token kept after a bot challenge blocked the
-post-login check) is neither connected nor not: `accountView` (`utils/accountView.ts`, the one decision of
+post-login check) is neither connected nor not: `accountView` (`account/accountView.ts`, the one decision of
 chip and panel) gives it a `data-account="unverified"` warn chip ("waiting for you to solve the captcha"),
 the button that finishes a login (it calls `/auth/complete`, which re-verifies the stored token, reopening
 the window if the wall is still up) and Disconnect, and an inline `.account-panel`. The panel comes from the
@@ -222,7 +222,7 @@ enabled. The flag is the only source for a row: the frontend infers nothing from
 `false` is the quiet 429 below. The manual form's Download and Retry have no flag, so they apply auto's own
 test — the link's origin equals the configured `moodleSite`'s (`onMoodleSite`, in `useManualStart`); a
 YouTube link stays enabled through a long section run. A playlist's expand is not gated — its children are YouTube. The
-store is `utils/moodleLock.ts`: its state is the pushed `moodleBusy` (every `/auth/events` frame) OR a
+store is `moodle-lock/moodleLock.ts`: its state is the pushed `moodleBusy` (every `/auth/events` frame) OR a
 call of this tab in flight — counted on call, so a double click can't send two before the frame lands.
 There is no local timer; the push says when the cooldown ends.
 
@@ -296,14 +296,14 @@ bulk queue. Giving it an id would collide with a real heading of the same name i
 
 A playlist row is `expandable` and renders as a collapsible group (`PlaylistGroup`, with its own
 "Download all" — [BULK.md](BULK.md) §Playlists). Expansion state and fetched children live in a module store
-(`RowExpansionsContext.ts`), not the row: the section's bulk queue needs resolved children, its "Download all" needs to
+(`session/RowExpansionsContext.ts`), not the row: the section's bulk queue needs resolved children, its "Download all" needs to
 know every playlist is expanded, and the state must survive a segment switch. Each playlist subscribes to its
 own ref; children are cached on first expand; the session's `clear()` calls `clearExpansions()`.
 
 Each section header (`GroupHeader`, shared with playlists) has a caret + title toggle whose hit area stretches over the whole line (only
 "Download all" sits above it); it hides (never unmounts) everything below it — the rows and the passcode
 prompt hold in-flight state. Collapsed keys live in
-a sibling module store (`SectionCollapseContext.ts`, keyed `section.id`, or `course:media` for the synthetic pile, open by
+a sibling module store (`session/SectionCollapseContext.ts`, keyed `section.id`, or `course:media` for the synthetic pile, open by
 default), so they survive a segment switch; `clear()` resets it, and a paused run re-opens its section so
 the passcode prompt can't stay hidden.
 
@@ -316,14 +316,14 @@ segmented control) and the "Content type" slot: today's media cards in All, a mu
 nothing; the switch's position never changes. The cards fill it with `minmax(0, 1fr)` columns and wrap a long label, so
 they shrink with the slot instead of overflowing it. Once the slot is narrow enough for a label to wrap, the cards grow
 taller than New's 70px note and the row height does change on a switch.
-The scope persists in `localStorage` as `fastStudyDownloadsScope` (`utils/scope.ts`, try/catch, default New). Recordings
+The scope persists in `localStorage` as `fastStudyDownloadsScope` (`source/scope.ts`, try/catch, default New). Recordings
 load when a course is picked — on demand, never on launch.
 
 ## New view
 
 `NewView` (mounted per load, `key={loadKey}` from the session, so checks reset on every
 reload) lists the rows that are neither downloaded nor skipped, grouped by media (Videos, Materials, Assignments, Unknown) and then Moodle
-section, each section header with a select-all checkbox; `buildNewView` in `utils/newView.ts` holds the rules. Every row keeps its
+section, each section header with a select-all checkbox; `buildNewView` in `recordings/recordingGroups.ts` holds the rules. Every row keeps its
 editable name, kind and target and starts checked; a sticky bar acts on exactly the checked rows:
 **Download selected (n)** (one course run — [BULK.md](BULK.md) §Course run) and **Mark selected as irrelevant**
 (`updateSkipped(course, { add })`).

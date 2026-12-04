@@ -2,21 +2,21 @@ import Tooltip from '@/shared/components/Tooltip'
 import { useState } from 'react'
 import { useLingui } from '@lingui/react/macro'
 import { toast } from '@/services/toaster'
-import { useLectureRename } from '@/features/lectures/hooks/useLectureRename'
-import { useSelection } from '@/features/lectures/hooks/useSelection'
+import { useLectureRename } from '@/features/lectures/rename/useLectureRename'
+import { useSelection } from '@/features/lectures/navigation/useSelection'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import {
   findLecture,
   lectureTrack,
   recitationTrack,
   type TrackItem,
-} from '@/features/lectures/utils/courseTree'
+} from '@/shared/utils/courseTree'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
-import { isLectureRunning } from '@/features/lectures/utils/renameLock'
-import { holdsFile } from '@/features/lectures/utils/lectureProgress'
-import { trackProgress } from '@/features/lectures/utils/studyProgress'
+import { isLectureRunning } from '@/features/lectures/rename/renameLock'
+import { holdsFile } from '@/shared/utils/lectureProgress'
+import { trackProgress } from '@/features/lectures/study/studyProgress'
 import Icon from '@/shared/components/Icon'
-import InlineEditInput from '@/features/lectures/components/InlineEditInput'
+import InlineEditInput from '@/features/lectures/inline-edit/InlineEditInput'
 import { usePendingUpload } from '@/features/lectures/sidebar/PendingUploadModal'
 import { useCourseGroup } from './CourseGroupContext'
 import { useLectureListKind } from './LectureListContext'

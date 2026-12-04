@@ -2,7 +2,7 @@ import { createClient, failureError, isMoodleBusyError } from './http'
 import { AUTO_DOWNLOADER_URL, BACKEND_URL, DATABASE_URL, runtimeBridge } from './runtime'
 import { applyErrorReports } from './sentry'
 import type { ErrorParams, ServiceFailure } from '@/shared/i18n/serviceErrors'
-import type { AiProvider } from '@/features/lectures/utils/aiChat'
+import type { AiProvider } from '@/shared/utils/aiChat'
 
 // The settings concern, spanning three services by design: a setting's owner is a property of the
 // setting, not of the screen editing it — see docs/SETTINGS.md.

@@ -6,7 +6,7 @@ import {
   type Settings,
   type SettingsPatch,
 } from '@/services/settings'
-import { effectiveFallback, formModel } from '@/features/settings/utils/geminiOrder'
+import { effectiveFallback, formModel } from '@/features/settings/summary-models/geminiOrder'
 import { toastFailure } from '@/shared/utils/failure'
 import ConfirmModal from '@/shared/components/ConfirmModal'
 import { useSettingsContext } from '@/shared/contexts/SettingsContext'

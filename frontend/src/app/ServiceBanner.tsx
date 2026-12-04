@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { useAnyJobActive } from '@/features/downloads/contexts/DownloadJobsContext'
-import { useAnyRunActive } from '@/features/downloads/contexts/SectionRunsContext'
+import { useAnyJobActive } from '@/shared/contexts/DownloadJobsContext'
+import { useAnyRunActive } from '@/features/downloads/bulk/SectionRunsContext'
 import { runtimeBridge } from '@/services/runtime'
 import {
   canRestartServices,

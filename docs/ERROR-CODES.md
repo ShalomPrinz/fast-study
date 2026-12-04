@@ -234,7 +234,7 @@ and params ride through, and only a truly untyped exception falls back to `inter
 
 A `skipped` entry is not a failure and never toasts. Its reason renders inline on the branch in the
 course overview, on the same neutral badge a PDF render warning uses — `branchStatus()` in
-`frontend/src/features/course-overview/constants/overview.ts` resolves it from the code like any
+`frontend/src/features/course-overview/branches.ts` resolves it from the code like any
 other. `already_generated` is the one skip that renders nothing: the branch already reads as done,
 and every "Generate Course Overviews" pass re-stamps the code on every kept participant, so showing it would badge
 every finished branch of a healthy course. It keeps its catalog row, which is the protocol's answer

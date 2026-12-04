@@ -1,6 +1,6 @@
 # Document editor
 
-One editor, `DocEditor`, over a `DocSource` (`utils/docSource.ts`): the document's text, its PDF's URL
+One editor, `DocEditor`, over a `DocSource` (`editor/docSource.ts`): the document's text, its PDF's URL
 and state, the render run, the run and error lookup, the back route, the title and the pop-out. Both
 routes sit outside `LecturesLayout` so they get the full width; each wrapper resolves the route miss
 (`NotFoundPanel`) before mounting the editor.
@@ -71,7 +71,7 @@ response, and comparing the new text against the pre-save one would flag our own
 
 ## `PdfViewer`
 
-The URL carries `t=<summary.pdf mtime>` (`utils/pdfUrl.ts`), so the cache is reused only while the file is
+The URL carries `t=<summary.pdf mtime>` (`pdf/pdfUrl.ts`), so the cache is reused only while the file is
 unchanged. react-pdf gets `{ url, httpHeaders }` so pdf.js's own XHR carries the launch secret, memoized
 on `url` because react-pdf compares `file` by identity. Pop-out is an `onPopOut` callback that opens the
 file through `services/open.ts`, rather than four more identifier props.
@@ -92,7 +92,7 @@ It is rich-styled _source_: markers stay in the buffer and the document is never
 A `HighlightStyle` sizes headings, dims the markers to `--text-4`, and draws `---` as a chip, since exactly
 two of them carry the document's structure.
 
-`utils/mdDecorations.ts` scans the dialect as pure functions — pandoc `::: <class>` callouts, `$…$` /
+`editor/mdDecorations.ts` scans the dialect as pure functions — pandoc `::: <class>` callouts, `$…$` /
 `$$…$$` math, fenced code — and a `ViewPlugin` turns the ranges into decorations. Callout tints mirror
 `LATEX_HEADER` in `backend/pipeline/to_pdf.py` ([why](../../backend/docs/BIDI.md#callout-boxes)); only `definition`/`warning`/`insight` get a box, so a typo
 renders plain. Math carries `unicode-bidi: isolate`, without which an LTR run scrambles inside an RTL line;
@@ -112,4 +112,4 @@ image, so `DocEditor` fetches the names (`DocSource.fetchFigures`, the database'
 assignment docs have none) and `MarkdownEditor` takes them as `figures`. Inside `![caption](` it offers
 `figures/<name>`, and underlines any image link that is not a listed one (URLs and absolute paths
 included; `<…>` and `./` targets count as the path they name; code, math and fences are skipped) with a tooltip — a warning, never a save block. A null list (not yet fetched, or the fetch
-failed) gives neither, so a failed fetch never flags every link. The list is refetched on a new `mdMtime`, as the figures step and a re-summarize rewrite it with the text. The logic is pure, in `utils/imageLinks.ts`.
+failed) gives neither, so a failed fetch never flags every link. The list is refetched on a new `mdMtime`, as the figures step and a re-summarize rewrite it with the text. The logic is pure, in `editor/imageLinks.ts`.

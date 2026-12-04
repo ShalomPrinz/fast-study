@@ -15,9 +15,23 @@ never add a backend endpoint answering "does file X exist" — that is the datab
 | `app/`                   | the shell: `Layout` (providers, sidebar, captcha banner, outlet, Drive consent prompt), `InitGate`, error boundary |
 | `services/`              | one file per external concern, shared by all features, never split per feature                   |
 | `shared/`                | building blocks with cross-feature consumers (components, contexts, hooks, utils, sidebar shell) |
-| `features/<x>/`          | one slice per page: views, layout routes, components, hooks, contexts, constants, utils          |
+| `features/<x>/`          | one slice per page: flat, or split into sub-features — see Folder layout                        |
 
-A primitive lives in `features/<x>/components` until a second feature needs it, then moves to `shared/`.
+- `App.tsx` and `app/` are the composition root: they may import anything from any feature.
+- `shared/` and `services/` never import from `features/`; `eslint.config.js` enforces it.
+- A module another feature imports stays in its owner's sub-feature folder while one other feature uses it. Once a second other feature, or `shared/` or `services/`, needs it, it moves to `shared/`, into the folder for its kind.
+
+## Folder layout
+
+Inside a feature, folders are sub-features (vertical slices), never file types. A small feature is flat at its root; a larger one is split into sub-features (rule 3). `shared/` is the exception: a cross-feature primitives library, organised by kind (`utils/` is the largest folder and may exceed the ~20-file rule). The rules:
+
+1. A sub-feature folder holds its components, their `.css`, their pure-logic `.ts`, hooks, contexts and tests side by side, so one piece of UI is edited in one folder.
+2. Logic or a context used by several sub-features of the feature lives at the feature root, or in a named folder for a concern the whole feature shares (`downloads/session/`). Logic used by one sub-feature lives in it.
+3. Split a folder when it passes ~20 files. No `index.ts` barrels.
+4. Import with `@/` for anything outside the current directory, relative for siblings.
+5. Module paths in one folder (filename without extension or `.test`) must differ by more than case: `CoursePicker.tsx` beside `coursePicker.ts` breaks the Windows and macOS builds (TS1149). `.claude/hooks/lint.sh` enforces it.
+
+`features/downloads/` is the worked example: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus the root files only the view or several sub-features share. `features/lectures/` and `features/settings/` follow the same shape, as do `merged-pdfs/` (`history/`, `create/`, `types.ts`) and `course-overview/` (`extractor/` beside the view, its context and the branch logic), while `search/`, `runner/`, `tour/` and `extension/` are small enough to stay flat; `settings/` has one folder per settings field family (`api-keys/`, `data-root/`, `moodle/`, `summary-models/`, `drive/`, `privacy/`, ...) beside `SettingsView`, `InitWall` and the form logic (`patch`, `required`) both share.
 
 **UI belongs in components.** Contexts and hooks hold state and expose callbacks; they never render toasts
 and never import `react-toastify`. A context that must surface a message takes a `sendUpdate(kind,
@@ -41,7 +55,7 @@ outside the vocabulary at any notify call site.
 `SnapshotProvider` fetches `/status` and `/tree` as one pair and applies both in one render, since pages
 combine them — a step's button, the lecture header's state, `/running`'s not-queued list. On mount, every untagged or
 both-topic notify and every `refreshCourses()` it refetches both; a `runner`-only notify refetches `/status` alone and a `tree`-only one `/tree` alone
-(`utils/refreshSides.ts`), with a separate `useNewestRequest()` gate per side so a lone `/status` never drops an older pair's `/tree`.
+(`shared/utils/refreshSides.ts`), with a separate `useNewestRequest()` gate per side so a lone `/status` never drops an older pair's `/tree`.
 A finished step never shows as pending beside a stale listing because senders include `tree` whenever anything was written since
 their last notify on that path, so a `runner`-only notify follows only pure live-state changes and the listing on screen is current
 (rule in [../../database/docs/EVENTS.md](../../database/docs/EVENTS.md)). If one side fails the other still applies; a failed `/tree`
@@ -170,7 +184,8 @@ named `src/styles/` stylesheet, and **every component using it imports it** rath
 parent — Vite dedupes, and a component's imports stay the exhaustive list of what can style it.
 `styles/tokens.css` is the only global sheet (reset, `html/body/#root`, the link-drag rule, custom properties, no class
 selector), and `main.tsx` imports only it and the fonts; `.claude/hooks/lint.sh` enforces both, plus the
-absence of a root `index.css`.
+absence of a root `index.css`. It also blocks when the same selector sets the same property in two stylesheets (an
+equal-specificity tie only source order decides); a qualified override is a different selector and passes.
 
 Every colour, size and space step resolves to a `tokens.css` property, whose comments give each its role.
 The filled primary button is the accent. Buttons use the palette: blue (`--accent` family), white and
@@ -220,36 +235,36 @@ translated string.
 
 `lecture-actions-menu` and `open-pdf` follow the lecture header's two shapes: from 960px the actions sit
 inline and the menu is absent; below, `open-pdf` appears only once the ⋮ menu is open
-(`features/lectures/hooks/useCompactHeaderActions.ts`).
+(`features/lectures/useCompactHeaderActions.ts`).
 
 | id                            | extra attributes                                                                                                         | component                                         | marks                                           |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------- |
 | `init-wall`                   | —                                                                                                                        | `features/settings/InitWall.tsx`                  | the first-run wall's root                       |
 | `init-wall-submit`            | —                                                                                                                        | `features/settings/InitWall.tsx`                  | its save button (`disabled` until complete)     |
-| `api-key-input`               | `data-provider`: `gemini` \| `groq`                                                                                      | `features/settings/components/ApiKeyField`        | a key input, wall and `/settings`               |
-| `api-key-status`              | `data-provider`; `data-status`: `prefix` \| `checking` \| `valid` \| `rejected` \| `unverified`, absent when blank       | `features/settings/components/ApiKeyField`        | that key's probe line                           |
-| `data-root-input`             | —                                                                                                                        | `features/settings/components/DataRootField`      | the data folder input, wall and `/settings`     |
-| `browser-prereq`              | `data-status`: `checking` \| `available` \| `missing` \| `unknown`; `data-channel`: `chrome` \| `msedge` when available  | `features/settings/components/BrowserPrereqField` | the browser prerequisite; on the wall only once missing |
-| `browser-prereq-install-link` | —                                                                                                                        | `features/settings/components/BrowserPrereqField` | the install link, rendered only when missing    |
+| `api-key-input`               | `data-provider`: `gemini` \| `groq`                                                                                      | `features/settings/api-keys/ApiKeyField`        | a key input, wall and `/settings`               |
+| `api-key-status`              | `data-provider`; `data-status`: `prefix` \| `checking` \| `valid` \| `rejected` \| `unverified`, absent when blank       | `features/settings/api-keys/ApiKeyField`        | that key's probe line                           |
+| `data-root-input`             | —                                                                                                                        | `features/settings/data-root/DataRootField`      | the data folder input, wall and `/settings`     |
+| `browser-prereq`              | `data-status`: `checking` \| `available` \| `missing` \| `unknown`; `data-channel`: `chrome` \| `msedge` when available  | `features/settings/browser-prereq/BrowserPrereqField` | the browser prerequisite; on the wall only once missing |
+| `browser-prereq-install-link` | —                                                                                                                        | `features/settings/browser-prereq/BrowserPrereqField` | the install link, rendered only when missing    |
 | `lecture`                     | `data-course`, `data-lecture`; `data-kind`: `lecture` \| `recitation`                                                    | `features/lectures/sidebar/tree/LectureItem`      | a tree pane lecture row                         |
 | `lecture-view`                | `data-course`, `data-lecture`, `data-kind`                                                                               | `features/lectures/MainView.tsx`                  | the lecture page's root                         |
 | `step-status`                 | `data-step`: `audio` \| `transcribe` \| `summarize` \| `pdf` \| `drive`; `data-status`: `done` \| `running` \| `pending` \| `failed` \| `quota` | `features/lectures/MainView.tsx`                  | one pipeline row that has a step                |
 | `lecture-error`               | —                                                                                                                        | `features/lectures/MainView.tsx`                  | the lecture's last run error                    |
 | `lecture-error-message`       | —                                                                                                                        | `features/lectures/MainView.tsx`                  | that error's sentence, and any raw detail       |
-| `lecture-actions-menu`        | —                                                                                                                        | `features/lectures/components/LectureActionsMenu` | the ⋮ trigger, only below 960px                 |
+| `lecture-actions-menu`        | —                                                                                                                        | `features/lectures/LectureActionsMenu` | the ⋮ trigger, only below 960px                 |
 | `open-pdf`                    | —                                                                                                                        | `features/lectures/MainView.tsx`                  | "Open PDF", through `services/open.ts`'s bridge |
-| `pdf-hero` | — | `features/lectures/components/PdfHero.tsx` | the complete lecture's PDF hero |
-| `pdf-thumbnail` | — | `features/lectures/components/PdfHero.tsx` | its page-1 thumbnail, a button opening the PDF |
+| `pdf-hero` | — | `features/lectures/pdf/PdfHero.tsx` | the complete lecture's PDF hero |
+| `pdf-thumbnail` | — | `features/lectures/pdf/PdfHero.tsx` | its page-1 thumbnail, a button opening the PDF |
 | `pipeline-collapsed` | — | `features/lectures/MainView.tsx` | the collapsed "Summary ready" row |
 | `pipeline-steps-open` | — | `features/lectures/MainView.tsx` | the collapsed row's button that opens the steps modal |
-| `pipeline-steps-modal` | — | `features/lectures/components/PipelineStepsModal.tsx` | the steps modal's panel |
-| `pipeline-steps-close` | — | `features/lectures/components/PipelineStepsModal.tsx` | the steps modal's floating Close |
+| `pipeline-steps-modal` | — | `features/lectures/pipeline/PipelineStepsModal.tsx` | the steps modal's panel |
+| `pipeline-steps-close` | — | `features/lectures/pipeline/PipelineStepsModal.tsx` | the steps modal's floating Close |
 | `drive-consent-modal`         | —                                                                                                                        | `app/DriveConsentPrompt.tsx`                      | the Drive consent modal's body                  |
-| `downloads-tab` | `data-tab`: `university` \| `extension` \| `manual` | `features/downloads/components/DownloadsTabs.tsx` | one tab trigger |
-| `manual-source` | `data-source`: `link` \| `file` | `features/downloads/components/ManualDownload.tsx` | the Link / File from computer switch |
-| `manual-file-input` | — | `features/downloads/components/ManualFileSource.tsx` | the hidden file input (`setInputFiles`), present in File mode while no file is chosen |
-| `manual-course-input` | — | `features/downloads/components/ManualDownload.tsx` | the course combobox's input; `fill` commits a typed name (a new or existing course), no Enter needed |
-| `manual-kind` | `data-kind`: `lecture` \| `recitation` | `features/downloads/components/ManualDownload.tsx` | the Type buttons, absent while only lectures are allowed |
-| `manual-name-input` | — | `features/downloads/components/ManualDownload.tsx` | the lecture name input |
-| `manual-import-start` | `data-mode`: `copy` \| `move` | `features/downloads/components/ManualDownload.tsx` | the Copy / Move buttons (`disabled` with a tooltip until startable) |
-| `manual-import` | `data-course`, `data-lecture`, `data-mode`; `data-status`: `running` \| `done` \| `error` \| `cancelled`; `data-original-kept`: `true` \| `false`, only when done; `data-code`: the failure's code, only when error | `features/downloads/components/ManualImportList.tsx` | one local-file import card |
+| `downloads-tab` | `data-tab`: `university` \| `extension` \| `manual` | `features/downloads/tabs/DownloadsTabs.tsx` | one tab trigger |
+| `manual-source` | `data-source`: `link` \| `file` | `features/downloads/manual/ManualDownload.tsx` | the Link / File from computer switch |
+| `manual-file-input` | — | `features/downloads/manual/ManualFileSource.tsx` | the hidden file input (`setInputFiles`), present in File mode while no file is chosen |
+| `manual-course-input` | — | `features/downloads/manual/ManualDownload.tsx` | the course combobox's input; `fill` commits a typed name (a new or existing course), no Enter needed |
+| `manual-kind` | `data-kind`: `lecture` \| `recitation` | `features/downloads/manual/ManualDownload.tsx` | the Type buttons, absent while only lectures are allowed |
+| `manual-name-input` | — | `features/downloads/manual/ManualDownload.tsx` | the lecture name input |
+| `manual-import-start` | `data-mode`: `copy` \| `move` | `features/downloads/manual/ManualDownload.tsx` | the Copy / Move buttons (`disabled` with a tooltip until startable) |
+| `manual-import` | `data-course`, `data-lecture`, `data-mode`; `data-status`: `running` \| `done` \| `error` \| `cancelled`; `data-original-kept`: `true` \| `false`, only when done; `data-code`: the failure's code, only when error | `features/downloads/manual/ManualImportList.tsx` | one local-file import card |

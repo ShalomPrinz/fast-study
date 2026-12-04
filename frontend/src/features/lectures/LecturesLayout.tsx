@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import LecturesTreePane from '@/features/lectures/sidebar/LecturesTreePane'
 import { useKindParam } from '@/shared/hooks/useKindParam'
-import { lectureToRemember, writeLastLecture } from '@/features/lectures/utils/lastLecture'
+import { lectureToRemember, writeLastLecture } from '@/shared/utils/lastLecture'
 import './LecturesLayout.css'
 
 // The pathless route wrapping the pages that show the lectures tree beside them.

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
-import InlineEditInput from '@/features/lectures/components/InlineEditInput'
-import CreateStatus from '@/features/lectures/components/CreateStatus'
+import InlineEditInput from '@/features/lectures/inline-edit/InlineEditInput'
+import CreateStatus from '@/features/lectures/create/CreateStatus'
 import { useCourseGroup } from './CourseGroupContext'
 import { useLectureListKind } from './LectureListContext'
 

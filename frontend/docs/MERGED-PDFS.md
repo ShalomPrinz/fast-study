@@ -1,6 +1,6 @@
 # Merged PDFs
 
-`/course/:course/merged` (`features/merged-pdfs/MergedPdfsView`, titled "Merged summaries") — a course's merged PDFs, newest first,
+`/course/:course/merged` (`features/merged-pdfs/history/MergedPdfsView`, titled "Merged summaries") — a course's merged PDFs, newest first,
 reached from the sidebar's "Merge summaries" row (`CourseMergedRow`, `.course-merged-row`, sharing the overview row's styling but not its `.course-overview-row` class, which a driver targets; under the overview row; selected on this page and on the create page). The create page
 (`/course/:course/merged/new`, `ROUTES.mergedNew`, `mergedNewRoute`, `MergedNewView`) is below.
 
@@ -72,7 +72,7 @@ inline-end (stacked under 640px of the page's own width, a container query). The
   mergeable in their old order and the page names the rest in `.merged-note--dropped`.
 - **Overwrite prompt** names the `merged_pdf_exists` `title` param, else the typed title (`existingTitle`).
 
-All the rules above live in `utils/mergedSelection.ts`, tested without markup.
+All the rules above live in `create/mergedSelection.ts`, tested without markup.
 
 ## Drag and drop
 

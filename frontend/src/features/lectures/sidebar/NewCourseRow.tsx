@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { createCourse } from '@/services/database'
-import { useInlineEdit } from '@/features/lectures/hooks/useInlineEdit'
+import { useInlineEdit } from '@/features/lectures/inline-edit/useInlineEdit'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
-import { useCreateAttempt } from '@/features/lectures/hooks/useCreateAttempt'
-import CreateStatus from '@/features/lectures/components/CreateStatus'
-import InlineEditInput from '@/features/lectures/components/InlineEditInput'
+import { useCreateAttempt } from '@/features/lectures/create/useCreateAttempt'
+import CreateStatus from '@/features/lectures/create/CreateStatus'
+import InlineEditInput from '@/features/lectures/inline-edit/InlineEditInput'
 import './NewCourseRow.css'
 
 export default function NewCourseRow({ onCreated }: { onCreated: (name: string) => void }) {

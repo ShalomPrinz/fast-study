@@ -63,7 +63,7 @@ msgstr "\"<0>{lecture}</0>\" ב\"<1>{course}</1>\""
 
 #. placeholder {0}: inputs.files
 #. placeholder {1}: inputs.summaries
-#: src/features/lectures/AssignmentView.tsx:246
+#: src/features/lectures/assignment/AssignmentView.tsx:242
 msgid "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 msgstr "{0, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}} · {1, plural, one {סיכום אחד} two {# סיכומים} other {# סיכומים}}"
 
@@ -80,22 +80,22 @@ msgid "{0, plural, one {# lecture running} other {# lectures running}}"
 msgstr "{0, plural, one {הרצאה אחת בעיבוד} two {# הרצאות בעיבוד} other {# הרצאות בעיבוד}}"
 
 #. placeholder {0}: lectures.length
-#: src/features/course-overview/CourseView.tsx:108
+#: src/features/course-overview/CourseView.tsx:105
 msgid "{0, plural, one {# lecture} other {# lectures}}"
 msgstr "{0, plural, one {הרצאה אחת} two {# הרצאות} other {# הרצאות}}"
 
 #. placeholder {0}: materials.length
-#: src/features/lectures/MainView.tsx:541
+#: src/features/lectures/MainView.tsx:539
 msgid "{0, plural, one {# material} other {# materials}}"
 msgstr "{0, plural, one {חומר אחד} two {# חומרים} other {# חומרים}}"
 
 #. placeholder {0}: rows.length
-#: src/features/merged-pdfs/MergedPdfsView.tsx:34
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:34
 msgid "{0, plural, one {# merged PDF} other {# merged PDFs}}"
 msgstr "{0, plural, one {קובץ PDF מאוחד אחד} two {# קבצי PDF מאוחדים} other {# קבצי PDF מאוחדים}}"
 
 #. placeholder {0}: recitations.length
-#: src/features/course-overview/CourseView.tsx:112
+#: src/features/course-overview/CourseView.tsx:109
 msgid "{0, plural, one {# recitation} other {# recitations}}"
 msgstr "{0, plural, one {תרגול אחד} two {# תרגולים} other {# תרגולים}}"
 
@@ -105,57 +105,57 @@ msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {תוצאה אחת} two {# תוצאות} other {# תוצאות}}"
 
 #. placeholder {0}: past.length
-#: src/features/downloads/components/CoursePicker.tsx:154
+#: src/features/downloads/course-picker/CoursePicker.tsx:154
 msgid "{0, plural, one {Show # past course} other {Show # past courses}}"
 msgstr "{0, plural, one {הצגת קורס קודם אחד} two {הצגת # קורסים קודמים} other {הצגת # קורסים קודמים}}"
 
 #. placeholder {0}: count('already-there')
-#: src/features/downloads/utils/runStatus.ts:161
+#: src/features/downloads/bulk/runStatus.ts:161
 msgid "{0, plural, other {# already there}}"
 msgstr "{0, plural, one {כבר קיימות: #} two {כבר קיימות: #} other {כבר קיימות: #}}"
 
 #. placeholder {0}: count('cancelled')
-#: src/features/downloads/utils/runStatus.ts:158
+#: src/features/downloads/bulk/runStatus.ts:158
 msgid "{0, plural, other {# cancelled}}"
 msgstr "{0, plural, one {בוטלו: #} two {בוטלו: #} other {בוטלו: #}}"
 
 #. placeholder {0}: count('downloaded')
-#: src/features/downloads/utils/runStatus.ts:156
+#: src/features/downloads/bulk/runStatus.ts:156
 msgid "{0, plural, other {# downloaded}}"
 msgstr "{0, plural, one {הורדו: #} two {הורדו: #} other {הורדו: #}}"
 
 #. placeholder {0}: count('failed')
-#: src/features/downloads/utils/runStatus.ts:157
+#: src/features/downloads/bulk/runStatus.ts:157
 msgid "{0, plural, other {# failed}}"
 msgstr "{0, plural, one {נכשלו: #} two {נכשלו: #} other {נכשלו: #}}"
 
 #. placeholder {0}: count('skipped')
-#: src/features/downloads/utils/runStatus.ts:162
+#: src/features/downloads/bulk/runStatus.ts:162
 msgid "{0, plural, other {# skipped}}"
 msgstr "{0, plural, one {דולגו: #} two {דולגו: #} other {דולגו: #}}"
 
 #. placeholder {0}: count('unsupported')
-#: src/features/downloads/utils/runStatus.ts:159
+#: src/features/downloads/bulk/runStatus.ts:159
 msgid "{0, plural, other {# unsupported}}"
 msgstr "{0, plural, one {לא נתמכות: #} two {לא נתמכות: #} other {לא נתמכות: #}}"
 
 #. placeholder {0}: current + 1
-#: src/features/settings/components/SettingsSearchBar.tsx:76
+#: src/features/settings/search/SettingsSearchBar.tsx:76
 msgid "{0} / {count}"
 msgstr "{0} / {count}"
 
 #. placeholder {0}: job.title
-#: src/features/downloads/components/RecordingRow.tsx:218
+#: src/features/downloads/rows/RecordingRow.tsx:214
 msgid "{0} already exists in {course}. Download again and overwrite?"
 msgstr "{0} כבר קיים ב{course}. להוריד שוב ולדרוס?"
 
 #. placeholder {0}: provider.displayName
-#: src/features/settings/components/ApiKeyField.tsx:166
+#: src/features/settings/api-keys/ApiKeyField.tsx:166
 msgid "{0} API key"
 msgstr "מפתח API של {0}"
 
 #. placeholder {0}: state.browser
-#: src/features/settings/components/BrowserPrereqField.tsx:35
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:35
 msgid "{0} is installed — downloading is ready to use."
 msgstr "{0} מותקן — אפשר להוריד הקלטות."
 
@@ -168,7 +168,7 @@ msgid "{0} of {1} studied"
 msgstr "{0} מתוך {1} נלמדו"
 
 #. placeholder {0}: provider.displayName
-#: src/features/settings/components/ApiKeyField.tsx:127
+#: src/features/settings/api-keys/ApiKeyField.tsx:127
 msgid "{0} rejected this key. Generate a new one in its console."
 msgstr "המפתח נדחה. צור מפתח חדש בלוח הבקרה של {0}."
 
@@ -178,11 +178,11 @@ msgid "{0} remaining"
 msgstr "נותרו {0}"
 
 #. placeholder {0}: formatDuration(videoDuration)
-#: src/features/lectures/MainView.tsx:538
+#: src/features/lectures/MainView.tsx:536
 msgid "{0} video"
 msgstr "וידאו באורך {0}"
 
-#: src/features/downloads/components/BulkRunNotes.tsx:60
+#: src/features/downloads/bulk/BulkRunNotes.tsx:54
 msgid "{captchaTimedOut, plural, one {# recording wasn't downloaded: {unsolvedBecause}} other {# recordings weren't downloaded: {unsolvedBecause}}}"
 msgstr "{captchaTimedOut, plural, one {הקלטה אחת לא הורדה: {unsolvedBecause}} two {# הקלטות לא הורדו: {unsolvedBecause}} other {# הקלטות לא הורדו: {unsolvedBecause}}}"
 
@@ -190,23 +190,23 @@ msgstr "{captchaTimedOut, plural, one {הקלטה אחת לא הורדה: {unsol
 msgid "{challengeWindow, select, captcha {The university site wants you to solve a captcha. Solve it in the window that opened, then try again.} ready {The university site checked the connection, and it passed. Try again.} walled {The university site is refusing requests right now. Wait a few minutes and try again.} false {The university site is refusing automated requests, and no browser window could open to get past it. Wait a few minutes and try again.} other {The university site is temporarily refusing automated requests. Wait a few minutes and try again.}}"
 msgstr "{challengeWindow, select, captcha {אתר האוניברסיטה מבקש ממך לפתור חידה. פתור אותה בחלון שנפתח, ואז נסה שוב.} ready {אתר האוניברסיטה בדק את החיבור, והבדיקה עברה. נסה שוב.} walled {אתר האוניברסיטה חוסם בקשות כרגע. המתן כמה דקות ונסה שוב.} false {אתר האוניברסיטה חוסם בקשות אוטומטיות, ולא ניתן היה לפתוח חלון דפדפן כדי לעבור את החסימה. המתן כמה דקות ונסה שוב.} other {אתר האוניברסיטה חוסם כרגע בקשות אוטומטיות. המתן כמה דקות ונסה שוב.}}"
 
-#: src/features/downloads/components/GroupHeader.tsx:53
+#: src/features/downloads/recordings/GroupHeader.tsx:53
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {פריט אחד} two {# פריטים} other {# פריטים}}"
 
-#: src/features/lectures/utils/materialIndicator.ts:55
+#: src/features/lectures/materials/materialIndicator.ts:55
 msgid "{count, plural, other {# materials were used}}"
 msgstr "{count, plural, one {סוכם עם PDF אחד} two {סוכם עם # PDFs} other {סוכם עם # PDFs}}"
 
-#: src/features/lectures/utils/materialIndicator.ts:67
+#: src/features/lectures/materials/materialIndicator.ts:67
 msgid "{count, plural, other {summary used only {used} of # materials}}"
 msgstr "{count, plural, one {הסיכום השתמש ב-{used} מתוך חומר אחד בלבד} two {הסיכום השתמש ב-{used} מתוך # חומרים בלבד} other {הסיכום השתמש ב-{used} מתוך # חומרים בלבד}}"
 
-#: src/features/lectures/utils/materialIndicator.ts:34
+#: src/features/lectures/materials/materialIndicator.ts:34
 msgid "{count, plural, other {summary with # materials}}"
 msgstr "{count, plural, one {סיכום עם חומר אחד} two {סיכום עם # חומרים} other {סיכום עם # חומרים}}"
 
-#: src/features/downloads/DownloadsView.tsx:67
+#: src/features/downloads/DownloadsView.tsx:71
 msgid "{count} found"
 msgstr "נמצאו {count}"
 
@@ -218,23 +218,23 @@ msgstr "{course} · מטלה {assignment}"
 msgid "{course} · merged PDF {name}"
 msgstr "{course} · PDF מאוחד {name}"
 
-#: src/features/settings/components/AutoRemoveSummary.tsx:29
+#: src/features/settings/auto-remove/AutoRemoveSummary.tsx:29
 msgid "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 msgstr "{deferred, plural, one {הרצאה אחת בעיבוד כרגע; הקבצים שלה יוסרו כשההרצה שלה תסתיים.} two {# הרצאות בעיבוד כרגע; הקבצים שלהן יוסרו כשההרצה שלהן תסתיים.} other {# הרצאות בעיבוד כרגע; הקבצים שלהן יוסרו כשההרצה שלהן תסתיים.}}"
 
-#: src/features/lectures/MainView.tsx:739
+#: src/features/lectures/MainView.tsx:737
 msgid "{deleteName} will be deleted."
 msgstr "{deleteName} יימחק."
 
-#: src/features/lectures/MainView.tsx:628
+#: src/features/lectures/MainView.tsx:626
 msgid "{doneCount} of {stageCount} complete"
 msgstr "{doneCount} מתוך {stageCount} הושלמו"
 
-#: src/features/downloads/components/RecordingRow.tsx:199
+#: src/features/downloads/rows/RecordingRow.tsx:195
 msgid "{effectiveName} already exists in {course}. Download again and overwrite?"
 msgstr "{effectiveName} כבר קיים ב{course}. להוריד שוב ולדרוס?"
 
-#: src/features/downloads/components/RecordingRow.tsx:207
+#: src/features/downloads/rows/RecordingRow.tsx:203
 msgid "{effectiveName} may split into parts that overwrite existing {existing} in {course}. Download anyway?"
 msgstr "{effectiveName} עשוי להתפצל לחלקים שידרסו את {existing} הקיימים ב{course}. להוריד בכל זאת?"
 
@@ -242,7 +242,7 @@ msgstr "{effectiveName} עשוי להתפצל לחלקים שידרסו את {ex
 msgid "{ext, select, undefined {{url} is a web page, not a file. Open it in a browser and download it yourself.} other {{url} is a {ext} file, not a video. Open it in a browser and download it yourself.}}"
 msgstr "{ext, select, undefined {{url} הוא דף אינטרנט, לא קובץ. פתח אותו בדפדפן והורד ידנית.} other {{url} הוא קובץ {ext}, לא וידאו. פתח אותו בדפדפן והורד ידנית.}}"
 
-#: src/features/settings/components/AutoRemoveSummary.tsx:38
+#: src/features/settings/auto-remove/AutoRemoveSummary.tsx:38
 msgid "{failed, plural, one {Couldn't remove the files of # lecture.} other {Couldn't remove the files of # lectures.}}"
 msgstr "{failed, plural, one {לא הצלחנו להסיר את הקבצים של הרצאה אחת.} two {לא הצלחנו להסיר את הקבצים של # הרצאות.} other {לא הצלחנו להסיר את הקבצים של # הרצאות.}}"
 
@@ -279,16 +279,16 @@ msgstr "{file} לא נמצא בסקירת הקורס."
 msgid "{file} was not found."
 msgstr "{file} לא נמצא."
 
-#: src/features/downloads/components/RecordingRow.tsx:303
+#: src/features/downloads/rows/RecordingRow.tsx:299
 msgid "{fileCount, plural, one {# file} other {# files}}"
 msgstr "{fileCount, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}}"
 
-#: src/features/lectures/AssignmentView.tsx:131
+#: src/features/lectures/assignment/AssignmentView.tsx:127
 msgid "{files, plural, one {# file} other {# files}} · {lectures, plural, =0 {no course material} one {# lecture attached} other {# lectures attached}}"
 msgstr "{files, plural, one {קובץ אחד} other {# קבצים}} · {lectures, plural, =0 {בלי חומר מהקורס} one {הרצאה אחת מצורפת} other {# הרצאות מצורפות}}"
 
 #. placeholder {0}: extractors.length
-#: src/features/course-overview/CourseView.tsx:140
+#: src/features/course-overview/CourseView.tsx:137
 msgid "{generated} of {0} generated"
 msgstr "{generated} מתוך {0} נוצרו"
 
@@ -296,7 +296,7 @@ msgstr "{generated} מתוך {0} נוצרו"
 msgid "{host} could not be reached. Check your internet connection and try again."
 msgstr "לא ניתן להתחבר אל {host}. בדוק את החיבור לאינטרנט ונסה שוב."
 
-#: src/features/lectures/MainView.tsx:326
+#: src/features/lectures/MainView.tsx:324
 msgid "{input} was removed"
 msgstr "{input} הוסר"
 
@@ -304,7 +304,7 @@ msgstr "{input} הוסר"
 msgid "{kind, select, recitation {The recitation \"{name}\" has no summary PDF to merge.} other {The lecture \"{name}\" has no summary PDF to merge.}}"
 msgstr "{kind, select, recitation {אין סיכום PDF לאיחוד בתרגול \"{name}\".} other {אין סיכום PDF לאיחוד בהרצאה \"{name}\".}}"
 
-#: src/features/downloads/components/ManualDownload.tsx:418
+#: src/features/downloads/manual/ManualDownload.tsx:410
 msgid "{lecture} already exists in {course}. Download again and overwrite?"
 msgstr "{lecture} כבר קיים ב{course}. להוריד שוב ולדרוס?"
 
@@ -312,11 +312,11 @@ msgstr "{lecture} כבר קיים ב{course}. להוריד שוב ולדרוס?"
 msgid "{lectures, plural, one {in # lecture} other {in # lectures}}"
 msgstr "{lectures, plural, one {בהרצאה אחת} two {ב-# הרצאות} other {ב-# הרצאות}}"
 
-#: src/features/settings/components/AutoRemoveSummary.tsx:20
+#: src/features/settings/auto-remove/AutoRemoveSummary.tsx:20
 msgid "{locked, plural, one {# lecture was skipped: a file is open in another program. Close it and press Apply under “Disk space” again.} other {# lectures were skipped: a file is open in another program. Close it and press Apply under “Disk space” again.}}"
 msgstr "{locked, plural, one {דילגנו על הרצאה אחת: קובץ שלה פתוח בתוכנה אחרת. סגור אותו ולחץ שוב על \"החל\" תחת \"מקום במחשב\".} two {דילגנו על # הרצאות: קובץ שלהן פתוח בתוכנה אחרת. סגור אותו ולחץ שוב על \"החל\" תחת \"מקום במחשב\".} other {דילגנו על # הרצאות: קובץ שלהן פתוח בתוכנה אחרת. סגור אותו ולחץ שוב על \"החל\" תחת \"מקום במחשב\".}}"
 
-#: src/features/downloads/components/RecordingRow.tsx:308
+#: src/features/downloads/rows/RecordingRow.tsx:304
 msgid "{materialCount, plural, one {# material} other {# materials}}"
 msgstr "{materialCount, plural, one {חומר אחד} two {# חומרים} other {# חומרים}}"
 
@@ -360,19 +360,19 @@ msgstr "{model, select, undefined {מודל Gemini בביקוש גבוה} other 
 msgid "{more_count, plural, =0 {Something in the summary stopped the PDF from being built.} other {Something in the summary stopped the PDF from being built, along with # more problems.}}"
 msgstr "{more_count, plural, =0 {משהו בסיכום מנע את בניית ה-PDF.} one {משהו בסיכום מנע את בניית ה-PDF, ועוד בעיה אחת.} two {משהו בסיכום מנע את בניית ה-PDF, ועוד # בעיות.} other {משהו בסיכום מנע את בניית ה-PDF, ועוד # בעיות.}}"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:164
+#: src/features/merged-pdfs/create/MergedOrder.tsx:164
 msgid "{name} dropped at position {position} of {total}."
 msgstr "{name} הונח במיקום {position} מתוך {total}."
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:159
+#: src/features/merged-pdfs/create/MergedOrder.tsx:159
 msgid "{name} moved to position {position} of {total}."
 msgstr "{name} הועבר למיקום {position} מתוך {total}."
 
-#: src/features/lectures/utils/materialIndicator.ts:55
+#: src/features/lectures/materials/materialIndicator.ts:55
 msgid "{name} was used"
 msgstr "סוכם עם {name}"
 
-#: src/features/downloads/components/BulkRunNotes.tsx:80
+#: src/features/downloads/bulk/BulkRunNotes.tsx:74
 msgid "{notStarted, plural, one {# recording never started — {stoppedBecause}} other {# recordings never started — {stoppedBecause}}}"
 msgstr "{notStarted, plural, one {ההורדה של הקלטה אחת לא התחילה — {stoppedBecause}} two {ההורדה של # הקלטות לא התחילה — {stoppedBecause}} other {ההורדה של # הקלטות לא התחילה — {stoppedBecause}}}"
 
@@ -386,7 +386,7 @@ msgstr "{path} קיים אבל אינו תיקייה."
 
 #. placeholder {0}: ltr(formatBytes(copied))
 #. placeholder {1}: ltr(formatBytes(total))
-#: src/features/downloads/components/ManualImportList.tsx:53
+#: src/features/downloads/manual/ManualImportList.tsx:53
 msgid "{pct}% · {0} of {1}"
 msgstr "{pct}% · {0} מתוך {1}"
 
@@ -394,11 +394,11 @@ msgstr "{pct}% · {0} מתוך {1}"
 msgid "{phase, select, analyze {Analyzing \"{title}\" failed in the course \"{course}\"} other {Generating \"{title}\" failed in the course \"{course}\"}}"
 msgstr "{phase, select, analyze {הניתוח של \"{title}\" נכשל בקורס \"{course}\"} other {היצירה של \"{title}\" נכשלה בקורס \"{course}\"}}"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:91
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:91
 msgid "{phaseLabel}…"
 msgstr "{phaseLabel}…"
 
-#: src/features/course-overview/CourseView.tsx:115
+#: src/features/course-overview/CourseView.tsx:112
 msgid "{processed} fully processed"
 msgstr "{processed} עובדו במלואן"
 
@@ -422,11 +422,11 @@ msgstr "{reason, select, incorrect {קוד הגישה של Zoom שגוי. הזן
 msgid "{reason, select, not_moodle {This address isn't a Moodle site. Check it and try again.} mobile_service_off {This university's Moodle doesn't allow signing in from the Moodle app, which FastStudy relies on.} maintenance {This university's Moodle is under maintenance right now. Try again later.} missing_function {This university's Moodle doesn't let the Moodle app read course contents ({function}), so FastStudy can't use it.} downloads_disabled {This university's Moodle doesn't let the Moodle app download files, so FastStudy can't use it.} videostream_unavailable {This university's Moodle doesn't let the Moodle app open its lecture videos. Other recordings and course files still work.} other {This university's Moodle can't be used with FastStudy.}}"
 msgstr "{reason, select, not_moodle {הכתובת הזו אינה אתר Moodle. בדוק אותה ונסה שוב.} mobile_service_off {ה-Moodle של האוניברסיטה הזו לא מאפשר התחברות מאפליקציית Moodle, ו-FastStudy נשענת עליה.} maintenance {ה-Moodle של האוניברסיטה הזו בתחזוקה כרגע. נסה שוב מאוחר יותר.} missing_function {ה-Moodle של האוניברסיטה הזו לא מאפשר לאפליקציית Moodle לקרוא את תוכן הקורסים ({function}), ולכן FastStudy לא יכולה לעבוד איתו.} downloads_disabled {ה-Moodle של האוניברסיטה הזו לא מאפשר לאפליקציית Moodle להוריד קבצים, ולכן FastStudy לא יכולה לעבוד איתו.} videostream_unavailable {ה-Moodle של האוניברסיטה הזו לא מאפשר לאפליקציית Moodle לפתוח את סרטוני ההרצאות. שאר ההקלטות וקובצי הקורס עדיין עובדים.} other {אי אפשר להשתמש ב-Moodle של האוניברסיטה הזו עם FastStudy.}}"
 
-#: src/features/search/components/SearchResult.tsx:67
+#: src/features/search/SearchResult.tsx:67
 msgid "{remaining, plural, one {Show # more} other {Show # more}}"
 msgstr "{remaining, plural, one {הצג עוד אחד} two {הצג עוד #} other {הצג עוד #}}"
 
-#: src/features/settings/components/AutoRemoveSummary.tsx:11
+#: src/features/settings/auto-remove/AutoRemoveSummary.tsx:11
 msgid "{removed, plural, =0 {No lecture had files to remove.} one {Removed files from # lecture.} other {Removed files from # lectures.}}"
 msgstr "{removed, plural, =0 {לא היו קבצים להסיר באף הרצאה.} one {הוסרו קבצים מהרצאה אחת.} two {הוסרו קבצים מ-# הרצאות.} other {הוסרו קבצים מ-# הרצאות.}}"
 
@@ -438,15 +438,15 @@ msgstr "{scope, select, daily {המכסה היומית של Gemini נוצלה ע
 msgid "{scope, select, daily {Gemini's daily quota is used up. It resets at midnight Pacific time.} other {Gemini's rate limit was reached. Try again in a minute.}}"
 msgstr "{scope, select, daily {המכסה היומית של Gemini נוצלה. היא מתאפסת בחצות לפי שעון החוף המערבי בארה״ב.} other {יותר מדי בקשות ל-Gemini. נסה שוב בעוד דקה.}}"
 
-#: src/features/lectures/MainView.tsx:518
+#: src/features/lectures/MainView.tsx:516
 msgid "{stage} · step {stepNumber} of {stepCount}"
 msgstr "{stage} · שלב {stepNumber} מתוך {stepCount}"
 
-#: src/features/lectures/MainView.tsx:648
+#: src/features/lectures/MainView.tsx:646
 msgid "{stageCount, plural, one {# step} other {# steps}}"
 msgstr "{stageCount, plural, one {שלב אחד} two {# שלבים} other {# שלבים}}"
 
-#: src/features/downloads/components/BulkRunNotes.tsx:89
+#: src/features/downloads/bulk/BulkRunNotes.tsx:83
 msgid "{stalled, plural, one {Couldn't confirm # download — the lecture may have been deleted or renamed, or the file saved under a different name.} other {Couldn't confirm # downloads — the lecture may have been deleted or renamed, or the file saved under a different name.}}"
 msgstr "{stalled, plural, one {לא ניתן לאמת הורדה אחת — ייתכן שההרצאה נמחקה או ששמה שונה, או שהקובץ נשמר בשם אחר.} two {לא ניתן לאמת # הורדות — ייתכן שההרצאה נמחקה או ששמה שונה, או שהקובץ נשמר בשם אחר.} other {לא ניתן לאמת # הורדות — ייתכן שההרצאה נמחקה או ששמה שונה, או שהקובץ נשמר בשם אחר.}}"
 
@@ -482,12 +482,12 @@ msgstr "הכלי {tool} לא פועל כראוי, ולכן חלקים ב-FastStu
 msgid "{tool} is missing, so the parts of FastStudy that need it will fail. Reinstall FastStudy to fix this."
 msgstr "הכלי {tool} חסר, ולכן חלקים ב-FastStudy שזקוקים לו לא יעבדו. התקן מחדש את FastStudy כדי לתקן זאת."
 
-#: src/features/downloads/components/NewView.tsx:155
-#: src/features/downloads/components/RecordingsSkeleton.tsx:84
+#: src/features/downloads/recordings/NewView.tsx:155
+#: src/features/downloads/recordings/RecordingsSkeleton.tsx:84
 msgid "{total, plural, one {This course has # item you haven't marked. Skip all old content?} other {This course has # items you haven't marked. Skip all old content?}}"
 msgstr "{total, plural, one {בקורס הזה יש פריט # שלא סימנת. לדלג על כל התוכן הישן?} other {בקורס הזה יש # פריטים שלא סימנת. לדלג על כל התוכן הישן?}}"
 
-#: src/features/downloads/components/BulkRunNotes.tsx:69
+#: src/features/downloads/bulk/BulkRunNotes.tsx:63
 msgid "{upstreamFailed, plural, one {# download failed: {upstreamBecause}} other {# downloads failed: {upstreamBecause}}}"
 msgstr "{upstreamFailed, plural, one {הורדה אחת נכשלה: {upstreamBecause}} two {# הורדות נכשלו: {upstreamBecause}} other {# הורדות נכשלו: {upstreamBecause}}}"
 
@@ -495,19 +495,19 @@ msgstr "{upstreamFailed, plural, one {הורדה אחת נכשלה: {upstreamBec
 msgid "{url} no longer exists. Check the course page for a new link."
 msgstr "{url} כבר לא קיים. בדוק בדף הקורס אם יש קישור חדש."
 
-#: src/features/downloads/DownloadsView.tsx:265
+#: src/features/downloads/DownloadsView.tsx:269
 msgid "{withSource} courses with a source"
 msgstr "{withSource} קורסים עם מקור"
 
-#: src/features/downloads/components/CourseSourceBar.tsx:70
+#: src/features/downloads/source/CourseSourceBar.tsx:70
 msgid "+ Add course"
 msgstr "+ הוספת קורס"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:147
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:147
 msgid "<0>University website</0> — access is limited to the content of the courses you chose, and is read-only."
 msgstr "<0>אתר האוניברסיטה</0> — גישה לתוכן הקורסים שנבחרו בלבד, והגישה מוגבלת לקריאת תוכן בלבד."
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:59
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:59
 msgid "A complete, step-by-step solution to every question"
 msgstr "פתרון מלא, צעד אחר צעד, לכל שאלה"
 
@@ -515,7 +515,7 @@ msgstr "פתרון מלא, צעד אחר צעד, לכל שאלה"
 msgid "A course or lecture named \"{name}\" already exists."
 msgstr "כבר קיים קורס או הרצאה בשם \"{name}\"."
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:64
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:64
 msgid "A document is being generated for this assignment"
 msgstr "מסמך נוצר כרגע עבור המטלה הזו"
 
@@ -539,7 +539,7 @@ msgstr "סיכום מוכן ממתין להעלאה, ול-FastStudy עדיין �
 msgid "A font the PDF needs is missing."
 msgstr "חסר גופן שה-PDF זקוק לו."
 
-#: src/features/settings/components/ApiKeyField.tsx:196
+#: src/features/settings/api-keys/ApiKeyField.tsx:196
 msgid "A key is saved — type to replace it"
 msgstr "יש מפתח שמור — הקלד כדי להחליף אותו"
 
@@ -547,11 +547,11 @@ msgstr "יש מפתח שמור — הקלד כדי להחליף אותו"
 msgid "A lecture running now would save some files in the old folder and the rest in the new one."
 msgstr "הרצאה שנמצאת בעיבוד תשמור חלק מהקבצים בתיקייה הישנה ואת השאר בחדשה."
 
-#: src/features/settings/components/CourseStructureField.tsx:44
+#: src/features/settings/course-structure/CourseStructureField.tsx:44
 msgid "A lectures-only course lists its recitations among its lectures, and everything you add to it is a lecture. Nothing already saved moves."
 msgstr "בקורס של הרצאות בלבד התרגולים מופיעים בין ההרצאות, וכל מה שתוסיף אליו יישמר כהרצאה. שום דבר שכבר נשמר לא זז."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:177
+#: src/features/merged-pdfs/create/MergedNewView.tsx:177
 msgid "A merged PDF titled \"{overwriteTitle}\" already exists. Create it anyway and replace it?"
 msgstr "קובץ PDF ממוזג בשם \"{overwriteTitle}\" כבר קיים. ליצור אותו בכל זאת ולהחליף אותו?"
 
@@ -559,7 +559,7 @@ msgstr "קובץ PDF ממוזג בשם \"{overwriteTitle}\" כבר קיים. ל�
 msgid "A merged PDF titled \"{title}\" already exists."
 msgstr "כבר קיים קובץ PDF מאוחד בשם \"{title}\"."
 
-#: src/features/downloads/DownloadsView.tsx:268
+#: src/features/downloads/DownloadsView.tsx:272
 msgid "A one-time setup of about three minutes."
 msgstr "הגדרה חד־פעמית של כשלוש דקות."
 
@@ -567,23 +567,23 @@ msgstr "הגדרה חד־פעמית של כשלוש דקות."
 msgid "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
 msgstr "מוגדר פרוקסי במחשב הזה, ויתכן שהאפליקציה לא מצליחה להגיע דרכו אל האתר. נסה רשת אחרת או כבה את הפרוקסי."
 
-#: src/features/lectures/components/RunRemainingButton.tsx:15
+#: src/features/lectures/pipeline/RunRemainingButton.tsx:15
 msgid "A run is already in progress here."
 msgstr "כבר מתבצעת כאן הרצה."
 
-#: src/features/lectures/components/MaterialChip.tsx:73
+#: src/features/lectures/materials/MaterialChip.tsx:73
 msgid "A run is in progress on this lecture"
 msgstr "הרצה מתבצעת כרגע על ההרצאה הזו"
 
-#: src/features/downloads/components/PausedRunsBanner.tsx:53
+#: src/features/downloads/bulk/PausedRunsBanner.tsx:53
 msgid "A section is waiting for a passcode"
 msgstr "יחידה ממתינה לקוד גישה"
 
-#: src/features/settings/components/AutoRetryField.tsx:79
+#: src/features/settings/auto-retry/AutoRetryField.tsx:79
 msgid "A summary or assignment step that fails on a temporary Gemini problem runs again on its own, and you can cancel the wait. A used-up daily quota is never retried."
 msgstr "שלב בסיכום או במטלה שנכשל בגלל תקלה זמנית ב-Gemini רץ שוב מעצמו, ואפשר לבטל את ההמתנה. כשהמכסה היומית נוצלה במלואה, השלב לא רץ שוב."
 
-#: src/features/downloads/components/AccountStatus.tsx:270
+#: src/features/downloads/account/AccountStatus.tsx:263
 msgid "A window opened on the university site. Solve the captcha there, and the connection finishes by itself."
 msgstr "נפתח חלון באתר האוניברסיטה. פתור שם את החידה, והחיבור יושלם מעצמו."
 
@@ -595,8 +595,8 @@ msgstr "הוסף קורס דרך \"הורדות\" או \"קורס חדש\" כד�
 msgid "Add a course to search its summaries."
 msgstr "הוסף קורס כדי לחפש בסיכומים שלו."
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:102
-#: src/features/lectures/components/CourseMaterialBox.tsx:110
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:102
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:110
 msgid "Add a lecture or recitation"
 msgstr "הוספת הרצאה או תרגול"
 
@@ -614,11 +614,11 @@ msgstr "הוספת הרצאה"
 msgid "Add recitation"
 msgstr "הוספת תרגול"
 
-#: src/features/settings/components/AutoRemoveField.tsx:35
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:35
 msgid "After the PDF is created"
 msgstr "אחרי יצירת ה-PDF"
 
-#: src/features/settings/components/AutoRemoveField.tsx:36
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:36
 msgid "After the PDF is uploaded to Drive"
 msgstr "אחרי העלאת ה-PDF ל-Drive"
 
@@ -626,7 +626,7 @@ msgstr "אחרי העלאת ה-PDF ל-Drive"
 msgid "AI chat provider"
 msgstr "ספק צ'אט AI"
 
-#: src/features/downloads/components/ScopeControls.tsx:19
+#: src/features/downloads/source/ScopeControls.tsx:19
 msgid "All"
 msgstr "הכול"
 
@@ -638,39 +638,39 @@ msgstr "הכול מעודכן — כל ההרצאות הושלמו."
 msgid "All courses"
 msgstr "כל הקורסים"
 
-#: src/features/lectures/DocEditor.tsx:440
+#: src/features/lectures/editor/DocEditor.tsx:440
 msgid "All edits will be discarded and the original AI summary restored."
 msgstr "כל השינויים יבוטלו והסיכום המקורי של ה-AI ישוחזר."
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:55
+#: src/features/course-overview/GenerateAllButton.tsx:55
 msgid "All Generated"
 msgstr "הכול נוצר"
 
-#: src/features/course-overview/constants/overview.ts:29
+#: src/features/course-overview/branches.ts:29
 msgid "All Lectures"
 msgstr "כל ההרצאות"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:31
+#: src/features/course-overview/CurrentStudy.tsx:31
 msgid "All lectures done"
 msgstr "סיימת את כל ההרצאות"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:37
+#: src/features/course-overview/CurrentStudy.tsx:37
 msgid "All recitations done"
 msgstr "סיימת את כל התרגולים"
 
-#: src/features/downloads/components/ScopeControls.tsx:40
+#: src/features/downloads/source/ScopeControls.tsx:40
 msgid "All types are displayed"
 msgstr "כל הסוגים מופיעים"
 
-#: src/features/downloads/components/CourseSourceBar.tsx:68
+#: src/features/downloads/source/CourseSourceBar.tsx:68
 msgid "Already adding a course"
 msgstr "קורס כבר נוסף כרגע"
 
-#: src/features/downloads/components/NewView.tsx:332
+#: src/features/downloads/recordings/NewView.tsx:332
 msgid "Already downloading or queued"
 msgstr "כבר בהורדה או בתור"
 
-#: src/features/downloads/components/CourseSourceBar.tsx:55
+#: src/features/downloads/source/CourseSourceBar.tsx:55
 msgid "Already editing this course's source"
 msgstr "המקור של הקורס הזה כבר בעריכה"
 
@@ -678,20 +678,20 @@ msgstr "המקור של הקורס הזה כבר בעריכה"
 msgid "Already generated."
 msgstr "כבר נוצר."
 
-#: src/features/lectures/DocEditor.tsx:333
+#: src/features/lectures/editor/DocEditor.tsx:333
 msgid "Already up to date"
 msgstr "כבר מעודכן"
 
-#: src/features/downloads/components/RecordingRow.tsx:411
+#: src/features/downloads/rows/RecordingRow.tsx:407
 msgid "Also in {alsoInNames}"
 msgstr "קיים גם ב: {alsoInNames}"
 
-#: src/features/downloads/components/ManualDownload.tsx:188
-#: src/features/downloads/components/ManualDownload.tsx:202
+#: src/features/downloads/manual/ManualDownload.tsx:180
+#: src/features/downloads/manual/ManualDownload.tsx:194
 msgid "An import into this lecture is already running"
 msgstr "ייבוא לשיעור הזה כבר רץ"
 
-#: src/features/course-overview/constants/overview.ts:17
+#: src/features/course-overview/branches.ts:17
 msgid "Analyze"
 msgstr "ניתוח"
 
@@ -699,7 +699,7 @@ msgstr "ניתוח"
 msgid "Analyzing the collected passages failed."
 msgstr "ניתוח הקטעים שנאספו נכשל."
 
-#: src/features/downloads/components/BulkRunControls.tsx:36
+#: src/features/downloads/bulk/BulkRunControls.tsx:36
 msgid "Another Download all is downloading these recordings"
 msgstr "תהליך הורדה אחר כבר מוריד את ההקלטות האלה"
 
@@ -711,20 +711,20 @@ msgstr "מפתחות API"
 msgid "Appearance and behaviour"
 msgstr "מראה והעדפות"
 
-#: src/features/settings/components/AutoRemoveField.tsx:146
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:146
 msgid "Apply"
 msgstr "החל"
 
-#: src/features/lectures/components/RenamableTitle.tsx:38
-#: src/features/settings/components/ApproveRow.tsx:40
+#: src/features/lectures/rename/RenamableTitle.tsx:38
+#: src/features/settings/autosave/ApproveRow.tsx:40
 msgid "Approve"
 msgstr "אישור"
 
-#: src/features/course-overview/components/StepRow.tsx:91
+#: src/features/course-overview/extractor/StepRow.tsx:91
 msgid "Are you sure you want to re-generate?"
 msgstr "בטוח שאתה רוצה ליצור מחדש?"
 
-#: src/features/downloads/components/RecordingRow.tsx:294
+#: src/features/downloads/rows/RecordingRow.tsx:290
 msgid "Assignment"
 msgstr "מטלה"
 
@@ -732,16 +732,16 @@ msgstr "מטלה"
 msgid "Assignment · {assignment}"
 msgstr "מטלה · {assignment}"
 
-#: src/features/lectures/AssignmentView.tsx:87
+#: src/features/lectures/assignment/AssignmentView.tsx:83
 msgid "Assignment material copied — paste it in the chat with Ctrl+V."
 msgstr "חומר המטלה הועתק — הדבק אותו בצ'אט עם Ctrl+V."
 
-#: src/features/lectures/AssignmentView.tsx:243
+#: src/features/lectures/assignment/AssignmentView.tsx:239
 msgid "Assignment Solution"
 msgstr "פתרון המטלה"
 
-#: src/features/downloads/components/NewView.tsx:143
-#: src/features/downloads/DownloadsView.tsx:205
+#: src/features/downloads/DownloadsView.tsx:209
+#: src/features/downloads/recordings/NewView.tsx:143
 #: src/features/lectures/sidebar/tree/AssignmentsGroup.tsx:41
 msgid "Assignments"
 msgstr "מטלות"
@@ -750,15 +750,15 @@ msgstr "מטלות"
 msgid "At the top of the page, turn on the \"Developer mode\" switch. A row of new buttons appears."
 msgstr "בראש הדף, הפעל את המתג \"מצב פיתוח\". תופיע שורה של כפתורים חדשים."
 
-#: src/features/downloads/components/RecordingRow.tsx:294
+#: src/features/downloads/rows/RecordingRow.tsx:290
 msgid "Attach material to"
 msgstr "צירוף חומר אל"
 
-#: src/features/lectures/utils/materialIndicator.ts:41
+#: src/features/lectures/materials/materialIndicator.ts:41
 msgid "Attachments changed since the summary"
 msgstr "הקבצים המצורפים השתנו מאז הסיכום"
 
-#: src/features/lectures/constants/pipeline.ts:21
+#: src/features/lectures/pipeline/pipeline.ts:21
 msgid "Audio"
 msgstr "שמע"
 
@@ -770,7 +770,7 @@ msgstr "שמע בלבד"
 msgid "Auto changing to another model: {from} to {to}."
 msgstr "מחליף אוטומטית למודל אחר: מ-{from} ל-{to}."
 
-#: src/features/settings/components/AutoRemoveField.tsx:64
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:64
 msgid "Auto-remove files from computer"
 msgstr "הסרה אוטומטית של קבצים מהמחשב"
 
@@ -790,22 +790,22 @@ msgstr "הרצה אוטומטית: כל השלבים"
 msgid "Automatic retry"
 msgstr "ניסיון חוזר אוטומטי"
 
-#: src/features/lectures/MainView.tsx:489
+#: src/features/lectures/MainView.tsx:487
 msgid "Available once the summary is generated."
 msgstr "זמין אחרי יצירת הסיכום."
 
-#: src/features/lectures/AssignmentView.tsx:84
-#: src/features/lectures/AssignmentView.tsx:85
+#: src/features/lectures/assignment/AssignmentView.tsx:80
+#: src/features/lectures/assignment/AssignmentView.tsx:81
 msgid "Available once you choose course material or generate a guide."
 msgstr "זמין אחרי שתבחר חומר מהקורס או תיצור מדריך."
 
-#: src/features/lectures/DocEditor.tsx:283
+#: src/features/lectures/editor/DocEditor.tsx:283
 #: src/features/lectures/sidebar/CourseList.tsx:24
 #: src/features/tour/TourCallout.tsx:81
 msgid "Back"
 msgstr "חזרה"
 
-#: src/features/settings/components/ApiKeyField.tsx:61
+#: src/features/settings/api-keys/ApiKeyField.tsx:61
 msgid "Back in the key window, click \"Create key\"."
 msgstr "בחזרה בחלון המפתח, לחץ על \"Create key\"."
 
@@ -813,15 +813,15 @@ msgstr "בחזרה בחלון המפתח, לחץ על \"Create key\"."
 msgid "Back to {openName}"
 msgstr "חזרה אל {openName}"
 
-#: src/features/settings/utils/moodleSites.ts:13
+#: src/features/settings/moodle/moodleSites.ts:13
 msgid "Bar-Ilan University"
 msgstr "אוניברסיטת בר-אילן"
 
-#: src/features/settings/utils/moodleSites.ts:18
+#: src/features/settings/moodle/moodleSites.ts:18
 msgid "Ben-Gurion University"
 msgstr "אוניברסיטת בן-גוריון"
 
-#: src/features/settings/components/BrowserPrereqField.tsx:54
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:54
 msgid "Browser for downloading recordings"
 msgstr "דפדפן להורדת הקלטות"
 
@@ -829,31 +829,31 @@ msgstr "דפדפן להורדת הקלטות"
 msgid "Building the PDF took too long and was stopped after {seconds} seconds."
 msgstr "בניית ה-PDF נמשכה יותר מדי זמן ונעצרה אחרי {seconds} שניות."
 
-#: src/features/lectures/AssignmentView.tsx:168
+#: src/features/lectures/assignment/AssignmentView.tsx:164
 msgid "Can't change the inputs while a document is being generated"
 msgstr "אי אפשר לשנות את הקלטים בזמן יצירת מסמך"
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:29
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:29
 msgid "Can't change the material while a document is being generated"
 msgstr "אי אפשר לשנות את החומר בזמן יצירת מסמך"
 
-#: src/features/downloads/components/RecordingRow.tsx:163
+#: src/features/downloads/rows/RecordingRow.tsx:159
 msgid "Can't change while downloading"
 msgstr "לא ניתן לשנות בזמן הורדה"
 
-#: src/features/downloads/utils/downloadErrors.ts:53
+#: src/features/downloads/downloadErrors.ts:53
 msgid "Can't download {name} while it's being processed or waiting in line"
 msgstr "אי אפשר להוריד את {name} בזמן עיבוד או המתנה בתור"
 
-#: src/features/downloads/components/RecordingRow.tsx:171
+#: src/features/downloads/rows/RecordingRow.tsx:167
 msgid "Can't download while this lecture is being processed or waiting in line"
 msgstr "אי אפשר להוריד כשההרצאה הזו בעיבוד או ממתינה בתור"
 
-#: src/features/downloads/components/AccountStatus.tsx:151
+#: src/features/downloads/account/AccountStatus.tsx:144
 msgid "Can't reach the downloader"
 msgstr "אין חיבור למוריד"
 
-#: src/features/lectures/components/RenamableTitle.tsx:47
+#: src/features/lectures/rename/RenamableTitle.tsx:47
 #: src/features/lectures/sidebar/tree/LectureItem.tsx:103
 msgid "Can't rename while it's being processed or waiting in line"
 msgstr "אי אפשר לשנות את השם בזמן עיבוד או המתנה בתור"
@@ -862,23 +862,23 @@ msgstr "אי אפשר לשנות את השם בזמן עיבוד או המתנה
 msgid "Can't rename while something in this course is being processed, downloaded or generated"
 msgstr "אי אפשר לשנות את שם הקורס בזמן עיבוד, הורדה או יצירה של תוכן בו"
 
-#: src/features/downloads/components/ManualDownload.tsx:186
-#: src/features/downloads/components/ManualImportList.tsx:136
+#: src/features/downloads/manual/ManualDownload.tsx:178
+#: src/features/downloads/manual/ManualImportList.tsx:136
 #: src/features/lectures/sidebar/PendingUploadModal.tsx:39
 #: src/features/lectures/sidebar/tree/LectureItem.tsx:71
 msgid "Can't replace the video while it's being processed or waiting in line"
 msgstr "אי אפשר להחליף את הווידאו בזמן עיבוד או המתנה בתור"
 
 #: src/app/ServiceBanner.tsx:85
-#: src/features/downloads/components/AddCoursePanel.tsx:134
-#: src/features/downloads/components/CoursePicker.tsx:177
-#: src/features/downloads/components/CourseUrlPaste.tsx:82
-#: src/features/downloads/components/FolderJobList.tsx:103
-#: src/features/downloads/components/ManualImportList.tsx:117
-#: src/features/downloads/components/PasscodePrompt.tsx:79
-#: src/features/lectures/components/AssignmentDocCard.tsx:215
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:60
-#: src/features/merged-pdfs/MergedNewView.tsx:179
+#: src/features/downloads/bulk/PasscodePrompt.tsx:79
+#: src/features/downloads/course-picker/AddCoursePanel.tsx:134
+#: src/features/downloads/course-picker/CoursePicker.tsx:177
+#: src/features/downloads/course-picker/CourseUrlPaste.tsx:82
+#: src/features/downloads/jobs/FolderJobList.tsx:103
+#: src/features/downloads/manual/ManualImportList.tsx:117
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:215
+#: src/features/merged-pdfs/create/MergedNewView.tsx:179
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:60
 msgid "Cancel"
 msgstr "ביטול"
 
@@ -886,41 +886,41 @@ msgstr "ביטול"
 msgid "Cancel retry"
 msgstr "ביטול ניסיון חוזר"
 
-#: src/features/downloads/components/FolderJobList.tsx:93
-#: src/features/downloads/components/ManualDownload.tsx:507
-#: src/features/downloads/components/ManualImportList.tsx:129
-#: src/features/downloads/components/RecordingJobList.tsx:63
-#: src/features/downloads/components/RecordingRow.tsx:320
-#: src/features/downloads/components/RecordingRow.tsx:368
+#: src/features/downloads/jobs/FolderJobList.tsx:93
+#: src/features/downloads/jobs/RecordingJobList.tsx:63
+#: src/features/downloads/manual/ManualDownload.tsx:499
+#: src/features/downloads/manual/ManualImportList.tsx:129
+#: src/features/downloads/rows/RecordingRow.tsx:316
+#: src/features/downloads/rows/RecordingRow.tsx:364
 msgid "Cancelled"
 msgstr "בוטל"
 
-#: src/features/downloads/components/ManualImportList.tsx:103
+#: src/features/downloads/manual/ManualImportList.tsx:103
 msgid "Cancelling..."
 msgstr "מבטל..."
 
-#: src/features/downloads/components/FolderJobList.tsx:97
+#: src/features/downloads/jobs/FolderJobList.tsx:97
 msgid "Cancelling…"
 msgstr "מבטל…"
 
-#: src/features/downloads/utils/captchaBanner.ts:45
+#: src/features/downloads/captcha/siteCaptcha.ts:45
 msgid "Captcha solved."
 msgstr "החידה נפתרה."
 
-#: src/features/downloads/utils/captchaBanner.ts:45
+#: src/features/downloads/captcha/siteCaptcha.ts:45
 msgid "Captcha solved. Continuing."
 msgstr "החידה נפתרה. ממשיכים."
 
-#: src/features/downloads/utils/zoomCaptcha.ts:9
+#: src/features/downloads/captcha/zoomCaptcha.ts:9
 msgid "Caught the Zoom video. The download is in progress."
 msgstr "הסרטון מ-Zoom נתפס. ההורדה בתהליך."
 
-#: src/features/downloads/components/ManualFileSource.tsx:64
+#: src/features/downloads/manual/ManualFileSource.tsx:64
 msgid "Change"
 msgstr "שינוי"
 
-#: src/features/downloads/components/MediaNote.tsx:33
-#: src/features/downloads/components/MediaNote.tsx:35
+#: src/features/downloads/media-note/MediaNote.tsx:33
+#: src/features/downloads/media-note/MediaNote.tsx:35
 msgid "Change in Settings"
 msgstr "שינוי בהגדרות"
 
@@ -928,23 +928,23 @@ msgstr "שינוי בהגדרות"
 msgid "Change the data folder while lectures are being processed?"
 msgstr "לשנות את תיקיית הנתונים בזמן שהרצאות מעובדות?"
 
-#: src/features/settings/components/BrowserPrereqField.tsx:98
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:98
 msgid "Check again"
 msgstr "בדיקה חוזרת"
 
-#: src/features/settings/components/DriveConnection.tsx:95
+#: src/features/settings/drive/DriveConnection.tsx:95
 msgid "checking Drive…"
 msgstr "בודק את Drive…"
 
-#: src/features/downloads/components/CourseUrlPaste.tsx:69
+#: src/features/downloads/course-picker/CourseUrlPaste.tsx:69
 msgid "Checking the course address…"
 msgstr "בודק את כתובת הקורס…"
 
-#: src/features/downloads/components/AccountStatus.tsx:185
+#: src/features/downloads/account/AccountStatus.tsx:178
 msgid "Checking the login…"
 msgstr "בודק את ההתחברות…"
 
-#: src/features/downloads/components/AddCoursePanel.tsx:119
+#: src/features/downloads/course-picker/AddCoursePanel.tsx:119
 msgid "Checking the source address…"
 msgstr "בודק את כתובת המקור…"
 
@@ -952,26 +952,26 @@ msgstr "בודק את כתובת המקור…"
 msgid "Checking the university site…"
 msgstr "בודק את אתר האוניברסיטה…"
 
-#: src/features/downloads/components/AccountStatus.tsx:155
-#: src/features/downloads/components/AddCoursePanel.tsx:130
-#: src/features/downloads/components/CourseUrlPaste.tsx:78
-#: src/features/settings/components/ApiKeyField.tsx:123
-#: src/features/settings/components/BrowserPrereqField.tsx:33
-#: src/features/settings/components/MoodleSiteField.tsx:89
+#: src/features/downloads/account/AccountStatus.tsx:148
+#: src/features/downloads/course-picker/AddCoursePanel.tsx:130
+#: src/features/downloads/course-picker/CourseUrlPaste.tsx:78
+#: src/features/settings/api-keys/ApiKeyField.tsx:123
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:33
+#: src/features/settings/moodle/MoodleSiteField.tsx:89
 msgid "Checking…"
 msgstr "בודק…"
 
-#: src/features/lectures/DocEditor.tsx:325
+#: src/features/lectures/editor/DocEditor.tsx:325
 msgid "Choose \"Load new version\" or \"Keep my edits\" first"
 msgstr "יש לבחור קודם ב\"טעינת הגרסה החדשה\" או ב\"שמירה על השינויים שלי\""
 
-#: src/features/downloads/components/CourseSourceBar.tsx:53
-#: src/features/downloads/components/ManualDownload.tsx:182
-#: src/features/downloads/components/ManualDownload.tsx:196
+#: src/features/downloads/manual/ManualDownload.tsx:174
+#: src/features/downloads/manual/ManualDownload.tsx:188
+#: src/features/downloads/source/CourseSourceBar.tsx:53
 msgid "Choose a course first"
 msgstr "בחר קורס קודם"
 
-#: src/features/downloads/components/CourseSourceBar.tsx:45
+#: src/features/downloads/source/CourseSourceBar.tsx:45
 msgid "Choose a course…"
 msgstr "בחירת קורס…"
 
@@ -987,37 +987,37 @@ msgstr "בחרו תחילה אתר אוניברסיטה אחר"
 msgid "Choose a name for the recording and download it."
 msgstr "בחר שם להקלטה והורד אותה."
 
-#: src/features/lectures/components/StudyWithAiCard.tsx:117
-#: src/features/lectures/components/StudyWithAiCard.tsx:126
+#: src/features/lectures/study/StudyWithAiCard.tsx:117
+#: src/features/lectures/study/StudyWithAiCard.tsx:126
 msgid "Choose AI provider"
 msgstr "בחירת ספק AI"
 
-#: src/features/downloads/components/ManualDownload.tsx:180
+#: src/features/downloads/manual/ManualDownload.tsx:172
 msgid "Choose an .mp4 file first"
 msgstr "בחר קובץ mp4 קודם"
 
-#: src/features/lectures/components/PdfHero.tsx:173
+#: src/features/lectures/pdf/PdfHero.tsx:173
 msgid "Choose app"
 msgstr "בחירת אפליקציה"
 
-#: src/features/settings/components/DataRootField.tsx:85
-#: src/features/settings/components/DataRootField.tsx:89
+#: src/features/settings/data-root/DataRootField.tsx:85
+#: src/features/settings/data-root/DataRootField.tsx:89
 msgid "Choose folder"
 msgstr "בחירת תיקייה"
 
-#: src/features/settings/components/AutoRemoveField.tsx:127
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:127
 msgid "Choose when the files are removed."
 msgstr "בחר מתי הקבצים יוסרו."
 
-#: src/features/settings/utils/autoRemove.ts:115
+#: src/features/settings/auto-remove/autoRemove.ts:115
 msgid "Choose when to remove the files first"
 msgstr "בחר קודם מתי להסיר את הקבצים"
 
-#: src/features/settings/utils/autoRemove.ts:113
+#: src/features/settings/auto-remove/autoRemove.ts:113
 msgid "Choose when to remove the video"
 msgstr "בחר מתי להסיר את הוידאו"
 
-#: src/features/settings/utils/autoRemove.ts:114
+#: src/features/settings/auto-remove/autoRemove.ts:114
 msgid "Choose when to remove the video and audio"
 msgstr "בחר מתי להסיר את הוידאו והשמע"
 
@@ -1025,35 +1025,35 @@ msgstr "בחר מתי להסיר את הוידאו והשמע"
 msgid "Choose your browser:"
 msgstr "בחר את הדפדפן שלך:"
 
-#: src/features/settings/components/MoodleAccountField.tsx:38
+#: src/features/settings/moodle/MoodleAccountField.tsx:38
 msgid "Choose your university above to connect its account."
 msgstr "בחר את האוניברסיטה שלך למעלה כדי לחבר את החשבון שלה."
 
-#: src/features/downloads/DownloadsView.tsx:376
+#: src/features/downloads/DownloadsView.tsx:380
 msgid "Choose your university in <0>Settings</0> to download from Moodle."
 msgstr "בחר את האוניברסיטה שלך ב<0>הגדרות</0> כדי להוריד מ-Moodle."
 
-#: src/features/downloads/components/CoursePicker.tsx:105
+#: src/features/downloads/course-picker/CoursePicker.tsx:105
 msgid "Choose your university in Settings first"
 msgstr "יש לבחור תחילה אוניברסיטה בהגדרות"
 
-#: src/features/settings/components/MoodleSiteField.tsx:125
+#: src/features/settings/moodle/MoodleSiteField.tsx:125
 msgid "Choose your university…"
 msgstr "בחר את האוניברסיטה שלך…"
 
-#: src/features/settings/components/ApiKeyField.tsx:62
+#: src/features/settings/api-keys/ApiKeyField.tsx:62
 msgid "Click \"Copy key\" and paste the key here."
 msgstr "לחץ על \"Copy key\" והדבק את המפתח כאן."
 
-#: src/features/settings/components/ApiKeyField.tsx:72
+#: src/features/settings/api-keys/ApiKeyField.tsx:72
 msgid "Click \"Copy\" and paste the key here. Groq shows the key only once, so copy it before you close the window."
 msgstr "לחץ על \"Copy\" והדבק את המפתח כאן. Groq מציגה את המפתח פעם אחת בלבד, אז העתק אותו לפני שתסגור את החלון."
 
-#: src/features/settings/components/ApiKeyField.tsx:58
+#: src/features/settings/api-keys/ApiKeyField.tsx:58
 msgid "Click \"Create API key\"."
 msgstr "לחץ על \"Create API key\"."
 
-#: src/features/settings/components/ApiKeyField.tsx:70
+#: src/features/settings/api-keys/ApiKeyField.tsx:70
 msgid "Click \"Create API Key\"."
 msgstr "לחץ על \"Create API Key\"."
 
@@ -1066,15 +1066,15 @@ msgctxt "edge"
 msgid "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 msgstr "לחץ על \"טען הרחבה שהועלתה\". בחלון שנפתח, הדבק את נתיב התיקייה שלמטה בשורת הכתובת שבראש החלון, הקש Enter ולחץ על \"בחר תיקייה\"."
 
-#: src/features/lectures/MainView.tsx:488
+#: src/features/lectures/MainView.tsx:486
 msgid "Click \"Open chat\" to study this lecture with {provider}."
 msgstr "לחץ על \"פתיחת צ'אט\" בשביל ללמוד את ההרצאה הזו עם {provider}."
 
-#: src/features/settings/components/ApiKeyField.tsx:67
+#: src/features/settings/api-keys/ApiKeyField.tsx:67
 msgid "Click <0>Get a key</0> and sign in with Google or your email."
 msgstr "לחץ על <0>קבלת מפתח</0> והתחבר עם Google או עם כתובת האימייל שלך."
 
-#: src/features/settings/components/ApiKeyField.tsx:55
+#: src/features/settings/api-keys/ApiKeyField.tsx:55
 msgid "Click <0>Get a key</0> and sign in with your Google account."
 msgstr "לחץ על <0>קבלת מפתח</0> והתחבר עם חשבון Google שלך."
 
@@ -1086,20 +1086,20 @@ msgstr "לחץ על צילום מסך כדי להגדיל אותו."
 msgid "Click the puzzle-piece icon next to the address bar, then click the pin beside FastStudy. Its icon now stays in the toolbar."
 msgstr "לחץ על סמל חלק הפאזל שליד שורת הכתובת, ואז על הנעץ שליד FastStudy. הסמל שלה יישאר מעכשיו בסרגל הכלים."
 
-#: src/features/lectures/components/StudyDoneButton.tsx:61
+#: src/features/lectures/study/StudyDoneButton.tsx:61
 msgid "Click to mark this assignment as not done"
 msgstr "לחץ כדי לסמן שעוד לא סיימת את המטלה הזו"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:64
+#: src/features/lectures/study/StudyDoneButton.tsx:64
 msgid "Click to mark this lecture as not done"
 msgstr "לחץ כדי לסמן שעוד לא סיימת את ההרצאה הזו"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:63
+#: src/features/lectures/study/StudyDoneButton.tsx:63
 msgid "Click to mark this recitation as not done"
 msgstr "לחץ כדי לסמן שעוד לא סיימת את התרגול הזה"
 
-#: src/features/downloads/DownloadsView.tsx:432
-#: src/features/lectures/components/PipelineStepsModal.tsx:50
+#: src/features/downloads/DownloadsView.tsx:436
+#: src/features/lectures/pipeline/PipelineStepsModal.tsx:50
 #: src/features/tour/Tour.tsx:81
 msgid "Close"
 msgstr "סגירה"
@@ -1113,34 +1113,34 @@ msgstr "סגור"
 msgid "Close the course list to change the language"
 msgstr "סגרו את רשימת הקורסים כדי להחליף שפה"
 
-#: src/features/course-overview/constants/overview.ts:18
+#: src/features/course-overview/branches.ts:18
 msgid "Collect"
 msgstr "איסוף"
 
-#: src/features/course-overview/constants/overview.ts:19
+#: src/features/course-overview/branches.ts:19
 msgid "Compile"
 msgstr "הרכבה"
 
-#: src/features/lectures/MainView.tsx:532
+#: src/features/lectures/MainView.tsx:530
 msgid "Complete"
 msgstr "הושלם"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:222
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:222
 msgctxt "privacy policy"
 msgid "Confirm"
 msgstr "אישור"
 
-#: src/features/settings/components/ErrorReportsField.tsx:53
+#: src/features/settings/privacy/ErrorReportsField.tsx:53
 msgctxt "privacy policy"
 msgid "Confirmed ✓"
 msgstr "אושרה ✓"
 
-#: src/features/downloads/components/AccountStatus.tsx:238
-#: src/features/settings/components/DriveConnection.tsx:129
+#: src/features/downloads/account/AccountStatus.tsx:231
+#: src/features/settings/drive/DriveConnection.tsx:129
 msgid "Connect"
 msgstr "התחברות"
 
-#: src/features/downloads/components/AccountStatus.tsx:244
+#: src/features/downloads/account/AccountStatus.tsx:237
 msgid "Connect anyway?"
 msgstr "להתחבר בכל זאת?"
 
@@ -1148,28 +1148,28 @@ msgstr "להתחבר בכל זאת?"
 msgid "Connect Google Drive now?"
 msgstr "לחבר את Google Drive עכשיו?"
 
-#: src/features/downloads/components/CoursePicker.tsx:107
-#: src/features/downloads/DownloadsView.tsx:97
+#: src/features/downloads/course-picker/CoursePicker.tsx:107
+#: src/features/downloads/DownloadsView.tsx:101
 msgid "Connect your university account first"
 msgstr "יש לחבר תחילה את חשבון האוניברסיטה"
 
-#: src/features/downloads/components/AccountStatus.tsx:129
+#: src/features/downloads/account/AccountStatus.tsx:122
 msgid "Connecting again needs a full login in a browser window, including two-step verification."
 msgstr "חיבור מחדש דורש התחברות מלאה בחלון דפדפן, כולל אימות דו-שלבי."
 
-#: src/features/settings/components/DriveConnection.tsx:127
+#: src/features/settings/drive/DriveConnection.tsx:127
 msgid "Connecting Drive…"
 msgstr "מתחבר ל-Drive…"
 
-#: src/features/settings/components/DriveConnection.tsx:129
+#: src/features/settings/drive/DriveConnection.tsx:129
 msgid "connecting…"
 msgstr "מתחבר…"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:197
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:197
 msgid "Contact"
 msgstr "יצירת קשר"
 
-#: src/features/downloads/components/ScopeControls.tsx:39
+#: src/features/downloads/source/ScopeControls.tsx:39
 msgid "Content type"
 msgstr "סוג תוכן"
 
@@ -1177,19 +1177,19 @@ msgstr "סוג תוכן"
 msgid "Continue"
 msgstr "המשך"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:57
+#: src/features/course-overview/GenerateAllButton.tsx:57
 msgid "Continue Generating"
 msgstr "המשך יצירה"
 
-#: src/features/lectures/MainView.tsx:330
+#: src/features/lectures/MainView.tsx:328
 msgid "Continue transcription"
 msgstr "המשך תמלול"
 
-#: src/features/downloads/components/ManualImportAnnouncer.tsx:25
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:22
 msgid "Copied {name}"
 msgstr "{name} הועתק"
 
-#: src/features/downloads/components/ManualImportList.tsx:124
+#: src/features/downloads/manual/ManualImportList.tsx:124
 msgid "Copied ✓"
 msgstr "הועתק ✓"
 
@@ -1198,11 +1198,11 @@ msgstr "הועתק ✓"
 msgid "Copied!"
 msgstr "הועתק!"
 
-#: src/features/lectures/AssignmentView.tsx:83
+#: src/features/lectures/assignment/AssignmentView.tsx:79
 msgid "Copies the chosen summaries and the generated guides, then opens {provider}."
 msgstr "מעתיק את הסיכומים שנבחרו ואת המדריכים שנוצרו, ופותח את {provider}."
 
-#: src/features/downloads/components/ManualDownload.tsx:379
+#: src/features/downloads/manual/ManualDownload.tsx:371
 msgid "Copy"
 msgstr "העתקה"
 
@@ -1214,7 +1214,7 @@ msgstr "העתקת הכתובת"
 msgid "Copy details"
 msgstr "העתקת פרטים"
 
-#: src/features/downloads/components/ManualDownload.tsx:365
+#: src/features/downloads/manual/ManualDownload.tsx:357
 msgid "Copy keeps the original file where it is. Move transfers it into FastStudy and removes it from its folder."
 msgstr "העתקה משאירה את הקובץ המקורי במקומו. העברה מעבירה אותו ל-FastStudy ומוחקת אותו מהתיקייה שלו."
 
@@ -1222,15 +1222,15 @@ msgstr "העתקה משאירה את הקובץ המקורי במקומו. הע�
 msgid "Copy path"
 msgstr "העתקת הנתיב"
 
-#: src/features/downloads/components/ManualImportList.tsx:98
+#: src/features/downloads/manual/ManualImportList.tsx:98
 msgid "Copying"
 msgstr "מעתיק"
 
-#: src/features/downloads/components/ManualImportAnnouncer.tsx:24
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:21
 msgid "Copying {name}"
 msgstr "מעתיק את {name}"
 
-#: src/features/downloads/components/ManualImportAnnouncer.tsx:27
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:24
 msgid "Copying {name} failed"
 msgstr "ההעתקה של {name} נכשלה"
 
@@ -1288,21 +1288,21 @@ msgstr "לא ניתן לשנות את השם מ\"{from}\" ל\"{to}\"."
 msgid "Could not tell what {url} is — the site didn't answer usefully."
 msgstr "לא ניתן לזהות מה יש ב-{url} — האתר לא החזיר תשובה ברורה."
 
-#: src/features/lectures/AssignmentView.tsx:88
+#: src/features/lectures/assignment/AssignmentView.tsx:84
 msgid "Couldn't copy the assignment material. Try again."
 msgstr "לא הצלחנו להעתיק את חומר המטלה. נסה שוב."
 
-#: src/features/lectures/MainView.tsx:493
+#: src/features/lectures/MainView.tsx:491
 msgid "Couldn't copy the summary. Try again."
 msgstr "לא הצלחנו להעתיק את הסיכום. נסה שוב."
 
-#: src/features/downloads/components/ManualDownload.tsx:543
+#: src/features/downloads/manual/ManualDownload.tsx:535
 msgid "Couldn't download \"{lecture}\". Try again."
 msgstr "לא ניתן להוריד את \"{lecture}\". נסה שוב."
 
-#: src/features/downloads/components/FolderJobList.tsx:137
-#: src/features/downloads/utils/downloadErrors.ts:72
-#: src/features/downloads/utils/downloadErrors.ts:91
+#: src/features/downloads/downloadErrors.ts:72
+#: src/features/downloads/downloadErrors.ts:91
+#: src/features/downloads/jobs/FolderJobList.tsx:137
 msgid "Couldn't download \"{name}\". Try again."
 msgstr "לא ניתן להוריד את \"{name}\". נסה שוב."
 
@@ -1310,19 +1310,19 @@ msgstr "לא ניתן להוריד את \"{name}\". נסה שוב."
 msgid "Couldn't import “{file}”."
 msgstr "לא הצלחנו לייבא את “{file}”."
 
-#: src/features/downloads/utils/downloadErrors.ts:83
+#: src/features/downloads/downloadErrors.ts:83
 msgid "Couldn't load entries. Try again."
 msgstr "לא ניתן לטעון את הפריטים. נסה שוב."
 
-#: src/features/downloads/DownloadsView.tsx:412
+#: src/features/downloads/DownloadsView.tsx:416
 msgid "Couldn't load recordings for \"{name}\""
 msgstr "לא ניתן לטעון את ההקלטות של \"{name}\""
 
-#: src/features/search/hooks/useCourseSummaries.ts:44
+#: src/features/search/useCourseSummaries.ts:44
 msgid "Couldn't load summaries for {course}."
 msgstr "לא ניתן לטעון את הסיכומים של {course}."
 
-#: src/features/lectures/DocEditor.tsx:423
+#: src/features/lectures/editor/DocEditor.tsx:423
 msgid "Couldn't load the summary"
 msgstr "לא הצלחנו לטעון את הסיכום"
 
@@ -1334,7 +1334,7 @@ msgstr "לא הצלחנו לטעון את ההגדרות שלך. חלק מ-FastS
 msgid "Couldn't reach Google Drive."
 msgstr "לא הצלחנו להתחבר ל-Google Drive."
 
-#: src/features/downloads/components/ManualImportList.tsx:164
+#: src/features/downloads/manual/ManualImportList.tsx:164
 msgid "Couldn't remove the original file. It's still in its folder."
 msgstr "לא הצלחנו להסיר את קובץ המקור. הוא עדיין בתיקייה שלו."
 
@@ -1350,7 +1350,7 @@ msgstr "לא ניתן היה להתחיל בהורדת הקלטת ה-Zoom. נס�
 msgid "Couldn't work out where to download this from. Try again."
 msgstr "לא הצלחנו לזהות מאיפה להוריד את הקובץ. נסה שוב."
 
-#: src/features/downloads/components/ManualDownload.tsx:311
+#: src/features/downloads/manual/ManualDownload.tsx:303
 #: src/features/search/SearchView.tsx:176
 msgid "Course"
 msgstr "קורס"
@@ -1359,24 +1359,24 @@ msgstr "קורס"
 msgid "Course \"{course}\" doesn't exist."
 msgstr "הקורס \"{course}\" לא קיים."
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:91
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:91
 msgid "Course material"
 msgstr "חומר מהקורס"
 
-#: src/features/downloads/components/AddCoursePanel.tsx:92
+#: src/features/downloads/course-picker/AddCoursePanel.tsx:92
 #: src/features/lectures/sidebar/NewCourseRow.tsx:52
 msgid "Course name…"
 msgstr "שם הקורס…"
 
-#: src/features/course-overview/CourseView.tsx:137
+#: src/features/course-overview/CourseView.tsx:134
 msgid "Course overview"
 msgstr "סקירת קורס"
 
-#: src/features/settings/components/CourseStructureField.tsx:30
+#: src/features/settings/course-structure/CourseStructureField.tsx:30
 msgid "Course structure"
 msgstr "מבנה הקורסים"
 
-#: src/features/downloads/components/CourseUrlPaste.tsx:60
+#: src/features/downloads/course-picker/CourseUrlPaste.tsx:60
 msgid "Course URL"
 msgstr "כתובת הקורס"
 
@@ -1389,59 +1389,59 @@ msgid "Courses and lectures"
 msgstr "קורסים והרצאות"
 
 #: src/App.tsx:41
-#: src/features/downloads/DownloadsView.tsx:385
+#: src/features/downloads/DownloadsView.tsx:389
 #: src/features/lectures/sidebar/LecturesTreePane.tsx:129
 #: src/features/search/SearchView.tsx:223
 #: src/shared/utils/notFound.ts:35
 msgid "Courses failed to load."
 msgstr "לא הצלחנו לטעון את הקורסים."
 
-#: src/features/downloads/components/AddCoursePanel.tsx:130
+#: src/features/downloads/course-picker/AddCoursePanel.tsx:130
 msgid "Create"
 msgstr "יצירה"
 
-#: src/features/lectures/MainView.tsx:453
+#: src/features/lectures/MainView.tsx:451
 msgid "Create {input} first"
 msgstr "צור קודם את {input}"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:65
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:65
 msgid "Create guide"
 msgstr "יצירת מדריך"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:96
-#: src/features/merged-pdfs/MergedNewView.tsx:167
+#: src/features/merged-pdfs/create/MergedNewView.tsx:96
+#: src/features/merged-pdfs/create/MergedNewView.tsx:167
 msgid "Create merged summary"
 msgstr "צור סיכום מאוחד"
 
-#: src/features/merged-pdfs/MergedPdfsView.tsx:43
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:43
 msgid "Create new"
 msgstr "צור חדש"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:157
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:157
 msgid "Create PDF"
 msgstr "יצירת PDF"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:65
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:65
 msgid "Create solution"
 msgstr "יצירת פתרון"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:42
+#: src/features/course-overview/GenerateAllButton.tsx:42
 msgid "Creates comprehensive summaries for all lectures and recitations in the course"
 msgstr "יוצר סיכומים מקיפים עבור כל ההרצאות והתרגולים בקורס"
 
-#: src/features/downloads/components/AddCoursePanel.tsx:117
+#: src/features/downloads/course-picker/AddCoursePanel.tsx:117
 msgid "Creating the course…"
 msgstr "יוצר את הקורס…"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:68
+#: src/features/merged-pdfs/create/MergedNewView.tsx:68
 msgid "Creating the merged summary..."
 msgstr "יוצר את הסיכום המאוחד..."
 
-#: src/features/lectures/components/CreateStatus.tsx:15
+#: src/features/lectures/create/CreateStatus.tsx:15
 msgid "Creating…"
 msgstr "יוצר…"
 
-#: src/features/lectures/constants/pipeline.ts:69
+#: src/features/lectures/pipeline/pipeline.ts:69
 msgid "Cropping the images…"
 msgstr "חיתוך התמונות מתבצע…"
 
@@ -1449,56 +1449,56 @@ msgstr "חיתוך התמונות מתבצע…"
 msgid "Crops the graphs from the slide PDFs and PPTXs attached to a lecture. Graphs drawn with PowerPoint shapes need the deck saved as PDF."
 msgstr "חותך את הגרפים מקובצי ה-PDF וה-PPTX של המצגות המצורפות להרצאה. גרפים שצוירו בצורות של PowerPoint דורשים לשמור את המצגת כ-PDF."
 
-#: src/features/course-overview/components/CurrentStudy.tsx:46
+#: src/features/course-overview/CurrentStudy.tsx:46
 msgid "Current lecture"
 msgstr "ההרצאה הנוכחית"
 
-#: src/features/lectures/components/PdfViewer.tsx:103
+#: src/features/lectures/pdf/PdfViewer.tsx:99
 msgid "Current PDF"
 msgstr "ה-PDF הנוכחי"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:54
+#: src/features/course-overview/CurrentStudy.tsx:54
 msgid "Current recitation"
 msgstr "התרגול הנוכחי"
 
-#: src/features/settings/components/DataRootField.tsx:53
+#: src/features/settings/data-root/DataRootField.tsx:53
 msgid "Data folder"
 msgstr "תיקיית נתונים"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:226
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:226
 msgctxt "privacy policy"
 msgid "Decline"
 msgstr "סירוב"
 
-#: src/features/lectures/components/MaterialChip.tsx:124
-#: src/features/lectures/components/MaterialChip.tsx:127
+#: src/features/lectures/materials/MaterialChip.tsx:124
+#: src/features/lectures/materials/MaterialChip.tsx:127
 msgid "Delete {name}"
 msgstr "מחיקת {name}"
 
-#: src/features/lectures/DocEditor.tsx:308
+#: src/features/lectures/editor/DocEditor.tsx:308
 msgid "Discard all edits"
 msgstr "ביטול כל השינויים"
 
-#: src/features/downloads/components/AccountStatus.tsx:197
-#: src/features/downloads/components/AccountStatus.tsx:219
-#: src/features/settings/components/DriveConnection.tsx:117
+#: src/features/downloads/account/AccountStatus.tsx:190
+#: src/features/downloads/account/AccountStatus.tsx:212
+#: src/features/settings/drive/DriveConnection.tsx:117
 msgid "Disconnect"
 msgstr "התנתקות"
 
-#: src/features/downloads/components/AccountStatus.tsx:128
+#: src/features/downloads/account/AccountStatus.tsx:121
 msgid "Disconnect the university account?"
 msgstr "לנתק את חשבון האוניברסיטה?"
 
-#: src/features/settings/components/DriveConnection.tsx:115
+#: src/features/settings/drive/DriveConnection.tsx:115
 msgid "Disconnecting Drive…"
 msgstr "מתנתק מ-Drive…"
 
-#: src/features/downloads/components/AccountStatus.tsx:213
+#: src/features/downloads/account/AccountStatus.tsx:206
 msgid "Disconnecting the account…"
 msgstr "מנתק את החשבון…"
 
-#: src/features/downloads/components/AccountStatus.tsx:219
-#: src/features/settings/components/DriveConnection.tsx:117
+#: src/features/downloads/account/AccountStatus.tsx:212
+#: src/features/settings/drive/DriveConnection.tsx:117
 msgid "disconnecting…"
 msgstr "מתנתק…"
 
@@ -1514,7 +1514,7 @@ msgstr "סגור"
 msgid "Do nothing — I'll start runs myself"
 msgstr "לא לעשות דבר — אתחיל הרצות בעצמי"
 
-#: src/features/lectures/components/StudyDoneButton.tsx:74
+#: src/features/lectures/study/StudyDoneButton.tsx:74
 #: src/features/tour/TourCallout.tsx:85
 msgid "Done"
 msgstr "סיימתי"
@@ -1524,9 +1524,9 @@ msgctxt "section mark"
 msgid "Done"
 msgstr "הושלם"
 
-#: src/features/downloads/components/ManualDownload.tsx:398
-#: src/features/downloads/components/RecordingJobList.tsx:77
-#: src/features/downloads/components/RecordingRow.tsx:394
+#: src/features/downloads/jobs/RecordingJobList.tsx:77
+#: src/features/downloads/manual/ManualDownload.tsx:390
+#: src/features/downloads/rows/RecordingRow.tsx:390
 msgid "Download"
 msgstr "הורדה"
 
@@ -1538,20 +1538,20 @@ msgstr "הורדת הרצאה"
 msgid "Download a recording"
 msgstr "הורדת הקלטה"
 
-#: src/features/downloads/components/RecordingRow.tsx:342
-#: src/features/downloads/components/RecordingRow.tsx:349
+#: src/features/downloads/rows/RecordingRow.tsx:338
+#: src/features/downloads/rows/RecordingRow.tsx:345
 msgid "Download again"
 msgstr "הורדה מחדש"
 
-#: src/features/downloads/components/BulkRunControls.tsx:64
+#: src/features/downloads/bulk/BulkRunControls.tsx:64
 msgid "Download all"
 msgstr "הורדת הכול"
 
-#: src/features/downloads/components/BulkRunControls.tsx:65
+#: src/features/downloads/bulk/BulkRunControls.tsx:65
 msgid "Download all {leaves}"
 msgstr "הורדת הכול ({leaves})"
 
-#: src/features/downloads/DownloadsView.tsx:271
+#: src/features/downloads/DownloadsView.tsx:275
 msgid "Download any open video, or add one from your computer."
 msgstr "הורד כל וידאו פתוח, או הוסף וידאו מהמחשב."
 
@@ -1564,14 +1564,14 @@ msgid "Download recordings here so you can summarize them."
 msgstr "כאן מורידים הקלטות כדי לסכם אותן."
 
 #. placeholder {0}: queue.length
-#: src/features/downloads/components/NewView.tsx:291
+#: src/features/downloads/recordings/NewView.tsx:291
 msgid "Download selected ({0})"
 msgstr "הורדת הנבחרים ({0})"
 
-#: src/features/downloads/components/FolderJobList.tsx:88
-#: src/features/downloads/components/ManualDownload.tsx:502
-#: src/features/downloads/components/RecordingRow.tsx:321
-#: src/features/downloads/components/RecordingRow.tsx:392
+#: src/features/downloads/jobs/FolderJobList.tsx:88
+#: src/features/downloads/manual/ManualDownload.tsx:494
+#: src/features/downloads/rows/RecordingRow.tsx:317
+#: src/features/downloads/rows/RecordingRow.tsx:388
 msgid "Downloaded ✓"
 msgstr "הורד ✓"
 
@@ -1579,25 +1579,25 @@ msgstr "הורד ✓"
 msgid "Downloaded recordings appear on the Lectures page."
 msgstr "את ההקלטות שהורדו ניתן לראות בעמוד ההרצאות."
 
-#: src/features/downloads/components/FolderJobList.tsx:83
-#: src/features/downloads/components/ManualDownload.tsx:497
-#: src/features/downloads/components/RecordingRow.tsx:326
+#: src/features/downloads/jobs/FolderJobList.tsx:83
+#: src/features/downloads/manual/ManualDownload.tsx:489
+#: src/features/downloads/rows/RecordingRow.tsx:322
 msgid "Downloading"
 msgstr "מוריד"
 
 #. placeholder {0}: state.active
-#: src/features/downloads/components/NewView.tsx:257
+#: src/features/downloads/recordings/NewView.tsx:257
 msgid "Downloading {0} more…"
 msgstr "עוד {0} בהורדה…"
 
 #. placeholder {0}: run.at
 #. placeholder {1}: run.total
-#: src/features/downloads/components/BulkRunControls.tsx:44
-#: src/features/downloads/components/NewView.tsx:253
+#: src/features/downloads/bulk/BulkRunControls.tsx:44
+#: src/features/downloads/recordings/NewView.tsx:253
 msgid "Downloading {0}/{1}…"
 msgstr "מוריד {0}/{1}…"
 
-#: src/features/downloads/components/BulkRunControls.tsx:51
+#: src/features/downloads/bulk/BulkRunControls.tsx:51
 msgid "Downloading {active} more…"
 msgstr "מוריד עוד {active}…"
 
@@ -1610,45 +1610,45 @@ msgstr "הורדת הקלטות"
 msgid "Downloading update…"
 msgstr "מוריד עדכון…"
 
-#: src/features/downloads/components/BulkRunControls.tsx:62
-#: src/features/downloads/components/RecordingRow.tsx:316
+#: src/features/downloads/bulk/BulkRunControls.tsx:62
+#: src/features/downloads/rows/RecordingRow.tsx:312
 msgid "Downloading…"
 msgstr "מוריד…"
 
-#: src/features/downloads/DownloadsView.tsx:248
+#: src/features/downloads/DownloadsView.tsx:252
 #: src/shared/sidebar/Sidebar.tsx:87
 msgid "Downloads"
 msgstr "הורדות"
 
-#: src/features/downloads/components/FolderJobList.tsx:28
+#: src/features/downloads/jobs/FolderJobList.tsx:28
 msgid "Downloads to a folder"
 msgstr "הורדות לתיקייה"
 
-#: src/features/lectures/constants/pipeline.ts:53
+#: src/features/lectures/pipeline/pipeline.ts:53
 msgid "Drive"
 msgstr "Drive"
 
-#: src/features/settings/components/DriveConnection.tsx:113
+#: src/features/settings/drive/DriveConnection.tsx:113
 msgid "Drive connected"
 msgstr "Drive מחובר"
 
-#: src/features/settings/components/DriveFields.tsx:45
+#: src/features/settings/drive/DriveFields.tsx:45
 msgid "Drive folder name"
 msgstr "שם התיקייה ב-Drive"
 
-#: src/features/settings/components/AutoRemoveField.tsx:137
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:137
 msgid "Drive upload isn't saved yet. Approve the Drive folder first."
 msgstr "העלאה ל-Drive עדיין לא נשמרה. אשרו קודם את תיקיית ה-Drive."
 
-#: src/features/downloads/components/ManualFileSource.tsx:78
+#: src/features/downloads/manual/ManualFileSource.tsx:78
 msgid "Drop an .mp4 here, or <0>Choose file</0>"
 msgstr "גרור לכאן קובץ mp4 או <0>בחר קובץ</0>"
 
-#: src/features/downloads/components/ManualFileSource.tsx:15
+#: src/features/downloads/manual/ManualFileSource.tsx:15
 msgid "Drop one file at a time"
 msgstr "גרור קובץ אחד בכל פעם"
 
-#: src/features/downloads/components/ManualDownload.tsx:122
+#: src/features/downloads/manual/ManualDownload.tsx:114
 msgid "Drop the .mp4 to upload it"
 msgstr "שחרר את קובץ ה-mp4 כדי להעלות אותו"
 
@@ -1656,29 +1656,29 @@ msgstr "שחרר את קובץ ה-mp4 כדי להעלות אותו"
 msgid "Each course shows the lectures, recitations and assignments you downloaded to it."
 msgstr "בכל קורס ניתן לראות את ההרצאות, התרגולים והמטלות שהורדת אליו."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:154
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:154
 msgid "Each service handles the data under its own privacy policy, and your API keys are stored encrypted on this computer."
 msgstr "כל שירות מטפל במידע לפי מדיניות הפרטיות שלו, ומפתחות ה-API שלך נשמרים מוצפנים במחשב הזה."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:193
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:193
 msgid "Each time it starts, FastStudy checks GitHub for a new version."
 msgstr "בכל הפעלה, FastStudy בודקת ב-GitHub אם יש גרסה חדשה."
 
-#: src/features/downloads/components/CourseCheckFailure.tsx:32
-#: src/features/lectures/components/AssignmentDocCard.tsx:177
+#: src/features/downloads/course-picker/CourseCheckFailure.tsx:32
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:177
 msgid "Edit"
 msgstr "עריכה"
 
-#: src/features/downloads/components/CourseSourceBar.tsx:56
-#: src/features/downloads/components/CourseSourceBar.tsx:63
+#: src/features/downloads/source/CourseSourceBar.tsx:56
+#: src/features/downloads/source/CourseSourceBar.tsx:63
 msgid "Edit source URL"
 msgstr "עריכת כתובת מקור"
 
-#: src/features/lectures/MainView.tsx:551
+#: src/features/lectures/MainView.tsx:549
 msgid "Edit summary"
 msgstr "עריכת סיכום"
 
-#: src/features/downloads/components/AddCoursePanel.tsx:122
+#: src/features/downloads/course-picker/AddCoursePanel.tsx:122
 msgid "Enter a course name first"
 msgstr "הזן קודם שם קורס"
 
@@ -1690,16 +1690,16 @@ msgstr "יש להזין תיקיית נתונים קודם"
 msgid "Enter a Drive folder first"
 msgstr "יש להזין תיקיית Drive קודם"
 
-#: src/features/downloads/components/ManualDownload.tsx:184
-#: src/features/downloads/components/ManualDownload.tsx:198
+#: src/features/downloads/manual/ManualDownload.tsx:176
+#: src/features/downloads/manual/ManualDownload.tsx:190
 msgid "Enter a name first"
 msgstr "הזן קודם שם"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:67
+#: src/features/merged-pdfs/create/MergedNewView.tsx:67
 msgid "Enter a title and tick at least one summary."
 msgstr "יש להזין כותרת ולסמן לפחות סיכום אחד."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:65
+#: src/features/merged-pdfs/create/MergedNewView.tsx:65
 msgid "Enter a title to create the merged summary."
 msgstr "יש להזין כותרת כדי ליצור את הסיכום המאוחד."
 
@@ -1715,11 +1715,11 @@ msgstr "הזינו תחילה את מפתח ה-API של Gemini"
 msgid "Enter the Groq API key first"
 msgstr "הזינו תחילה את מפתח ה-API של Groq"
 
-#: src/features/downloads/components/PasscodePrompt.tsx:87
+#: src/features/downloads/bulk/PasscodePrompt.tsx:87
 msgid "Enter the passcode first"
 msgstr "הזינו תחילה את קוד הגישה"
 
-#: src/features/downloads/components/PasscodePrompt.tsx:47
+#: src/features/downloads/bulk/PasscodePrompt.tsx:47
 msgid "Enter the zoom passcode for this recording"
 msgstr "הזן את קוד הגישה של Zoom להקלטה הזו"
 
@@ -1727,8 +1727,8 @@ msgstr "הזן את קוד הגישה של Zoom להקלטה הזו"
 msgid "Enter whole numbers within the allowed range first"
 msgstr "הזינו תחילה מספרים שלמים בטווח המותר"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:171
 #: src/features/settings/InitWall.tsx:298
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:171
 #: src/features/settings/SettingsView.tsx:646
 msgid "Error reports"
 msgstr "דיווחי שגיאות"
@@ -1749,52 +1749,52 @@ msgstr "מחשב זמן משוער…"
 msgid "Every attached material is empty, so there is nothing to summarize. Replace them and try again."
 msgstr "כל החומרים המצורפים ריקים, ולכן אין מה לסכם. החלף אותם ונסה שוב."
 
-#: src/features/settings/components/DataRootField.tsx:63
+#: src/features/settings/data-root/DataRootField.tsx:63
 msgid "Every course, lecture, video and summary is stored here. Use a folder on this computer that is not synced to the cloud."
 msgstr "כל קורס, הרצאה, וידאו וסיכום נשמרים כאן. בחר תיקייה במחשב הזה שאינה מסונכרנת לענן."
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:46
+#: src/features/course-overview/GenerateAllButton.tsx:46
 msgid "Every overview is already generated. Re-run one from its own row."
 msgstr "כל הסקירות כבר נוצרו. אפשר להריץ שוב אחת מהשורה שלה."
 
-#: src/features/downloads/components/NewView.tsx:200
+#: src/features/downloads/recordings/NewView.tsx:200
 msgid "Everything here is already downloading or queued"
 msgstr "כל מה שכאן כבר בהורדה או בתור"
 
-#: src/features/settings/components/DataRootField.tsx:105
+#: src/features/settings/data-root/DataRootField.tsx:105
 msgid "Everything stays on this computer. FastStudy has no servers of its own and keeps no copy of your lectures or summaries."
 msgstr "הכול נשאר במחשב הזה. ל-FastStudy אין שרתים משלה, והיא לא שומרת עותק של ההרצאות או הסיכומים שלך."
 
-#: src/features/course-overview/constants/overview.ts:25
+#: src/features/course-overview/branches.ts:25
 msgid "Exam Hints"
 msgstr "רמזים למבחן"
 
-#: src/features/downloads/components/BulkRunControls.tsx:34
+#: src/features/downloads/bulk/BulkRunControls.tsx:34
 msgid "Expand every playlist in this section first"
 msgstr "טען קודם כל פלייליסט ביחידה הזו"
 
-#: src/features/downloads/components/BulkRunControls.tsx:33
+#: src/features/downloads/bulk/BulkRunControls.tsx:33
 msgid "Expand this playlist first"
 msgstr "טען קודם את הפלייליסט"
 
-#: src/features/course-overview/constants/overview.ts:20
-#: src/features/lectures/constants/pipeline.ts:48
+#: src/features/course-overview/branches.ts:20
+#: src/features/lectures/pipeline/pipeline.ts:48
 msgid "Export PDF"
 msgstr "ייצוא PDF"
 
-#: src/features/lectures/constants/pipeline.ts:47
+#: src/features/lectures/pipeline/pipeline.ts:47
 msgid "Exporting PDF"
 msgstr "מייצא PDF"
 
-#: src/features/downloads/components/DownloadsTabs.tsx:17
+#: src/features/downloads/tabs/DownloadsTabs.tsx:17
 msgid "Extension"
 msgstr "תוסף"
 
-#: src/features/course-overview/constants/overview.ts:16
+#: src/features/course-overview/branches.ts:16
 msgid "Extract"
 msgstr "חילוץ"
 
-#: src/features/lectures/constants/pipeline.ts:24
+#: src/features/lectures/pipeline/pipeline.ts:24
 msgid "Extract Audio"
 msgstr "חילוץ שמע"
 
@@ -1802,36 +1802,36 @@ msgstr "חילוץ שמע"
 msgid "Extract the audio only"
 msgstr "לחלץ רק את השמע"
 
-#: src/features/lectures/constants/pipeline.ts:23
+#: src/features/lectures/pipeline/pipeline.ts:23
 msgid "Extracting audio"
 msgstr "מחלץ שמע"
 
-#: src/features/course-overview/constants/overview.ts:117
-#: src/features/course-overview/CourseView.tsx:74
+#: src/features/course-overview/branches.ts:117
+#: src/features/course-overview/CourseView.tsx:71
 msgid "failed"
 msgstr "נכשל"
 
-#: src/features/downloads/components/RecordingRow.tsx:318
+#: src/features/downloads/rows/RecordingRow.tsx:314
 msgid "Failed ✗"
 msgstr "נכשל ✗"
 
-#: src/features/lectures/DocEditor.tsx:245
+#: src/features/lectures/editor/DocEditor.tsx:245
 msgid "Failed to generate PDF"
 msgstr "יצירת ה-PDF נכשלה"
 
-#: src/features/lectures/DocEditor.tsx:219
+#: src/features/lectures/editor/DocEditor.tsx:219
 msgid "Failed to restore the original summary"
 msgstr "שחזור הסיכום המקורי נכשל"
 
-#: src/features/lectures/DocEditor.tsx:202
+#: src/features/lectures/editor/DocEditor.tsx:202
 msgid "Failed to save summary"
 msgstr "שמירת הסיכום נכשלה"
 
-#: src/features/downloads/components/EditSourcePanel.tsx:105
+#: src/features/downloads/source/EditSourcePanel.tsx:105
 msgid "Failed to save the course's source URL"
 msgstr "שמירת כתובת המקור של הקורס נכשלה"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:131
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:131
 msgid "FastStudy asks only for the <0><1>{DRIVE_SCOPE}</1></0> permission, which gives it access only to the specific Google Drive files you use with this app — in practice, the summary PDFs it uploads."
 msgstr "FastStudy מבקשת רק את ההרשאה <0><1>{DRIVE_SCOPE}</1></0>, שנותנת לה גישה רק לקובצי Google Drive המסוימים שבהם אתה משתמש עם האפליקציה הזו — בפועל, קובצי ה-PDF של הסיכומים שהיא מעלה."
 
@@ -1843,27 +1843,27 @@ msgstr "FastStudy לא יכולה לשמור בתיקייה {folder}. בחר ת�
 msgid "FastStudy couldn't reach your files. Try again."
 msgstr "FastStudy לא הצליחה לגשת לקבצים שלך. נסה שוב."
 
-#: src/features/settings/components/MoodleSiteField.tsx:162
+#: src/features/settings/moodle/MoodleSiteField.tsx:162
 msgid "FastStudy finds your recordings on your university's Moodle site. If it isn't listed, choose \"Other…\" and paste the address of its Moodle."
 msgstr "FastStudy מוצאת את ההקלטות שלך באתר ה-Moodle של האוניברסיטה. אם היא לא ברשימה, בחר \"אחר…\" והדבק את כתובת ה-Moodle שלה."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:103
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:103
 msgid "FastStudy privacy policy"
 msgstr "מדיניות הפרטיות של FastStudy"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:106
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:106
 msgid "FastStudy runs on your computer. Your lectures, transcripts and summaries stay in the folder you chose. There are no accounts, ads or usage tracking, and nothing is sold."
 msgstr "FastStudy פועלת במחשב שלך. ההרצאות, התמלולים והסיכומים שלך נשארים בתיקייה שבחרת. אין חשבונות, פרסומות או מעקב אחר השימוש, ושום דבר לא נמכר."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:116
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:116
 msgid "FastStudy sends data only to services you set up yourself:"
 msgstr "FastStudy שולחת מידע רק לשירותים שהגדרת בעצמך:"
 
-#: src/features/settings/components/MoodleAccountField.tsx:49
+#: src/features/settings/moodle/MoodleAccountField.tsx:49
 msgid "FastStudy signs in to <0>{host}</0> with this account to find and fetch recordings. You can connect it later."
 msgstr "FastStudy מתחברת ל-<0>{host}</0> עם החשבון הזה כדי למצוא ולהוריד הקלטות. אפשר לחבר אותו גם מאוחר יותר."
 
-#: src/features/settings/components/BrowserPrereqField.tsx:72
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:72
 msgid "FastStudy uses Google Chrome or Microsoft Edge to fetch recordings from your course site. Turning a video into a summary doesn't need it."
 msgstr "FastStudy משתמשת ב-Google Chrome או ב-Microsoft Edge כדי להוריד הקלטות מאתר הקורס. הפיכת וידאו לסיכום לא דורשת דפדפן."
 
@@ -1871,23 +1871,23 @@ msgstr "FastStudy משתמשת ב-Google Chrome או ב-Microsoft Edge כדי ל
 msgid "FastStudy uses two free services: one turns the recording into text, the other writes the summary. Both need a key of your own, and both are free to create."
 msgstr "FastStudy משתמשת בשני שירותים חינמיים: אחד הופך את ההקלטה לטקסט, והשני כותב את הסיכום. לשניהם צריך מפתח משלך, ואפשר ליצור את שניהם בחינם."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:160
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:160
 msgid "FastStudy's use and transfer of information received from Google APIs will adhere to the <0>Google API Services User Data Policy</0>, including the Limited Use requirements."
 msgstr "השימוש של FastStudy במידע שמתקבל מ-Google APIs והעברתו יעמדו ב<0>מדיניות נתוני המשתמש של Google API Services</0>, כולל דרישות השימוש המוגבל (⁨Limited Use⁩)."
 
-#: src/features/downloads/components/ManualDownload.tsx:286
+#: src/features/downloads/manual/ManualDownload.tsx:278
 msgid "File from computer"
 msgstr "קובץ מהמחשב"
 
-#: src/features/downloads/components/RecordingRow.tsx:246
+#: src/features/downloads/rows/RecordingRow.tsx:242
 msgid "File type"
 msgstr "סוג קובץ"
 
-#: src/features/lectures/AssignmentView.tsx:154
+#: src/features/lectures/assignment/AssignmentView.tsx:150
 msgid "Files that are switched on are sent to Gemini."
 msgstr "קבצים שמסומנים נשלחים ל-Gemini."
 
-#: src/features/downloads/components/MediaNote.tsx:20
+#: src/features/downloads/media-note/MediaNote.tsx:20
 msgid "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
 msgstr "קבצים שאפשר לצרף לכל הרצאה או תרגול. הם ממתינים עד שההקלטה שלה תורד או עד שתריץ את הסיכום."
 
@@ -1903,11 +1903,11 @@ msgstr "מלא קודם את שדות החובה"
 msgid "Finish"
 msgstr "סיום"
 
-#: src/features/downloads/components/AccountStatus.tsx:163
+#: src/features/downloads/account/AccountStatus.tsx:156
 msgid "finish login in the browser window"
 msgstr "השלם את ההתחברות בחלון הדפדפן"
 
-#: src/features/settings/components/DriveConnection.tsx:101
+#: src/features/settings/drive/DriveConnection.tsx:101
 msgid "finish signing in to Google"
 msgstr "יש להשלים את ההתחברות ל-Google"
 
@@ -1916,11 +1916,11 @@ msgid "Finish signing in to Google in the browser tab that opened."
 msgstr "יש להשלים את ההתחברות ל-Google בלשונית שנפתחה בדפדפן."
 
 #. placeholder {0}: status.site
-#: src/features/settings/components/MoodleSiteField.tsx:92
+#: src/features/settings/moodle/MoodleSiteField.tsx:92
 msgid "Found your university's Moodle: <0>{0}</0>"
 msgstr "נמצא ה-Moodle של האוניברסיטה: <0>{0}</0>"
 
-#: src/features/settings/components/AutoRemoveField.tsx:67
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:67
 msgid "Frees up disk space once a lecture is finished. The transcript, the summary and the PDF are always kept."
 msgstr "מפנה מקום במחשב אחרי שהרצאה הושלמה. התמלול, הסיכום וה-PDF נשמרים תמיד."
 
@@ -1928,12 +1928,12 @@ msgstr "מפנה מקום במחשב אחרי שהרצאה הושלמה. התמ�
 msgid "From now on, each lecture's files are removed the same way once it reaches that point."
 msgstr "מעכשיו, הקבצים של כל הרצאה יוסרו באותו אופן ברגע שהיא תגיע לשלב הזה."
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:55
-#: src/features/runner/utils/assignmentSteps.ts:7
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:55
+#: src/features/runner/assignmentSteps.ts:7
 msgid "Full Solution"
 msgstr "פתרון מלא"
 
-#: src/features/lectures/hooks/useAssignmentDocSource.ts:35
+#: src/features/lectures/editor/useAssignmentDocSource.ts:35
 msgid "Full Solution — {assignment}"
 msgstr "פתרון מלא — {assignment}"
 
@@ -1941,8 +1941,8 @@ msgstr "פתרון מלא — {assignment}"
 msgid "Gemini 4 Hydrogen is now the default model. You can change the model any time in Settings."
 msgstr "Gemini 4 Hydrogen הוא כעת מודל ברירת המחדל. אפשר להחליף מודל בכל עת בהגדרות."
 
-#: src/features/lectures/AssignmentView.tsx:166
-#: src/features/lectures/components/MaterialChip.tsx:78
+#: src/features/lectures/assignment/AssignmentView.tsx:162
+#: src/features/lectures/materials/MaterialChip.tsx:78
 msgid "Gemini can't read this file type"
 msgstr "Gemini לא יכול לקרוא סוג קובץ כזה"
 
@@ -1950,7 +1950,7 @@ msgstr "Gemini לא יכול לקרוא סוג קובץ כזה"
 msgid "Gemini couldn't write this document."
 msgstr "‏Gemini לא הצליח לכתוב את המסמך."
 
-#: src/features/lectures/components/FiguresWarning.tsx:50
+#: src/features/lectures/pdf/FiguresWarning.tsx:50
 msgid "Gemini didn't answer how to crop the images."
 msgstr "Gemini לא ענה איך לחתוך את התמונות."
 
@@ -1958,15 +1958,15 @@ msgstr "Gemini לא ענה איך לחתוך את התמונות."
 msgid "Gemini didn't say where the images are in the slides, so they were not cropped."
 msgstr "Gemini לא סימן איפה התמונות בשקפים, ולכן הן לא נחתכו."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:123
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:123
 msgid "Gemini gets the transcript and any materials you add, to write the summary."
 msgstr "Gemini מקבל את התמלול ואת כל החומרים שתוסיף, כדי לכתוב את הסיכום."
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:113
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:113
 msgid "Gemini is writing…"
 msgstr "‏Gemini כותב…"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:213
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:213
 msgid "Gemini will write it again."
 msgstr "‏Gemini יכתוב אותו מחדש."
 
@@ -1978,40 +1978,40 @@ msgstr "המכסה היומית של Gemini נוצלה. היא מתאפסת בח
 msgid "Gemini's rate limit was reached."
 msgstr "יותר מדי בקשות ל-Gemini."
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:120
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:120
 msgid "Generate"
 msgstr "יצירה"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:58
+#: src/features/course-overview/GenerateAllButton.tsx:58
 msgid "Generate Course Overviews"
 msgstr "יצירת סקירות הקורס"
 
-#: src/features/lectures/MainView.tsx:490
+#: src/features/lectures/MainView.tsx:488
 msgid "Generate the summary first"
 msgstr "צור קודם את הסיכום"
 
-#: src/features/course-overview/components/StepRow.tsx:58
+#: src/features/course-overview/extractor/StepRow.tsx:58
 msgid "Generate this step first"
 msgstr "צור קודם את השלב הזה"
 
-#: src/features/course-overview/CourseView.tsx:104
+#: src/features/course-overview/CourseView.tsx:101
 msgid "Generating · {runningTitle}"
 msgstr "יוצר · {runningTitle}"
 
-#: src/features/course-overview/components/StepRow.tsx:90
+#: src/features/course-overview/extractor/StepRow.tsx:90
 msgid "Generating from {stepLabel} step will rebuild:"
 msgstr "יצירה משלב {stepLabel} תבנה מחדש את:"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:91
-#: src/features/course-overview/components/GenerateAllButton.tsx:53
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:91
+#: src/features/course-overview/GenerateAllButton.tsx:53
 msgid "Generating…"
 msgstr "יוצר…"
 
-#: src/features/settings/components/ApiKeyField.tsx:60
+#: src/features/settings/api-keys/ApiKeyField.tsx:60
 msgid "Give the project any name and click \"Create project\"."
 msgstr "תן לפרויקט שם כלשהו ולחץ על \"Create project\"."
 
-#: src/features/settings/components/DriveConnection.tsx:83
+#: src/features/settings/drive/DriveConnection.tsx:83
 msgid "Google account"
 msgstr "חשבון Google"
 
@@ -2024,7 +2024,7 @@ msgstr "Google Drive"
 msgid "Google Drive can't be connected: a file FastStudy needs is missing from {path}."
 msgstr "לא ניתן לחבר את Google Drive: חסר קובץ ש-FastStudy זקוקה לו ב-{path}."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:128
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:128
 msgid "Google Drive gets the summary PDF, and only if you turned Drive upload on."
 msgstr "Google Drive מקבל את ה-PDF של הסיכום, ורק אם הפעלת העלאה ל-Drive."
 
@@ -2032,7 +2032,7 @@ msgstr "Google Drive מקבל את ה-PDF של הסיכום, ורק אם הפע�
 msgid "Google Drive is not connected. Connect it in Settings."
 msgstr "Google Drive לא מחובר. חבר אותו בהגדרות."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:120
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:120
 msgid "Groq gets a lecture's audio to transcribe it."
 msgstr "Groq מקבל את השמע של הרצאה כדי לתמלל אותו."
 
@@ -2044,15 +2044,15 @@ msgstr "הגעת למגבלת הקצב של Groq, ולכן השלב הזה לא 
 msgid "Groq's rate limit was reached. Try again in a few minutes."
 msgstr "יותר מדי בקשות ל-Groq. נסה שוב בעוד כמה דקות."
 
-#: src/features/settings/utils/moodleSites.ts:15
+#: src/features/settings/moodle/moodleSites.ts:15
 msgid "Hebrew University"
 msgstr "האוניברסיטה העברית"
 
-#: src/features/downloads/components/CoursePicker.tsx:152
+#: src/features/downloads/course-picker/CoursePicker.tsx:152
 msgid "Hide past courses"
 msgstr "הסתרת קורסים קודמים"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:58
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:58
 msgid "Hints and a direction of thought for each question, without solving it"
 msgstr "רמזים וכיוון חשיבה לכל שאלה, בלי לפתור"
 
@@ -2061,19 +2061,19 @@ msgstr "רמזים וכיוון חשיבה לכל שאלה, בלי לפתור"
 msgid "Home"
 msgstr "דף הבית"
 
-#: src/features/settings/components/ApiKeyField.tsx:137
+#: src/features/settings/api-keys/ApiKeyField.tsx:137
 msgid "How do I get a key?"
 msgstr "איך משיגים מפתח?"
 
-#: src/features/downloads/components/AccountStatus.tsx:258
+#: src/features/downloads/account/AccountStatus.tsx:251
 msgid "I confirmed, try again"
 msgstr "אישרתי, לנסות שוב"
 
-#: src/features/downloads/components/AccountStatus.tsx:255
+#: src/features/downloads/account/AccountStatus.tsx:248
 msgid "I solved the captcha"
 msgstr "פתרתי את החידה"
 
-#: src/features/lectures/MainView.tsx:498
+#: src/features/lectures/MainView.tsx:496
 msgid "I want to study this lecture in depth, and soon I'll ask you specific questions about it. Its summary is below.\n"
 "\n"
 "To start, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
@@ -2081,7 +2081,7 @@ msgstr "אני רוצה ללמוד את ההרצאה הזו לעומק, ובקר
 "\n"
 "כדי להתחיל, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך ההרצאה לבחירה."
 
-#: src/features/lectures/AssignmentView.tsx:99
+#: src/features/lectures/assignment/AssignmentView.tsx:95
 msgid "I'm working on this assignment and want to understand it in depth, not just get answers. Below are the course material I chose and any guides I already have.\n"
 "\n"
 "To start, reply with a single sentence — \"Which question do you want to work on first?\" — followed by a numbered list of the assignment's questions, each with a one-line description."
@@ -2089,7 +2089,7 @@ msgstr "אני עובד על המטלה הזו ורוצה להבין אותה ל
 "\n"
 "כדי להתחיל, ענה במשפט אחד — \"על איזו שאלה תרצה לעבוד קודם?\" — ואחריו רשימה ממוספרת של שאלות המטלה, לכל אחת תיאור בשורה אחת."
 
-#: src/features/lectures/AssignmentView.tsx:102
+#: src/features/lectures/assignment/AssignmentView.tsx:98
 msgid "I'm working on this assignment and want to understand it in depth, not just get answers. Below is the course material I chose. The assignment itself is not included.\n"
 "\n"
 "To start, reply with a single sentence asking me to paste the question I want to work on, or to attach the assignment file or text. After that, help me work through it in depth."
@@ -2097,11 +2097,11 @@ msgstr "אני עובד על המטלה הזו ורוצה להבין אותה ל
 "\n"
 "כדי להתחיל, ענה במשפט אחד שמבקש ממני להדביק את השאלה שאני רוצה לעבוד עליה, או לצרף את קובץ המטלה או את הטקסט שלה. אחר כך עזור לי לעבור עליה לעומק."
 
-#: src/features/settings/components/SummaryModelsField.tsx:27
+#: src/features/settings/summary-models/SummaryModelsField.tsx:27
 msgid "If <0/> is busy"
 msgstr "אם <0/> עמוס"
 
-#: src/features/settings/components/SummaryModelsField.tsx:32
+#: src/features/settings/summary-models/SummaryModelsField.tsx:32
 msgid "If <0/> is busy too"
 msgstr "אם גם <0/> עמוס"
 
@@ -2113,20 +2113,20 @@ msgstr "אם Chrome מציג את FastStudy עם שגיאה, פתח את <0>{url
 msgid "If Edge shows FastStudy with an error, open <0>{url}</0> and click \"Reload\" on the FastStudy card."
 msgstr "אם Edge מציג את FastStudy עם שגיאה, פתח את <0>{url}</0> ולחץ על \"טעינה מחדש\" בכרטיס של FastStudy."
 
-#: src/features/downloads/components/ManualDownload.tsx:371
-#: src/features/downloads/components/ManualDownload.tsx:382
+#: src/features/downloads/manual/ManualDownload.tsx:363
+#: src/features/downloads/manual/ManualDownload.tsx:374
 msgid "Importing the file..."
 msgstr "מייבא את הקובץ..."
 
-#: src/features/downloads/components/RecordingRow.tsx:334
+#: src/features/downloads/rows/RecordingRow.tsx:330
 msgid "In {effectiveName}"
 msgstr "כבר ב{effectiveName}"
 
-#: src/features/downloads/components/RecordingRow.tsx:334
+#: src/features/downloads/rows/RecordingRow.tsx:330
 msgid "In course"
 msgstr "כבר בקורס"
 
-#: src/features/settings/components/ApiKeyField.tsx:59
+#: src/features/settings/api-keys/ApiKeyField.tsx:59
 msgid "In the project list, choose \"Create project\"."
 msgstr "ברשימת הפרויקטים, בחר \"Create project\"."
 
@@ -2134,77 +2134,77 @@ msgstr "ברשימת הפרויקטים, בחר \"Create project\"."
 msgid "In the side pane of the page, turn on the \"Developer mode\" switch. If the pane is hidden because the window is narrow, click the ☰ menu at the top corner of the page to show it. A row of new buttons appears."
 msgstr "בחלונית הצד של הדף, הפעל את המתג \"מצב מפתח\". אם החלונית מוסתרת כי החלון צר, לחץ על תפריט ☰ בפינת הדף העליונה כדי להציג אותה. תופיע שורה של כפתורים חדשים."
 
-#: src/features/settings/components/BrowserPrereqField.tsx:66
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:66
 msgid "Install Chrome"
 msgstr "התקנת Chrome"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:55
-#: src/features/runner/utils/assignmentSteps.ts:6
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:55
+#: src/features/runner/assignmentSteps.ts:6
 msgid "Intuition Guide"
 msgstr "מדריך לאינטואיציה"
 
-#: src/features/lectures/hooks/useAssignmentDocSource.ts:35
+#: src/features/lectures/editor/useAssignmentDocSource.ts:35
 msgid "Intuition Guide — {assignment}"
 msgstr "מדריך לאינטואיציה — {assignment}"
 
-#: src/features/settings/components/SummaryModelsField.tsx:129
+#: src/features/settings/summary-models/SummaryModelsField.tsx:129
 msgid "It starts with the top model. If that one is busy, it moves on to the next. The arrows change the order."
 msgstr "מתחילים עם המודל העליון. אם הוא עמוס, עוברים לבא בתור. החצים משנים את הסדר."
 
-#: src/features/downloads/components/PasscodePrompt.tsx:75
+#: src/features/downloads/bulk/PasscodePrompt.tsx:75
 msgid "just this lecture"
 msgstr "רק להרצאה הזו"
 
-#: src/features/settings/components/SummaryModelsField.tsx:162
+#: src/features/settings/summary-models/SummaryModelsField.tsx:162
 msgid "Keep at least one model."
 msgstr "צריך להשאיר לפחות מודל אחד."
 
-#: src/features/lectures/DocEditor.tsx:372
+#: src/features/lectures/editor/DocEditor.tsx:372
 msgid "Keep my edits"
 msgstr "שמירה על השינויים שלי"
 
-#: src/features/settings/components/ApiKeyField.tsx:125
+#: src/features/settings/api-keys/ApiKeyField.tsx:125
 msgid "Key verified"
 msgstr "המפתח אומת"
 
-#: src/features/settings/components/LanguageField.tsx:19
+#: src/features/settings/LanguageField.tsx:19
 #: src/shared/sidebar/LanguageSwitcher.tsx:23
 msgid "Language"
 msgstr "שפה"
 
-#: src/features/lectures/MainView.tsx:479
+#: src/features/lectures/MainView.tsx:477
 msgid "Last error:"
 msgstr "השגיאה האחרונה:"
 
-#: src/features/downloads/components/RecordingRow.tsx:241
+#: src/features/downloads/rows/RecordingRow.tsx:237
 msgid "Last modified on Moodle"
 msgstr "עודכן לאחרונה ב-Moodle"
 
-#: src/features/search/components/SearchResult.tsx:47
+#: src/features/search/SearchResult.tsx:47
 msgid "lecture"
 msgstr "הרצאה"
 
-#: src/features/downloads/components/ManualDownload.tsx:336
-#: src/features/downloads/components/RecordingRow.tsx:267
-#: src/features/lectures/components/CourseMaterialBox.tsx:84
+#: src/features/downloads/manual/ManualDownload.tsx:328
+#: src/features/downloads/rows/RecordingRow.tsx:263
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:84
 msgid "Lecture"
 msgstr "הרצאה"
 
-#: src/features/lectures/utils/nextName.ts:65
+#: src/shared/utils/nextName.ts:65
 msgctxt "directory name"
 msgid "Lecture"
 msgstr "הרצאה"
 
 #. placeholder {0}: range.start
-#: src/features/course-overview/utils/overview.ts:8
+#: src/features/course-overview/extractor/overview.ts:8
 msgid "Lecture {0}"
 msgstr "הרצאה {0}"
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:139
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:139
 msgid "Lecture and recitation summaries to include with this assignment"
 msgstr "סיכומי הרצאות ותרגולים שיצורפו למטלה"
 
-#: src/features/downloads/components/RecordingRow.tsx:294
+#: src/features/downloads/rows/RecordingRow.tsx:290
 msgid "Lecture name"
 msgstr "שם ההרצאה"
 
@@ -2212,7 +2212,7 @@ msgstr "שם ההרצאה"
 msgid "Lecture name…"
 msgstr "שם ההרצאה…"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:144
+#: src/features/merged-pdfs/create/MergedPicker.tsx:138
 #: src/features/search/SearchView.tsx:191
 #: src/shared/sidebar/Sidebar.tsx:81
 msgid "Lectures"
@@ -2220,19 +2220,19 @@ msgstr "הרצאות"
 
 #. placeholder {0}: range.start
 #. placeholder {1}: range.end
-#: src/features/course-overview/utils/overview.ts:9
+#: src/features/course-overview/extractor/overview.ts:9
 msgid "Lectures {0}-{1}"
 msgstr "הרצאות {0}-{1}"
 
-#: src/features/settings/components/CourseStructureField.tsx:38
+#: src/features/settings/course-structure/CourseStructureField.tsx:38
 msgid "Lectures and recitations"
 msgstr "הרצאות ותרגולים"
 
-#: src/features/settings/components/CourseStructureField.tsx:39
+#: src/features/settings/course-structure/CourseStructureField.tsx:39
 msgid "Lectures only, in every course"
 msgstr "הרצאות בלבד, בכל הקורסים"
 
-#: src/features/settings/components/CourseStructureField.tsx:40
+#: src/features/settings/course-structure/CourseStructureField.tsx:40
 msgid "Lectures only, in the courses I choose"
 msgstr "הרצאות בלבד, בקורסים שאבחר"
 
@@ -2240,11 +2240,11 @@ msgstr "הרצאות בלבד, בקורסים שאבחר"
 msgid "Lectures you marked done"
 msgstr "הרצאות שסיימת"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:120
+#: src/features/merged-pdfs/create/MergedNewView.tsx:120
 msgid "Left out, no longer in the course or without a summary PDF:"
 msgstr "לא נכללו, כי אינם בקורס עוד או שאין להם PDF של סיכום:"
 
-#: src/features/downloads/components/RecordingJobList.tsx:119
+#: src/features/downloads/jobs/RecordingJobList.tsx:119
 msgid "Lemida is responding slowly. Restart could help."
 msgstr "למדה מגיבה לאט. הורדה מחדש יכולה לעזור."
 
@@ -2252,11 +2252,11 @@ msgstr "למדה מגיבה לאט. הורדה מחדש יכולה לעזור."
 msgid "Let's set things up"
 msgstr "בוא נגדיר כמה דברים"
 
-#: src/features/downloads/components/ManualDownload.tsx:278
+#: src/features/downloads/manual/ManualDownload.tsx:270
 msgid "Link"
 msgstr "קישור"
 
-#: src/features/lectures/DocEditor.tsx:369
+#: src/features/lectures/editor/DocEditor.tsx:369
 msgid "Load new version"
 msgstr "טעינת הגרסה החדשה"
 
@@ -2268,7 +2268,7 @@ msgstr "טעינת התיקייה של FastStudy"
 msgid "Loading courses…"
 msgstr "טוען קורסים…"
 
-#: src/features/downloads/components/RecordingsSkeleton.tsx:46
+#: src/features/downloads/recordings/RecordingsSkeleton.tsx:46
 msgid "Loading recordings for {name}"
 msgstr "טוען את ההקלטות של {name}"
 
@@ -2276,7 +2276,7 @@ msgstr "טוען את ההקלטות של {name}"
 msgid "Loading summaries…"
 msgstr "טוען סיכומים…"
 
-#: src/features/downloads/components/GroupHeader.tsx:29
+#: src/features/downloads/recordings/GroupHeader.tsx:29
 msgid "Loading the items…"
 msgstr "טוען את הפריטים…"
 
@@ -2284,15 +2284,15 @@ msgstr "טוען את הפריטים…"
 msgid "Loading the settings options…"
 msgstr "טוען את אפשרויות ההגדרות…"
 
-#: src/features/lectures/DocEditor.tsx:409
+#: src/features/lectures/editor/DocEditor.tsx:409
 msgid "Loading the summary…"
 msgstr "טוען את הסיכום…"
 
-#: src/features/downloads/components/CoursePicker.tsx:115
+#: src/features/downloads/course-picker/CoursePicker.tsx:115
 msgid "Loading your courses…"
 msgstr "טוען את הקורסים שלך…"
 
-#: src/features/downloads/DownloadsView.tsx:274
+#: src/features/downloads/DownloadsView.tsx:278
 msgid "Loading your data…"
 msgstr "טוען את הנתונים שלך…"
 
@@ -2300,19 +2300,19 @@ msgstr "טוען את הנתונים שלך…"
 msgid "Loading…"
 msgstr "טוען…"
 
-#: src/features/downloads/components/DownloadsTabs.tsx:18
+#: src/features/downloads/tabs/DownloadsTabs.tsx:18
 msgid "Manual"
 msgstr "ידני"
 
-#: src/features/downloads/components/NewView.tsx:274
+#: src/features/downloads/recordings/NewView.tsx:274
 msgid "Mark selected as irrelevant"
 msgstr "סימון הנבחרים כלא רלוונטיים"
 
-#: src/features/downloads/components/NewView.tsx:263
+#: src/features/downloads/recordings/NewView.tsx:263
 msgid "Marking items as irrelevant…"
 msgstr "מסמן פריטים כלא רלוונטיים…"
 
-#: src/features/downloads/components/NewView.tsx:161
+#: src/features/downloads/recordings/NewView.tsx:161
 msgid "Marking items as skipped…"
 msgstr "מסמן פריטים כמדולגים…"
 
@@ -2320,14 +2320,14 @@ msgstr "מסמן פריטים כמדולגים…"
 msgid "Match whole word"
 msgstr "התאמת מילה שלמה"
 
-#: src/features/downloads/components/NewView.tsx:142
-#: src/features/downloads/DownloadsView.tsx:203
-#: src/features/lectures/AssignmentView.tsx:151
-#: src/features/lectures/MainView.tsx:693
+#: src/features/downloads/DownloadsView.tsx:207
+#: src/features/downloads/recordings/NewView.tsx:142
+#: src/features/lectures/assignment/AssignmentView.tsx:147
+#: src/features/lectures/MainView.tsx:691
 msgid "Materials"
 msgstr "חומרים"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:144
+#: src/features/merged-pdfs/create/MergedNewView.tsx:144
 msgid "Merge order"
 msgstr "סדר המיזוג"
 
@@ -2335,19 +2335,19 @@ msgstr "סדר המיזוג"
 msgid "Merge summaries"
 msgstr "איחוד סיכומים"
 
-#: src/features/merged-pdfs/MergedPdfsView.tsx:30
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:30
 msgid "Merged summaries"
 msgstr "איחודי סיכומים"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:114
+#: src/features/merged-pdfs/create/MergedNewView.tsx:114
 msgid "Merged summary title"
 msgstr "כותרת הסיכום המאוחד"
 
-#: src/features/settings/components/AutoRetryField.tsx:106
+#: src/features/settings/auto-retry/AutoRetryField.tsx:106
 msgid "Minutes between retries"
 msgstr "דקות בין ניסיונות"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:55
+#: src/features/merged-pdfs/history/MergedRow.tsx:55
 msgid "missing"
 msgstr "חסר"
 
@@ -2355,46 +2355,46 @@ msgstr "חסר"
 msgid "Moodle refused the request."
 msgstr "Moodle דחה את הבקשה."
 
-#: src/features/lectures/components/OpenWithMenu.tsx:49
-#: src/features/lectures/components/OpenWithMenu.tsx:52
+#: src/features/lectures/materials/OpenWithMenu.tsx:49
+#: src/features/lectures/materials/OpenWithMenu.tsx:52
 #: src/shared/components/OverflowMenu.tsx:66
 #: src/shared/components/OverflowMenu.tsx:72
 msgid "More actions"
 msgstr "פעולות נוספות"
 
-#: src/features/downloads/components/ManualDownload.tsx:390
+#: src/features/downloads/manual/ManualDownload.tsx:382
 msgid "Move"
 msgstr "העברה"
 
-#: src/features/settings/components/SummaryModelsField.tsx:156
+#: src/features/settings/summary-models/SummaryModelsField.tsx:156
 msgid "Move down"
 msgstr "הזז למטה"
 
-#: src/features/settings/components/SummaryModelsField.tsx:147
+#: src/features/settings/summary-models/SummaryModelsField.tsx:147
 msgid "Move up"
 msgstr "הזז למעלה"
 
-#: src/features/downloads/components/ManualImportAnnouncer.tsx:25
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:22
 msgid "Moved {name}"
 msgstr "{name} הועבר"
 
-#: src/features/downloads/components/ManualImportList.tsx:124
+#: src/features/downloads/manual/ManualImportList.tsx:124
 msgid "Moved ✓"
 msgstr "הועבר ✓"
 
-#: src/features/downloads/components/ManualImportList.tsx:98
+#: src/features/downloads/manual/ManualImportList.tsx:98
 msgid "Moving"
 msgstr "מעביר"
 
-#: src/features/downloads/components/ManualImportAnnouncer.tsx:24
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:21
 msgid "Moving {name}"
 msgstr "מעביר את {name}"
 
-#: src/features/downloads/components/ManualImportAnnouncer.tsx:27
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:24
 msgid "Moving {name} failed"
 msgstr "ההעברה של {name} נכשלה"
 
-#: src/features/downloads/components/ManualDownload.tsx:190
+#: src/features/downloads/manual/ManualDownload.tsx:182
 msgid "Moving needs the desktop app"
 msgstr "העברה דורשת את אפליקציית שולחן העבודה"
 
@@ -2402,15 +2402,15 @@ msgstr "העברה דורשת את אפליקציית שולחן העבודה"
 msgid "Moving the video failed. The original is kept in the lecture's folder as “{kept}”."
 msgstr "העברת הווידאו נכשלה. המקור נשמר בתיקיית ההרצאה בשם “{kept}”."
 
-#: src/features/downloads/components/ManualDownload.tsx:351
+#: src/features/downloads/manual/ManualDownload.tsx:343
 msgid "Name in the course"
 msgstr "השם בקורס"
 
-#: src/features/lectures/AssignmentView.tsx:214
+#: src/features/lectures/assignment/AssignmentView.tsx:210
 msgid "Needs the desktop app"
 msgstr "דורש את אפליקציית שולחן העבודה"
 
-#: src/features/downloads/components/ScopeControls.tsx:18
+#: src/features/downloads/source/ScopeControls.tsx:18
 msgid "New"
 msgstr "חדשים"
 
@@ -2418,7 +2418,7 @@ msgstr "חדשים"
 msgid "New course"
 msgstr "קורס חדש"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:73
+#: src/features/merged-pdfs/history/MergedRow.tsx:73
 msgid "Newer version available"
 msgstr "יש גרסה חדשה יותר"
 
@@ -2426,7 +2426,7 @@ msgstr "יש גרסה חדשה יותר"
 msgid "Next"
 msgstr "הבאה"
 
-#: src/features/settings/components/SettingsSearchBar.tsx:50
+#: src/features/settings/search/SettingsSearchBar.tsx:50
 msgid "Next match"
 msgstr "ההתאמה הבאה"
 
@@ -2434,15 +2434,15 @@ msgstr "ההתאמה הבאה"
 msgid "No"
 msgstr "לא"
 
-#: src/features/downloads/DownloadsView.tsx:220
+#: src/features/downloads/DownloadsView.tsx:224
 msgid "No assignments found."
 msgstr "לא נמצאו מטלות."
 
-#: src/features/settings/components/AutoRemoveField.tsx:46
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:46
 msgid "No changes to apply"
 msgstr "אין שינויים לשמור"
 
-#: src/features/settings/components/BrowserPrereqField.tsx:37
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:37
 msgid "No Chrome or Edge found on this computer."
 msgstr "לא נמצא Chrome או Edge במחשב הזה."
 
@@ -2454,11 +2454,11 @@ msgstr "לא נמצא Chrome או Edge במחשב הזה. התקן את Chrome �
 msgid "No Chrome window is waiting on a captcha anymore."
 msgstr "כבר אין חלון Chrome שמחכה לפתרון חידה."
 
-#: src/features/settings/components/CourseStructureField.tsx:79
+#: src/features/settings/course-structure/CourseStructureField.tsx:79
 msgid "No courses yet."
 msgstr "עדיין אין קורסים."
 
-#: src/features/downloads/components/CoursePicker.tsx:142
+#: src/features/downloads/course-picker/CoursePicker.tsx:142
 msgid "No current courses."
 msgstr "אין קורסים נוכחיים."
 
@@ -2466,7 +2466,7 @@ msgstr "אין קורסים נוכחיים."
 msgid "No data folder is set. Choose one in Settings."
 msgstr "לא נבחרה תיקיית נתונים. בחר אחת בהגדרות."
 
-#: src/features/downloads/DownloadsView.tsx:221
+#: src/features/downloads/DownloadsView.tsx:225
 msgid "No files of unknown type found."
 msgstr "לא נמצאו קבצים מסוג לא ידוע."
 
@@ -2474,15 +2474,15 @@ msgstr "לא נמצאו קבצים מסוג לא ידוע."
 msgid "No Google Drive folder is set. Choose one in Settings."
 msgstr "לא נבחרה תיקייה ב-Google Drive. בחר אחת בהגדרות."
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:114
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:114
 msgid "No lecture in this course has a summary yet."
 msgstr "לאף הרצאה בקורס אין עדיין סיכום."
 
-#: src/features/course-overview/utils/overview.ts:7
+#: src/features/course-overview/extractor/overview.ts:7
 msgid "No Lectures"
 msgstr "אין הרצאות"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:30
+#: src/features/course-overview/CurrentStudy.tsx:30
 msgid "No lectures yet"
 msgstr "אין עדיין הרצאות"
 
@@ -2494,67 +2494,67 @@ msgstr "עדיין אין הרצאות. הוסף הרצאה דרך \"הורדו�
 msgid "No login is in progress. Connect again."
 msgstr "לא מתבצעת כרגע התחברות. התחבר שוב."
 
-#: src/features/settings/components/SettingsSearchBar.tsx:76
+#: src/features/settings/search/SettingsSearchBar.tsx:76
 msgid "No matches"
 msgstr "אין התאמות"
 
-#: src/features/settings/components/SettingsSearchBar.tsx:49
+#: src/features/settings/search/SettingsSearchBar.tsx:49
 msgid "No matches to step through"
 msgstr "אין התאמות לדפדף ביניהן"
 
-#: src/features/lectures/utils/materialIndicator.ts:27
+#: src/features/lectures/materials/materialIndicator.ts:27
 msgid "no material found"
 msgstr "לא נמצא חומר"
 
-#: src/features/lectures/utils/materialIndicator.ts:29
+#: src/features/lectures/materials/materialIndicator.ts:29
 msgid "no material will be sent"
 msgstr "אף חומר לא יישלח"
 
-#: src/features/downloads/DownloadsView.tsx:219
+#: src/features/downloads/DownloadsView.tsx:223
 msgid "No materials found."
 msgstr "לא נמצאו חומרים."
 
-#: src/features/lectures/DocEditor.tsx:303
+#: src/features/lectures/editor/DocEditor.tsx:303
 msgid "No original saved"
 msgstr "אין גרסה מקורית שמורה"
 
-#: src/features/search/components/SearchResult.tsx:54
+#: src/features/search/SearchResult.tsx:54
 msgid "no PDF"
 msgstr "אין PDF"
 
-#: src/features/search/components/SearchResult.tsx:34
+#: src/features/search/SearchResult.tsx:34
 msgid "No PDF for this lecture"
 msgstr "אין PDF להרצאה הזו"
 
-#: src/features/lectures/components/PdfViewer.tsx:148
+#: src/features/lectures/pdf/PdfViewer.tsx:144
 msgid "No PDF yet — use \"Save & update PDF\" to create one."
 msgstr "אין עדיין PDF — השתמש ב\"שמירה ועדכון PDF\" כדי ליצור אותו."
 
-#: src/features/course-overview/utils/overview.ts:13
+#: src/features/course-overview/extractor/overview.ts:13
 msgid "No Recitations"
 msgstr "אין תרגולים"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:36
+#: src/features/course-overview/CurrentStudy.tsx:36
 msgid "No recitations yet"
 msgstr "אין עדיין תרגולים"
 
-#: src/features/downloads/DownloadsView.tsx:218
+#: src/features/downloads/DownloadsView.tsx:222
 msgid "No recordings found."
 msgstr "לא נמצאו הקלטות."
 
-#: src/features/downloads/DownloadsView.tsx:391
+#: src/features/downloads/DownloadsView.tsx:395
 msgid "No source URL yet. Use the pencil to choose one."
 msgstr "אין עדיין כתובת מקור. בחרו אותה בעזרת העיפרון."
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:56
+#: src/features/merged-pdfs/create/MergedPicker.tsx:50
 msgid "No summary in this section has a PDF yet"
 msgstr "לאף סיכום בקבוצה הזו אין עדיין קובץ PDF"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:81
+#: src/features/merged-pdfs/create/MergedPicker.tsx:75
 msgid "No summary PDF yet"
 msgstr "עדיין אין PDF של הסיכום"
 
-#: src/features/downloads/components/AccountStatus.tsx:172
+#: src/features/downloads/account/AccountStatus.tsx:165
 msgid "no university chosen"
 msgstr "לא נבחרה אוניברסיטה"
 
@@ -2570,17 +2570,17 @@ msgstr "לא זוהה וידאו בדף ה-Zoom הזה. ייתכן שצריך ל
 msgid "None"
 msgstr "אין"
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:144
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:144
 msgid "None chosen — only the assignment files will be used."
 msgstr "לא נבחר חומר — נשתמש רק בקבצי המטלה."
 
-#: src/features/settings/components/ErrorReportsField.tsx:57
+#: src/features/settings/privacy/ErrorReportsField.tsx:57
 msgctxt "privacy policy"
 msgid "Not confirmed yet"
 msgstr "עוד לא אושרה"
 
-#: src/features/downloads/components/AccountStatus.tsx:230
-#: src/features/settings/components/DriveConnection.tsx:125
+#: src/features/downloads/account/AccountStatus.tsx:223
+#: src/features/settings/drive/DriveConnection.tsx:125
 msgid "not connected"
 msgstr "לא מחובר"
 
@@ -2588,11 +2588,11 @@ msgstr "לא מחובר"
 msgid "Not enough data to estimate"
 msgstr "אין מספיק נתונים להערכה"
 
-#: src/features/downloads/components/RecordingRow.tsx:361
+#: src/features/downloads/rows/RecordingRow.tsx:357
 msgid "Not in course"
 msgstr "לא בקורס"
 
-#: src/features/lectures/MainView.tsx:467
+#: src/features/lectures/MainView.tsx:465
 msgid "not provided"
 msgstr "חסר"
 
@@ -2600,16 +2600,16 @@ msgstr "חסר"
 msgid "Not queued"
 msgstr "לא בתור"
 
-#: src/features/lectures/AssignmentView.tsx:171
-#: src/features/lectures/components/MaterialChip.tsx:83
+#: src/features/lectures/assignment/AssignmentView.tsx:167
+#: src/features/lectures/materials/MaterialChip.tsx:83
 msgid "Not sent to Gemini"
 msgstr "לא נשלח ל-Gemini"
 
-#: src/features/settings/components/SummaryModelsField.tsx:179
+#: src/features/settings/summary-models/SummaryModelsField.tsx:179
 msgid "Not used — tap to add"
 msgstr "לא בשימוש — לחצו כדי להוסיף"
 
-#: src/features/downloads/components/ManualDownload.tsx:406
+#: src/features/downloads/manual/ManualDownload.tsx:398
 #: src/features/lectures/sidebar/PendingUploadModal.tsx:64
 msgid "Note: This deletes the lecture's audio, transcript, summary and PDF. Materials are kept."
 msgstr "שים לב: הפעולה הזו תמחק את השמע, התמלול, הסיכום וה-PDF של ההרצאה. החומרים יישמרו."
@@ -2618,7 +2618,7 @@ msgstr "שים לב: הפעולה הזו תמחק את השמע, התמלול, �
 msgid "Nothing matched this search"
 msgstr "לא נמצאו תוצאות לחיפוש הזה"
 
-#: src/features/downloads/components/NewView.tsx:177
+#: src/features/downloads/recordings/NewView.tsx:177
 msgid "Nothing new in this course."
 msgstr "אין חדש בקורס הזה."
 
@@ -2647,7 +2647,7 @@ msgstr "לא נמצא חומר לניתוח בקורס הזה."
 msgid "Now running"
 msgstr "בעיבוד עכשיו"
 
-#: src/features/settings/components/AutoRetryField.tsx:90
+#: src/features/settings/auto-retry/AutoRetryField.tsx:90
 msgid "Number of retries"
 msgstr "מספר ניסיונות חוזרים"
 
@@ -2655,12 +2655,12 @@ msgstr "מספר ניסיונות חוזרים"
 msgid "Once a lecture is processed, its summary appears on this page."
 msgstr "לאחר עיבוד ההרצאה, הסיכום שלה נמצא בעמוד הזה."
 
-#: src/features/downloads/components/ManualFileSource.tsx:14
+#: src/features/downloads/manual/ManualFileSource.tsx:14
 #: src/features/lectures/sidebar/tree/LectureItem.tsx:75
 msgid "Only .mp4 files are allowed"
 msgstr "מותרים קבצי .mp4 בלבד"
 
-#: src/features/settings/components/ErrorReportsField.tsx:36
+#: src/features/settings/privacy/ErrorReportsField.tsx:36
 msgid "Only technical error details are sent, never your files or keys. It's anonymous, and it helps us improve FastStudy."
 msgstr "נשלחים רק פרטים טכניים על שגיאות, אף פעם לא הקבצים או המפתחות שלך. זה אנונימי, ועוזר לנו לשפר את FastStudy."
 
@@ -2668,11 +2668,11 @@ msgstr "נשלחים רק פרטים טכניים על שגיאות, אף פעם
 msgid "Only YouTube playlists can be opened up; {host} cannot."
 msgstr "אפשר לטעון רק פלייליסטים של YouTube, לא של {host}."
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:77
+#: src/features/merged-pdfs/history/MergedRow.tsx:77
 msgid "Open"
 msgstr "פתיחה"
 
-#: src/features/lectures/components/MaterialChip.tsx:92
+#: src/features/lectures/materials/MaterialChip.tsx:92
 msgid "Open {name}"
 msgstr "פתיחת {name}"
 
@@ -2684,7 +2684,7 @@ msgstr "פתח צ'אט עם תוכן ההרצאה על מנת ללמוד אות�
 msgid "Open a lecture on the course site and press play. Click the FastStudy icon, choose the course and the lecture, then click \"Download\". Once it finishes, the lecture appears under its course."
 msgstr "פתח הקלטה בכל אתר שתבחר (אפשר גם באתר האוניברסיטה) והפעל אותה. לחץ על הסמל של FastStudy, בחר את הקורס ואת ההרצאה ולחץ על \"הורדה\". בסיום ההורדה, ההרצאה מופיעה תחת הקורס שלה."
 
-#: src/features/lectures/components/StudyWithAiCard.tsx:112
+#: src/features/lectures/study/StudyWithAiCard.tsx:112
 msgid "Open chat"
 msgstr "פתיחת צ'אט"
 
@@ -2696,7 +2696,7 @@ msgstr "פתיחת דף התוספים של Chrome"
 msgid "Open Edge's extensions page"
 msgstr "פתיחת דף התוספים של Edge"
 
-#: src/features/lectures/AssignmentView.tsx:177
+#: src/features/lectures/assignment/AssignmentView.tsx:173
 msgid "Open file"
 msgstr "פתיחת הקובץ"
 
@@ -2708,11 +2708,11 @@ msgstr "פתיחת התיקייה"
 msgid "Open Google Chrome, paste this address into the address bar at the top and press Enter:"
 msgstr "פתח את Google Chrome, הדבק את הכתובת הזו בשורת הכתובת שבראש החלון והקש Enter:"
 
-#: src/features/lectures/MainView.tsx:562
+#: src/features/lectures/MainView.tsx:560
 msgid "Open in Drive"
 msgstr "פתיחה ב-Drive"
 
-#: src/features/lectures/components/PdfHero.tsx:177
+#: src/features/lectures/pdf/PdfHero.tsx:177
 msgid "Open in full screen"
 msgstr "פתיחה במסך מלא"
 
@@ -2725,18 +2725,18 @@ msgstr "פתיחת ההרצאה"
 msgid "Open Microsoft Edge, paste this address into the address bar at the top and press Enter:"
 msgstr "פתח את Microsoft Edge, הדבק את הכתובת הזו בשורת הכתובת שבראש החלון והקש Enter:"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:98
-#: src/features/course-overview/components/ExtractorHeader.tsx:101
-#: src/features/lectures/components/AssignmentDocCard.tsx:167
-#: src/features/lectures/components/PdfHero.tsx:192
-#: src/features/lectures/components/PdfViewer.tsx:131
-#: src/features/lectures/components/PdfViewer.tsx:132
-#: src/features/lectures/MainView.tsx:556
-#: src/features/search/components/SearchResult.tsx:34
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:98
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:101
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:167
+#: src/features/lectures/MainView.tsx:554
+#: src/features/lectures/pdf/PdfHero.tsx:192
+#: src/features/lectures/pdf/PdfViewer.tsx:127
+#: src/features/lectures/pdf/PdfViewer.tsx:128
+#: src/features/search/SearchResult.tsx:34
 msgid "Open PDF"
 msgstr "פתיחת ה-PDF"
 
-#: src/features/downloads/components/AccountStatus.tsx:256
+#: src/features/downloads/account/AccountStatus.tsx:249
 msgid "Open the captcha again"
 msgstr "פתיחת החידה מחדש"
 
@@ -2744,35 +2744,35 @@ msgstr "פתיחת החידה מחדש"
 msgid "Open the FastStudy app to choose a folder."
 msgstr "כדי לבחור תיקייה, פתח את FastStudy."
 
-#: src/features/course-overview/components/CurrentStudy.tsx:47
+#: src/features/course-overview/CurrentStudy.tsx:47
 msgid "Open the first lecture you haven't finished yet"
 msgstr "פתיחת ההרצאה הראשונה שעוד לא סיימת"
 
-#: src/features/course-overview/components/CurrentStudy.tsx:55
+#: src/features/course-overview/CurrentStudy.tsx:55
 msgid "Open the first recitation you haven't finished yet"
 msgstr "פתיחת התרגול הראשון שעוד לא סיימת"
 
-#: src/features/settings/components/DriveConnection.tsx:104
+#: src/features/settings/drive/DriveConnection.tsx:104
 msgid "Open the sign-in page"
 msgstr "פתיחת דף ההתחברות"
 
-#: src/features/downloads/components/AccountStatus.tsx:294
+#: src/features/downloads/account/AccountStatus.tsx:287
 msgid "Open the university site in your browser and solve the captcha there, then press “I confirmed, try again”."
 msgstr "פתח את אתר האוניברסיטה בדפדפן שלך ופתור שם את החידה, ואז לחץ על \"אישרתי, לנסות שוב\"."
 
-#: src/features/lectures/components/OpenWithMenu.tsx:70
+#: src/features/lectures/materials/OpenWithMenu.tsx:70
 msgid "Open with…"
 msgstr "פתיחה באמצעות…"
 
-#: src/features/settings/components/MoodleSiteField.tsx:137
+#: src/features/settings/moodle/MoodleSiteField.tsx:137
 msgid "Open your university's Moodle (the site with your courses and lecture recordings) in the browser, copy the address from the bar at the top, and paste it here."
 msgstr "פתח בדפדפן את ה-Moodle של האוניברסיטה (האתר עם הקורסים והקלטות ההרצאות שלך), העתק את הכתובת מהשורה שבראש הדפדפן והדבק אותה כאן."
 
-#: src/features/downloads/components/CaptchaBanner.tsx:63
+#: src/features/downloads/captcha/CaptchaBanner.tsx:63
 msgid "Opening the captcha window…"
 msgstr "פותח את חלון הקאפצ'ה…"
 
-#: src/features/lectures/components/StudyWithAiCard.tsx:106
+#: src/features/lectures/study/StudyWithAiCard.tsx:106
 msgid "Opening the chat…"
 msgstr "פותח את הצ'אט…"
 
@@ -2781,30 +2781,30 @@ msgctxt "section mark"
 msgid "Optional"
 msgstr "לא חובה"
 
-#: src/features/downloads/utils/sections.ts:25
+#: src/features/downloads/recordings/sections.ts:25
 msgid "Other"
 msgstr "אחר"
 
-#: src/features/downloads/components/NewView.tsx:221
-#: src/features/downloads/components/SectionGroup.tsx:49
+#: src/features/downloads/recordings/NewView.tsx:221
+#: src/features/downloads/recordings/SectionGroup.tsx:49
 msgid "Other links"
 msgstr "קישורים אחרים"
 
-#: src/features/settings/components/MoodleSiteField.tsx:131
+#: src/features/settings/moodle/MoodleSiteField.tsx:131
 msgid "Other…"
 msgstr "אחר…"
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:53
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:53
 msgid "Outdated PDF"
 msgstr "PDF לא עדכני"
 
-#: src/features/lectures/AssignmentView.tsx:185
-#: src/features/lectures/AssignmentView.tsx:190
+#: src/features/lectures/assignment/AssignmentView.tsx:181
+#: src/features/lectures/assignment/AssignmentView.tsx:186
 msgid "Over 10 MB — generating might fail while this is attached"
 msgstr "מעל 10 MB — היצירה עלולה להיכשל כל עוד הקובץ מצורף"
 
-#: src/features/lectures/components/MaterialChip.tsx:96
-#: src/features/lectures/components/MaterialChip.tsx:100
+#: src/features/lectures/materials/MaterialChip.tsx:96
+#: src/features/lectures/materials/MaterialChip.tsx:100
 msgid "Over 10 MB — Summarize will fail while this is attached"
 msgstr "מעל 10 MB — הסיכום ייכשל כל עוד הקובץ מצורף"
 
@@ -2812,12 +2812,12 @@ msgstr "מעל 10 MB — הסיכום ייכשל כל עוד הקובץ מצור
 msgid "Overview"
 msgstr "סקירה"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:63
-#: src/features/course-overview/components/ExtractorRow.tsx:32
-#: src/features/course-overview/components/GenerateAllButton.tsx:29
-#: src/features/course-overview/components/GenerateAllButton.tsx:44
-#: src/features/course-overview/components/StepRow.tsx:40
-#: src/features/course-overview/components/StepRow.tsx:56
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:63
+#: src/features/course-overview/extractor/ExtractorRow.tsx:32
+#: src/features/course-overview/extractor/StepRow.tsx:40
+#: src/features/course-overview/extractor/StepRow.tsx:56
+#: src/features/course-overview/GenerateAllButton.tsx:29
+#: src/features/course-overview/GenerateAllButton.tsx:44
 msgid "Overview is already running for this course"
 msgstr "יצירת הסקירה כבר מתבצעת בקורס הזה"
 
@@ -2831,45 +2831,45 @@ msgstr "חלק מ-FastStudy לא מגיב."
 msgid "Part of FastStudy isn't responding. Restart the app."
 msgstr "חלק מ-FastStudy לא מגיב. הפעל מחדש את האפליקציה."
 
-#: src/features/downloads/components/PasscodePrompt.tsx:65
+#: src/features/downloads/bulk/PasscodePrompt.tsx:65
 msgid "Passcode"
 msgstr "קוד גישה"
 
-#: src/features/downloads/components/CoursePicker.tsx:173
+#: src/features/downloads/course-picker/CoursePicker.tsx:173
 msgid "Paste a URL instead"
 msgstr "הדבקת כתובת במקום"
 
-#: src/features/downloads/components/ManualDownload.tsx:194
+#: src/features/downloads/manual/ManualDownload.tsx:186
 msgid "Paste a video link first"
 msgstr "הדבק קודם קישור לוידאו"
 
-#: src/features/lectures/AssignmentView.tsx:86
+#: src/features/lectures/assignment/AssignmentView.tsx:82
 msgid "Paste the assignment material with Ctrl+V, we already copied it for you."
 msgstr "הדבק את חומר המטלה עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
-#: src/features/downloads/components/CourseUrlPaste.tsx:59
+#: src/features/downloads/course-picker/CourseUrlPaste.tsx:59
 msgid "Paste the course page's address (…/course/view.php?id=…)"
 msgstr "הדבק את כתובת עמוד הקורס (…/course/view.php?id=…)"
 
-#: src/features/lectures/MainView.tsx:491
+#: src/features/lectures/MainView.tsx:489
 msgid "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgstr "הדבק את תוכן ההרצאה עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
-#: src/features/lectures/constants/pipeline.ts:45
-#: src/features/runner/utils/assignmentSteps.ts:8
-#: src/features/runner/utils/assignmentSteps.ts:9
+#: src/features/lectures/pipeline/pipeline.ts:45
+#: src/features/runner/assignmentSteps.ts:8
+#: src/features/runner/assignmentSteps.ts:9
 msgid "PDF"
 msgstr "PDF"
 
-#: src/features/lectures/DocEditor.tsx:294
+#: src/features/lectures/editor/DocEditor.tsx:294
 msgid "PDF is older than this summary"
 msgstr "ה-PDF ישן יותר מהסיכום הזה"
 
-#: src/features/lectures/DocEditor.tsx:295
+#: src/features/lectures/editor/DocEditor.tsx:295
 msgid "PDF rendered with warnings"
 msgstr "ה-PDF נוצר עם אזהרות"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:152
+#: src/features/merged-pdfs/create/MergedOrder.tsx:152
 msgid "Picked up {name}. Position {position} of {total}."
 msgstr "{name} הורם. מיקום {position} מתוך {total}."
 
@@ -2877,81 +2877,81 @@ msgstr "{name} הורם. מיקום {position} מתוך {total}."
 msgid "Pin FastStudy to the toolbar"
 msgstr "הצמדת FastStudy לסרגל הכלים"
 
-#: src/features/lectures/MainView.tsx:626
+#: src/features/lectures/MainView.tsx:624
 msgid "Pipeline"
 msgstr "שלבים"
 
-#: src/features/lectures/MainView.tsx:257
+#: src/features/lectures/MainView.tsx:255
 #: src/features/runner/RunnerView.tsx:284
 msgid "Pipeline already running"
 msgstr "ההרצאה כבר בעיבוד"
 
-#: src/features/lectures/components/PipelineStepsModal.tsx:37
+#: src/features/lectures/pipeline/PipelineStepsModal.tsx:37
 msgid "Pipeline steps"
 msgstr "שלבי העיבוד"
 
-#: src/features/course-overview/constants/overview.ts:27
+#: src/features/course-overview/branches.ts:27
 msgid "Pitfalls"
 msgstr "טעויות נפוצות"
 
-#: src/features/settings/components/SettingsSearchBar.tsx:48
+#: src/features/settings/search/SettingsSearchBar.tsx:48
 msgid "Previous match"
 msgstr "ההתאמה הקודמת"
 
-#: src/features/settings/components/ErrorReportsField.tsx:49
+#: src/features/settings/privacy/ErrorReportsField.tsx:49
 msgid "Privacy policy"
 msgstr "מדיניות פרטיות"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:200
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:200
 msgid "Questions go to the project's GitHub issues page: <0>github.com/ShalomPrinz/fast-study/issues</0>"
 msgstr "שאלות אפשר לשלוח לדף ה-issues של הפרויקט ב-GitHub: <0>github.com/ShalomPrinz/fast-study/issues</0>"
 
-#: src/features/downloads/components/FolderJobList.tsx:78
-#: src/features/downloads/components/ManualDownload.tsx:492
+#: src/features/downloads/jobs/FolderJobList.tsx:78
+#: src/features/downloads/manual/ManualDownload.tsx:484
 #: src/features/runner/RunnerView.tsx:413
 msgid "Queued"
 msgstr "בתור"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:83
+#: src/features/merged-pdfs/history/MergedRow.tsx:83
 msgid "Re-create"
 msgstr "יצירה מחדש"
 
-#: src/features/downloads/components/RecordingJobList.tsx:79
+#: src/features/downloads/jobs/RecordingJobList.tsx:79
 msgid "Re-download ↻"
 msgstr "הורדה מחדש ↻"
 
-#: src/features/course-overview/components/ExtractorHeader.tsx:109
-#: src/features/course-overview/components/ExtractorHeader.tsx:112
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:109
+#: src/features/course-overview/extractor/ExtractorHeader.tsx:112
 msgid "Re-generate {title}"
 msgstr "יצירה מחדש של {title}"
 
-#: src/features/course-overview/components/StepRow.tsx:59
+#: src/features/course-overview/extractor/StepRow.tsx:59
 msgid "Re-generate from {stepLabel}"
 msgstr "יצירה מחדש משלב {stepLabel}"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:103
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:103
 msgid "Ready"
 msgstr "מוכן"
 
 #: src/features/runner/RunnerView.tsx:83
-#: src/features/search/components/SearchResult.tsx:47
+#: src/features/search/SearchResult.tsx:47
 msgid "recitation"
 msgstr "תרגול"
 
-#: src/features/downloads/components/ManualDownload.tsx:344
-#: src/features/downloads/components/RecordingRow.tsx:274
-#: src/features/lectures/components/CourseMaterialBox.tsx:84
-#: src/features/merged-pdfs/components/MergedOrder.tsx:53
+#: src/features/downloads/manual/ManualDownload.tsx:336
+#: src/features/downloads/rows/RecordingRow.tsx:270
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:84
+#: src/features/merged-pdfs/create/MergedOrder.tsx:53
 msgid "Recitation"
 msgstr "תרגול"
 
-#: src/features/lectures/utils/nextName.ts:64
+#: src/shared/utils/nextName.ts:64
 msgctxt "directory name"
 msgid "Recitation"
 msgstr "תרגול"
 
 #. placeholder {0}: range.start
-#: src/features/course-overview/utils/overview.ts:14
+#: src/features/course-overview/extractor/overview.ts:14
 msgid "Recitation {0}"
 msgstr "תרגול {0}"
 
@@ -2960,52 +2960,52 @@ msgid "Recitation name…"
 msgstr "שם התרגול…"
 
 #: src/features/lectures/sidebar/tree/RecitationsGroup.tsx:26
-#: src/features/merged-pdfs/components/MergedPicker.tsx:149
+#: src/features/merged-pdfs/create/MergedPicker.tsx:143
 #: src/features/search/SearchView.tsx:199
 msgid "Recitations"
 msgstr "תרגולים"
 
 #. placeholder {0}: range.start
 #. placeholder {1}: range.end
-#: src/features/course-overview/utils/overview.ts:15
+#: src/features/course-overview/extractor/overview.ts:15
 msgid "Recitations {0}-{1}"
 msgstr "תרגולים {0}-{1}"
 
-#: src/features/downloads/components/AccountStatus.tsx:238
+#: src/features/downloads/account/AccountStatus.tsx:231
 msgid "Reconnect"
 msgstr "התחברות מחדש"
 
-#: src/features/downloads/DownloadsView.tsx:65
+#: src/features/downloads/DownloadsView.tsx:69
 msgid "Recordings · {selected}"
 msgstr "הקלטות · {selected}"
 
-#: src/features/downloads/components/MediaNote.tsx:18
+#: src/features/downloads/media-note/MediaNote.tsx:18
 msgid "Recordings. Downloading one extracts its audio right away; you start the summary."
 msgstr "הקלטות. הורדת הקלטה מחלצת מיד את השמע שלה, ואת הסיכום תתחיל בעצמך."
 
-#: src/features/downloads/components/MediaNote.tsx:17
+#: src/features/downloads/media-note/MediaNote.tsx:17
 msgid "Recordings. Downloading one starts its full summary right away."
 msgstr "הקלטות. הורדת הקלטה מתחילה מיד את יצירת הסיכום המלא שלה."
 
-#: src/features/downloads/components/MediaNote.tsx:19
+#: src/features/downloads/media-note/MediaNote.tsx:19
 msgid "Recordings. Downloading one starts nothing; you run the summary yourself."
 msgstr "הקלטות. הורדת הקלטה לא מפעילה דבר, ואת הסיכום תריץ בעצמך."
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:59
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:59
 msgid "Recreate"
 msgstr "יצירה מחדש"
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:58
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:58
 msgid "Recreate the PDF of \"{name}\" from its latest summary?"
 msgstr "ליצור מחדש את ה-PDF של \"{name}\" מהסיכום העדכני?"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:180
-#: src/features/lectures/components/AssignmentDocCard.tsx:183
-#: src/features/lectures/components/AssignmentDocCard.tsx:214
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:180
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:183
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:214
 msgid "Regenerate"
 msgstr "יצירה מחדש"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:61
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:61
 msgid "Regenerate {doc}?"
 msgstr "ליצור מחדש את {doc}?"
 
@@ -3013,12 +3013,12 @@ msgstr "ליצור מחדש את {doc}?"
 msgid "Reload"
 msgstr "רענון"
 
-#: src/features/lectures/components/CourseMaterialBox.tsx:156
+#: src/features/lectures/assignment/CourseMaterialBox.tsx:156
 msgid "Remove {name}"
 msgstr "הסרת {name}"
 
-#: src/features/downloads/components/ManualFileSource.tsx:66
-#: src/features/downloads/components/ManualFileSource.tsx:69
+#: src/features/downloads/manual/ManualFileSource.tsx:66
+#: src/features/downloads/manual/ManualFileSource.tsx:69
 msgid "Remove file"
 msgstr "הסרת הקובץ"
 
@@ -3026,41 +3026,41 @@ msgstr "הסרת הקובץ"
 msgid "Remove files from every existing lecture?"
 msgstr "להסיר קבצים מכל ההרצאות הקיימות?"
 
-#: src/features/lectures/MainView.tsx:408
+#: src/features/lectures/MainView.tsx:406
 msgid "Removed"
 msgstr "הוסר"
 
-#: src/features/lectures/components/RenamableTitle.tsx:61
+#: src/features/lectures/rename/RenamableTitle.tsx:61
 msgid "Rename"
 msgstr "שינוי שם"
 
-#: src/features/downloads/utils/renames.ts:30
+#: src/features/downloads/renames.ts:30
 msgid "Renamed \"{before}\" to \"{name}\" — some characters can't be used in a folder name."
 msgstr "השם שונה מ-\"{before}\" ל-\"{name}\" — יש תווים שאי אפשר להשתמש בהם בשם תיקייה."
 
-#: src/features/downloads/utils/renames.ts:19
+#: src/features/downloads/renames.ts:19
 msgid "Renamed {count} downloads — some characters can't be used in a folder name."
 msgstr "שמות של {count} הורדות שונו — יש תווים שאי אפשר להשתמש בהם בשם תיקייה."
 
-#: src/features/downloads/utils/renames.ts:31
+#: src/features/downloads/renames.ts:31
 msgid "Renamed to \"{name}\" — some characters can't be used in a folder name."
 msgstr "השם שונה ל-\"{name}\" — יש תווים שאי אפשר להשתמש בהם בשם תיקייה."
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:38
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:38
 msgid "Rendering…"
 msgstr "מרנדר…"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:169
+#: src/features/merged-pdfs/create/MergedOrder.tsx:169
 msgid "Reordering cancelled. {name} is back at position {position} of {total}."
 msgstr "שינוי הסדר בוטל. {name} חזר למיקום {position} מתוך {total}."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:178
+#: src/features/merged-pdfs/create/MergedNewView.tsx:178
 msgid "Replace"
 msgstr "החלפה"
 
 #. placeholder {0}: importConfirm.lecture
 #. placeholder {0}: pending.lecture
-#: src/features/downloads/components/ManualDownload.tsx:405
+#: src/features/downloads/manual/ManualDownload.tsx:397
 #: src/features/lectures/sidebar/PendingUploadModal.tsx:63
 msgid "Replace the existing video in \"{0}\"?"
 msgstr "להחליף את הווידאו הקיים ב\"{0}\"?"
@@ -3069,8 +3069,8 @@ msgstr "להחליף את הווידאו הקיים ב\"{0}\"?"
 msgid "Replay tutorial"
 msgstr "הפעלה חוזרת של המדריך"
 
-#: src/features/settings/components/DataRootField.tsx:58
-#: src/features/settings/components/DriveFields.tsx:49
+#: src/features/settings/data-root/DataRootField.tsx:58
+#: src/features/settings/drive/DriveFields.tsx:49
 msgid "Required"
 msgstr "חובה"
 
@@ -3084,7 +3084,7 @@ msgstr "חובה"
 msgid "Restart"
 msgstr "הפעל מחדש"
 
-#: src/features/downloads/components/RecordingJobList.tsx:145
+#: src/features/downloads/jobs/RecordingJobList.tsx:145
 msgctxt "download"
 msgid "Restart"
 msgstr "התחל מחדש"
@@ -3097,7 +3097,7 @@ msgstr "להפעיל מחדש את FastStudy?"
 msgid "Restart now"
 msgstr "הפעלה מחדש"
 
-#: src/features/downloads/components/RecordingJobList.tsx:136
+#: src/features/downloads/jobs/RecordingJobList.tsx:136
 msgid "Restarting the download…"
 msgstr "מפעיל מחדש את ההורדה…"
 
@@ -3105,11 +3105,11 @@ msgstr "מפעיל מחדש את ההורדה…"
 msgid "Restarting to install the update…"
 msgstr "מופעל מחדש כדי להתקין את העדכון…"
 
-#: src/features/downloads/components/SkippedMark.tsx:26
+#: src/features/downloads/rows/SkippedMark.tsx:26
 msgid "Restore"
 msgstr "שחזור"
 
-#: src/features/lectures/DocEditor.tsx:316
+#: src/features/lectures/editor/DocEditor.tsx:316
 msgid "Restore original"
 msgstr "שחזור המקור"
 
@@ -3117,20 +3117,20 @@ msgstr "שחזור המקור"
 msgid "Results"
 msgstr "תוצאות"
 
-#: src/features/lectures/components/FiguresWarning.tsx:60
-#: src/features/lectures/DocEditor.tsx:415
+#: src/features/lectures/editor/DocEditor.tsx:415
+#: src/features/lectures/pdf/FiguresWarning.tsx:60
 #: src/features/settings/SettingsView.tsx:258
 msgid "Retry"
 msgstr "ניסיון חוזר"
 
-#: src/features/downloads/components/ManualDownload.tsx:521
-#: src/features/downloads/components/ManualImportList.tsx:148
-#: src/features/downloads/components/RecordingJobList.tsx:75
-#: src/features/downloads/components/RecordingRow.tsx:390
+#: src/features/downloads/jobs/RecordingJobList.tsx:75
+#: src/features/downloads/manual/ManualDownload.tsx:513
+#: src/features/downloads/manual/ManualImportList.tsx:148
+#: src/features/downloads/rows/RecordingRow.tsx:386
 msgid "Retry ✗"
 msgstr "ניסיון חוזר ✗"
 
-#: src/features/settings/components/AutoRetryField.tsx:74
+#: src/features/settings/auto-retry/AutoRetryField.tsx:74
 msgid "Retry automatically when Gemini is busy or unreachable"
 msgstr "נסה שוב אוטומטית כש-Gemini עמוס או לא זמין"
 
@@ -3138,12 +3138,12 @@ msgstr "נסה שוב אוטומטית כש-Gemini עמוס או לא זמין"
 msgid "Retrying in {time} (attempt {attempt}/{of})"
 msgstr "ניסיון חוזר בעוד {time} (ניסיון {attempt}/{of})"
 
-#: src/features/downloads/components/ManualDownload.tsx:513
+#: src/features/downloads/manual/ManualDownload.tsx:505
 msgid "Retrying the download..."
 msgstr "מנסה שוב את ההורדה..."
 
-#: src/features/lectures/MainView.tsx:428
-#: src/features/lectures/MainView.tsx:432
+#: src/features/lectures/MainView.tsx:426
+#: src/features/lectures/MainView.tsx:430
 msgid "Rotate {file}"
 msgstr "יצירה מחדש של {file}"
 
@@ -3151,7 +3151,7 @@ msgstr "יצירה מחדש של {file}"
 msgid "Run now"
 msgstr "הרצה מיידית"
 
-#: src/features/lectures/components/RunRemainingButton.tsx:17
+#: src/features/lectures/pipeline/RunRemainingButton.tsx:17
 msgid "Run Remaining"
 msgstr "הרצת השלבים הנותרים"
 
@@ -3174,27 +3174,27 @@ msgstr "בעיבוד · הרצאה {0} מתוך {1}"
 msgid "Running pipelines"
 msgstr "עיבוד הרצאות"
 
-#: src/features/downloads/components/CourseUrlPaste.tsx:78
+#: src/features/downloads/course-picker/CourseUrlPaste.tsx:78
 msgid "Save"
 msgstr "שמירה"
 
-#: src/features/lectures/DocEditor.tsx:348
+#: src/features/lectures/editor/DocEditor.tsx:348
 msgid "Save & update PDF"
 msgstr "שמירה ועדכון PDF"
 
-#: src/features/downloads/components/CourseCheckFailure.tsx:28
+#: src/features/downloads/course-picker/CourseCheckFailure.tsx:28
 msgid "Save anyway"
 msgstr "שמירה בכל זאת"
 
-#: src/features/downloads/components/RecordingRow.tsx:255
+#: src/features/downloads/rows/RecordingRow.tsx:251
 msgid "Save as"
 msgstr "שמירה בשם"
 
-#: src/features/settings/components/AutoRemoveField.tsx:42
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:42
 msgid "Save the Drive upload first"
 msgstr "שמרו קודם את ההעלאה ל-Drive"
 
-#: src/features/settings/components/SaveStatus.tsx:11
+#: src/features/settings/autosave/SaveStatus.tsx:11
 msgid "Saved"
 msgstr "נשמר"
 
@@ -3202,15 +3202,15 @@ msgstr "נשמר"
 msgid "Saved to {lecture}"
 msgstr "נשמר ב{lecture}"
 
-#: src/features/settings/components/CourseStructureField.tsx:87
+#: src/features/settings/course-structure/CourseStructureField.tsx:87
 msgid "Saving the change…"
 msgstr "שומר את השינוי…"
 
-#: src/features/downloads/components/CourseCheckFailure.tsx:22
-#: src/features/downloads/components/CoursePicker.tsx:64
-#: src/features/downloads/components/CoursePicker.tsx:167
-#: src/features/downloads/components/CourseUrlPaste.tsx:45
-#: src/features/downloads/components/CourseUrlPaste.tsx:67
+#: src/features/downloads/course-picker/CourseCheckFailure.tsx:22
+#: src/features/downloads/course-picker/CoursePicker.tsx:64
+#: src/features/downloads/course-picker/CoursePicker.tsx:167
+#: src/features/downloads/course-picker/CourseUrlPaste.tsx:45
+#: src/features/downloads/course-picker/CourseUrlPaste.tsx:67
 msgid "Saving the course source…"
 msgstr "שומר את מקור הקורס…"
 
@@ -3218,12 +3218,12 @@ msgstr "שומר את מקור הקורס…"
 msgid "Saving your settings…"
 msgstr "שומר את ההגדרות…"
 
-#: src/features/downloads/components/EditSourcePanel.tsx:97
+#: src/features/downloads/source/EditSourcePanel.tsx:97
 #: src/features/settings/InitWall.tsx:355
 msgid "Saving…"
 msgstr "שומר…"
 
-#: src/features/settings/components/ApiKeyField.tsx:153
+#: src/features/settings/api-keys/ApiKeyField.tsx:153
 msgid "Screenshot of {name}, step {step}"
 msgstr "צילום מסך של {name}, שלב {step}"
 
@@ -3231,11 +3231,11 @@ msgstr "צילום מסך של {name}, שלב {step}"
 msgid "Screenshot of step {step}"
 msgstr "צילום מסך של שלב {step}"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:215
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:215
 msgid "Scroll to the end of the policy first"
 msgstr "גלול קודם עד סוף המדיניות"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:212
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:212
 msgid "Scroll to the end to confirm."
 msgstr "גלול עד הסוף כדי לאשר."
 
@@ -3243,8 +3243,8 @@ msgstr "גלול עד הסוף כדי לאשר."
 msgid "Search"
 msgstr "חיפוש"
 
-#: src/features/settings/components/SettingsSearchBar.tsx:68
-#: src/features/settings/components/SettingsSearchBar.tsx:69
+#: src/features/settings/search/SettingsSearchBar.tsx:68
+#: src/features/settings/search/SettingsSearchBar.tsx:69
 msgid "Search settings"
 msgstr "חיפוש בהגדרות"
 
@@ -3261,12 +3261,12 @@ msgid "Searches the summaries of the course picked in the field"
 msgstr "מחפש בסיכומים של הקורס שנבחר בשדה"
 
 #. placeholder {0}: sectionTitle(parsed.title)
-#: src/features/downloads/components/PausedRunsBanner.tsx:52
+#: src/features/downloads/bulk/PausedRunsBanner.tsx:52
 msgid "Section {0} is waiting for a passcode"
 msgstr "היחידה {0} ממתינה לקוד גישה"
 
 #. placeholder {0}: item.title
-#: src/features/downloads/components/NewView.tsx:340
+#: src/features/downloads/recordings/NewView.tsx:340
 msgid "Select {0}"
 msgstr "בחירת {0}"
 
@@ -3274,39 +3274,39 @@ msgstr "בחירת {0}"
 msgid "Select a lecture to get started"
 msgstr "בחר הרצאה כדי להתחיל"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:144
+#: src/features/merged-pdfs/create/MergedPicker.tsx:138
 msgid "Select all"
 msgstr "בחירת הכול"
 
-#: src/features/downloads/components/NewView.tsx:217
+#: src/features/downloads/recordings/NewView.tsx:217
 msgid "Select all in this section"
 msgstr "בחירת כל היחידה"
 
-#: src/features/lectures/AssignmentView.tsx:203
+#: src/features/lectures/assignment/AssignmentView.tsx:199
 msgid "Send {name} to Gemini"
 msgstr "לשלוח את {name} ל-Gemini"
 
-#: src/features/lectures/components/MaterialChip.tsx:113
+#: src/features/lectures/materials/MaterialChip.tsx:113
 msgid "Send {name} to Gemini with the summary"
 msgstr "שליחת {name} ל-Gemini עם הסיכום"
 
-#: src/features/settings/components/ErrorReportsField.tsx:33
+#: src/features/settings/privacy/ErrorReportsField.tsx:33
 msgid "Send error reports"
 msgstr "שליחת דיווחי שגיאות"
 
-#: src/features/lectures/AssignmentView.tsx:170
+#: src/features/lectures/assignment/AssignmentView.tsx:166
 msgid "Sent to Gemini"
 msgstr "נשלח ל-Gemini"
 
-#: src/features/lectures/components/MaterialChip.tsx:82
+#: src/features/lectures/materials/MaterialChip.tsx:82
 msgid "Sent to Gemini with the summary"
 msgstr "נשלח ל-Gemini עם הסיכום"
 
-#: src/features/downloads/components/RecordingJobList.tsx:122
+#: src/features/downloads/jobs/RecordingJobList.tsx:122
 msgid "Server is responding slowly. Restart could help."
 msgstr "השרת מגיב לאט. הורדה מחדש יכולה לעזור."
 
-#: src/features/downloads/components/AccountStatus.tsx:230
+#: src/features/downloads/account/AccountStatus.tsx:223
 msgid "session expired"
 msgstr "תוקף החיבור פג"
 
@@ -3316,15 +3316,15 @@ msgstr "תוקף החיבור פג"
 msgid "Settings"
 msgstr "הגדרות"
 
-#: src/features/downloads/hooks/useBulkRun.ts:116
+#: src/features/downloads/bulk/useBulkRun.ts:108
 msgid "Several rows would download into the same lecture ({names}). Rename them, then run again."
 msgstr "כמה הקלטות יורדו לאותה הרצאה ({names}). שנה את השמות והרץ שוב."
 
-#: src/features/downloads/components/CaptchaBanner.tsx:70
+#: src/features/downloads/captcha/CaptchaBanner.tsx:70
 msgid "Show captcha window"
 msgstr "הצגת חלון החידה"
 
-#: src/features/lectures/AssignmentView.tsx:221
+#: src/features/lectures/assignment/AssignmentView.tsx:217
 msgid "Show in folder"
 msgstr "הצגה בתיקייה"
 
@@ -3332,16 +3332,16 @@ msgstr "הצגה בתיקייה"
 msgid "Show more"
 msgstr "הצג עוד"
 
-#: src/features/settings/components/ApiKeyField.tsx:151
+#: src/features/settings/api-keys/ApiKeyField.tsx:151
 msgid "Show screenshot"
 msgstr "הצג צילום מסך"
 
-#: src/features/lectures/MainView.tsx:651
-#: src/features/lectures/MainView.tsx:654
+#: src/features/lectures/MainView.tsx:649
+#: src/features/lectures/MainView.tsx:652
 msgid "Show steps"
 msgstr "הצגת השלבים"
 
-#: src/features/downloads/utils/sections.ts:26
+#: src/features/downloads/recordings/sections.ts:26
 msgid "Sidebar"
 msgstr "סרגל צד"
 
@@ -3349,20 +3349,20 @@ msgstr "סרגל צד"
 msgid "Skip"
 msgstr "דילוג"
 
-#: src/features/downloads/components/NewView.tsx:167
-#: src/features/downloads/components/RecordingsSkeleton.tsx:92
+#: src/features/downloads/recordings/NewView.tsx:167
+#: src/features/downloads/recordings/RecordingsSkeleton.tsx:92
 msgid "Skip all"
 msgstr "דילוג על הכול"
 
-#: src/features/course-overview/constants/overview.ts:91
+#: src/features/course-overview/branches.ts:91
 msgid "skipped"
 msgstr "דולג"
 
-#: src/features/downloads/components/SkippedMark.tsx:23
+#: src/features/downloads/rows/SkippedMark.tsx:23
 msgid "Skipped"
 msgstr "דולגו"
 
-#: src/features/lectures/MainView.tsx:442
+#: src/features/lectures/MainView.tsx:440
 msgid "skipped (no video)"
 msgstr "דולג (אין וידאו)"
 
@@ -3383,7 +3383,7 @@ msgstr "משהו השתבש."
 msgid "Sorry about that. Go home to keep working, or copy the details below to report it."
 msgstr "מצטערים. חזור לדף הבית כדי להמשיך לעבוד, או העתק את הפרטים למטה כדי לדווח על כך."
 
-#: src/features/downloads/components/AddCoursePanel.tsx:110
+#: src/features/downloads/course-picker/AddCoursePanel.tsx:110
 msgid "Source URL (optional)…"
 msgstr "כתובת מקור (לא חובה)…"
 
@@ -3391,24 +3391,24 @@ msgstr "כתובת מקור (לא חובה)…"
 msgid "Start using FastStudy"
 msgstr "להתחיל להשתמש ב-FastStudy"
 
-#: src/features/downloads/components/ManualDownload.tsx:204
+#: src/features/downloads/manual/ManualDownload.tsx:196
 msgid "Starting the download..."
 msgstr "מתחיל את ההורדה..."
 
-#: src/features/downloads/components/RecordingRow.tsx:339
-#: src/features/downloads/components/RecordingRow.tsx:374
+#: src/features/downloads/rows/RecordingRow.tsx:335
+#: src/features/downloads/rows/RecordingRow.tsx:370
 msgid "Starting the download…"
 msgstr "מתחיל את ההורדה…"
 
-#: src/features/downloads/components/RecordingJobList.tsx:66
+#: src/features/downloads/jobs/RecordingJobList.tsx:66
 msgid "Starting this clip…"
 msgstr "מתחיל את הקליפ הזה…"
 
-#: src/features/downloads/components/ManualImportList.tsx:54
+#: src/features/downloads/manual/ManualImportList.tsx:54
 msgid "Starting…"
 msgstr "מתחיל…"
 
-#: src/features/settings/components/SummaryModelsField.tsx:24
+#: src/features/settings/summary-models/SummaryModelsField.tsx:24
 msgid "Starts with this"
 msgstr "מתחילים איתו"
 
@@ -3418,16 +3418,16 @@ msgstr "מתחילים איתו"
 msgid "Step {0} of {1}"
 msgstr "שלב {0} מתוך {1}"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:83
-#: src/features/lectures/components/FiguresWarning.tsx:53
-#: src/features/lectures/DocEditor.tsx:240
-#: src/features/lectures/DocEditor.tsx:323
-#: src/features/lectures/MainView.tsx:204
-#: src/features/lectures/MainView.tsx:225
-#: src/features/lectures/MainView.tsx:416
-#: src/features/lectures/MainView.tsx:428
-#: src/features/lectures/MainView.tsx:451
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:27
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:83
+#: src/features/lectures/editor/DocEditor.tsx:240
+#: src/features/lectures/editor/DocEditor.tsx:323
+#: src/features/lectures/MainView.tsx:202
+#: src/features/lectures/MainView.tsx:223
+#: src/features/lectures/MainView.tsx:414
+#: src/features/lectures/MainView.tsx:426
+#: src/features/lectures/MainView.tsx:449
+#: src/features/lectures/pdf/FiguresWarning.tsx:53
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:27
 msgid "Step already running"
 msgstr "השלב כבר רץ"
 
@@ -3435,40 +3435,40 @@ msgstr "השלב כבר רץ"
 msgid "Storage"
 msgstr "אחסון"
 
-#: src/features/course-overview/constants/overview.ts:26
+#: src/features/course-overview/branches.ts:26
 msgid "Student QA"
 msgstr "שאלות סטודנטים"
 
-#: src/features/lectures/components/StudyWithAiCard.tsx:102
+#: src/features/lectures/study/StudyWithAiCard.tsx:102
 #: src/features/tour/tourSteps.ts:73
 msgid "Study with AI"
 msgstr "ללמוד עם AI"
 
-#: src/features/downloads/components/PasscodePrompt.tsx:96
+#: src/features/downloads/bulk/PasscodePrompt.tsx:96
 msgid "Submit"
 msgstr "שליחה"
 
-#: src/features/downloads/components/PasscodePrompt.tsx:85
+#: src/features/downloads/bulk/PasscodePrompt.tsx:85
 msgid "Submitting the passcode…"
 msgstr "שולח את קוד הגישה…"
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:132
+#: src/features/merged-pdfs/create/MergedPicker.tsx:126
 msgid "Summaries"
 msgstr "סיכומים"
 
-#: src/features/settings/components/DriveConnection.tsx:87
+#: src/features/settings/drive/DriveConnection.tsx:87
 msgid "Summaries upload to this account's Drive. Connecting opens a Google sign-in page in your browser, and you can do it later."
 msgstr "הסיכומים מועלים ל-Drive של החשבון הזה. חיבור פותח דף התחברות של Google בדפדפן, ואפשר לחבר גם מאוחר יותר."
 
-#: src/features/lectures/constants/pipeline.ts:40
+#: src/features/lectures/pipeline/pipeline.ts:40
 msgid "Summarize"
 msgstr "סיכום"
 
-#: src/features/lectures/MainView.tsx:373
+#: src/features/lectures/MainView.tsx:371
 msgid "summarized from materials only"
 msgstr "סוכם מהחומרים בלבד"
 
-#: src/features/lectures/constants/pipeline.ts:39
+#: src/features/lectures/pipeline/pipeline.ts:39
 msgid "Summarizing"
 msgstr "מסכם"
 
@@ -3476,31 +3476,31 @@ msgstr "מסכם"
 msgid "Summarizing the transcript failed."
 msgstr "סיכום התמלול נכשל."
 
-#: src/features/lectures/constants/pipeline.ts:37
+#: src/features/lectures/pipeline/pipeline.ts:37
 msgid "Summary"
 msgstr "סיכום"
 
-#: src/features/lectures/MainView.tsx:492
+#: src/features/lectures/MainView.tsx:490
 msgid "Summary copied — paste it in the chat with Ctrl+V."
 msgstr "הסיכום הועתק — הדבק אותו בצ'אט עם Ctrl+V."
 
-#: src/features/lectures/utils/materialIndicator.ts:61
+#: src/features/lectures/materials/materialIndicator.ts:61
 msgid "summary did not use {name}"
 msgstr "הסיכום לא השתמש ב-{name}"
 
-#: src/features/lectures/utils/materialIndicator.ts:61
+#: src/features/lectures/materials/materialIndicator.ts:61
 msgid "summary did not use any material"
 msgstr "הסיכום לא השתמש באף חומר"
 
-#: src/features/settings/components/SummaryModelsField.tsx:125
+#: src/features/settings/summary-models/SummaryModelsField.tsx:125
 msgid "Summary models"
 msgstr "מודלי הסיכום"
 
-#: src/features/lectures/MainView.tsx:644
+#: src/features/lectures/MainView.tsx:642
 msgid "Summary ready"
 msgstr "הסיכום מוכן"
 
-#: src/features/lectures/utils/materialIndicator.ts:33
+#: src/features/lectures/materials/materialIndicator.ts:33
 msgid "summary with {name}"
 msgstr "סיכום עם {name}"
 
@@ -3508,7 +3508,7 @@ msgstr "סיכום עם {name}"
 msgid "Switch course"
 msgstr "החלפת קורס"
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:134
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:134
 msgid "Switch on a file or choose course material first"
 msgstr "קודם סמן קובץ או בחר חומר מהקורס"
 
@@ -3516,7 +3516,7 @@ msgstr "קודם סמן קובץ או בחר חומר מהקורס"
 msgid "Switch to the new Gemini model?"
 msgstr "לעבור למודל Gemini החדש?"
 
-#: src/features/settings/components/SummaryModelsField.tsx:166
+#: src/features/settings/summary-models/SummaryModelsField.tsx:166
 msgid "Take out of the list"
 msgstr "הוצא מהרשימה"
 
@@ -3526,7 +3526,7 @@ msgstr "הוצא מהרשימה"
 msgid "Taking longer than expected · {0} · longest recorded: {1}"
 msgstr "לוקח יותר זמן מהצפוי · {0} · הזמן הארוך ביותר עד כה: {1}"
 
-#: src/features/settings/utils/moodleSites.ts:16
+#: src/features/settings/moodle/moodleSites.ts:16
 msgid "Technion"
 msgstr "הטכניון"
 
@@ -3566,7 +3566,7 @@ msgstr "ההרצאה הזו כבר לא בתור"
 msgid "That link isn't a course's main page. Copy the address that ends in course/view.php?id= and a number: {url}."
 msgstr "הקישור הזה אינו העמוד הראשי של קורס. העתק את הכתובת שמסתיימת ב-⁦course/view.php?id=⁩ ובמספר: ⁦{url}⁩."
 
-#: src/features/downloads/components/PasscodePrompt.tsx:46
+#: src/features/downloads/bulk/PasscodePrompt.tsx:46
 msgid "That passcode didn't work. Try another one."
 msgstr "קוד הגישה לא עבד. נסה קוד אחר."
 
@@ -3586,7 +3586,7 @@ msgstr "כנראה ש-Windows העביר את האפליקציה להסגר — 
 msgid "The API keys and the summary model aren't available right now. They'll come back here on their own."
 msgstr "מפתחות ה-API ומודל הסיכום לא זמינים כרגע. הם יחזרו לכאן מעצמם."
 
-#: src/features/downloads/components/AccountStatus.tsx:275
+#: src/features/downloads/account/AccountStatus.tsx:268
 msgid "The captcha is solved. Finishing the connection…"
 msgstr "החידה נפתרה. משלימים את החיבור…"
 
@@ -3598,15 +3598,15 @@ msgstr "החידה באתר האוניברסיטה לא נפתרה תוך 10 ד�
 msgid "The course \"{course}\" was not found."
 msgstr "הקורס \"{course}\" לא נמצא."
 
-#: src/features/downloads/components/PausedRunsBanner.tsx:29
+#: src/features/downloads/bulk/PausedRunsBanner.tsx:29
 msgid "The course download is waiting for a passcode"
 msgstr "תהליך ההורדה של הקורס ממתין לקוד גישה"
 
-#: src/features/downloads/components/MediaNote.tsx:21
+#: src/features/downloads/media-note/MediaNote.tsx:21
 msgid "The course's assignments. Each assignment can take several files."
 msgstr "מטלות הקורס. ניתן להוריד מספר קבצים לכל מטלה"
 
-#: src/features/settings/components/CourseStructureField.tsx:51
+#: src/features/settings/course-structure/CourseStructureField.tsx:51
 msgid "The courses appear once the change is saved."
 msgstr "הקורסים יופיעו אחרי שהשינוי יישמר."
 
@@ -3634,7 +3634,7 @@ msgstr "ההורדה נדחתה — תוקף החיבור פג. חבר מחדש 
 msgid "The downloaded file could not be stored."
 msgstr "לא ניתן לשמור את הקובץ שהורד."
 
-#: src/features/downloads/components/RecordingRow.tsx:376
+#: src/features/downloads/rows/RecordingRow.tsx:372
 msgid "The downloader can't fetch this file"
 msgstr "אי אפשר להוריד את הקובץ הזה"
 
@@ -3642,7 +3642,7 @@ msgstr "אי אפשר להוריד את הקובץ הזה"
 msgid "The Downloads screen, with the University, Extension and Manual tabs"
 msgstr "מסך ההורדות, עם הלשוניות אוניברסיטה, תוסף וידני"
 
-#: src/features/lectures/utils/pdfBadge.ts:61
+#: src/features/lectures/pdf/pdfBadge.ts:61
 msgid "The Drive copy is older than the PDF. Upload it again."
 msgstr "עותק ה-Drive ישן יותר מה-PDF. העלה אותו שוב."
 
@@ -3658,7 +3658,7 @@ msgstr "לא הצלחנו לקרוא את הקובץ “{file}”."
 msgid "The files weren't removed. Press Apply under “Disk space” to try again."
 msgstr "הקבצים לא הוסרו. כדי לנסות שוב, לחץ על \"החל\" תחת \"מקום במחשב\"."
 
-#: src/features/settings/components/DriveFields.tsx:60
+#: src/features/settings/drive/DriveFields.tsx:60
 msgid "The folder in your Drive that summaries are uploaded into. It is created if it does not exist yet."
 msgstr "התיקייה ב-Drive שאליה מועלים הסיכומים. היא נוצרת אם אינה קיימת."
 
@@ -3666,19 +3666,19 @@ msgstr "התיקייה ב-Drive שאליה מועלים הסיכומים. היא
 msgid "The folder path and its buttons are available in the FastStudy desktop app."
 msgstr "נתיב התיקייה והכפתורים שלו זמינים באפליקציית FastStudy למחשב."
 
-#: src/features/lectures/MainView.tsx:723
+#: src/features/lectures/MainView.tsx:721
 msgid "The following files will be deleted:"
 msgstr "הקבצים הבאים יימחקו:"
 
-#: src/features/course-overview/components/ExtractorRow.tsx:66
+#: src/features/course-overview/extractor/ExtractorRow.tsx:66
 msgid "The following files will be re-generated:"
 msgstr "הקבצים הבאים ייווצרו מחדש:"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:139
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:139
 msgid "The Google access token is stored only on your computer and is never sent to FastStudy's author, who receives no Google user data. You can disconnect Drive in Settings, which deletes the token, or revoke access in your <0>Google account permissions</0>."
 msgstr "אסימון הגישה של Google נשמר רק במחשב שלך ולעולם לא נשלח ליוצר FastStudy, שלא מקבל שום מידע של משתמשי Google. אפשר לנתק את Drive בהגדרות, וזה מוחק את האסימון, או לבטל את הגישה ב<0>הרשאות של חשבון Google</0>."
 
-#: src/features/downloads/components/AccountStatus.tsx:69
+#: src/features/downloads/account/AccountStatus.tsx:62
 msgid "The login didn't finish. Press Connect and sign in again."
 msgstr "ההתחברות לא הושלמה. לחץ על \"התחברות\" והתחבר שוב."
 
@@ -3695,7 +3695,7 @@ msgstr "ההתחברות ל-Moodle לא הושלמה בזמן. נסה להתחב
 msgid "The Moodle session expired. Reconnect the account and try again."
 msgstr "תוקף החיבור ל-Moodle פג. חבר מחדש את החשבון ונסה שוב."
 
-#: src/features/lectures/MainView.tsx:740
+#: src/features/lectures/MainView.tsx:738
 msgid "The other materials keep their names."
 msgstr "שאר החומרים ישמרו על שמם."
 
@@ -3707,19 +3707,19 @@ msgstr "החלק של FastStudy שמוריד הקלטות לא מגיב. הפע�
 msgid "The PDF could not be created."
 msgstr "לא ניתן ליצור את ה-PDF."
 
-#: src/features/lectures/components/AssignmentDocCard.tsx:124
+#: src/features/lectures/assignment/AssignmentDocCard.tsx:124
 msgid "The PDF is missing."
 msgstr "ה-PDF חסר."
 
-#: src/features/course-overview/constants/overview.ts:132
+#: src/features/course-overview/branches.ts:132
 msgid "The PDF is older than an earlier step's output. Re-generate it."
 msgstr "ה-PDF ישן יותר מהפלט של שלב קודם. יש ליצור אותו מחדש."
 
-#: src/features/merged-pdfs/components/OutdatedChip.tsx:44
+#: src/features/merged-pdfs/create/OutdatedChip.tsx:44
 msgid "The PDF is older than the latest summary text. Click to recreate it."
 msgstr "ה-PDF ישן מהסיכום העדכני. לחיצה תיצור אותו מחדש."
 
-#: src/features/lectures/utils/pdfBadge.ts:25
+#: src/features/lectures/pdf/pdfBadge.ts:25
 msgid "The PDF is older than the summary. Re-generate it."
 msgstr "ה-PDF ישן יותר מהסיכום. יש ליצור אותו מחדש."
 
@@ -3731,15 +3731,15 @@ msgstr "לא הצלחנו לאחד את קבצי ה-PDF."
 msgid "The recording summary"
 msgstr "סיכום ההקלטה"
 
-#: src/features/downloads/components/BulkRunNotes.tsx:48
+#: src/features/downloads/bulk/BulkRunNotes.tsx:42
 msgid "the run stopped early. Download them again to pick them up."
 msgstr "ההרצה נעצרה מוקדם. הורד אותם שוב כדי להשלים אותם."
 
-#: src/features/downloads/components/BulkRunNotes.tsx:51
+#: src/features/downloads/bulk/BulkRunNotes.tsx:45
 msgid "the run stopped early. Run the playlist again to pick them up."
 msgstr "תהליך ההורדה נעצר מוקדם. הרץ את הפלייליסט שוב כדי להשלים אותן."
 
-#: src/features/downloads/components/BulkRunNotes.tsx:50
+#: src/features/downloads/bulk/BulkRunNotes.tsx:44
 msgid "the run stopped early. Run the section again to pick them up."
 msgstr "תהליך ההורדה נעצר מוקדם. הרץ את היחידה שוב כדי להשלים אותן."
 
@@ -3747,15 +3747,15 @@ msgstr "תהליך ההורדה נעצר מוקדם. הרץ את היחידה ש
 msgid "The run stopped unexpectedly on \"{course}\" / \"{lecture}\"."
 msgstr "ההרצה נעצרה באופן בלתי צפוי ב\"{course}\" / \"{lecture}\"."
 
-#: src/features/downloads/components/BulkRunNotes.tsx:43
+#: src/features/downloads/bulk/BulkRunNotes.tsx:37
 msgid "the run was cancelled. Download them again to pick them up."
 msgstr "ההרצה בוטלה. הורד אותם שוב כדי להשלים אותם."
 
-#: src/features/downloads/components/BulkRunNotes.tsx:46
+#: src/features/downloads/bulk/BulkRunNotes.tsx:40
 msgid "the run was cancelled. Run the playlist again to pick them up."
 msgstr "תהליך ההורדה בוטל. הרץ את הפלייליסט שוב כדי להשלים אותן."
 
-#: src/features/downloads/components/BulkRunNotes.tsx:45
+#: src/features/downloads/bulk/BulkRunNotes.tsx:39
 msgid "the run was cancelled. Run the section again to pick them up."
 msgstr "תהליך ההורדה בוטל. הרץ את היחידה שוב כדי להשלים אותן."
 
@@ -3783,11 +3783,11 @@ msgstr "ההגדרה \"{field}\" חייבת להיות פועלת או כבוי�
 msgid "The setting \"{field}\" must be text."
 msgstr "ההגדרה \"{field}\" חייבת להיות טקסט."
 
-#: src/features/downloads/components/MediaNote.tsx:22
+#: src/features/downloads/media-note/MediaNote.tsx:22
 msgid "The site doesn't say what these files are. Only videos can be downloaded from here, known only after download."
 msgstr "האתר לא מציין מה הקבצים האלה. מכאן אפשר להוריד רק וידאו, ורק אחרי ההורדה מתברר מה כל קובץ."
 
-#: src/features/downloads/utils/downloadErrors.ts:103
+#: src/features/downloads/downloadErrors.ts:103
 msgid "The site refused the download. This link needs a login, so it can't be downloaded here."
 msgstr "האתר סירב להורדה. הקישור הזה דורש התחברות, ולכן אי אפשר להוריד אותו כאן."
 
@@ -3799,12 +3799,12 @@ msgstr "האתר סירב לקובץ הזה."
 msgid "The summary contains invalid characters Gemini wrote"
 msgstr "הסיכום מכיל תווים לא חוקיים ש- Gemini כתב"
 
-#: src/features/lectures/DocEditor.tsx:305
-#: src/features/lectures/DocEditor.tsx:327
+#: src/features/lectures/editor/DocEditor.tsx:305
+#: src/features/lectures/editor/DocEditor.tsx:327
 msgid "The summary couldn't be loaded"
 msgstr "לא ניתן לטעון את הסיכום"
 
-#: src/features/lectures/DocEditor.tsx:331
+#: src/features/lectures/editor/DocEditor.tsx:331
 msgid "The summary is empty"
 msgstr "הסיכום ריק"
 
@@ -3812,19 +3812,19 @@ msgstr "הסיכום ריק"
 msgid "The title has no characters that can be used in a file name."
 msgstr "הכותרת לא כוללת תווים שאפשר להשתמש בהם בשם קובץ."
 
-#: src/features/downloads/components/AccountStatus.tsx:266
+#: src/features/downloads/account/AccountStatus.tsx:259
 msgid "The university is checking the connection."
 msgstr "האוניברסיטה בודקת את החיבור."
 
-#: src/features/downloads/components/BulkRunNotes.tsx:37
+#: src/features/downloads/bulk/BulkRunNotes.tsx:31
 msgid "the university session expired. Reconnect, then download them again."
 msgstr "תוקף החיבור פג. התחבר מחדש והורד אותם שוב."
 
-#: src/features/downloads/components/BulkRunNotes.tsx:40
+#: src/features/downloads/bulk/BulkRunNotes.tsx:34
 msgid "the university session expired. Reconnect, then run the playlist again."
 msgstr "תוקף החיבור לאוניברסיטה פג. התחבר מחדש והרץ את הפלייליסט שוב."
 
-#: src/features/downloads/components/BulkRunNotes.tsx:39
+#: src/features/downloads/bulk/BulkRunNotes.tsx:33
 msgid "the university session expired. Reconnect, then run the section again."
 msgstr "תוקף החיבור לאוניברסיטה פג. התחבר מחדש והרץ את היחידה שוב."
 
@@ -3832,20 +3832,20 @@ msgstr "תוקף החיבור לאוניברסיטה פג. התחבר מחדש �
 msgid "The university site had a temporary server error. Try again in a moment."
 msgstr "אתר האוניברסיטה נתקל בשגיאת שרת זמנית. נסה שוב בעוד רגע."
 
-#: src/features/downloads/components/CaptchaBanner.tsx:57
+#: src/features/downloads/captcha/CaptchaBanner.tsx:57
 msgid "The university site is asking for a captcha in a Chrome window. Solve it there to continue."
 msgstr "אתר האוניברסיטה מבקש לפתור חידה בחלון Chrome. פתור אותה שם כדי להמשיך."
 
-#: src/features/downloads/utils/downloadErrors.ts:48
+#: src/features/downloads/downloadErrors.ts:48
 #: src/shared/i18n/serviceErrors.ts:281
 msgid "The university site is busy with another request. Try again in a moment."
 msgstr "אתר האוניברסיטה עסוק בבקשה אחרת. נסה שוב בעוד רגע."
 
-#: src/features/downloads/components/AccountStatus.tsx:288
+#: src/features/downloads/account/AccountStatus.tsx:281
 msgid "The university site is refusing requests right now. Wait a few minutes, then press “Try again”."
 msgstr "אתר האוניברסיטה חוסם בקשות כרגע. המתן כמה דקות ואז לחץ על ״נסה שוב״."
 
-#: src/features/settings/components/MoodleSiteField.tsx:100
+#: src/features/settings/moodle/MoodleSiteField.tsx:100
 msgid "The university site wants you to solve a captcha. Solve it in the window that opened. You can still save the site."
 msgstr "אתר האוניברסיטה מבקש ממך לפתור חידה. פתור אותה בחלון שנפתח. אפשר לשמור את האתר בכל זאת."
 
@@ -3869,11 +3869,11 @@ msgstr "הווידאו של כל הרצאה שכבר הועלתה ל-Drive יי�
 msgid "The video of every lecture that already has a PDF will be deleted from this computer. It cannot be recovered."
 msgstr "הווידאו של כל הרצאה שכבר יש לה PDF יימחק מהמחשב. אי אפשר יהיה לשחזר אותו."
 
-#: src/features/downloads/components/AccountStatus.tsx:283
+#: src/features/downloads/account/AccountStatus.tsx:276
 msgid "The window on the university site passed, with no captcha to solve. Press “Try again”."
 msgstr "החלון באתר האוניברסיטה עבר את הבדיקה, ואין חידה לפתור. לחץ על \"לנסות שוב\"."
 
-#: src/features/downloads/components/AccountStatus.tsx:277
+#: src/features/downloads/account/AccountStatus.tsx:270
 msgid "The window was closed before the captcha was solved. Press “Open the captcha again” to bring it back."
 msgstr "החלון נסגר לפני שהחידה נפתרה. לחץ על \"פתיחת החידה מחדש\" כדי להחזיר אותה."
 
@@ -3886,7 +3886,7 @@ msgid "The Zoom window was closed during the capture. Try the download again."
 msgstr "חלון ה-Zoom נסגר במהלך ההורדה. נסה להוריד שוב."
 
 #. placeholder {0}: rotateTarget.file
-#: src/features/lectures/MainView.tsx:724
+#: src/features/lectures/MainView.tsx:722
 msgid "Then {0} will be regenerated."
 msgstr "לאחר מכן {0} ייווצר מחדש."
 
@@ -3898,11 +3898,11 @@ msgstr "החומרים האלה גדולים מ-{limit_mb} MB: {files}. כבה �
 msgid "These won't start until you run them."
 msgstr "הן לא יתחילו עד שתריץ אותן."
 
-#: src/features/downloads/components/NewView.tsx:266
+#: src/features/downloads/recordings/NewView.tsx:266
 msgid "They'll no longer show under New, but stay listed under All."
 msgstr "הם לא יופיעו עוד ב״חדשים״, אבל יישארו ברשימה ב״הכול״."
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:113
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:113
 msgid "Third-party services"
 msgstr "שירותי צד שלישי"
 
@@ -3910,15 +3910,15 @@ msgstr "שירותי צד שלישי"
 msgid "This applies only to work that starts on its own: a video you drop in or a video that finishes downloading. Runs you start yourself are not affected."
 msgstr "זה חל רק על עבודה שמתחילה מעצמה: וידאו שגררת או וידאו שסיים לרדת. הרצות שאתה מתחיל בעצמך לא מושפעות."
 
-#: src/features/lectures/DocEditor.tsx:441
+#: src/features/lectures/editor/DocEditor.tsx:441
 msgid "This cannot be undone."
 msgstr "לא ניתן לבטל את הפעולה."
 
-#: src/features/settings/components/SecureStorageNotice.tsx:11
+#: src/features/settings/SecureStorageNotice.tsx:11
 msgid "This computer can't keep API keys safely, so they can't be saved here. Everything else on this screen works as usual."
 msgstr "המחשב הזה לא יכול לשמור מפתחות API בבטחה, ולכן אי אפשר לשמור אותם כאן. כל שאר ההגדרות במסך הזה פועלות כרגיל."
 
-#: src/features/merged-pdfs/components/MergedPicker.tsx:137
+#: src/features/merged-pdfs/create/MergedPicker.tsx:131
 msgid "This course has no lectures yet."
 msgstr "עדיין אין הרצאות בקורס הזה."
 
@@ -3928,7 +3928,7 @@ msgstr "אין עדיין סיכומים בקורס הזה."
 
 #. placeholder {0}: provider.displayName
 #. placeholder {1}: provider.keyPrefix
-#: src/features/settings/components/ApiKeyField.tsx:131
+#: src/features/settings/api-keys/ApiKeyField.tsx:131
 msgid "This doesn't look like a {0} key — those start with {1}. You can still save it."
 msgstr "זה לא נראה כמו מפתח של {0} — מפתחות כאלה מתחילים ב-{1}. אפשר לשמור בכל זאת."
 
@@ -3944,15 +3944,15 @@ msgstr "השגיאה דווחה אוטומטית. מזהה: <0>{eventId}</0>"
 msgid "This Google Drive file is not shared publicly, or was removed. Open it in a browser and download it yourself."
 msgstr "הקובץ הזה ב-Google Drive אינו משותף לכולם, או שהוסר. פתח אותו בדפדפן והורד ידנית."
 
-#: src/features/lectures/components/MarkdownEditor.tsx:158
+#: src/features/lectures/editor/MarkdownEditor.tsx:158
 msgid "This image won't appear in the PDF. Use a figure from the figures/ folder."
 msgstr "התמונה הזו לא תופיע ב-PDF. השתמש בתמונה מתיקיית figures/."
 
-#: src/features/settings/components/MoodleSiteField.tsx:103
+#: src/features/settings/moodle/MoodleSiteField.tsx:103
 msgid "This isn't a web address. Copy the address from your browser's address bar."
 msgstr "זו לא כתובת אתר. העתק את הכתובת משורת הכתובת של הדפדפן."
 
-#: src/features/downloads/components/RecordingRow.tsx:358
+#: src/features/downloads/rows/RecordingRow.tsx:354
 msgid "This lecture holds a different video"
 msgstr "בהרצאה הזו יש סרטון אחר"
 
@@ -3964,7 +3964,7 @@ msgstr "הסרטון של ההרצאה הזו כבר אינו זמין במאג�
 msgid "This lecture's video isn't a downloadable MP4 file."
 msgstr "הווידאו של ההרצאה הזו אינו קובץ MP4 שאפשר להוריד."
 
-#: src/features/settings/components/DataRootField.tsx:112
+#: src/features/settings/data-root/DataRootField.tsx:112
 msgid "This only changes where the app looks — it never moves your files. The old folder stays as it is, and choosing it again brings everything back."
 msgstr "השינוי קובע רק איפה האפליקציה מחפשת את הקבצים — הוא לא מזיז אותם. התיקייה הישנה נשארת כפי שהיא, ובחירה בה שוב מחזירה את הכול."
 
@@ -3984,7 +3984,7 @@ msgstr "לא ניתן להוריד הקלטה מהסוג הזה."
 msgid "This source can't be downloaded automatically."
 msgstr "לא ניתן להוריד את המקור הזה אוטומטית."
 
-#: src/features/lectures/DocEditor.tsx:357
+#: src/features/lectures/editor/DocEditor.tsx:357
 msgid "This summary changed in another window or was regenerated. Load the new version, or keep your edits and save over it."
 msgstr "הסיכום הזה השתנה בחלון אחר או נוצר מחדש. טען את הגרסה החדשה, או השאר את השינויים שלך ושמור אותם במקומה."
 
@@ -3992,47 +3992,47 @@ msgstr "הסיכום הזה השתנה בחלון אחר או נוצר מחדש.
 msgid "Three ways to download"
 msgstr "שלוש דרכים להוריד"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:66
+#: src/features/merged-pdfs/create/MergedNewView.tsx:66
 msgid "Tick at least one summary to merge."
 msgstr "יש לסמן לפחות סיכום אחד למיזוג."
 
-#: src/features/merged-pdfs/MergedNewView.tsx:149
+#: src/features/merged-pdfs/create/MergedNewView.tsx:149
 msgid "Tick summaries to add them here, then drag to set their order."
 msgstr "סמן סיכומים כדי להוסיף אותם לכאן, ואז גרור כדי לקבוע את הסדר."
 
-#: src/features/downloads/components/NewView.tsx:282
+#: src/features/downloads/recordings/NewView.tsx:282
 msgid "Tick the items to download first"
 msgstr "סמנו תחילה את הפריטים להורדה"
 
-#: src/features/downloads/components/NewView.tsx:265
+#: src/features/downloads/recordings/NewView.tsx:265
 msgid "Tick the items to mark first"
 msgstr "סמנו תחילה את הפריטים לסימון"
 
-#: src/features/merged-pdfs/MergedNewView.tsx:101
+#: src/features/merged-pdfs/create/MergedNewView.tsx:101
 msgid "Title"
 msgstr "כותרת"
 
-#: src/features/merged-pdfs/components/MergedOrder.tsx:193
+#: src/features/merged-pdfs/create/MergedOrder.tsx:193
 msgid "To pick up a part, press Space. Use the arrow keys to move it, Space to drop it, or Escape to cancel."
 msgstr "כדי להרים פריט, לחץ על רווח. הזז אותו במקשי החצים, הנח אותו ברווח, או בטל ב-Escape."
 
-#: src/features/downloads/components/ManualImportList.tsx:159
+#: src/features/downloads/manual/ManualImportList.tsx:159
 msgid "Too late to cancel, finishing…"
 msgstr "מאוחר מדי לבטל, מסיימים…"
 
-#: src/features/downloads/components/ManualImportList.tsx:105
+#: src/features/downloads/manual/ManualImportList.tsx:105
 msgid "Too late to cancel: the file is already copied, finishing up"
 msgstr "מאוחר מדי לבטל: הקובץ כבר הועתק, מסיימים"
 
-#: src/features/course-overview/constants/overview.ts:28
+#: src/features/course-overview/branches.ts:28
 msgid "Topics"
 msgstr "נושאים"
 
-#: src/features/lectures/constants/pipeline.ts:32
+#: src/features/lectures/pipeline/pipeline.ts:32
 msgid "Transcribe"
 msgstr "תמלול"
 
-#: src/features/lectures/constants/pipeline.ts:31
+#: src/features/lectures/pipeline/pipeline.ts:31
 msgid "Transcribing"
 msgstr "מתמלל"
 
@@ -4040,16 +4040,16 @@ msgstr "מתמלל"
 msgid "Transcribing the audio failed."
 msgstr "תמלול השמע נכשל."
 
-#: src/features/lectures/constants/pipeline.ts:29
+#: src/features/lectures/pipeline/pipeline.ts:29
 msgid "Transcript"
 msgstr "תמלול"
 
-#: src/features/downloads/components/AccountStatus.tsx:257
-#: src/features/downloads/DownloadsView.tsx:422
+#: src/features/downloads/account/AccountStatus.tsx:250
+#: src/features/downloads/DownloadsView.tsx:426
 msgid "Try again"
 msgstr "לנסות שוב"
 
-#: src/features/settings/components/AutoRetryField.tsx:61
+#: src/features/settings/auto-retry/AutoRetryField.tsx:61
 msgid "Turn on automatic retries first"
 msgstr "הפעילו תחילה ניסיון חוזר אוטומטי"
 
@@ -4062,8 +4062,8 @@ msgctxt "edge"
 msgid "Turn on Developer mode"
 msgstr "הפעלת מצב מפתח"
 
-#: src/features/settings/components/AutoRemoveField.tsx:101
-#: src/features/settings/components/AutoRemoveField.tsx:118
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:101
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:118
 msgid "Turn on the Google Drive upload above to choose this."
 msgstr "כדי לבחור באפשרות הזו, הפעל למעלה את ההעלאה ל-Google Drive."
 
@@ -4071,45 +4071,45 @@ msgstr "כדי לבחור באפשרות הזו, הפעל למעלה את ההע
 msgid "Tutorial"
 msgstr "מדריך"
 
-#: src/features/downloads/components/ManualDownload.tsx:327
+#: src/features/downloads/manual/ManualDownload.tsx:319
 msgid "Type"
 msgstr "סוג"
 
-#: src/features/settings/components/ApiKeyField.tsx:71
+#: src/features/settings/api-keys/ApiKeyField.tsx:71
 msgid "Type any name (for example FastStudy) and click \"Submit\"."
 msgstr "הקלד שם כלשהו (למשל FastStudy) ולחץ על \"Submit\"."
 
-#: src/features/settings/components/SettingsSearchBar.tsx:49
+#: src/features/settings/search/SettingsSearchBar.tsx:49
 msgid "Type in the search box first"
 msgstr "הקלידו תחילה בתיבת החיפוש"
 
-#: src/features/downloads/components/DownloadsTabs.tsx:16
-#: src/features/settings/components/MoodleSiteField.tsx:116
+#: src/features/downloads/tabs/DownloadsTabs.tsx:16
+#: src/features/settings/moodle/MoodleSiteField.tsx:116
 msgid "University"
 msgstr "אוניברסיטה"
 
-#: src/features/settings/components/MoodleAccountField.tsx:33
+#: src/features/settings/moodle/MoodleAccountField.tsx:33
 msgid "University account"
 msgstr "חשבון האוניברסיטה"
 
-#: src/features/downloads/components/AccountStatus.tsx:211
+#: src/features/downloads/account/AccountStatus.tsx:204
 msgid "University account connected"
 msgstr "חשבון האוניברסיטה מחובר"
 
-#: src/features/downloads/components/RecordingJobList.tsx:121
+#: src/features/downloads/jobs/RecordingJobList.tsx:121
 msgid "University is responding slowly. Restart could help."
 msgstr "האוניברסיטה מגיבה לאט. הורדה מחדש יכולה לעזור."
 
-#: src/features/downloads/components/NewView.tsx:144
-#: src/features/downloads/DownloadsView.tsx:209
+#: src/features/downloads/DownloadsView.tsx:213
+#: src/features/downloads/recordings/NewView.tsx:144
 msgid "Unknown"
 msgstr "לא ידוע"
 
-#: src/features/lectures/DocEditor.tsx:399
+#: src/features/lectures/editor/DocEditor.tsx:399
 msgid "Unsaved changes"
 msgstr "שינויים שלא נשמרו"
 
-#: src/features/downloads/components/RecordingRow.tsx:63
+#: src/features/downloads/rows/RecordingRow.tsx:59
 msgid "Unsupported"
 msgstr "לא נתמך"
 
@@ -4117,7 +4117,7 @@ msgstr "לא נתמך"
 msgid "Update ready"
 msgstr "עדכון מוכן"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:190
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:190
 msgid "Updates"
 msgstr "עדכונים"
 
@@ -4125,23 +4125,23 @@ msgstr "עדכונים"
 msgid "Updates arrive with the app: when FastStudy updates, the extension updates itself, so you set it up only once."
 msgstr "העדכונים מגיעים עם האפליקציה: כש־FastStudy מתעדכנת, גם התוסף מתעדכן מעצמו, כך שמגדירים אותו פעם אחת בלבד."
 
-#: src/features/lectures/DocEditor.tsx:348
+#: src/features/lectures/editor/DocEditor.tsx:348
 msgid "Updating PDF…"
 msgstr "מעדכן PDF…"
 
-#: src/features/lectures/MainView.tsx:422
+#: src/features/lectures/MainView.tsx:420
 msgid "Upload again"
 msgstr "העלאה מחדש"
 
-#: src/features/settings/components/DriveFields.tsx:29
+#: src/features/settings/drive/DriveFields.tsx:29
 msgid "Upload finished summaries to Google Drive"
 msgstr "העלאת סיכומים מוכנים ל-Google Drive"
 
-#: src/features/lectures/constants/pipeline.ts:56
+#: src/features/lectures/pipeline/pipeline.ts:56
 msgid "Upload to Drive"
 msgstr "העלאה ל-Drive"
 
-#: src/features/lectures/constants/pipeline.ts:55
+#: src/features/lectures/pipeline/pipeline.ts:55
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
@@ -4153,7 +4153,7 @@ msgstr "ההעלאה ל-Google Drive נכשלה."
 msgid "Uploading video…"
 msgstr "מעלה וידאו…"
 
-#: src/features/downloads/components/AccountStatus.tsx:300
+#: src/features/downloads/account/AccountStatus.tsx:293
 msgid "Use the window that opened on the university site, or open the site in your browser, and solve the captcha there. Then press “I confirmed, try again”."
 msgstr "השתמש בחלון שנפתח באתר האוניברסיטה, או פתח את האתר בדפדפן שלך, ופתור שם את החידה. ואז לחץ על \"אישרתי, לנסות שוב\"."
 
@@ -4161,75 +4161,75 @@ msgstr "השתמש בחלון שנפתח באתר האוניברסיטה, או �
 msgid "Use your university account, the browser extension, or a link."
 msgstr "אפשר להשתמש בחשבון האוניברסיטה, בתוסף לדפדפן או באמצעות קישור."
 
-#: src/features/downloads/components/RecordingRow.tsx:62
-#: src/features/lectures/constants/pipeline.ts:18
-#: src/features/settings/components/AutoRemoveField.tsx:31
+#: src/features/downloads/rows/RecordingRow.tsx:58
+#: src/features/lectures/pipeline/pipeline.ts:18
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:31
 msgid "Video"
 msgstr "וידאו"
 
-#: src/features/settings/components/AutoRemoveField.tsx:32
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:32
 msgid "Video and audio"
 msgstr "וידאו ושמע"
 
-#: src/features/downloads/components/ManualFileSource.tsx:45
+#: src/features/downloads/manual/ManualFileSource.tsx:45
 msgid "Video file"
 msgstr "קובץ וידאו"
 
-#: src/features/downloads/components/ManualDownload.tsx:295
+#: src/features/downloads/manual/ManualDownload.tsx:287
 msgid "Video link"
 msgstr "קישור לווידאו"
 
-#: src/features/downloads/components/NewView.tsx:141
-#: src/features/downloads/DownloadsView.tsx:202
+#: src/features/downloads/DownloadsView.tsx:206
+#: src/features/downloads/recordings/NewView.tsx:141
 msgid "Videos"
 msgstr "וידאו"
 
-#: src/features/settings/components/AutoRemoveField.tsx:48
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:48
 msgid "Wait for the page to finish saving"
 msgstr "המתינו לסיום השמירה בעמוד"
 
-#: src/features/lectures/DocEditor.tsx:307
+#: src/features/lectures/editor/DocEditor.tsx:307
 msgid "Wait for the PDF update or load to finish"
 msgstr "המתינו לסיום עדכון ה-PDF או הטעינה"
 
-#: src/features/lectures/DocEditor.tsx:329
+#: src/features/lectures/editor/DocEditor.tsx:329
 msgid "Wait for the summary to finish loading"
 msgstr "יש להמתין לסיום טעינת הסיכום"
 
-#: src/features/merged-pdfs/components/MergedRow.tsx:62
+#: src/features/merged-pdfs/history/MergedRow.tsx:62
 msgid "Waiting for another merge to finish"
 msgstr "ממתין לסיום איחוד אחר"
 
-#: src/features/course-overview/components/GenerateAllButton.tsx:47
+#: src/features/course-overview/GenerateAllButton.tsx:47
 msgid "Waiting for the course's lectures to load"
 msgstr "ממתין לטעינת ההרצאות של הקורס"
 
-#: src/features/lectures/AssignmentView.tsx:164
-#: src/features/lectures/components/MaterialChip.tsx:76
+#: src/features/lectures/assignment/AssignmentView.tsx:160
+#: src/features/lectures/materials/MaterialChip.tsx:76
 msgid "Waiting for the supported file types"
 msgstr "ממתין לסוגי הקבצים הנתמכים"
 
-#: src/features/downloads/components/AccountStatus.tsx:181
+#: src/features/downloads/account/AccountStatus.tsx:174
 msgid "waiting for you to solve the captcha"
 msgstr "ממתין שתפתור את החידה"
 
-#: src/features/settings/components/BrowserPrereqField.tsx:39
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:39
 msgid "We couldn't check right now."
 msgstr "לא הצלחנו לבדוק כרגע."
 
-#: src/features/settings/components/ApiKeyField.tsx:129
+#: src/features/settings/api-keys/ApiKeyField.tsx:129
 msgid "We couldn't check this key right now. You can still save it."
 msgstr "לא הצלחנו לבדוק את המפתח כרגע. אפשר לשמור אותו בכל זאת."
 
-#: src/features/settings/components/MoodleSiteField.tsx:101
+#: src/features/settings/moodle/MoodleSiteField.tsx:101
 msgid "We couldn't check this site right now. You can still save it."
 msgstr "לא הצלחנו לבדוק את האתר כרגע. אפשר לשמור אותו בכל זאת."
 
-#: src/features/settings/components/AutoRemoveField.tsx:79
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:79
 msgid "What to remove"
 msgstr "מה להסיר"
 
-#: src/features/downloads/components/ScopeControls.tsx:24
+#: src/features/downloads/source/ScopeControls.tsx:24
 msgid "What to show"
 msgstr "מה להציג"
 
@@ -4237,11 +4237,11 @@ msgstr "מה להציג"
 msgid "When a new video arrives"
 msgstr "כשמגיע וידאו חדש"
 
-#: src/features/settings/components/PrivacyPolicyModal.tsx:174
+#: src/features/settings/privacy/PrivacyPolicyModal.tsx:174
 msgid "When something fails, FastStudy sends a report to Sentry. It contains the error, where in the code it happened, the app version, your operating system and the end of the app's log. <0>Folder paths, Hebrew text, your user and computer names and API keys are removed before it's sent. Your API keys always stay encrypted on your computer, are sent only to the service that issued them, and are never sent to any other external service.</0> Reports are used only to fix bugs, and Sentry keeps them for a limited time. You can turn them off at any time in Settings, and nothing more is sent from that moment on."
 msgstr "כשמשהו נכשל, FastStudy שולחת דיווח ל-Sentry. הוא כולל את השגיאה, את המקום בקוד שבו היא קרתה, את גרסת האפליקציה, את מערכת ההפעלה שלך ואת סוף היומן של האפליקציה. <0>נתיבי תיקיות, טקסט בעברית, שמות המשתמש והמחשב ומפתחות API מוסרים לפני השליחה. מפתחות ה־API נשארים כל הזמן מוצפנים במחשב שלכם, נשלחים רק לשירות שהנפיק אותם, ולעולם לא נשלחים לאף שירות חיצוני אחר.</0> הדיווחים משמשים רק לתיקון באגים, ו-Sentry שומרת אותם לזמן מוגבל. אפשר לכבות אותם בכל עת בהגדרות, ומאותו רגע לא נשלח דבר נוסף."
 
-#: src/features/settings/components/AutoRemoveField.tsx:95
+#: src/features/settings/auto-remove/AutoRemoveField.tsx:95
 msgid "When to remove"
 msgstr "מתי להסיר"
 
@@ -4257,11 +4257,11 @@ msgstr "איפה לשמור הכול"
 msgid "Whole word only"
 msgstr "מילה שלמה בלבד"
 
-#: src/features/settings/components/DriveFields.tsx:32
+#: src/features/settings/drive/DriveFields.tsx:32
 msgid "With this off, a lecture is done once its PDF is ready. If you turn it back on, every lecture that finished meanwhile counts as unfinished, and all of them will upload."
 msgstr "כשההעלאה כבויה, הרצאה נחשבת מוכנה ברגע שה-PDF שלה מוכן. אם תפעיל אותה מחדש, כל הרצאה שהסתיימה בינתיים תיחשב לא מוכנה, וכולן יועלו."
 
-#: src/features/settings/components/BrowserPrereqField.tsx:83
+#: src/features/settings/browser-prereq/BrowserPrereqField.tsx:83
 msgid "Without one, FastStudy can't fetch recordings from your course site and can't capture a Zoom recording. Everything else works as usual — add a video yourself and it still becomes a summary. Install Chrome with the link above, then check again."
 msgstr "בלי אחד מהם, FastStudy לא תוכל להוריד הקלטות מאתר הקורס ולא תוכל להוריד הקלטת Zoom. כל השאר פועל כרגיל — הוסף וידאו בעצמך והוא עדיין יהפוך לסיכום. התקן את Chrome דרך הקישור שלמעלה ואז בדוק שוב."
 
@@ -4273,7 +4273,7 @@ msgstr "עבודה שרצה כעת תיעצר."
 msgid "Work in progress will stop. Restart anyway?"
 msgstr "עבודה שבתהליך תיעצר. להפעיל מחדש בכל זאת?"
 
-#: src/features/downloads/components/ManualDownload.tsx:113
+#: src/features/downloads/manual/ManualDownload.tsx:105
 msgid "Works only for video links, and only if they open without signing in."
 msgstr "עובד רק עבור קישורי וידאו, ורק אם הם נגישים ללא פרטי התחברות."
 
@@ -4281,11 +4281,11 @@ msgstr "עובד רק עבור קישורי וידאו, ורק אם הם נגי�
 msgid "Yes"
 msgstr "כן"
 
-#: src/features/settings/components/MoodleAccountField.tsx:43
+#: src/features/settings/moodle/MoodleAccountField.tsx:43
 msgid "You can connect the account once your university is saved."
 msgstr "אפשר לחבר את החשבון אחרי שמירת האוניברסיטה."
 
-#: src/features/merged-pdfs/MergedPdfsView.tsx:51
+#: src/features/merged-pdfs/history/MergedPdfsView.tsx:51
 msgid "You haven't created any merged summaries yet"
 msgstr "עדיין לא יצרת איחודי סיכומים"
 
@@ -4293,11 +4293,11 @@ msgstr "עדיין לא יצרת איחודי סיכומים"
 msgid "You must read the privacy policy before you continue."
 msgstr "עליך לקרוא את מדיניות הפרטיות לפני שתמשיך."
 
-#: src/features/downloads/components/AccountStatus.tsx:243
+#: src/features/downloads/account/AccountStatus.tsx:236
 msgid "You're logged in to {foreignName}. Connecting here logs you out of it."
 msgstr "אתה מחובר לחשבון ב-{foreignName}. התחברות כאן תנתק אותך ממנו."
 
-#: src/features/downloads/components/RecordingRow.tsx:405
+#: src/features/downloads/rows/RecordingRow.tsx:401
 msgid "You've finished this assignment."
 msgstr "סיימת את המטלה הזו"
 
@@ -4321,11 +4321,11 @@ msgstr "האוניברסיטה שלך"
 msgid "Your university account can't open that course. It may not exist, or you may not be enrolled in it: {url}."
 msgstr "חשבון האוניברסיטה שלך לא יכול לפתוח את הקורס הזה. ייתכן שהוא לא קיים, או שאינך רשום אליו: ⁦{url}⁩."
 
-#: src/features/downloads/contexts/DownloadsSessionContext.tsx:90
+#: src/features/downloads/session/DownloadsSessionContext.tsx:90
 msgid "Your university session expired. Reconnect your account."
 msgstr "תוקף החיבור לאוניברסיטה פג. חבר מחדש את החשבון."
 
-#: src/features/settings/components/MoodleSiteField.tsx:148
+#: src/features/settings/moodle/MoodleSiteField.tsx:148
 msgid "Your university's Moodle address"
 msgstr "כתובת ה-Moodle של האוניברסיטה"
 
@@ -4333,16 +4333,16 @@ msgstr "כתובת ה-Moodle של האוניברסיטה"
 msgid "Zoom asked for a captcha, and solving it is only supported on Windows and macOS."
 msgstr "Zoom ביקש לפתור חידה, ופתרון החידה נתמך רק ב-Windows וב-macOS."
 
-#: src/features/lectures/components/PdfViewer.tsx:117
-#: src/features/lectures/components/PdfViewer.tsx:120
+#: src/features/lectures/pdf/PdfViewer.tsx:113
+#: src/features/lectures/pdf/PdfViewer.tsx:116
 msgid "Zoom in"
 msgstr "הגדלה"
 
-#: src/features/downloads/components/CaptchaBanner.tsx:52
+#: src/features/downloads/captcha/CaptchaBanner.tsx:52
 msgid "Zoom is asking for a captcha in a Chrome window. The download continues once you solve it."
 msgstr "Zoom מבקש לפתור חידה בחלון Chrome. ההורדה תמשיך אחרי שתפתור אותה."
 
-#: src/features/lectures/components/PdfViewer.tsx:107
-#: src/features/lectures/components/PdfViewer.tsx:110
+#: src/features/lectures/pdf/PdfViewer.tsx:103
+#: src/features/lectures/pdf/PdfViewer.tsx:106
 msgid "Zoom out"
 msgstr "הקטנה"

@@ -1,6 +1,6 @@
 import Tooltip from '@/shared/components/Tooltip'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { trackProgress } from '@/features/lectures/utils/studyProgress'
+import { trackProgress } from '@/features/lectures/study/studyProgress'
 import { useCourseGroup } from './CourseGroupContext'
 import TreeProgress from './TreeProgress'
 import { LectureListProvider } from './LectureListContext'

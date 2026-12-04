@@ -19,55 +19,55 @@ import { toast } from '@/services/toaster'
 import { failureNode, toastFailure } from '@/shared/utils/failure'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useSettingsContext } from '@/shared/contexts/SettingsContext'
-import { useAuthStatus } from '@/features/downloads/contexts/AuthStatusContext'
-import { AI_PROVIDER_IDS, AI_PROVIDERS, type AiProvider } from '@/features/lectures/utils/aiChat'
+import { useAuthStatus } from '@/features/downloads/account/AuthStatusContext'
+import { AI_PROVIDER_IDS, AI_PROVIDERS, type AiProvider } from '@/shared/utils/aiChat'
 import { useNotify } from '@/shared/hooks/useNotify'
 import PageHeader from '@/shared/components/PageHeader'
 import ConfirmModal from '@/shared/components/ConfirmModal'
 import Select from '@/shared/components/Select'
-import ApiKeyField from './components/ApiKeyField'
-import SummaryModelsField from './components/SummaryModelsField'
-import BrowserPrereqField from './components/BrowserPrereqField'
-import { useBrowserPrereq } from './hooks/useBrowserPrereq'
-import { useSiteSave } from './hooks/useSiteSave'
-import DataRootField from './components/DataRootField'
-import DriveFields from './components/DriveFields'
-import ErrorReportsField from './components/ErrorReportsField'
-import LanguageField from './components/LanguageField'
-import MoodleAccountField from './components/MoodleAccountField'
-import MoodleSiteField from './components/MoodleSiteField'
-import AutoRemoveField from './components/AutoRemoveField'
-import CourseStructureField from './components/CourseStructureField'
-import AutoRetryField from './components/AutoRetryField'
-import AutoRemoveSummary from './components/AutoRemoveSummary'
-import SecureStorageNotice from './components/SecureStorageNotice'
-import SettingsSearchBar from './components/SettingsSearchBar'
-import ApproveRow from './components/ApproveRow'
-import SaveStatus from './components/SaveStatus'
-import { useSettingsSearch } from './hooks/useSettingsSearch'
+import ApiKeyField from '@/features/settings/api-keys/ApiKeyField'
+import SummaryModelsField from '@/features/settings/summary-models/SummaryModelsField'
+import BrowserPrereqField from '@/features/settings/browser-prereq/BrowserPrereqField'
+import { useBrowserPrereq } from '@/features/settings/browser-prereq/useBrowserPrereq'
+import { useSiteSave } from '@/features/settings/moodle/useSiteSave'
+import DataRootField from '@/features/settings/data-root/DataRootField'
+import DriveFields from '@/features/settings/drive/DriveFields'
+import ErrorReportsField from '@/features/settings/privacy/ErrorReportsField'
+import LanguageField from './LanguageField'
+import MoodleAccountField from '@/features/settings/moodle/MoodleAccountField'
+import MoodleSiteField from '@/features/settings/moodle/MoodleSiteField'
+import AutoRemoveField from '@/features/settings/auto-remove/AutoRemoveField'
+import CourseStructureField from '@/features/settings/course-structure/CourseStructureField'
+import AutoRetryField from '@/features/settings/auto-retry/AutoRetryField'
+import AutoRemoveSummary from '@/features/settings/auto-remove/AutoRemoveSummary'
+import SecureStorageNotice from './SecureStorageNotice'
+import SettingsSearchBar from '@/features/settings/search/SettingsSearchBar'
+import ApproveRow from '@/features/settings/autosave/ApproveRow'
+import SaveStatus from '@/features/settings/autosave/SaveStatus'
+import { useSettingsSearch } from '@/features/settings/search/useSettingsSearch'
 import {
   formFromStore,
   withOptions,
   withSavedAutoRemove,
   withSavedSite,
   type SettingsForm,
-} from './utils/patch'
+} from './patch'
 import {
   autoRemoveApply,
   autoRemovePatch,
   autoRemoveWidens,
   type RemoveWhat,
-} from './utils/autoRemove'
-import { missingEntries } from './utils/required'
-import { runsAtRisk } from './utils/dataRootGuard'
+} from '@/features/settings/auto-remove/autoRemove'
+import { missingEntries } from './required'
+import { runsAtRisk } from '@/features/settings/data-root/dataRootGuard'
 import {
   approvePatch,
   approveVisible,
   autoPatch,
   mergeApproved,
   type ApproveId,
-} from './utils/autosave'
-import { privacyAnswer, restartNotice } from './utils/privacy'
+} from '@/features/settings/autosave/autosave'
+import { privacyAnswer, restartNotice } from '@/features/settings/privacy/privacy'
 import { useTour } from '@/shared/contexts/TourContext'
 import '@/styles/panel.css'
 import '@/styles/button.css'

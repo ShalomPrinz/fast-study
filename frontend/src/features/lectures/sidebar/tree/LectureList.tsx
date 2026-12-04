@@ -2,10 +2,10 @@ import { useCourseGroup } from './CourseGroupContext'
 import { useLectureListKind } from './LectureListContext'
 import LectureItem from './LectureItem'
 import PlaceholderLectureItem from './PlaceholderLectureItem'
-import { useCourseJobs } from '@/features/downloads/contexts/DownloadJobsContext'
-import { placeholderJobs } from '@/features/downloads/utils/placeholders'
-import { lectureTrack, recitationTrack } from '@/features/lectures/utils/courseTree'
-import { timelineClass, timelineCurrentIndex } from '@/features/lectures/utils/studyProgress'
+import { useCourseJobs } from '@/shared/contexts/DownloadJobsContext'
+import { placeholderJobs } from '@/features/downloads/jobs/placeholders'
+import { lectureTrack, recitationTrack } from '@/shared/utils/courseTree'
+import { timelineClass, timelineCurrentIndex } from '@/features/lectures/study/studyProgress'
 
 export default function LectureList() {
   const { course } = useCourseGroup()

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ConnectionError, RequestError } from '@/services/http'
-import { UnsupportedError } from '@/features/downloads/services/autoDownloader'
+import { UnsupportedError } from '@/services/autoDownloader'
 import { failureOf, toastFailure } from './failure'
 
 // The toaster is the boundary under observation: that it fired at all is the whole assertion —

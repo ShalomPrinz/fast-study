@@ -1,8 +1,8 @@
 # Services
 
 Each file under `src/services/` is the **single boundary** for one external concern; no call site touches
-`fetch`, `EventSource` or `react-toastify` directly. A feature owns a service only when the concern is its
-alone (`features/downloads/services/`).
+`fetch`, `EventSource` or `react-toastify` directly. Every service lives there, one file per concern, never
+split per feature.
 
 ## `http.ts` — client factory
 
@@ -154,7 +154,7 @@ Hebrew names must be percent-encoded: use the ` path` `` tag, which encodes ever
 into another `path`**. The browser route is `/{course}/{lecture}` (`lectureRoute`), the API path
 `/courses/{course}/lectures/{lecture}` (`lectureBase`); `kindQuery` appends `?kind=recitation` to either.
 
-## `features/downloads/services/autoDownloader.ts` → auto-downloader (:3053)
+## `autoDownloader.ts` → auto-downloader (:3053)
 
 Discovery and auth. An `Item`'s `ref` is opaque — round-trip it, never parse it. `/list`, `/list/expand`,
 `/courses` and `/courses/check` go through `postReconnectAware` (or its GET twin), which uses the client's raw `send` because its JSON path discards the body
@@ -177,7 +177,7 @@ because `name` collides with `Error.name`. The helper takes a `Client` because t
 (re)subscribe — with its own `EventSource` and no toast; its one consumer is `AuthStatusProvider`
 ([DOWNLOADS.md](DOWNLOADS.md) §Auth).
 
-## `features/downloads/services/downloadServer.ts` → downloader server (:3052)
+## `downloadServer.ts` → downloader server (:3052)
 
 Downloads, jobs and section runs. `downloadItem` and `startSectionRun` return what the page needs — the
 resolved `media`, the `renames`. `subscribeJobs` and `subscribeRuns` each wrap `GET /events` (`job:change`

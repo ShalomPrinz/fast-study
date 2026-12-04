@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { Course } from '@/types'
-import type { AddLecture } from '@/features/lectures/hooks/useAddLecture'
+import type { AddLecture } from '@/features/lectures/create/useAddLecture'
 
 // One course group's course + add-lecture flow, reachable without prop-drilling.
 export interface CourseGroupValue {
