@@ -119,7 +119,7 @@ function clearResult() {
 // A user-typed name kept as one directional run inside a translated sentence.
 const isolate = (text) => `⁨${text}⁩`;
 
-// ── Name suggestions: a port of frontend/src/features/lectures/utils/nextName.ts ──
+// ── Name suggestions: a port of frontend/src/features/lectures/rename/nextName.ts ──
 
 const KW = 'lecture|lec|lesson|session|class|recitation|tutorial|הרצאה|שיעור|תרגול|תרגיל|מפגש';
 // The first keyword followed by a number wins; else a short number ending the name.
