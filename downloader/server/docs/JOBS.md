@@ -128,10 +128,10 @@ on a restart, so a client whose tracked job is missing from `jobs` fails it only
 from the one it last saw — a job merely evicted after its `DONE_BRIDGE_MS` bridge keeps the same `boot`.
 Each job is
 `{ id, status, course, lecture, kind, media, tool, ref, dest, folder, fileName, operation, expectedBytes,
-startedAt, stalled, source, message, code, params }`. `stalled` is above. `media` is `'assignment'` for a job auto resolved as an assignment (its `lecture` is the assignment name), else `null`; a restart keeps it. `source` is `'moodle'` for every `/download-item` job (anything picked from the university course
+startedAt, stalled, source, via, message, code, params }`. `stalled` is above. `media` is `'assignment'` for a job auto resolved as an assignment (its `lecture` is the assignment name), else `null`; a restart keeps it. `source` is `'moodle'` for every `/download-item` job (anything picked from the university course
 list, wherever the file is hosted: a Lemida recording sits on Oracle Cloud) and for a `/download-url`
 pasted link auto proxies from the Moodle site (the target is a url on auto); else `'other'` — `/download`,
-`/download-youtube` and any other pasted link. A restart keeps it. `dest` is `'app'` or `'folder'`; an app job's `folder`/`fileName`
+`/download-youtube` and any other pasted link. A restart keeps it. `via` is `'extension'` for a job `/download` or `/download-youtube` started (app or folder dest), else `null`; a restart keeps it. `dest` is `'app'` or `'folder'`; an app job's `folder`/`fileName`
 are `null`, a folder job's `course`/`lecture`/`kind` are. A folder job's `fileName` is the requested
 stem until `done`, then the name actually saved (`Talk (2).mp4`). `operation` (`'download:curl'|'download:ytdlp'|'download:material'|null`) derives from `tool` via
 `services/timing.js`. `ref` (or `null`) is the discovery row that spawned the job; jobs sharing a

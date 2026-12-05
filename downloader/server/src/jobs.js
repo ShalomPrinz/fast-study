@@ -32,6 +32,7 @@ export function createJob({
   folder = null,
   fileName = null,
   source = 'other',
+  via = null,
   inRun = false,
   restart = null,
 }) {
@@ -54,6 +55,7 @@ export function createJob({
     // Off the wire: the supersede key, which must not move when `fileName` becomes the saved name.
     requested: fileName,
     source,
+    via,
     // Off the wire: a section-run job is never restartable alone; `restart` re-launches this request from zero.
     inRun,
     restart,
@@ -244,7 +246,7 @@ function liveBytes(job) {
 
 function snapshot(job) {
   const { id, status, course, lecture, kind, media, tool, ref, expectedBytes, startedAt } = job;
-  const { message, code, params, dest, folder, fileName, source, stalled } = job;
+  const { message, code, params, dest, folder, fileName, source, via, stalled } = job;
   return {
     id,
     status,
@@ -262,6 +264,7 @@ function snapshot(job) {
     startedAt,
     stalled,
     source,
+    via,
     message,
     code,
     params,
