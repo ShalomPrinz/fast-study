@@ -29,6 +29,7 @@ import FolderJobList from '@/features/downloads/jobs/FolderJobList'
 import NewView from '@/features/downloads/recordings/NewView'
 import ScopeControls from '@/features/downloads/source/ScopeControls'
 import SectionGroup from '@/features/downloads/recordings/SectionGroup'
+import CourseHome from '@/features/downloads/course-home/CourseHome'
 import PausedRunsBanner from '@/features/downloads/bulk/PausedRunsBanner'
 import DownloadsTabs from '@/features/downloads/tabs/DownloadsTabs'
 import ExtensionGuide from '@/features/extension/ExtensionGuide'
@@ -388,6 +389,15 @@ export default function DownloadsView() {
                   <p className="source-list-failed">
                     <Trans>Courses failed to load.</Trans>
                   </p>
+                )}
+
+                {!chosen && !headCourse && !(loadFailed && !courses.length) && (
+                  <CourseHome
+                    courses={courses}
+                    loaded={loaded || loadFailed}
+                    onPick={pickCourse}
+                    onAdd={() => navigate(ROUTES.addCourse, panelNav)}
+                  />
                 )}
 
                 {chosenCourse && !chosenCourse.source_url && (
