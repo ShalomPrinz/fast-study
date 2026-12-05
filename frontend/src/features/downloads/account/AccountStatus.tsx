@@ -1,5 +1,5 @@
 import Tooltip from '@/shared/components/Tooltip'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
   connectAuth,
@@ -17,6 +17,7 @@ import { useUnreachable } from './useUnreachable'
 import { moodleLocked } from '@/features/downloads/moodle-lock/moodleLock'
 import { foreignSiteName } from '@/features/settings/moodle/moodleSites'
 import { isMoodleBusyError } from '@/services/http'
+import OverflowMenu, { type OverflowAction } from '@/shared/components/OverflowMenu'
 import ConfirmModal from '@/shared/components/ConfirmModal'
 import Icon from '@/shared/components/Icon'
 import { toastFailure } from '@/shared/utils/failure'
@@ -38,8 +39,8 @@ import '@/styles/button.css'
 
 // The university account as a header fact: one chip saying where the session stands, and the one button that
 // can move it — Connect starts the login on the host and the chip follows the service's pushed state, Disconnect
-// drops it.
-export default function AccountStatus() {
+// drops it. `compact` (the Downloads header) folds the chip and its buttons into one chip that opens a menu of them.
+export default function AccountStatus({ compact = false }: { compact?: boolean }) {
   const { t } = useLingui()
   const { status, refresh } = useAuthStatus()
   // Its unverified panel says when the captcha is solved, so the generic solve toast stays quiet meanwhile.
@@ -167,6 +168,89 @@ export default function AccountStatus() {
     )
   }
 
+  // A captcha on screen is solved, a closed one reopened, a passed window retried.
+  const verifyLabel =
+    view.panel === 'window'
+      ? t`I solved the captcha`
+      : view.panel === 'closed'
+        ? t`Open the captcha again`
+        : view.panel === 'ready' || view.panel === 'walled'
+          ? t`Try again`
+          : t`I confirmed, try again`
+
+  const foreignConfirm = confirmNow && foreignName && (
+    <ConfirmModal
+      message={t`You're logged in to ${foreignName}. Connecting here logs you out of it.`}
+      postMessage={t`Connect anyway?`}
+      onConfirm={handleConnect}
+      onCancel={() => setConfirmConnect(false)}
+    />
+  )
+
+  if (compact) {
+    const disconnecting = phase === 'disconnecting'
+    const disconnect: OverflowAction = {
+      label: disconnecting ? t`disconnecting…` : t`Disconnect`,
+      onClick: () => setConfirmDisconnect(true),
+      danger: true,
+      disabled: disconnecting ? { why: t`Disconnecting the account…` } : undefined,
+    }
+    const chip = (tone: string, label: ReactNode, actions: OverflowAction[], extra?: string) => (
+      <OverflowMenu
+        actions={actions}
+        className={`chip chip--${tone} chip--menu`}
+        dataAccount={view.chip}
+        trigger={
+          <>
+            {extra && <span className="account-dot" aria-hidden="true" />}
+            {label}
+            <Icon icon="chevron-down" />
+          </>
+        }
+      />
+    )
+    if (view.chip === 'unverified') {
+      const verifying = phase === 'verifying'
+      const actions: OverflowAction[] = []
+      if (view.panel !== 'solved')
+        actions.push({
+          label: verifyLabel,
+          onClick: handleVerify,
+          disabled:
+            lockedTitle || verifying ? { why: lockedTitle ?? t`Checking the login…` } : undefined,
+        })
+      actions.push(disconnect)
+      return (
+        <>
+          {chip('warn', t`waiting for you to solve the captcha`, actions)}
+          {view.panel && <BlockedPanel panel={view.panel} floating />}
+          {confirmDisconnect && disconnectModal()}
+        </>
+      )
+    }
+    if (view.chip === 'connected') {
+      return (
+        <>
+          {chip('ok', t`Connected`, [disconnect], 'dot')}
+          {confirmDisconnect && disconnectModal()}
+        </>
+      )
+    }
+    const lapsed = view.chip === 'expired'
+    return (
+      <>
+        {chip(lapsed ? 'warn' : 'danger', lapsed ? t`session expired` : t`not connected`, [
+          {
+            label: lapsed ? t`Reconnect` : t`Connect`,
+            onClick: () => (foreignName ? setConfirmConnect(true) : void handleConnect()),
+            disabled: lockedTitle ? { why: lockedTitle } : undefined,
+          },
+        ])}
+        {foreignConfirm}
+      </>
+    )
+  }
+
   if (view.chip === 'unverified') {
     return (
       <>
@@ -182,7 +266,7 @@ export default function AccountStatus() {
               onClick={handleVerify}
               disabled={phase === 'verifying' || locked}
             >
-              {verifyLabel(view.panel)}
+              {verifyLabel}
             </button>
           </Tooltip>
         )}
@@ -231,30 +315,18 @@ export default function AccountStatus() {
           {expired ? t`Reconnect` : t`Connect`}
         </button>
       </Tooltip>
-      {confirmNow && foreignName && (
-        <ConfirmModal
-          message={t`You're logged in to ${foreignName}. Connecting here logs you out of it.`}
-          postMessage={t`Connect anyway?`}
-          onConfirm={handleConnect}
-          onCancel={() => setConfirmConnect(false)}
-        />
-      )}
+      {foreignConfirm}
     </>
   )
 }
 
-// The verify button's label: a captcha on screen is solved, a closed one reopened, a passed window retried.
-function verifyLabel(panel: AccountPanel | null) {
-  if (panel === 'window') return <Trans>I solved the captcha</Trans>
-  if (panel === 'closed') return <Trans>Open the captcha again</Trans>
-  if (panel === 'ready' || panel === 'walled') return <Trans>Try again</Trans>
-  return <Trans>I confirmed, try again</Trans>
-}
-
 // Why the account is not verified yet and what finishes it; the toast says the same in a line, this stays.
-function BlockedPanel({ panel }: { panel: AccountPanel }) {
+function BlockedPanel({ panel, floating }: { panel: AccountPanel; floating?: boolean }) {
   return (
-    <div className="account-panel" role="status">
+    <div
+      className={floating ? 'account-panel account-panel--floating' : 'account-panel'}
+      role="status"
+    >
       <p>
         <Trans>The university is checking the connection.</Trans>
       </p>

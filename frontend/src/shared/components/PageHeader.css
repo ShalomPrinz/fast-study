@@ -127,3 +127,29 @@
     animation-duration: 3.2s;
   }
 }
+
+/* The compact header: title row and one toolbar row, each of fixed height so nothing shifts as the
+   row's contents load. */
+.page-header--compact {
+  padding: var(--space-5) var(--space-8);
+}
+
+.page-header-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 36px;
+}
+
+.page-header--compact .page-header-title {
+  margin-bottom: 0;
+}
+
+.page-header--compact .page-header-actions {
+  margin-inline-start: auto;
+}
+
+.page-header--compact .page-header-secondary {
+  justify-content: flex-start;
+  margin-top: var(--space-4);
+}
