@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement } from 'react'
+import { createElement, type ReactNode } from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent, cleanup, screen } from '@testing-library/react'
 import { i18n } from '@lingui/core'
@@ -49,6 +49,11 @@ vi.mock('@/features/downloads/session/RowEditsContext', async (importOriginal) =
     setName: vi.fn(),
     setKind: vi.fn(),
   }),
+}))
+// The settled chip links into the course; the router itself is not under test.
+vi.mock('react-router-dom', () => ({
+  Link: ({ to, className, children }: { to: string; className: string; children: ReactNode }) =>
+    createElement('a', { href: to, className }, children),
 }))
 // A downloaded video row: its re-download button opens the overwrite confirm.
 const heldAt = { value: false }
@@ -210,53 +215,62 @@ describe('RecordingRow edit lock', () => {
     status,
     ref: 'r',
   })
-  const locked = () =>
-    [...document.querySelectorAll<HTMLButtonElement>('.mode-toggle-btn')]
-      .map((b) => b.disabled)
-      .concat(document.querySelector<HTMLInputElement>('.recording-name-input')!.disabled)
+  // The folded chip is the only way into the kind toggle and the name, so it carries the lock.
+  const locked = () => [
+    document.querySelector<HTMLButtonElement>('.recording-target, .recording-target-edit')!
+      .disabled,
+  ]
 
   it('locks kind and name while the download is pending or running', () => {
     hook.pending = true
     const view = render(tree(false, false))
-    expect(locked()).toEqual([true, true, true])
+    expect(locked()).toEqual([true])
     hook.pending = false
     hook.jobs = [job('running')]
     view.rerender(tree(false, false))
-    expect(locked()).toEqual([true, true, true])
+    expect(locked()).toEqual([true])
   })
 
   it('locks kind and name while a clip retry is pending', () => {
     hook.jobs = [job('error')]
     hook.retryingId = 'j'
     render(tree(false, false))
-    expect(locked()).toEqual([true, true, true])
+    expect(locked()).toEqual([true])
   })
 
-  it('hints why on hover only while locked', async () => {
+  it('hints why on hover while locked', async () => {
     hook.pending = true
     const view = render(tree(false, false))
-    fireEvent.mouseEnter(document.querySelector('.mode-toggle')!)
+    fireEvent.mouseEnter(document.querySelector('.recording-target, .recording-target-edit')!)
     expect((await screen.findByRole('tooltip')).textContent).toBe("Can't change while downloading")
     hook.pending = false
     view.rerender(tree(false, false))
-    expect(screen.queryByRole('tooltip')).toBeNull()
+    // Unlocked, the chip hints what it does instead.
+    expect(screen.queryByText("Can't change while downloading")).toBeNull()
   })
 
-  it('blurring the name field as it locks throws nothing, and its wrapper hints why', async () => {
+  it('folds an open editor away when the download starts', () => {
     const view = render(tree(false, false))
-    const input = document.querySelector<HTMLInputElement>('.recording-name-input')!
-    fireEvent.focus(input)
+    fireEvent.click(document.querySelector('.recording-target, .recording-target-edit')!)
+    expect(document.querySelector('.recording-name-input')).not.toBeNull()
     hook.pending = true
     view.rerender(tree(false, false))
-    expect(() => fireEvent.blur(input)).not.toThrow()
-    await new Promise((r) => setTimeout(r, 50))
-    fireEvent.mouseEnter(document.querySelector('.recording-name-field')!)
-    expect((await screen.findByRole('tooltip')).textContent).toBe("Can't change while downloading")
+    expect(document.querySelector('.recording-name-input')).toBeNull()
+  })
+
+  it('keeps the editor folded after the lock lifts', () => {
+    const view = render(tree(false, false))
+    fireEvent.click(document.querySelector('.recording-target, .recording-target-edit')!)
+    hook.pending = true
+    view.rerender(tree(false, false))
+    hook.pending = false
+    view.rerender(tree(false, false))
+    expect(document.querySelector('.recording-name-input')).toBeNull()
   })
 
   it.each(['done', 'error', 'cancelled'])('unlocks once the job is %s', (status) => {
     hook.jobs = [job(status)]
     render(tree(false, false))
-    expect(locked()).toEqual([false, false, false])
+    expect(locked()).toEqual([false])
   })
 })

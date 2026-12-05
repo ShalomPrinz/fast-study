@@ -10,6 +10,9 @@ import { followRestartedJob } from '@/features/downloads/manual/ManualDownloadsC
 import { restartFailure } from '@/features/downloads/downloadErrors'
 import { stallLatched, stallWho } from './stallNote'
 import { useTimingStats } from '@/shared/hooks/useTimingStats'
+import { etaProgress } from '@/shared/utils/eta'
+import { formatDuration } from '@/shared/utils/format'
+import { useNow } from '@/shared/hooks/useNow'
 import ProgressBar from '@/shared/components/ProgressBar'
 import type { JobProgress, JobState } from '@/shared/contexts/DownloadJobsContext'
 import '@/styles/source-row.css'
@@ -150,8 +153,26 @@ function StallNote({
   )
 }
 
+// A lone running download as one muted line for the row's title line: percent and time left from
+// the same timing stats the bar uses. No estimate yet, or several clips, reads as plain "Downloading…".
+export function JobStatusText({ jobs }: { jobs: readonly JobProgress[] }) {
+  const { t } = useLingui()
+  const job = jobs.length === 1 ? jobs[0] : null
+  const sized = job?.expectedBytes != null
+  const stats = useTimingStats(sized ? job.operation : null, job?.expectedBytes ?? 0)
+  const now = useNow()
+  let text = t`Downloading…`
+  if (job && job.startedAt != null && stats && !('message' in stats)) {
+    const { fillPct, remaining, overflowing } = etaProgress(stats.estimated, job.startedAt, now)
+    text = overflowing
+      ? t`Downloading · taking longer than expected`
+      : t`Downloading · ${Math.floor(fillPct)}% · ${formatDuration(remaining)} left`
+  }
+  return <span className="recording-status-text">{text}</span>
+}
+
 // One bar or per-clip button per job; nothing unless a job runs or the row is split. A lone job
-// retries from the main row button.
+// shows its progress on the row's title line, so only a stall note is left; it retries from the main row button.
 export default function RecordingJobList({
   jobs,
   split,
@@ -165,6 +186,15 @@ export default function RecordingJobList({
   lockedTitle?: string
   onClipAction: (job: JobProgress) => void
 }) {
+  if (jobs.length === 1) {
+    const [job] = jobs
+    if (job.status !== 'running' || !stallLatched(job)) return null
+    return (
+      <div className="recording-progress-list">
+        <StallNote id={job.id} title={job.title} source={job.source} />
+      </div>
+    )
+  }
   if (!(jobs.length > 1 || jobs.some((j) => j.status === 'running'))) return null
   return (
     <div className="recording-progress-list">

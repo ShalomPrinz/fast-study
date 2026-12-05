@@ -69,6 +69,10 @@ re-triggers just that clip; a done clip confirms overwrite first), and the main 
 non-clickable status label so it can never overwrite the whole row. A lone job retries from the main
 button.
 
+A running row's **Cancel** (`rows/useCancelJobs`) calls `cancelJob` on each of its running or queued jobs, so it also ends one job of a
+section run: that job reads `cancelled` in the run's summary and the run walks on. A lone job's progress and ETA sit on the row's title line
+(`JobStatusText`); only a stall note is left beneath.
+
 ## Stalled downloads
 
 `/jobs` carries `stalled` (running, no new bytes for 30 s; false again when bytes flow) and `source`
