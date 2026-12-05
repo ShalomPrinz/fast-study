@@ -2,7 +2,7 @@
 // and opened by name.
 import fs from 'node:fs';
 import { DATABASE, saveSettings } from '../lib/api.mjs';
-import { loadRecordings, recordingCard } from '../lib/downloads.mjs';
+import { loadRecordings, openEditor, recordingCard } from '../lib/downloads.mjs';
 import { test, expect, harness, openCourseSwitcher, reseed, reset } from './fixtures.mjs';
 
 const COURSE = 'hb-dl';
@@ -52,6 +52,7 @@ test('assignments are listed by section, downloaded into the tree and opened by 
   // Download both files of the first assignment.
   for (const file of FIRST.files) {
     const card = rowOf(page, FIRST, file);
+    await openEditor(card);
     await expect(card.getByLabel('Assignment')).toHaveValue(FIRST.name);
     await card.locator('.recording-download-btn').click();
     await expect(card.getByText('In course')).toBeVisible({ timeout: 15_000 });

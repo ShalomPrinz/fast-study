@@ -43,6 +43,15 @@ export async function showRecording(page, title) {
   throw new Error(`no recording titled "${title}" in the loaded list`);
 }
 
+/** Unfold `card`'s target editor (the chip, or the pencil of a done row); a no-op when it is already open. */
+export async function openEditor(card) {
+  const input = card.locator('.recording-name-input');
+  if (await input.isVisible()) return card;
+  await card.locator('.recording-target, .recording-target-edit').click();
+  await input.waitFor();
+  return card;
+}
+
 /** Load `course`'s recordings and press Download on the row titled `title`; → its card. */
 export async function downloadRecording(page, course, title) {
   await loadRecordings(page, course);
