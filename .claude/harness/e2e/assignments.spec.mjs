@@ -36,7 +36,6 @@ test('assignments are listed by section, downloaded into the tree and opened by 
 }) => {
   test.setTimeout(90_000);
   await loadRecordings(page, COURSE);
-  await page.locator('.recordings-panel .mode-toggle-btn', { hasText: 'Assignments' }).click();
 
   // Each assignment's files sit under the section of the module that holds it.
   for (const assignment of [FIRST, SECOND]) {
@@ -47,7 +46,12 @@ test('assignments are listed by section, downloaded into the tree and opened by 
       ).toHaveCount(1);
     }
   }
-  await expect(page.locator('.recording-card')).toHaveCount(3);
+  await expect(
+    page
+      .locator('.new-media')
+      .filter({ has: page.locator('.new-media-title', { hasText: /^Assignments/ }) })
+      .locator('.recording-card'),
+  ).toHaveCount(3);
 
   // Download both files of the first assignment.
   for (const file of FIRST.files) {

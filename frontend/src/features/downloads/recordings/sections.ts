@@ -102,11 +102,6 @@ export function leafCount(items: Item[], childrenOf: (ref: string) => Item[] | n
   )
 }
 
-// Unknown is the only segment hidden when empty: most courses have no Drive rows at all.
-export function showsMediaSegment(media: Media, count: number): boolean {
-  return media !== 'unknown' || count > 0
-}
-
 // Which kind of collapsible group a header heads, and the stable-selector prefix each one carries.
 export type GroupScope = 'section' | 'playlist' | 'course'
 

@@ -2,9 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Link, Navigate, useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { ResolvedMediaContext } from '@/features/downloads/session/ResolvedMediaContext'
-import ModeToggle from '@/shared/components/ModeToggle'
-import type { ModeConfig } from '@/shared/components/ModeToggle'
-import type { Media } from '@/services/autoDownloader'
 import type { Course } from '@/types'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import PageHeader, { PageHeaderDot } from '@/shared/components/PageHeader'
@@ -23,27 +20,19 @@ import { moodleLocked } from '@/features/downloads/moodle-lock/moodleLock'
 import Tooltip from '@/shared/components/Tooltip'
 import { moodleBusyMessage } from './downloadErrors'
 import ManualDownload from '@/features/downloads/manual/ManualDownload'
-import MediaNote from '@/features/downloads/media-note/MediaNote'
 import RecordingsSkeleton from '@/features/downloads/recordings/RecordingsSkeleton'
 import FolderJobList from '@/features/downloads/jobs/FolderJobList'
-import NewView from '@/features/downloads/recordings/NewView'
-import ScopeControls from '@/features/downloads/source/ScopeControls'
-import SectionGroup from '@/features/downloads/recordings/SectionGroup'
+import RecordingsPanel from '@/features/downloads/recordings/RecordingsPanel'
 import CourseHome from '@/features/downloads/course-home/CourseHome'
-import PausedRunsBanner from '@/features/downloads/bulk/PausedRunsBanner'
 import DownloadsTabs from '@/features/downloads/tabs/DownloadsTabs'
 import ExtensionGuide from '@/features/extension/ExtensionGuide'
 import BrowserSwitch from '@/features/extension/BrowserSwitch'
 import { readBrowser, saveBrowser, type Browser } from '@/features/extension/browsers'
 import { usePickerLoading } from '@/features/downloads/course-picker/usePickerLoading'
 import { useDownloadsTab } from '@/features/downloads/tabs/useDownloadsTab'
+import type { Media } from '@/services/autoDownloader'
 import type { Scope } from '@/features/downloads/source/scope'
-import { MEDIA_KEY, readScope, writeScope } from '@/features/downloads/source/scope'
-import {
-  groupSections,
-  sectionId,
-  showsMediaSegment,
-} from '@/features/downloads/recordings/sections'
+import { readMediaFilter, readScope, writeScope } from '@/features/downloads/source/scope'
 import {
   RowEditsDispatchContext,
   RowEditsStateContext,
@@ -190,49 +179,9 @@ export default function DownloadsView() {
     setScope(next)
     writeScope(next)
   }
-  // A paused section run's prompt lives in All, so open it on that run's media.
-  function showAll(media: Media) {
-    try {
-      localStorage.setItem(MEDIA_KEY, media)
-    } catch {
-      // Storage blocked: All opens on its last media.
-    }
-    chooseScope('all')
-  }
-
-  const countOf = (media: Media) => items.filter((i) => i.media === media).length
-
-  // Order matters: it drives the segment order and the default side (videos).
-  const allMediaModes: Record<Media, ModeConfig> = {
-    video: { label: t`Videos`, count: countOf('video'), icon: 'lecture' },
-    material: { label: t`Materials`, count: countOf('material'), icon: 'file' },
-    assignment: {
-      label: t`Assignments`,
-      count: countOf('assignment'),
-      icon: 'document',
-    },
-    unknown: { label: t`Unknown`, count: countOf('unknown'), icon: 'question' },
-  }
-  const mediaModes = Object.fromEntries(
-    Object.entries(allMediaModes).filter(([media, { count }]) =>
-      showsMediaSegment(media as Media, count ?? 0),
-    ),
-  ) as Partial<Record<Media, ModeConfig>>
-
-  const emptyState: Record<Media, string> = {
-    video: t`No recordings found.`,
-    material: t`No materials found.`,
-    assignment: t`No assignments found.`,
-    unknown: t`No files of unknown type found.`,
-  }
-
-  // The skeleton cannot know the new course's segments: Videos, Materials and Assignments always show,
-  // so the stored side stands in unless it is Unknown, which appears only with content.
-  const storedMedia = localStorage.getItem(MEDIA_KEY)
+  // The skeleton cannot know the new course's types: it stands in with the first chosen media's layout.
   const skeletonMedia: Media =
-    storedMedia && storedMedia !== 'unknown' && storedMedia in allMediaModes
-      ? (storedMedia as Media)
-      : 'video'
+    (['video', 'material', 'assignment'] as const).find((m) => readMediaFilter().has(m)) ?? 'video'
 
   // Why a pick shows no recordings while discovery is barred; a loading course shows the skeleton instead.
   // Not above a failure of this very course: the error already says it, and a note that lapses with the
@@ -411,14 +360,7 @@ export default function DownloadsView() {
                   <RecordingsHead selected={headCourse} count={selected ? items.length : null} />
                 )}
 
-                {pending && (
-                  <RecordingsSkeleton
-                    name={name}
-                    media={skeletonMedia}
-                    scope={scope}
-                    fresh={!courses.find((c) => c.name === name)?.skipped?.length}
-                  />
-                )}
+                {pending && <RecordingsSkeleton name={name} media={skeletonMedia} scope={scope} />}
 
                 {!pending && failed && (
                   <div className="recordings-error" role="alert">
@@ -443,76 +385,17 @@ export default function DownloadsView() {
                 {selected && (
                   <>
                     <div className="recordings-panel">
-                      <button className="recordings-close" onClick={close} aria-label={t`Close`}>
-                        ×
-                      </button>
                       <RowEditsDispatchContext.Provider value={dispatch}>
                         <RowEditsStateContext.Provider value={edits}>
                           <RowLocksContext.Provider value={locks}>
-                            {scope === 'new' ? (
-                              <>
-                                <ScopeControls scope={scope} onScope={chooseScope} />
-                                <NewView
-                                  key={loadKey}
-                                  course={selected}
-                                  items={items}
-                                  onReconnect={reconnectHint}
-                                  onShowAll={showAll}
-                                />
-                              </>
-                            ) : (
-                              <ModeToggle
-                                modes={mediaModes}
-                                storageKey={MEDIA_KEY}
-                                className="mode-toggle--cards"
-                                wrap={(cards) => (
-                                  <ScopeControls
-                                    scope={scope}
-                                    onScope={chooseScope}
-                                    cards={cards}
-                                  />
-                                )}
-                              >
-                                {(media, selectMedia) => {
-                                  const sections = groupSections(items, media)
-                                  return (
-                                    <>
-                                      <MediaNote media={media} />
-                                      <PausedRunsBanner
-                                        course={selected}
-                                        media={media}
-                                        onSelectMedia={selectMedia}
-                                        onShowNew={() => chooseScope('new')}
-                                      />
-                                      {!sections.length ? (
-                                        <div className="recordings-status">{emptyState[media]}</div>
-                                      ) : (
-                                        sections.map((section) => {
-                                          // No run identity for the synthetic bucket: an id would collide
-                                          // with a real heading spelled the same — see docs/DOWNLOADS.md.
-                                          const id = section.synthetic
-                                            ? null
-                                            : sectionId(selected, media, section.title)
-                                          // The pile is per course and media too; one colon never matches a
-                                          // run id, which always has two.
-                                          const key = id ?? `${selected}:${media}`
-                                          return (
-                                            <SectionGroup
-                                              key={key}
-                                              collapseKey={key}
-                                              section={{ ...section, id }}
-                                              items={section.items}
-                                              course={selected}
-                                              onReconnect={reconnectHint}
-                                            />
-                                          )
-                                        })
-                                      )}
-                                    </>
-                                  )
-                                }}
-                              </ModeToggle>
-                            )}
+                            <RecordingsPanel
+                              key={loadKey}
+                              course={selected}
+                              items={items}
+                              scope={scope}
+                              onScope={chooseScope}
+                              onReconnect={reconnectHint}
+                            />
                           </RowLocksContext.Provider>
                         </RowEditsStateContext.Provider>
                       </RowEditsDispatchContext.Provider>

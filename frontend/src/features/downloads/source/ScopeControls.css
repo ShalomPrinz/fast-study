@@ -1,64 +1,79 @@
-/* One row, centred in the panel's middle track: the two groups sit apart without reaching the edges. */
-.recordings-panel > .downloads-controls {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: center;
+/* One wrapping row: the switch, a divider, the media chips, then the name filter pushed to the end. */
+.downloads-controls {
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: var(--space-6) var(--space-8);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
 }
 
-.downloads-control {
-  display: flex;
-  flex-direction: column;
+.downloads-controls-divider {
+  align-self: stretch;
+  inline-size: 1px;
+  margin-block: var(--space-1);
+  background: var(--line);
+}
+
+.downloads-chip {
+  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.downloads-control-caption {
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
   font-size: var(--fs-meta);
   font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+}
+
+.downloads-chip:hover {
+  border-color: var(--accent-line);
+  color: var(--text);
+}
+
+.downloads-chip:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+}
+
+.downloads-chip.downloads-chip--on {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.downloads-chip-count {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--text-3);
 }
 
-/* Each segment keeps its words on one line; the switch stays compact beside the cards. */
-.downloads-scope-switch.mode-toggle--light {
-  align-self: center;
+.downloads-chip--on .downloads-chip-count {
+  color: var(--accent-ink);
 }
 
-/* The content-type slot is one box in both scopes, so the row never resizes on a scope switch. */
-.downloads-controls {
-  --types-inline-size: calc(var(--space-8) * 12 + var(--space-3) * 3);
-  --types-block-size: calc(var(--space-8) + var(--space-7) + var(--space-1));
-}
-
-.downloads-control--types {
-  inline-size: var(--types-inline-size);
+.downloads-name-filter {
+  flex: 1 1 12rem;
   min-inline-size: 0;
+  max-inline-size: 18rem;
+  margin-inline-start: auto;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--control-line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-meta);
 }
 
-.downloads-types-note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 100%;
-  min-block-size: var(--types-block-size);
-  margin: 0;
-  font-size: var(--fs-row);
-  color: var(--text-3);
-}
-
-.downloads-controls .mode-toggle.mode-toggle--cards {
-  inline-size: 100%;
-  grid-auto-columns: minmax(0, 1fr);
-}
-
-.downloads-controls .mode-toggle--cards .mode-toggle-btn {
-  min-block-size: var(--types-block-size);
-  min-inline-size: 0;
-  padding-inline: var(--space-4);
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-align: center;
+.downloads-name-filter:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 1px;
 }

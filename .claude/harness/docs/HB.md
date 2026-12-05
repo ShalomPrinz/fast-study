@@ -64,7 +64,7 @@ a row auto/ flags `moodle` locks, so a zoom row's passcode Submit never does; a 
 overwrite confirm on the videostream row does.
 
 `download` drives the `main` session (or `--browser TAG`) through `lib/downloads.mjs`, the helpers
-the specs import: Downloads → University, the course picked in the `#course-source` combobox (exact name; it loads at once), the segment holding the title, its
+the specs import: Downloads → University, the course picked in the `#course-source` combobox (exact name; it loads at once), the media and scope holding the title, its
 Download. `pick-course <course>` stops after the pick. An overwrite confirm or a passcode prompt it opens is left for the next action.
 
 `kill` ends one service's whole recorded process group, the server with the `uv`/`npm` parent

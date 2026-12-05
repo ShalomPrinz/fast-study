@@ -16,7 +16,6 @@ import {
   runSectionKey,
   sectionId,
   sectionTitle,
-  showsMediaSegment,
 } from './sections'
 
 function item(
@@ -237,18 +236,6 @@ describe('leafCount', () => {
   })
 })
 
-describe('showsMediaSegment', () => {
-  it('hides Unknown only while it is empty', () => {
-    expect(showsMediaSegment('unknown', 0)).toBe(false)
-    expect(showsMediaSegment('unknown', 2)).toBe(true)
-  })
-
-  it('always shows Videos and Materials', () => {
-    expect(showsMediaSegment('video', 0)).toBe(true)
-    expect(showsMediaSegment('material', 0)).toBe(true)
-  })
-})
-
 describe('groupSections with the Sidebar sentinel', () => {
   it('keeps it a real, non-synthetic section of its own', () => {
     const items = [item('a', 'Week 1'), item('b', SIDEBAR_SECTION), item('c', '')]
@@ -280,10 +267,6 @@ describe('groupSections with assignment items', () => {
   it('keys a run per course and media, and parses it back', () => {
     const id = sectionId('Algebra', 'assignment', 'Week 1')
     expect(parseSectionId(id)).toEqual({ course: 'Algebra', media: 'assignment', title: 'Week 1' })
-  })
-
-  it('shows the Assignments segment even while empty', () => {
-    expect(showsMediaSegment('assignment', 0)).toBe(true)
   })
 })
 
