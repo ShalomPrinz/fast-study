@@ -1,4 +1,4 @@
-import type { MergedPdf, RunError, RunnerStatus } from '@/types'
+import type { InFlightEntry, MergedPdf, RunError, RunnerStatus } from '@/types'
 import { inFlightKey, parseInFlightKey } from '@/shared/utils/inFlightKey'
 
 /** Where a merged PDF's run stands: another merge of the course holds the lock (`waiting`), it is `running`, or it `failed`. */
@@ -48,4 +48,20 @@ export function mergedRows(
     ...fresh.map((name) => ({ name, item: null, run: runOf(status, course, name) })),
     ...items.map((item) => ({ name: item.name, item, run: runOf(status, course, item.name) })),
   ]
+}
+
+export type SummaryChip = 'summarizing' | 'summarized' | 'outdated'
+
+/** The summary chip a row shows: a `merged_summary` run on it outranks the stored summary, which is `outdated` once older than the merge. */
+export function summaryChip(
+  course: string,
+  item: MergedPdf,
+  inFlight: InFlightEntry[],
+): SummaryChip | null {
+  const running = inFlight.some(
+    (e) => e.kind === 'merged_summary' && e.course === course && e.lecture === item.name,
+  )
+  if (running) return 'summarizing'
+  if (!item.summaryPdf) return null
+  return item.summaryStale ? 'outdated' : 'summarized'
 }

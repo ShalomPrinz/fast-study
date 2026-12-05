@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { InFlightEntry, MergedPdf, RunError, RunnerStatus } from '@/types'
-import { mergedRows } from './mergedRows'
+import { mergedRows, summaryChip } from './mergedRows'
 
 const item = (name: string): MergedPdf => ({
   name,
@@ -94,5 +94,33 @@ describe('mergedRows run size', () => {
     expect(mergedRows('C', [], status([{ ...run('a'), size: null }]))[0].run).toMatchObject({
       size: null,
     })
+  })
+})
+
+describe('summaryChip', () => {
+  const summarizing = (name: string, course = 'C'): InFlightEntry => ({
+    ...run(name, false, course),
+    kind: 'merged_summary',
+    step: 'summarize',
+  })
+  const done = { ...item('a'), summaryPdf: true, summaryMtime: 5 }
+
+  it('is null with no summary and no run', () => {
+    expect(summaryChip('C', item('a'), [])).toBeNull()
+  })
+  it('is summarized for a current summary, outdated for a stale one', () => {
+    expect(summaryChip('C', done, [])).toBe('summarized')
+    expect(summaryChip('C', { ...done, summaryStale: true }, [])).toBe('outdated')
+  })
+  it('lets a running summary outrank the stored one', () => {
+    expect(summaryChip('C', { ...done, summaryStale: true }, [summarizing('a')])).toBe(
+      'summarizing',
+    )
+    expect(summaryChip('C', item('a'), [summarizing('a')])).toBe('summarizing')
+  })
+  it("ignores another merge's, another course's and a plain merge run", () => {
+    expect(summaryChip('C', done, [summarizing('b'), summarizing('a', 'D'), run('a')])).toBe(
+      'summarized',
+    )
   })
 })

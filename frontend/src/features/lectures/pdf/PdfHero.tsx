@@ -3,12 +3,9 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import { Document, Page, pdfjs } from 'react-pdf'
 import Icon from '@/shared/components/Icon'
 import { secretHeaders } from '@/services/runtime'
-import { canOpenWith, openLectureFile, openLectureFileWith } from '@/services/open'
-import { fileUrl } from '@/services/database'
-import { cacheBustedUrl } from './pdfUrl'
+import { canOpenWith } from '@/services/open'
 import { snapTransform, snapWidth, zoomCrop } from './pdfSnap'
 import { heroPhase, skeletonHeight } from './pdfSkeleton'
-import type { Kind } from '@/types'
 import './PdfHero.css'
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -24,16 +21,18 @@ const PREVIEW_ZOOM = 1.15
 const MIN_VISIBLE = 160
 
 interface Props {
-  course: string
-  lecture: string
-  kind?: Kind
-  pdfMtime: number | null
+  /** The PDF's URL, already cache-busted by the caller (`cacheBustedUrl`). */
+  src: string
+  /** The file name shown in the strip. */
+  name: string
+  onOpen: () => void
+  /** Shown as "Choose app" where the OS can; omit for no such action. */
+  onOpenWith?: () => void
 }
 
-// A finished lecture's lead: page 1 of the summary PDF as a still, and the ways to open the whole.
-export default function PdfHero({ course, lecture, kind, pdfMtime }: Props) {
+// A finished summary's lead: page 1 of its PDF as a still, and the ways to open the whole.
+export default function PdfHero({ src: url, name, onOpen: open, onOpenWith }: Props) {
   const { t } = useLingui()
-  const url = cacheBustedUrl(fileUrl(course, lecture, 'summary.pdf', kind), pdfMtime)
   // A failed load belongs to one url; a new lecture or regenerated PDF gets a fresh try.
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const failed = failedUrl === url
@@ -42,7 +41,6 @@ export default function PdfHero({ course, lecture, kind, pdfMtime }: Props) {
   const phase = heroPhase(failed, renderedUrl === url)
   // react-pdf compares `file` by identity, so a fresh literal would re-fetch on every render.
   const file = useMemo(() => ({ url, httpHeaders: secretHeaders() }), [url])
-  const open = () => openLectureFile(course, lecture, 'summary.pdf', kind)
   // The page renders at the column's measured width so it stays crisp; height follows the aspect ratio.
   const thumbRef = useRef<HTMLButtonElement>(null)
   const [width, setWidth] = useState(0)
@@ -118,7 +116,8 @@ export default function PdfHero({ course, lecture, kind, pdfMtime }: Props) {
     const thumb = thumbRef.current
     const scroller = thumb?.closest<HTMLElement>('.page-body')
     const column = thumb?.closest<HTMLElement>('.page-column')
-    const split = thumb?.closest<HTMLElement>('.lecture-split')
+    // Outside the lecture layout the column itself is the container, so nothing renders "under" the thumbnail but its own trailing space.
+    const split = thumb?.closest<HTMLElement>('.lecture-split') ?? column
     if (!thumb || !scroller || !column || !split) return
     const measure = () => {
       const cs = getComputedStyle(scroller)
@@ -163,13 +162,10 @@ export default function PdfHero({ course, lecture, kind, pdfMtime }: Props) {
   return (
     <section className="pdf-hero" data-testid="pdf-hero">
       <div className="pdf-hero-strip">
-        <span className="pdf-hero-name">summary.pdf</span>
+        <span className="pdf-hero-name">{name}</span>
         <div className="pdf-hero-actions">
-          {canOpenWith() && (
-            <button
-              className="pdf-hero-link"
-              onClick={() => openLectureFileWith(course, lecture, 'summary.pdf', kind)}
-            >
+          {onOpenWith && canOpenWith() && (
+            <button className="pdf-hero-link" onClick={onOpenWith}>
               <Trans>Choose app</Trans>
             </button>
           )}

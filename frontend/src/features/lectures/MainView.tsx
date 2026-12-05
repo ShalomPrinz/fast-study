@@ -7,8 +7,9 @@ import { useNavigate } from 'react-router-dom'
 import type { Step, FileName, MaterialInfo } from '@/types'
 import { serviceErrorText } from '@/shared/i18n/serviceErrors'
 import ServiceError from '@/shared/components/ServiceError'
-import { deleteFile, deleteMaterial, fetchSummaryContent } from '@/services/database'
-import { openLectureFile, openExternalUrl } from '@/services/open'
+import { deleteFile, deleteMaterial, fetchSummaryContent, fileUrl } from '@/services/database'
+import { openLectureFile, openLectureFileWith, openExternalUrl } from '@/services/open'
+import { cacheBustedUrl } from '@/features/lectures/pdf/pdfUrl'
 import { runStep, runPipeline, runFigures, cancelRetry, runRetryNow } from '@/services/backend'
 import { useRemoteInflightState } from '@/features/lectures/pipeline/useRemoteInflightState'
 import { useCompactHeaderActions } from './useCompactHeaderActions'
@@ -669,10 +670,13 @@ To start, reply with a single sentence â€” "What do you want to learn first?" â€
             {showsPdfHero(files, driveEnabled) && (
               <div className="lecture-split-pdf">
                 <PdfHero
-                  course={course}
-                  lecture={lecture}
-                  kind={kind}
-                  pdfMtime={files['summary.pdf'].mtime}
+                  src={cacheBustedUrl(
+                    fileUrl(course, lecture, 'summary.pdf', kind),
+                    files['summary.pdf'].mtime,
+                  )}
+                  name="summary.pdf"
+                  onOpen={() => openLectureFile(course, lecture, 'summary.pdf', kind)}
+                  onOpenWith={() => openLectureFileWith(course, lecture, 'summary.pdf', kind)}
                 />
               </div>
             )}

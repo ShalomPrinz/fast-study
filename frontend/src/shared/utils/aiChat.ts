@@ -30,6 +30,16 @@ export function clipboardText(
   return `${prompt}\n\n<lecture course="${attr(course)}" title="${attr(lecture)}">\n${summary}\n</lecture>`
 }
 
+/** The prompt, a blank line, then the merged summaries wrapped in a `<merged>` tag naming the course and title. */
+export function mergedClipboardText(
+  prompt: string,
+  course: string,
+  title: string,
+  content: string,
+): string {
+  return `${prompt}\n\n<merged course="${attr(course)}" title="${attr(title)}">\n${content}\n</merged>`
+}
+
 /** Whether any guide exists; without one the AI has no way to know the assignment's questions. */
 export function hasAssignmentGuides(docs: { intuition: unknown; solution: unknown }): boolean {
   return docs.intuition !== null || docs.solution !== null

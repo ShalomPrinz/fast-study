@@ -3,6 +3,7 @@ export const ROUTES = {
   overview: '/course/:course/overview',
   merged: '/course/:course/merged',
   mergedNew: '/course/:course/merged/new',
+  mergedPdf: '/course/:course/merged/:name',
   assignment: '/course/:course/assignment/:assignment',
   assignmentEditor: '/course/:course/assignment/:assignment/edit/:doc',
   lecture: '/:course/:lecture',

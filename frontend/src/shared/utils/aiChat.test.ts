@@ -3,6 +3,7 @@ import {
   AI_PROVIDERS,
   assignmentClipboardText,
   clipboardText,
+  mergedClipboardText,
   hasAssignmentGuides,
   toAiProvider,
 } from './aiChat'
@@ -17,6 +18,14 @@ describe('clipboardText', () => {
   it("replaces double quotes in the course and lecture names with ' so the tag stays well-formed", () => {
     expect(clipboardText('P', 'תשפ"ה', 'say "hi"', 'a "quoted" summary')).toBe(
       'P\n\n<lecture course="תשפ\'ה" title="say \'hi\'">\na "quoted" summary\n</lecture>',
+    )
+  })
+})
+
+describe('mergedClipboardText', () => {
+  it('wraps the content in a merged tag, quotes in names become apostrophes', () => {
+    expect(mergedClipboardText('P', 'תשפ"ה', 'say "hi"', '# A\nbody')).toBe(
+      'P\n\n<merged course="תשפ\'ה" title="say \'hi\'">\n# A\nbody\n</merged>',
     )
   })
 })

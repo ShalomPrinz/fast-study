@@ -5,6 +5,7 @@ import {
   assignmentGeneratedUrl,
   materialUrl,
   mergedPdfUrl,
+  mergedSummaryPdfUrl,
   overviewFileUrl,
 } from './database'
 import { runtimeBridge, type OpenTarget } from './runtime'
@@ -93,6 +94,18 @@ export async function openMergedPdfWith(course: string, name: string): Promise<v
   const fileWith = runtimeBridge()?.open?.fileWith
   if (!fileWith) return
   await openFile(fileWith({ course, merged: name }))
+}
+
+/** A merged PDF's summary PDF: the OS default app packaged, a new tab in browser dev. */
+export async function openMergedSummaryPdf(course: string, name: string): Promise<void> {
+  await openTarget({ course, merged: name, summary: true }, mergedSummaryPdfUrl(course, name))
+}
+
+/** The OS's "Open with…" picker for a merged PDF's summary PDF; callers gate on `canOpenWith`. */
+export async function openMergedSummaryPdfWith(course: string, name: string): Promise<void> {
+  const fileWith = runtimeBridge()?.open?.fileWith
+  if (!fileWith) return
+  await openFile(fileWith({ course, merged: name, summary: true }))
 }
 
 /** An http(s) link; the bridge refuses and reports anything else. Call from `onClick` with

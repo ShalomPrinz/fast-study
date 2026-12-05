@@ -1,15 +1,14 @@
 import { useLingui } from '@lingui/react/macro'
-import { useNavigate } from 'react-router-dom'
-import { canOpenWith, openMergedPdf, openMergedPdfWith } from '@/services/open'
+import { Link } from 'react-router-dom'
 import { formatDateTime } from '@/shared/utils/format'
-import { mergedNewRoute } from '@/shared/utils/url'
+import { mergedItemRoute } from '@/shared/utils/url'
+import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useTimingStats } from '@/shared/hooks/useTimingStats'
 import ProgressBar from '@/shared/components/ProgressBar'
 import ServiceError from '@/shared/components/ServiceError'
 import StatusNode, { type StatusNodeState } from '@/shared/components/StatusNode'
-import OpenWithMenu from '@/features/lectures/materials/OpenWithMenu'
-import type { MergedPrefill } from '../types'
-import type { MergedRow } from './mergedRows'
+import '@/styles/chip.css'
+import { summaryChip, type MergedRow } from './mergedRows'
 import './MergedRow.css'
 
 const NODE: Record<MergedRow['run']['state'], StatusNodeState> = {
@@ -23,23 +22,17 @@ const NODE: Record<MergedRow['run']['state'], StatusNodeState> = {
 // A first creation has no stored entry, so it shows the file name and its run alone.
 export default function MergedRowView({ course, row }: { course: string; row: MergedRow }) {
   const { t } = useLingui()
-  const navigate = useNavigate()
+  const { status } = useRunnerStatus()
   const { item, run } = row
   // No stats lookup until the backend reports the merge's size, so the bar shows no ETA rather than a wrong one.
   const size = run.state === 'running' ? run.size : null
   const stats = useTimingStats(size === null ? null : 'merge_pdf', size ?? 0)
 
-  function recreate() {
-    if (!item) return
-    const prefill: MergedPrefill = {
-      title: item.title,
-      parts: item.parts.map(({ name, kind }) => ({ name, kind })),
-    }
-    navigate(mergedNewRoute(course), { state: prefill })
-  }
+  const chip = item ? summaryChip(course, item, status?.inFlight ?? []) : null
+  const className = `pipeline-row merged-row merged-row--${run.state}`
 
-  return (
-    <div className={`pipeline-row merged-row merged-row--${run.state}`}>
+  const content = (
+    <>
       <StatusNode state={NODE[run.state]} />
       <div className="pipeline-row-body">
         <div className="merged-row-title" dir="auto">
@@ -70,20 +63,18 @@ export default function MergedRowView({ course, row }: { course: string; row: Me
           </p>
         )}
       </div>
+      {chip === 'summarizing' && <span className="chip chip--accent">{t`Summarizing`}</span>}
+      {chip === 'summarized' && <span className="chip chip--ok">{t`Summarized`}</span>}
+      {chip === 'outdated' && <span className="chip chip--warn">{t`Summary out of date`}</span>}
       {item?.stale && <span className="chip chip--warn">{t`Newer version available`}</span>}
-      {item && (
-        <div className="merged-row-actions">
-          <button className="btn btn--ghost" onClick={() => void openMergedPdf(course, item.name)}>
-            {t`Open`}
-          </button>
-          {canOpenWith() && (
-            <OpenWithMenu onOpenWith={() => void openMergedPdfWith(course, item.name)} />
-          )}
-          <button className="btn btn--ghost" onClick={recreate}>
-            {t`Re-create`}
-          </button>
-        </div>
-      )}
-    </div>
+    </>
+  )
+
+  return item ? (
+    <Link className={`${className} merged-row--link`} to={mergedItemRoute(course, item.name)}>
+      {content}
+    </Link>
+  ) : (
+    <div className={className}>{content}</div>
   )
 }

@@ -64,6 +64,11 @@ export function mergedNewRoute(course: string): string {
   return `${mergedRoute(course)}/new`
 }
 
+// One merged PDF's page, by its `MergedPdf.name`.
+export function mergedItemRoute(course: string, name: string): string {
+  return path`/course/${course}/merged/${name}`
+}
+
 // API path for a course's merged PDFs: `/courses/{c}/merged`. Already encoded — don't re-`path` it.
 export function mergedBase(course: string): string {
   return path`/courses/${course}/merged`

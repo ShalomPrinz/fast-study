@@ -418,6 +418,27 @@ export async function fetchMergedPdfs(course: string): Promise<MergedPdf[]> {
   }))
 }
 
+// A merged PDF's summary PDF, for the browser-dev new tab and the page's preview; callers cache-bust with `summaryMtime`.
+export function mergedSummaryPdfUrl(course: string, name: string): string {
+  return database.url(mergedBase(course) + path`/${name}/summary/pdf`)
+}
+
+async function fetchText(route: string): Promise<string> {
+  const res = await database.send(route, 'GET')
+  if (!res.ok) throw await failureError(res)
+  return res.text()
+}
+
+/** A merge's Markdown snapshot (its parts' summaries, in order). */
+export function fetchMergedMarkdown(course: string, name: string): Promise<string> {
+  return fetchText(mergedBase(course) + path`/${name}/markdown`)
+}
+
+/** A merge's generated summary Markdown. */
+export function fetchMergedSummaryMarkdown(course: string, name: string): Promise<string> {
+  return fetchText(mergedBase(course) + path`/${name}/summary/markdown`)
+}
+
 // A merged PDF by its file name, for the browser-dev new tab; packaged opens go through the bridge.
 export function mergedPdfUrl(course: string, name: string): string {
   return database.url(mergedBase(course) + path`/${name}/pdf`)

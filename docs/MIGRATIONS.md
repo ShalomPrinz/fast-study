@@ -121,3 +121,15 @@ one-line comment pointing at this file.
 - **Remove when:** the latest release carries `FastStudy-mac-arm64.dmg` — `publish.yml` requires it
   on every release, so the first macOS release makes the gate permanently idle. Delete the gate and
   the markers, keep the dmg size read in `stamp.sh`, and re-run prettier on both pages.
+
+## Merges without a Markdown snapshot
+
+- **Code:** `frontend/src/features/merged-pdfs/`, the disabled Summarize button and the Merged box's
+  disabled Study with AI on the merge page, with their "re-create the merge" tooltips, keyed on the
+  entry's `has_markdown` being false.
+- **Old state:** a merge made before merges saved `overview/merged/{name}.md` has only its PDF and
+  meta entry, so there is no Markdown to summarize.
+- **What it does:** shows both controls disabled with a tooltip telling the user to re-create the merge,
+  which writes the snapshot. No Markdown is built on the fly.
+- **Remove when:** every user's pre-feature merges have been re-created, or are no longer listed.
+  After removal such a merge's Summarize answers the backend's coded 409 instead of a tooltip.
