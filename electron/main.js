@@ -32,7 +32,7 @@ const windowState = require('./windowState');
 const { bundlePath } = require('./macUpdate');
 const { offerMove } = require('./macMove');
 const { adoptHandoff: adoptReceived, receive } = require('./macHandoff');
-const { dataFilePath, openDataFileWith, revealDataFile } = require('./dataFiles');
+const { dataFilePath, openDataFileWith, revealDataFile, revealPath } = require('./dataFiles');
 const {
   registerHost,
   registerHostMac,
@@ -836,6 +836,9 @@ function createWindow(checks) {
   );
   ipcMain.handle('faststudy:open-reveal', (event, target) =>
     revealDataFile(target, { url: serviceUrls.database, secret: SECRET }, shell.showItemInFolder),
+  );
+  ipcMain.handle('faststudy:open-reveal-path', (event, path) =>
+    revealPath(path, shell.showItemInFolder),
   );
   ipcMain.handle('faststudy:open-external', (event, url) => openExternalUrl(url));
   ipcMain.handle('faststudy:pick-folder', (event, defaultPath) =>
