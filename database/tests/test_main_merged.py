@@ -169,7 +169,7 @@ def test_bad_patch_bodies_are_400(client):
 
 def test_listing_enrichment_and_order(client, data_root):
     _save(client, "Old", _entry("Old", created="2026-01-01T00:00:00+00:00"))
-    _save(client, "New", _entry("New", created="2026-02-01T00:00:00+00:00"))
+    _save(client, "Newer", _entry("Newer", created="2026-02-01T00:00:00+00:00"))
     _save(
         client,
         "Hidden",
@@ -178,7 +178,7 @@ def test_listing_enrichment_and_order(client, data_root):
     )
 
     items = client.get("/courses/Algo/merged").json()["merged"]
-    assert [i["name"] for i in items] == ["New", "Old"]
+    assert [i["name"] for i in items] == ["Newer", "Old"]
     new = items[0]
     assert new["stale"] is False
     assert new["parts"][0] == {
@@ -360,6 +360,22 @@ def test_new_writes_notify_and_lock(client, monkeypatch):
         _put(client, "Exam", tail, b"x")
     assert len(calls) == 4
     assert _put(client, "Nope", "x", b"").status_code in (404, 405)
+
+
+def test_title_new_is_reserved_for_writes_only(client, data_root):
+    for t in ("new", "NEW", " new "):
+        for r in (
+            client.put(f"/courses/Algo/merged/{_u(t)}/pdf", content=b"x"),
+            client.patch("/courses/Algo/merged/meta", json={"title": t, "entry": {}}),
+        ):
+            assert r.status_code == 400
+            assert r.json()["code"] == "merged_title_reserved"
+    for t in ("news", "New merge"):
+        assert (
+            client.put(f"/courses/Algo/merged/{_u(t)}/pdf", content=b"x").status_code
+            == 204
+        )
+    assert client.get("/courses/Algo/merged/new").status_code != 400
 
 
 def test_title_ending_in_summary_is_reserved_for_writes_only(client, data_root):

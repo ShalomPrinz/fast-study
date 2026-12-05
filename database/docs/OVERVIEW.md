@@ -66,4 +66,4 @@ read as merges. Re-creating a merge never touches the summary files. Items and `
 `has_markdown` (snapshot exists), `summary_pdf` (bool), `summary_mtime` (epoch float or null) and
 `summary_stale` (the summary pdf's mtime predates the entry's `created_at`, so it summarizes an older
 merge). A merge made before snapshots simply has `has_markdown: false`.
-A title whose sanitized name ends in `.summary` is refused on every write (`400` `merged_title_reserved`), since its pdf would sit at another merge's summary path; reads still open one saved before the rule.
+A title whose sanitized name ends in `.summary` is refused on every write (`400` `merged_title_reserved`), since its pdf would sit at another merge's summary path; reads still open one saved before the rule. A title that sanitizes to `new` (case-insensitive) is refused the same way: it would collide with the frontend's create route `/course/:course/merged/new`.

@@ -20,7 +20,8 @@ def merged_name(title: str, for_write: bool = False) -> str:
 
     name = safe_name(title.strip())
     # `X.summary` would put its own pdf at the path of merge `X`'s summary files.
-    if for_write and name.lower().endswith(".summary"):
+    # `new` would collide with the frontend's static create route `/course/:course/merged/new`.
+    if for_write and (name.lower().endswith(".summary") or name.lower() == "new"):
         raise CodedValueError(
             f"merged title is reserved: {name!r}", "merged_title_reserved", title=name
         )

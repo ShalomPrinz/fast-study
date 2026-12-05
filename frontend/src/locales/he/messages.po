@@ -58,8 +58,8 @@ msgid "\"{name}\" is reserved for the course's own folders. Choose another name.
 msgstr "השם \"{name}\" שמור לתיקיות של הקורס עצמו. בחר שם אחר."
 
 #: src/shared/i18n/serviceErrors.ts:167
-msgid "\"{title}\" is reserved for a merge's own summary. Choose another title."
-msgstr "הכותרת \"{title}\" שמורה לסיכום של איחוד. בחר כותרת אחרת."
+msgid "\"{title}\" is a reserved name. Choose another title."
+msgstr "הכותרת \"{title}\" היא שם שמור. בחר כותרת אחרת."
 
 #: src/shared/i18n/serviceErrors.ts:386
 msgid "\"{value}\" is not an allowed value for the setting \"{field}\"."

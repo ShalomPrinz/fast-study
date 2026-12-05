@@ -165,7 +165,7 @@ const MESSAGES: Record<string, MessageDescriptor> = {
     message: 'The merged summary "{title}" has no saved text. Re-create the merge to summarize it.',
   }),
   merged_title_reserved: msg({
-    message: '"{title}" is reserved for a merge\'s own summary. Choose another title.',
+    message: '"{title}" is a reserved name. Choose another title.',
   }),
   merge_pdf_failed: msg({ message: 'The PDFs could not be merged.' }),
   merged_title_required: msg({

@@ -4,7 +4,7 @@
 reached from the sidebar's "Merge summaries" row (`CourseMergedRow`, `.course-merged-row`, sharing the overview row's styling but not its `.course-overview-row` class, which a driver targets; under the overview row; selected on this page and on the create page). The create page
 (`/course/:course/merged/new`, `ROUTES.mergedNew`, `mergedNewRoute`, `MergedNewView`) is below. One merge's page is
 `/course/:course/merged/:name` (`ROUTES.mergedPdf`, `mergedItemRoute`, `features/merged-pdfs/page/MergedPdfPage`, below). Static `merged/new` outranks `:name`, so
-a merge titled `new` (sanitized name `new`; nothing refuses it) is unreachable by URL: a known limit.
+the database refuses a new merge titled `new` (`merged_title_reserved`); one saved before that rule is still listed but its page is shadowed by the create route.
 
 ## Data
 

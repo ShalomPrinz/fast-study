@@ -33,7 +33,7 @@ cross-service contract: keep changes backward-compatible or flag the impact.
 - `409` `name_reserved` `{name}` refuses a lecture/recitation create, rename, `PUT /…/video` or
   `POST /…/materials` whose sanitized name is `overview`, `Recitations` or `Assignments`, in any case
   ([LAYOUT.md](LAYOUT.md#names)); the last two create the dir on demand, so they check too.
-- `400` `merged_title_reserved` `{title}` refuses a merged write (`PUT …/pdf`, `…/markdown`, `…/summary/*`, `PATCH …/merged/meta`) whose sanitized title ends in `.summary` (it would collide with another merge's summary files); reads of an existing one still work.
+- `400` `merged_title_reserved` `{title}` refuses a merged write (`PUT …/pdf`, `…/markdown`, `…/summary/*`, `PATCH …/merged/meta`) whose sanitized title ends in `.summary` (it would collide with another merge's summary files) or equals `new` case-insensitively (it would collide with the frontend's create route `/course/:course/merged/new`); reads of an existing one still work.
 - `404` `lecture_not_found` `{course, lecture}` answers a neutral write (`PUT /…/files/{name}`,
   `PUT /…/summary`) to a lecture dir that does not exist; nothing is written.
 - `404` `course_not_found` `{course}` answers a course route, a lecture/recitation create, `PUT /…/video`, `POST /…/materials` or `POST /…/assignments/{name}/files`, whose course dir is gone (renamed away).
