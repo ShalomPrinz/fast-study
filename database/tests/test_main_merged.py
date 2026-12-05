@@ -268,3 +268,121 @@ def test_tree_and_overview_listing_hide_merged(client, data_root):
     course = next(c for c in client.get("/tree").json() if c["name"] == "Algo")
     assert [x["name"] for x in course["lectures"]] == ["L1"]
     assert [x["name"] for x in course["recitations"]] == ["R1"]
+
+
+def _put(client, title, tail, data):
+    """PUT raw bytes to a merge's sub-route."""
+
+    return client.put(f"/courses/Algo/merged/{_u(title)}/{tail}", content=data)
+
+
+def test_snapshot_and_summary_files_roundtrip(client, data_root):
+    _save(client, "Exam")
+    routes = {
+        "markdown": b"# snap",
+        "summary/markdown": b"# sum",
+        "summary/pdf": b"%PDF-sum",
+        "summary/warning": b"overfull",
+    }
+    for tail, data in routes.items():
+        assert _put(client, "Exam", tail, data).status_code == 204
+        r = client.get(f"/courses/Algo/merged/Exam/{tail}")
+        assert r.status_code == 200 and r.content == data
+    d = data_root / "Algo" / "overview" / "merged"
+    assert {p.name for p in d.iterdir()} == {
+        "Exam.pdf",
+        "Exam.md",
+        "Exam.summary.md",
+        "Exam.summary.pdf",
+        "Exam.summary.pdf_warning",
+        "meta.json",
+    }
+    r = client.get("/courses/Algo/merged/Exam/summary/pdf/path")
+    assert r.json() == {"path": str(d / "Exam.summary.pdf")}
+    assert [i["name"] for i in client.get("/courses/Algo/merged").json()["merged"]] == [
+        "Exam"
+    ]
+
+
+def test_absent_files_404(client):
+    _save(client, "Exam")
+    for tail in (
+        "markdown",
+        "summary/markdown",
+        "summary/pdf",
+        "summary/pdf/path",
+        "summary/warning",
+    ):
+        r = client.get(f"/courses/Algo/merged/Exam/{tail}")
+        assert r.status_code == 404 and r.json()["code"] == "file_not_found"
+
+
+def test_summary_fields_and_staleness(client, data_root):
+    _save(client, "Exam", _entry("Exam", created="2026-01-01T00:00:00+00:00"))
+    item = client.get("/courses/Algo/merged/Exam").json()["entry"]
+    assert (
+        item["has_markdown"],
+        item["summary_pdf"],
+        item["summary_mtime"],
+        item["summary_stale"],
+    ) == (
+        False,
+        False,
+        None,
+        False,
+    )
+    _put(client, "Exam", "markdown", b"x")
+    sp = data_root / "Algo" / "overview" / "merged" / "Exam.summary.pdf"
+    _put(client, "Exam", "summary/pdf", b"%PDF-")
+    os.utime(sp, (2_000_000_000, 2_000_000_000))  # after created_at
+    item = client.get("/courses/Algo/merged/Exam").json()["entry"]
+    assert (
+        item["has_markdown"]
+        and item["summary_pdf"]
+        and item["summary_mtime"] == 2_000_000_000
+    )
+    assert item["summary_stale"] is False
+    # re-create the merge with a later created_at: summary stays, marked out of date
+    _save(client, "Exam", _entry("Exam", created="2099-01-01T00:00:00+00:00"))
+    assert sp.is_file()
+    listed = client.get("/courses/Algo/merged").json()["merged"][0]
+    assert listed["summary_pdf"] and listed["summary_stale"] is True
+
+
+def test_new_writes_notify_and_lock(client, monkeypatch):
+    import database_main
+
+    calls = []
+    monkeypatch.setattr(database_main, "broadcast_notify", lambda *a: calls.append(a))
+    _save(client, "Exam", pdf=False)
+    calls.clear()
+    for tail in ("markdown", "summary/markdown", "summary/pdf", "summary/warning"):
+        _put(client, "Exam", tail, b"x")
+    assert len(calls) == 4
+    assert _put(client, "Nope", "x", b"").status_code in (404, 405)
+
+
+def test_title_ending_in_summary_is_reserved_for_writes_only(client, data_root):
+    import json
+
+    from fs.paths import merged_dir
+
+    for t in ("Exam.summary", "Exam.SUMMARY ", "Exam.summary."):
+        for r in (
+            client.put(f"/courses/Algo/merged/{_u(t)}/pdf", content=b"x"),
+            client.put(f"/courses/Algo/merged/{_u(t)}/markdown", content=b"x"),
+            client.put(f"/courses/Algo/merged/{_u(t)}/summary/pdf", content=b"x"),
+            client.patch("/courses/Algo/merged/meta", json={"title": t, "entry": {}}),
+        ):
+            assert r.status_code == 400
+            assert r.json()["code"] == "merged_title_reserved"
+            assert r.json()["params"]["title"].lower().endswith(".summary")
+    # a merge saved under such a title before the rule still opens
+    d = merged_dir("Algo")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "Old.summary.pdf").write_bytes(b"%PDF")
+    (d / "Old.summary.summary.md").write_text("m")
+    (d / "meta.json").write_text(json.dumps({"Old.summary": _entry("Old.summary")}))
+    for tail in ("", "/pdf", "/pdf/path", "/summary/markdown"):
+        assert client.get(f"/courses/Algo/merged/Old.summary{tail}").status_code == 200
+    assert client.get(f"/courses/Algo/merged/{_u('Summary')}").status_code == 200

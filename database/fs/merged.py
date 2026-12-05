@@ -3,6 +3,7 @@ from pathlib import Path
 
 from .overview import OVERVIEW_META, read_meta_map, set_meta_entry
 from .paths import (
+    PDF_WARNING_MARKER,
     CodedValueError,
     CourseNotFound,
     check_safe_segment,
@@ -14,10 +15,16 @@ from .paths import (
 )
 
 
-def merged_name(title: str) -> str:
-    """Resolve a user title to its sanitized key; uniqueness and overwrite compare this, not the title."""
+def merged_name(title: str, for_write: bool = False) -> str:
+    """Resolve a user title to its sanitized key; a write refuses a reserved name, reads still open one saved earlier."""
 
-    return safe_name(title.strip())
+    name = safe_name(title.strip())
+    # `X.summary` would put its own pdf at the path of merge `X`'s summary files.
+    if for_write and name.lower().endswith(".summary"):
+        raise CodedValueError(
+            f"merged title is reserved: {name!r}", "merged_title_reserved", title=name
+        )
+    return name
 
 
 def _require_course(course: str) -> None:
@@ -28,19 +35,31 @@ def _require_course(course: str) -> None:
         raise CourseNotFound(f"course not found: {course}", course=course)
 
 
-def merged_pdf_path(course: str, title: str) -> tuple[str, Path]:
-    """Resolve (sanitized name, absolute {name}.pdf path) for a merged PDF title."""
+# Files stored beside a merge, by route key; none is a merge itself (listing walks meta.json only).
+MERGED_SUFFIXES = {
+    "pdf": ".pdf",
+    "markdown": ".md",
+    "summary_markdown": ".summary.md",
+    "summary_pdf": ".summary.pdf",
+    "summary_warning": f".summary{PDF_WARNING_MARKER}",
+}
+
+
+def merged_file_path(
+    course: str, title: str, key: str, for_write: bool = False
+) -> tuple[str, Path]:
+    """Resolve (sanitized name, absolute path) of one of a merge's files (a MERGED_SUFFIXES key)."""
 
     check_safe_segment(course)
-    name = merged_name(title)
-    return name, merged_dir(course) / f"{name}.pdf"
+    name = merged_name(title, for_write)
+    return name, merged_dir(course) / f"{name}{MERGED_SUFFIXES[key]}"
 
 
-def write_merged_pdf(course: str, title: str, data: bytes) -> str:
-    """Write a merged PDF's bytes (creating merged/ on demand) and return its sanitized name."""
+def write_merged_pdf(course: str, title: str, data: bytes, key: str = "pdf") -> str:
+    """Write one of a merge's files (default the pdf; creates merged/ on demand); return the sanitized name."""
 
     _require_course(course)
-    name, p = merged_pdf_path(course, title)
+    name, p = merged_file_path(course, title, key, for_write=True)
     p.parent.mkdir(parents=True, exist_ok=True)
     try:
         p.write_bytes(data)
@@ -61,7 +80,7 @@ def merge_merged_meta(course: str, title: str, entry: dict) -> str:
             "bad_request_body",
             detail="entry must be an object",
         )
-    name = merged_name(title)
+    name = merged_name(title, for_write=True)
     d = merged_dir(course)
     d.mkdir(parents=True, exist_ok=True)
     set_meta_entry(d / OVERVIEW_META, name, entry)
@@ -114,7 +133,23 @@ def _enrich(course: str, name: str, entry: dict) -> dict:
         enriched, newer = _enrich_part(course, part)
         parts.append(enriched)
         stale = stale or newer
-    return {**entry, "name": name, "parts": parts, "stale": stale}
+    d = merged_dir(course)
+    summary = d / f"{name}{MERGED_SUFFIXES['summary_pdf']}"
+    smtime = summary.stat().st_mtime if summary.is_file() else None
+    created = _parse(entry.get("created_at"))
+    return {
+        **entry,
+        "name": name,
+        "parts": parts,
+        "stale": stale,
+        "has_markdown": (d / f"{name}{MERGED_SUFFIXES['markdown']}").is_file(),
+        "summary_pdf": smtime is not None,
+        "summary_mtime": smtime,
+        # A summary older than the current merge describes a previous version of it.
+        "summary_stale": smtime is not None
+        and created is not None
+        and _utc(smtime) < created,
+    }
 
 
 def _listed(course: str, only: str | None = None) -> dict[str, dict]:

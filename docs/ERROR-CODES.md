@@ -249,6 +249,7 @@ for the code whichever view chooses to show it.
 | `fs/paths.py`         | `data_root_not_configured`      | —                 | user      |
 | `fs/paths.py`         | `unsafe_path_segment`           | `segment`         | dev       |
 | `fs/paths.py`         | `name_has_no_legal_characters`  | `name`            | user      |
+| `fs/merged.py`        | `merged_title_reserved`         | `title`           | user      |
 | `fs/crud.py`          | `name_taken`                    | `name`            | user      |
 | `fs/crud.py`          | `name_reserved`                 | `name`            | user      |
 | `fs/crud.py`          | `file_not_removable`            | `file`            | dev       |

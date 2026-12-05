@@ -59,3 +59,11 @@ gains `stale`, true when any existing part's current mtime is later than its rec
 (compared as parsed datetimes, never strings). The backend reads a part's bytes from
 `GET /…/lectures/{name}/files/summary.pdf?kind=` and its mtime from the tree's
 `files["summary.pdf"].mtime` (float epoch).
+
+Beside `{name}.pdf` sit `{name}.md` (the joined-Markdown snapshot), `{name}.summary.md`,
+`{name}.summary.pdf` and `{name}.summary.pdf_warning`. The listing walks `meta.json`, so these never
+read as merges. Re-creating a merge never touches the summary files. Items and `get_merged` also carry
+`has_markdown` (snapshot exists), `summary_pdf` (bool), `summary_mtime` (epoch float or null) and
+`summary_stale` (the summary pdf's mtime predates the entry's `created_at`, so it summarizes an older
+merge). A merge made before snapshots simply has `has_markdown: false`.
+A title whose sanitized name ends in `.summary` is refused on every write (`400` `merged_title_reserved`), since its pdf would sit at another merge's summary path; reads still open one saved before the rule.

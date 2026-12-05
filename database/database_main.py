@@ -1040,47 +1040,119 @@ def get_merged(course: str, title: str):
         return _failure(e, 400, "overview_read_failed")
 
 
-@app.put("/courses/{course}/merged/{title}/pdf")
-async def put_merged_pdf(course: str, title: str, request: Request):
-    """Write raw body bytes as a merged PDF under its sanitized title; 404 if the course is missing."""
+def _merged_put(course: str, title: str, key: str, data: bytes):
+    """Write one of a merge's files and notify the tree; the failure names the file it was writing."""
 
     try:
-        data = await request.body()
-        merged.write_merged_pdf(course, title, data)
+        merged.write_merged_pdf(course, title, data, key)
         broadcast_notify("tree")
         return Response(status_code=204)
     except Exception as e:
         try:
-            file = f"{merged.merged_name(title)}.pdf"
+            file = merged.merged_file_path(course, title, key)[1].name
         except Exception:  # an unsanitizable title is itself the failure being reported
-            file = f"{title.strip()}.pdf"
+            file = f"{title.strip()}{merged.MERGED_SUFFIXES[key]}"
         return _failure(e, 400, "file_write_failed", {"file": file})
+
+
+def _merged_get(
+    course: str, title: str, key: str, media_type: str, as_path: bool = False
+):
+    """Serve one of a merge's files inline, or its absolute path; 404 file_not_found when absent."""
+
+    try:
+        _, p = merged.merged_file_path(course, title, key)
+    except Exception as e:
+        return _failure(e, 400, "overview_read_failed")
+    if not p.is_file():
+        return _error("Not found", 404, "file_not_found", {"file": p.name})
+    return {"path": str(p)} if as_path else FileResponse(str(p), media_type=media_type)
+
+
+@app.put("/courses/{course}/merged/{title}/pdf")
+async def put_merged_pdf(course: str, title: str, request: Request):
+    """Write raw body bytes as a merged PDF under its sanitized title; 404 if the course is missing."""
+
+    return _merged_put(course, title, "pdf", await request.body())
 
 
 @app.get("/courses/{course}/merged/{title}/pdf")
 def get_merged_pdf(course: str, title: str):
     """Stream a merged PDF inline."""
 
-    try:
-        name, p = merged.merged_pdf_path(course, title)
-    except Exception as e:
-        return _failure(e, 400, "overview_read_failed")
-    if not p.is_file():
-        return _error("Not found", 404, "file_not_found", {"file": f"{name}.pdf"})
-    return FileResponse(str(p), media_type="application/pdf")
+    return _merged_get(course, title, "pdf", "application/pdf")
 
 
 @app.get("/courses/{course}/merged/{title}/pdf/path")
 def get_merged_pdf_path(course: str, title: str):
     """Return a merged PDF's absolute on-disk path, so the launcher can open it in the user's own app."""
 
-    try:
-        name, p = merged.merged_pdf_path(course, title)
-    except Exception as e:
-        return _failure(e, 400, "overview_read_failed")
-    if not p.is_file():
-        return _error("Not found", 404, "file_not_found", {"file": f"{name}.pdf"})
-    return {"path": str(p)}
+    return _merged_get(course, title, "pdf", "", as_path=True)
+
+
+@app.put("/courses/{course}/merged/{title}/markdown")
+async def put_merged_markdown(course: str, title: str, request: Request):
+    """Write the merge's joined-Markdown snapshot (raw body)."""
+
+    return _merged_put(course, title, "markdown", await request.body())
+
+
+@app.get("/courses/{course}/merged/{title}/markdown")
+def get_merged_markdown(course: str, title: str):
+    """Return the merge's Markdown snapshot; 404 file_not_found for a merge made before snapshots."""
+
+    return _merged_get(course, title, "markdown", "text/markdown; charset=utf-8")
+
+
+@app.put("/courses/{course}/merged/{title}/summary/markdown")
+async def put_merged_summary_markdown(course: str, title: str, request: Request):
+    """Write the merge's Gemini summary Markdown (raw body)."""
+
+    return _merged_put(course, title, "summary_markdown", await request.body())
+
+
+@app.get("/courses/{course}/merged/{title}/summary/markdown")
+def get_merged_summary_markdown(course: str, title: str):
+    """Return the merge's summary Markdown."""
+
+    return _merged_get(
+        course, title, "summary_markdown", "text/markdown; charset=utf-8"
+    )
+
+
+@app.put("/courses/{course}/merged/{title}/summary/pdf")
+async def put_merged_summary_pdf(course: str, title: str, request: Request):
+    """Write the merge's summary PDF (raw body)."""
+
+    return _merged_put(course, title, "summary_pdf", await request.body())
+
+
+@app.get("/courses/{course}/merged/{title}/summary/pdf")
+def get_merged_summary_pdf(course: str, title: str):
+    """Stream the merge's summary PDF inline."""
+
+    return _merged_get(course, title, "summary_pdf", "application/pdf")
+
+
+@app.get("/courses/{course}/merged/{title}/summary/pdf/path")
+def get_merged_summary_pdf_path(course: str, title: str):
+    """Return the summary PDF's absolute on-disk path, so the launcher can open it in the user's own app."""
+
+    return _merged_get(course, title, "summary_pdf", "", as_path=True)
+
+
+@app.put("/courses/{course}/merged/{title}/summary/warning")
+async def put_merged_summary_warning(course: str, title: str, request: Request):
+    """Write the summary PDF's LaTeX warning text (raw body; empty is allowed)."""
+
+    return _merged_put(course, title, "summary_warning", await request.body())
+
+
+@app.get("/courses/{course}/merged/{title}/summary/warning")
+def get_merged_summary_warning(course: str, title: str):
+    """Return the summary PDF's warning text as text/plain; 404 file_not_found when none was written."""
+
+    return _merged_get(course, title, "summary_warning", "text/plain; charset=utf-8")
 
 
 @app.get("/settings")
