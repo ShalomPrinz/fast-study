@@ -44,6 +44,8 @@ export default function Combobox({
   const listRef = useRef<HTMLUListElement>(null)
   const key = value.trim().toLowerCase()
   const shown = filterOptions(options, value, edited)
+  const exacts = key ? options.filter((o) => o.toLowerCase() === key) : []
+  const exactMatch = exacts.length === 1 ? exacts[0] : undefined
   const expanded = open && !disabled && shown.length > 0
   const listId = `${id}-listbox`
   const optionId = (i: number) => `${id}-option-${i}`
@@ -76,6 +78,10 @@ export default function Combobox({
     } else if (e.key === 'Enter' && expanded && active >= 0 && active < shown.length) {
       e.preventDefault()
       pick(shown[active])
+    } else if (e.key === 'Enter' && exactMatch !== undefined) {
+      // Nothing highlighted: typed text equal to exactly one option picks it.
+      e.preventDefault()
+      pick(exactMatch)
     } else if (e.key === 'Escape' && open) {
       e.preventDefault()
       setOpen(false)
