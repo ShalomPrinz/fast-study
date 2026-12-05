@@ -10,6 +10,7 @@ import {
   jobsForCourse,
   jobsForRef,
   jobsForTarget,
+  mergeFolderJobs,
   reconcileVanished,
   reconcileVanishedFolder,
   rowStatus,
@@ -298,6 +299,32 @@ describe('folder jobs', () => {
     const lost = reconcileVanishedFolder(first, [], 'b2')
     const again = reconcileVanishedFolder(lost, [folderJob({ id: 'b', status: 'queued' })], 'b2')
     expect(again.jobs.map((j) => j.id)).toEqual(['b'])
+  })
+})
+
+describe('mergeFolderJobs', () => {
+  const done = (id: string) => folderJob({ id, fileName: `${id}.mp4`, status: 'done' })
+  const mem = (...js: FolderJob[]) => new Map(js.map((j) => [j.id, j]))
+  const ids = (js: FolderJob[]) => js.map((j) => j.id)
+
+  it('lists unfinished jobs in server order first, then done ones newest first', () => {
+    const live = [folderJob({ id: 'x' }), done('a'), folderJob({ id: 'y', status: 'queued' })]
+    expect(ids(mergeFolderJobs(live, mem(done('old'), done('a'))))).toEqual(['x', 'y', 'a', 'old'])
+  })
+
+  it('dedupes by id while a done job is still live, preferring the live copy', () => {
+    const liveDone = { ...done('a'), message: 'fresh' }
+    const rows = mergeFolderJobs([liveDone], mem(done('a')))
+    expect(rows).toEqual([liveDone])
+  })
+
+  it('keeps a remembered job after the live list drops it', () => {
+    expect(ids(mergeFolderJobs([], mem(done('a'), done('b'))))).toEqual(['b', 'a'])
+  })
+
+  it('keeps the old done row beside a re-download of the same name', () => {
+    const again = folderJob({ id: 'new', fileName: 'a' })
+    expect(ids(mergeFolderJobs([again], mem(done('old'))))).toEqual(['new', 'old'])
   })
 })
 

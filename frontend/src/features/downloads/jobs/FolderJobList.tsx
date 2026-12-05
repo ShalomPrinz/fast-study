@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import EmptyCard from '@/shared/components/EmptyCard'
 import Tooltip from '@/shared/components/Tooltip'
 import { Trans, useLingui } from '@lingui/react/macro'
 import ServiceError, { serviceErrorNode } from '@/shared/components/ServiceError'
@@ -18,10 +19,17 @@ import '@/features/downloads/manual/ManualDownload.css'
 import './FolderJobList.css'
 
 // The Extension tab's "General video" downloads into a computer folder, carded like the manual form's
-// jobs, nothing when there are none; a done one leaves with the server's bridge. See docs/JOBS.md §Folder jobs.
+// jobs, or an empty-state box when there are none; a done one stays for the session. See docs/JOBS.md §Folder jobs.
 export default function FolderJobList() {
   const jobs = useFolderJobs()
-  if (!jobs.length) return null
+  if (!jobs.length)
+    return (
+      <section className="folder-jobs folder-jobs--empty">
+        <EmptyCard icon="nav-downloads">
+          <Trans>Videos you download with the extension's "General video" will show here.</Trans>
+        </EmptyCard>
+      </section>
+    )
   return (
     <section className="folder-jobs">
       <div className="manual-download-jobs">

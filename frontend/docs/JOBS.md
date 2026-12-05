@@ -122,8 +122,11 @@ course, so its `course`/`lecture`/`kind` are null. `fetchJobs` splits it out (`s
 `folderJobs`, so no folder job reaches a row bucket, a manual card or the course lock; `dest` absent is an
 app job. `reconcileVanishedFolder` runs the same restart rule keyed by folder + `fileName` (still the
 requested name on any live job, the only kind that can vanish), and
-`useFolderJobs()` hands the Extension tab's `FolderJobList` the list in server order: name, folder, a bar
-while running, the outcome after. A done one leaves with the server's bridge. A queued or running row offers Cancel
+`useFolderJobs()` hands the Extension tab's `FolderJobList` the unfinished jobs in server order, then every done job
+newest first by when the frontend first saw it done (`mergeFolderJobs`): name, folder, a bar while running, the outcome after.
+`publish` remembers each folder job seen `done` by id in a module map (`recentDone`, memory only, no cap, cleared when the
+provider unmounts), so it stays listed after the server's bridge evicts it and a finished row moves once, never at eviction.
+A re-download is a new row; the old done one stays. A queued or running row offers Cancel
 (`POST /jobs/:id/cancel`); the row ends `cancelled` through the usual ping, and a `job_unknown` 404 (the job
 already left `/jobs`, its own ping on the way) does not toast (`cancelFailure`).
 

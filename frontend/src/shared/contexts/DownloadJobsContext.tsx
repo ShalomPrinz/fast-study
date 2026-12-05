@@ -237,11 +237,25 @@ let activeCourses: ReadonlySet<string> = new Set()
 let jobsById: JobsById = new Map()
 let jobsByCourse: JobsByCourse = new Map()
 let folderJobs: readonly FolderJob[] = Object.freeze([])
+// Folder downloads seen done by id, in the order first seen done; kept after the server's bridge evicts them.
+// Session-only, so a reload empties it.
+const recentDone = new Map<string, FolderJob>()
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)
+}
+
+// Jobs not yet done (live, server order) first, then every done job (live or remembered, deduped by id),
+// newest first by when it was first seen done, so a finished row moves once and never at eviction.
+export function mergeFolderJobs(
+  live: readonly FolderJob[],
+  remembered: ReadonlyMap<string, FolderJob>,
+): FolderJob[] {
+  const done = new Map(remembered)
+  for (const j of live) if (j.status === 'done') done.set(j.id, j)
+  return [...live.filter((j) => j.status !== 'done'), ...[...done.values()].reverse()]
 }
 
 export function publish(snapshot: DownloadJob[], folders: readonly FolderJob[]) {
@@ -250,7 +264,10 @@ export function publish(snapshot: DownloadJob[], folders: readonly FolderJob[]) 
   activeCourses = coursesWithActiveJobs(snapshot)
   jobsById = indexJobsById(snapshot)
   jobsByCourse = groupJobsByCourse(snapshot, jobsByCourse)
-  folderJobs = folders
+  for (const j of folders) {
+    if (j.status === 'done') recentDone.set(j.id, j)
+  }
+  folderJobs = mergeFolderJobs(folders, recentDone)
   for (const listener of listeners) listener()
 }
 
@@ -336,7 +353,7 @@ export function useCourseJobs(course: string): readonly DownloadJob[] {
   )
 }
 
-// The general-mode (folder) jobs, in the server's creation order, for the Extension tab.
+// The general-mode (folder) jobs for the Extension tab: unfinished ones in server order, then done ones newest first.
 export function useFolderJobs(): readonly FolderJob[] {
   useProviderGuard()
   return useSyncExternalStore(subscribe, () => folderJobs)
@@ -401,6 +418,7 @@ export function DownloadJobsProvider({
     return () => {
       cancelled = true
       close()
+      recentDone.clear()
       publish([], [])
       primed.current = false
       vanishState.current = { active: new Map(), vanished: new Map(), boot: null }
