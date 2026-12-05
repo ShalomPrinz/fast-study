@@ -33,50 +33,15 @@
   color: var(--text-3);
 }
 
-/* The open course's recordings. `ModeToggle` emits cards and body as siblings, so the panel centres the
-   cards in row 1 between two close-button-wide tracks — the close control in the end one — and the
-   body spans all three beneath. A container, so the cards' floor can yield to a narrow panel. */
+/* The open course's recordings: the filter row over the list. */
 .recordings-panel {
-  --recordings-close-size: 28px;
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: var(--recordings-close-size) minmax(0, 1fr) var(--recordings-close-size);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-5);
   padding: var(--space-6);
   border: 1px solid var(--line);
   border-radius: var(--r-xl);
   background: var(--bg);
-}
-
-.recordings-panel > * {
-  grid-column: 1 / -1;
-}
-
-.recordings-panel > .recordings-close {
-  grid-column: 3;
-  grid-row: 1;
-  align-self: center;
-}
-
-.recordings-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--recordings-close-size);
-  height: var(--recordings-close-size);
-  background: none;
-  border: none;
-  border-radius: var(--r-sm);
-  color: var(--text-4);
-  font: inherit;
-  font-size: var(--fs-section);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.recordings-close:hover {
-  background: var(--line-soft);
-  color: var(--text);
 }
 
 /* Also rendered by RecordingRow, which imports this sheet, for a playlist that failed to expand. */

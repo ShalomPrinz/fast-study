@@ -54,7 +54,7 @@ downloads themselves overlap. A 401 stops the run at `reconnect`, a 409 parks it
 
 ## Course run
 
-The New view's "Download selected" is one run per course: `sectionId = courseRunId(course)` (`${course}:course`, one colon, which
+The New view's "Download N" is one run per course: `sectionId = courseRunId(course)` (`${course}:course`, one colon, which
 `parseSectionId` reads as no section), `scope: 'course'`, targets of every media in on-screen order, walked serially by the server so only one row waits at the
 Moodle lock. `useBulkRun(runKey, course, label, 'course')` is the same hook; `BulkRunNotes scope="course"` words the stopped and
 "run again" lines for it, and `PausedRunsBanner` lists its passcode pause as "The course download is waiting for a passcode".
@@ -139,8 +139,8 @@ drops it once the run leaves its gate. A double submit is the server's to reject
 component guards.
 
 `PausedRunsBanner`, inside the open course panel, lists every paused run. An entry is a button only when
-its section is in the open course: it reopens a closed prompt, expands the section and, on another
-segment, calls `ModeToggle`'s `selectMode`; anything else has nowhere to go. A course run's entry in All switches the scope to New (`onShowNew`), where its prompt renders. Its running or paused course run also gates every section's "Download all" in All (`anyRunBusy`). `usePausedRuns` caches its array **keyed by run id only** — a consumer reading
+its section is in the open course: it reopens a closed prompt, expands the section and turns that
+media's chip on and clears the name filter (`onSelectMedia`); anything else has nowhere to go. A course run's entry in All switches the scope to New (`onShowNew`), where its prompt renders. Its running or paused course run also gates every section's "Download all" in All (`anyRunBusy`). `usePausedRuns` caches its array **keyed by run id only** — a consumer reading
 anything beyond `id`/`sectionId`/`course` must widen that comparison first.
 
 In a single row the passcode prompt and the overwrite confirm never co-render; submit saves and resumes
