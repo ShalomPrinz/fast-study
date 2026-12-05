@@ -105,7 +105,7 @@ msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
 #. placeholder {0}: checked.length
-#: src/features/downloads/recordings/NewView.tsx:241
+#: src/features/downloads/recordings/NewView.tsx:243
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# selected} other {# selected}}"
 
@@ -384,19 +384,19 @@ msgstr "{model, select, undefined {the Gemini model is under high demand} other 
 msgid "{more_count, plural, =0 {Something in the summary stopped the PDF from being built.} other {Something in the summary stopped the PDF from being built, along with # more problems.}}"
 msgstr "{more_count, plural, =0 {Something in the summary stopped the PDF from being built.} other {Something in the summary stopped the PDF from being built, along with # more problems.}}"
 
-#: src/features/downloads/recordings/NewView.tsx:115
+#: src/features/downloads/recordings/NewView.tsx:116
 msgid "{n, plural, one {# assignment} other {# assignments}}"
 msgstr "{n, plural, one {# assignment} other {# assignments}}"
 
-#: src/features/downloads/recordings/NewView.tsx:114
+#: src/features/downloads/recordings/NewView.tsx:115
 msgid "{n, plural, one {# material} other {# materials}}"
 msgstr "{n, plural, one {# material} other {# materials}}"
 
-#: src/features/downloads/recordings/NewView.tsx:113
+#: src/features/downloads/recordings/NewView.tsx:114
 msgid "{n, plural, one {# video} other {# videos}}"
 msgstr "{n, plural, one {# video} other {# videos}}"
 
-#: src/features/downloads/recordings/NewView.tsx:116
+#: src/features/downloads/recordings/NewView.tsx:117
 msgid "{n} unknown"
 msgstr "{n} unknown"
 
@@ -697,7 +697,7 @@ msgstr "All recitations done"
 msgid "Already adding a course"
 msgstr "Already adding a course"
 
-#: src/features/downloads/recordings/NewView.tsx:339
+#: src/features/downloads/recordings/NewView.tsx:341
 msgid "Already downloading or queued"
 msgstr "Already downloading or queued"
 
@@ -772,7 +772,7 @@ msgid "Assignment Solution"
 msgstr "Assignment Solution"
 
 #: src/features/downloads/recordings/AllView.tsx:36
-#: src/features/downloads/recordings/NewView.tsx:109
+#: src/features/downloads/recordings/NewView.tsx:110
 #: src/features/downloads/source/ScopeControls.tsx:48
 #: src/features/lectures/sidebar/tree/AssignmentsGroup.tsx:43
 msgid "Assignments"
@@ -998,7 +998,7 @@ msgid "Choose \"Load new version\" or \"Keep my edits\" first"
 msgstr "Choose \"Load new version\" or \"Keep my edits\" first"
 
 #: src/features/downloads/recordings/AllView.tsx:54
-#: src/features/downloads/recordings/NewView.tsx:137
+#: src/features/downloads/recordings/NewView.tsx:138
 msgid "Choose a content type above."
 msgstr "Choose a content type above."
 
@@ -1078,7 +1078,7 @@ msgstr "Choose your university in Settings first"
 msgid "Choose your university…"
 msgstr "Choose your university…"
 
-#: src/features/downloads/recordings/NewView.tsx:233
+#: src/features/downloads/recordings/NewView.tsx:235
 msgid "Clear selection"
 msgstr "Clear selection"
 
@@ -1562,13 +1562,13 @@ msgstr "Done"
 
 #: src/features/downloads/jobs/RecordingJobList.tsx:77
 #: src/features/downloads/manual/ManualDownload.tsx:390
-#: src/features/downloads/recordings/NewView.tsx:297
+#: src/features/downloads/recordings/NewView.tsx:299
 #: src/features/downloads/rows/RecordingRow.tsx:390
 msgid "Download"
 msgstr "Download"
 
 #. placeholder {0}: queue.length
-#: src/features/downloads/recordings/NewView.tsx:297
+#: src/features/downloads/recordings/NewView.tsx:299
 msgid "Download {0}"
 msgstr "Download {0}"
 
@@ -1623,14 +1623,14 @@ msgid "Downloading"
 msgstr "Downloading"
 
 #. placeholder {0}: state.active
-#: src/features/downloads/recordings/NewView.tsx:263
+#: src/features/downloads/recordings/NewView.tsx:265
 msgid "Downloading {0} more…"
 msgstr "Downloading {0} more…"
 
 #. placeholder {0}: run.at
 #. placeholder {1}: run.total
 #: src/features/downloads/bulk/BulkRunControls.tsx:44
-#: src/features/downloads/recordings/NewView.tsx:259
+#: src/features/downloads/recordings/NewView.tsx:261
 msgid "Downloading {0}/{1}…"
 msgstr "Downloading {0}/{1}…"
 
@@ -1794,8 +1794,8 @@ msgstr "Every course, lecture, video and summary is stored here. Use a folder on
 msgid "Every overview is already generated. Re-run one from its own row."
 msgstr "Every overview is already generated. Re-run one from its own row."
 
-#: src/features/downloads/recordings/NewView.tsx:161
-#: src/features/downloads/recordings/NewView.tsx:218
+#: src/features/downloads/recordings/NewView.tsx:163
+#: src/features/downloads/recordings/NewView.tsx:220
 msgid "Everything here is already downloading or queued"
 msgstr "Everything here is already downloading or queued"
 
@@ -2376,7 +2376,7 @@ msgid "Match whole word"
 msgstr "Match whole word"
 
 #: src/features/downloads/recordings/AllView.tsx:35
-#: src/features/downloads/recordings/NewView.tsx:108
+#: src/features/downloads/recordings/NewView.tsx:109
 #: src/features/downloads/source/ScopeControls.tsx:47
 #: src/features/lectures/assignment/AssignmentView.tsx:147
 #: src/features/lectures/MainView.tsx:691
@@ -2658,7 +2658,7 @@ msgstr "Not used — tap to add"
 msgid "Note: This deletes the lecture's audio, transcript, summary and PDF. Materials are kept."
 msgstr "Note: This deletes the lecture's audio, transcript, summary and PDF. Materials are kept."
 
-#: src/features/downloads/recordings/NewView.tsx:216
+#: src/features/downloads/recordings/NewView.tsx:218
 msgid "Nothing is listed to select"
 msgstr "Nothing is listed to select"
 
@@ -2666,11 +2666,11 @@ msgstr "Nothing is listed to select"
 msgid "Nothing matched this search"
 msgstr "Nothing matched this search"
 
-#: src/features/downloads/recordings/NewView.tsx:129
+#: src/features/downloads/recordings/NewView.tsx:130
 msgid "Nothing new in this course."
 msgstr "Nothing new in this course."
 
-#: src/features/downloads/recordings/NewView.tsx:135
+#: src/features/downloads/recordings/NewView.tsx:136
 msgid "Nothing new matches the filters."
 msgstr "Nothing new matches the filters."
 
@@ -2678,7 +2678,7 @@ msgstr "Nothing new matches the filters."
 msgid "Nothing running"
 msgstr "Nothing running"
 
-#: src/features/downloads/recordings/NewView.tsx:243
+#: src/features/downloads/recordings/NewView.tsx:245
 msgid "Nothing selected"
 msgstr "Nothing selected"
 
@@ -2841,7 +2841,7 @@ msgstr "Optional"
 msgid "Other"
 msgstr "Other"
 
-#: src/features/downloads/recordings/NewView.tsx:182
+#: src/features/downloads/recordings/NewView.tsx:184
 #: src/features/downloads/recordings/SectionGroup.tsx:49
 msgid "Other links"
 msgstr "Other links"
@@ -3322,7 +3322,7 @@ msgid "Section {0} is waiting for a passcode"
 msgstr "Section {0} is waiting for a passcode"
 
 #. placeholder {0}: item.title
-#: src/features/downloads/recordings/NewView.tsx:347
+#: src/features/downloads/recordings/NewView.tsx:349
 msgid "Select {0}"
 msgstr "Select {0}"
 
@@ -3330,12 +3330,12 @@ msgstr "Select {0}"
 msgid "Select a lecture to get started"
 msgstr "Select a lecture to get started"
 
-#: src/features/downloads/recordings/NewView.tsx:233
+#: src/features/downloads/recordings/NewView.tsx:235
 #: src/features/merged-pdfs/create/MergedPicker.tsx:138
 msgid "Select all"
 msgstr "Select all"
 
-#: src/features/downloads/recordings/NewView.tsx:178
+#: src/features/downloads/recordings/NewView.tsx:180
 msgid "Select all in this section"
 msgstr "Select all in this section"
 
@@ -3406,7 +3406,7 @@ msgstr "Sidebar"
 msgid "Skip"
 msgstr "Skip"
 
-#: src/features/downloads/recordings/NewView.tsx:280
+#: src/features/downloads/recordings/NewView.tsx:282
 msgid "Skip selected"
 msgstr "Skip selected"
 
@@ -3422,8 +3422,8 @@ msgstr "Skipped"
 msgid "skipped (no video)"
 msgstr "skipped (no video)"
 
-#: src/features/downloads/recordings/NewView.tsx:269
-#: src/features/downloads/recordings/NewView.tsx:280
+#: src/features/downloads/recordings/NewView.tsx:271
+#: src/features/downloads/recordings/NewView.tsx:282
 msgid "Skipping…"
 msgstr "Skipping…"
 
@@ -3963,7 +3963,7 @@ msgstr "These materials are over {limit_mb} MB: {files}. Turn them off for the s
 msgid "These won't start until you run them."
 msgstr "These won't start until you run them."
 
-#: src/features/downloads/recordings/NewView.tsx:272
+#: src/features/downloads/recordings/NewView.tsx:274
 msgid "They'll no longer show under New, but stay listed under All."
 msgstr "They'll no longer show under New, but stay listed under All."
 
@@ -4065,11 +4065,11 @@ msgstr "Tick at least one summary to merge."
 msgid "Tick summaries to add them here, then drag to set their order."
 msgstr "Tick summaries to add them here, then drag to set their order."
 
-#: src/features/downloads/recordings/NewView.tsx:288
+#: src/features/downloads/recordings/NewView.tsx:290
 msgid "Tick the items to download first"
 msgstr "Tick the items to download first"
 
-#: src/features/downloads/recordings/NewView.tsx:271
+#: src/features/downloads/recordings/NewView.tsx:273
 msgid "Tick the items to skip first"
 msgstr "Tick the items to skip first"
 
@@ -4166,7 +4166,7 @@ msgid "University is responding slowly. Restart could help."
 msgstr "University is responding slowly. Restart could help."
 
 #: src/features/downloads/recordings/AllView.tsx:37
-#: src/features/downloads/recordings/NewView.tsx:110
+#: src/features/downloads/recordings/NewView.tsx:111
 #: src/features/downloads/source/ScopeControls.tsx:49
 msgid "Unknown"
 msgstr "Unknown"
@@ -4246,7 +4246,7 @@ msgid "Video link"
 msgstr "Video link"
 
 #: src/features/downloads/recordings/AllView.tsx:34
-#: src/features/downloads/recordings/NewView.tsx:107
+#: src/features/downloads/recordings/NewView.tsx:108
 #: src/features/downloads/source/ScopeControls.tsx:46
 msgid "Videos"
 msgstr "Videos"

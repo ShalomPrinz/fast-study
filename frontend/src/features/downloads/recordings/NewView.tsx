@@ -24,6 +24,7 @@ import { useNewList } from './useNewList'
 import { courseRunId, sectionTitle, OTHER_LINKS_SECTION } from './sections'
 import { moodleBusyMessage } from '@/features/downloads/downloadErrors'
 import Tooltip from '@/shared/components/Tooltip'
+import MediaNote from '@/features/downloads/media-note/MediaNote'
 import BulkRunNotes from '@/features/downloads/bulk/BulkRunNotes'
 import PausedRunsBanner from '@/features/downloads/bulk/PausedRunsBanner'
 import PlaylistGroup from './PlaylistGroup'
@@ -147,6 +148,7 @@ export default function NewView({ course, items, onReconnect, onShowAll, filter 
               {group.sections.reduce((n, s) => n + entryCount(s.entries), 0)}
             </span>
           </h3>
+          <MediaNote media={group.media} />
           {group.sections.map((section) => {
             const sectionRefs = section.entries.filter((e) => !e.playlist).map((e) => e.item.ref)
             const check = sectionCheck(sectionRefs, unchecked, engaged)

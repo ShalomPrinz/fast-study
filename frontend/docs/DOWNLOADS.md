@@ -246,7 +246,7 @@ identity.
 `discover` empties the page the moment it starts (the old course's rows, typed names, expansions; a
 failure never brings them back), sets `pending`, and promotes the course to `selected` only once
 `listRecordings` resolves. While `pending`, the section head reads `Recordings · {course}` with no count,
-under it `RecordingsSkeleton`: a `.recordings-panel[aria-busy]` built from the loaded panel's own classes and following the current scope's layout, so the first row lands where the real one does at any width. Both carry the real `PausedRunsBanner` (its runs are in a context, known before the load). New: the filter row (ghost switch, three chip placeholders, name field), then `.new-media`, `.new-section` and five `.new-row` placeholders. All: the same row, `MediaNote ghost` of the first chosen media (stored under `fastStudyDownloadsMediaFilter`; never Unknown), a `.recordings-section` head with its run-button slot and five `.sk-row` cards. It cannot know the course's content, so it shows only the real banner; it has a visually hidden label and no spinner, and `PageHeader`'s `loading` draws the 3px `.page-header-loadbar` on the header's bottom
+under it `RecordingsSkeleton`: a `.recordings-panel[aria-busy]` built from the loaded panel's own classes and following the current scope's layout, so the first row lands where the real one does at any width. Both carry the real `PausedRunsBanner` (its runs are in a context, known before the load). New: the filter row (ghost switch, three chip placeholders, name field), then `.new-media` with its `MediaNote ghost` under the heading, `.new-section` and five `.new-row` placeholders. All: the same row, `MediaNote ghost` of the first chosen media (stored under `fastStudyDownloadsMediaFilter`; never Unknown), a `.recordings-section` head with its run-button slot and five `.sk-row` cards. It cannot know the course's content, so it shows only the real banner; it has a visually hidden label and no spinner, and `PageHeader`'s `loading` draws the 3px `.page-header-loadbar` on the header's bottom
 border (University tab only). A failure lands in the session's `failed` (`{ course, detail }`, kept
 across leaving the page) and shows `.recordings-error` in place of the skeleton: the headline naming the
 course, `detail` (the service's reason, only for a coded refusal) and a **Try again** button that goes through `loadCourse`: disabled with `moodleBusyMessage()` while the
@@ -322,7 +322,7 @@ load when a course is picked — on demand, never on launch.
 
 `NewView` (mounted per load, `key={loadKey}` from the session, so checks reset on every
 reload) lists the rows that are neither downloaded nor skipped, grouped by media (Videos, Materials, Assignments, Unknown) and then Moodle
-section, each section header with a select-all checkbox; `buildNewView` in `recordings/recordingGroups.ts` holds the rules. Every row keeps its
+section (each media heading is followed by its `MediaNote`, as in All), each section header with a select-all checkbox; `buildNewView` in `recordings/recordingGroups.ts` holds the rules. Every row keeps its
 editable name, kind and target and starts checked; one sticky bar (white, accent border) acts on exactly the checked rows that the chips and name filter leave listed: a select-all checkbox, "21 selected" over a breakdown by media (`queueBreakdown`, zero parts omitted), **Skip selected**
 (`updateSkipped(course, { add })`) and **Download 21** (one course run — [BULK.md](BULK.md) §Course run).
 

@@ -105,7 +105,7 @@ msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {תוצאה אחת} two {# תוצאות} other {# תוצאות}}"
 
 #. placeholder {0}: checked.length
-#: src/features/downloads/recordings/NewView.tsx:241
+#: src/features/downloads/recordings/NewView.tsx:243
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {נבחר אחד} two {נבחרו #} other {נבחרו #}}"
 
@@ -384,19 +384,19 @@ msgstr "{model, select, undefined {מודל Gemini בביקוש גבוה} other 
 msgid "{more_count, plural, =0 {Something in the summary stopped the PDF from being built.} other {Something in the summary stopped the PDF from being built, along with # more problems.}}"
 msgstr "{more_count, plural, =0 {משהו בסיכום מנע את בניית ה-PDF.} one {משהו בסיכום מנע את בניית ה-PDF, ועוד בעיה אחת.} two {משהו בסיכום מנע את בניית ה-PDF, ועוד # בעיות.} other {משהו בסיכום מנע את בניית ה-PDF, ועוד # בעיות.}}"
 
-#: src/features/downloads/recordings/NewView.tsx:115
+#: src/features/downloads/recordings/NewView.tsx:116
 msgid "{n, plural, one {# assignment} other {# assignments}}"
 msgstr "{n, plural, one {מטלה אחת} two {# מטלות} other {# מטלות}}"
 
-#: src/features/downloads/recordings/NewView.tsx:114
+#: src/features/downloads/recordings/NewView.tsx:115
 msgid "{n, plural, one {# material} other {# materials}}"
 msgstr "{n, plural, one {חומר אחד} two {# חומרים} other {# חומרים}}"
 
-#: src/features/downloads/recordings/NewView.tsx:113
+#: src/features/downloads/recordings/NewView.tsx:114
 msgid "{n, plural, one {# video} other {# videos}}"
 msgstr "{n, plural, one {וידאו אחד} two {# וידאו} other {# וידאו}}"
 
-#: src/features/downloads/recordings/NewView.tsx:116
+#: src/features/downloads/recordings/NewView.tsx:117
 msgid "{n} unknown"
 msgstr "{n} לא ידועים"
 
@@ -697,7 +697,7 @@ msgstr "סיימת את כל התרגולים"
 msgid "Already adding a course"
 msgstr "קורס כבר נוסף כרגע"
 
-#: src/features/downloads/recordings/NewView.tsx:339
+#: src/features/downloads/recordings/NewView.tsx:341
 msgid "Already downloading or queued"
 msgstr "כבר בהורדה או בתור"
 
@@ -772,7 +772,7 @@ msgid "Assignment Solution"
 msgstr "פתרון המטלה"
 
 #: src/features/downloads/recordings/AllView.tsx:36
-#: src/features/downloads/recordings/NewView.tsx:109
+#: src/features/downloads/recordings/NewView.tsx:110
 #: src/features/downloads/source/ScopeControls.tsx:48
 #: src/features/lectures/sidebar/tree/AssignmentsGroup.tsx:43
 msgid "Assignments"
@@ -998,7 +998,7 @@ msgid "Choose \"Load new version\" or \"Keep my edits\" first"
 msgstr "יש לבחור קודם ב\"טעינת הגרסה החדשה\" או ב\"שמירה על השינויים שלי\""
 
 #: src/features/downloads/recordings/AllView.tsx:54
-#: src/features/downloads/recordings/NewView.tsx:137
+#: src/features/downloads/recordings/NewView.tsx:138
 msgid "Choose a content type above."
 msgstr "בחר סוג תוכן למעלה."
 
@@ -1078,7 +1078,7 @@ msgstr "יש לבחור תחילה אוניברסיטה בהגדרות"
 msgid "Choose your university…"
 msgstr "בחר את האוניברסיטה שלך…"
 
-#: src/features/downloads/recordings/NewView.tsx:233
+#: src/features/downloads/recordings/NewView.tsx:235
 msgid "Clear selection"
 msgstr "ביטול הבחירה"
 
@@ -1562,13 +1562,13 @@ msgstr "הושלם"
 
 #: src/features/downloads/jobs/RecordingJobList.tsx:77
 #: src/features/downloads/manual/ManualDownload.tsx:390
-#: src/features/downloads/recordings/NewView.tsx:297
+#: src/features/downloads/recordings/NewView.tsx:299
 #: src/features/downloads/rows/RecordingRow.tsx:390
 msgid "Download"
 msgstr "הורדה"
 
 #. placeholder {0}: queue.length
-#: src/features/downloads/recordings/NewView.tsx:297
+#: src/features/downloads/recordings/NewView.tsx:299
 msgid "Download {0}"
 msgstr "הורדת {0}"
 
@@ -1623,14 +1623,14 @@ msgid "Downloading"
 msgstr "מוריד"
 
 #. placeholder {0}: state.active
-#: src/features/downloads/recordings/NewView.tsx:263
+#: src/features/downloads/recordings/NewView.tsx:265
 msgid "Downloading {0} more…"
 msgstr "עוד {0} בהורדה…"
 
 #. placeholder {0}: run.at
 #. placeholder {1}: run.total
 #: src/features/downloads/bulk/BulkRunControls.tsx:44
-#: src/features/downloads/recordings/NewView.tsx:259
+#: src/features/downloads/recordings/NewView.tsx:261
 msgid "Downloading {0}/{1}…"
 msgstr "מוריד {0}/{1}…"
 
@@ -1794,8 +1794,8 @@ msgstr "כל קורס, הרצאה, וידאו וסיכום נשמרים כאן. 
 msgid "Every overview is already generated. Re-run one from its own row."
 msgstr "כל הסקירות כבר נוצרו. אפשר להריץ שוב אחת מהשורה שלה."
 
-#: src/features/downloads/recordings/NewView.tsx:161
-#: src/features/downloads/recordings/NewView.tsx:218
+#: src/features/downloads/recordings/NewView.tsx:163
+#: src/features/downloads/recordings/NewView.tsx:220
 msgid "Everything here is already downloading or queued"
 msgstr "כל מה שכאן כבר בהורדה או בתור"
 
@@ -2376,7 +2376,7 @@ msgid "Match whole word"
 msgstr "התאמת מילה שלמה"
 
 #: src/features/downloads/recordings/AllView.tsx:35
-#: src/features/downloads/recordings/NewView.tsx:108
+#: src/features/downloads/recordings/NewView.tsx:109
 #: src/features/downloads/source/ScopeControls.tsx:47
 #: src/features/lectures/assignment/AssignmentView.tsx:147
 #: src/features/lectures/MainView.tsx:691
@@ -2658,7 +2658,7 @@ msgstr "לא בשימוש — לחצו כדי להוסיף"
 msgid "Note: This deletes the lecture's audio, transcript, summary and PDF. Materials are kept."
 msgstr "שים לב: הפעולה הזו תמחק את השמע, התמלול, הסיכום וה-PDF של ההרצאה. החומרים יישמרו."
 
-#: src/features/downloads/recordings/NewView.tsx:216
+#: src/features/downloads/recordings/NewView.tsx:218
 msgid "Nothing is listed to select"
 msgstr "אין פריטים לבחירה"
 
@@ -2666,11 +2666,11 @@ msgstr "אין פריטים לבחירה"
 msgid "Nothing matched this search"
 msgstr "לא נמצאו תוצאות לחיפוש הזה"
 
-#: src/features/downloads/recordings/NewView.tsx:129
+#: src/features/downloads/recordings/NewView.tsx:130
 msgid "Nothing new in this course."
 msgstr "אין חדש בקורס הזה."
 
-#: src/features/downloads/recordings/NewView.tsx:135
+#: src/features/downloads/recordings/NewView.tsx:136
 msgid "Nothing new matches the filters."
 msgstr "אין חדש שמתאים לסינון."
 
@@ -2678,7 +2678,7 @@ msgstr "אין חדש שמתאים לסינון."
 msgid "Nothing running"
 msgstr "אין הרצאות בעיבוד"
 
-#: src/features/downloads/recordings/NewView.tsx:243
+#: src/features/downloads/recordings/NewView.tsx:245
 msgid "Nothing selected"
 msgstr "לא נבחר דבר"
 
@@ -2841,7 +2841,7 @@ msgstr "לא חובה"
 msgid "Other"
 msgstr "אחר"
 
-#: src/features/downloads/recordings/NewView.tsx:182
+#: src/features/downloads/recordings/NewView.tsx:184
 #: src/features/downloads/recordings/SectionGroup.tsx:49
 msgid "Other links"
 msgstr "קישורים אחרים"
@@ -3322,7 +3322,7 @@ msgid "Section {0} is waiting for a passcode"
 msgstr "היחידה {0} ממתינה לקוד גישה"
 
 #. placeholder {0}: item.title
-#: src/features/downloads/recordings/NewView.tsx:347
+#: src/features/downloads/recordings/NewView.tsx:349
 msgid "Select {0}"
 msgstr "בחירת {0}"
 
@@ -3330,12 +3330,12 @@ msgstr "בחירת {0}"
 msgid "Select a lecture to get started"
 msgstr "בחר הרצאה כדי להתחיל"
 
-#: src/features/downloads/recordings/NewView.tsx:233
+#: src/features/downloads/recordings/NewView.tsx:235
 #: src/features/merged-pdfs/create/MergedPicker.tsx:138
 msgid "Select all"
 msgstr "בחירת הכול"
 
-#: src/features/downloads/recordings/NewView.tsx:178
+#: src/features/downloads/recordings/NewView.tsx:180
 msgid "Select all in this section"
 msgstr "בחירת כל היחידה"
 
@@ -3406,7 +3406,7 @@ msgstr "סרגל צד"
 msgid "Skip"
 msgstr "דילוג"
 
-#: src/features/downloads/recordings/NewView.tsx:280
+#: src/features/downloads/recordings/NewView.tsx:282
 msgid "Skip selected"
 msgstr "דילוג על הנבחרים"
 
@@ -3422,8 +3422,8 @@ msgstr "דולגו"
 msgid "skipped (no video)"
 msgstr "דולג (אין וידאו)"
 
-#: src/features/downloads/recordings/NewView.tsx:269
-#: src/features/downloads/recordings/NewView.tsx:280
+#: src/features/downloads/recordings/NewView.tsx:271
+#: src/features/downloads/recordings/NewView.tsx:282
 msgid "Skipping…"
 msgstr "מדלגים…"
 
@@ -3963,7 +3963,7 @@ msgstr "החומרים האלה גדולים מ-{limit_mb} MB: {files}. כבה �
 msgid "These won't start until you run them."
 msgstr "הן לא יתחילו עד שתריץ אותן."
 
-#: src/features/downloads/recordings/NewView.tsx:272
+#: src/features/downloads/recordings/NewView.tsx:274
 msgid "They'll no longer show under New, but stay listed under All."
 msgstr "הם לא יופיעו עוד ב״חדשים״, אבל יישארו ברשימה ב״הכול״."
 
@@ -4065,11 +4065,11 @@ msgstr "יש לסמן לפחות סיכום אחד למיזוג."
 msgid "Tick summaries to add them here, then drag to set their order."
 msgstr "סמן סיכומים כדי להוסיף אותם לכאן, ואז גרור כדי לקבוע את הסדר."
 
-#: src/features/downloads/recordings/NewView.tsx:288
+#: src/features/downloads/recordings/NewView.tsx:290
 msgid "Tick the items to download first"
 msgstr "סמנו תחילה את הפריטים להורדה"
 
-#: src/features/downloads/recordings/NewView.tsx:271
+#: src/features/downloads/recordings/NewView.tsx:273
 msgid "Tick the items to skip first"
 msgstr "סמן תחילה את הפריטים לדילוג"
 
@@ -4166,7 +4166,7 @@ msgid "University is responding slowly. Restart could help."
 msgstr "האוניברסיטה מגיבה לאט. הורדה מחדש יכולה לעזור."
 
 #: src/features/downloads/recordings/AllView.tsx:37
-#: src/features/downloads/recordings/NewView.tsx:110
+#: src/features/downloads/recordings/NewView.tsx:111
 #: src/features/downloads/source/ScopeControls.tsx:49
 msgid "Unknown"
 msgstr "לא ידוע"
@@ -4246,7 +4246,7 @@ msgid "Video link"
 msgstr "קישור לווידאו"
 
 #: src/features/downloads/recordings/AllView.tsx:34
-#: src/features/downloads/recordings/NewView.tsx:107
+#: src/features/downloads/recordings/NewView.tsx:108
 #: src/features/downloads/source/ScopeControls.tsx:46
 msgid "Videos"
 msgstr "וידאו"

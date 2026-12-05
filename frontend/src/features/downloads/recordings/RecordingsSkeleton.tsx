@@ -67,6 +67,7 @@ export default function RecordingsSkeleton({
             <h3 className="new-media-title">
               <span className="sk-shape sk-text">&nbsp;</span>
             </h3>
+            <MediaNote media={media} ghost />
             <div className="new-section">
               <div className="new-section-head">
                 <span className="new-section-title sk-shape sk-text sk-title">&nbsp;</span>
