@@ -32,7 +32,6 @@ test('course PDFs attached to a new lecture summarise on their own to Drive', as
   test.setTimeout(150_000);
 
   await loadRecordings(page, COURSE);
-  await page.locator('.recordings-panel .mode-toggle-btn', { hasText: 'Materials' }).click();
 
   const section = page.locator('.recordings-section').filter({
     has: page.locator('.recordings-section-title', { hasText: SECTION }),
