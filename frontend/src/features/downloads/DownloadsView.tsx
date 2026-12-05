@@ -25,15 +25,12 @@ import { moodleBusyMessage } from './downloadErrors'
 import ManualDownload from '@/features/downloads/manual/ManualDownload'
 import MediaNote from '@/features/downloads/media-note/MediaNote'
 import RecordingsSkeleton from '@/features/downloads/recordings/RecordingsSkeleton'
-import FolderJobList from '@/features/downloads/jobs/FolderJobList'
 import NewView from '@/features/downloads/recordings/NewView'
 import ScopeControls from '@/features/downloads/source/ScopeControls'
 import SectionGroup from '@/features/downloads/recordings/SectionGroup'
 import PausedRunsBanner from '@/features/downloads/bulk/PausedRunsBanner'
 import DownloadsTabs from '@/features/downloads/tabs/DownloadsTabs'
-import ExtensionGuide from '@/features/extension/ExtensionGuide'
-import BrowserSwitch from '@/features/extension/BrowserSwitch'
-import { readBrowser, saveBrowser, type Browser } from '@/features/extension/browsers'
+import ExtensionTab from '@/features/extension/ExtensionTab'
 import { usePickerLoading } from '@/features/downloads/course-picker/usePickerLoading'
 import { useDownloadsTab } from '@/features/downloads/tabs/useDownloadsTab'
 import type { Scope } from '@/features/downloads/source/scope'
@@ -134,7 +131,6 @@ export default function DownloadsView() {
   const shown = boxCourse(chosen, editName, !!editCourse)
   const chosenCourse = courses.find((c) => c.name === shown)
   const [tab, selectTab] = useDownloadsTab()
-  const [browser, setBrowser] = useState<Browser>(readBrowser)
   // Held here rather than in the session, so leaving the page drops every lock.
   const { locks, lock } = useRowLocks()
   // Mirrored into a ref so `read` keeps the dispatch bag's identity stable across keystrokes.
@@ -290,15 +286,6 @@ export default function DownloadsView() {
                   selectTab(next)
                 }}
               />
-              {tab === 'extension' && (
-                <BrowserSwitch
-                  browser={browser}
-                  onSelect={(b) => {
-                    setBrowser(b)
-                    saveBrowser(b)
-                  }}
-                />
-              )}
               {tab === 'university' && (
                 <CourseSourceBar
                   chosen={chosenCourse?.name ?? ''}
@@ -366,12 +353,7 @@ export default function DownloadsView() {
                 <div className="spinner" />
               </div>
             )}
-            {tab === 'extension' && (
-              <>
-                <FolderJobList />
-                <ExtensionGuide browser={browser} />
-              </>
-            )}
+            {tab === 'extension' && <ExtensionTab />}
             {tab === 'manual' && <ManualDownload />}
             {tab === 'university' && (
               <>

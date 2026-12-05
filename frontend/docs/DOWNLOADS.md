@@ -13,8 +13,7 @@ Three tabs, University, Extension and Manual (`DownloadsTabs`, the light segment
 by tab, so each opens at its top. The header meta is per tab: University the account chip and the count
 of courses with a source, Extension the setup time, Manual a one-line description, and "Loading your data…"
 while no tab is chosen; all share one grid cell with the rest hidden (plus a hidden button-height
-placeholder for the chip still loading), so the header's height and the tab row never move. Extension is the folder downloads and the guide
-([EXTENSION.md](EXTENSION.md)), Manual is `ManualDownload` (below).
+placeholder for the chip still loading), so the header's height and the tab row never move. Extension is `ExtensionTab` (the folder downloads, then the setup guide, folded once marked done; [EXTENSION.md](EXTENSION.md)), Manual is `ManualDownload` (below), whose first line is the one-line description.
 
 `useDownloadsTab` picks the tab through the pure `defaultTab`: a valid stored choice
 (`fastStudyDownloadsTab`, written only on a click), else University when the account is connected and
@@ -24,7 +23,6 @@ one-shot read finishing or failing — it is mounted on every tab, so that read 
 body is a spinner and no tab is selected. That default is then fixed for the app session, so a later
 sign-out or a return to the page never moves it.
 
-The Extension tab's header row, also under the tabs, holds the browser switch (`BrowserSwitch`, only while Extension is chosen); see [EXTENSION.md](EXTENSION.md).
 
 The University tab's frozen row sits in the header under the tabs (`CourseSourceBar`, only while University
 is chosen): the course box, a pencil ("Edit source URL"; always shown, disabled with a "Choose a course first" hint until a course is picked) and "+ Add course", centred as a group, text and controls at 1.2x size, the box a fixed narrower width. The box
@@ -117,7 +115,7 @@ The whole tab body is a drop target (accent-dashed veil while dragging): one `.m
 files or another type toast and change nothing. Copy and Move replace Download in File mode and start an import
 ([JOBS.md](JOBS.md) §Manual jobs), under a muted one-line hint that Copy keeps the original and Move takes it out of its folder. Move is disabled with "Moving needs the desktop app" in a plain browser,
 where a `File` has no path to move; Copy there uploads the bytes. A running import into the same lecture (same course and kind, names casefolded and trimmed) disables Copy, Move and Download with "An import into this lecture is already running"; a finished import counts as holding a video until the course tree next refreshes (then the tree is the truth), so it triggers the overwrite confirm (`importsInto`). Course, kind, name and the overwrite confirm are
-the link form's.
+the link form's. A disabled Download (or Copy / Move) also shows its reason as a muted line under the button, beside the tooltip.
 
 ## Auth
 

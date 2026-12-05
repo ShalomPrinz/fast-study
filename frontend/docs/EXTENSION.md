@@ -1,9 +1,15 @@
 # Browser extension guide
 
-The Downloads page's Extension tab (`features/extension/ExtensionGuide`, [DOWNLOADS.md](DOWNLOADS.md)
-§Layout) walks the user once through loading the shipped extension unpacked in Chrome or Edge: open the extensions page, Developer mode, Load
-unpacked, pin, use. A labelled Chrome / Microsoft Edge switch (`BrowserSwitch`, in the Downloads frozen header under the tabs, shown only on the Extension tab; state lives in `DownloadsView`, default Chrome,
-remembered in `localStorage` under `BROWSER_KEY`) is passed to the guide as its `browser` prop and picks the step text, address and closing note; same
+The Downloads page's Extension tab (`features/extension/ExtensionTab`, [DOWNLOADS.md](DOWNLOADS.md)
+§Layout) top to bottom: a "Videos from the extension" heading, `FolderJobList` ([JOBS.md](JOBS.md) §Folder jobs; with no
+folder job it renders nothing), then `ExtensionGuide`, which walks the user once
+through loading the shipped extension unpacked in Chrome or Edge: open the extensions page, Developer mode, Load
+unpacked, pin, use. Nothing detects whether the extension is installed, so the guide's last button, "I've set it up",
+is the user's own mark (`setupDone.ts`, `localStorage` under `SETUP_DONE_KEY`). Not done, the guide is open under "A one-time setup of about three minutes."; done, it is one folded card
+(icon, "Extension setup", "5 steps · about three minutes · Chrome or Edge", a green "Marked as done" chip) whose
+"Show guide" / "Hide guide" button (`aria-expanded`) unfolds it, without the "I've set it up" button. `ExtensionTab` owns the browser choice and the done mark and passes them down.
+A labelled Chrome / Microsoft Edge switch (`BrowserSwitch`, inside the open guide above step 1; default Chrome,
+remembered in `localStorage` under `BROWSER_KEY`) picks the step text, address and closing note; same
 folder and extension ID in both; steps 4 and 5 share their text (each browser has its own screenshots); the step 2 title and step 3 body have an `edge` msgid context because Hebrew Edge words "Developer mode" and "Load unpacked" differently. Per-browser decisions are in `browsers.ts`.
 
 - **Copy, not open** — `open.external` refuses `chrome://` and `edge://`, so step 1 copies the address instead.
@@ -21,8 +27,7 @@ folder and extension ID in both; steps 4 and 5 share their text (each browser ha
   darker than other modals, fit with a labelled Close pill below it (never upscaled, clear of the
   corner toasts); any click, Close or Esc closes it and returns focus to that screenshot. Close has its
   own msgid context, since the shared "Close" is "סגירה" and this one is "סגור".
-- **General video** — the tab lists folder downloads above the guide ([JOBS.md](JOBS.md) §Folder jobs).
-  The popup's "Choose folder…" arrives as `folder:pick {folder}` on a dedicated `/events?picker=1` stream;
+- **General video** — the popup's "Choose folder…" arrives as `folder:pick {folder}` on a dedicated `/events?picker=1` stream;
   `useGeneralFolderPicker`, mounted in `Layout` so any page answers, opens `pickFolder` at that folder and
   `POST /general-folder`s the choice (cancel saves nothing, a request while the dialog is up is dropped,
   a refusal toasts). With no `pickFolder` it opens no picker stream, so the server answers the popup
