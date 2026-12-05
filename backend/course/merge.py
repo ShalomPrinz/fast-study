@@ -93,6 +93,12 @@ def render_entry(name: str, kind: str, summary: str) -> str:
     return f"{header}\n\n{body}" if body else header
 
 
+def join_entries(entries: list[tuple[str, str, str]]) -> str:
+    """Render (name, kind, summary) entries in the given order, separated by a `---` rule."""
+
+    return "\n\n---\n\n".join(render_entry(n, k, s) for n, k, s in entries) + "\n"
+
+
 def build_all_lectures_md(
     lectures: list[tuple[str, str]],
     recitations: list[tuple[str, str]] = (),
@@ -100,11 +106,7 @@ def build_all_lectures_md(
 ) -> str:
     """Assemble all-lectures.md: entry blocks in overview order separated by a `---` rule."""
 
-    blocks = [
-        render_entry(n, k, s)
-        for n, k, s in ordered_entries(list(lectures), list(recitations), merged)
-    ]
-    return "\n\n---\n\n".join(blocks) + "\n"
+    return join_entries(ordered_entries(list(lectures), list(recitations), merged))
 
 
 def run_merge(course: str, course_node: dict) -> dict:

@@ -17,6 +17,7 @@ PROMPT_FILE = resource_path("assets", "instructions", "summarize.md")
 MATERIALS_PROMPT_FILE = resource_path(
     "assets", "instructions", "summarize_materials.md"
 )
+MERGED_ADDENDUM_FILE = resource_path("assets", "instructions", "summarize_merged.md")
 
 # Appended to every request — keeps the page budget tunable without editing the prompt file.
 LENGTH_BUDGET_SUFFIX = (
@@ -37,6 +38,7 @@ SUPPLEMENTARY_MARKER = "--- SUPPLEMENTARY DOCUMENTS ---"
 LECTURE_MATERIALS_MARKER = "--- LECTURE MATERIAL DOCUMENTS ---"
 ASSIGNMENT_FILES_MARKER = "--- ASSIGNMENT DOCUMENTS ---"
 COURSE_SUMMARIES_MARKER = "--- COURSE LECTURE SUMMARIES ---"
+MERGED_SUMMARIES_MARKER = "--- MERGED LECTURE SUMMARIES ---"
 INSTRUCTIONS_MARKER = "--- INSTRUCTIONS ---"
 
 
@@ -137,6 +139,25 @@ def summarize_materials(
         prompt + LENGTH_BUDGET_SUFFIX, [(LECTURE_MATERIALS_MARKER, parts)]
     )
     return _finish(summary, figures)
+
+
+def summarize_merged(markdown: str, count: int) -> str:
+    """Summarize a merge's joined Markdown (the written summaries of `count` entries) with Gemini."""
+
+    addendum = MERGED_ADDENDUM_FILE.read_text(encoding="utf-8").strip()
+    prompt = (
+        PROMPT_FILE.read_text(encoding="utf-8")
+        + "\n\n"
+        + addendum.replace("{count}", str(count))
+        + LENGTH_BUDGET_SUFFIX
+    )
+    # Sized by the Markdown's bytes, not a path, so the decorator wraps the call here.
+    timed = timed_pipeline("merged_summarize")(_generate_merged)
+    return timed(len(markdown.encode("utf-8")), prompt, markdown)
+
+
+def _generate_merged(_size: int, prompt: str, markdown: str) -> str:
+    return _generate(prompt, [], inline=[(MERGED_SUMMARIES_MARKER, [markdown])])
 
 
 def generate_assignment_doc(

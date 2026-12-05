@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from services import db_client
 from services.errors import CodedError, failure, own_fields
 
+from course.merge import join_entries
 from course.merged_pdf import join_pdfs
 from course.summary_md import display_name
 
@@ -67,6 +68,12 @@ def clean_title(title: str) -> str:
     return re.sub(r"[/\\]", "", title).strip()
 
 
+def lock(course: str) -> asyncio.Lock:
+    """The course's run lock, shared with the merge's summary so the two never interleave."""
+
+    return _locks.setdefault(course, asyncio.Lock())
+
+
 def in_flight() -> list[dict]:
     return list(_in_flight.values())
 
@@ -91,22 +98,30 @@ def prune_errors(before: dict[str, dict], live_courses: set[str]) -> bool:
     return removed
 
 
-def _part_missing(name: str, kind: str) -> CodedError:
+def _part_missing(name: str, kind: str, file: str = "summary.pdf") -> CodedError:
     return CodedError(
-        f"{kind} {name} has no summary.pdf", "merged_part_missing", name=name, kind=kind
+        f"{kind} {name} has no {file}",
+        "merged_part_missing",
+        name=name,
+        kind=kind,
+        file=file,
     )
 
 
-def _summary_pdf_mtime(course_node: dict, part: Part) -> float:
-    """The part's summary.pdf mtime off the tree; `merged_part_missing` when it or the part is gone."""
+def _tree_file_mtime(course_node: dict, part: Part, file: str) -> float:
+    """The part's `file` mtime off the tree; `merged_part_missing` when it or the part is gone."""
 
     for item in course_node.get(_TREE_KEYS[part.kind]) or []:
         if item.get("name") == part.name:
-            f = (item.get("files") or {}).get("summary.pdf") or {}
+            f = (item.get("files") or {}).get(file) or {}
             if f.get("exists") and f.get("mtime") is not None:
                 return f["mtime"]
             break
-    raise _part_missing(part.name, part.kind)
+    raise _part_missing(part.name, part.kind, file)
+
+
+def _summary_pdf_mtime(course_node: dict, part: Part) -> float:
+    return _tree_file_mtime(course_node, part, "summary.pdf")
 
 
 def _course_node(course: str) -> dict:
@@ -156,6 +171,7 @@ def validate(req: MergeRequest, course: str) -> tuple[str, str]:
     for part in req.parts:
         try:
             _summary_pdf_mtime(node, part)
+            _tree_file_mtime(node, part, "summary.md")
         except CodedError as e:
             raise Refused(409, str(e), e.code, **e.params) from e
     return title, found["name"]
@@ -190,9 +206,8 @@ def _spawn(coro) -> None:
 
 async def _run(course: str, title: str, name: str, parts: list[Part]) -> None:
     key = skey(course, name)
-    lock = _locks.setdefault(course, asyncio.Lock())
     try:
-        async with lock:
+        async with lock(course):
             _in_flight[key]["waiting"] = False
             _in_flight[key]["started_at"] = datetime.now(timezone.utc).isoformat()
             db_client.notify("runner")
@@ -226,8 +241,18 @@ def _error_record(e: Exception) -> dict:
     }
 
 
+def _part_summary(part: Part, course: str) -> str:
+    """The part's summary.md; `merged_part_missing` when it is absent (the database answers "" for that)."""
+
+    content = db_client.get_summary(course, part.name, part.kind)
+    if not content.strip():
+        raise _part_missing(part.name, part.kind, "summary.md")
+    return content
+
+
 def _merge(course: str, title: str, name: str, parts: list[Part]) -> None:
-    """Blocking body: fetch each part's summary.pdf, join, write the PDF and then the meta entry."""
+    """Blocking body: fetch each part's summary.pdf and summary.md, join the PDFs, write the PDF, the
+    Markdown snapshot and then the meta entry."""
 
     started = time.monotonic()
     node = _course_node(course)
@@ -247,6 +272,9 @@ def _merge(course: str, title: str, name: str, parts: list[Part]) -> None:
             path.write_bytes(data)
             inputs.append(path)
         size = sum(p.stat().st_size for p in inputs)
+        snapshot = join_entries(
+            [(p.name, p.kind, _part_summary(p, course)) for p in parts]
+        )
         record = _in_flight.get(skey(course, name))  # gone if the run was torn down
         if record is not None:
             record["size"] = size  # one atomic store; the loop only reads the dict
@@ -259,6 +287,7 @@ def _merge(course: str, title: str, name: str, parts: list[Part]) -> None:
                 f"merging failed: {e}", "merge_pdf_failed", detail=str(e)
             ) from e
         db_client.put_merged_pdf(course, name, out.read_bytes())
+    db_client.put_merged_markdown(course, name, snapshot)
     entry = {
         "title": title,
         "created_at": datetime.now(timezone.utc).isoformat(),

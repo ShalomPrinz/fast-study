@@ -1,0 +1,1 @@
+The attached document is not a transcript. It is the already-written summaries of {count} lectures and recitations, in the order they were given, each under its own top-level heading. Treat it as your only source and write one article that covers all of it: merge content that overlaps between entries, and keep the structure the entries follow.

@@ -19,8 +19,8 @@ DOWNLOAD_OPERATIONS = frozenset(
 
 ASSIGNMENT_OPERATIONS = frozenset({"assignment_intuition", "assignment_solution"})
 
-# The course-level merged PDF run, sized by its summed input bytes.
-MERGE_OPERATIONS = frozenset({"merge_pdf"})
+# The merged PDF run (sized by its summed input bytes) and a merge's Gemini summary (sized by its Markdown bytes).
+MERGE_OPERATIONS = frozenset({"merge_pdf", "merged_summarize"})
 
 
 def _allowed_operations() -> frozenset:
