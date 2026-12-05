@@ -1,7 +1,7 @@
 // Downloads → University's New view on a course nothing is filed from: the first-load checked rows,
 // marking a row irrelevant ("Skip selected") and restoring it from All, then "Download N" on a
 // subset where the dead link is auto-skipped.
-import { exactly, pickCourse, recordingCard, showRecording } from '../lib/downloads.mjs';
+import { pickCourse, recordingCard, showRecording } from '../lib/downloads.mjs';
 import { FAILURE_ROWS } from '../lib/env.mjs';
 import { restart } from '../lib/stack.mjs';
 import { expect, harness, reseed, reset, site, test } from './fixtures.mjs';
