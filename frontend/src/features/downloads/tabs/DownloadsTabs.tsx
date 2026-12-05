@@ -7,10 +7,12 @@ interface Props {
   // Null while the default is still settling: no segment is selected.
   tab: DownloadsTab | null
   onSelect: (tab: DownloadsTab) => void
+  // Content-width rather than the row's full width.
+  compact?: boolean
 }
 
 // The page's tab row, worn as the light segmented switch; it sits in the header, its body below.
-export default function DownloadsTabs({ tab, onSelect }: Props) {
+export default function DownloadsTabs({ tab, onSelect, compact }: Props) {
   const { t } = useLingui()
   const labels: Record<DownloadsTab, string> = {
     university: t`University`,
@@ -18,7 +20,10 @@ export default function DownloadsTabs({ tab, onSelect }: Props) {
     manual: t`Manual`,
   }
   return (
-    <div className="mode-toggle mode-toggle--light downloads-tabs" role="tablist">
+    <div
+      className={`mode-toggle mode-toggle--light downloads-tabs${compact ? ' downloads-tabs--compact' : ''}`}
+      role="tablist"
+    >
       {DOWNLOADS_TABS.map((id) => (
         <button
           key={id}

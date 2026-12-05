@@ -12,6 +12,10 @@ interface Props {
   secondaryActions?: ReactNode
   // A thin indeterminate bar on the header's bottom edge, for a load the page is waiting on.
   loading?: boolean
+  // One title row of fixed height: the title, then `lead` beside it, then `actions` at the end; no
+  // eyebrow or meta. `secondaryActions` stays a row under it.
+  compact?: boolean
+  lead?: ReactNode
 }
 
 // The band every view opens with: breadcrumb, title, metadata row, and a right-aligned action group.
@@ -22,7 +26,23 @@ export default function PageHeader({
   actions,
   secondaryActions,
   loading,
+  compact,
+  lead,
 }: Props) {
+  if (compact)
+    return (
+      <header className="page-header page-header--compact">
+        <div className="page-header-bar">
+          <h1 className="page-header-title" dir="auto">
+            {title}
+          </h1>
+          {lead}
+          {actions && <div className="page-header-actions">{actions}</div>}
+        </div>
+        {secondaryActions && <div className="page-header-secondary">{secondaryActions}</div>}
+        {loading && <div className="page-header-loadbar" aria-hidden="true" />}
+      </header>
+    )
   return (
     <header className="page-header">
       {eyebrow && (

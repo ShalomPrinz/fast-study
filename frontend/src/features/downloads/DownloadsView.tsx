@@ -7,7 +7,7 @@ import type { ModeConfig } from '@/shared/components/ModeToggle'
 import type { Media } from '@/services/autoDownloader'
 import type { Course } from '@/types'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
-import PageHeader, { PageHeaderDot } from '@/shared/components/PageHeader'
+import PageHeader from '@/shared/components/PageHeader'
 import AccountStatus from '@/features/downloads/account/AccountStatus'
 import { useAuthStatus } from '@/features/downloads/account/AuthStatusContext'
 import { ROUTES, routeParam } from '@/shared/utils/routes'
@@ -32,7 +32,9 @@ import SectionGroup from '@/features/downloads/recordings/SectionGroup'
 import PausedRunsBanner from '@/features/downloads/bulk/PausedRunsBanner'
 import DownloadsTabs from '@/features/downloads/tabs/DownloadsTabs'
 import ExtensionGuide from '@/features/extension/ExtensionGuide'
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- another branch moves the browser switch out of this file
 import BrowserSwitch from '@/features/extension/BrowserSwitch'
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- another branch moves the browser switch out of this file
 import { readBrowser, saveBrowser, type Browser } from '@/features/extension/browsers'
 import { usePickerLoading } from '@/features/downloads/course-picker/usePickerLoading'
 import { useDownloadsTab } from '@/features/downloads/tabs/useDownloadsTab'
@@ -60,29 +62,11 @@ import '@/styles/spinner.css'
 import '@/styles/button.css'
 import './DownloadsView.css'
 
-// The section caption; no count while the course is loading or failed.
-function RecordingsHead({ selected, count }: { selected: string; count: number | null }) {
-  const { t } = useLingui()
-  return (
-    <div className="section-head">
-      <h2 className="section-title" dir="auto">
-        <Trans>Recordings · {selected}</Trans>
-      </h2>
-      {count !== null && <span className="section-count">{t`${count} found`}</span>}
-    </div>
-  )
-}
-
-function metaClass(shown: boolean): string {
-  return shown ? 'downloads-meta-item' : 'downloads-meta-item downloads-meta-item--hidden'
-}
-
 // Downloads page: University (account, course sources, discovery), Extension (the setup guide) and
 // Manual (paste a link) tabs under one frozen header. See docs/DOWNLOADS.md.
 export default function DownloadsView() {
   const { t } = useLingui()
   const { courses, loaded, loadFailed } = useCourseTreeContext()
-  const withSource = courses.filter((c) => c.source_url).length
 
   const { selected, pending, failed, items, edits, reconnectKey, loadKey } = useDownloadsSession()
   const pickerLoading = usePickerLoading()
@@ -134,6 +118,7 @@ export default function DownloadsView() {
   const shown = boxCourse(chosen, editName, !!editCourse)
   const chosenCourse = courses.find((c) => c.name === shown)
   const [tab, selectTab] = useDownloadsTab()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- another branch moves the browser switch out of this file
   const [browser, setBrowser] = useState<Browser>(readBrowser)
   // Held here rather than in the session, so leaving the page drops every lock.
   const { locks, lock } = useRowLocks()
@@ -249,68 +234,46 @@ export default function DownloadsView() {
     <ResolvedMediaContext.Provider value={resolveMedia}>
       <main className="main-view main-view--page downloads-page">
         <PageHeader
+          compact
           title={t`Downloads`}
-          meta={
-            // Every tab's meta, and the loading line, share one grid cell with the others hidden, so the
-            // header keeps the tallest one's height and the tab row never moves.
-            <div className="downloads-meta">
-              {/* A button's height, held while the account chip is still loading and shows none. */}
-              <span
-                className="btn downloads-meta-item downloads-meta-item--hidden"
-                aria-hidden="true"
-              >
-                &nbsp;
-              </span>
-              <div className={metaClass(tab === 'university')}>
-                {/* Remounting on a reconnect hint forces a fresh probe: the cached status predates
-                    the 401 that raised the hint and would still read "connected". */}
-                <AccountStatus key={reconnectKey} />
-                <PageHeaderDot />
-                <span>{t`${withSource} courses with a source`}</span>
-              </div>
-              <div className={metaClass(tab === 'extension')}>
-                <Trans>A one-time setup of about three minutes.</Trans>
-              </div>
-              <div className={metaClass(tab === 'manual')}>
-                <Trans>Download any open video, or add one from your computer.</Trans>
-              </div>
-              <div className={metaClass(tab === null)}>
-                <Trans>Loading your data…</Trans>
-              </div>
+          lead={
+            <DownloadsTabs
+              compact
+              tab={tab}
+              onSelect={(next) => {
+                scrollTop.current = 0
+                if (panel) closePanel()
+                selectTab(next)
+              }}
+            />
+          }
+          actions={
+            // Mounted on every tab so the account read that settles the default tab runs; hidden keeps the
+            // row's height. The key remounts on a reconnect hint, forcing a fresh probe.
+            <div className={tab === 'university' ? undefined : 'downloads-account--hidden'}>
+              <AccountStatus key={reconnectKey} compact />
             </div>
           }
           loading={tab === 'university' && (!!pending || pickerLoading)}
           secondaryActions={
-            <div className="downloads-header-rows">
-              <DownloadsTabs
-                tab={tab}
-                onSelect={(next) => {
-                  scrollTop.current = 0
+            tab === 'university' ? (
+              <CourseSourceBar
+                chosen={chosenCourse?.name ?? ''}
+                names={courses.map((c) => c.name)}
+                onPick={pickCourse}
+                onEdit={() => navigate(editSourceRoute(shown), panelNav)}
+                onAdd={() => navigate(ROUTES.addCourse, panelNav)}
+                editing={panel === 'edit'}
+                adding={panel === 'add'}
+                onAll={() => {
                   if (panel) closePanel()
-                  selectTab(next)
+                  setDeferred(null)
+                  close()
+                  setChosen('')
                 }}
+                count={selected ? items.length : null}
               />
-              {tab === 'extension' && (
-                <BrowserSwitch
-                  browser={browser}
-                  onSelect={(b) => {
-                    setBrowser(b)
-                    saveBrowser(b)
-                  }}
-                />
-              )}
-              {tab === 'university' && (
-                <CourseSourceBar
-                  chosen={chosenCourse?.name ?? ''}
-                  names={courses.map((c) => c.name)}
-                  onPick={pickCourse}
-                  onEdit={() => navigate(editSourceRoute(shown), panelNav)}
-                  onAdd={() => navigate(ROUTES.addCourse, panelNav)}
-                  editing={panel === 'edit'}
-                  adding={panel === 'add'}
-                />
-              )}
-            </div>
+            ) : undefined
           }
         />
 
@@ -396,10 +359,6 @@ export default function DownloadsView() {
                   </p>
                 )}
                 {loadNote && <p className="downloads-load-note">{loadNote}</p>}
-
-                {headCourse && (
-                  <RecordingsHead selected={headCourse} count={selected ? items.length : null} />
-                )}
 
                 {pending && (
                   <RecordingsSkeleton

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLingui } from '@lingui/react/macro'
+import { plural } from '@lingui/core/macro'
 import Tooltip from '@/shared/components/Tooltip'
 import Icon from '@/shared/components/Icon'
 import Combobox from '@/shared/components/Combobox'
@@ -17,10 +18,14 @@ interface Props {
   onAdd: () => void
   editing: boolean
   adding: boolean
+  // Shows "All courses", which returns to the no-course state.
+  onAll: () => void
+  // The loaded course's item count, or null while none is loaded.
+  count: number | null
 }
 
-// The frozen University row: pick a course (loads it), edit its source URL, add a course. The box
-// shows typed text while filtering and falls back to the picked name on blur, so it never creates.
+// The University toolbar: all courses, pick, edit source URL, add, and the item count. The box
+// falls back to the picked name on blur, so it never creates.
 export default function CourseSourceBar({
   chosen,
   names,
@@ -29,6 +34,8 @@ export default function CourseSourceBar({
   onAdd,
   editing,
   adding,
+  onAll,
+  count,
 }: Props) {
   const { t } = useLingui()
   const [text, setText] = useState(chosen)
@@ -36,6 +43,14 @@ export default function CourseSourceBar({
 
   return (
     <div className="course-source-bar">
+      {chosen && (
+        <button className="btn btn--ghost" onClick={onAll}>
+          {t`All courses`}
+        </button>
+      )}
+      <label className="course-source-label" htmlFor="course-source">
+        {t`Course`}
+      </label>
       <Combobox
         id="course-source"
         inputClassName="source-row-input"
@@ -70,6 +85,11 @@ export default function CourseSourceBar({
           {t`+ Add course`}
         </button>
       </Tooltip>
+      {count !== null && (
+        <span className="course-source-count">
+          {t`${plural(count, { one: '# item', other: '# items' })}`}
+        </span>
+      )}
     </div>
   )
 }

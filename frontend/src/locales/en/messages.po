@@ -206,6 +206,7 @@ msgid "{challengeWindow, select, captcha {The university site wants you to solve
 msgstr "{challengeWindow, select, captcha {The university site wants you to solve a captcha. Solve it in the window that opened, then try again.} ready {The university site checked the connection, and it passed. Try again.} walled {The university site is refusing requests right now. Wait a few minutes and try again.} false {The university site is refusing automated requests, and no browser window could open to get past it. Wait a few minutes and try again.} other {The university site is temporarily refusing automated requests. Wait a few minutes and try again.}}"
 
 #: src/features/downloads/recordings/GroupHeader.tsx:53
+#: src/features/downloads/source/CourseSourceBar.tsx:90
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# item} other {# items}}"
 
@@ -224,10 +225,6 @@ msgstr "{count, plural, other {summary used only {used} of # materials}}"
 #: src/features/lectures/materials/materialIndicator.ts:34
 msgid "{count, plural, other {summary with # materials}}"
 msgstr "{count, plural, other {summary with # materials}}"
-
-#: src/features/downloads/DownloadsView.tsx:71
-msgid "{count} found"
-msgstr "{count} found"
 
 #: src/shared/components/LectureLead.tsx:16
 msgid "{course} · assignment {assignment}"
@@ -501,7 +498,7 @@ msgstr "{tool} doesn't run correctly, so the parts of FastStudy that need it wil
 msgid "{tool} is missing, so the parts of FastStudy that need it will fail. Reinstall FastStudy to fix this."
 msgstr "{tool} is missing, so the parts of FastStudy that need it will fail. Reinstall FastStudy to fix this."
 
-#: src/features/downloads/recordings/NewView.tsx:155
+#: src/features/downloads/recordings/NewView.tsx:183
 #: src/features/downloads/recordings/RecordingsSkeleton.tsx:84
 msgid "{total, plural, one {This course has # item you haven't marked. Skip all old content?} other {This course has # items you haven't marked. Skip all old content?}}"
 msgstr "{total, plural, one {This course has # item you haven't marked. Skip all old content?} other {This course has # items you haven't marked. Skip all old content?}}"
@@ -514,11 +511,7 @@ msgstr "{upstreamFailed, plural, one {# download failed: {upstreamBecause}} othe
 msgid "{url} no longer exists. Check the course page for a new link."
 msgstr "{url} no longer exists. Check the course page for a new link."
 
-#: src/features/downloads/DownloadsView.tsx:269
-msgid "{withSource} courses with a source"
-msgstr "{withSource} courses with a source"
-
-#: src/features/downloads/source/CourseSourceBar.tsx:70
+#: src/features/downloads/source/CourseSourceBar.tsx:85
 msgid "+ Add course"
 msgstr "+ Add course"
 
@@ -578,10 +571,6 @@ msgstr "A merged PDF titled \"{overwriteTitle}\" already exists. Create it anywa
 msgid "A merged PDF titled \"{title}\" already exists."
 msgstr "A merged PDF titled \"{title}\" already exists."
 
-#: src/features/downloads/DownloadsView.tsx:272
-msgid "A one-time setup of about three minutes."
-msgstr "A one-time setup of about three minutes."
-
 #: src/shared/i18n/serviceErrors.ts:511
 msgid "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
 msgstr "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
@@ -602,7 +591,7 @@ msgstr "A section is waiting for a passcode"
 msgid "A summary or assignment step that fails on a temporary Gemini problem runs again on its own, and you can cancel the wait. A used-up daily quota is never retried."
 msgstr "A summary or assignment step that fails on a temporary Gemini problem runs again on its own, and you can cancel the wait. A used-up daily quota is never retried."
 
-#: src/features/downloads/account/AccountStatus.tsx:263
+#: src/features/downloads/account/AccountStatus.tsx:335
 msgid "A window opened on the university site. Solve the captcha there, and the connection finishes by itself."
 msgstr "A window opened on the university site. Solve the captcha there, and the connection finishes by itself."
 
@@ -653,6 +642,7 @@ msgstr "All"
 msgid "All caught up — every lecture is finished."
 msgstr "All caught up — every lecture is finished."
 
+#: src/features/downloads/source/CourseSourceBar.tsx:48
 #: src/features/lectures/sidebar/CourseList.tsx:36
 msgid "All courses"
 msgstr "All courses"
@@ -681,15 +671,15 @@ msgstr "All recitations done"
 msgid "All types are displayed"
 msgstr "All types are displayed"
 
-#: src/features/downloads/source/CourseSourceBar.tsx:68
+#: src/features/downloads/source/CourseSourceBar.tsx:83
 msgid "Already adding a course"
 msgstr "Already adding a course"
 
-#: src/features/downloads/recordings/NewView.tsx:332
+#: src/features/downloads/recordings/NewView.tsx:360
 msgid "Already downloading or queued"
 msgstr "Already downloading or queued"
 
-#: src/features/downloads/source/CourseSourceBar.tsx:55
+#: src/features/downloads/source/CourseSourceBar.tsx:70
 msgid "Already editing this course's source"
 msgstr "Already editing this course's source"
 
@@ -759,9 +749,9 @@ msgstr "Assignment material copied — paste it in the chat with Ctrl+V."
 msgid "Assignment Solution"
 msgstr "Assignment Solution"
 
-#: src/features/downloads/DownloadsView.tsx:209
-#: src/features/downloads/recordings/NewView.tsx:143
-#: src/features/lectures/sidebar/tree/AssignmentsGroup.tsx:41
+#: src/features/downloads/DownloadsView.tsx:194
+#: src/features/downloads/recordings/NewView.tsx:171
+#: src/features/lectures/sidebar/tree/AssignmentsGroup.tsx:43
 msgid "Assignments"
 msgstr "Assignments"
 
@@ -868,7 +858,7 @@ msgstr "Can't download {name} while it's being processed or waiting in line"
 msgid "Can't download while this lecture is being processed or waiting in line"
 msgstr "Can't download while this lecture is being processed or waiting in line"
 
-#: src/features/downloads/account/AccountStatus.tsx:144
+#: src/features/downloads/account/AccountStatus.tsx:145
 msgid "Can't reach the downloader"
 msgstr "Can't reach the downloader"
 
@@ -959,7 +949,8 @@ msgstr "checking Drive…"
 msgid "Checking the course address…"
 msgstr "Checking the course address…"
 
-#: src/features/downloads/account/AccountStatus.tsx:178
+#: src/features/downloads/account/AccountStatus.tsx:220
+#: src/features/downloads/account/AccountStatus.tsx:262
 msgid "Checking the login…"
 msgstr "Checking the login…"
 
@@ -971,7 +962,7 @@ msgstr "Checking the source address…"
 msgid "Checking the university site…"
 msgstr "Checking the university site…"
 
-#: src/features/downloads/account/AccountStatus.tsx:148
+#: src/features/downloads/account/AccountStatus.tsx:149
 #: src/features/downloads/course-picker/AddCoursePanel.tsx:130
 #: src/features/downloads/course-picker/CourseUrlPaste.tsx:78
 #: src/features/settings/api-keys/ApiKeyField.tsx:123
@@ -986,11 +977,11 @@ msgstr "Choose \"Load new version\" or \"Keep my edits\" first"
 
 #: src/features/downloads/manual/ManualDownload.tsx:174
 #: src/features/downloads/manual/ManualDownload.tsx:188
-#: src/features/downloads/source/CourseSourceBar.tsx:53
+#: src/features/downloads/source/CourseSourceBar.tsx:68
 msgid "Choose a course first"
 msgstr "Choose a course first"
 
-#: src/features/downloads/source/CourseSourceBar.tsx:45
+#: src/features/downloads/source/CourseSourceBar.tsx:60
 msgid "Choose a course…"
 msgstr "Choose a course…"
 
@@ -1048,7 +1039,7 @@ msgstr "Choose your browser:"
 msgid "Choose your university above to connect its account."
 msgstr "Choose your university above to connect its account."
 
-#: src/features/downloads/DownloadsView.tsx:380
+#: src/features/downloads/DownloadsView.tsx:343
 msgid "Choose your university in <0>Settings</0> to download from Moodle."
 msgstr "Choose your university in <0>Settings</0> to download from Moodle."
 
@@ -1117,7 +1108,7 @@ msgstr "Click to mark this lecture as not done"
 msgid "Click to mark this recitation as not done"
 msgstr "Click to mark this recitation as not done"
 
-#: src/features/downloads/DownloadsView.tsx:436
+#: src/features/downloads/DownloadsView.tsx:395
 #: src/features/lectures/pipeline/PipelineStepsModal.tsx:50
 #: src/features/tour/Tour.tsx:81
 msgid "Close"
@@ -1154,12 +1145,13 @@ msgctxt "privacy policy"
 msgid "Confirmed ✓"
 msgstr "Confirmed ✓"
 
-#: src/features/downloads/account/AccountStatus.tsx:231
+#: src/features/downloads/account/AccountStatus.tsx:244
+#: src/features/downloads/account/AccountStatus.tsx:315
 #: src/features/settings/drive/DriveConnection.tsx:129
 msgid "Connect"
 msgstr "Connect"
 
-#: src/features/downloads/account/AccountStatus.tsx:237
+#: src/features/downloads/account/AccountStatus.tsx:184
 msgid "Connect anyway?"
 msgstr "Connect anyway?"
 
@@ -1168,11 +1160,15 @@ msgid "Connect Google Drive now?"
 msgstr "Connect Google Drive now?"
 
 #: src/features/downloads/course-picker/CoursePicker.tsx:107
-#: src/features/downloads/DownloadsView.tsx:101
+#: src/features/downloads/DownloadsView.tsx:85
 msgid "Connect your university account first"
 msgstr "Connect your university account first"
 
-#: src/features/downloads/account/AccountStatus.tsx:122
+#: src/features/downloads/account/AccountStatus.tsx:234
+msgid "Connected"
+msgstr "Connected"
+
+#: src/features/downloads/account/AccountStatus.tsx:123
 msgid "Connecting again needs a full login in a browser window, including two-step verification."
 msgstr "Connecting again needs a full login in a browser window, including two-step verification."
 
@@ -1333,7 +1329,7 @@ msgstr "Couldn't import “{file}”."
 msgid "Couldn't load entries. Try again."
 msgstr "Couldn't load entries. Try again."
 
-#: src/features/downloads/DownloadsView.tsx:416
+#: src/features/downloads/DownloadsView.tsx:375
 msgid "Couldn't load recordings for \"{name}\""
 msgstr "Couldn't load recordings for \"{name}\""
 
@@ -1370,6 +1366,7 @@ msgid "Couldn't work out where to download this from. Try again."
 msgstr "Couldn't work out where to download this from. Try again."
 
 #: src/features/downloads/manual/ManualDownload.tsx:303
+#: src/features/downloads/source/CourseSourceBar.tsx:52
 #: src/features/search/SearchView.tsx:176
 msgid "Course"
 msgstr "Course"
@@ -1408,7 +1405,7 @@ msgid "Courses and lectures"
 msgstr "Courses and lectures"
 
 #: src/App.tsx:41
-#: src/features/downloads/DownloadsView.tsx:389
+#: src/features/downloads/DownloadsView.tsx:352
 #: src/features/lectures/sidebar/LecturesTreePane.tsx:129
 #: src/features/search/SearchView.tsx:223
 #: src/shared/utils/notFound.ts:35
@@ -1498,13 +1495,14 @@ msgstr "Delete {name}"
 msgid "Discard all edits"
 msgstr "Discard all edits"
 
-#: src/features/downloads/account/AccountStatus.tsx:190
-#: src/features/downloads/account/AccountStatus.tsx:212
+#: src/features/downloads/account/AccountStatus.tsx:193
+#: src/features/downloads/account/AccountStatus.tsx:274
+#: src/features/downloads/account/AccountStatus.tsx:296
 #: src/features/settings/drive/DriveConnection.tsx:117
 msgid "Disconnect"
 msgstr "Disconnect"
 
-#: src/features/downloads/account/AccountStatus.tsx:121
+#: src/features/downloads/account/AccountStatus.tsx:122
 msgid "Disconnect the university account?"
 msgstr "Disconnect the university account?"
 
@@ -1512,11 +1510,13 @@ msgstr "Disconnect the university account?"
 msgid "Disconnecting Drive…"
 msgstr "Disconnecting Drive…"
 
-#: src/features/downloads/account/AccountStatus.tsx:206
+#: src/features/downloads/account/AccountStatus.tsx:196
+#: src/features/downloads/account/AccountStatus.tsx:290
 msgid "Disconnecting the account…"
 msgstr "Disconnecting the account…"
 
-#: src/features/downloads/account/AccountStatus.tsx:212
+#: src/features/downloads/account/AccountStatus.tsx:193
+#: src/features/downloads/account/AccountStatus.tsx:296
 #: src/features/settings/drive/DriveConnection.tsx:117
 msgid "disconnecting…"
 msgstr "disconnecting…"
@@ -1570,10 +1570,6 @@ msgstr "Download all"
 msgid "Download all {leaves}"
 msgstr "Download all {leaves}"
 
-#: src/features/downloads/DownloadsView.tsx:275
-msgid "Download any open video, or add one from your computer."
-msgstr "Download any open video, or add one from your computer."
-
 #: src/features/tour/tourSteps.ts:35
 msgid "Download recordings"
 msgstr "Download recordings"
@@ -1583,7 +1579,7 @@ msgid "Download recordings here so you can summarize them."
 msgstr "Download recordings here so you can summarize them."
 
 #. placeholder {0}: queue.length
-#: src/features/downloads/recordings/NewView.tsx:291
+#: src/features/downloads/recordings/NewView.tsx:319
 msgid "Download selected ({0})"
 msgstr "Download selected ({0})"
 
@@ -1605,14 +1601,14 @@ msgid "Downloading"
 msgstr "Downloading"
 
 #. placeholder {0}: state.active
-#: src/features/downloads/recordings/NewView.tsx:257
+#: src/features/downloads/recordings/NewView.tsx:285
 msgid "Downloading {0} more…"
 msgstr "Downloading {0} more…"
 
 #. placeholder {0}: run.at
 #. placeholder {1}: run.total
 #: src/features/downloads/bulk/BulkRunControls.tsx:44
-#: src/features/downloads/recordings/NewView.tsx:253
+#: src/features/downloads/recordings/NewView.tsx:281
 msgid "Downloading {0}/{1}…"
 msgstr "Downloading {0}/{1}…"
 
@@ -1634,7 +1630,7 @@ msgstr "Downloading update…"
 msgid "Downloading…"
 msgstr "Downloading…"
 
-#: src/features/downloads/DownloadsView.tsx:252
+#: src/features/downloads/DownloadsView.tsx:238
 #: src/shared/sidebar/Sidebar.tsx:87
 msgid "Downloads"
 msgstr "Downloads"
@@ -1688,8 +1684,8 @@ msgstr "Each time it starts, FastStudy checks GitHub for a new version."
 msgid "Edit"
 msgstr "Edit"
 
-#: src/features/downloads/source/CourseSourceBar.tsx:56
-#: src/features/downloads/source/CourseSourceBar.tsx:63
+#: src/features/downloads/source/CourseSourceBar.tsx:71
+#: src/features/downloads/source/CourseSourceBar.tsx:78
 msgid "Edit source URL"
 msgstr "Edit source URL"
 
@@ -1776,7 +1772,7 @@ msgstr "Every course, lecture, video and summary is stored here. Use a folder on
 msgid "Every overview is already generated. Re-run one from its own row."
 msgstr "Every overview is already generated. Re-run one from its own row."
 
-#: src/features/downloads/recordings/NewView.tsx:200
+#: src/features/downloads/recordings/NewView.tsx:228
 msgid "Everything here is already downloading or queued"
 msgstr "Everything here is already downloading or queued"
 
@@ -1805,7 +1801,7 @@ msgstr "Export PDF"
 msgid "Exporting PDF"
 msgstr "Exporting PDF"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:17
+#: src/features/downloads/tabs/DownloadsTabs.tsx:19
 msgid "Extension"
 msgstr "Extension"
 
@@ -1922,7 +1918,7 @@ msgstr "Fill in the required fields first"
 msgid "Finish"
 msgstr "Finish"
 
-#: src/features/downloads/account/AccountStatus.tsx:156
+#: src/features/downloads/account/AccountStatus.tsx:157
 msgid "finish login in the browser window"
 msgstr "finish login in the browser window"
 
@@ -2088,11 +2084,11 @@ msgstr "Home"
 msgid "How do I get a key?"
 msgstr "How do I get a key?"
 
-#: src/features/downloads/account/AccountStatus.tsx:251
+#: src/features/downloads/account/AccountStatus.tsx:179
 msgid "I confirmed, try again"
 msgstr "I confirmed, try again"
 
-#: src/features/downloads/account/AccountStatus.tsx:248
+#: src/features/downloads/account/AccountStatus.tsx:174
 msgid "I solved the captcha"
 msgstr "I solved the captcha"
 
@@ -2315,27 +2311,23 @@ msgstr "Loading the summary…"
 msgid "Loading your courses…"
 msgstr "Loading your courses…"
 
-#: src/features/downloads/DownloadsView.tsx:278
-msgid "Loading your data…"
-msgstr "Loading your data…"
-
 #: src/shared/sidebar/UpdateRow.tsx:52
 msgid "Loading…"
 msgstr "Loading…"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:18
+#: src/features/downloads/tabs/DownloadsTabs.tsx:20
 msgid "Manual"
 msgstr "Manual"
 
-#: src/features/downloads/recordings/NewView.tsx:274
+#: src/features/downloads/recordings/NewView.tsx:302
 msgid "Mark selected as irrelevant"
 msgstr "Mark selected as irrelevant"
 
-#: src/features/downloads/recordings/NewView.tsx:263
+#: src/features/downloads/recordings/NewView.tsx:291
 msgid "Marking items as irrelevant…"
 msgstr "Marking items as irrelevant…"
 
-#: src/features/downloads/recordings/NewView.tsx:161
+#: src/features/downloads/recordings/NewView.tsx:189
 msgid "Marking items as skipped…"
 msgstr "Marking items as skipped…"
 
@@ -2343,8 +2335,8 @@ msgstr "Marking items as skipped…"
 msgid "Match whole word"
 msgstr "Match whole word"
 
-#: src/features/downloads/DownloadsView.tsx:207
-#: src/features/downloads/recordings/NewView.tsx:142
+#: src/features/downloads/DownloadsView.tsx:192
+#: src/features/downloads/recordings/NewView.tsx:170
 #: src/features/lectures/assignment/AssignmentView.tsx:147
 #: src/features/lectures/MainView.tsx:691
 msgid "Materials"
@@ -2380,8 +2372,8 @@ msgstr "Moodle refused the request."
 
 #: src/features/lectures/materials/OpenWithMenu.tsx:49
 #: src/features/lectures/materials/OpenWithMenu.tsx:52
-#: src/shared/components/OverflowMenu.tsx:66
-#: src/shared/components/OverflowMenu.tsx:72
+#: src/shared/components/OverflowMenu.tsx:71
+#: src/shared/components/OverflowMenu.tsx:77
 msgid "More actions"
 msgstr "More actions"
 
@@ -2457,7 +2449,7 @@ msgstr "Next match"
 msgid "No"
 msgstr "No"
 
-#: src/features/downloads/DownloadsView.tsx:224
+#: src/features/downloads/DownloadsView.tsx:209
 msgid "No assignments found."
 msgstr "No assignments found."
 
@@ -2489,7 +2481,7 @@ msgstr "No current courses."
 msgid "No data folder is set. Choose one in Settings."
 msgstr "No data folder is set. Choose one in Settings."
 
-#: src/features/downloads/DownloadsView.tsx:225
+#: src/features/downloads/DownloadsView.tsx:210
 msgid "No files of unknown type found."
 msgstr "No files of unknown type found."
 
@@ -2533,7 +2525,7 @@ msgstr "no material found"
 msgid "no material will be sent"
 msgstr "no material will be sent"
 
-#: src/features/downloads/DownloadsView.tsx:223
+#: src/features/downloads/DownloadsView.tsx:208
 msgid "No materials found."
 msgstr "No materials found."
 
@@ -2561,11 +2553,11 @@ msgstr "No Recitations"
 msgid "No recitations yet"
 msgstr "No recitations yet"
 
-#: src/features/downloads/DownloadsView.tsx:222
+#: src/features/downloads/DownloadsView.tsx:207
 msgid "No recordings found."
 msgstr "No recordings found."
 
-#: src/features/downloads/DownloadsView.tsx:395
+#: src/features/downloads/DownloadsView.tsx:358
 msgid "No source URL yet. Use the pencil to choose one."
 msgstr "No source URL yet. Use the pencil to choose one."
 
@@ -2577,7 +2569,7 @@ msgstr "No summary in this section has a PDF yet"
 msgid "No summary PDF yet"
 msgstr "No summary PDF yet"
 
-#: src/features/downloads/account/AccountStatus.tsx:165
+#: src/features/downloads/account/AccountStatus.tsx:166
 msgid "no university chosen"
 msgstr "no university chosen"
 
@@ -2602,7 +2594,8 @@ msgctxt "privacy policy"
 msgid "Not confirmed yet"
 msgstr "Not confirmed yet"
 
-#: src/features/downloads/account/AccountStatus.tsx:223
+#: src/features/downloads/account/AccountStatus.tsx:242
+#: src/features/downloads/account/AccountStatus.tsx:307
 #: src/features/settings/drive/DriveConnection.tsx:125
 msgid "not connected"
 msgstr "not connected"
@@ -2641,7 +2634,7 @@ msgstr "Note: This deletes the lecture's audio, transcript, summary and PDF. Mat
 msgid "Nothing matched this search"
 msgstr "Nothing matched this search"
 
-#: src/features/downloads/recordings/NewView.tsx:177
+#: src/features/downloads/recordings/NewView.tsx:205
 msgid "Nothing new in this course."
 msgstr "Nothing new in this course."
 
@@ -2759,7 +2752,7 @@ msgstr "Open Microsoft Edge, paste this address into the address bar at the top 
 msgid "Open PDF"
 msgstr "Open PDF"
 
-#: src/features/downloads/account/AccountStatus.tsx:249
+#: src/features/downloads/account/AccountStatus.tsx:176
 msgid "Open the captcha again"
 msgstr "Open the captcha again"
 
@@ -2779,7 +2772,7 @@ msgstr "Open the first recitation you haven't finished yet"
 msgid "Open the sign-in page"
 msgstr "Open the sign-in page"
 
-#: src/features/downloads/account/AccountStatus.tsx:287
+#: src/features/downloads/account/AccountStatus.tsx:359
 msgid "Open the university site in your browser and solve the captcha there, then press “I confirmed, try again”."
 msgstr "Open the university site in your browser and solve the captcha there, then press “I confirmed, try again”."
 
@@ -2808,7 +2801,7 @@ msgstr "Optional"
 msgid "Other"
 msgstr "Other"
 
-#: src/features/downloads/recordings/NewView.tsx:221
+#: src/features/downloads/recordings/NewView.tsx:249
 #: src/features/downloads/recordings/SectionGroup.tsx:49
 msgid "Other links"
 msgstr "Other links"
@@ -2994,13 +2987,10 @@ msgstr "Recitations"
 msgid "Recitations {0}-{1}"
 msgstr "Recitations {0}-{1}"
 
-#: src/features/downloads/account/AccountStatus.tsx:231
+#: src/features/downloads/account/AccountStatus.tsx:244
+#: src/features/downloads/account/AccountStatus.tsx:315
 msgid "Reconnect"
 msgstr "Reconnect"
-
-#: src/features/downloads/DownloadsView.tsx:69
-msgid "Recordings · {selected}"
-msgstr "Recordings · {selected}"
 
 #: src/features/downloads/media-note/MediaNote.tsx:18
 msgid "Recordings. Downloading one extracts its audio right away; you start the summary."
@@ -3289,7 +3279,7 @@ msgid "Section {0} is waiting for a passcode"
 msgstr "Section {0} is waiting for a passcode"
 
 #. placeholder {0}: item.title
-#: src/features/downloads/recordings/NewView.tsx:340
+#: src/features/downloads/recordings/NewView.tsx:368
 msgid "Select {0}"
 msgstr "Select {0}"
 
@@ -3301,7 +3291,7 @@ msgstr "Select a lecture to get started"
 msgid "Select all"
 msgstr "Select all"
 
-#: src/features/downloads/recordings/NewView.tsx:217
+#: src/features/downloads/recordings/NewView.tsx:245
 msgid "Select all in this section"
 msgstr "Select all in this section"
 
@@ -3329,7 +3319,8 @@ msgstr "Sent to Gemini with the summary"
 msgid "Server is responding slowly. Restart could help."
 msgstr "Server is responding slowly. Restart could help."
 
-#: src/features/downloads/account/AccountStatus.tsx:223
+#: src/features/downloads/account/AccountStatus.tsx:242
+#: src/features/downloads/account/AccountStatus.tsx:307
 msgid "session expired"
 msgstr "session expired"
 
@@ -3339,7 +3330,7 @@ msgstr "session expired"
 msgid "Settings"
 msgstr "Settings"
 
-#: src/features/downloads/bulk/useBulkRun.ts:108
+#: src/features/downloads/bulk/useBulkRun.ts:109
 msgid "Several rows would download into the same lecture ({names}). Rename them, then run again."
 msgstr "Several rows would download into the same lecture ({names}). Rename them, then run again."
 
@@ -3372,7 +3363,7 @@ msgstr "Sidebar"
 msgid "Skip"
 msgstr "Skip"
 
-#: src/features/downloads/recordings/NewView.tsx:167
+#: src/features/downloads/recordings/NewView.tsx:195
 #: src/features/downloads/recordings/RecordingsSkeleton.tsx:92
 msgid "Skip all"
 msgstr "Skip all"
@@ -3609,7 +3600,7 @@ msgstr "That's probably because Windows quarantined the app — restart the app 
 msgid "The API keys and the summary model aren't available right now. They'll come back here on their own."
 msgstr "The API keys and the summary model aren't available right now. They'll come back here on their own."
 
-#: src/features/downloads/account/AccountStatus.tsx:268
+#: src/features/downloads/account/AccountStatus.tsx:340
 msgid "The captcha is solved. Finishing the connection…"
 msgstr "The captcha is solved. Finishing the connection…"
 
@@ -3701,7 +3692,7 @@ msgstr "The following files will be re-generated:"
 msgid "The Google access token is stored only on your computer and is never sent to FastStudy's author, who receives no Google user data. You can disconnect Drive in Settings, which deletes the token, or revoke access in your <0>Google account permissions</0>."
 msgstr "The Google access token is stored only on your computer and is never sent to FastStudy's author, who receives no Google user data. You can disconnect Drive in Settings, which deletes the token, or revoke access in your <0>Google account permissions</0>."
 
-#: src/features/downloads/account/AccountStatus.tsx:62
+#: src/features/downloads/account/AccountStatus.tsx:63
 msgid "The login didn't finish. Press Connect and sign in again."
 msgstr "The login didn't finish. Press Connect and sign in again."
 
@@ -3835,7 +3826,7 @@ msgstr "The summary is empty"
 msgid "The title has no characters that can be used in a file name."
 msgstr "The title has no characters that can be used in a file name."
 
-#: src/features/downloads/account/AccountStatus.tsx:259
+#: src/features/downloads/account/AccountStatus.tsx:331
 msgid "The university is checking the connection."
 msgstr "The university is checking the connection."
 
@@ -3864,7 +3855,7 @@ msgstr "The university site is asking for a captcha in a Chrome window. Solve it
 msgid "The university site is busy with another request. Try again in a moment."
 msgstr "The university site is busy with another request. Try again in a moment."
 
-#: src/features/downloads/account/AccountStatus.tsx:281
+#: src/features/downloads/account/AccountStatus.tsx:353
 msgid "The university site is refusing requests right now. Wait a few minutes, then press “Try again”."
 msgstr "The university site is refusing requests right now. Wait a few minutes, then press “Try again”."
 
@@ -3892,11 +3883,11 @@ msgstr "The video of every lecture already uploaded to Drive will be deleted fro
 msgid "The video of every lecture that already has a PDF will be deleted from this computer. It cannot be recovered."
 msgstr "The video of every lecture that already has a PDF will be deleted from this computer. It cannot be recovered."
 
-#: src/features/downloads/account/AccountStatus.tsx:276
+#: src/features/downloads/account/AccountStatus.tsx:348
 msgid "The window on the university site passed, with no captcha to solve. Press “Try again”."
 msgstr "The window on the university site passed, with no captcha to solve. Press “Try again”."
 
-#: src/features/downloads/account/AccountStatus.tsx:270
+#: src/features/downloads/account/AccountStatus.tsx:342
 msgid "The window was closed before the captcha was solved. Press “Open the captcha again” to bring it back."
 msgstr "The window was closed before the captcha was solved. Press “Open the captcha again” to bring it back."
 
@@ -3921,7 +3912,7 @@ msgstr "These materials are over {limit_mb} MB: {files}. Turn them off for the s
 msgid "These won't start until you run them."
 msgstr "These won't start until you run them."
 
-#: src/features/downloads/recordings/NewView.tsx:266
+#: src/features/downloads/recordings/NewView.tsx:294
 msgid "They'll no longer show under New, but stay listed under All."
 msgstr "They'll no longer show under New, but stay listed under All."
 
@@ -4023,11 +4014,11 @@ msgstr "Tick at least one summary to merge."
 msgid "Tick summaries to add them here, then drag to set their order."
 msgstr "Tick summaries to add them here, then drag to set their order."
 
-#: src/features/downloads/recordings/NewView.tsx:282
+#: src/features/downloads/recordings/NewView.tsx:310
 msgid "Tick the items to download first"
 msgstr "Tick the items to download first"
 
-#: src/features/downloads/recordings/NewView.tsx:265
+#: src/features/downloads/recordings/NewView.tsx:293
 msgid "Tick the items to mark first"
 msgstr "Tick the items to mark first"
 
@@ -4067,8 +4058,8 @@ msgstr "Transcribing the audio failed."
 msgid "Transcript"
 msgstr "Transcript"
 
-#: src/features/downloads/account/AccountStatus.tsx:250
-#: src/features/downloads/DownloadsView.tsx:426
+#: src/features/downloads/account/AccountStatus.tsx:178
+#: src/features/downloads/DownloadsView.tsx:385
 msgid "Try again"
 msgstr "Try again"
 
@@ -4106,7 +4097,7 @@ msgstr "Type any name (for example FastStudy) and click \"Submit\"."
 msgid "Type in the search box first"
 msgstr "Type in the search box first"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:16
+#: src/features/downloads/tabs/DownloadsTabs.tsx:18
 #: src/features/settings/moodle/MoodleSiteField.tsx:116
 msgid "University"
 msgstr "University"
@@ -4115,7 +4106,7 @@ msgstr "University"
 msgid "University account"
 msgstr "University account"
 
-#: src/features/downloads/account/AccountStatus.tsx:204
+#: src/features/downloads/account/AccountStatus.tsx:288
 msgid "University account connected"
 msgstr "University account connected"
 
@@ -4123,8 +4114,8 @@ msgstr "University account connected"
 msgid "University is responding slowly. Restart could help."
 msgstr "University is responding slowly. Restart could help."
 
-#: src/features/downloads/DownloadsView.tsx:213
-#: src/features/downloads/recordings/NewView.tsx:144
+#: src/features/downloads/DownloadsView.tsx:198
+#: src/features/downloads/recordings/NewView.tsx:172
 msgid "Unknown"
 msgstr "Unknown"
 
@@ -4176,7 +4167,7 @@ msgstr "Uploading to Google Drive failed."
 msgid "Uploading video…"
 msgstr "Uploading video…"
 
-#: src/features/downloads/account/AccountStatus.tsx:293
+#: src/features/downloads/account/AccountStatus.tsx:365
 msgid "Use the window that opened on the university site, or open the site in your browser, and solve the captcha there. Then press “I confirmed, try again”."
 msgstr "Use the window that opened on the university site, or open the site in your browser, and solve the captcha there. Then press “I confirmed, try again”."
 
@@ -4202,8 +4193,8 @@ msgstr "Video file"
 msgid "Video link"
 msgstr "Video link"
 
-#: src/features/downloads/DownloadsView.tsx:206
-#: src/features/downloads/recordings/NewView.tsx:141
+#: src/features/downloads/DownloadsView.tsx:191
+#: src/features/downloads/recordings/NewView.tsx:169
 msgid "Videos"
 msgstr "Videos"
 
@@ -4232,7 +4223,8 @@ msgstr "Waiting for the course's lectures to load"
 msgid "Waiting for the supported file types"
 msgstr "Waiting for the supported file types"
 
-#: src/features/downloads/account/AccountStatus.tsx:174
+#: src/features/downloads/account/AccountStatus.tsx:225
+#: src/features/downloads/account/AccountStatus.tsx:258
 msgid "waiting for you to solve the captcha"
 msgstr "waiting for you to solve the captcha"
 
@@ -4316,7 +4308,7 @@ msgstr "You haven't created any merged summaries yet"
 msgid "You must read the privacy policy before you continue."
 msgstr "You must read the privacy policy before you continue."
 
-#: src/features/downloads/account/AccountStatus.tsx:236
+#: src/features/downloads/account/AccountStatus.tsx:183
 msgid "You're logged in to {foreignName}. Connecting here logs you out of it."
 msgstr "You're logged in to {foreignName}. Connecting here logs you out of it."
 

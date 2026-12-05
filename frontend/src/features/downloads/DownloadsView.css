@@ -91,34 +91,6 @@
   color: var(--danger);
 }
 
-/* The tab row, and under it the University course row, ride in the header's secondary row, which
-   `.main-view--page` keeps frozen above the scrolling body; both span its full width, and
-   `.mode-toggle-btn`'s `flex: 1` shares the tabs out equally. */
-.downloads-header-rows {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-/* Each tab's header facts stacked in one cell; the hidden ones still claim their height. */
-.downloads-meta {
-  display: grid;
-}
-
-.downloads-meta-item {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-}
-
-.downloads-meta-item.downloads-meta-item--hidden {
-  visibility: hidden;
-}
-
 /* No tab is chosen yet: the first account answer decides the default, and it is still on its way. */
 .downloads-tab-loading {
   display: flex;
@@ -159,4 +131,19 @@
   margin: 0;
   font-size: var(--fs-meta);
   color: var(--text-3);
+}
+
+/* Tabs worn at their content width in the title row. */
+.downloads-tabs.downloads-tabs--compact {
+  display: inline-flex;
+  flex: 0 0 auto;
+  inline-size: auto;
+}
+
+.downloads-tabs.downloads-tabs--compact .mode-toggle-btn {
+  padding: var(--space-3) var(--space-6);
+}
+
+.downloads-account--hidden {
+  visibility: hidden;
 }

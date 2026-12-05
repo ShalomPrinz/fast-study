@@ -53,3 +53,13 @@
   background: var(--danger-soft);
   color: var(--danger);
 }
+
+.actions-menu-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.actions-menu-item:disabled:hover {
+  background: none;
+  color: var(--text-2);
+}
