@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import type { DownloadJob, FolderJob, WireJob } from '@/services/downloadServer'
 import { splitJobs } from '@/services/downloadServer'
+import type { ExtensionJob } from './DownloadJobsContext'
 import {
   coursesWithActiveJobs,
   groupJobsByCourse,
@@ -10,7 +11,8 @@ import {
   jobsForCourse,
   jobsForRef,
   jobsForTarget,
-  mergeFolderJobs,
+  extensionJobsOf,
+  mergeExtensionJobs,
   reconcileVanished,
   reconcileVanishedFolder,
   rowStatus,
@@ -302,29 +304,53 @@ describe('folder jobs', () => {
   })
 })
 
-describe('mergeFolderJobs', () => {
-  const done = (id: string) => folderJob({ id, fileName: `${id}.mp4`, status: 'done' })
-  const mem = (...js: FolderJob[]) => new Map(js.map((j) => [j.id, j]))
-  const ids = (js: FolderJob[]) => js.map((j) => j.id)
+describe('extensionJobsOf and mergeExtensionJobs', () => {
+  const folder = (id: string, status: FolderJob['status'] = 'done'): ExtensionJob => ({
+    type: 'folder',
+    job: folderJob({ id, fileName: `${id}.mp4`, status }),
+  })
+  const lecture = (id: string, status: DownloadJob['status'] = 'done'): ExtensionJob => ({
+    type: 'lecture',
+    job: job({ id, status, via: 'extension' }),
+  })
+  const mem = (...js: ExtensionJob[]) => new Map(js.map((j) => [j.job.id, j]))
+  const ids = (js: ExtensionJob[]) => js.map((j) => j.job.id)
 
-  it('lists unfinished jobs in server order first, then done ones newest first', () => {
-    const live = [folderJob({ id: 'x' }), done('a'), folderJob({ id: 'y', status: 'queued' })]
-    expect(ids(mergeFolderJobs(live, mem(done('old'), done('a'))))).toEqual(['x', 'y', 'a', 'old'])
+  it('takes every folder job and only the app jobs the extension started', () => {
+    const app = [
+      job({ id: 'ext', via: 'extension' }),
+      job({ id: 'manual', via: null }),
+      job({ id: 'old' }),
+    ]
+    const out = extensionJobsOf(app, [folderJob({ id: 'f' })])
+    expect(out.map((j) => `${j.type}:${j.job.id}`)).toEqual(['folder:f', 'lecture:ext'])
+  })
+
+  it('lists unfinished jobs of both kinds first, then done ones newest first', () => {
+    const live = [folder('x', 'running'), lecture('a'), lecture('y', 'queued'), folder('b')]
+    expect(ids(mergeExtensionJobs(live, mem(folder('old'), lecture('a'))))).toEqual([
+      'x',
+      'y',
+      'b',
+      'a',
+      'old',
+    ])
   })
 
   it('dedupes by id while a done job is still live, preferring the live copy', () => {
-    const liveDone = { ...done('a'), message: 'fresh' }
-    const rows = mergeFolderJobs([liveDone], mem(done('a')))
-    expect(rows).toEqual([liveDone])
+    const liveDone = lecture('a')
+    expect(mergeExtensionJobs([liveDone], mem(lecture('a')))).toEqual([liveDone])
   })
 
   it('keeps a remembered job after the live list drops it', () => {
-    expect(ids(mergeFolderJobs([], mem(done('a'), done('b'))))).toEqual(['b', 'a'])
+    expect(ids(mergeExtensionJobs([], mem(folder('a'), lecture('b'))))).toEqual(['b', 'a'])
   })
 
-  it('keeps the old done row beside a re-download of the same name', () => {
-    const again = folderJob({ id: 'new', fileName: 'a' })
-    expect(ids(mergeFolderJobs([again], mem(done('old'))))).toEqual(['new', 'old'])
+  it('keeps the old done row beside a re-download', () => {
+    expect(ids(mergeExtensionJobs([folder('new', 'running')], mem(folder('old'))))).toEqual([
+      'new',
+      'old',
+    ])
   })
 })
 

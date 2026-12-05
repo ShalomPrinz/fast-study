@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import EmptyCard from '@/shared/components/EmptyCard'
 import Tooltip from '@/shared/components/Tooltip'
+import { Link } from 'react-router-dom'
 import { Trans, useLingui } from '@lingui/react/macro'
 import ServiceError, { serviceErrorNode } from '@/shared/components/ServiceError'
 import { toast } from '@/services/toaster'
-import { useFolderJobs } from '@/shared/contexts/DownloadJobsContext'
+import { useExtensionJobs } from '@/shared/contexts/DownloadJobsContext'
+import type { ExtensionJob } from '@/shared/contexts/DownloadJobsContext'
 import { cancelJob } from '@/services/downloadServer'
-import type { FolderJob } from '@/services/downloadServer'
+import { canReveal, canRevealPath, revealFolderFile, revealLectureVideo } from '@/services/open'
+import { assignmentRoute, lectureRoute } from '@/shared/utils/url'
 import { cancelFailure } from '@/features/downloads/downloadErrors'
 import { JobProgressBar } from './RecordingJobList'
 import '@/styles/pipeline-card.css'
@@ -16,34 +19,38 @@ import '@/styles/button.css'
 import '@/features/downloads/rows/RecordingRow.css'
 import './RecordingJobList.css'
 import '@/features/downloads/manual/ManualDownload.css'
-import './FolderJobList.css'
+import './ExtensionJobList.css'
 
-// The Extension tab's "General video" downloads into a computer folder, carded like the manual form's
-// jobs, or an empty-state box when there are none; a done one stays for the session. See docs/JOBS.md §Folder jobs.
-export default function FolderJobList() {
-  const jobs = useFolderJobs()
-  if (!jobs.length)
+// The Extension tab's extension-started downloads, General video and lecture alike. See docs/JOBS.md §Extension jobs.
+export default function ExtensionJobList({ setupDone }: { setupDone: boolean }) {
+  const jobs = useExtensionJobs()
+  if (!jobs.length) {
+    if (!setupDone) return null
     return (
-      <section className="folder-jobs folder-jobs--empty">
+      <section className="extension-jobs extension-jobs--empty">
         <EmptyCard icon="nav-downloads">
-          <Trans>Videos you download with the extension's "General video" will show here.</Trans>
+          <Trans>Videos you download with the extension will show here.</Trans>
         </EmptyCard>
       </section>
     )
+  }
   return (
-    <section className="folder-jobs">
+    <section className="extension-jobs">
       <div className="manual-download-jobs">
-        {jobs.map((job) => (
-          <FolderJobRow key={job.id} job={job} />
+        {jobs.map((entry) => (
+          <ExtensionJobRow key={entry.job.id} entry={entry} />
         ))}
       </div>
     </section>
   )
 }
 
-function FolderJobRow({ job }: { job: FolderJob }) {
+function ExtensionJobRow({ entry }: { entry: ExtensionJob }) {
   const { t } = useLingui()
-  const name = job.fileName
+  const job = entry.job
+  const name = entry.type === 'folder' ? entry.job.fileName : entry.job.lecture
+  const subline = entry.type === 'folder' ? entry.job.folder : entry.job.course
+  const assignment = entry.type === 'lecture' && entry.job.media === 'assignment'
   const running = job.status === 'queued' || job.status === 'running'
   const [cancelling, setCancelling] = useState(false)
 
@@ -73,9 +80,9 @@ function FolderJobRow({ job }: { job: FolderJob }) {
         .join(' ')}
     >
       <div className="recording-card-line">
-        <Tooltip content={job.fileName}>
+        <Tooltip content={name}>
           <span className="recording-title" dir="auto">
-            {job.fileName}
+            {name}
           </span>
         </Tooltip>
         {job.status === 'queued' && (
@@ -110,18 +117,53 @@ function FolderJobRow({ job }: { job: FolderJob }) {
           </Tooltip>
         )}
       </div>
-      <Tooltip content={job.folder}>
-        <div className="manual-download-url-line" dir="ltr">
-          {job.folder}
+      <Tooltip content={subline}>
+        <div className="manual-download-url-line" dir={entry.type === 'folder' ? 'ltr' : 'auto'}>
+          {subline}
         </div>
       </Tooltip>
+
+      {job.status === 'done' && (
+        <div className="extension-job-actions">
+          {entry.type === 'lecture' && (
+            <Link
+              className="btn btn--ghost"
+              to={
+                assignment
+                  ? assignmentRoute(entry.job.course, entry.job.lecture)
+                  : lectureRoute(entry.job.course, entry.job.lecture, entry.job.kind)
+              }
+            >
+              {assignment ? t`Open assignment` : t`Open lecture`}
+            </Link>
+          )}
+          {entry.type === 'folder' && canRevealPath() && (
+            <button
+              className="btn btn--ghost"
+              onClick={() => void revealFolderFile(entry.job.folder, entry.job.fileName)}
+            >
+              <Trans>Open folder</Trans>
+            </button>
+          )}
+          {entry.type === 'lecture' && !assignment && canReveal() && (
+            <button
+              className="btn btn--ghost"
+              onClick={() =>
+                void revealLectureVideo(entry.job.course, entry.job.lecture, entry.job.kind)
+              }
+            >
+              <Trans>Open folder</Trans>
+            </button>
+          )}
+        </div>
+      )}
 
       {running && (
         <div className="recording-progress-list">
           <JobProgressBar
             job={{
               id: job.id,
-              title: job.fileName,
+              title: name,
               stalled: job.stalled,
               source: job.source,
               status: 'running',

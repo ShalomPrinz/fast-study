@@ -236,10 +236,10 @@ let jobsByRef: JobsByRef = new Map()
 let activeCourses: ReadonlySet<string> = new Set()
 let jobsById: JobsById = new Map()
 let jobsByCourse: JobsByCourse = new Map()
-let folderJobs: readonly FolderJob[] = Object.freeze([])
-// Folder downloads seen done by id, in the order first seen done; kept after the server's bridge evicts them.
+let extensionJobList: readonly ExtensionJob[] = Object.freeze([])
+// Extension downloads seen done by id, in the order first seen done; kept after the server's bridge evicts them.
 // Session-only, so a reload empties it.
-const recentDone = new Map<string, FolderJob>()
+const recentDone = new Map<string, ExtensionJob>()
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void): () => void {
@@ -247,15 +247,32 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-// Jobs not yet done (live, server order) first, then every done job (live or remembered, deduped by id),
+// A download the browser extension started: a General-video one into a computer folder, or one into a lecture.
+export type ExtensionJob =
+  { type: 'folder'; job: FolderJob } | { type: 'lecture'; job: DownloadJob }
+
+// The extension's jobs out of a snapshot: every folder job (all are the extension's) and the app jobs it started.
+export function extensionJobsOf(
+  app: readonly DownloadJob[],
+  folders: readonly FolderJob[],
+): ExtensionJob[] {
+  return [
+    ...folders.map((job): ExtensionJob => ({ type: 'folder', job })),
+    ...app
+      .filter((j) => j.via === 'extension')
+      .map((job): ExtensionJob => ({ type: 'lecture', job })),
+  ]
+}
+
+// Jobs not yet done (live, in order) first, then every done job (live or remembered, deduped by id),
 // newest first by when it was first seen done, so a finished row moves once and never at eviction.
-export function mergeFolderJobs(
-  live: readonly FolderJob[],
-  remembered: ReadonlyMap<string, FolderJob>,
-): FolderJob[] {
+export function mergeExtensionJobs(
+  live: readonly ExtensionJob[],
+  remembered: ReadonlyMap<string, ExtensionJob>,
+): ExtensionJob[] {
   const done = new Map(remembered)
-  for (const j of live) if (j.status === 'done') done.set(j.id, j)
-  return [...live.filter((j) => j.status !== 'done'), ...[...done.values()].reverse()]
+  for (const j of live) if (j.job.status === 'done') done.set(j.job.id, j)
+  return [...live.filter((j) => j.job.status !== 'done'), ...[...done.values()].reverse()]
 }
 
 export function publish(snapshot: DownloadJob[], folders: readonly FolderJob[]) {
@@ -264,10 +281,9 @@ export function publish(snapshot: DownloadJob[], folders: readonly FolderJob[]) 
   activeCourses = coursesWithActiveJobs(snapshot)
   jobsById = indexJobsById(snapshot)
   jobsByCourse = groupJobsByCourse(snapshot, jobsByCourse)
-  for (const j of folders) {
-    if (j.status === 'done') recentDone.set(j.id, j)
-  }
-  folderJobs = mergeFolderJobs(folders, recentDone)
+  const live = extensionJobsOf(snapshot, folders)
+  for (const j of live) if (j.job.status === 'done') recentDone.set(j.job.id, j)
+  extensionJobList = mergeExtensionJobs(live, recentDone)
   for (const listener of listeners) listener()
 }
 
@@ -353,10 +369,10 @@ export function useCourseJobs(course: string): readonly DownloadJob[] {
   )
 }
 
-// The general-mode (folder) jobs for the Extension tab: unfinished ones in server order, then done ones newest first.
-export function useFolderJobs(): readonly FolderJob[] {
+// The extension's jobs for its tab: unfinished ones first, then done ones newest first.
+export function useExtensionJobs(): readonly ExtensionJob[] {
   useProviderGuard()
-  return useSyncExternalStore(subscribe, () => folderJobs)
+  return useSyncExternalStore(subscribe, () => extensionJobList)
 }
 
 // Reflects the downloader server's jobs: each contentless `job:change` ping refetches `GET /jobs`,

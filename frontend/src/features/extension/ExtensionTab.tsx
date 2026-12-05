@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Trans } from '@lingui/react/macro'
-import FolderJobList from '@/features/downloads/jobs/FolderJobList'
+import ExtensionJobList from '@/features/downloads/jobs/ExtensionJobList'
 import ExtensionGuide from './ExtensionGuide'
 import { readBrowser, saveBrowser, type Browser } from './browsers'
 import { readSetupDone, saveSetupDone } from './setupDone'
 import '@/styles/pipeline-card.css'
 import './ExtensionTab.css'
 
-// The Downloads page's Extension tab: the folder downloads first, then the setup guide, which folds
+// The Downloads page's Extension tab: the extension's downloads first, then the setup guide, which folds
 // once marked done. Owns the browser choice and the done mark; see docs/EXTENSION.md.
 export default function ExtensionTab() {
   const [browser, setBrowser] = useState<Browser>(readBrowser)
@@ -19,7 +19,7 @@ export default function ExtensionTab() {
           <Trans>Videos from the extension</Trans>
         </h2>
       </section>
-      <FolderJobList />
+      <ExtensionJobList setupDone={done} />
       <ExtensionGuide
         browser={browser}
         onBrowser={(b) => {
