@@ -43,6 +43,15 @@ fits a recording's second line: kind toggle, name input and action side by side.
 
 The panel is a flex column: the filter row (`ScopeControls`), then the New or All list.
 
+With no course chosen (and nothing loading or failed) the body ends in `CourseHome` (`course-home/`): the heading
+"Pick a course to see its recordings", a filter input (case-insensitive name contains, one line when nothing
+matches) beside "+ Add course", then a three-column grid of course cards, courses with a source first (name,
+lecture and recitation counts), source-less ones after as dashed "No Moodle source yet / Set source →" cards.
+A card is a real button calling `pickCourse`, so it behaves exactly like the combobox; only that click can reach
+Moodle: rendering and filtering call no Moodle or downloader service, and the counts are the local course tree's
+(`Course.lectures` / `recitations`, what is on disk), never a Moodle number. No courses is an empty state with "+ Add course"; loading is a `sk-shape` grid;
+a failed first load (no courses yet) shows only the `.source-list-failed` note, and a failed refresh keeps the last list.
+
 A recording is a two-line card — what it is, then where it is going (`Save as`, kind toggle, name,
 action). States are tints: accent while downloading, `--ok` once the target is in the course (an
 `In course` chip — `In <lecture>` on a material row — plus an icon-only `Download again`, always visible so it is keyboard- and

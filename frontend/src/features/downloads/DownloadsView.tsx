@@ -23,6 +23,7 @@ import ManualDownload from '@/features/downloads/manual/ManualDownload'
 import RecordingsSkeleton from '@/features/downloads/recordings/RecordingsSkeleton'
 import FolderJobList from '@/features/downloads/jobs/FolderJobList'
 import RecordingsPanel from '@/features/downloads/recordings/RecordingsPanel'
+import CourseHome from '@/features/downloads/course-home/CourseHome'
 import DownloadsTabs from '@/features/downloads/tabs/DownloadsTabs'
 import ExtensionGuide from '@/features/extension/ExtensionGuide'
 import BrowserSwitch from '@/features/extension/BrowserSwitch'
@@ -337,6 +338,15 @@ export default function DownloadsView() {
                   <p className="source-list-failed">
                     <Trans>Courses failed to load.</Trans>
                   </p>
+                )}
+
+                {!chosen && !headCourse && !(loadFailed && !courses.length) && (
+                  <CourseHome
+                    courses={courses}
+                    loaded={loaded || loadFailed}
+                    onPick={pickCourse}
+                    onAdd={() => navigate(ROUTES.addCourse, panelNav)}
+                  />
                 )}
 
                 {chosenCourse && !chosenCourse.source_url && (
