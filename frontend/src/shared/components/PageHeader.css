@@ -131,13 +131,13 @@
 /* The compact header: title row and one toolbar row, each of fixed height so nothing shifts as the
    row's contents load. */
 .page-header--compact {
-  padding: 20px var(--space-8);
+  padding: 28px 56px 20px;
 }
 
 .page-header-bar {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 40px;
   min-height: 40px;
 }
 

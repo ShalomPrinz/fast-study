@@ -26,6 +26,7 @@
 
 .course-source-bar .source-row-input {
   padding: 0 var(--space-5);
+  font-size: calc(var(--fs-body) * 1.2);
 }
 
 /* Sets the back action apart from the Course label and box that follow. */
