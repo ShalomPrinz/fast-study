@@ -898,7 +898,7 @@ msgstr "Can't replace the video while it's being processed or waiting in line"
 #: src/features/downloads/course-picker/AddCoursePanel.tsx:134
 #: src/features/downloads/course-picker/CoursePicker.tsx:177
 #: src/features/downloads/course-picker/CourseUrlPaste.tsx:82
-#: src/features/downloads/jobs/FolderJobList.tsx:109
+#: src/features/downloads/jobs/FolderJobList.tsx:100
 #: src/features/downloads/manual/ManualImportList.tsx:117
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:215
 #: src/features/merged-pdfs/create/MergedNewView.tsx:179
@@ -910,7 +910,7 @@ msgstr "Cancel"
 msgid "Cancel retry"
 msgstr "Cancel retry"
 
-#: src/features/downloads/jobs/FolderJobList.tsx:99
+#: src/features/downloads/jobs/FolderJobList.tsx:90
 #: src/features/downloads/jobs/RecordingJobList.tsx:63
 #: src/features/downloads/manual/ManualDownload.tsx:521
 #: src/features/downloads/manual/ManualImportList.tsx:129
@@ -923,7 +923,7 @@ msgstr "Cancelled"
 msgid "Cancelling..."
 msgstr "Cancelling..."
 
-#: src/features/downloads/jobs/FolderJobList.tsx:103
+#: src/features/downloads/jobs/FolderJobList.tsx:94
 msgid "Cancelling…"
 msgstr "Cancelling…"
 
@@ -1326,7 +1326,7 @@ msgstr "Couldn't download \"{lecture}\". Try again."
 
 #: src/features/downloads/downloadErrors.ts:72
 #: src/features/downloads/downloadErrors.ts:91
-#: src/features/downloads/jobs/FolderJobList.tsx:143
+#: src/features/downloads/jobs/FolderJobList.tsx:134
 msgid "Couldn't download \"{name}\". Try again."
 msgstr "Couldn't download \"{name}\". Try again."
 
@@ -1593,7 +1593,7 @@ msgstr "Download recordings here so you can summarize them."
 msgid "Download selected ({0})"
 msgstr "Download selected ({0})"
 
-#: src/features/downloads/jobs/FolderJobList.tsx:94
+#: src/features/downloads/jobs/FolderJobList.tsx:85
 #: src/features/downloads/manual/ManualDownload.tsx:516
 #: src/features/downloads/rows/RecordingRow.tsx:317
 #: src/features/downloads/rows/RecordingRow.tsx:388
@@ -1604,7 +1604,7 @@ msgstr "Downloaded ✓"
 msgid "Downloaded recordings appear on the Lectures page."
 msgstr "Downloaded recordings appear on the Lectures page."
 
-#: src/features/downloads/jobs/FolderJobList.tsx:89
+#: src/features/downloads/jobs/FolderJobList.tsx:80
 #: src/features/downloads/manual/ManualDownload.tsx:511
 #: src/features/downloads/rows/RecordingRow.tsx:322
 msgid "Downloading"
@@ -2683,10 +2683,6 @@ msgstr "Nothing to send to Gemini — switch on a file or choose course material
 msgid "Nothing was found to analyze in this course."
 msgstr "Nothing was found to analyze in this course."
 
-#: src/features/downloads/jobs/FolderJobList.tsx:27
-msgid "Nothing yet. Open a video, click the FastStudy icon in your browser, choose \"General video\", then click \"Download\"."
-msgstr "Nothing yet. Open a video, click the FastStudy icon in your browser, choose \"General video\", then click \"Download\"."
-
 #: src/features/runner/RunnerView.tsx:316
 #: src/features/runner/RunnerView.tsx:352
 msgid "Now running"
@@ -2951,7 +2947,7 @@ msgstr "Privacy policy"
 msgid "Questions go to the project's GitHub issues page: <0>github.com/ShalomPrinz/fast-study/issues</0>"
 msgstr "Questions go to the project's GitHub issues page: <0>github.com/ShalomPrinz/fast-study/issues</0>"
 
-#: src/features/downloads/jobs/FolderJobList.tsx:84
+#: src/features/downloads/jobs/FolderJobList.tsx:75
 #: src/features/downloads/manual/ManualDownload.tsx:506
 #: src/features/runner/RunnerView.tsx:413
 msgid "Queued"
@@ -3246,10 +3242,6 @@ msgstr "Saved"
 #: src/features/lectures/sidebar/PendingUploadModal.tsx:50
 msgid "Saved to {lecture}"
 msgstr "Saved to {lecture}"
-
-#: src/features/extension/ExtensionTab.tsx:22
-msgid "Saved to a folder you pick in the extension's popup"
-msgstr "Saved to a folder you pick in the extension's popup"
 
 #: src/features/settings/course-structure/CourseStructureField.tsx:87
 msgid "Saving the change…"

@@ -18,9 +18,6 @@ export default function ExtensionTab() {
         <h2 className="section-title">
           <Trans>Videos from the extension</Trans>
         </h2>
-        <p className="extension-videos-note">
-          <Trans>Saved to a folder you pick in the extension's popup</Trans>
-        </p>
       </section>
       <FolderJobList />
       <ExtensionGuide
