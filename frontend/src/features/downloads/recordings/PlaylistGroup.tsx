@@ -1,4 +1,4 @@
-import { memo, useId } from 'react'
+import { memo, useId, type ComponentProps } from 'react'
 import type { Item } from '@/services/autoDownloader'
 import { expandItem, isReconnectError } from '@/services/autoDownloader'
 import {
@@ -8,6 +8,8 @@ import {
 } from '@/features/downloads/session/RowExpansionsContext'
 import { useRowEdits, useRowLocksMap } from '@/features/downloads/session/RowEditsContext'
 import { useMoodleLockState } from '@/features/downloads/moodle-lock/MoodleLockContext'
+import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
+import { inCourseCount, rowDone } from '@/features/downloads/rows/rowDone'
 import { useBulkRun } from '@/features/downloads/bulk/useBulkRun'
 import { rowLocked } from '@/features/downloads/moodle-lock/moodleLock'
 import { expandErrorText } from '@/features/downloads/downloadErrors'
@@ -80,7 +82,10 @@ const PlaylistGroup = memo(function PlaylistGroup({
 
   return (
     <div className="recording-playlist">
-      <GroupHeader
+      <CountedHeader
+        items={children}
+        course={course}
+        expandOnly={expandOnly}
         scope="playlist"
         title={item.title}
         count={expandOnly ? null : (children?.length ?? null)}
@@ -101,7 +106,7 @@ const PlaylistGroup = memo(function PlaylistGroup({
             onStart={() => void bulk.start(children ?? [], moodle)}
           />
         )}
-      </GroupHeader>
+      </CountedHeader>
       {expand.error && (
         <div className="recordings-status recordings-status--error">{expand.error}</div>
       )}
@@ -118,8 +123,36 @@ const PlaylistGroup = memo(function PlaylistGroup({
 
 export default PlaylistGroup
 
-// Slices the edits map for a playlist's children, so only the group subscribes to it — a leaf that
-// did would re-render on every keystroke in the section.
+// Owns the edits subscription for the "in course" count, so typing re-renders this wrapper only;
+// the memoized GroupHeader gets the same props and bails unless the count itself changes.
+function CountedHeader({
+  items,
+  course,
+  expandOnly,
+  children,
+  ...header
+}: { items: Item[] | null; course: string; expandOnly: boolean } & ComponentProps<
+  typeof GroupHeader
+>) {
+  const { courses } = useCourseTreeContext()
+  const edits = useRowEdits()
+  const locks = useRowLocksMap()
+  const inCourse = expandOnly
+    ? 0
+    : inCourseCount(
+        items ?? [],
+        () => null,
+        (i) => rowDone(i, edits[i.ref], locks[i.ref], courses, course),
+      )
+  return (
+    <GroupHeader {...header} inCourse={inCourse}>
+      {children}
+    </GroupHeader>
+  )
+}
+
+// Slices the edits map for a playlist's children, so only this list and CountedHeader subscribe to it
+// — a leaf that did would re-render on every keystroke in the section.
 function ChildRows({
   items,
   course,

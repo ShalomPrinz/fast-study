@@ -72,6 +72,8 @@
   --space-6: 18px;
   --space-7: 26px;
   --space-8: 40px;
+  --row-h: 56px; /* the folded recording row's line height */
+  --icon-btn: 28px; /* a compact square icon button */
   --icon-box: 24px; /* round hit area around an icon; also the header title's line height */
 
   --r-sm: 8px;
