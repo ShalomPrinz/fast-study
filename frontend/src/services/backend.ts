@@ -136,6 +136,8 @@ interface RawInFlightEntry {
   started_at: string
   waiting?: boolean
   size?: number | null
+  steps?: string[]
+  operation?: TimingOperation | null
 }
 
 interface RawRunnerStatus {
@@ -163,6 +165,8 @@ function normalizeRunner(raw: RawRunnerStatus): RunnerStatus {
       startedAt: e.started_at,
       waiting: e.waiting ?? false,
       size: e.size ?? null,
+      steps: e.steps,
+      operation: e.operation ?? null,
     })),
     queue: raw.queue ?? [],
     notices: normalizeNotices(raw.notices),

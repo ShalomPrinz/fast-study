@@ -385,6 +385,10 @@ interface RawMergedPdf {
   title: string
   created_at: string
   stale: boolean
+  has_markdown: boolean
+  summary_pdf: boolean
+  summary_mtime: number | null
+  summary_stale: boolean
   parts: { name: string; kind: Kind; pdf_mtime: string; exists: boolean }[]
 }
 
@@ -401,6 +405,10 @@ export async function fetchMergedPdfs(course: string): Promise<MergedPdf[]> {
     title: m.title,
     createdAt: m.created_at,
     stale: m.stale,
+    hasMarkdown: m.has_markdown,
+    summaryPdf: m.summary_pdf,
+    summaryMtime: m.summary_mtime,
+    summaryStale: m.summary_stale,
     parts: m.parts.map((p) => ({
       name: p.name,
       kind: p.kind,

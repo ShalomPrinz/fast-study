@@ -14,7 +14,11 @@ import {
   type ServiceFailure,
 } from '@/shared/i18n/serviceErrors'
 import { serviceErrorNode } from '@/shared/components/ServiceError'
-import LectureLead, { AssignmentLead, MergedLead } from '@/shared/components/LectureLead'
+import LectureLead, {
+  AssignmentLead,
+  MergedLead,
+  MergedSummaryLead,
+} from '@/shared/components/LectureLead'
 import { announceNotices } from '@/shared/utils/notices'
 import { failureNode } from '@/shared/utils/failure'
 import { useReportOnce } from '@/shared/hooks/useReportOnce'
@@ -83,9 +87,9 @@ export function SnapshotProvider({ sendUpdate, children }: ProviderProps) {
       const parsed = parseInFlightKey(key)
       if (!parsed) return serviceErrorNode(failure)
       const { course, lecture, kind } = parsed
-      // Only a lecture or assignment step can fail on a Gemini transient; a merge never does.
+      // Only a lecture or assignment run has a one-sentence toast; a merge or merged summary toasts lead plus headline.
       const run: FailedRun | null =
-        kind === 'merged'
+        kind === 'merged' || kind === 'merged_summary'
           ? null
           : kind === 'assignment'
             ? { kind, step: step ?? '', course, assignment: lecture }
@@ -98,6 +102,8 @@ export function SnapshotProvider({ sendUpdate, children }: ProviderProps) {
           <AssignmentLead course={course} assignment={lecture} />
         ) : kind === 'merged' ? (
           <MergedLead course={course} name={lecture} />
+        ) : kind === 'merged_summary' ? (
+          <MergedSummaryLead course={course} name={lecture} />
         ) : (
           <LectureLead course={course} lecture={lecture} />
         ),

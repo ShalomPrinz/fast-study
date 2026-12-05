@@ -158,7 +158,14 @@ const MESSAGES: Record<string, MessageDescriptor> = {
   merged_pdf_exists: msg({ message: 'A merged PDF titled "{title}" already exists.' }),
   merged_part_missing: msg({
     message:
-      '{kind, select, recitation {The recitation "{name}" has no summary PDF to merge.} other {The lecture "{name}" has no summary PDF to merge.}}',
+      '{kind, select, recitation {{file, select, summary.md {The recitation "{name}" has no summary text to merge.} other {The recitation "{name}" has no summary PDF to merge.}}} other {{file, select, summary.md {The lecture "{name}" has no summary text to merge.} other {The lecture "{name}" has no summary PDF to merge.}}}}',
+  }),
+  merged_not_found: msg({ message: 'The merged summary "{name}" no longer exists.' }),
+  merged_snapshot_missing: msg({
+    message: 'The merged summary "{title}" has no saved text. Re-create the merge to summarize it.',
+  }),
+  merged_title_reserved: msg({
+    message: '"{title}" is reserved for a merge\'s own summary. Choose another title.',
   }),
   merge_pdf_failed: msg({ message: 'The PDFs could not be merged.' }),
   merged_title_required: msg({

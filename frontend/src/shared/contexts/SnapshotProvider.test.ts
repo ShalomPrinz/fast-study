@@ -317,6 +317,44 @@ describe('a merge error', () => {
   })
 })
 
+describe('a merged summary error', () => {
+  it('toasts led by the merged summary, not a lecture', async () => {
+    const sendUpdate = vi.fn()
+    fetchTree.mockResolvedValue(tree(1))
+    const quiet = {
+      runner: { running: false, lastError: null },
+      inFlight: [],
+      notices: [],
+      errors: {},
+    }
+    fetchRunnerStatus.mockResolvedValueOnce(quiet as unknown as RunnerStatus)
+    fetchRunnerStatus.mockResolvedValueOnce({
+      ...quiet,
+      errors: {
+        'C||m||merged_summary': {
+          step: 'summarize',
+          message: 'x',
+          code: 'file_locked',
+          params: { file: 'm.pdf' },
+          provider: null,
+          blocked: false,
+        },
+      },
+    } as unknown as RunnerStatus)
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(SnapshotProvider, { sendUpdate, children })
+    renderHook(() => useRunnerStatus(), { wrapper })
+    await act(async () => {})
+    act(() => {
+      notify.cb()
+    })
+    await act(async () => {})
+    const node = sendUpdate.mock.calls.find(([kind]) => kind === 'error')?.[1] as ReactNode
+    const { container } = renderNode(createElement(I18nProvider, { i18n }, node))
+    expect(container.querySelector('.service-error-lead')?.textContent).toBe('C · merged summary m')
+  })
+})
+
 describe('an assignment run', () => {
   const error = {
     step: 'solution',

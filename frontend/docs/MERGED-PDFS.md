@@ -28,7 +28,7 @@ A merge's `started_at` is when it took the course lock, so the `ProgressBar` nev
 clears a name's previous error when a new merge of it is accepted, so a repeat failure toasts again (the
 toast-once memory rearms on any status that lacks the key).
 
-`RunnerView` and the header leave merged runs out (`isPipelineRun`); this page is where they show.
+`RunnerView` and the header leave `merged` and `merged_summary` runs out (`isPipelineRun`); this page is where they show. A failed one toasts led by `MergedLead` / `MergedSummaryLead`, never a lecture lead.
 `isLectureRun` is lecture/recitation only.
 
 ## Row

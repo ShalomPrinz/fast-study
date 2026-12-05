@@ -7,6 +7,10 @@ const item = (name: string): MergedPdf => ({
   title: name,
   createdAt: '2026-11-01T10:00:00Z',
   stale: false,
+  hasMarkdown: true,
+  summaryPdf: false,
+  summaryMtime: null,
+  summaryStale: false,
   parts: [],
 })
 const run = (name: string, waiting = false, course = 'C'): InFlightEntry => ({
