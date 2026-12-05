@@ -15,7 +15,7 @@ interface Props {
 
 // Every run parked at a passcode gate, since the prompt renders only in its own `SectionGroup` (All) or
 // the New view (course run). A run in the open course is a button: it reopens a closed prompt, jumping
-// segments or scope first — see docs/BULK.md.
+// segments or scope first (always asking the host to show its media) — see docs/BULK.md.
 export default function PausedRunsBanner({ course, media, onSelectMedia, onShowNew }: Props) {
   const { t } = useLingui()
   const paused = usePausedRuns()
@@ -67,7 +67,7 @@ export default function PausedRunsBanner({ course, media, onSelectMedia, onShowN
             onClick={() => {
               reopenPasscode(run.id)
               expandSection(run.sectionId)
-              if (parsed.media !== media) onSelectMedia(parsed.media)
+              onSelectMedia(parsed.media)
             }}
           >
             {label}
