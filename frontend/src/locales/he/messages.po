@@ -898,7 +898,7 @@ msgstr "אי אפשר להחליף את הווידאו בזמן עיבוד או 
 #: src/features/downloads/course-picker/AddCoursePanel.tsx:134
 #: src/features/downloads/course-picker/CoursePicker.tsx:177
 #: src/features/downloads/course-picker/CourseUrlPaste.tsx:82
-#: src/features/downloads/jobs/ExtensionJobList.tsx:115
+#: src/features/downloads/jobs/ExtensionJobList.tsx:149
 #: src/features/downloads/manual/ManualImportList.tsx:117
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:215
 #: src/features/merged-pdfs/create/MergedNewView.tsx:179
@@ -923,7 +923,7 @@ msgstr "בוטל"
 msgid "Cancelling..."
 msgstr "מבטל..."
 
-#: src/features/downloads/jobs/ExtensionJobList.tsx:109
+#: src/features/downloads/jobs/ExtensionJobList.tsx:143
 msgid "Cancelling…"
 msgstr "מבטל…"
 
@@ -1326,7 +1326,7 @@ msgstr "לא ניתן להוריד את \"{lecture}\". נסה שוב."
 
 #: src/features/downloads/downloadErrors.ts:72
 #: src/features/downloads/downloadErrors.ts:91
-#: src/features/downloads/jobs/ExtensionJobList.tsx:184
+#: src/features/downloads/jobs/ExtensionJobList.tsx:183
 msgid "Couldn't download \"{name}\". Try again."
 msgstr "לא ניתן להוריד את \"{name}\". נסה שוב."
 
@@ -2725,7 +2725,7 @@ msgstr "פתח צ'אט עם תוכן ההרצאה על מנת ללמוד אות�
 msgid "Open a lecture on the course site and press play. Click the FastStudy icon, choose the course and the lecture, then click \"Download\". Once it finishes, the lecture appears under its course."
 msgstr "פתח הקלטה בכל אתר שתבחר (אפשר גם באתר האוניברסיטה) והפעל אותה. לחץ על הסמל של FastStudy, בחר את הקורס ואת ההרצאה ולחץ על \"הורדה\". בסיום ההורדה, ההרצאה מופיעה תחת הקורס שלה."
 
-#: src/features/downloads/jobs/ExtensionJobList.tsx:137
+#: src/features/downloads/jobs/ExtensionJobList.tsx:119
 msgid "Open assignment"
 msgstr "פתיחת המטלה"
 
@@ -2745,8 +2745,8 @@ msgstr "פתיחת דף התוספים של Edge"
 msgid "Open file"
 msgstr "פתיחת הקובץ"
 
-#: src/features/downloads/jobs/ExtensionJobList.tsx:145
-#: src/features/downloads/jobs/ExtensionJobList.tsx:155
+#: src/features/downloads/jobs/ExtensionJobList.tsx:127
+#: src/features/downloads/jobs/ExtensionJobList.tsx:137
 #: src/features/extension/ExtensionGuide.tsx:63
 msgid "Open folder"
 msgstr "פתיחת התיקייה"
@@ -2763,7 +2763,7 @@ msgstr "פתיחה ב-Drive"
 msgid "Open in full screen"
 msgstr "פתיחה במסך מלא"
 
-#: src/features/downloads/jobs/ExtensionJobList.tsx:137
+#: src/features/downloads/jobs/ExtensionJobList.tsx:119
 #: src/features/runner/RunnerView.tsx:143
 #: src/features/runner/RunnerView.tsx:147
 msgid "Open lecture"
@@ -4236,7 +4236,7 @@ msgstr "קישור לווידאו"
 msgid "Videos"
 msgstr "וידאו"
 
-#: src/features/extension/ExtensionTab.tsx:19
+#: src/features/extension/ExtensionTab.tsx:30
 msgid "Videos from the extension"
 msgstr "וידאו מהתוסף"
 

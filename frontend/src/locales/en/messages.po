@@ -898,7 +898,7 @@ msgstr "Can't replace the video while it's being processed or waiting in line"
 #: src/features/downloads/course-picker/AddCoursePanel.tsx:134
 #: src/features/downloads/course-picker/CoursePicker.tsx:177
 #: src/features/downloads/course-picker/CourseUrlPaste.tsx:82
-#: src/features/downloads/jobs/ExtensionJobList.tsx:115
+#: src/features/downloads/jobs/ExtensionJobList.tsx:149
 #: src/features/downloads/manual/ManualImportList.tsx:117
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:215
 #: src/features/merged-pdfs/create/MergedNewView.tsx:179
@@ -923,7 +923,7 @@ msgstr "Cancelled"
 msgid "Cancelling..."
 msgstr "Cancelling..."
 
-#: src/features/downloads/jobs/ExtensionJobList.tsx:109
+#: src/features/downloads/jobs/ExtensionJobList.tsx:143
 msgid "Cancelling…"
 msgstr "Cancelling…"
 
@@ -1326,7 +1326,7 @@ msgstr "Couldn't download \"{lecture}\". Try again."
 
 #: src/features/downloads/downloadErrors.ts:72
 #: src/features/downloads/downloadErrors.ts:91
-#: src/features/downloads/jobs/ExtensionJobList.tsx:184
+#: src/features/downloads/jobs/ExtensionJobList.tsx:183
 msgid "Couldn't download \"{name}\". Try again."
 msgstr "Couldn't download \"{name}\". Try again."
 
@@ -2725,7 +2725,7 @@ msgstr "Open a chat with the lecture's content to study it with AI."
 msgid "Open a lecture on the course site and press play. Click the FastStudy icon, choose the course and the lecture, then click \"Download\". Once it finishes, the lecture appears under its course."
 msgstr "Open a lecture on the course site and press play. Click the FastStudy icon, choose the course and the lecture, then click \"Download\". Once it finishes, the lecture appears under its course."
 
-#: src/features/downloads/jobs/ExtensionJobList.tsx:137
+#: src/features/downloads/jobs/ExtensionJobList.tsx:119
 msgid "Open assignment"
 msgstr "Open assignment"
 
@@ -2745,8 +2745,8 @@ msgstr "Open Edge's extensions page"
 msgid "Open file"
 msgstr "Open file"
 
-#: src/features/downloads/jobs/ExtensionJobList.tsx:145
-#: src/features/downloads/jobs/ExtensionJobList.tsx:155
+#: src/features/downloads/jobs/ExtensionJobList.tsx:127
+#: src/features/downloads/jobs/ExtensionJobList.tsx:137
 #: src/features/extension/ExtensionGuide.tsx:63
 msgid "Open folder"
 msgstr "Open folder"
@@ -2763,7 +2763,7 @@ msgstr "Open in Drive"
 msgid "Open in full screen"
 msgstr "Open in full screen"
 
-#: src/features/downloads/jobs/ExtensionJobList.tsx:137
+#: src/features/downloads/jobs/ExtensionJobList.tsx:119
 #: src/features/runner/RunnerView.tsx:143
 #: src/features/runner/RunnerView.tsx:147
 msgid "Open lecture"
@@ -4236,7 +4236,7 @@ msgstr "Video link"
 msgid "Videos"
 msgstr "Videos"
 
-#: src/features/extension/ExtensionTab.tsx:19
+#: src/features/extension/ExtensionTab.tsx:30
 msgid "Videos from the extension"
 msgstr "Videos from the extension"
 

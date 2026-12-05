@@ -7,19 +7,12 @@ import { readSetupDone, saveSetupDone } from './setupDone'
 import '@/styles/pipeline-card.css'
 import './ExtensionTab.css'
 
-// The Downloads page's Extension tab: the extension's downloads first, then the setup guide, which folds
-// once marked done. Owns the browser choice and the done mark; see docs/EXTENSION.md.
+// The Downloads page's Extension tab: the setup guide first (it folds once marked done), then the extension's downloads. Owns the browser choice and the done mark; see docs/EXTENSION.md.
 export default function ExtensionTab() {
   const [browser, setBrowser] = useState<Browser>(readBrowser)
   const [done, setDone] = useState(readSetupDone)
   return (
     <>
-      <section className="extension-videos">
-        <h2 className="section-title">
-          <Trans>Videos from the extension</Trans>
-        </h2>
-      </section>
-      <ExtensionJobList setupDone={done} />
       <ExtensionGuide
         browser={browser}
         onBrowser={(b) => {
@@ -32,6 +25,12 @@ export default function ExtensionTab() {
           saveSetupDone(d)
         }}
       />
+      <section className="extension-videos">
+        <h2 className="section-title">
+          <Trans>Videos from the extension</Trans>
+        </h2>
+      </section>
+      <ExtensionJobList setupDone={done} />
     </>
   )
 }

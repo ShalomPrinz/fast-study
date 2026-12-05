@@ -105,6 +105,40 @@ function ExtensionJobRow({ entry }: { entry: ExtensionJob }) {
             <Trans>Cancelled</Trans>
           </span>
         )}
+        {job.status === 'done' && (
+          <div className="extension-job-actions">
+            {entry.type === 'lecture' && (
+              <Link
+                className="btn btn--ghost"
+                to={
+                  assignment
+                    ? assignmentRoute(entry.job.course, entry.job.lecture)
+                    : lectureRoute(entry.job.course, entry.job.lecture, entry.job.kind)
+                }
+              >
+                {assignment ? t`Open assignment` : t`Open lecture`}
+              </Link>
+            )}
+            {entry.type === 'folder' && canRevealPath() && (
+              <button
+                className="btn btn--ghost"
+                onClick={() => void revealFolderFile(entry.job.folder, entry.job.fileName)}
+              >
+                <Trans>Open folder</Trans>
+              </button>
+            )}
+            {entry.type === 'lecture' && !assignment && canReveal() && (
+              <button
+                className="btn btn--ghost"
+                onClick={() =>
+                  void revealLectureVideo(entry.job.course, entry.job.lecture, entry.job.kind)
+                }
+              >
+                <Trans>Open folder</Trans>
+              </button>
+            )}
+          </div>
+        )}
         {running && (
           <Tooltip content={cancelling ? t`Cancelling…` : undefined}>
             <button
@@ -122,41 +156,6 @@ function ExtensionJobRow({ entry }: { entry: ExtensionJob }) {
           {subline}
         </div>
       </Tooltip>
-
-      {job.status === 'done' && (
-        <div className="extension-job-actions">
-          {entry.type === 'lecture' && (
-            <Link
-              className="btn btn--ghost"
-              to={
-                assignment
-                  ? assignmentRoute(entry.job.course, entry.job.lecture)
-                  : lectureRoute(entry.job.course, entry.job.lecture, entry.job.kind)
-              }
-            >
-              {assignment ? t`Open assignment` : t`Open lecture`}
-            </Link>
-          )}
-          {entry.type === 'folder' && canRevealPath() && (
-            <button
-              className="btn btn--ghost"
-              onClick={() => void revealFolderFile(entry.job.folder, entry.job.fileName)}
-            >
-              <Trans>Open folder</Trans>
-            </button>
-          )}
-          {entry.type === 'lecture' && !assignment && canReveal() && (
-            <button
-              className="btn btn--ghost"
-              onClick={() =>
-                void revealLectureVideo(entry.job.course, entry.job.lecture, entry.job.kind)
-              }
-            >
-              <Trans>Open folder</Trans>
-            </button>
-          )}
-        </div>
-      )}
 
       {running && (
         <div className="recording-progress-list">

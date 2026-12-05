@@ -1,7 +1,7 @@
 # Browser extension guide
 
 The Downloads page's Extension tab (`features/extension/ExtensionTab`, [DOWNLOADS.md](DOWNLOADS.md)
-§Layout) top to bottom: a "Videos from the extension" heading, `ExtensionJobList` ([JOBS.md](JOBS.md) §Extension jobs; with nothing live or recent it shows an `EmptyCard` saying what will appear, but only once setup is marked done), then `ExtensionGuide`, which walks the user once
+§Layout) top to bottom: `ExtensionGuide`, whether open or folded, then a "Videos from the extension" heading and `ExtensionJobList` ([JOBS.md](JOBS.md) §Extension jobs; with nothing live or recent it shows an `EmptyCard` saying what will appear, centered in the content column, but only once setup is marked done). The guide walks the user once
 through loading the shipped extension unpacked in Chrome or Edge: open the extensions page, Developer mode, Load
 unpacked, pin, use. Nothing detects whether the extension is installed, so the guide's last button, "I've set it up",
 is the user's own mark (`setupDone.ts`, `localStorage` under `SETUP_DONE_KEY`). Not done, the guide is open under "A one-time setup of about three minutes."; done, it is one folded card
