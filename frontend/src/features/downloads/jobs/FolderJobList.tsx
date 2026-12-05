@@ -18,15 +18,21 @@ import '@/features/downloads/manual/ManualDownload.css'
 import './FolderJobList.css'
 
 // The Extension tab's "General video" downloads into a computer folder, carded like the manual form's
-// jobs; a done one leaves with the server's bridge. See docs/JOBS.md §Folder jobs.
+// jobs, or one muted line saying how to send one; a done one leaves with the server's bridge. See docs/JOBS.md §Folder jobs.
 export default function FolderJobList() {
   const jobs = useFolderJobs()
-  if (!jobs.length) return null
+  if (!jobs.length) {
+    return (
+      <p className="folder-jobs-empty">
+        <Trans>
+          Nothing yet. Open a video, click the FastStudy icon in your browser, choose "General
+          video", then click "Download".
+        </Trans>
+      </p>
+    )
+  }
   return (
     <section className="folder-jobs">
-      <h2 className="section-title">
-        <Trans>Downloads to a folder</Trans>
-      </h2>
       <div className="manual-download-jobs">
         {jobs.map((job) => (
           <FolderJobRow key={job.id} job={job} />

@@ -100,6 +100,9 @@ export default function ManualDownload() {
       }}
       onDrop={onDrop}
     >
+      <p className="manual-download-intro">
+        <Trans>Download any open video, or add one from your computer.</Trans>
+      </p>
       {source === 'link' && (
         <p className="manual-download-warning">
           <Trans>Works only for video links, and only if they open without signing in.</Trans>
@@ -195,6 +198,15 @@ function ManualForm() {
             : pending
               ? t`Starting the download...`
               : undefined
+
+  // Each distinct reason a Copy or Move is disabled, shown under the buttons beside their tooltips.
+  const fileReasons = pending
+    ? []
+    : [
+        ...new Set(
+          (['copy', 'move'] as const).map((m) => blockerText(blockerFor(m))).filter(Boolean),
+        ),
+      ]
 
   async function submit() {
     const request = { url: url.trim(), course, lecture: lecture.trim(), kind }
@@ -383,13 +395,23 @@ function ManualForm() {
               </button>
             </Tooltip>
           </div>
+          {fileReasons.map((r) => (
+            <p key={r} className="manual-download-note manual-download-reason">
+              {r}
+            </p>
+          ))}
         </>
       ) : (
-        <Tooltip content={downloadBlocker}>
-          <button className="btn btn--primary" onClick={onDownload} disabled={!ready}>
-            {pending ? <span className="recording-spinner" /> : t`Download`}
-          </button>
-        </Tooltip>
+        <>
+          <Tooltip content={downloadBlocker}>
+            <button className="btn btn--primary" onClick={onDownload} disabled={!ready}>
+              {pending ? <span className="recording-spinner" /> : t`Download`}
+            </button>
+          </Tooltip>
+          {downloadBlocker && (
+            <p className="manual-download-note manual-download-reason">{downloadBlocker}</p>
+          )}
+        </>
       )}
 
       {importConfirm && (

@@ -1,0 +1,12 @@
+.extension-videos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+
+.extension-videos-note {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--text-3);
+}
