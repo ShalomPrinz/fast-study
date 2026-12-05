@@ -1,5 +1,9 @@
 import { useLingui } from '@lingui/react/macro'
+import Tooltip from '@/shared/components/Tooltip'
+import { useAutoRun } from '@/shared/contexts/SettingsContext'
 import type { Media } from '@/services/autoDownloader'
+import { mediaNote } from '../media-note/noteKind'
+import type { MediaNote } from '../media-note/noteKind'
 import type { Scope } from './scope'
 import '@/styles/segmented.css'
 import './ScopeControls.css'
@@ -33,6 +37,7 @@ export default function ScopeControls({
   onQuery,
 }: Props) {
   const { t } = useLingui()
+  const autoRun = useAutoRun()
   const options: [Scope, string][] = [
     ['new', t`New`],
     ['all', t`All`],
@@ -42,6 +47,15 @@ export default function ScopeControls({
     material: t`Materials`,
     assignment: t`Assignments`,
     unknown: t`Unknown`,
+  }
+  // One sentence per MediaNote kind; the video side follows AUTO_RUN like the full note under each heading.
+  const summaries: Record<MediaNote, string> = {
+    'video-full': t`Lecture recordings — downloading one starts its summary`,
+    'video-audio': t`Lecture recordings — downloading one extracts its audio`,
+    'video-off': t`Lecture recordings — downloading one starts nothing else`,
+    material: t`Files to attach to a lecture or recitation — they wait for its recording or summary`,
+    assignment: t`The course's assignments — each can take several files`,
+    unknown: t`Files the site doesn't describe — only videos can be downloaded; whether one is a video shows once it's probed`,
   }
   return (
     <div className="downloads-controls">
@@ -60,15 +74,16 @@ export default function ScopeControls({
       </div>
       {chips.length > 0 && <span className="downloads-controls-divider" aria-hidden="true" />}
       {chips.map(({ media, count, on }) => (
-        <button
-          key={media}
-          className={on ? 'downloads-chip downloads-chip--on' : 'downloads-chip'}
-          aria-pressed={on}
-          onClick={() => onToggle(media)}
-        >
-          {labels[media]}
-          <span className="downloads-chip-count">{count}</span>
-        </button>
+        <Tooltip key={media} content={summaries[mediaNote(media, autoRun)]}>
+          <button
+            className={on ? 'downloads-chip downloads-chip--on' : 'downloads-chip'}
+            aria-pressed={on}
+            onClick={() => onToggle(media)}
+          >
+            {labels[media]}
+            <span className="downloads-chip-count">{count}</span>
+          </button>
+        </Tooltip>
       ))}
       <input
         type="search"

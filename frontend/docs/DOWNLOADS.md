@@ -309,7 +309,8 @@ The panel's top is `ScopeControls`, one wrapping row identical in New and All: t
 ("New 18", "All 23"), a divider, one pill chip per media with its count ("Videos 4"), then a "Filter by name" field at the
 end. `RecordingsPanel` owns the state and takes the New counts from `useNewList` (the same pure `buildNewView` read
 `NewView` renders from, so the row counts without remounting it). Chip counts follow the scope: New counts rows to approve per
-media, All every discovered item; a chip with none in the scope hides. Chips multi-select (`aria-pressed`), all on by default,
+media, All every discovered item; a chip with none in the scope hides. Each chip has a `Tooltip` with a one-sentence summary
+of that media (the same `mediaNote` kind as `MediaNote`, so the video one follows AUTO_RUN). Chips multi-select (`aria-pressed`), all on by default,
 persisted as a JSON list under `fastStudyDownloadsMediaFilter` (`source/scope.ts`); an empty selection lists nothing and says
 so. The name filter is a case-insensitive contains on the title, in both scopes (`recordings/recordingFilter.ts`); sections
 with no match hide, a playlist header stays for a matching child, and nothing matching says so. The filter is not persisted

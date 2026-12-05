@@ -665,7 +665,7 @@ msgstr "אחרי העלאת ה-PDF ל-Drive"
 msgid "AI chat provider"
 msgstr "ספק צ'אט AI"
 
-#: src/features/downloads/source/ScopeControls.tsx:38
+#: src/features/downloads/source/ScopeControls.tsx:43
 msgid "All"
 msgstr "הכול"
 
@@ -777,7 +777,7 @@ msgstr "פתרון המטלה"
 
 #: src/features/downloads/recordings/AllView.tsx:36
 #: src/features/downloads/recordings/NewView.tsx:124
-#: src/features/downloads/source/ScopeControls.tsx:43
+#: src/features/downloads/source/ScopeControls.tsx:48
 #: src/features/lectures/sidebar/tree/AssignmentsGroup.tsx:43
 msgid "Assignments"
 msgstr "מטלות"
@@ -1929,6 +1929,14 @@ msgstr "סוג קובץ"
 msgid "Files that are switched on are sent to Gemini."
 msgstr "קבצים שמסומנים נשלחים ל-Gemini."
 
+#: src/features/downloads/source/ScopeControls.tsx:58
+msgid "Files the site doesn't describe — only videos can be downloaded; whether one is a video shows once it's probed"
+msgstr "קבצים שהאתר לא מתאר — אפשר להוריד רק וידאו, ומה כל קובץ מתברר אחרי הבדיקה"
+
+#: src/features/downloads/source/ScopeControls.tsx:56
+msgid "Files to attach to a lecture or recitation — they wait for its recording or summary"
+msgstr "קבצים לצירוף להרצאה או לתרגול — הם ממתינים להקלטה שלה או לסיכום"
+
 #: src/features/downloads/media-note/MediaNote.tsx:20
 msgid "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
 msgstr "קבצים שאפשר לצרף לכל הרצאה או תרגול. הם ממתינים עד שההקלטה שלה תורד או עד שתריץ את הסיכום."
@@ -1941,8 +1949,8 @@ msgstr "מלא את השדות שלמעלה כדי להמשיך."
 msgid "Fill in the required fields first"
 msgstr "מלא קודם את שדות החובה"
 
-#: src/features/downloads/source/ScopeControls.tsx:79
-#: src/features/downloads/source/ScopeControls.tsx:80
+#: src/features/downloads/source/ScopeControls.tsx:94
+#: src/features/downloads/source/ScopeControls.tsx:95
 msgid "Filter by name"
 msgstr "סינון לפי שם"
 
@@ -2263,6 +2271,18 @@ msgstr "שם ההרצאה"
 msgid "Lecture name…"
 msgstr "שם ההרצאה…"
 
+#: src/features/downloads/source/ScopeControls.tsx:54
+msgid "Lecture recordings — downloading one extracts its audio"
+msgstr "הקלטות הרצאה — הורדת הקלטה מחלצת את השמע שלה"
+
+#: src/features/downloads/source/ScopeControls.tsx:53
+msgid "Lecture recordings — downloading one starts its summary"
+msgstr "הקלטות הרצאה — הורדת הקלטה מתחילה את הסיכום שלה"
+
+#: src/features/downloads/source/ScopeControls.tsx:55
+msgid "Lecture recordings — downloading one starts nothing else"
+msgstr "הקלטות הרצאה — הורדת הקלטה לא מפעילה דבר נוסף"
+
 #: src/features/merged-pdfs/create/MergedPicker.tsx:138
 #: src/features/search/SearchView.tsx:191
 #: src/shared/sidebar/Sidebar.tsx:81
@@ -2361,7 +2381,7 @@ msgstr "התאמת מילה שלמה"
 
 #: src/features/downloads/recordings/AllView.tsx:35
 #: src/features/downloads/recordings/NewView.tsx:123
-#: src/features/downloads/source/ScopeControls.tsx:42
+#: src/features/downloads/source/ScopeControls.tsx:47
 #: src/features/lectures/assignment/AssignmentView.tsx:147
 #: src/features/lectures/MainView.tsx:691
 msgid "Materials"
@@ -2450,7 +2470,7 @@ msgstr "השם בקורס"
 msgid "Needs the desktop app"
 msgstr "דורש את אפליקציית שולחן העבודה"
 
-#: src/features/downloads/source/ScopeControls.tsx:37
+#: src/features/downloads/source/ScopeControls.tsx:42
 msgid "New"
 msgstr "חדשים"
 
@@ -3656,6 +3676,10 @@ msgstr "הקורס \"{course}\" לא נמצא."
 msgid "The course download is waiting for a passcode"
 msgstr "תהליך ההורדה של הקורס ממתין לקוד גישה"
 
+#: src/features/downloads/source/ScopeControls.tsx:57
+msgid "The course's assignments — each can take several files"
+msgstr "מטלות הקורס — כל מטלה יכולה לכלול כמה קבצים"
+
 #: src/features/downloads/media-note/MediaNote.tsx:21
 msgid "The course's assignments. Each assignment can take several files."
 msgstr "מטלות הקורס. ניתן להוריד מספר קבצים לכל מטלה"
@@ -4156,7 +4180,7 @@ msgstr "האוניברסיטה מגיבה לאט. הורדה מחדש יכולה
 
 #: src/features/downloads/recordings/AllView.tsx:37
 #: src/features/downloads/recordings/NewView.tsx:125
-#: src/features/downloads/source/ScopeControls.tsx:44
+#: src/features/downloads/source/ScopeControls.tsx:49
 msgid "Unknown"
 msgstr "לא ידוע"
 
@@ -4236,7 +4260,7 @@ msgstr "קישור לווידאו"
 
 #: src/features/downloads/recordings/AllView.tsx:34
 #: src/features/downloads/recordings/NewView.tsx:122
-#: src/features/downloads/source/ScopeControls.tsx:41
+#: src/features/downloads/source/ScopeControls.tsx:46
 msgid "Videos"
 msgstr "וידאו"
 
