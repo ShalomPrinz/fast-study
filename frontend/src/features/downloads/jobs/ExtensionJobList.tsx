@@ -85,26 +85,6 @@ function ExtensionJobRow({ entry }: { entry: ExtensionJob }) {
             {name}
           </span>
         </Tooltip>
-        {job.status === 'queued' && (
-          <span className="chip chip--neutral">
-            <Trans>Queued</Trans>
-          </span>
-        )}
-        {job.status === 'running' && (
-          <span className="chip chip--accent">
-            <Trans>Downloading</Trans>
-          </span>
-        )}
-        {job.status === 'done' && (
-          <span className="chip chip--ok">
-            <Trans>Downloaded ✓</Trans>
-          </span>
-        )}
-        {job.status === 'cancelled' && (
-          <span className="chip chip--neutral recording-cancelled">
-            <Trans>Cancelled</Trans>
-          </span>
-        )}
         {job.status === 'done' && (
           <div className="extension-job-actions">
             {entry.type === 'lecture' && (
@@ -138,6 +118,26 @@ function ExtensionJobRow({ entry }: { entry: ExtensionJob }) {
               </button>
             )}
           </div>
+        )}
+        {job.status === 'queued' && (
+          <span className="chip chip--neutral">
+            <Trans>Queued</Trans>
+          </span>
+        )}
+        {job.status === 'running' && (
+          <span className="chip chip--accent">
+            <Trans>Downloading</Trans>
+          </span>
+        )}
+        {job.status === 'done' && (
+          <span className="chip chip--ok">
+            <Trans>Downloaded ✓</Trans>
+          </span>
+        )}
+        {job.status === 'cancelled' && (
+          <span className="chip chip--neutral recording-cancelled">
+            <Trans>Cancelled</Trans>
+          </span>
         )}
         {running && (
           <Tooltip content={cancelling ? t`Cancelling…` : undefined}>
