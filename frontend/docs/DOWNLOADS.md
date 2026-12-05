@@ -323,17 +323,15 @@ load when a course is picked — on demand, never on launch.
 `NewView` (mounted per load, `key={loadKey}` from the session, so checks reset on every
 reload) lists the rows that are neither downloaded nor skipped, grouped by media (Videos, Materials, Assignments, Unknown) and then Moodle
 section, each section header with a select-all checkbox; `buildNewView` in `recordings/recordingGroups.ts` holds the rules. Every row keeps its
-editable name, kind and target and starts checked; one sticky bar (white, accent border) acts on exactly the checked rows that the chips and name filter leave listed: a select-all checkbox, "21 selected" over a breakdown by media (`queueBreakdown`, zero parts omitted), **Clear**, **Skip selected**
+editable name, kind and target and starts checked; one sticky bar (white, accent border) acts on exactly the checked rows that the chips and name filter leave listed: a select-all checkbox, "21 selected" over a breakdown by media (`queueBreakdown`, zero parts omitted), **Skip selected**
 (`updateSkipped(course, { add })`) and **Download 21** (one course run — [BULK.md](BULK.md) §Course run).
 
 - A row is done when its ref is held (`recognisedByRef`: video source, material source, assignment-file source) or `hasResource` holds for its
   **suggested** name — never the typed one, so a row does not vanish while the user retypes onto an existing lecture.
 - An **engaged** row — a run walking it, or a download running on it — stays listed, checked and disabled, until it lands. A row of an accepted submit (not a refused one) that the run then releases without landing — `queue-failed`, `unsupported`, `skipped` (also at submit), or a failed job — comes back unchecked (`leftWithoutLanding`) — within one mount of the view, since the submitted set is component state: a reload or a switch to All and back mid-run forgets it; no chip, the box alone. The section select-all reads checked while all its rows are engaged.
-- The first-load question ("N unmarked — skip the old ones?", **Skip all**, over every new row regardless of the filter) sits at the top of the bar and shows when the
-  course has no skips, no listed item is recognised by ref, and something is new, and goes away once anything is skipped or a downloaded file is recognised by its source.
 - A playlist renders as `PlaylistGroup expandOnly`: only the expand toggle, no checkbox and no run controls. Its expanded children join the
   list as ordinary rows, minus the done and skipped ones, in the playlist's section.
-  The section, media, chip and question counts count a playlist as 1 while its children were never fetched, else its listed children (not skipped, not done unless engaged), so one found empty stays 0 and a collapsed one keeps its count.
+  The section, media and chip counts count a playlist as 1 while its children were never fetched, else its listed children (not skipped, not done unless engaged), so one found empty stays 0 and a collapsed one keeps its count.
 - `PausedRunsBanner` (media `null`) shows the course run's passcode entry; paused section runs of the All view send the user there via `onShowAll`.
 
 ## Skipped rows in All

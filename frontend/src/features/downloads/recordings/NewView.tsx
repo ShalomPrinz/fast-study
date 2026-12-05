@@ -2,7 +2,6 @@ import { Fragment, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import type { Item, Media } from '@/services/autoDownloader'
-import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { updateSkipped } from '@/services/database'
 import { toastFailure } from '@/shared/utils/failure'
 import { useMoodleLockState } from '@/features/downloads/moodle-lock/MoodleLockContext'
@@ -10,7 +9,6 @@ import { useRowEdits, useRowLocksMap } from '@/features/downloads/session/RowEdi
 import { useBulkRun } from '@/features/downloads/bulk/useBulkRun'
 import { moodleLocked } from '@/features/downloads/moodle-lock/moodleLock'
 import {
-  anyRecognised,
   checkedRefs,
   courseSubmitGated,
   entryCount,
@@ -18,8 +16,6 @@ import {
   rowChecked,
   sectionCheck,
   selectableRefs,
-  showsSkipBanner,
-  skippableRefs,
   toggleSection,
 } from './recordingGroups'
 import type { NewEntry } from './recordingGroups'
@@ -50,14 +46,13 @@ interface Props {
 // so its checks reset on a reload. See docs/DOWNLOADS.md.
 export default function NewView({ course, items, onReconnect, onShowAll, filter }: Props) {
   const { t } = useLingui()
-  const { courses } = useCourseTreeContext()
   const lock = useMoodleLockState()
   const bulk = useBulkRun(courseRunId(course), course, course, 'course')
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set())
   const [marking, setMarking] = useState(false)
   // Refs of the last accepted submit, waiting for the run to report and release them.
   const [submitted, setSubmitted] = useState<ReadonlySet<string>>(new Set())
-  const { groups: allGroups, engaged, isDone, byRef, skipped } = useNewList(course, items)
+  const { groups: allGroups, engaged, isDone, byRef } = useNewList(course, items)
 
   // A submitted row the run has released without landing returns unchecked, never silently checked.
   const inRun = new Set((bulk.run?.targets ?? []).map((t) => t.ref))
@@ -81,10 +76,6 @@ export default function NewView({ course, items, onReconnect, onShowAll, filter 
   const refs = selectableRefs(groups)
   const checked = checkedRefs(refs, unchecked, engaged)
   const queue = checked.flatMap((ref) => byRef.get(ref) ?? [])
-  const total = allGroups.reduce(
-    (n, g) => n + g.sections.reduce((m, s) => m + entryCount(s.entries), 0),
-    0,
-  )
   const moodleGated = queue.some((i) => i.moodle)
   const appending = bulk.run?.status === 'running' || bulk.run?.status === 'paused'
   const blocked = courseSubmitGated({
@@ -94,12 +85,6 @@ export default function NewView({ course, items, onReconnect, onShowAll, filter 
   })
   const selectAll = sectionCheck(refs, unchecked, engaged)
   const nothingFree = refs.every(engaged)
-
-  const showBanner = showsSkipBanner({
-    skipped,
-    recognised: anyRecognised(items, courses, course),
-    newCount: total,
-  })
 
   async function mark(toSkip: string[]) {
     if (!toSkip.length || marking) return
@@ -224,26 +209,6 @@ export default function NewView({ course, items, onReconnect, onShowAll, filter 
       ))}
 
       <div className="new-bar">
-        {showBanner && (
-          <div className="new-bar-ask">
-            <span className="new-bar-ask-text">
-              <Plural
-                value={total}
-                one="# unmarked — skip the old ones?"
-                other="# unmarked — skip the old ones?"
-              />
-            </span>
-            <Tooltip content={marking ? t`Skipping…` : undefined}>
-              <button
-                className="btn btn--ghost"
-                disabled={marking}
-                onClick={() => void mark(skippableRefs(allGroups, engaged))}
-              >
-                <Trans>Skip all</Trans>
-              </button>
-            </Tooltip>
-          </div>
-        )}
         <div className="new-bar-main">
           <Tooltip
             content={
@@ -264,7 +229,9 @@ export default function NewView({ course, items, onReconnect, onShowAll, filter 
                   if (el) el.indeterminate = selectAll === 'some'
                 }}
                 onChange={() => setUnchecked(toggleSection(refs, unchecked, engaged))}
-                aria-label={t`Select all`}
+                aria-label={
+                  selectAll === 'all' && refs.length > 0 ? t`Clear selection` : t`Select all`
+                }
               />
             </span>
           </Tooltip>
@@ -287,17 +254,6 @@ export default function NewView({ course, items, onReconnect, onShowAll, filter 
               </span>
             )}
           </div>
-          <Tooltip content={!checked.length ? t`Nothing is selected` : undefined}>
-            <button
-              className="new-bar-clear"
-              disabled={!checked.length}
-              onClick={() =>
-                setUnchecked(new Set([...unchecked, ...refs.filter((r) => !engaged(r))]))
-              }
-            >
-              <Trans>Clear</Trans>
-            </button>
-          </Tooltip>
           <span className="new-bar-status">
             {state.queueing && run && (
               <Trans>

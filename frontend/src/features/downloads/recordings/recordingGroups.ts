@@ -24,20 +24,6 @@ export function recognisedByRef(
   return false
 }
 
-// Whether any listed item is already recognised by ref, for the first-load prompt.
-export function anyRecognised(items: Item[], courses: Course[], course: string): boolean {
-  return items.some((i) => recognisedByRef(i, courses, course))
-}
-
-// The prompt shows for a fresh course only: no skips, nothing recognised, and something to skip.
-export function showsSkipBanner(args: {
-  skipped: readonly string[]
-  recognised: boolean
-  newCount: number
-}): boolean {
-  return args.skipped.length === 0 && !args.recognised && args.newCount > 0
-}
-
 // One line of the New list: a selectable row, or a playlist's expand-only header.
 export interface NewEntry {
   item: Item
@@ -171,16 +157,6 @@ export function toggleSection(
   if (sectionCheck(refs, unchecked, engaged) === 'all') for (const r of free) next.add(r)
   else for (const r of free) next.delete(r)
   return next
-}
-
-// What Skip all marks: every entry on screen, a playlist's own ref included, minus rows a run holds.
-export function skippableRefs(
-  groups: readonly NewGroup[],
-  engaged: (ref: string) => boolean,
-): string[] {
-  return groups.flatMap((g) =>
-    g.sections.flatMap((s) => s.entries.map((e) => e.item.ref).filter((r) => !engaged(r))),
-  )
 }
 
 // Whether "Download selected" is held by the Moodle lock. A course run that is still running or

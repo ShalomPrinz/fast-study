@@ -62,5 +62,5 @@ export function useNewList(course: string, items: Item[]) {
     childrenOf,
     fetchedOf,
   })
-  return { groups, engaged, isDone, byRef, skipped }
+  return { groups, engaged, isDone, byRef }
 }
