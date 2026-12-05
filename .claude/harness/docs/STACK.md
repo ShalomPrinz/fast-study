@@ -72,7 +72,7 @@ named for `/hunt-bugs`' flows, and any task can use them as ready-made fixtures:
 | -------------- | ----------------------------- | ----------------------------------------------------------------------------- |
 | `hb-mgmt`      | course and lecture management | a video lecture, `שיעור 10` / `שיעור 10 - המשך`, a very long name, a Latin name, a recitation |
 | `hb-dl`        | downloads                     | the fake site as `source_url`; `שיעור 1` has a video, so recording 1 reads as downloaded |
-| `hb-dl-fresh`  | the New view's first-load banner | the same fake site as `source_url` and no lectures, so nothing is recognised by ref |
+| `hb-dl-fresh`  | the New view's first-load checked rows | the same fake site as `source_url` and no lectures, so nothing is recognised by ref |
 | `hb-edit`      | editor and PDF                | three lectures with video, audio, transcript and `summary.md`                 |
 | `hb-nav`       | search, materials, links      | `שיעור 1` finished (fixture `summary.pdf`, `drive_url.txt`, a material), `שיעור 2` summarised with a material, one empty |
 | `hb-pipeline`  | pipeline and course overview  | one lecture per stage, two video-only for queue + lock, a recitation          |

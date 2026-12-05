@@ -59,7 +59,9 @@ test.afterEach(async () => {
 
 async function download(page, { recording, lecture, filter }) {
   await loadRecordings(page, COURSE);
-  await page.locator('.mode-toggle-btn', { hasText: new RegExp(`^${filter}`) }).click();
+  await expect(
+    page.locator('.downloads-chip', { hasText: new RegExp(`^${filter}`) }),
+  ).toHaveAttribute('aria-pressed', 'true');
   const card = page.locator('.recording-card').filter({
     has: page.locator('.recording-title', { hasText: recording }),
   });

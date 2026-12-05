@@ -1,9 +1,10 @@
-// Downloads → University: "Download all" on hb-dl's lecture section, in both segments it spans — a
+// Downloads → University: "Download all" on hb-dl's lecture section, across the media it spans — a
 // zoom share through its passcode prompt included — lands every reachable row and sums the run up.
 import { DATABASE, call, saveSettings } from '../lib/api.mjs';
 import { ZOOM_PASSCODE, ZOOM_ROW } from '../lib/env.mjs';
 import { loadRecordings } from '../lib/downloads.mjs';
-import { expect, reseed, reset, site, test, treeLecture } from './fixtures.mjs';
+import { restart } from '../lib/stack.mjs';
+import { expect, harness, reseed, reset, site, test, treeLecture } from './fixtures.mjs';
 
 const COURSE = 'hb-dl';
 const SECTION = 'הרצאות';
@@ -15,6 +16,8 @@ let autoRun;
 
 test.beforeEach(async () => {
   await reseed();
+  // auto's probe cache outlives a spec: a link an earlier spec downloaded would read "already there".
+  await restart(harness, 'downloader-auto', {});
   // A landed video would queue the pipeline under the baseline's AUTO_RUN=full.
   autoRun = (await call(`${DATABASE}/settings`)).body.auto_run;
   await saveSettings({ auto_run: 'off' });
@@ -34,12 +37,19 @@ test("a section's Download all lands every reachable recording", async ({ page }
 
   await loadRecordings(page, COURSE);
 
-  const section = page.locator('.recordings-section').filter({
-    has: page.locator('.recordings-section-title', { hasText: new RegExp(`^${SECTION}$`) }),
-  });
-  const run = section.locator('.recordings-section-run');
-  const summary = section.locator('.recordings-section-progress');
-  const cards = section.locator('.recording-card');
+  // Every selected media renders at once, each under its own heading, so scope the section to one.
+  const sectionIn = (media) =>
+    page
+      .locator('.new-media')
+      .filter({ has: page.locator('.new-media-title', { hasText: new RegExp(`^${media}`) }) })
+      .locator('.recordings-section')
+      .filter({
+        has: page.locator('.recordings-section-title', { hasText: new RegExp(`^${SECTION}$`) }),
+      });
+  let section = sectionIn('Videos');
+  let run = section.locator('.recordings-section-run');
+  let summary = section.locator('.recordings-section-progress');
+  let cards = section.locator('.recording-card');
   const card = (title) =>
     cards.filter({ has: page.locator('.recording-title', { hasText: title }) });
 
@@ -70,7 +80,10 @@ test("a section's Download all lands every reachable recording", async ({ page }
 
   // Unknown: the direct links, recording 1 among them, plus the site's failure rows — the syllabus
   // page and /gone/ are unsupported, /deny/ fails, /die/ lands on the downloader's own re-fetch.
-  await page.locator('.mode-toggle-btn', { hasText: /^Unknown/ }).click();
+  section = sectionIn('Unknown');
+  run = section.locator('.recordings-section-run');
+  summary = section.locator('.recordings-section-progress');
+  cards = section.locator('.recording-card');
   await expect(run).toHaveText('Download all 7');
   await expect(card(RECORDING_1).locator('.recording-name-input')).toHaveValue(SEEDED);
   const unknownNames = await namesOf(cards);
@@ -81,9 +94,8 @@ test("a section's Download all lands every reachable recording", async ({ page }
   await expect(page.locator('.Toastify__toast')).toHaveCount(0);
   await expectLanded(cards, unknownNames);
 
-  // Recordings 1 and 2 are unprobed links over a stored video (the seeded one, the YouTube child's), so
-  // both count skipped, not already there. Recording 1 was not re-downloaded over the seeded video. A
-  // skipped link is never probed, so it stays "?" unless an earlier probe this session typed it.
+  // Recordings 1 and 2 are links over a stored video (the seeded one, the YouTube child's), skipped.
+  // Recording 1 was not re-downloaded over the seeded video.
   expect((await videoOf(SEEDED)).mtime).toBe(seededMtime);
 });
 

@@ -104,6 +104,11 @@ msgstr "{0, plural, one {# recitation} other {# recitations}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
+#. placeholder {0}: checked.length
+#: src/features/downloads/recordings/NewView.tsx:243
+msgid "{0, plural, one {# selected} other {# selected}}"
+msgstr "{0, plural, one {# selected} other {# selected}}"
+
 #. placeholder {0}: past.length
 #: src/features/downloads/course-picker/CoursePicker.tsx:154
 msgid "{0, plural, one {Show # past course} other {Show # past courses}}"
@@ -225,7 +230,7 @@ msgstr "{count, plural, other {summary used only {used} of # materials}}"
 msgid "{count, plural, other {summary with # materials}}"
 msgstr "{count, plural, other {summary with # materials}}"
 
-#: src/features/downloads/DownloadsView.tsx:68
+#: src/features/downloads/DownloadsView.tsx:58
 msgid "{count} found"
 msgstr "{count} found"
 
@@ -323,6 +328,10 @@ msgstr "{input} was removed"
 msgid "{kind, select, recitation {The recitation \"{name}\" has no summary PDF to merge.} other {The lecture \"{name}\" has no summary PDF to merge.}}"
 msgstr "{kind, select, recitation {The recitation \"{name}\" has no summary PDF to merge.} other {The lecture \"{name}\" has no summary PDF to merge.}}"
 
+#: src/features/downloads/course-home/CourseHome.tsx:101
+msgid "{l, plural, one {# lecture} other {# lectures}}"
+msgstr "{l, plural, one {# lecture} other {# lectures}}"
+
 #: src/features/downloads/manual/ManualDownload.tsx:432
 msgid "{lecture} already exists in {course}. Download again and overwrite?"
 msgstr "{lecture} already exists in {course}. Download again and overwrite?"
@@ -379,6 +388,22 @@ msgstr "{model, select, undefined {the Gemini model is under high demand} other 
 msgid "{more_count, plural, =0 {Something in the summary stopped the PDF from being built.} other {Something in the summary stopped the PDF from being built, along with # more problems.}}"
 msgstr "{more_count, plural, =0 {Something in the summary stopped the PDF from being built.} other {Something in the summary stopped the PDF from being built, along with # more problems.}}"
 
+#: src/features/downloads/recordings/NewView.tsx:116
+msgid "{n, plural, one {# assignment} other {# assignments}}"
+msgstr "{n, plural, one {# assignment} other {# assignments}}"
+
+#: src/features/downloads/recordings/NewView.tsx:115
+msgid "{n, plural, one {# material} other {# materials}}"
+msgstr "{n, plural, one {# material} other {# materials}}"
+
+#: src/features/downloads/recordings/NewView.tsx:114
+msgid "{n, plural, one {# video} other {# videos}}"
+msgstr "{n, plural, one {# video} other {# videos}}"
+
+#: src/features/downloads/recordings/NewView.tsx:117
+msgid "{n} unknown"
+msgstr "{n} unknown"
+
 #: src/features/merged-pdfs/create/MergedOrder.tsx:164
 msgid "{name} dropped at position {position} of {total}."
 msgstr "{name} dropped at position {position} of {total}."
@@ -432,6 +457,10 @@ msgstr "{provider, select, gemini {The Gemini API key is not set. Add it in Sett
 #: src/shared/i18n/serviceErrors.ts:73
 msgid "{provider, select, gemini {The Gemini API key was rejected. Check it in Settings.} groq {The Groq API key was rejected. Check it in Settings.} other {The {provider} API key was rejected. Check it in Settings.}}"
 msgstr "{provider, select, gemini {The Gemini API key was rejected. Check it in Settings.} groq {The Groq API key was rejected. Check it in Settings.} other {The {provider} API key was rejected. Check it in Settings.}}"
+
+#: src/features/downloads/course-home/CourseHome.tsx:103
+msgid "{r, plural, one {# recitation} other {# recitations}}"
+msgstr "{r, plural, one {# recitation} other {# recitations}}"
 
 #: src/shared/i18n/serviceErrors.ts:284
 msgid "{reason, select, incorrect {The Zoom passcode is wrong. Enter it again.} other {This Zoom recording needs a passcode.}}"
@@ -501,11 +530,6 @@ msgstr "{tool} doesn't run correctly, so the parts of FastStudy that need it wil
 msgid "{tool} is missing, so the parts of FastStudy that need it will fail. Reinstall FastStudy to fix this."
 msgstr "{tool} is missing, so the parts of FastStudy that need it will fail. Reinstall FastStudy to fix this."
 
-#: src/features/downloads/recordings/NewView.tsx:183
-#: src/features/downloads/recordings/RecordingsSkeleton.tsx:84
-msgid "{total, plural, one {This course has # item you haven't marked. Skip all old content?} other {This course has # items you haven't marked. Skip all old content?}}"
-msgstr "{total, plural, one {This course has # item you haven't marked. Skip all old content?} other {This course has # items you haven't marked. Skip all old content?}}"
-
 #: src/features/downloads/bulk/BulkRunNotes.tsx:63
 msgid "{upstreamFailed, plural, one {# download failed: {upstreamBecause}} other {# downloads failed: {upstreamBecause}}}"
 msgstr "{upstreamFailed, plural, one {# download failed: {upstreamBecause}} other {# downloads failed: {upstreamBecause}}}"
@@ -514,10 +538,12 @@ msgstr "{upstreamFailed, plural, one {# download failed: {upstreamBecause}} othe
 msgid "{url} no longer exists. Check the course page for a new link."
 msgstr "{url} no longer exists. Check the course page for a new link."
 
-#: src/features/downloads/DownloadsView.tsx:265
+#: src/features/downloads/DownloadsView.tsx:215
 msgid "{withSource} courses with a source"
 msgstr "{withSource} courses with a source"
 
+#: src/features/downloads/course-home/CourseHome.tsx:36
+#: src/features/downloads/course-home/CourseHome.tsx:68
 #: src/features/downloads/source/CourseSourceBar.tsx:70
 msgid "+ Add course"
 msgstr "+ Add course"
@@ -582,7 +608,7 @@ msgstr "A merged PDF titled \"{overwriteTitle}\" already exists. Create it anywa
 msgid "A merged PDF titled \"{title}\" already exists."
 msgstr "A merged PDF titled \"{title}\" already exists."
 
-#: src/features/downloads/DownloadsView.tsx:268
+#: src/features/downloads/DownloadsView.tsx:218
 #: src/features/extension/ExtensionGuide.tsx:356
 msgid "A one-time setup of about three minutes."
 msgstr "A one-time setup of about three minutes."
@@ -650,7 +676,7 @@ msgstr "After the PDF is uploaded to Drive"
 msgid "AI chat provider"
 msgstr "AI chat provider"
 
-#: src/features/downloads/source/ScopeControls.tsx:19
+#: src/features/downloads/source/ScopeControls.tsx:43
 msgid "All"
 msgstr "All"
 
@@ -682,15 +708,11 @@ msgstr "All lectures done"
 msgid "All recitations done"
 msgstr "All recitations done"
 
-#: src/features/downloads/source/ScopeControls.tsx:40
-msgid "All types are displayed"
-msgstr "All types are displayed"
-
 #: src/features/downloads/source/CourseSourceBar.tsx:68
 msgid "Already adding a course"
 msgstr "Already adding a course"
 
-#: src/features/downloads/recordings/NewView.tsx:360
+#: src/features/downloads/recordings/NewView.tsx:341
 msgid "Already downloading or queued"
 msgstr "Already downloading or queued"
 
@@ -764,8 +786,9 @@ msgstr "Assignment material copied — paste it in the chat with Ctrl+V."
 msgid "Assignment Solution"
 msgstr "Assignment Solution"
 
-#: src/features/downloads/DownloadsView.tsx:205
-#: src/features/downloads/recordings/NewView.tsx:171
+#: src/features/downloads/recordings/AllView.tsx:36
+#: src/features/downloads/recordings/NewView.tsx:110
+#: src/features/downloads/source/ScopeControls.tsx:48
 #: src/features/lectures/sidebar/tree/AssignmentsGroup.tsx:43
 msgid "Assignments"
 msgstr "Assignments"
@@ -989,6 +1012,11 @@ msgstr "Checking…"
 msgid "Choose \"Load new version\" or \"Keep my edits\" first"
 msgstr "Choose \"Load new version\" or \"Keep my edits\" first"
 
+#: src/features/downloads/recordings/AllView.tsx:54
+#: src/features/downloads/recordings/NewView.tsx:138
+msgid "Choose a content type above."
+msgstr "Choose a content type above."
+
 #: src/features/downloads/manual/ManualDownload.tsx:177
 #: src/features/downloads/manual/ManualDownload.tsx:191
 #: src/features/downloads/source/CourseSourceBar.tsx:53
@@ -1053,7 +1081,7 @@ msgstr "Choose your browser:"
 msgid "Choose your university above to connect its account."
 msgstr "Choose your university above to connect its account."
 
-#: src/features/downloads/DownloadsView.tsx:362
+#: src/features/downloads/DownloadsView.tsx:312
 msgid "Choose your university in <0>Settings</0> to download from Moodle."
 msgstr "Choose your university in <0>Settings</0> to download from Moodle."
 
@@ -1064,6 +1092,10 @@ msgstr "Choose your university in Settings first"
 #: src/features/settings/moodle/MoodleSiteField.tsx:125
 msgid "Choose your university…"
 msgstr "Choose your university…"
+
+#: src/features/downloads/recordings/NewView.tsx:235
+msgid "Clear selection"
+msgstr "Clear selection"
 
 #: src/features/settings/api-keys/ApiKeyField.tsx:62
 msgid "Click \"Copy key\" and paste the key here."
@@ -1122,7 +1154,6 @@ msgstr "Click to mark this lecture as not done"
 msgid "Click to mark this recitation as not done"
 msgstr "Click to mark this recitation as not done"
 
-#: src/features/downloads/DownloadsView.tsx:418
 #: src/features/lectures/pipeline/PipelineStepsModal.tsx:50
 #: src/features/tour/Tour.tsx:81
 msgid "Close"
@@ -1173,7 +1204,7 @@ msgid "Connect Google Drive now?"
 msgstr "Connect Google Drive now?"
 
 #: src/features/downloads/course-picker/CoursePicker.tsx:107
-#: src/features/downloads/DownloadsView.tsx:98
+#: src/features/downloads/DownloadsView.tsx:88
 msgid "Connect your university account first"
 msgstr "Connect your university account first"
 
@@ -1192,10 +1223,6 @@ msgstr "connecting…"
 #: src/features/settings/privacy/PrivacyPolicyModal.tsx:197
 msgid "Contact"
 msgstr "Contact"
-
-#: src/features/downloads/source/ScopeControls.tsx:39
-msgid "Content type"
-msgstr "Content type"
 
 #: src/features/tour/TourCallout.tsx:85
 msgid "Continue"
@@ -1338,7 +1365,7 @@ msgstr "Couldn't import “{file}”."
 msgid "Couldn't load entries. Try again."
 msgstr "Couldn't load entries. Try again."
 
-#: src/features/downloads/DownloadsView.tsx:398
+#: src/features/downloads/DownloadsView.tsx:350
 msgid "Couldn't load recordings for \"{name}\""
 msgstr "Couldn't load recordings for \"{name}\""
 
@@ -1413,7 +1440,7 @@ msgid "Courses and lectures"
 msgstr "Courses and lectures"
 
 #: src/App.tsx:41
-#: src/features/downloads/DownloadsView.tsx:371
+#: src/features/downloads/DownloadsView.tsx:321
 #: src/features/lectures/sidebar/LecturesTreePane.tsx:129
 #: src/features/search/SearchView.tsx:223
 #: src/shared/utils/notFound.ts:35
@@ -1550,9 +1577,15 @@ msgstr "Done"
 
 #: src/features/downloads/jobs/RecordingJobList.tsx:77
 #: src/features/downloads/manual/ManualDownload.tsx:408
+#: src/features/downloads/recordings/NewView.tsx:299
 #: src/features/downloads/rows/RecordingRow.tsx:390
 msgid "Download"
 msgstr "Download"
+
+#. placeholder {0}: queue.length
+#: src/features/downloads/recordings/NewView.tsx:299
+msgid "Download {0}"
+msgstr "Download {0}"
 
 #: src/features/extension/ExtensionGuide.tsx:173
 msgid "Download a lecture"
@@ -1575,7 +1608,7 @@ msgstr "Download all"
 msgid "Download all {leaves}"
 msgstr "Download all {leaves}"
 
-#: src/features/downloads/DownloadsView.tsx:271
+#: src/features/downloads/DownloadsView.tsx:221
 #: src/features/downloads/manual/ManualDownload.tsx:104
 msgid "Download any open video, or add one from your computer."
 msgstr "Download any open video, or add one from your computer."
@@ -1587,11 +1620,6 @@ msgstr "Download recordings"
 #: src/features/tour/tourSteps.ts:36
 msgid "Download recordings here so you can summarize them."
 msgstr "Download recordings here so you can summarize them."
-
-#. placeholder {0}: queue.length
-#: src/features/downloads/recordings/NewView.tsx:319
-msgid "Download selected ({0})"
-msgstr "Download selected ({0})"
 
 #: src/features/downloads/jobs/ExtensionJobList.tsx:100
 #: src/features/downloads/manual/ManualDownload.tsx:516
@@ -1611,14 +1639,14 @@ msgid "Downloading"
 msgstr "Downloading"
 
 #. placeholder {0}: state.active
-#: src/features/downloads/recordings/NewView.tsx:285
+#: src/features/downloads/recordings/NewView.tsx:265
 msgid "Downloading {0} more…"
 msgstr "Downloading {0} more…"
 
 #. placeholder {0}: run.at
 #. placeholder {1}: run.total
 #: src/features/downloads/bulk/BulkRunControls.tsx:44
-#: src/features/downloads/recordings/NewView.tsx:281
+#: src/features/downloads/recordings/NewView.tsx:261
 msgid "Downloading {0}/{1}…"
 msgstr "Downloading {0}/{1}…"
 
@@ -1640,7 +1668,7 @@ msgstr "Downloading update…"
 msgid "Downloading…"
 msgstr "Downloading…"
 
-#: src/features/downloads/DownloadsView.tsx:248
+#: src/features/downloads/DownloadsView.tsx:198
 #: src/shared/sidebar/Sidebar.tsx:87
 msgid "Downloads"
 msgstr "Downloads"
@@ -1778,7 +1806,8 @@ msgstr "Every course, lecture, video and summary is stored here. Use a folder on
 msgid "Every overview is already generated. Re-run one from its own row."
 msgstr "Every overview is already generated. Re-run one from its own row."
 
-#: src/features/downloads/recordings/NewView.tsx:228
+#: src/features/downloads/recordings/NewView.tsx:163
+#: src/features/downloads/recordings/NewView.tsx:220
 msgid "Everything here is already downloading or queued"
 msgstr "Everything here is already downloading or queued"
 
@@ -1912,6 +1941,14 @@ msgstr "File type"
 msgid "Files that are switched on are sent to Gemini."
 msgstr "Files that are switched on are sent to Gemini."
 
+#: src/features/downloads/source/ScopeControls.tsx:58
+msgid "Files the site doesn't describe — only videos can be downloaded; whether one is a video shows once it's probed"
+msgstr "Files the site doesn't describe — only videos can be downloaded; whether one is a video shows once it's probed"
+
+#: src/features/downloads/source/ScopeControls.tsx:56
+msgid "Files to attach to a lecture or recitation — they wait for its recording or summary"
+msgstr "Files to attach to a lecture or recitation — they wait for its recording or summary"
+
 #: src/features/downloads/media-note/MediaNote.tsx:20
 msgid "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
 msgstr "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
@@ -1923,6 +1960,16 @@ msgstr "Fill in the fields above to continue."
 #: src/features/settings/InitWall.tsx:345
 msgid "Fill in the required fields first"
 msgstr "Fill in the required fields first"
+
+#: src/features/downloads/source/ScopeControls.tsx:94
+#: src/features/downloads/source/ScopeControls.tsx:95
+msgid "Filter by name"
+msgstr "Filter by name"
+
+#: src/features/downloads/course-home/CourseHome.tsx:63
+#: src/features/downloads/course-home/CourseHome.tsx:64
+msgid "Filter courses…"
+msgstr "Filter courses…"
 
 #: src/features/tour/Tour.tsx:140
 msgid "Finish"
@@ -2249,6 +2296,18 @@ msgstr "Lecture name"
 msgid "Lecture name…"
 msgstr "Lecture name…"
 
+#: src/features/downloads/source/ScopeControls.tsx:54
+msgid "Lecture recordings — downloading one extracts its audio"
+msgstr "Lecture recordings — downloading one extracts its audio"
+
+#: src/features/downloads/source/ScopeControls.tsx:53
+msgid "Lecture recordings — downloading one starts its summary"
+msgstr "Lecture recordings — downloading one starts its summary"
+
+#: src/features/downloads/source/ScopeControls.tsx:55
+msgid "Lecture recordings — downloading one starts nothing else"
+msgstr "Lecture recordings — downloading one starts nothing else"
+
 #: src/features/merged-pdfs/create/MergedPicker.tsx:138
 #: src/features/search/SearchView.tsx:191
 #: src/shared/sidebar/Sidebar.tsx:81
@@ -2305,7 +2364,7 @@ msgstr "Load the FastStudy folder"
 msgid "Loading courses…"
 msgstr "Loading courses…"
 
-#: src/features/downloads/recordings/RecordingsSkeleton.tsx:46
+#: src/features/downloads/recordings/RecordingsSkeleton.tsx:42
 msgid "Loading recordings for {name}"
 msgstr "Loading recordings for {name}"
 
@@ -2329,7 +2388,7 @@ msgstr "Loading the summary…"
 msgid "Loading your courses…"
 msgstr "Loading your courses…"
 
-#: src/features/downloads/DownloadsView.tsx:274
+#: src/features/downloads/DownloadsView.tsx:224
 msgid "Loading your data…"
 msgstr "Loading your data…"
 
@@ -2341,28 +2400,17 @@ msgstr "Loading…"
 msgid "Manual"
 msgstr "Manual"
 
-#: src/features/downloads/recordings/NewView.tsx:302
-msgid "Mark selected as irrelevant"
-msgstr "Mark selected as irrelevant"
-
 #: src/features/extension/ExtensionGuide.tsx:324
 msgid "Marked as done"
 msgstr "Marked as done"
-
-#: src/features/downloads/recordings/NewView.tsx:291
-msgid "Marking items as irrelevant…"
-msgstr "Marking items as irrelevant…"
-
-#: src/features/downloads/recordings/NewView.tsx:189
-msgid "Marking items as skipped…"
-msgstr "Marking items as skipped…"
 
 #: src/features/search/SearchView.tsx:201
 msgid "Match whole word"
 msgstr "Match whole word"
 
-#: src/features/downloads/DownloadsView.tsx:203
-#: src/features/downloads/recordings/NewView.tsx:170
+#: src/features/downloads/recordings/AllView.tsx:35
+#: src/features/downloads/recordings/NewView.tsx:109
+#: src/features/downloads/source/ScopeControls.tsx:47
 #: src/features/lectures/assignment/AssignmentView.tsx:147
 #: src/features/lectures/MainView.tsx:691
 msgid "Materials"
@@ -2451,7 +2499,7 @@ msgstr "Name in the course"
 msgid "Needs the desktop app"
 msgstr "Needs the desktop app"
 
-#: src/features/downloads/source/ScopeControls.tsx:18
+#: src/features/downloads/source/ScopeControls.tsx:42
 msgid "New"
 msgstr "New"
 
@@ -2475,10 +2523,6 @@ msgstr "Next match"
 msgid "No"
 msgstr "No"
 
-#: src/features/downloads/DownloadsView.tsx:220
-msgid "No assignments found."
-msgstr "No assignments found."
-
 #: src/features/settings/auto-remove/AutoRemoveField.tsx:46
 msgid "No changes to apply"
 msgstr "No changes to apply"
@@ -2495,6 +2539,14 @@ msgstr "No Chrome or Edge was found on this computer. Install Chrome and try aga
 msgid "No Chrome window is waiting on a captcha anymore."
 msgstr "No Chrome window is waiting on a captcha anymore."
 
+#: src/features/downloads/course-home/CourseHome.tsx:73
+msgid "No course matches this filter."
+msgstr "No course matches this filter."
+
+#: src/features/downloads/course-home/CourseHome.tsx:44
+msgid "No courses yet"
+msgstr "No courses yet"
+
 #: src/features/settings/course-structure/CourseStructureField.tsx:79
 msgid "No courses yet."
 msgstr "No courses yet."
@@ -2506,10 +2558,6 @@ msgstr "No current courses."
 #: src/shared/i18n/serviceErrors.ts:187
 msgid "No data folder is set. Choose one in Settings."
 msgstr "No data folder is set. Choose one in Settings."
-
-#: src/features/downloads/DownloadsView.tsx:221
-msgid "No files of unknown type found."
-msgstr "No files of unknown type found."
 
 #: src/shared/i18n/serviceErrors.ts:136
 msgid "No Google Drive folder is set. Choose one in Settings."
@@ -2551,9 +2599,9 @@ msgstr "no material found"
 msgid "no material will be sent"
 msgstr "no material will be sent"
 
-#: src/features/downloads/DownloadsView.tsx:219
-msgid "No materials found."
-msgstr "No materials found."
+#: src/features/downloads/course-home/CourseHome.tsx:112
+msgid "No Moodle source yet"
+msgstr "No Moodle source yet"
 
 #: src/features/lectures/editor/DocEditor.tsx:303
 msgid "No original saved"
@@ -2579,11 +2627,7 @@ msgstr "No Recitations"
 msgid "No recitations yet"
 msgstr "No recitations yet"
 
-#: src/features/downloads/DownloadsView.tsx:218
-msgid "No recordings found."
-msgstr "No recordings found."
-
-#: src/features/downloads/DownloadsView.tsx:377
+#: src/features/downloads/DownloadsView.tsx:336
 msgid "No source URL yet. Use the pencil to choose one."
 msgstr "No source URL yet. Use the pencil to choose one."
 
@@ -2594,6 +2638,10 @@ msgstr "No summary in this section has a PDF yet"
 #: src/features/merged-pdfs/create/MergedPicker.tsx:75
 msgid "No summary PDF yet"
 msgstr "No summary PDF yet"
+
+#: src/features/downloads/recordings/AllView.tsx:56
+msgid "No titles match the filters."
+msgstr "No titles match the filters."
 
 #: src/features/downloads/account/AccountStatus.tsx:165
 msgid "no university chosen"
@@ -2655,17 +2703,29 @@ msgstr "Not used — tap to add"
 msgid "Note: This deletes the lecture's audio, transcript, summary and PDF. Materials are kept."
 msgstr "Note: This deletes the lecture's audio, transcript, summary and PDF. Materials are kept."
 
+#: src/features/downloads/recordings/NewView.tsx:218
+msgid "Nothing is listed to select"
+msgstr "Nothing is listed to select"
+
 #: src/features/search/SearchView.tsx:255
 msgid "Nothing matched this search"
 msgstr "Nothing matched this search"
 
-#: src/features/downloads/recordings/NewView.tsx:205
+#: src/features/downloads/recordings/NewView.tsx:130
 msgid "Nothing new in this course."
 msgstr "Nothing new in this course."
+
+#: src/features/downloads/recordings/NewView.tsx:136
+msgid "Nothing new matches the filters."
+msgstr "Nothing new matches the filters."
 
 #: src/features/runner/RunnerView.tsx:321
 msgid "Nothing running"
 msgstr "Nothing running"
+
+#: src/features/downloads/recordings/NewView.tsx:245
+msgid "Nothing selected"
+msgstr "Nothing selected"
 
 #: src/shared/contexts/SnapshotProvider.tsx:179
 msgid "Nothing to run - All pipelines complete"
@@ -2833,7 +2893,7 @@ msgstr "Optional"
 msgid "Other"
 msgstr "Other"
 
-#: src/features/downloads/recordings/NewView.tsx:249
+#: src/features/downloads/recordings/NewView.tsx:184
 #: src/features/downloads/recordings/SectionGroup.tsx:49
 msgid "Other links"
 msgstr "Other links"
@@ -2916,6 +2976,10 @@ msgstr "PDF is older than this summary"
 #: src/features/lectures/editor/DocEditor.tsx:295
 msgid "PDF rendered with warnings"
 msgstr "PDF rendered with warnings"
+
+#: src/features/downloads/course-home/CourseHome.tsx:56
+msgid "Pick a course to see its recordings"
+msgstr "Pick a course to see its recordings"
 
 #: src/features/merged-pdfs/create/MergedOrder.tsx:152
 msgid "Picked up {name}. Position {position} of {total}."
@@ -3023,7 +3087,7 @@ msgstr "Recitations {0}-{1}"
 msgid "Reconnect"
 msgstr "Reconnect"
 
-#: src/features/downloads/DownloadsView.tsx:66
+#: src/features/downloads/DownloadsView.tsx:56
 msgid "Recordings · {selected}"
 msgstr "Recordings · {selected}"
 
@@ -3314,7 +3378,7 @@ msgid "Section {0} is waiting for a passcode"
 msgstr "Section {0} is waiting for a passcode"
 
 #. placeholder {0}: item.title
-#: src/features/downloads/recordings/NewView.tsx:368
+#: src/features/downloads/recordings/NewView.tsx:349
 msgid "Select {0}"
 msgstr "Select {0}"
 
@@ -3322,11 +3386,12 @@ msgstr "Select {0}"
 msgid "Select a lecture to get started"
 msgstr "Select a lecture to get started"
 
+#: src/features/downloads/recordings/NewView.tsx:235
 #: src/features/merged-pdfs/create/MergedPicker.tsx:138
 msgid "Select all"
 msgstr "Select all"
 
-#: src/features/downloads/recordings/NewView.tsx:245
+#: src/features/downloads/recordings/NewView.tsx:180
 msgid "Select all in this section"
 msgstr "Select all in this section"
 
@@ -3357,6 +3422,10 @@ msgstr "Server is responding slowly. Restart could help."
 #: src/features/downloads/account/AccountStatus.tsx:223
 msgid "session expired"
 msgstr "session expired"
+
+#: src/features/downloads/course-home/CourseHome.tsx:115
+msgid "Set source →"
+msgstr "Set source →"
 
 #: src/features/settings/SettingsView.tsx:249
 #: src/features/settings/SettingsView.tsx:371
@@ -3401,10 +3470,9 @@ msgstr "Sidebar"
 msgid "Skip"
 msgstr "Skip"
 
-#: src/features/downloads/recordings/NewView.tsx:195
-#: src/features/downloads/recordings/RecordingsSkeleton.tsx:92
-msgid "Skip all"
-msgstr "Skip all"
+#: src/features/downloads/recordings/NewView.tsx:282
+msgid "Skip selected"
+msgstr "Skip selected"
 
 #: src/features/course-overview/branches.ts:91
 msgid "skipped"
@@ -3417,6 +3485,11 @@ msgstr "Skipped"
 #: src/features/lectures/MainView.tsx:440
 msgid "skipped (no video)"
 msgstr "skipped (no video)"
+
+#: src/features/downloads/recordings/NewView.tsx:271
+#: src/features/downloads/recordings/NewView.tsx:282
+msgid "Skipping…"
+msgstr "Skipping…"
 
 #: src/features/tour/Tour.tsx:150
 msgid "Slide {position} of {total}"
@@ -3653,6 +3726,10 @@ msgstr "The course \"{course}\" was not found."
 #: src/features/downloads/bulk/PausedRunsBanner.tsx:29
 msgid "The course download is waiting for a passcode"
 msgstr "The course download is waiting for a passcode"
+
+#: src/features/downloads/source/ScopeControls.tsx:57
+msgid "The course's assignments — each can take several files"
+msgstr "The course's assignments — each can take several files"
 
 #: src/features/downloads/media-note/MediaNote.tsx:21
 msgid "The course's assignments. Each assignment can take several files."
@@ -3950,7 +4027,7 @@ msgstr "These materials are over {limit_mb} MB: {files}. Turn them off for the s
 msgid "These won't start until you run them."
 msgstr "These won't start until you run them."
 
-#: src/features/downloads/recordings/NewView.tsx:294
+#: src/features/downloads/recordings/NewView.tsx:274
 msgid "They'll no longer show under New, but stay listed under All."
 msgstr "They'll no longer show under New, but stay listed under All."
 
@@ -4052,13 +4129,13 @@ msgstr "Tick at least one summary to merge."
 msgid "Tick summaries to add them here, then drag to set their order."
 msgstr "Tick summaries to add them here, then drag to set their order."
 
-#: src/features/downloads/recordings/NewView.tsx:310
+#: src/features/downloads/recordings/NewView.tsx:290
 msgid "Tick the items to download first"
 msgstr "Tick the items to download first"
 
-#: src/features/downloads/recordings/NewView.tsx:293
-msgid "Tick the items to mark first"
-msgstr "Tick the items to mark first"
+#: src/features/downloads/recordings/NewView.tsx:273
+msgid "Tick the items to skip first"
+msgstr "Tick the items to skip first"
 
 #: src/features/merged-pdfs/create/MergedNewView.tsx:101
 msgid "Title"
@@ -4097,7 +4174,7 @@ msgid "Transcript"
 msgstr "Transcript"
 
 #: src/features/downloads/account/AccountStatus.tsx:250
-#: src/features/downloads/DownloadsView.tsx:408
+#: src/features/downloads/DownloadsView.tsx:360
 msgid "Try again"
 msgstr "Try again"
 
@@ -4152,8 +4229,9 @@ msgstr "University account connected"
 msgid "University is responding slowly. Restart could help."
 msgstr "University is responding slowly. Restart could help."
 
-#: src/features/downloads/DownloadsView.tsx:209
-#: src/features/downloads/recordings/NewView.tsx:172
+#: src/features/downloads/recordings/AllView.tsx:37
+#: src/features/downloads/recordings/NewView.tsx:111
+#: src/features/downloads/source/ScopeControls.tsx:49
 msgid "Unknown"
 msgstr "Unknown"
 
@@ -4231,8 +4309,9 @@ msgstr "Video file"
 msgid "Video link"
 msgstr "Video link"
 
-#: src/features/downloads/DownloadsView.tsx:202
-#: src/features/downloads/recordings/NewView.tsx:169
+#: src/features/downloads/recordings/AllView.tsx:34
+#: src/features/downloads/recordings/NewView.tsx:108
+#: src/features/downloads/source/ScopeControls.tsx:46
 msgid "Videos"
 msgstr "Videos"
 
@@ -4288,10 +4367,6 @@ msgstr "We couldn't check this site right now. You can still save it."
 #: src/features/settings/auto-remove/AutoRemoveField.tsx:79
 msgid "What to remove"
 msgstr "What to remove"
-
-#: src/features/downloads/source/ScopeControls.tsx:24
-msgid "What to show"
-msgstr "What to show"
 
 #: src/features/settings/SettingsView.tsx:585
 msgid "When a new video arrives"
