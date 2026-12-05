@@ -38,7 +38,8 @@ Three settings prepare a container; none of them acts locally.
 
 - **Setup script**: [`.claude/cloud/setup.sh`](../.claude/cloud/setup.sh), pasted into the cloud
   environment's "Setup script" at claude.ai/code. It installs tectonic and warms its LaTeX bundle,
-  and the snapshot caches both for about a week. Paste it again whenever the file changes.
+  and replaces the image's too-old Debian pandoc with the pinned one; the snapshot caches all of it for
+  about a week. Paste it again whenever the file changes.
 - **Network access**: Custom, with the defaults kept, plus `relay.fullyjustified.net` and
   `data1b.fullyjustified.net`, which serve tectonic's bundle. Without them every PDF step fails.
 - **SessionStart hook**: [`.claude/hooks/cloud-install.sh`](../.claude/hooks/cloud-install.sh) runs
