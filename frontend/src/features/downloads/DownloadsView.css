@@ -140,6 +140,10 @@
   inline-size: auto;
 }
 
+.downloads-tabs.downloads-tabs--compact .mode-toggle-btn {
+  padding: var(--space-3) var(--space-6);
+}
+
 .downloads-account--hidden {
   visibility: hidden;
 }

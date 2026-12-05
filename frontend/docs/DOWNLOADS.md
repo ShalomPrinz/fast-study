@@ -8,7 +8,7 @@ section's "Download all" is [BULK.md](BULK.md).
 
 ## Layout
 
-The header is the compact `PageHeader` (about 112px), frozen while `.page-body` scrolls. Row 1 is a fixed-height
+The header is the compact `PageHeader` (about 139px), frozen while `.page-body` scrolls. Row 1 is a fixed-height
 bar: the "Downloads" title, the three tabs (`DownloadsTabs compact`, a content-width segmented switch) and, at the
 end, the account chip. Row 2 is University's toolbar (below); Extension and Manual have none, so the header shrinks
 to row 1 on them and the body shifts up, but row 1, and so the tab row, never moves (its height is fixed, and the chip

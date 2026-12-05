@@ -25,6 +25,13 @@
   cursor: pointer;
 }
 
+/* Row 1's chip: comfortable padding and a fixed height, centred on the title and tabs. */
+.page-header--compact .chip.chip--menu {
+  gap: var(--space-3);
+  min-height: 32px;
+  padding: 0 var(--space-6);
+}
+
 .chip--menu:hover {
   filter: brightness(0.96);
 }

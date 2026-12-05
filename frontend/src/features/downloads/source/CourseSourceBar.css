@@ -3,9 +3,34 @@
 .course-source-bar {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: 12px;
   inline-size: 100%;
-  min-height: 34px;
+  min-height: 40px;
+}
+
+/* One control height for every item in the row. */
+.course-source-bar .btn,
+.course-source-bar .pipeline-icon-btn,
+.course-source-bar .source-row-input {
+  box-sizing: border-box;
+  height: 40px;
+}
+
+.course-source-bar .btn {
+  padding: 0 var(--space-6);
+}
+
+.course-source-bar .pipeline-icon-btn {
+  width: 40px;
+}
+
+.course-source-bar .source-row-input {
+  padding: 0 var(--space-5);
+}
+
+/* Sets the back action apart from the Course label and box that follow. */
+.course-source-bar > .btn:first-child + .course-source-label {
+  margin-inline-start: var(--space-6);
 }
 
 .course-source-label {
