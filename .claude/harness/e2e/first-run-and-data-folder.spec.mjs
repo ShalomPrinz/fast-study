@@ -81,11 +81,11 @@ test('switching the data folder in settings re-points the tree without a reload'
   };
 
   await switchTo(harness.dataEmpty);
-  await expect(page.locator('.tree-pane-empty:not(.tree-pane-empty--failed)')).toBeVisible();
+  await expect(page.locator('.tree-pane .empty-state')).toBeVisible();
   await expect(courseNames(page)).toHaveCount(0);
 
   await switchTo(harness.data);
   await openCourseSwitcher(page);
   await expect(courseNames(page).filter({ hasText: PIPELINE })).toBeVisible();
-  await expect(page.locator('.tree-pane-empty')).toHaveCount(0);
+  await expect(page.locator('.tree-pane .empty-state')).toHaveCount(0);
 });

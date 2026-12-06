@@ -1,3 +1,4 @@
+import EmptyCard from '@/shared/components/EmptyCard'
 import { useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { CourseStructure } from '@/services/settings'
@@ -75,9 +76,9 @@ function CourseChecklist() {
 
   if (!courses.length) {
     return (
-      <p className="settings-note">
+      <EmptyCard icon="graduation-cap" compact>
         <Trans>No courses yet.</Trans>
-      </p>
+      </EmptyCard>
     )
   }
   return (

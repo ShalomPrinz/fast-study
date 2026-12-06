@@ -1,3 +1,4 @@
+import EmptyCard from '@/shared/components/EmptyCard'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useMatch, useNavigate } from 'react-router-dom'
 import { Trans, useLingui } from '@lingui/react/macro'
@@ -133,9 +134,9 @@ function LecturesTreePaneBody() {
             <Trans>Courses failed to load.</Trans>
           </p>
         ) : notice === 'no-courses' ? (
-          <p className="tree-pane-empty">
+          <EmptyCard icon="lecture" compact>
             <Trans>No lectures yet. Add one from Downloads, or add a course manually.</Trans>
-          </p>
+          </EmptyCard>
         ) : (
           open &&
           (coursesView ? (

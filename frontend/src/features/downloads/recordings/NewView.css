@@ -4,6 +4,11 @@
   gap: var(--space-6);
 }
 
+/* The column stretches its children; the nothing-to-show card keeps its own width, centered. */
+.new-view > .empty-state {
+  align-self: center;
+}
+
 .new-media {
   display: flex;
   flex-direction: column;

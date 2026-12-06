@@ -9,14 +9,9 @@
   background: var(--surface-sunken);
 }
 
-.course-picker-hint,
-.course-picker-note {
+.course-picker-hint {
   margin: 0;
   font-size: var(--fs-meta);
-  color: var(--text-3);
-}
-
-.course-picker-hint {
   color: var(--warn);
 }
 

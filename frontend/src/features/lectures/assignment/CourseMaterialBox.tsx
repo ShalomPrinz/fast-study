@@ -1,3 +1,4 @@
+import EmptyCard from '@/shared/components/EmptyCard'
 import { useEffect, useRef, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { AssignmentLecture, Course } from '@/types'
@@ -110,9 +111,9 @@ export default function CourseMaterialBox({ course, assignment, chosen, locked }
                 aria-label={t`Add a lecture or recitation`}
               >
                 {options.length === 0 ? (
-                  <p className="course-material-empty">
+                  <EmptyCard icon="document" compact>
                     <Trans>No lecture in this course has a summary yet.</Trans>
-                  </p>
+                  </EmptyCard>
                 ) : (
                   options.map((o) => (
                     <Tooltip key={`${o.kind}:${o.name}`} content={lockedHint}>

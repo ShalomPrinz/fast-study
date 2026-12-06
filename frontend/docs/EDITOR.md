@@ -45,7 +45,7 @@ when that is another run, never during this view's own update. Its other reasons
 
 The effect watching `files`/`lectureError` runs on every refresh, so `pdfFiredRef` limits it to the run
 this view started: otherwise a sibling file change or another lecture's error would clear the generating
-state, and the run's own missing PDF would flash the "no PDF yet" placeholder. The run ends on its error
+state, and the run's own missing PDF would flash the "no PDF yet" `EmptyCard`, whose `action` is the toolbar's Save & update PDF button (same disabled state and tooltip, passed down as `emptyAction`). The run ends on its error
 or on a PDF whose mtime differs from the one at the press (`freshPdfLanded`): the backend deletes the old
 file only once the run holds the lecture, so a refresh before that still shows it. `PdfViewer`'s
 `generating` wins over both, so one spinner covers the cycle.

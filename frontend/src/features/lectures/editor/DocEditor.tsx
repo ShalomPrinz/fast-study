@@ -275,6 +275,42 @@ export default function DocEditor({ source }: { source: DocSource }) {
     diskConflict,
   })
 
+  // Shared by the toolbar and the PDF pane's empty card, so both carry the same disabled state and reason.
+  const updatePdfButton = (
+    <Tooltip
+      placement="bottom"
+      content={
+        updateReason === 'busy'
+          ? t`Step already running`
+          : updateReason === 'conflict'
+            ? t`Choose "Load new version" or "Keep my edits" first`
+            : updateReason === 'load-failed'
+              ? t`The summary couldn't be loaded`
+              : updateReason === 'loading'
+                ? t`Wait for the summary to finish loading`
+                : updateReason === 'blank'
+                  ? t`The summary is empty`
+                  : updateReason === 'current'
+                    ? t`Already up to date`
+                    : undefined
+      }
+    >
+      <button
+        className="btn btn--primary"
+        onClick={handleSaveAndUpdatePdf}
+        disabled={updatePdfDisabled({
+          canUpdate,
+          generating,
+          inflight,
+          loading,
+          diskConflict,
+        })}
+      >
+        {generating ? t`Updating PDF…` : t`Save & update PDF`}
+      </button>
+    </Tooltip>
+  )
+
   return (
     <div className="edit-view">
       <div className="edit-toolbar">
@@ -316,38 +352,7 @@ export default function DocEditor({ source }: { source: DocSource }) {
               <Trans>Restore original</Trans>
             </button>
           </Tooltip>
-          <Tooltip
-            placement="bottom"
-            content={
-              updateReason === 'busy'
-                ? t`Step already running`
-                : updateReason === 'conflict'
-                  ? t`Choose "Load new version" or "Keep my edits" first`
-                  : updateReason === 'load-failed'
-                    ? t`The summary couldn't be loaded`
-                    : updateReason === 'loading'
-                      ? t`Wait for the summary to finish loading`
-                      : updateReason === 'blank'
-                        ? t`The summary is empty`
-                        : updateReason === 'current'
-                          ? t`Already up to date`
-                          : undefined
-            }
-          >
-            <button
-              className="btn btn--primary"
-              onClick={handleSaveAndUpdatePdf}
-              disabled={updatePdfDisabled({
-                canUpdate,
-                generating,
-                inflight,
-                loading,
-                diskConflict,
-              })}
-            >
-              {generating ? t`Updating PDF…` : t`Save & update PDF`}
-            </button>
-          </Tooltip>
+          {updatePdfButton}
         </div>
       </div>
 
@@ -387,6 +392,7 @@ export default function DocEditor({ source }: { source: DocSource }) {
             show={showPdf}
             generating={generating}
             onPopOut={source.openPdf}
+            emptyAction={updatePdfButton}
           />
         </div>
 

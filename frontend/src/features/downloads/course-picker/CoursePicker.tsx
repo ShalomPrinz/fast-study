@@ -1,3 +1,4 @@
+import EmptyCard from '@/shared/components/EmptyCard'
 import Tooltip from '@/shared/components/Tooltip'
 import { useState } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
@@ -138,9 +139,9 @@ export default function CoursePicker({
           {current.length > 0 ? (
             <ul className="course-picker-list">{current.map(item)}</ul>
           ) : (
-            <p className="course-picker-note">
+            <EmptyCard icon="graduation-cap" compact>
               <Trans>No current courses.</Trans>
-            </p>
+            </EmptyCard>
           )}
           {past.length > 0 && (
             <button

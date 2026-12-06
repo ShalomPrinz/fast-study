@@ -1,3 +1,4 @@
+import EmptyCard from '@/shared/components/EmptyCard'
 import Tooltip from '@/shared/components/Tooltip'
 import { Fragment, useState, type ReactNode } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
@@ -339,10 +340,9 @@ export default function RunnerView() {
       <div className="page-body">
         <div className="page-column runner-page">
           {allEmpty ? (
-            <p className="runner-empty">
-              <StatusNode state="done" />
+            <EmptyCard icon="check">
               <Trans>All caught up — every lecture is finished.</Trans>
-            </p>
+            </EmptyCard>
           ) : (
             <div className="runner-grid">
               <div className="stack">

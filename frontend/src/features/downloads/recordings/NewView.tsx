@@ -1,3 +1,4 @@
+import EmptyCard from '@/shared/components/EmptyCard'
 import { Fragment, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
@@ -126,18 +127,18 @@ export default function NewView({ course, items, onReconnect, onShowAll, filter 
       <BulkRunNotes bulk={bulk} scope="course" />
 
       {!allGroups.length && (
-        <div className="recordings-status new-empty">
+        <EmptyCard icon="check">
           <Trans>Nothing new in this course.</Trans>
-        </div>
+        </EmptyCard>
       )}
       {allGroups.length > 0 && !groups.length && (
-        <div className="recordings-status new-empty">
+        <EmptyCard icon={filter.media.size ? 'search' : 'file'}>
           {filter.media.size ? (
             <Trans>Nothing new matches the filters.</Trans>
           ) : (
             <Trans>Choose a content type above.</Trans>
           )}
-        </div>
+        </EmptyCard>
       )}
 
       {groups.map((group) => (

@@ -81,6 +81,22 @@
   color: var(--accent-ink);
 }
 
+/* The small card for a sidebar, modal or popover list. */
+.empty-state.empty-state--compact {
+  width: auto;
+  padding: var(--space-4) var(--space-5);
+}
+
+.empty-state--compact .empty-state-icon {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 0;
+}
+
+.empty-state--compact .empty-state-title {
+  font-size: var(--fs-body);
+}
+
 /* The same card reporting a failure; compound so it beats .empty-state's border in any load order. */
 .empty-state.empty-state--error {
   border-color: var(--danger);
