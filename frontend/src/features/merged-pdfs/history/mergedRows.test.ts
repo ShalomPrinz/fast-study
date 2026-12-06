@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { InFlightEntry, MergedPdf, RunError, RunnerStatus } from '@/types'
-import { mergedRows, summaryChip } from './mergedRows'
+import { mergedRows, needsRecreate, summaryChip } from './mergedRows'
 
 const item = (name: string): MergedPdf => ({
   name,
@@ -122,5 +122,44 @@ describe('summaryChip', () => {
     expect(summaryChip('C', done, [summarizing('b'), summarizing('a', 'D'), run('a')])).toBe(
       'summarized',
     )
+  })
+})
+
+describe('waiting text source', () => {
+  const summary = (name: string, waiting = false): InFlightEntry => ({
+    ...run(name, waiting),
+    kind: 'merged_summary',
+    step: 'summarize',
+  })
+  const waitingOn = (rows: ReturnType<typeof mergedRows>, name: string) => {
+    const r = rows.find((x) => x.name === name)?.run
+    return r?.state === 'waiting' ? r.on : null
+  }
+
+  it('names the merge whose summary is running', () => {
+    const items = [{ ...item('a'), title: 'Alpha' }, item('b')]
+    const rows = mergedRows('C', items, status([summary('a'), run('b', true)]))
+    expect(waitingOn(rows, 'b')).toEqual({ kind: 'summary', title: 'Alpha' })
+  })
+
+  it('falls back to the file name when the summarized merge is not listed', () => {
+    const rows = mergedRows('C', [item('b')], status([summary('gone'), run('b', true)]))
+    expect(waitingOn(rows, 'b')).toEqual({ kind: 'summary', title: 'gone' })
+  })
+
+  it('keeps the merge wording with no summary running, another course, or only a waiting one', () => {
+    const waitingRun = status([run('b', true)])
+    expect(waitingOn(mergedRows('C', [item('b')], waitingRun), 'b')).toEqual({ kind: 'merge' })
+    const other = status([{ ...summary('a'), course: 'D' }, run('b', true)])
+    expect(waitingOn(mergedRows('C', [item('b')], other), 'b')).toEqual({ kind: 'merge' })
+    const queued = status([summary('a', true), run('b', true)])
+    expect(waitingOn(mergedRows('C', [item('b')], queued), 'b')).toEqual({ kind: 'merge' })
+  })
+})
+
+describe('needsRecreate', () => {
+  it('is true only for a merge with no Markdown snapshot', () => {
+    expect(needsRecreate(item('a'))).toBe(false)
+    expect(needsRecreate({ ...item('a'), hasMarkdown: false })).toBe(true)
   })
 })

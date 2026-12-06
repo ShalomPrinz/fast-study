@@ -1146,6 +1146,10 @@ msgstr "לחץ כדי לסמן שעוד לא סיימת את ההרצאה הזו
 msgid "Click to mark this recitation as not done"
 msgstr "לחץ כדי לסמן שעוד לא סיימת את התרגול הזה"
 
+#: src/features/merged-pdfs/history/MergedRow.tsx:95
+msgid "Click to open this merge's page"
+msgstr "לחץ כדי לפתוח את הדף של האיחוד"
+
 #: src/features/downloads/DownloadsView.tsx:436
 #: src/features/lectures/pipeline/PipelineStepsModal.tsx:50
 #: src/features/tour/Tour.tsx:81
@@ -2421,7 +2425,7 @@ msgstr "כותרת הסיכום המאוחד"
 msgid "Minutes between retries"
 msgstr "דקות בין ניסיונות"
 
-#: src/features/merged-pdfs/history/MergedRow.tsx:48
+#: src/features/merged-pdfs/history/MergedRow.tsx:50
 msgid "missing"
 msgstr "חסר"
 
@@ -2492,7 +2496,7 @@ msgstr "חדשים"
 msgid "New course"
 msgstr "קורס חדש"
 
-#: src/features/merged-pdfs/history/MergedRow.tsx:69
+#: src/features/merged-pdfs/history/MergedRow.tsx:79
 msgid "Newer version available"
 msgstr "יש גרסה חדשה יותר"
 
@@ -3001,6 +3005,10 @@ msgstr "יצירה מחדש"
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:103
 msgid "Re-create this merge to enable this"
 msgstr "צור את האיחוד הזה מחדש כדי לאפשר זאת"
+
+#: src/features/merged-pdfs/history/MergedRow.tsx:81
+msgid "Re-create to summarize"
+msgstr "יש ליצור מחדש כדי לסכם"
 
 #: src/features/downloads/jobs/RecordingJobList.tsx:79
 msgid "Re-download ↻"
@@ -3559,7 +3567,7 @@ msgstr "סיכום"
 msgid "Summarize the merge first"
 msgstr "סכם קודם את האיחוד"
 
-#: src/features/merged-pdfs/history/MergedRow.tsx:67
+#: src/features/merged-pdfs/history/MergedRow.tsx:77
 msgid "Summarized"
 msgstr "סוכם"
 
@@ -3568,7 +3576,7 @@ msgid "summarized from materials only"
 msgstr "סוכם מהחומרים בלבד"
 
 #: src/features/lectures/pipeline/pipeline.ts:39
-#: src/features/merged-pdfs/history/MergedRow.tsx:66
+#: src/features/merged-pdfs/history/MergedRow.tsx:76
 msgid "Summarizing"
 msgstr "מסכם"
 
@@ -3598,7 +3606,7 @@ msgstr "הסיכום לא השתמש באף חומר"
 msgid "Summary models"
 msgstr "מודלי הסיכום"
 
-#: src/features/merged-pdfs/history/MergedRow.tsx:68
+#: src/features/merged-pdfs/history/MergedRow.tsx:78
 msgid "Summary out of date"
 msgstr "הסיכום לא מעודכן"
 
@@ -4319,13 +4327,18 @@ msgstr "המתינו לסיום עדכון ה-PDF או הטעינה"
 msgid "Wait for the summary to finish loading"
 msgstr "יש להמתין לסיום טעינת הסיכום"
 
-#: src/features/merged-pdfs/history/MergedRow.tsx:55
+#: src/features/merged-pdfs/history/MergedRow.tsx:63
 msgid "Waiting for another merge to finish"
 msgstr "ממתין לסיום איחוד אחר"
 
 #: src/features/course-overview/GenerateAllButton.tsx:47
 msgid "Waiting for the course's lectures to load"
 msgstr "ממתין לטעינת ההרצאות של הקורס"
+
+#. placeholder {0}: run.on.title
+#: src/features/merged-pdfs/history/MergedRow.tsx:59
+msgid "Waiting for the summary of <0>{0}</0> to finish"
+msgstr "ממתין לסיום הסיכום של <0>{0}</0>"
 
 #: src/features/lectures/assignment/AssignmentView.tsx:160
 #: src/features/lectures/materials/MaterialChip.tsx:76

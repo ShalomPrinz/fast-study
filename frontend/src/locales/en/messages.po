@@ -1146,6 +1146,10 @@ msgstr "Click to mark this lecture as not done"
 msgid "Click to mark this recitation as not done"
 msgstr "Click to mark this recitation as not done"
 
+#: src/features/merged-pdfs/history/MergedRow.tsx:95
+msgid "Click to open this merge's page"
+msgstr "Click to open this merge's page"
+
 #: src/features/downloads/DownloadsView.tsx:436
 #: src/features/lectures/pipeline/PipelineStepsModal.tsx:50
 #: src/features/tour/Tour.tsx:81
@@ -2421,7 +2425,7 @@ msgstr "Merged summary title"
 msgid "Minutes between retries"
 msgstr "Minutes between retries"
 
-#: src/features/merged-pdfs/history/MergedRow.tsx:48
+#: src/features/merged-pdfs/history/MergedRow.tsx:50
 msgid "missing"
 msgstr "missing"
 
@@ -2492,7 +2496,7 @@ msgstr "New"
 msgid "New course"
 msgstr "New course"
 
-#: src/features/merged-pdfs/history/MergedRow.tsx:69
+#: src/features/merged-pdfs/history/MergedRow.tsx:79
 msgid "Newer version available"
 msgstr "Newer version available"
 
@@ -3001,6 +3005,10 @@ msgstr "Re-create"
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:103
 msgid "Re-create this merge to enable this"
 msgstr "Re-create this merge to enable this"
+
+#: src/features/merged-pdfs/history/MergedRow.tsx:81
+msgid "Re-create to summarize"
+msgstr "Re-create to summarize"
 
 #: src/features/downloads/jobs/RecordingJobList.tsx:79
 msgid "Re-download ↻"
@@ -3559,7 +3567,7 @@ msgstr "Summarize"
 msgid "Summarize the merge first"
 msgstr "Summarize the merge first"
 
-#: src/features/merged-pdfs/history/MergedRow.tsx:67
+#: src/features/merged-pdfs/history/MergedRow.tsx:77
 msgid "Summarized"
 msgstr "Summarized"
 
@@ -3568,7 +3576,7 @@ msgid "summarized from materials only"
 msgstr "summarized from materials only"
 
 #: src/features/lectures/pipeline/pipeline.ts:39
-#: src/features/merged-pdfs/history/MergedRow.tsx:66
+#: src/features/merged-pdfs/history/MergedRow.tsx:76
 msgid "Summarizing"
 msgstr "Summarizing"
 
@@ -3598,7 +3606,7 @@ msgstr "summary did not use any material"
 msgid "Summary models"
 msgstr "Summary models"
 
-#: src/features/merged-pdfs/history/MergedRow.tsx:68
+#: src/features/merged-pdfs/history/MergedRow.tsx:78
 msgid "Summary out of date"
 msgstr "Summary out of date"
 
@@ -4319,13 +4327,18 @@ msgstr "Wait for the PDF update or load to finish"
 msgid "Wait for the summary to finish loading"
 msgstr "Wait for the summary to finish loading"
 
-#: src/features/merged-pdfs/history/MergedRow.tsx:55
+#: src/features/merged-pdfs/history/MergedRow.tsx:63
 msgid "Waiting for another merge to finish"
 msgstr "Waiting for another merge to finish"
 
 #: src/features/course-overview/GenerateAllButton.tsx:47
 msgid "Waiting for the course's lectures to load"
 msgstr "Waiting for the course's lectures to load"
+
+#. placeholder {0}: run.on.title
+#: src/features/merged-pdfs/history/MergedRow.tsx:59
+msgid "Waiting for the summary of <0>{0}</0> to finish"
+msgstr "Waiting for the summary of <0>{0}</0> to finish"
 
 #: src/features/lectures/assignment/AssignmentView.tsx:160
 #: src/features/lectures/materials/MaterialChip.tsx:76

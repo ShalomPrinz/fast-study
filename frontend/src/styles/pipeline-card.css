@@ -97,3 +97,12 @@
 .pipeline-card:has(.actions-menu-list) {
   overflow: visible;
 }
+
+/* The gray line before a row's trailing open icon. */
+.runner-row-sep {
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 1px;
+  margin-block: var(--space-3);
+  background: var(--line);
+}

@@ -1,14 +1,16 @@
-import { useLingui } from '@lingui/react/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { Link } from 'react-router-dom'
 import { formatDateTime } from '@/shared/utils/format'
 import { mergedItemRoute } from '@/shared/utils/url'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useTimingStats } from '@/shared/hooks/useTimingStats'
+import Icon from '@/shared/components/Icon'
 import ProgressBar from '@/shared/components/ProgressBar'
 import ServiceError from '@/shared/components/ServiceError'
 import StatusNode, { type StatusNodeState } from '@/shared/components/StatusNode'
+import Tooltip from '@/shared/components/Tooltip'
 import '@/styles/chip.css'
-import { summaryChip, type MergedRow } from './mergedRows'
+import { needsRecreate, summaryChip, type MergedRow } from './mergedRows'
 import './MergedRow.css'
 
 const NODE: Record<MergedRow['run']['state'], StatusNodeState> = {
@@ -52,7 +54,15 @@ export default function MergedRowView({ course, row }: { course: string; row: Me
           </>
         )}
         {run.state === 'waiting' && (
-          <p className="merged-row-note">{t`Waiting for another merge to finish`}</p>
+          <p className="merged-row-note">
+            {run.on.kind === 'summary' ? (
+              <Trans>
+                Waiting for the summary of <bdi>{run.on.title}</bdi> to finish
+              </Trans>
+            ) : (
+              t`Waiting for another merge to finish`
+            )}
+          </p>
         )}
         {run.state === 'running' && (
           <ProgressBar stats={stats} startedAt={Date.parse(run.startedAt) || Date.now()} />
@@ -67,13 +77,26 @@ export default function MergedRowView({ course, row }: { course: string; row: Me
       {chip === 'summarized' && <span className="chip chip--ok">{t`Summarized`}</span>}
       {chip === 'outdated' && <span className="chip chip--warn">{t`Summary out of date`}</span>}
       {item?.stale && <span className="chip chip--warn">{t`Newer version available`}</span>}
+      {item && needsRecreate(item) && (
+        <span className="chip chip--neutral">{t`Re-create to summarize`}</span>
+      )}
+      {item && (
+        <>
+          <span className="runner-row-sep" aria-hidden="true" />
+          <span className="pipeline-icon-btn" aria-hidden="true">
+            <Icon icon="external-link" />
+          </span>
+        </>
+      )}
     </>
   )
 
   return item ? (
-    <Link className={`${className} merged-row--link`} to={mergedItemRoute(course, item.name)}>
-      {content}
-    </Link>
+    <Tooltip content={t`Click to open this merge's page`}>
+      <Link className={`${className} merged-row--link`} to={mergedItemRoute(course, item.name)}>
+        {content}
+      </Link>
+    </Tooltip>
   ) : (
     <div className={className}>{content}</div>
   )

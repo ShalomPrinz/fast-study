@@ -73,3 +73,8 @@
   outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
+
+/* The open icon centres on the row, against the separator's full height, while the rest stays top-aligned. */
+.merged-row--link > .pipeline-icon-btn {
+  align-self: center;
+}

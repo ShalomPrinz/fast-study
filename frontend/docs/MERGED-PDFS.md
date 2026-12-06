@@ -18,7 +18,7 @@ bridge target (`{ course, merged: name }`) and the `/status` key use it, `title`
 
 A merge appears in `/status` as `kind: 'merged'`, `lecture` = the file name, so it is a `StatusKind`, not a
 `RunKind` (no retry, no queue). `mergedRows` derives each row's `MergedRun` from the one status the
-`SnapshotProvider` already holds: `in_flight` with `waiting` is waiting for the course's merge lock, without
+`SnapshotProvider` already holds: `in_flight` with `waiting` is waiting for the course's lock (merges and merged summaries share it), without
 it running (a `ProgressBar` sized by the entry's `size`, the parts' summed `summary.pdf` bytes the backend
 merges; `null` until it has fetched them, and then no timing lookup is made, so the bar shows no ETA yet), an `errors` record is failed (`ServiceError` under the
 row). A run outranks the previous attempt's error. A run or error with no stored entry is its own row above
@@ -37,9 +37,9 @@ toast-once memory rearms on any status that lacks the key).
 
 The page opens with one centred `.btn--primary` "Create new" (`.merged-history-create`, empty or not) above the list. Row: title, `created_at`, parts in merge order under their raw folder names (as the sidebar shows them; only the
 PDF's bookmarks are Hebrew-translated), `missing` beside a part whose folder is gone, then status chips. A stored
-row is one `<Link to={mergedItemRoute}>` (focus ring on the row); a first creation with no entry is a plain `div`. There are no row actions: Open,
+row is one `<Link to={mergedItemRoute}>` (focus ring on the row) inside a `<Tooltip>` "Click to open this merge's page", ending in the Running pipelines page's affordance (`.runner-row-sep`, now in `pipeline-card.css`, and a decorative `.pipeline-icon-btn` `external-link` icon, a span since a link cannot nest in a link); a first creation with no entry is a plain `div`. There are no row actions: Open,
 Open with… and Re-create live on the page. `summaryChip(course, item, inFlight)` picks one of `Summarizing` (a `merged_summary` run outranks), `Summarized` or `Summary out of date`
-(`summaryStale`) or none; a "newer version available" chip shows beside it when `stale`. No delete anywhere.
+(`summaryStale`) or none; a "newer version available" chip shows beside it when `stale`. `needsRecreate(item)` (`!hasMarkdown`, [../../docs/MIGRATIONS.md](../../docs/MIGRATIONS.md)) adds a neutral "Re-create to summarize" chip. A waiting row's note comes from `run.on` (`WaitingOn`): "Waiting for the summary of {title} to finish" when a non-waiting `merged_summary` of the course is in flight, else "Waiting for another merge to finish". No delete anywhere.
 
 ## The merge page
 
