@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro'
-import type { InFlightEntry } from '@/types'
+import type { InFlightEntry, RunError } from '@/types'
+import ServiceError from '@/shared/components/ServiceError'
 import Icon from '@/shared/components/Icon'
 import ProgressBar from '@/shared/components/ProgressBar'
 import Tooltip from '@/shared/components/Tooltip'
@@ -16,6 +17,7 @@ export default function FileTextStatus({
   hasText,
   size,
   run,
+  error,
   onExtract,
 }: {
   state: FileTextState
@@ -23,6 +25,7 @@ export default function FileTextStatus({
   hasText: boolean
   size: number
   run?: InFlightEntry
+  error?: RunError
   onExtract: () => void
 }) {
   const { t } = useLingui()
@@ -51,7 +54,19 @@ export default function FileTextStatus({
   return (
     <>
       {(state === 'failed' || state === 'retrying') && (
-        <Tooltip content={failedHint}>
+        <Tooltip
+          content={
+            error ? (
+              <>
+                {failedHint}
+                <br />
+                <ServiceError failure={error} />
+              </>
+            ) : (
+              failedHint
+            )
+          }
+        >
           <span
             className="assignment-file-text assignment-file-text--failed"
             role="img"

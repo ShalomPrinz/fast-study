@@ -8,6 +8,7 @@ import PageHeader from '@/shared/components/PageHeader'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { assignmentNotFound, routeMiss } from '@/shared/utils/notFound'
 import { FileSize } from '@/shared/components/FileSize'
+import { assignmentFileKey } from '@/shared/utils/inFlightKey'
 import { routeParam } from '@/shared/utils/routes'
 import {
   fetchAssignmentDoc,
@@ -102,8 +103,8 @@ export default function AssignmentView() {
   const aiCopy: StudyWithAiCopy = {
     subtitle: (provider) =>
       t`Copies the assignment files, the chosen summaries and the generated guides, then opens ${provider}.`,
-    emptySubtitle: t`Available once you add an assignment file, choose course material or generate a guide.`,
-    hint: t`Available once you add an assignment file, choose course material or generate a guide.`,
+    emptySubtitle: t`Available once an assignment file is read, or you choose course material or generate a guide.`,
+    hint: t`Available once an assignment file is read, or you choose course material or generate a guide.`,
     info: t`Paste the assignment material with Ctrl+V, we already copied it for you.`,
     copied: t`Assignment material copied — paste it in the chat with Ctrl+V.`,
     copyFailed: t`Couldn't copy the assignment material. Try again.`,
@@ -271,6 +272,7 @@ To start, reply with a single sentence asking me to paste the question I want to
                             hasText={f.text_mtime !== null}
                             size={f.size}
                             run={fileRun(status, course, assignment, f.name)}
+                            error={status?.errors[assignmentFileKey(course, assignment, f.name)]}
                             onExtract={() => void extract(f.name)}
                           />
                           <Tooltip content={reveal ? undefined : t`Needs the desktop app`}>
