@@ -427,3 +427,28 @@ describe('model display names', () => {
     }
   })
 })
+
+describe('merged_part_missing', () => {
+  const sentence = (kind: string, file: string) =>
+    resolveServiceError({
+      message: 'x',
+      code: 'merged_part_missing',
+      params: { name: 'N', kind, file },
+    }).headline
+
+  it('names the missing part and the kind, in English and Hebrew', () => {
+    try {
+      expect(sentence('lecture', 'summary.md')).toMatch(/lecture.*summary text/)
+      expect(sentence('lecture', 'summary.pdf')).toMatch(/lecture.*summary PDF/)
+      expect(sentence('recitation', 'summary.md')).toMatch(/recitation.*summary text/)
+      expect(sentence('recitation', 'summary.pdf')).toMatch(/recitation.*summary PDF/)
+      i18n.loadAndActivate({ locale: 'he', messages: he })
+      expect(sentence('lecture', 'summary.md')).toMatch(/טקסט סיכום.*בהרצאה/)
+      expect(sentence('lecture', 'summary.pdf')).toMatch(/סיכום PDF.*בהרצאה/)
+      expect(sentence('recitation', 'summary.md')).toMatch(/טקסט סיכום.*בתרגול/)
+      expect(sentence('recitation', 'summary.pdf')).toMatch(/סיכום PDF.*בתרגול/)
+    } finally {
+      i18n.activate('en')
+    }
+  })
+})

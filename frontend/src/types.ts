@@ -121,8 +121,8 @@ export type Step = 'audio' | 'transcribe' | 'summarize' | 'pdf' | 'drive'
 
 // The runner also runs assignments, keyed by name in the lecture slot; they are never queued.
 export type RunKind = Kind | 'assignment'
-// What `/status` keys and in-flight entries can name: a merged-PDF run is course-level, so it is not a `RunKind`.
-export type StatusKind = RunKind | 'merged'
+// What `/status` keys and in-flight entries can name: a merged-PDF run and a merge's summary run are course-level, so they are not a `RunKind`.
+export type StatusKind = RunKind | 'merged' | 'merged_summary'
 export type AssignmentStep = 'intuition' | 'solution' | 'intuition_pdf' | 'solution_pdf'
 
 export interface CourseSummary {
@@ -138,6 +138,7 @@ export type TimingOperation =
   | 'assignment_intuition'
   | 'assignment_solution'
   | 'merge_pdf'
+  | 'merged_summarize'
   | DownloadOperation
 
 export interface RateLimitInfo {
@@ -174,6 +175,9 @@ export interface InFlightEntry {
   waiting?: boolean
   // Merged runs only: the parts' summed summary.pdf bytes the merge is sized by; null until the backend has fetched them.
   size?: number | null
+  // Merged-summary runs only: the chain's step ids (`drive` absent when Drive is off) and the timing operation the current step is sized by.
+  steps?: string[]
+  operation?: TimingOperation | null
 }
 
 // How far an entry's trigger may take it: `full` is every remaining step, `audio` stops at audio.mp3.
@@ -301,5 +305,11 @@ export interface MergedPdf {
   createdAt: string
   // A part's summary changed since the merge.
   stale: boolean
+  // The Markdown snapshot the merge saved; a merge made before that has none and cannot be summarized.
+  hasMarkdown: boolean
+  // The merge's own summary PDF exists; `summaryMtime` is its epoch seconds, `summaryStale` that it is older than the merge.
+  summaryPdf: boolean
+  summaryMtime: number | null
+  summaryStale: boolean
   parts: MergedPartInfo[]
 }

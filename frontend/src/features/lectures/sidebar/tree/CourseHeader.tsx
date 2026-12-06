@@ -43,6 +43,11 @@ export default function CourseHeader({ onSwitch }: { onSwitch: () => void }) {
       : null
   const mergedOpen = routeParam(useMatch(ROUTES.merged)?.params.course) === course.name
   const mergedNewOpen = routeParam(useMatch(ROUTES.mergedNew)?.params.course) === course.name
+  const mergedPdfMatch = useMatch(ROUTES.mergedPdf)
+  const openMerged =
+    mergedPdfMatch && routeParam(mergedPdfMatch.params.course) === course.name
+      ? routeParam(mergedPdfMatch.params.name)
+      : null
   // A course rename moves every lecture folder, so anything writing into it by name locks it.
   const renameLocked = isCourseRenameLocked(status, course.name) || downloading
   const shiftHeld = useShiftHeld()
@@ -81,6 +86,7 @@ export default function CourseHeader({ onSwitch }: { onSwitch: () => void }) {
             openAssignment,
             mergedOpen,
             mergedNewOpen,
+            openMerged,
           })
           if (target?.type === 'lecture') {
             onSelect(effective, target.lecture, target.kind, { replace: true })

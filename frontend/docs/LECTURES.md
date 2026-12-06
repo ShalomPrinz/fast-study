@@ -172,6 +172,8 @@ text (`shared/utils/aiChat.ts`'s `clipboardText`, with `"` in either name turned
 </lecture>
 ```
 
+The merged-PDF page uses the same card twice ([MERGED-PDFS.md](MERGED-PDFS.md)): the merge's Markdown snapshot and its summary, both under the one `mergedAiPrompt()` wrapped as `<merged course title>` (`mergedClipboardText`).
+
 The paste hint sits below the card, outside its border, in its own thin `--text`-outlined box that hugs
 its text, centred under the card.
 

@@ -21,3 +21,9 @@ export function MergedLead({ course, name }: { course: string; name: string }) {
   const { t } = useLingui()
   return <>{t`${course} · merged PDF ${name}`}</>
 }
+
+// The merge's summary counterpart, naming the merged summary a failed one belongs to.
+export function MergedSummaryLead({ course, name }: { course: string; name: string }) {
+  const { t } = useLingui()
+  return <>{t`${course} · merged summary ${name}`}</>
+}

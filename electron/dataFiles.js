@@ -1,15 +1,16 @@
 const { spawn } = require('node:child_process');
 const { isAbsolute, join } = require('node:path');
 
-/** The database `{path}` route for a target (merged, assignment-generated, assignment, lecture, overview);
+/** The database `{path}` route for a target (merged, merged summary, assignment-generated, assignment, lecture, overview);
  *  `null` for a refused shape, listed in `docs/RENDERER.md`. */
-function dataFileRoute({ course, lecture, assignment, name, generated, kind, merged }) {
+function dataFileRoute({ course, lecture, assignment, name, generated, kind, merged, summary }) {
   const q = encodeURIComponent;
+  if (summary !== undefined && (summary !== true || merged === undefined)) return null;
   if (merged !== undefined) {
     if (!merged || [name, lecture, assignment, generated].some((value) => value !== undefined)) {
       return null;
     }
-    return `/courses/${q(course)}/merged/${q(merged)}/pdf/path`;
+    return `/courses/${q(course)}/merged/${q(merged)}/${summary ? 'summary/' : ''}pdf/path`;
   }
   if (generated !== undefined) {
     if (name !== undefined || !assignment) return null;

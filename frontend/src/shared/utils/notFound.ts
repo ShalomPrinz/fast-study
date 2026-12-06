@@ -65,3 +65,7 @@ export function assignmentDocNotFound(
   const file = `${doc}.md`
   return t`${file} was not found.`
 }
+
+export function mergedNotFound(course: string, name: string): string {
+  return t`"${course}" has no merged summary named "${name}".`
+}

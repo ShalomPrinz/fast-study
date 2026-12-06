@@ -7,8 +7,9 @@ export type LectureRun = InFlightEntry & { kind: Kind }
 export const isLectureRun = (e: InFlightEntry): e is LectureRun =>
   e.kind === 'lecture' || e.kind === 'recitation'
 
-// The runs this view and header speak of. A merged-PDF run is not among them: its page shows it.
-export const isPipelineRun = (e: InFlightEntry): boolean => e.kind !== 'merged'
+// The runs this view and header speak of. A merged-PDF run or a merge's summary run is not among them: its page shows it.
+export const isPipelineRun = (e: InFlightEntry): boolean =>
+  e.kind !== 'merged' && e.kind !== 'merged_summary'
 
 // A lecture or recitation whose failed Gemini step waits on an automatic retry: out of the runner's
 // queue and in-flight lists, so the page reads it from the error record.

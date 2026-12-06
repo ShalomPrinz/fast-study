@@ -33,6 +33,7 @@ cross-service contract: keep changes backward-compatible or flag the impact.
 - `409` `name_reserved` `{name}` refuses a lecture/recitation create, rename, `PUT /…/video` or
   `POST /…/materials` whose sanitized name is `overview`, `Recitations` or `Assignments`, in any case
   ([LAYOUT.md](LAYOUT.md#names)); the last two create the dir on demand, so they check too.
+- `400` `merged_title_reserved` `{title}` refuses a merged write (`PUT …/pdf`, `…/markdown`, `…/summary/*`, `PATCH …/merged/meta`) whose sanitized title ends in `.summary` (it would collide with another merge's summary files) or equals `new` case-insensitively (it would collide with the frontend's create route `/course/:course/merged/new`); reads of an existing one still work.
 - `404` `lecture_not_found` `{course, lecture}` answers a neutral write (`PUT /…/files/{name}`,
   `PUT /…/summary`) to a lecture dir that does not exist; nothing is written.
 - `404` `course_not_found` `{course}` answers a course route, a lecture/recitation create, `PUT /…/video`, `POST /…/materials` or `POST /…/assignments/{name}/files`, whose course dir is gone (renamed away).
@@ -95,10 +96,15 @@ cross-service contract: keep changes backward-compatible or flag the impact.
 | `GET    /courses/{course}/headings`                        | `{headings: {"lecture:<name>"\|"recitation:<name>": text}}`, each item's first `summary.md` line starting `#` (hashes and whitespace stripped); items with no summary, no such line, an empty heading or undecodable bytes are omitted; `404` `course_not_found`; read-only, no notify |
 | `GET    /courses/{course}/merged`                          | `{merged: [item, …]}` newest first by `created_at`; only entries whose `{name}.pdf` exists; `404` `course_not_found` |
 | `GET    /courses/{course}/merged/{title}`                  | `{name, entry}`: the sanitized name and the item, `entry` null with no meta entry or no pdf; `400` for an unsanitizable title |
-| `PUT    /courses/{course}/merged/{title}/pdf`              | write `merged/{name}.pdf` (raw body), creating `merged/`; `404` course; `423` if locked; notifies |
-| `PATCH  /courses/{course}/merged/meta`                     | `{title, entry}`: set the entry under `safe_name(title.strip())`, replacing it wholly; `204`; notifies |
+| `PUT    /courses/{course}/merged/{title}/pdf`              | write `merged/{name}.pdf` (raw body), creating `merged/`; `404` course; `400` `merged_title_reserved`; `423` if locked; notifies |
+| `PATCH  /courses/{course}/merged/meta`                     | `{title, entry}`: set the entry under `safe_name(title.strip())`, replacing it wholly; `204`; `400` `merged_title_reserved`; notifies |
 | `GET    /courses/{course}/merged/{title}/pdf`              | stream the pdf (`application/pdf`); `404` `file_not_found`                |
 | `GET    /courses/{course}/merged/{title}/pdf/path`         | `{path}`, the absolute on-disk path; `404` if absent                      |
+| `PUT/GET /courses/{course}/merged/{title}/markdown`        | the merge's joined-Markdown snapshot (`merged/{name}.md`, raw body); GET `404` `file_not_found` for an old merge; PUT notifies, `400` `merged_title_reserved` |
+| `PUT/GET /courses/{course}/merged/{title}/summary/markdown` | the summary md (`{name}.summary.md`); same semantics, incl. `400` `merged_title_reserved` on PUT                     |
+| `PUT/GET /courses/{course}/merged/{title}/summary/pdf`     | the summary pdf (`{name}.summary.pdf`); PUT notifies `tree` (`400` `merged_title_reserved`); GET streams `application/pdf`, `404` `file_not_found` |
+| `GET    /courses/{course}/merged/{title}/summary/pdf/path` | `{path}`, the summary pdf's absolute path; `404` if absent                |
+| `PUT/GET /courses/{course}/merged/{title}/summary/warning` | the summary pdf's LaTeX warning text (`{name}.summary.pdf_warning`, raw body, empty allowed); GET `text/plain`; PUT `400` `merged_title_reserved` |
 | `GET    /settings`                                         | the browser-dev settings store; API keys report set/unset only            |
 | `PUT    /settings`                                         | merge a partial settings object into the repo-root `.env`                 |
 | `GET    /course_structure`                                 | `{course_structure}`, the live mode `/tree` resolves against — never null, unlike `/settings`' `.env` view |

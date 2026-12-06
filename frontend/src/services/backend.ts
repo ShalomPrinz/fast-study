@@ -22,6 +22,7 @@ import type {
 import type { ErrorParams, ServiceFailure } from '@/shared/i18n/serviceErrors'
 import {
   kindQuery,
+  path,
   lectureBase,
   assignmentBase,
   runStepQuery,
@@ -136,6 +137,8 @@ interface RawInFlightEntry {
   started_at: string
   waiting?: boolean
   size?: number | null
+  steps?: string[]
+  operation?: TimingOperation | null
 }
 
 interface RawRunnerStatus {
@@ -163,6 +166,8 @@ function normalizeRunner(raw: RawRunnerStatus): RunnerStatus {
       startedAt: e.started_at,
       waiting: e.waiting ?? false,
       size: e.size ?? null,
+      steps: e.steps,
+      operation: e.operation ?? null,
     })),
     queue: raw.queue ?? [],
     notices: normalizeNotices(raw.notices),
@@ -289,6 +294,27 @@ export async function fetchCourseStatus(course: string): Promise<CourseStatus> {
       ]),
     ),
   }
+}
+
+/** Starts summarizing a merge; refusals throw coded. */
+export async function summarizeMerged(course: string, name: string): Promise<RunInitResult> {
+  return backend.post<RunInitResult>(mergedBase(course) + path`/${name}/summarize`)
+}
+
+/** Drops a merge summary's waiting auto retry and leaves the error. */
+export async function cancelMergedSummaryRetry(
+  course: string,
+  name: string,
+): Promise<{ cancelled: boolean }> {
+  return backend.delete<{ cancelled: boolean }>(mergedBase(course) + path`/${name}/summarize/retry`)
+}
+
+/** Fires a merge summary's waiting auto retry immediately. */
+export async function runMergedSummaryRetryNow(
+  course: string,
+  name: string,
+): Promise<{ fired: boolean }> {
+  return backend.post<{ fired: boolean }>(mergedBase(course) + path`/${name}/summarize/retry/now`)
 }
 
 /** Starts a merge of the chosen parts, in order, into the course's merged PDF `title`; refusals throw coded. */

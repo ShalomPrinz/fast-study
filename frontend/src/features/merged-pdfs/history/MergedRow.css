@@ -58,9 +58,23 @@
   margin-block-start: var(--space-4);
 }
 
-.merged-row-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-inline-start: auto;
+/* The whole row is a link: no underline or link colour, a hover tint and a visible keyboard ring. */
+.merged-row--link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.merged-row--link:hover {
+  background: var(--surface-sunken);
+}
+
+.merged-row--link:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: -2px;
+}
+
+/* The open icon centres on the row, against the separator's full height, while the rest stays top-aligned. */
+.merged-row--link > .pipeline-icon-btn {
+  align-self: center;
 }
