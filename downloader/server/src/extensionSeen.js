@@ -49,9 +49,11 @@ export function markExtensionSeen(file = seenFile(), now = new Date()) {
   return true;
 }
 
-// Express middleware, after the secret check so only authorised calls count.
+// Express middleware, after the secret check so only authorised calls count. GET /health is exempt
+// from that check (requireSecret), so it is skipped here: anyone could send an extension-shaped one.
 export function noteExtension(req, res, next) {
-  if (isExtensionRequest(req)) markExtensionSeen();
+  const secretExempt = req.method === 'GET' && req.path === '/health';
+  if (!secretExempt && isExtensionRequest(req)) markExtensionSeen();
   next();
 }
 

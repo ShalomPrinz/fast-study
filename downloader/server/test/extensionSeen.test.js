@@ -8,6 +8,7 @@ import {
   getExtensionSeen,
   isExtensionRequest,
   markExtensionSeen,
+  noteExtension,
   resetExtensionSeen,
 } from '../src/extensionSeen.js';
 import { subscribe } from '../src/events.js';
@@ -36,6 +37,25 @@ test('only the pinned extension origin counts', () => {
     isExtensionRequest(reqWith(undefined, { ...gets, 'sec-fetch-site': 'cross-site' })),
     false,
   );
+});
+
+test('the secret-exempt GET /health never marks seen, another route does', (t) => {
+  const file = scratch(t);
+  const prev = process.env.FASTSTUDY_STATE_DIR;
+  process.env.FASTSTUDY_STATE_DIR = path.dirname(file); // noteExtension writes to the default state file
+  t.after(() => {
+    if (prev === undefined) delete process.env.FASTSTUDY_STATE_DIR;
+    else process.env.FASTSTUDY_STATE_DIR = prev;
+  });
+  const headers = { 'sec-fetch-site': 'none', 'sec-fetch-mode': 'cors' };
+  const mk = (method, p) => ({ ...reqWith(undefined, headers), method, path: p });
+  let nexts = 0;
+  const next = () => nexts++;
+  noteExtension(mk('GET', '/health'), {}, next);
+  assert.equal(getExtensionSeen().seen, false);
+  noteExtension(mk('GET', '/jobs'), {}, next);
+  assert.equal(getExtensionSeen().seen, true);
+  assert.equal(nexts, 2);
 });
 
 test('first mark persists once, later marks do not rewrite, a restart reloads it', (t) => {
