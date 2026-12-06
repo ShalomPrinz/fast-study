@@ -574,3 +574,37 @@ def test_file_text_put_notifies(client, asg, monkeypatch):
     monkeypatch.setattr(database_main, "broadcast_notify", lambda *t: hits.append(t))
     client.put(f"{A}/files/ex1.pdf/text", content=b"x")
     assert hits == [("tree",)]
+
+
+def test_rename_assignment_carries_files_and_done(client, data_root):
+    _post(client)
+    client.put("/courses/Algo/assignments/תרגיל 1/done")
+    r = client.patch("/courses/Algo/assignments/תרגיל 1", json={"name": "HW:2"})
+    assert r.status_code == 200
+    new = r.json()["name"]
+    assert new != "HW:2" and ":" not in new
+    d = data_root / "Algo" / "Assignments" / new
+    assert (d / "ex1.pdf").is_file() and (d / ".done").is_file()
+    assert not (data_root / "Algo" / "Assignments" / "תרגיל 1").exists()
+    a = _node(client)["assignments"][0]
+    assert (a["name"], a["done"], [f["name"] for f in a["files"]]) == (
+        new,
+        True,
+        ["ex1.pdf"],
+    )
+
+
+def test_rename_assignment_taken_and_missing(client):
+    _post(client, name="A")
+    _post(client, name="B")
+    r = client.patch("/courses/Algo/assignments/A", json={"name": "B"})
+    assert (r.status_code, r.json()["code"]) == (409, "name_taken")
+    r = client.patch("/courses/Algo/assignments/Nope", json={"name": "C"})
+    assert (r.status_code, r.json()["code"]) == (404, "lecture_not_found")
+
+
+def test_rename_assignment_case_only(client):
+    _post(client, name="hw")
+    r = client.patch("/courses/Algo/assignments/hw", json={"name": "HW"})
+    assert (r.status_code, r.json()) == (200, {"name": "HW"})
+    assert [a["name"] for a in _node(client)["assignments"]] == ["HW"]

@@ -731,6 +731,21 @@ async def post_assignment_file(
         return _failure(e, 400, "file_write_failed", {"file": filename})
 
 
+@app.patch("/courses/{course}/assignments/{name}")
+async def patch_assignment(course: str, name: str, request: Request):
+    """Rename an assignment folder, answering the sanitized folder name actually used."""
+
+    new = None
+    try:
+        body = await request.json()
+        new = body["name"]
+        effective = crud.rename_assignment(course, name, new)
+        broadcast_notify("tree")
+        return {"name": effective}
+    except Exception as e:
+        return _failure(e, 400, "rename_failed", {"from": name, "to": new})
+
+
 @app.put("/courses/{course}/assignments/{name}/done")
 async def put_assignment_done(course: str, name: str):
     """Mark an assignment studied (creates its .done marker; idempotent)."""

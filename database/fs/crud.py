@@ -29,6 +29,7 @@ from .paths import (
     LectureNotFound,
     NameReserved,
     NameTaken,
+    assignment_dir,
     check_none_locked,
     check_safe_segment,
     course_dir,
@@ -197,6 +198,20 @@ def rename_lecture(course: str, old: str, new: str, kind: str) -> str:
     check_not_reserved(new)
     target = lecture_dir(course, new, kind)
     _rename_dir(lecture_dir(course, old, kind), target, old)
+    return target.name
+
+
+def rename_assignment(course: str, old: str, new: str) -> str:
+    """Rename an assignment directory in place (files, sidecars and .done travel with it); return the folder name actually created."""
+
+    check_not_reserved(new)
+    source = assignment_dir(course, old)
+    if not source.is_dir():
+        raise LectureNotFound(
+            f"{course}/{old} does not exist", course=course, lecture=old
+        )
+    target = assignment_dir(course, new)
+    _rename_dir(source, target, old)
     return target.name
 
 
