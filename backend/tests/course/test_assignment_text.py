@@ -54,26 +54,90 @@ def _go(*files):
 
 class TestCheck:
     def test_a_plain_file_runs(self, env):
-        assert at.check("C", "A1", "hw.pdf", force=False) is None
+        assert at.request("C", "A1", "hw.pdf", force=False) is None
 
     @pytest.mark.parametrize(
         "file", [{"name": "hw.pdf", "attach": False}, {"name": "a.zip"}]
     )
     def test_a_detached_or_unsupported_file_is_skipped(self, env, file):
         at.db_client.get_assignment.side_effect = lambda c, a: _entry(file)
-        assert at.check("C", "A1", file["name"], force=False) == "skipped"
+        assert at.request("C", "A1", file["name"], force=False) == "skipped"
 
     def test_an_already_transcribed_file_needs_force(self, env):
         at.db_client.get_assignment.side_effect = lambda c, a: _entry(
             {**PDF, "text_mtime": 5.0}
         )
-        assert at.check("C", "A1", "hw.pdf", force=False) == "skipped"
-        assert at.check("C", "A1", "hw.pdf", force=True) is None
+        assert at.request("C", "A1", "hw.pdf", force=False) == "skipped"
+        assert at.request("C", "A1", "hw.pdf", force=True) is None
 
     def test_a_file_not_in_the_assignment_is_file_not_found(self, env):
         with pytest.raises(DbClientError) as e:
-            at.check("C", "A1", "nope.pdf", force=False)
+            at.request("C", "A1", "nope.pdf", force=False)
         assert e.value.code == "file_not_found"
+
+
+class TestConvert:
+    def _file(self, name, data, env):
+        at.db_client.get_assignment.side_effect = lambda c, a: _entry(
+            {"name": name, "size": 1}
+        )
+        at.db_client.get_assignment_file_bytes.return_value = data
+
+    def test_text_is_stored_as_is_without_gemini(self, env):
+        puts, gem = env
+        self._file("a.txt", "שלום".encode(), env)
+        assert at.request("C", "A1", "a.txt", force=False) == "done"
+        assert puts == [("C", "A1", "a.txt", "שלום")]
+        gem.assert_not_called()
+
+    def test_invalid_utf8_is_replaced(self, env):
+        puts, _ = env
+        self._file("a.csv", b"a,\xff", env)
+        assert at.request("C", "A1", "a.csv", force=False) == "done"
+        assert puts[0][3] == "a,\ufffd"
+
+    def test_a_corrupt_office_file_is_unreadable(self, env):
+        puts, _ = env
+        self._file("a.docx", b"not a zip", env)
+        assert at.request("C", "A1", "a.docx", force=False) == "done"
+        assert puts == []
+        err = at.errors()[at.skey("C", "A1", "a.docx")]
+        assert err["code"] == "file_text_unreadable" and err["params"] == {
+            "file": "a.docx"
+        }
+
+    def test_a_later_success_clears_the_error(self, env):
+        self._file("a.txt", b"", env)
+        at.request("C", "A1", "a.txt", force=False)
+        assert at.errors()
+        at.db_client.get_assignment_file_bytes.return_value = b"x"
+        at.request("C", "A1", "a.txt", force=True)
+        assert at.errors() == {}
+
+    def test_an_image_is_skipped_even_forced(self, env):
+        puts, _ = env
+        self._file("a.png", b"x", env)
+        assert at.request("C", "A1", "a.png", force=True) == "skipped"
+        assert puts == []
+
+    def test_force_reconverts_stored_text(self, env):
+        puts, _ = env
+        at.db_client.get_assignment.side_effect = lambda c, a: _entry(
+            {"name": "a.md", "size": 1, "text_mtime": 3.0}
+        )
+        at.db_client.get_assignment_file_bytes.return_value = b"# t"
+        assert at.request("C", "A1", "a.md", force=False) == "skipped"
+        assert at.request("C", "A1", "a.md", force=True) == "done"
+        assert len(puts) == 1
+
+
+class TestForcedPdf:
+    def test_force_starts_fresh_after_a_failed_retry(self, env):
+        key = at.skey("C", "A1", "hw.pdf")
+        at._errors[key] = {"code": "gemini_overloaded"}
+        at._attempts[key] = 3
+        assert _go() == ["started"]
+        assert at.errors() == {} and key not in at._attempts
 
 
 class TestRun:

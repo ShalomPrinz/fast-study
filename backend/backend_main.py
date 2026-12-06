@@ -296,12 +296,12 @@ async def run_assignment_step(
 async def transcribe_assignment_file(
     course: str, assignment: str, file: str, force: bool = Query(False)
 ):
-    """Start (or restart) one file's Markdown transcription. `skipped` when its switch is off, its type
-    is unsupported, or it has a transcription and `force` is off. Docs: PIPELINE.md#file-transcription."""
+    """Get one file's text: a PDF starts (or restarts) a Gemini run, other types convert inline (`done`). `skipped` when
+    its switch is off, its type is unsupported or an image, or it has text and `force` is off. Docs: PIPELINE.md#file-transcription."""
 
     try:
         skipped = await asyncio.to_thread(
-            assignment_text.check, course, assignment, file, force=force
+            assignment_text.request, course, assignment, file, force=force
         )
     except db_client.DbClientError as e:
         if e.code not in ("lecture_not_found", "file_not_found"):

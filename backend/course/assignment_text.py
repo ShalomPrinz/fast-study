@@ -1,4 +1,4 @@
-"""One assignment file's Markdown transcription with Gemini, run per file with its own in-flight/error
+"""One assignment file's text: a PDF transcribed to Markdown with Gemini, other types converted by code, run per file with its own in-flight/error
 store and auto retry. See docs/PIPELINE.md#file-transcription."""
 
 import asyncio
@@ -7,7 +7,8 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from pipeline.material_types import gemini_mime
+from pipeline.extract_text import extract_text
+from pipeline.material_types import file_ext, gemini_mime
 from pipeline.summarize import transcribe_assignment_file
 from services import auto_retry, db_client, notices
 from services.errors import CONDITION_CODES, CodedError, own_fields
@@ -19,6 +20,8 @@ STEP = "transcribe"
 OPERATION = "assignment_file_text"
 _NOTICE_SCOPE = "pipeline"  # the scope GET /status returns notices for
 _NOT_THERE = ("file_not_found", "lecture_not_found")
+_IMAGES = {"png", "jpg", "jpeg", "webp", "heic", "heif"}
+_EXTRACTED = {"docx", "pptx", "xlsx"}
 
 _in_flight: dict[str, dict] = {}
 _errors: dict[str, dict] = {}
@@ -52,10 +55,9 @@ def prune_errors(before: dict[str, dict], live: set[tuple[str, str, str]]) -> bo
     return removed
 
 
-def check(course: str, assignment: str, file: str, *, force: bool) -> str | None:
-    """Why a request does nothing: `skipped` (switch off, unsupported type, or already transcribed
-    without `force`), else None. A gone assignment raises `lecture_not_found`, a gone file
-    `file_not_found`. Blocking (a database call)."""
+def request(course: str, assignment: str, file: str, *, force: bool) -> str | None:
+    """Handle a transcribe request: `skipped`, `done` (a non-PDF converted by code) or None (a PDF needing a Gemini run).
+    Raises `lecture_not_found` / `file_not_found`. Blocking."""
 
     entry = db_client.get_assignment(course, assignment)
     found = next((f for f in entry.get("files") or [] if f["name"] == file), None)
@@ -65,11 +67,46 @@ def check(course: str, assignment: str, file: str, *, force: bool) -> str | None
             "file_not_found",
             file=file,
         )
-    if not found.get("attach", True) or not gemini_mime(file):
+    ext = file_ext(file)
+    if not found.get("attach", True) or not gemini_mime(file) or ext in _IMAGES:
         return "skipped"
     if found.get("text_mtime") is not None and not force:
         return "skipped"
-    return None
+    if ext == "pdf":
+        return None
+    _convert(course, assignment, file, ext)
+    return "done"
+
+
+def _convert(course: str, assignment: str, file: str, ext: str) -> None:
+    """Store a non-PDF's text made by code; a failure lands in the per-file error store."""
+
+    key = skey(course, assignment, file)
+    try:
+        data = db_client.get_assignment_file_bytes(course, assignment, file)
+        if ext in _EXTRACTED:
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / file
+                path.write_bytes(data)
+                text = extract_text(path, ext)
+        else:
+            text = data.decode("utf-8", errors="replace")
+        if not text.strip():
+            raise CodedError(
+                f"{file} is empty or unreadable", "file_text_unreadable", file=file
+            )
+        db_client.put_assignment_file_text(course, assignment, file, text)
+    except Exception as e:
+        if getattr(e, "code", None) in _NOT_THERE:
+            raise
+        if not isinstance(e, CodedError):
+            e = CodedError(
+                f"{file} is empty or unreadable: {e}", "file_text_unreadable", file=file
+            )
+        _errors[key] = _error_record(course, assignment, file, e)
+    else:
+        _errors.pop(key, None)
+    db_client.notify("runner", "tree")
 
 
 def try_start(course: str, assignment: str, file: str) -> str:

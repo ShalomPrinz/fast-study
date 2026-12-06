@@ -26,6 +26,12 @@ def _ext(name: str) -> str:
     return name.rsplit(".", 1)[-1].lower() if "." in name else ""
 
 
+def file_ext(name: str) -> str:
+    """The lowercase extension of a file name, without the dot ("" when none)."""
+
+    return _ext(name)
+
+
 def supported_extensions() -> list[str]:
     return list(_MIME)
 
