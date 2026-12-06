@@ -94,6 +94,17 @@ export async function setAssignmentLectures(
   await database.put(`${assignmentBase(course, assignment)}/lectures`, { json: { lectures } })
 }
 
+// One assignment file's Markdown transcription; only call for a file whose tree entry has a `text_mtime`.
+export async function fetchAssignmentFileText(
+  course: string,
+  assignment: string,
+  file: string,
+): Promise<{ content: string }> {
+  return database.get<{ content: string }>(
+    assignmentBase(course, assignment) + path`/files/${file}/text`,
+  )
+}
+
 export async function fetchAssignmentDoc(
   course: string,
   assignment: string,

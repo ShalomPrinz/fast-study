@@ -62,8 +62,8 @@ function withAssignments(courses: Course[], specs: [string, string[]][]): Course
       files: files.map((f) => {
         const [fname, source] = f.split('@')
         return source
-          ? { name: fname, size: 1, mtime: 1, source, attach: true }
-          : { name: fname, size: 1, mtime: 1, attach: true }
+          ? { name: fname, size: 1, mtime: 1, source, attach: true, text_mtime: null }
+          : { name: fname, size: 1, mtime: 1, attach: true, text_mtime: null }
       }),
     })),
   }))

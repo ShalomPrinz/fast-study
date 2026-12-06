@@ -397,6 +397,29 @@ describe('an assignment run', () => {
     expect(container.querySelector('.service-error-lead')?.textContent).toBe('C · assignment A')
     expect(container.querySelector('.service-error-detail')?.textContent).toBe('boom')
   })
+
+  it('toasts a file transcription failure led by its file and assignment', async () => {
+    const sendUpdate = vi.fn()
+    fetchTree.mockResolvedValue(tree(1))
+    fetchRunnerStatus.mockResolvedValueOnce(assignmentStatus(false))
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(SnapshotProvider, { sendUpdate, children })
+    renderHook(() => useRunnerStatus(), { wrapper })
+    await act(async () => {})
+    fetchRunnerStatus.mockResolvedValueOnce({
+      ...assignmentStatus(false),
+      errors: { 'C||A||assignment_file||hw.pdf': { ...error, step: 'transcribe' } },
+    })
+    act(() => {
+      notify.cb()
+    })
+    await act(async () => {})
+    const node = sendUpdate.mock.calls.find(([kind]) => kind === 'error')?.[1] as ReactNode
+    const { container } = renderNode(createElement(I18nProvider, { i18n }, node))
+    expect(container.querySelector('.service-error-lead')?.textContent).toBe(
+      'C · assignment A · file hw.pdf',
+    )
+  })
 })
 
 describe('a topic-tagged notify', () => {

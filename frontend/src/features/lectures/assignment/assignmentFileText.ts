@@ -1,0 +1,53 @@
+import type { AssignmentFile, RunnerStatus } from '@/types'
+import { assignmentFileKey } from '@/shared/utils/inFlightKey'
+import { materialAttached, type SupportedExtensions } from '@/shared/utils/materials'
+
+export type FileTextState = 'transcribing' | 'retrying' | 'failed' | 'ready' | null
+
+/** What a file row says about its Markdown transcription; null for a switched-off or unsupported file, or one with no text, run or error. */
+export function fileTextState(
+  status: RunnerStatus | null,
+  course: string,
+  assignment: string,
+  file: AssignmentFile,
+  supported: SupportedExtensions,
+): FileTextState {
+  if (!materialAttached(file, supported)) return null
+  const key = assignmentFileKey(course, assignment, file.name)
+  const running = status?.inFlight.some(
+    (e) =>
+      e.kind === 'assignment_file' && assignmentFileKey(e.course, e.lecture, e.file ?? '') === key,
+  )
+  if (running) return 'transcribing'
+  const error = status?.errors[key]
+  if (error) return error.retry ? 'retrying' : 'failed'
+  return file.text_mtime !== null ? 'ready' : null
+}
+
+export interface AttachedFileTexts {
+  // Attached files with a transcription, whose text goes on the clipboard.
+  withText: string[]
+  // Attached files with none (failed for good, or from before the feature): the prompt asks the user to attach them.
+  withoutText: string[]
+  // Any attached file is being transcribed right now (a failure waiting on an auto retry does not count), so the clipboard would be incomplete.
+  pending: boolean
+}
+
+/** Splits the switched-on supported files by whether their text exists yet. */
+export function attachedFileTexts(
+  status: RunnerStatus | null,
+  course: string,
+  assignment: string,
+  files: AssignmentFile[],
+  supported: SupportedExtensions,
+): AttachedFileTexts {
+  const out: AttachedFileTexts = { withText: [], withoutText: [], pending: false }
+  for (const f of files) {
+    if (!materialAttached(f, supported)) continue
+    if (fileTextState(status, course, assignment, f, supported) === 'transcribing')
+      out.pending = true
+    else if (f.text_mtime !== null) out.withText.push(f.name)
+    else out.withoutText.push(f.name)
+  }
+  return out
+}

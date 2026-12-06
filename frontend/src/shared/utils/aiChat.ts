@@ -49,15 +49,21 @@ export interface AssignmentClipboardInput {
   prompt: string
   course: string
   assignment: string
+  files: { name: string; text: string }[]
   lectures: { kind: string; title: string; summary: string }[]
   intuition: string | null
   solution: string | null
 }
 
-/** The prompt, a blank line, then an `<assignment>` tag holding each chosen summary and the guides that exist. */
+/** The prompt, a blank line, then an `<assignment>` tag holding each file's transcription, each chosen summary and the guides that exist. */
 export function assignmentClipboardText(input: AssignmentClipboardInput): string {
-  const parts = input.lectures.map(
-    (l) => `<lecture kind="${attr(l.kind)}" title="${attr(l.title)}">\n${l.summary}\n</lecture>`,
+  const parts = input.files.map(
+    (f) => `<assignment_file name="${attr(f.name)}">\n${f.text}\n</assignment_file>`,
+  )
+  parts.push(
+    ...input.lectures.map(
+      (l) => `<lecture kind="${attr(l.kind)}" title="${attr(l.title)}">\n${l.summary}\n</lecture>`,
+    ),
   )
   if (input.intuition !== null)
     parts.push(`<intuition_guide>\n${input.intuition}\n</intuition_guide>`)

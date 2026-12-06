@@ -124,7 +124,7 @@ meta line of file and attached-lecture counts. Below it, top to bottom:
 - **Materials.** Each file row: a name opening through `openAssignmentFile` (bridge `open.file`, else a new tab on
   the database route, via `MaterialNameButton`), its size, the over-10 MB icon, the `material-switch` (reused from
   `MaterialChip.css`), "Open with…" (`OpenWithMenu`, Windows packaged only) and "Show in folder" (`open.reveal`,
-  disabled with a tooltip without `canReveal()`). The switch writes `setAssignmentFileAttach` and reads
+  disabled with a tooltip without `canReveal()`). `FileTextStatus` sits before the switch and shows the file's Markdown transcription (`fileTextState`, pure, from `/status` and the tree's `text_mtime`): a spinner while it runs, a Retry button after a failure (`transcribeAssignmentFile`; while an auto retry waits it calls `retryAssignmentFileNow`, `…/transcribe/retry/now`, and falls back to `transcribeAssignmentFile` on `fired: false`), a quiet check once it exists. A switched-off or unsupported file shows nothing, and so does an attached file with no text, no run and no error (from before the feature, no backfill, or a request lost to a backend that was down or restarted). The text has no view or edit action. The switch writes `setAssignmentFileAttach` and reads
   `materialAttached`/`materialSupported` over `SupportedMaterialsContext`; it is disabled for an unsupported type.
   `CourseMaterialBox` holds the chosen lectures and recitations as removable chips and a checklist popover (its
   "Add" button sits in the title row at inline-end, the popover end-aligned to it) of every
@@ -143,7 +143,7 @@ meta line of file and attached-lecture counts. Below it, top to bottom:
 - **Study with AI**, outside the sections in the page's side column (see below): the lecture page's `StudyWithAiCard`, taking `ready`, its `copy` texts and a `collect` that builds
   the clipboard text. Here `collect` fetches each chosen summary (`fetchSummaryContent`) and each existing doc
   (`fetchAssignmentDoc`) into `assignmentClipboardText`: the prompt, then `<assignment course title>` holding one
-  `<lecture kind title>` per summary, `<intuition_guide>` and `<solution>` where they exist. With neither guide (`hasAssignmentGuides`) the prompt says the assignment is not included and asks the user to paste a question or attach the assignment, since its own files are never copied. Enabled when any of the three exists.
+  `<lecture kind title>` per summary, `<intuition_guide>` and `<solution>` where they exist, and before them one `<assignment_file name>` per switched-on supported file with text (`attachedFileTexts`, `fetchAssignmentFileText`). With file texts the prompt says the questions are included; with only guides it is the guides prompt; with neither (`hasAssignmentGuides`) it says the assignment is not included and asks the user to paste a question or attach it. Switched-on files with no text are named in an added line asking the user to attach them. Enabled when any summary, guide or file text exists; while any switched-on file is transcribing (a failure waiting on an auto retry does not count) "Open chat" is disabled with a "Reading the assignment files…" tooltip (`StudyWithAiCard`'s `waiting`).
 
 `docInputs` sizes the in-progress ETA (`assignment_{doc}` bucket) from the tree alone: the switched-on supported files' on-disk bytes plus the chosen
 `summary.md` sizes. An Office file is sent as extracted text, so this only approximates the bytes Gemini receives.
@@ -194,6 +194,7 @@ An assignment run (`kind: "assignment"`, the name in the `lecture` slot, keyed `
 never queued: `/running` lists it as a link row after the lecture rows, never as the focus card, with the step
 label from `assignmentStepLabel`; its toast is led by `AssignmentLead` (a transient Gemini code reads as one sentence instead, below). `getAssignmentRun` / `getAssignmentError`
 read it.
+A file's transcription (`kind: "assignment_file"`, the assignment in `lecture`, the file in `file`, keyed `course||assignment||assignment_file||file`, `assignmentFileKey`; `parseInFlightKey` returns `file`) is not a pipeline run: `isPipelineRun` drops it, so the header and `/running` ignore it, and its failure toast is led by `AssignmentFileLead` (course, assignment, file) with no sentence form.
 On `/running` an in-flight row is one link to its lecture. A waiting row's text acts instead, and only its
 trailing icon opens the lecture. A not-queued row shows `failed` or `quota` from `errors` (pending otherwise) and runs its pipeline beside the runner, and a queued one
 moves to the front (the head row's text is inert). Either way the reorder arrives over SSE.

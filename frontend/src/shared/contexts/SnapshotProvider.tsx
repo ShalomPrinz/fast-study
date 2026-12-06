@@ -16,6 +16,7 @@ import {
 import { serviceErrorNode } from '@/shared/components/ServiceError'
 import LectureLead, {
   AssignmentLead,
+  AssignmentFileLead,
   MergedLead,
   MergedSummaryLead,
 } from '@/shared/components/LectureLead'
@@ -86,7 +87,13 @@ export function SnapshotProvider({ sendUpdate, children }: ProviderProps) {
     const toastNode = (key: string, failure: ServiceFailure, step?: string) => {
       const parsed = parseInFlightKey(key)
       if (!parsed) return serviceErrorNode(failure)
-      const { course, lecture, kind } = parsed
+      const { course, lecture, kind, file } = parsed
+      // A file's transcription failure has no sentence form: its lead names the file and its assignment.
+      if (kind === 'assignment_file')
+        return serviceErrorNode(
+          failure,
+          <AssignmentFileLead course={course} assignment={lecture} file={file ?? ''} />,
+        )
       // Only a lecture or assignment run has a one-sentence toast; a merge or merged summary toasts lead plus headline.
       const run: FailedRun | null =
         kind === 'merged' || kind === 'merged_summary'

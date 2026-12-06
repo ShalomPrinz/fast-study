@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { inFlightKey, parseInFlightKey } from './inFlightKey'
+import { assignmentFileKey, inFlightKey, parseInFlightKey } from './inFlightKey'
 
 describe('parseInFlightKey', () => {
   it('recovers the course, lecture and kind a key was built from', () => {
@@ -37,5 +37,23 @@ describe('merged_summary key', () => {
   it('round-trips the merge-summary kind', () => {
     const key = inFlightKey('C', 'm', 'merged_summary')
     expect(parseInFlightKey(key)).toEqual({ course: 'C', lecture: 'm', kind: 'merged_summary' })
+  })
+})
+
+describe('assignment_file key', () => {
+  it('round-trips a four-part key with its file', () => {
+    const key = assignmentFileKey('C', 'A', 'hw.pdf')
+    expect(key).toBe('C||A||assignment_file||hw.pdf')
+    expect(parseInFlightKey(key)).toEqual({
+      course: 'C',
+      lecture: 'A',
+      kind: 'assignment_file',
+      file: 'hw.pdf',
+    })
+  })
+
+  it('rejects a four-part key of another kind and a three-part file key', () => {
+    expect(parseInFlightKey('C||A||assignment||x')).toBeNull()
+    expect(parseInFlightKey('C||A||assignment_file')).toBeNull()
   })
 })

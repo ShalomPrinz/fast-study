@@ -50,6 +50,24 @@ export function assignmentBase(course: string, assignment: string): string {
   return path`/courses/${course}/assignments/${assignment}`
 }
 
+// `POST` here (re)starts one assignment file's Markdown transcription.
+export function assignmentFileTranscribePath(
+  course: string,
+  assignment: string,
+  file: string,
+): string {
+  return assignmentBase(course, assignment) + path`/files/${file}/transcribe`
+}
+
+// `POST` here fires one assignment file's waiting auto retry immediately.
+export function assignmentFileRetryNowPath(
+  course: string,
+  assignment: string,
+  file: string,
+): string {
+  return assignmentFileTranscribePath(course, assignment, file) + '/retry/now'
+}
+
 // Browser route for a course overview; three segments so no `/:course/:lecture` URL can reach it.
 export function courseRoute(course: string): string {
   return path`/course/${course}/overview`

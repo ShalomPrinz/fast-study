@@ -30,6 +30,8 @@ import {
   overviewGenerateQuery,
   mergedBase,
   retryPath,
+  assignmentFileRetryNowPath,
+  assignmentFileTranscribePath,
   retryNowPath,
   overviewRetryNowPath,
   overviewRetryPath,
@@ -60,6 +62,24 @@ export async function runFigures(
   return backend.post<RunInitResult>(
     `${lectureBase(course, lecture)}/run/figures${kindQuery(kind)}`,
   )
+}
+
+// Starts (or retries) one assignment file's Markdown transcription; the status refresh shows the rest.
+export async function transcribeAssignmentFile(
+  course: string,
+  assignment: string,
+  file: string,
+): Promise<{ status: 'started' | 'busy' | 'skipped' }> {
+  return backend.post(assignmentFileTranscribePath(course, assignment, file))
+}
+
+// Fires an assignment file's waiting auto retry now; `fired: false` means none was waiting.
+export async function retryAssignmentFileNow(
+  course: string,
+  assignment: string,
+  file: string,
+): Promise<{ fired: boolean }> {
+  return backend.post(assignmentFileRetryNowPath(course, assignment, file))
 }
 
 // Starts an assignment's doc generation or PDF re-render; `fresh` applies to `*_pdf` only.
@@ -139,6 +159,7 @@ interface RawInFlightEntry {
   size?: number | null
   steps?: string[]
   operation?: TimingOperation | null
+  file?: string
 }
 
 interface RawRunnerStatus {
@@ -168,6 +189,7 @@ function normalizeRunner(raw: RawRunnerStatus): RunnerStatus {
       size: e.size ?? null,
       steps: e.steps,
       operation: e.operation ?? null,
+      file: e.file,
     })),
     queue: raw.queue ?? [],
     notices: normalizeNotices(raw.notices),

@@ -27,13 +27,15 @@ interface Props {
   // Whether there is anything to copy; the button waits otherwise.
   ready: boolean
   copy: StudyWithAiCopy
+  // Set while something the text needs is still being produced: the button waits, with this as its hint.
+  waiting?: string
   // Builds the clipboard text; a rejection toasts as a service failure.
   collect: () => Promise<string>
 }
 
 // Copies the text `collect` builds, then opens the chosen AI chat for the user to paste into; the
 // provider half picks that chat and saves it as the setting. See docs/LECTURES.md.
-export default function StudyWithAiCard({ ready, copy, collect }: Props) {
+export default function StudyWithAiCard({ ready, copy, collect, waiting }: Props) {
   const { t } = useLingui()
   const current = useAiProvider()
   const { setSettings } = useSettingsContext()
@@ -103,10 +105,12 @@ export default function StudyWithAiCard({ ready, copy, collect }: Props) {
         </h2>
         <p className="study-ai-subtitle">{ready ? copy.subtitle(provider) : copy.emptySubtitle}</p>
         <div className="study-ai-split" ref={menuRef}>
-          <Tooltip content={ready ? (busy ? t`Opening the chat…` : undefined) : copy.hint}>
+          <Tooltip
+            content={waiting ?? (ready ? (busy ? t`Opening the chat…` : undefined) : copy.hint)}
+          >
             <button
               className="btn study-ai-open"
-              disabled={!ready || busy}
+              disabled={!ready || busy || !!waiting}
               onClick={() => void openChat()}
             >
               <Trans>Open chat</Trans>
