@@ -1,8 +1,9 @@
 import Tooltip from '@/shared/components/Tooltip'
-import { useState, useRef, useMemo } from 'react'
+import { useState, useRef, useMemo, type ReactNode } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Document, Page, pdfjs } from 'react-pdf'
 import Icon from '@/shared/components/Icon'
+import EmptyCard from '@/shared/components/EmptyCard'
 import { secretHeaders } from '@/services/runtime'
 import { shouldCaptureScroll, afterPageRender, zoomScrollState } from './pdfScroll'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
@@ -21,9 +22,11 @@ interface Props {
   show: boolean
   generating: boolean
   onPopOut: () => void
+  // The card's button that creates the PDF.
+  emptyAction: ReactNode
 }
 
-export default function PdfViewer({ url, show, generating, onPopOut }: Props) {
+export default function PdfViewer({ url, show, generating, onPopOut, emptyAction }: Props) {
   const { t } = useLingui()
   const [numPages, setNumPages] = useState(0)
   const [page, setPage] = useState(1)
@@ -140,9 +143,9 @@ export default function PdfViewer({ url, show, generating, onPopOut }: Props) {
         </div>
       ) : !show ? (
         <div className="pdf-placeholder">
-          <p>
-            <Trans>No PDF yet — use "Save & update PDF" to create one.</Trans>
-          </p>
+          <EmptyCard icon="document" action={emptyAction}>
+            <Trans>No PDF yet.</Trans>
+          </EmptyCard>
         </div>
       ) : (
         <div className="pdf-scroll-container" ref={scrollContainerRef} onScroll={handleScroll}>

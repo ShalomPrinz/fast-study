@@ -41,10 +41,9 @@ export default function CourseHome({ courses, loaded, onPick, onAdd }: Props) {
   if (courses.length === 0) {
     return (
       <div className="course-home course-home--empty">
-        <p className="course-home-heading">
+        <EmptyCard icon="graduation-cap" action={addButton}>
           <Trans>No courses yet</Trans>
-        </p>
-        {addButton}
+        </EmptyCard>
       </div>
     )
   }

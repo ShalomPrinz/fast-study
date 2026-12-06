@@ -28,8 +28,7 @@
 }
 
 .course-material-sub,
-.course-material-none,
-.course-material-empty {
+.course-material-none {
   font-size: var(--fs-meta);
   color: var(--text-3);
 }
@@ -54,10 +53,6 @@
   box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
-}
-
-.course-material-empty {
-  padding: var(--space-3) var(--space-4);
 }
 
 .course-material-option {

@@ -1,3 +1,4 @@
+import EmptyCard from '@/shared/components/EmptyCard'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { Item, Media } from '@/services/autoDownloader'
 import MediaNote from '@/features/downloads/media-note/MediaNote'
@@ -49,13 +50,13 @@ export default function AllView({
         onShowNew={onShowNew}
       />
       {!groups.length && (
-        <div className="recordings-status new-empty">
+        <EmptyCard icon={!shown.length ? 'file' : 'search'}>
           {!shown.length ? (
             <Trans>Choose a content type above.</Trans>
           ) : (
             <Trans>No titles match the filters.</Trans>
           )}
-        </div>
+        </EmptyCard>
       )}
       {groups.map(({ media, sections }) => (
         <section key={media} className="new-media">
