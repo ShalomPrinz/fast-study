@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { afterEach, test } = require('node:test');
 
-const { dataFilePath, openDataFileWith, revealDataFile } = require('../dataFiles');
+const { dataFilePath, openDataFileWith, revealDataFile, revealPath } = require('../dataFiles');
 
 const DATABASE = { url: 'http://127.0.0.1:9', secret: 's3cret' };
 const realFetch = globalThis.fetch;
@@ -112,4 +112,25 @@ test('reveal passes a database failure through and shows nothing', async () => {
     { error: 'database answered 404', code: 'file_not_found' },
   );
   assert.deepEqual(shown, []);
+});
+
+test('revealPath selects an absolute path and refuses anything else', () => {
+  const shown = [];
+  const show = (path) => shown.push(path);
+  assert.equal(revealPath(process.cwd(), show), undefined);
+  for (const bad of [
+    'relative/x.mp4',
+    '',
+    undefined,
+    null,
+    42,
+    { path: '/a' },
+    '\\\\host\\share\\x',
+    '//host/x',
+    '\\\\host@SSL\\x',
+    '\\\\?\\UNC\\h\\s\\x',
+  ]) {
+    assert.deepEqual(revealPath(bad, show), { error: 'invalid target' });
+  }
+  assert.deepEqual(shown, [process.cwd()]);
 });

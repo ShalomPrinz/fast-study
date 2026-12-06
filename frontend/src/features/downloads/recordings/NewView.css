@@ -53,7 +53,9 @@
 
 .new-row-check-wrap {
   display: flex;
-  margin-block-start: var(--space-5);
+  align-items: center;
+  /* The folded row's height, so the box stays centred on its line when the editor opens beneath. */
+  min-block-size: var(--row-h);
   flex-shrink: 0;
 }
 
@@ -67,38 +69,51 @@
   min-inline-size: 0;
 }
 
-.new-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-5);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r-sm);
-  background: var(--accent-soft);
-  font-size: var(--fs-body);
-  color: var(--accent-ink);
-}
-
-.new-banner-text {
-  flex: 1;
-  min-inline-size: 0;
-}
-
-/* Pinned to the bottom of the page's scroller, so the actions stay in reach down a long list. */
+/* Pinned to the bottom of the page's scroller, so the selection and its actions stay in reach down a long list. */
 .new-bar {
   position: sticky;
   inset-block-end: calc(-1 * var(--space-7));
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
+  flex-direction: column;
   gap: var(--space-4);
   margin-block-end: calc(-1 * var(--space-5));
   padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--line);
+  border: 1px solid var(--accent-line);
   border-radius: var(--r-lg);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
+}
+
+.new-bar-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.new-bar-check-wrap {
+  display: flex;
+}
+
+.new-bar-check {
+  margin: 0 3px 0 4px;
+}
+
+.new-bar-selection {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.new-bar-count {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.new-bar-breakdown {
+  font-size: var(--fs-meta);
+  color: var(--text-3);
 }
 
 .new-bar-status {

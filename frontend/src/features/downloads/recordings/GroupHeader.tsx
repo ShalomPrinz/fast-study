@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Plural, useLingui } from '@lingui/react/macro'
+import { memo, type ReactNode } from 'react'
+import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import Tooltip from '@/shared/components/Tooltip'
 import Chevron from '@/shared/components/Chevron'
 import type { GroupScope } from './sections'
@@ -13,6 +13,8 @@ interface Props {
   title: string
   // Unknown until the group's rows are; omitted then.
   count: number | null
+  // How many of those items are already in the course; the second half of the fact, shown above 0.
+  inCourse?: number
   // `loading` swaps the caret for a spinner and holds the toggle until the rows arrive.
   toggle: { open: boolean; loading: boolean; controls: string; onClick: () => void }
   // The run's facts and button, after the count.
@@ -21,7 +23,14 @@ interface Props {
 
 // A collapsible group's heading line — a section's or a playlist's: caret, bold title and count, with
 // the whole line as the toggle except the run button that follows.
-export default function GroupHeader({ scope, title, count, toggle, children }: Props) {
+const GroupHeader = memo(function GroupHeader({
+  scope,
+  title,
+  count,
+  inCourse = 0,
+  toggle,
+  children,
+}: Props) {
   const { t } = useLingui()
   const selector = GROUP_SELECTOR[scope]
   return (
@@ -51,9 +60,17 @@ export default function GroupHeader({ scope, title, count, toggle, children }: P
       {count !== null && (
         <span className={`group-header-fact ${selector}-count`}>
           <Plural value={count} one="# item" other="# items" />
+          {inCourse > 0 && (
+            <>
+              {' · '}
+              <Trans>{inCourse} in course</Trans>
+            </>
+          )}
         </span>
       )}
       {children}
     </div>
   )
-}
+})
+
+export default GroupHeader

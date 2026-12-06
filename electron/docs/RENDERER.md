@@ -75,7 +75,7 @@ where every other process on the machine could read it.
 
 A service URL handed to a fresh browser navigation cannot carry the `X-FastStudy-Secret` header, so
 in the packaged app every such navigation is a `401` and a blank window. `open` is the way out, and
-it is four calls. A data-file target takes one of five shapes, each resolved by `dataFiles.js`
+it is five calls. A data-file target takes one of five shapes, each resolved by `dataFiles.js`
 through its `database/` `…/path` route: lecture `{ course, lecture, name, kind }`, assignment
 `{ course, assignment, name }`, assignment-generated `{ course, assignment, generated }` (an AI-generated
 file, `…/generated/{name}/path`), overview `{ course, name }` (a course-level `overview/` file) and
@@ -91,11 +91,16 @@ or names any other identifier, are refused before any lookup.
   without asking the database; the frontend offers it only when `platform` is `win32`.
 - **`open.reveal(target)`** selects it in the OS file manager (`shell.showItemInFolder`), on every
   platform. That call reports nothing, so a resolved path is success.
+- **`open.revealPath(path)`** selects an absolute path in the file manager (`shell.showItemInFolder`), for a
+  file outside `DATA_ROOT` that no `database/` identifier covers — a General-video download in the folder
+  the user picked. A non-string, non-absolute or UNC path rejects `invalid target`. Never `shell.openPath`.
 - **`open.external(url)`** opens an http(s) link in the user's browser. Any other scheme is refused:
   `shell.openExternal` launches whatever handler a scheme is registered to, so an unchecked one is a
   way to start a program from a renderer.
 
-**The renderer sends identifiers, never a path.** `database/` stays the single owner of the
+**The renderer sends identifiers, never a path — except `revealPath`.** `showItemInFolder` only selects an
+item and never executes it, so a path there starts no program, and a UNC/network path (leading `//` or `\\`) is
+refused as `invalid target`, so it reaches no remote host. `database/` stays the single owner of the
 `{course}/{lecture}` layout, and a compromised renderer gets no open-any-file primitive out of the
 bridge. Each resolves with nothing on success and rejects with an `Error` whose `message` is the exact
 OS, spawn or fetch text, `database answered <status>`, `the database service is not running`,

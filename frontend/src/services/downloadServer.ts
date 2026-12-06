@@ -79,6 +79,8 @@ export interface DownloadJob {
   stalled: boolean
   // `moodle` for a university-list pick or a link resolved through the Moodle site; picks the stall wording.
   source: JobSource
+  // `extension` for a job the browser extension started (app or folder dest); absent from an older server.
+  via?: 'extension' | null
   // The protocol's failure fields on a terminal `error` job; null on `cancelled`, a status, not a failure (repo-root docs/ERROR-CODES.md).
   message: string | null
   code?: string | null

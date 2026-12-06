@@ -11,6 +11,17 @@ if ! command -v tectonic >/dev/null 2>&1; then
     | tar -xz -C /usr/local/bin tectonic || echo "cloud setup: tectonic download failed" >&2
 fi
 
+# Keep in step with .github/actions/harness-setup/action.yml; the image's Debian pandoc is too old for
+# backend/assets/templates/pandoc_template.tex, so every PDF step fails without this.
+PANDOC_VERSION=3.13
+
+if ! pandoc --version 2>/dev/null | head -1 | grep -qx "pandoc ${PANDOC_VERSION}"; then
+  deb="$(mktemp --suffix=.deb)"
+  { curl -fsSL --retry 3 -o "$deb" "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb" \
+    && dpkg -i "$deb" >/dev/null; } || echo "cloud setup: pandoc install failed" >&2
+  rm -f "$deb"
+fi
+
 # Fetches the LaTeX bundle index into the snapshot; needs the fullyjustified.net hosts allowlisted.
 # A failure only leaves PDF rendering to fetch on first use, so it never fails the session start.
 if command -v tectonic >/dev/null 2>&1; then

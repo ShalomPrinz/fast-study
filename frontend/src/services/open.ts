@@ -145,3 +145,28 @@ export async function revealAssignmentFile(
   if (!reveal) return
   await openFile(reveal({ course, assignment, name }))
 }
+
+/** Whether the launcher can show an absolute path in its folder. */
+export function canRevealPath(): boolean {
+  return !!runtimeBridge()?.open?.revealPath
+}
+
+/** Shows a saved general-video file in its folder; callers gate on `canRevealPath`. */
+export async function revealFolderFile(folder: string, fileName: string): Promise<void> {
+  const bridge = runtimeBridge()
+  const revealPath = bridge?.open?.revealPath
+  if (!revealPath) return
+  const sep = bridge.platform === 'win32' ? '\\' : '/'
+  await openFile(revealPath(folder.endsWith(sep) ? folder + fileName : folder + sep + fileName))
+}
+
+/** Shows a lecture's downloaded `video.mp4` in its folder; callers gate on `canReveal`. */
+export async function revealLectureVideo(
+  course: string,
+  lecture: string,
+  kind: Kind,
+): Promise<void> {
+  const reveal = runtimeBridge()?.open?.reveal
+  if (!reveal) return
+  await openFile(reveal({ course, lecture, name: 'video.mp4', kind }))
+}
