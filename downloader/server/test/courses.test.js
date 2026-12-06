@@ -52,9 +52,51 @@ test('/courses keeps lectures_only per course, names only', async () => {
   const res = await realFetch(`${base}/courses`);
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), [
-    { name: 'Calc', lectures_only: true, lectures: ['L1'], recitations: [] },
-    { name: 'Algebra', lectures_only: false, lectures: [], recitations: ['R1'] },
+    {
+      name: 'Calc',
+      lectures_only: true,
+      lectures: ['L1'],
+      recitations: [],
+      lecturesWithContent: [],
+      recitationsWithContent: [],
+    },
+    {
+      name: 'Algebra',
+      lectures_only: false,
+      lectures: [],
+      recitations: ['R1'],
+      lecturesWithContent: [],
+      recitationsWithContent: [],
+    },
   ]);
+});
+
+test('/courses lists lectures and recitations holding a file a new video wipes', async () => {
+  const none = { exists: false, size: null, mtime: null };
+  const some = { exists: true, size: 5, mtime: 1 };
+  const files = (over) => ({ 'video.mp4': none, 'summary.md': none, ...over });
+  answers['/tree'] = [
+    200,
+    [
+      {
+        name: 'Calc',
+        lectures_only: false,
+        lectures: [
+          { name: 'Summed', files: files({ 'summary.md': some }), materials: [] },
+          { name: 'MatOnly', files: files(), materials: [{ name: 'material.pdf' }] },
+          { name: 'Empty', files: files(), materials: [] },
+        ],
+        recitations: [
+          { name: 'R1', files: files({ 'summary.md': some }), materials: [] },
+          { name: 'R2', files: files(), materials: [] },
+        ],
+      },
+    ],
+  ];
+  const [course] = await (await realFetch(`${base}/courses`)).json();
+  assert.deepEqual(course.lectures, ['Summed', 'MatOnly', 'Empty']);
+  assert.deepEqual(course.lecturesWithContent, ['Summed']);
+  assert.deepEqual(course.recitationsWithContent, ['R1']);
 });
 
 test('/course-structure relays the live global mode', async () => {

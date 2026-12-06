@@ -25,6 +25,12 @@ function refused(body, status) {
 
 // /tree returns rich lecture/recitation objects; the popup only wants the names and each course's
 // resolved `lectures_only`.
+// A name holds content when any `/tree` file exists, i.e. something a new video download would wipe or replace.
+const withContent = (items) =>
+  (items ?? [])
+    .filter((i) => Object.values(i.files ?? {}).some((f) => f?.exists === true))
+    .map((i) => i.name);
+
 export async function listCourses() {
   const res = await fetch(`${DATABASE_URL}/tree`, { headers: peerHeaders() });
   if (!res.ok) throw new Error(`database /tree returned ${res.status}`);
@@ -34,6 +40,8 @@ export async function listCourses() {
     lectures_only: c.lectures_only === true,
     lectures: (c.lectures ?? []).map((l) => l.name),
     recitations: (c.recitations ?? []).map((r) => r.name),
+    lecturesWithContent: withContent(c.lectures),
+    recitationsWithContent: withContent(c.recitations),
   }));
 }
 
