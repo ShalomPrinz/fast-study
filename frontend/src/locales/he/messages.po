@@ -4123,7 +4123,7 @@ msgstr "חשבון האוניברסיטה מחובר"
 
 #: src/features/downloads/tabs/DownloadsTabs.tsx:24
 msgid "University courses"
-msgstr "קורסי האוניברסיטה"
+msgstr "אתר האוניברסיטה"
 
 #: src/features/downloads/jobs/RecordingJobList.tsx:121
 msgid "University is responding slowly. Restart could help."
