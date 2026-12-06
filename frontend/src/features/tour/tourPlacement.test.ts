@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { placeCallout, type Rect, type Size } from './tourPlacement'
+import { placeCallout, revealDelta, type Rect, type Size } from './tourPlacement'
 
 const frame: Size = { w: 900, h: 560 }
 const box: Size = { w: 260, h: 150 }
@@ -57,5 +57,21 @@ describe('placeCallout', () => {
 
   it('gives up when the frame is too small for the box', () => {
     expect(placeCallout({ x: 0.4, y: 0.4, w: 0.1, h: 0.1 }, box, { w: 300, h: 200 })).toBeNull()
+  })
+})
+
+describe('revealDelta', () => {
+  const view = { top: 0, bottom: 500 }
+  it('is 0 when the box already shows', () => {
+    expect(revealDelta({ top: 100, bottom: 200 }, view)).toBe(0)
+  })
+  it('scrolls down just enough to show a box below the view', () => {
+    expect(revealDelta({ top: 450, bottom: 560 }, view)).toBe(72)
+  })
+  it('never scrolls the box top past the view top', () => {
+    expect(revealDelta({ top: 100, bottom: 900 }, view)).toBe(88)
+  })
+  it('scrolls up for a box above the view', () => {
+    expect(revealDelta({ top: -40, bottom: 20 }, view)).toBe(-52)
   })
 })
