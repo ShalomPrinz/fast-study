@@ -305,6 +305,47 @@ input[dir='auto']:placeholder-shown {
   cursor: not-allowed;
 }
 
+.btn--danger {
+  padding: var(--space-2) var(--space-5);
+  border-color: var(--danger);
+  border-radius: var(--r-sm);
+  background: var(--danger);
+  color: var(--surface);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+}
+
+.btn--danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.btn--danger:focus-visible {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}
+
+.warn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+}
+
+.warn p {
+  margin: 0;
+}
+
+.warn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
 .result {
   display: flex;
   flex-direction: column;

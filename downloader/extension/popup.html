@@ -149,6 +149,24 @@
 
       <button type="submit" id="submit" class="btn btn--primary" data-i18n="btnDownload"></button>
 
+      <div class="warn" id="overwrite" role="alert" hidden>
+        <p id="overwriteText"></p>
+        <div class="warn-actions">
+          <button
+            type="button"
+            id="overwriteChange"
+            class="btn btn--ghost"
+            data-i18n="btnChangeLecture"
+          ></button>
+          <button
+            type="button"
+            id="overwriteConfirm"
+            class="btn btn--danger"
+            data-i18n="btnDownloadAnyway"
+          ></button>
+        </div>
+      </div>
+
       <p class="result" id="result" role="status" hidden>
         <span class="result-headline" id="resultHeadline"></span>
         <span class="result-detail" id="resultDetail" dir="auto"></span>

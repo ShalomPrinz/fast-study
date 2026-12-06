@@ -536,12 +536,10 @@ async function loadSource() {
   ].filter((o) => o.capture);
 
   if (options.length) {
-    const picker = createListbox(
-      $('videoSelect'),
-      $('videoListbox'),
-      options,
-      (i) => (capture = options[i].capture),
-    );
+    const picker = createListbox($('videoSelect'), $('videoListbox'), options, (i) => {
+      capture = options[i].capture;
+      hideOverwrite();
+    });
     capture = options[0].capture;
     $('videoField').hidden = false;
     options.forEach(async (o, i) => {
@@ -740,6 +738,37 @@ async function trackReceived(initial) {
   if (!changed) renderReceived(initial);
 }
 
+// The folder-name form the server's names are matched in: illegal characters dropped, trimmed, and
+// case-folded because a Windows folder match ignores case.
+const folderKey = (name) => suggestFileName(name).toLowerCase();
+
+// Whether the target lecture already holds files a new video would delete.
+function hasContent(courseName, kind, lecture) {
+  const course = findCourse(courseName);
+  const list = kind === 'recitation' ? course?.recitationsWithContent : course?.lecturesWithContent;
+  const key = folderKey(lecture);
+  return !!list?.some((name) => folderKey(name) === key);
+}
+
+function showOverwrite(lecture) {
+  $('overwriteText').textContent = msg('warnOverwrite', isolate(lecture));
+  $('overwrite').hidden = false;
+}
+
+function hideOverwrite() {
+  $('overwrite').hidden = true;
+}
+
+async function confirmOverwrite() {
+  hideOverwrite();
+  await runVideo($('course').value.trim(), $('lecture').value.trim(), $('fileName').value.trim());
+}
+
+function changeLecture() {
+  hideOverwrite();
+  $('lecture').focus();
+}
+
 async function submit(event) {
   event.preventDefault();
   clearResult();
@@ -784,6 +813,21 @@ async function submit(event) {
     return;
   }
 
+  if (mode === 'app') {
+    // Refetch so a long-open popup decides on fresh data; a failure keeps the last list.
+    // Disabled across the refetch so a second click or Enter cannot start a second job.
+    $('submit').disabled = true;
+    await loadCourses();
+    if (hasContent(course, getKind(), lecture)) {
+      $('submit').disabled = false;
+      return showOverwrite(lecture);
+    }
+  }
+  await runVideo(course, lecture, fileName);
+}
+
+// Starts the video job; the one place a video request leaves the popup.
+async function runVideo(course, lecture, fileName) {
   const btn = $('submit');
   btn.disabled = true;
   btn.textContent = msg('btnDownloading');
@@ -859,6 +903,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     el.addEventListener('change', refreshLectureSuggestions);
   }
   $('form').addEventListener('submit', submit);
+  $('overwriteConfirm').addEventListener('click', confirmOverwrite);
+  $('overwriteChange').addEventListener('click', changeLecture);
+  // Any edit of the target or source drops the warning, so a confirmation never covers another target.
+  for (const id of ['course', 'lecture']) $(id).addEventListener('input', hideOverwrite);
+  for (const el of document.querySelectorAll('input[name="kind"], input[name="mode"]')) {
+    el.addEventListener('change', hideOverwrite);
+  }
   if (received) trackReceived(entry);
   else if (pdfUrl && !capture && !youtubeUrl) trackPdf();
 });

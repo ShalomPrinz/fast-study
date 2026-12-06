@@ -342,5 +342,23 @@
   "errFileUnreachable": {
     "message": "Couldn't reach the file.",
     "description": "Red notice: the request for the link failed; the reason shows beneath."
+  },
+  "warnOverwrite": {
+    "message": "$LECTURE$ already has files. Downloading replaces its video and deletes its audio, transcript, summary, PDF and Drive link. Materials stay.",
+    "description": "Overwrite warning; $1 is the lecture name.",
+    "placeholders": {
+      "lecture": {
+        "content": "$1",
+        "example": "Lecture 3"
+      }
+    }
+  },
+  "btnDownloadAnyway": {
+    "message": "Download anyway",
+    "description": "Confirm the download over existing files."
+  },
+  "btnChangeLecture": {
+    "message": "Change lecture",
+    "description": "Cancel the warning and edit the lecture field."
   }
 }
