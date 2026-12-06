@@ -56,7 +56,7 @@ A recording is a one-line (~56 px) card: title with its date right after it (`di
 (`Lecture · <name>`, pencil; the typed name shows) and the action — Download, the primary button, on a row not yet downloaded. Clicking the
 chip unfolds `Save as`, the kind toggle, the name and `Done` as a second line under an accent edge; a lock folds it. States are tints: accent
 while downloading (the title line reads `Downloading · 62% · 1:05 left` from the job's timing stats, with a per-row Cancel; a stalled job's
-note stays beneath), `--ok` once the target is in the course (a green `In course · <lecture>` chip linking to the lecture — `In <lecture>` on
+note stays beneath), `--ok` once the target is in the course (a green `In course · <lecture>` chip linking to the lecture that holds the video (`videoHolder`, which can differ from the suggested name) — `In <lecture>` on
 a material row — a pencil to retarget, and an icon-only `Download again`, always visible so it is keyboard- and touch-reachable, routed into
 the overwrite confirm; on a material it just appends), faded for `unsupported`.
 The chip is disabled from Download until the job ends (`pending`, running, or a clip retry in flight), since the kind and name pick the target the bars are scoped to; it shows a not-allowed cursor and a "Can't change while downloading" tooltip; a card only queued by a bulk run stays editable.

@@ -66,6 +66,7 @@ vi.mock('@/features/downloads/existingItems', () => ({
   holdsOtherVideo: () => false,
   overwritesVideo: () => true,
   splitSiblings: () => [],
+  videoHolder: () => undefined,
 }))
 
 i18n.activate('en')

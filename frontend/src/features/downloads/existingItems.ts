@@ -58,6 +58,19 @@ export function videoSourceHeld(ref: string, courses: Course[], course: string):
   return allNodes(courses, course).some((l) => l.videoSource === ref)
 }
 
+// The node holding a video stored from this discovery row, lectures first; undefined when none does.
+export function videoHolder(
+  ref: string,
+  courses: Course[],
+  course: string,
+): { name: string; kind: Kind } | undefined {
+  const node = courses.find((c) => c.name === course)
+  const lecture = node?.lectures.find((l) => l.videoSource === ref)
+  if (lecture) return { name: lecture.name, kind: 'lecture' }
+  const recitation = node?.recitations?.find((l) => l.videoSource === ref)
+  return recitation && { name: recitation.name, kind: 'recitation' }
+}
+
 // Whether a stored material came from this discovery row, whichever lecture or recitation it is filed
 // under — the suggested name drifts to the next free lecture once the first file lands.
 export function materialSourceHeld(ref: string, courses: Course[], course: string): boolean {

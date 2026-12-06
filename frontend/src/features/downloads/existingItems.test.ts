@@ -12,6 +12,7 @@ import {
   materialHolders,
   materialsOf,
   overwritesVideo,
+  videoHolder,
   targetLanded,
 } from './existingItems'
 
@@ -432,5 +433,21 @@ describe('per-target material rule', () => {
     )
     expect(holderSuggestion('refA', 'Lecture 2', undefined, courses, 'Algebra')).toBe('Lecture 1')
     expect(holderSuggestion('refZ', 'Lecture 2', 'lecture', courses, 'Algebra')).toBe('Lecture 2')
+  })
+})
+
+describe('videoHolder', () => {
+  it('names the node holding the ref, lectures before recitations, whatever it is called', () => {
+    const courses = tree(
+      [node('Lecture 1'), node('Intro', { video: true, source: 'r1' })],
+      [node('Recitation 1', { video: true, source: 'r1' }), node('Recitation 2', { source: 'r2' })],
+    )
+    expect(videoHolder('r1', courses, 'Algebra')).toEqual({ name: 'Intro', kind: 'lecture' })
+    expect(videoHolder('r2', courses, 'Algebra')).toEqual({
+      name: 'Recitation 2',
+      kind: 'recitation',
+    })
+    expect(videoHolder('r3', courses, 'Algebra')).toBeUndefined()
+    expect(videoHolder('r1', courses, 'Calculus')).toBeUndefined()
   })
 })

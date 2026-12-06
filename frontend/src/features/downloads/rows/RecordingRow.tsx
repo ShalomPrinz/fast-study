@@ -30,6 +30,7 @@ import {
   materialsOf,
   overwritesVideo,
   splitSiblings,
+  videoHolder,
 } from '@/features/downloads/existingItems'
 import { useRecordingDownload } from './useRecordingDownload'
 import { useCancelJobs } from './useCancelJobs'
@@ -227,9 +228,12 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
   const targetTitle = t`Change where this is saved`
   // A settled, non-split row's chip is the green link into the lecture it landed in.
   const settled = !split && !downloading && alreadyDownloaded && !failed
+  // A video's chip names the lecture that holds it (renamed or custom-named ones differ from the suggestion).
+  const holder = !material && !assignment ? videoHolder(item.ref, courses, course) : undefined
+  const shownName = holder?.name ?? effectiveName
   const targetLink = assignment
     ? assignmentRoute(course, effectiveName)
-    : lectureRoute(course, effectiveName, kind)
+    : lectureRoute(course, shownName, holder?.kind ?? kind)
   // A lock folds the editor for good: it stays folded once the job ends rather than reopening.
   useEffect(() => {
     if (editLocked) setOpen(false)
@@ -297,7 +301,7 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
                 ) : (
                   <>
                     <Trans>In course</Trans> ·{' '}
-                    <bdi className="recording-target-name">{effectiveName}</bdi>
+                    <bdi className="recording-target-name">{shownName}</bdi>
                   </>
                 )}
               </Link>
