@@ -101,14 +101,14 @@
 /* Underlined page tabs; each sits on the header's bottom border and its underline overlaps it. */
 .downloads-tabs {
   display: flex;
-  gap: 32px;
+  gap: var(--space-7);
 }
 
 .downloads-tab {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 10px 2px 12px;
+  padding: var(--space-4) var(--space-1) var(--space-4);
   margin-bottom: -1px;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -139,7 +139,7 @@
 /* The toolbar sits frozen under the tab line, on the page background. */
 .downloads-toolbar {
   flex-shrink: 0;
-  padding: 20px 56px;
+  padding: var(--space-6) var(--page-gutter);
 }
 
 .downloads-account--hidden {

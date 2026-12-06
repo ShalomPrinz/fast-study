@@ -2,7 +2,7 @@
 .course-source-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-4);
   inline-size: 100%;
   min-height: 40px;
 }
