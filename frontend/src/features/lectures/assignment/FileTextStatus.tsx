@@ -38,11 +38,16 @@ export default function FileTextStatus({
       </span>
     )
   }
+  // A failed re-extract keeps the earlier text, which the AI chat still uses.
   const failedHint = !pdf
     ? t`Couldn't read this file. It is left out of the AI chat.`
     : state === 'retrying'
-      ? t`Couldn't read this file. Retrying shortly; Extract reads it now. It is left out of the AI chat until it is read.`
-      : t`Couldn't read this file. It is left out of the AI chat until it is read.`
+      ? hasText
+        ? t`Reading this file again failed. Retrying shortly; Re-extract reads it now. The earlier text is still used in the AI chat.`
+        : t`Couldn't read this file. Retrying shortly; Extract reads it now. It is left out of the AI chat until it is read.`
+      : hasText
+        ? t`Reading this file again failed. The earlier text is still used in the AI chat.`
+        : t`Couldn't read this file. It is left out of the AI chat until it is read.`
   return (
     <>
       {(state === 'failed' || state === 'retrying') && (

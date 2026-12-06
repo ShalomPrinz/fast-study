@@ -2,7 +2,7 @@ import type { AssignmentFile, InFlightEntry, RunnerStatus } from '@/types'
 import { assignmentFileKey } from '@/shared/utils/inFlightKey'
 import { extensionOf, materialAttached, type SupportedExtensions } from '@/shared/utils/materials'
 
-// Mirrors the backend's `_CODE_CONVERTED` (course/assignment_text.py): the types it turns into text by code, no Gemini.
+// Mirrors the backend's `_EXTRACTED` (docx/pptx/xlsx) plus the txt/md/csv `_convert` handles inline (course/assignment_text.py): text by code, no Gemini.
 const CODE_CONVERTED: ReadonlySet<string> = new Set(['txt', 'md', 'csv', 'docx', 'pptx', 'xlsx'])
 
 export const isPdf = (name: string) => extensionOf(name) === 'pdf'

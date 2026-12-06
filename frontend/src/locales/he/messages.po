@@ -1395,15 +1395,15 @@ msgstr "לא הצלחנו לטעון את ההגדרות שלך. חלק מ-FastS
 msgid "Couldn't reach Google Drive."
 msgstr "לא הצלחנו להתחבר ל-Google Drive."
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:45
+#: src/features/lectures/assignment/FileTextStatus.tsx:50
 msgid "Couldn't read this file. It is left out of the AI chat until it is read."
 msgstr "לא הצלחנו לקרוא את הקובץ. הוא לא ייכלל בצ'אט עד שיקרא."
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:42
+#: src/features/lectures/assignment/FileTextStatus.tsx:43
 msgid "Couldn't read this file. It is left out of the AI chat."
 msgstr "לא הצלחנו לקרוא את הקובץ. הוא לא ייכלל בצ'אט."
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:44
+#: src/features/lectures/assignment/FileTextStatus.tsx:47
 msgid "Couldn't read this file. Retrying shortly; Extract reads it now. It is left out of the AI chat until it is read."
 msgstr "לא הצלחנו לקרוא את הקובץ. ננסה שוב בקרוב; חילוץ יקרא אותו עכשיו. הוא לא ייכלל בצ'אט עד שיקרא."
 
@@ -1864,7 +1864,7 @@ msgid "Extension"
 msgstr "תוסף"
 
 #: src/features/course-overview/branches.ts:16
-#: src/features/lectures/assignment/FileTextStatus.tsx:76
+#: src/features/lectures/assignment/FileTextStatus.tsx:81
 msgid "Extract"
 msgstr "חילוץ"
 
@@ -3040,7 +3040,7 @@ msgstr "יש ליצור מחדש כדי לסכם"
 msgid "Re-download ↻"
 msgstr "הורדה מחדש ↻"
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:76
+#: src/features/lectures/assignment/FileTextStatus.tsx:81
 msgid "Re-extract"
 msgstr "חילוץ מחדש"
 
@@ -3057,16 +3057,16 @@ msgstr "יצירה מחדש משלב {stepLabel}"
 msgid "Re-summarize"
 msgstr "סיכום מחדש"
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:60
-#: src/features/lectures/assignment/FileTextStatus.tsx:64
+#: src/features/lectures/assignment/FileTextStatus.tsx:65
+#: src/features/lectures/assignment/FileTextStatus.tsx:69
 msgid "Read — included in the AI chat"
 msgstr "נקרא — נכלל בצ'אט"
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:72
+#: src/features/lectures/assignment/FileTextStatus.tsx:77
 msgid "Read this PDF with Gemini"
 msgstr "קריאת ה-PDF באמצעות Gemini"
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:72
+#: src/features/lectures/assignment/FileTextStatus.tsx:77
 msgid "Read this PDF with Gemini again"
 msgstr "קריאת ה-PDF באמצעות Gemini שוב"
 
@@ -3077,6 +3077,14 @@ msgstr "קורא את קבצי המטלה…"
 #: src/features/lectures/assignment/FileTextStatus.tsx:33
 msgid "Reading the file…"
 msgstr "קורא את הקובץ…"
+
+#: src/features/lectures/assignment/FileTextStatus.tsx:46
+msgid "Reading this file again failed. Retrying shortly; Re-extract reads it now. The earlier text is still used in the AI chat."
+msgstr "הקריאה החוזרת של הקובץ נכשלה. ננסה שוב בקרוב; חילוץ מחדש יקרא אותו עכשיו. הטקסט הקודם עדיין משמש בצ'אט."
+
+#: src/features/lectures/assignment/FileTextStatus.tsx:49
+msgid "Reading this file again failed. The earlier text is still used in the AI chat."
+msgstr "הקריאה החוזרת של הקובץ נכשלה. הטקסט הקודם עדיין משמש בצ'אט."
 
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:103
 msgid "Ready"
