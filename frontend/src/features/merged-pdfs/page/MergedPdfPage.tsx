@@ -151,128 +151,174 @@ function MergedPdfBody({ course, item }: { course: string; item: MergedPdf }) {
         <div className="page-column merged-page-column">
           <div className="merged-boxes">
             <section className="merged-box merged-box--merged">
-              <h2 className="section-title">
-                <Trans>Merged</Trans>
-              </h2>
-              <PdfHero
-                src={cacheBustedUrl(
-                  mergedPdfUrl(course, name),
-                  Math.floor(Date.parse(item.createdAt) / 1000) || null,
-                )}
-                name={`${name}.pdf`}
-                onOpen={() => void openMergedPdf(course, name)}
-                onOpenWith={canOpenWith() ? () => void openMergedPdfWith(course, name) : undefined}
-              />
-              <div className="merged-box-actions">
+              <div className="merged-box-head">
+                <h2 className="section-title">
+                  <Trans>Merged</Trans>
+                </h2>
                 <button
-                  className="btn btn--secondary merged-recreate"
+                  className="btn btn--ghost merged-recreate"
                   onClick={() => recreateMerged(navigate, course, item)}
                 >
                   <Trans>Re-create</Trans>
                 </button>
               </div>
-              <StudyWithAiCard
-                ready={item.hasMarkdown}
-                copy={mergedCopy}
-                collect={async () =>
-                  mergedClipboardText(
-                    mergedAiPrompt(),
-                    course,
-                    item.title,
-                    await fetchMergedMarkdown(course, name),
-                  )
-                }
-              />
+              <div className="merged-preview">
+                <PdfHero
+                  src={cacheBustedUrl(
+                    mergedPdfUrl(course, name),
+                    Math.floor(Date.parse(item.createdAt) / 1000) || null,
+                  )}
+                  name={`${name}.pdf`}
+                  onOpen={() => void openMergedPdf(course, name)}
+                  hideStrip
+                />
+              </div>
+              <div className="merged-open">
+                <button
+                  className="btn btn--secondary merged-open-btn"
+                  onClick={() => void openMergedPdf(course, name)}
+                >
+                  <Trans>Open</Trans>
+                </button>
+                {canOpenWith() && (
+                  <button
+                    className="btn btn--secondary merged-open-with"
+                    onClick={() => void openMergedPdfWith(course, name)}
+                  >
+                    <Trans>Open with…</Trans>
+                  </button>
+                )}
+              </div>
+              <div className="merged-study">
+                <StudyWithAiCard
+                  ready={item.hasMarkdown}
+                  copy={mergedCopy}
+                  collect={async () =>
+                    mergedClipboardText(
+                      mergedAiPrompt(),
+                      course,
+                      item.title,
+                      await fetchMergedMarkdown(course, name),
+                    )
+                  }
+                />
+              </div>
             </section>
 
             <section className="merged-box merged-box--summary">
-              <h2 className="section-title">
-                <Trans>Summary</Trans>
-              </h2>
-              {showSteps && (
-                <div className="pipeline-card merged-steps">
-                  {rows.map(({ id, state }) => {
-                    const def = PIPELINE.find((p) => p.step === id)
-                    const label =
-                      def && t((state === 'running' && def.runningLabel) || def.stageLabel)
-                    const mine = error?.step === id && !run
-                    return (
-                      <div
-                        key={id}
-                        className={`pipeline-row${state === 'running' ? ' pipeline-row--running' : ''}`}
-                        data-step={id}
-                        data-status={state}
-                      >
-                        <StatusNode
-                          state={state}
-                          hint={
-                            (state === 'failed' || state === 'quota') && error
-                              ? serviceErrorText(error)
-                              : undefined
-                          }
-                        />
-                        <div className="pipeline-row-body">
-                          <span
-                            className={`merged-step-name${state === 'pending' ? ' merged-step-name--pending' : ''}`}
-                          >
-                            {label}
-                          </span>
-                          {mine && error && (
-                            <>
-                              <p className="merged-box-error">
-                                <ServiceError failure={error} />
-                              </p>
-                              {error.retry && (
-                                <RetryLine
-                                  retry={error.retry}
-                                  onCancel={() => cancelMergedSummaryRetry(course, name)}
-                                  onRunNow={() => runMergedSummaryRetryNow(course, name)}
-                                />
-                              )}
-                            </>
-                          )}
-                          {state === 'running' && run && (
-                            <ProgressBar
-                              stats={stats}
-                              startedAt={Date.parse(run.startedAt) || Date.now()}
-                            />
-                          )}
-                        </div>
-                      </div>
-                    )
-                  })}
+              <div className="merged-box-head">
+                <h2 className="section-title">
+                  <Trans>Summary</Trans>
+                </h2>
+                <div className="merged-box-actions">
+                  {item.summaryPdf && item.summaryStale && (
+                    <span className="chip chip--warn merged-summary-stale">
+                      <Trans>Older than the merge</Trans>
+                    </span>
+                  )}
+                  {summarizeButton}
                 </div>
-              )}
-              {item.summaryPdf && (
-                <PdfHero
-                  src={cacheBustedUrl(mergedSummaryPdfUrl(course, name), item.summaryMtime)}
-                  name="summary.pdf"
-                  onOpen={() => void openMergedSummaryPdf(course, name)}
-                  onOpenWith={
-                    canOpenWith() ? () => void openMergedSummaryPdfWith(course, name) : undefined
-                  }
-                />
-              )}
-              <div className="merged-box-actions">
-                {summarizeButton}
-                {item.summaryPdf && item.summaryStale && (
-                  <span className="chip chip--warn merged-summary-stale">
-                    <Trans>Older than the merge</Trans>
-                  </span>
+              </div>
+              <div className="merged-preview">
+                {item.summaryPdf && (
+                  <PdfHero
+                    src={cacheBustedUrl(mergedSummaryPdfUrl(course, name), item.summaryMtime)}
+                    name="summary.pdf"
+                    onOpen={() => void openMergedSummaryPdf(course, name)}
+                    hideStrip
+                  />
+                )}
+                {showSteps && (
+                  <div
+                    className={`pipeline-card merged-steps${item.summaryPdf ? ' merged-steps--over' : ''}`}
+                  >
+                    {rows.map(({ id, state }) => {
+                      const def = PIPELINE.find((p) => p.step === id)
+                      const label =
+                        def && t((state === 'running' && def.runningLabel) || def.stageLabel)
+                      const mine = error?.step === id && !run
+                      return (
+                        <div
+                          key={id}
+                          className={`pipeline-row${state === 'running' ? ' pipeline-row--running' : ''}`}
+                          data-step={id}
+                          data-status={state}
+                        >
+                          <StatusNode
+                            state={state}
+                            hint={
+                              (state === 'failed' || state === 'quota') && error
+                                ? serviceErrorText(error)
+                                : undefined
+                            }
+                          />
+                          <div className="pipeline-row-body">
+                            <span
+                              className={`merged-step-name${state === 'pending' ? ' merged-step-name--pending' : ''}`}
+                            >
+                              {label}
+                            </span>
+                            {mine && error && (
+                              <>
+                                <p className="merged-box-error">
+                                  <ServiceError failure={error} />
+                                </p>
+                                {error.retry && (
+                                  <RetryLine
+                                    retry={error.retry}
+                                    onCancel={() => cancelMergedSummaryRetry(course, name)}
+                                    onRunNow={() => runMergedSummaryRetryNow(course, name)}
+                                  />
+                                )}
+                              </>
+                            )}
+                            {state === 'running' && run && (
+                              <ProgressBar
+                                stats={stats}
+                                startedAt={Date.parse(run.startedAt) || Date.now()}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
                 )}
               </div>
-              <StudyWithAiCard
-                ready={item.summaryPdf}
-                copy={summaryCopy}
-                collect={async () =>
-                  mergedClipboardText(
-                    mergedAiPrompt(),
-                    course,
-                    item.title,
-                    await fetchMergedSummaryMarkdown(course, name),
-                  )
-                }
-              />
+              <div className="merged-open">
+                {item.summaryPdf && (
+                  <>
+                    <button
+                      className="btn btn--secondary merged-open-btn"
+                      onClick={() => void openMergedSummaryPdf(course, name)}
+                    >
+                      <Trans>Open</Trans>
+                    </button>
+                    {canOpenWith() && (
+                      <button
+                        className="btn btn--secondary merged-open-with"
+                        onClick={() => void openMergedSummaryPdfWith(course, name)}
+                      >
+                        <Trans>Open with…</Trans>
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+              <div className="merged-study">
+                <StudyWithAiCard
+                  ready={item.summaryPdf}
+                  copy={summaryCopy}
+                  collect={async () =>
+                    mergedClipboardText(
+                      mergedAiPrompt(),
+                      course,
+                      item.title,
+                      await fetchMergedSummaryMarkdown(course, name),
+                    )
+                  }
+                />
+              </div>
             </section>
           </div>
         </div>

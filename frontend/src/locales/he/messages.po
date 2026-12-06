@@ -1036,7 +1036,7 @@ msgstr "בחירת ספק AI"
 msgid "Choose an .mp4 file first"
 msgstr "בחר קובץ mp4 קודם"
 
-#: src/features/lectures/pdf/PdfHero.tsx:169
+#: src/features/lectures/pdf/PdfHero.tsx:172
 msgid "Choose app"
 msgstr "בחירת אפליקציה"
 
@@ -2400,7 +2400,7 @@ msgstr "סדר המיזוג"
 msgid "Merge summaries"
 msgstr "איחוד סיכומים"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:155
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:156
 msgid "Merged"
 msgstr "מאוחד"
 
@@ -2725,7 +2725,7 @@ msgstr "בעיבוד עכשיו"
 msgid "Number of retries"
 msgstr "מספר ניסיונות חוזרים"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:260
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:216
 msgid "Older than the merge"
 msgstr "ישן יותר מהאיחוד"
 
@@ -2745,6 +2745,11 @@ msgstr "נשלחים רק פרטים טכניים על שגיאות, אף פעם
 #: src/shared/i18n/serviceErrors.ts:332
 msgid "Only YouTube playlists can be opened up; {host} cannot."
 msgstr "אפשר לטעון רק פלייליסטים של YouTube, לא של {host}."
+
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:181
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:295
+msgid "Open"
+msgstr "פתיחה"
 
 #: src/features/lectures/materials/MaterialChip.tsx:92
 msgid "Open {name}"
@@ -2786,7 +2791,7 @@ msgstr "פתח את Google Chrome, הדבק את הכתובת הזו בשורת 
 msgid "Open in Drive"
 msgstr "פתיחה ב-Drive"
 
-#: src/features/lectures/pdf/PdfHero.tsx:173
+#: src/features/lectures/pdf/PdfHero.tsx:176
 msgid "Open in full screen"
 msgstr "פתיחה במסך מלא"
 
@@ -2803,7 +2808,7 @@ msgstr "פתח את Microsoft Edge, הדבק את הכתובת הזו בשורת
 #: src/features/course-overview/extractor/ExtractorHeader.tsx:101
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:167
 #: src/features/lectures/MainView.tsx:555
-#: src/features/lectures/pdf/PdfHero.tsx:188
+#: src/features/lectures/pdf/PdfHero.tsx:192
 #: src/features/lectures/pdf/PdfViewer.tsx:127
 #: src/features/lectures/pdf/PdfViewer.tsx:128
 #: src/features/search/SearchResult.tsx:34
@@ -2835,6 +2840,8 @@ msgid "Open the university site in your browser and solve the captcha there, the
 msgstr "פתח את אתר האוניברסיטה בדפדפן שלך ופתור שם את החידה, ואז לחץ על \"אישרתי, לנסות שוב\"."
 
 #: src/features/lectures/materials/OpenWithMenu.tsx:70
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:188
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:302
 msgid "Open with…"
 msgstr "פתיחה באמצעות…"
 
@@ -2994,7 +3001,7 @@ msgstr "שאלות אפשר לשלוח לדף ה-issues של הפרויקט ב-G
 msgid "Queued"
 msgstr "בתור"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:171
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:162
 msgid "Re-create"
 msgstr "יצירה מחדש"
 
@@ -3577,7 +3584,7 @@ msgid "Summarizing the transcript failed."
 msgstr "סיכום התמלול נכשל."
 
 #: src/features/lectures/pipeline/pipeline.ts:37
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:190
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:211
 msgid "Summary"
 msgstr "סיכום"
 

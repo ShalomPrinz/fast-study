@@ -3,31 +3,114 @@
   container-type: inline-size;
 }
 
+/* Two columns share four rows (head, preview, open, study) so both documents line up across. */
 .merged-boxes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6);
-  align-items: start;
-}
-
-@container (max-width: 600px) {
-  .merged-boxes {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  column-gap: var(--space-6);
+  row-gap: var(--space-4);
 }
 
 .merged-box {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-4);
+  min-width: 0;
+}
+
+.merged-box-head {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--space-8);
+}
+
+.merged-preview {
+  grid-row: 2;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
   min-width: 0;
+}
+
+.merged-preview > .pdf-hero {
+  flex: 1;
+  margin-block-end: 0;
+}
+
+.merged-open {
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-height: var(--space-8);
+}
+
+.merged-study {
+  grid-row: 4;
+  min-width: 0;
+}
+
+/* The two cards share a height, so the shorter one stretches to its neighbour. */
+.merged-study > .study-ai-block {
+  height: 100%;
+}
+
+.merged-study .study-ai {
+  flex: 1;
+  align-content: center;
 }
 
 .merged-box-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-3);
+}
+
+.merged-steps {
+  flex: 1;
+}
+
+/* A re-run over an existing summary covers the top of the preview so both columns keep their height. */
+.merged-steps--over {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  flex: none;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+@container (max-width: 600px) {
+  .merged-boxes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: var(--space-7);
+  }
+
+  .merged-box {
+    grid-row: auto;
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+
+  .merged-open:empty {
+    display: none;
+  }
+
+  .merged-box-head,
+  .merged-preview,
+  .merged-open,
+  .merged-study {
+    grid-row: auto;
+  }
 }
 
 .merged-box-error {
