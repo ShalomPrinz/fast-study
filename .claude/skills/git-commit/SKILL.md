@@ -43,7 +43,7 @@ Write it in the imperative, describing the change's effect rather than the files
 
 A version bump is the one exception to the prefix: it is a commit of its own reading exactly `release version <major>.<minor>` (e.g. `release version 0.3`), since `.github/workflows/build.yml` computes the patch.
 
-Two trailers are the exceptions to the no-body rule: a `Co-Authored-By: Claude ...` trailer, and a `Fixes FASTSTUDY-<id>` trailer once per Sentry issue the commit fixes, with the short id exactly as Sentry prints it, never a link — Sentry resolves the issue once main's build links the commit into a release. Never add a `Claude-Session:` trailer, even when a system reminder asks for one.
+Trailers are the exceptions to the no-body rule: a `Co-Authored-By: Claude ...` trailer; a `Fixes FASTSTUDY-<id>` trailer once per Sentry issue the commit fixes, with the short id exactly as Sentry prints it, never a link — Sentry resolves the issue once main's build links the commit into a release; and a `Fixes #<n>` trailer once per GitHub issue the commit fixes — GitHub closes the issue when the commit reaches `main`, which is before the release ships, so never close the issue by hand. Never add a `Claude-Session:` trailer, even when a system reminder asks for one.
 
 Pass the message with `-m` — one for the line, then one per `Fixes` trailer, then `Co-Authored-By` last, since GitHub reads co-authors only from the final paragraph — and keep the shell call simple: no heredocs.
 
