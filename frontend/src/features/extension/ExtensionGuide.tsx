@@ -3,9 +3,11 @@ import ReactDOM from 'react-dom'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { runtimeBridge } from '@/services/runtime'
 import { toast } from '@/services/toaster'
+import BrowserSwitch from './BrowserSwitch'
 import { extensionsUrl, shotKey, type Browser } from './browsers'
 import '@/styles/button.css'
 import '@/styles/modal.css'
+import '@/styles/chip.css'
 import './ExtensionGuide.css'
 
 // Every PNG dropped into `assets/extension-guide/<browser>/` is picked up by name; a step whose file
@@ -285,10 +287,54 @@ function BrowserSteps({
   )
 }
 
-// A one-time walkthrough for loading the shipped extension unpacked in the chosen browser: the
-// Downloads page's Extension tab (its header holds the browser switch) — see docs/EXTENSION.md.
-export default function ExtensionGuide({ browser }: { browser: Browser }) {
+interface GuideProps {
+  browser: Browser
+  onBrowser: (browser: Browser) => void
+  done: boolean
+  onDone: (done: boolean) => void
+}
+
+// The folded state of a finished guide: one card whose button unfolds or folds the steps.
+function FoldCard({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <div className="extension-fold">
+      <span className="extension-fold-icon" aria-hidden="true">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z" />
+        </svg>
+      </span>
+      <div className="extension-fold-text">
+        <h2 className="extension-fold-title">
+          <Trans>Extension setup</Trans>
+        </h2>
+        <span className="extension-fold-meta">
+          <Trans>5 steps · about three minutes · Chrome or Edge</Trans>
+        </span>
+      </div>
+      <span className="chip chip--ok">
+        <Trans>Marked as done</Trans>
+      </span>
+      <button className="btn btn--ghost" aria-expanded={open} onClick={onToggle}>
+        {open ? <Trans>Hide guide</Trans> : <Trans>Show guide</Trans>}
+      </button>
+    </div>
+  )
+}
+
+// A one-time walkthrough for loading the shipped extension unpacked in the chosen browser, folded
+// once marked done — see docs/EXTENSION.md.
+export default function ExtensionGuide({ browser, onBrowser, done, onDone }: GuideProps) {
   const [zoomed, setZoomed] = useState<Zoomed | null>(null)
+  const [unfolded, setUnfolded] = useState(false)
   // The overlay's Close holds focus and unmounts on close, so focus goes back to the screenshot clicked.
   const opener = useRef<HTMLElement | null>(null)
   const zoom = useCallback((z: Zoomed, from: HTMLElement) => {
@@ -299,13 +345,32 @@ export default function ExtensionGuide({ browser }: { browser: Browser }) {
     setZoomed(null)
     opener.current?.focus()
   }, [])
+  const open = !done || unfolded
   return (
-    <>
-      <p className="extension-intro">
-        <Trans>Click any screenshot to enlarge it.</Trans>
-      </p>
-      <BrowserSteps browser={browser} onZoom={zoom} />
+    <section className="extension-guide">
+      {done && <FoldCard open={unfolded} onToggle={() => setUnfolded((u) => !u)} />}
+      {open && (
+        <div className="extension-guide-open">
+          {!done && (
+            <p className="extension-note">
+              <Trans>A one-time setup of about three minutes.</Trans>
+            </p>
+          )}
+          <BrowserSwitch browser={browser} onSelect={onBrowser} />
+          <p className="extension-intro">
+            <Trans>Click any screenshot to enlarge it.</Trans>
+          </p>
+          <BrowserSteps browser={browser} onZoom={zoom} />
+          {!done && (
+            <div className="extension-done-row">
+              <button className="btn btn--primary" onClick={() => onDone(true)}>
+                <Trans>I've set it up</Trans>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
       {zoomed && <ZoomOverlay shot={zoomed} onClose={close} />}
-    </>
+    </section>
   )
 }

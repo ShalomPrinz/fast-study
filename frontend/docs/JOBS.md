@@ -119,17 +119,23 @@ progress from the NDJSON answer); without one, Copy goes through `uploadVideoWit
 is reported to the backend afterwards, and running and done imports claim their names for `suggestManualName`.
 `ManualImportAnnouncer` is a polite live region for start, done and failure.
 
-## Folder jobs
+## Extension jobs
 
-A general-mode job (`dest: 'folder'`, the popup's "General video") lands in a computer folder, not a
-course, so its `course`/`lecture`/`kind` are null. `fetchJobs` splits it out (`splitJobs`) into
-`folderJobs`, so no folder job reaches a row bucket, a manual card or the course lock; `dest` absent is an
-app job. `reconcileVanishedFolder` runs the same restart rule keyed by folder + `fileName` (still the
-requested name on any live job, the only kind that can vanish), and
-`useFolderJobs()` hands the Extension tab's `FolderJobList` the list in server order: name, folder, a bar
-while running, the outcome after. A done one leaves with the server's bridge. A queued or running row offers Cancel
-(`POST /jobs/:id/cancel`); the row ends `cancelled` through the usual ping, and a `job_unknown` 404 (the job
-already left `/jobs`, its own ping on the way) does not toast (`cancelFailure`).
+The Extension tab's `ExtensionJobList` lists every download the extension started: general-mode jobs (`dest: 'folder'`,
+the popup's "General video", into a computer folder, so `course`/`lecture`/`kind` are null) and app jobs with
+`via === 'extension'` (into a lecture; `/download`, `/download-youtube`). `fetchJobs` splits folder jobs out (`splitJobs`) into
+`folderJobs`, so none reaches a row bucket, a manual card or the course lock; `dest` absent is an app job.
+`reconcileVanishedFolder` runs the same restart rule keyed by folder + `fileName` (still the requested name on any live job,
+the only kind that can vanish). `extensionJobsOf` joins the two kinds (`ExtensionJob`, folder jobs first, each in server order;
+manual and university jobs are left out) and `useExtensionJobs()` hands the list the unfinished jobs, then every done job
+newest first by when the frontend first saw it done (`mergeExtensionJobs`). `publish` remembers each such job seen `done` by id
+(`recentDone`, memory only, no cap, cleared when the provider unmounts), so it stays listed after the server's bridge evicts it
+and a finished row moves once, never at eviction. A re-download is a new row; the old done one stays. A queued or running row
+offers Cancel (`POST /jobs/:id/cancel`); the row ends `cancelled` through the usual ping, and a `job_unknown` 404 (the job
+already left `/jobs`) does not toast (`cancelFailure`).
+A done row also puts its buttons inline on the title line, between the title and the status chip, which sits at the line's inline end (the name truncates with an ellipsis), with "Open folder", hidden when the bridge lacks the call: a folder job `revealPath`s `folder + sep + fileName`
+(sep from the bridge `platform`); a lecture job reveals the lecture's `video.mp4` by identifiers (`open.reveal`; auto-remove may have deleted it, and the database `/path` 404 then toasts "it no longer exists"). A lecture job
+also links to its lecture route (an assignment job, `media: 'assignment'`, to the assignment's, with no reveal). Failures toast like other open failures.
 
 ## Failure toasts
 

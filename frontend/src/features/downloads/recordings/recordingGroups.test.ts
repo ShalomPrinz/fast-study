@@ -8,13 +8,10 @@ import {
   checkedRefs,
   entryCount,
   recognisedByRef,
-  anyRecognised,
   leftWithoutLanding,
   rowChecked,
   sectionCheck,
   selectableRefs,
-  showsSkipBanner,
-  skippableRefs,
   toggleSection,
 } from './recordingGroups'
 
@@ -197,21 +194,6 @@ describe('recognisedByRef and the first-load banner', () => {
     expect(recognisedByRef({ ref: 'a', media: 'assignment' }, courses, 'Algebra')).toBe(true)
     expect(recognisedByRef({ ref: 'x', media: 'video' }, courses, 'Algebra')).toBe(false)
     expect(recognisedByRef({ ref: 'v', media: 'unknown' }, courses, 'Algebra')).toBe(false)
-    expect(anyRecognised([item('v', 'W')], courses, 'Algebra')).toBe(true)
-  })
-
-  it('shows only for a fresh course with something to skip', () => {
-    const fresh = { skipped: [], recognised: false, newCount: 3 }
-    expect(showsSkipBanner(fresh)).toBe(true)
-    expect(showsSkipBanner({ ...fresh, skipped: ['x'] })).toBe(false)
-    expect(showsSkipBanner({ ...fresh, recognised: true })).toBe(false)
-    expect(showsSkipBanner({ ...fresh, newCount: 0 })).toBe(false)
-  })
-
-  it('Skip all covers every entry, playlists included, minus engaged rows', () => {
-    const groups = buildNewView([item('a', 'W'), item('p', 'W', { expandable: true })], base)
-    expect(skippableRefs(groups, none)).toEqual(['a', 'p'])
-    expect(skippableRefs(groups, (r) => r === 'a')).toEqual(['p'])
   })
 })
 

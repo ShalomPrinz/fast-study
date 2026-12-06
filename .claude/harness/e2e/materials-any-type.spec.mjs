@@ -43,7 +43,6 @@ const lecturePath = (lecture) => `/${encodeURIComponent(COURSE)}/${encodeURIComp
 /** Download each resource's Materials row into `lecture`, in order; → the page left on Downloads. */
 async function attach(page, lecture, resources) {
   await loadRecordings(page, COURSE);
-  await page.locator('.recordings-panel .mode-toggle-btn', { hasText: 'Materials' }).click();
   for (const { title } of resources) {
     const card = recordingCard(page, title);
     await openEditor(card);

@@ -160,19 +160,10 @@ Arrows, Home/End (`nextIndex`) and type-ahead (`typeAheadIndex`) live in `shared
 240px, aligned to the trigger's inline-end edge, headed by `label`. The trigger's `data-options` carries every
 option label for the settings-page search.
 
-## Mode toggles
+## Segmented switches
 
-`shared/components/ModeToggle<M>({ modes, storageKey, className?, children? })` is the segmented switch,
-its mode persisted in `localStorage`. The insertion order of `modes` is both segment order and default,
-and a stored or chosen key absent from `modes` falls back to it (`effectiveMode`), so a caller may hide
-a segment without losing the choice. A mode names a zero-prop `Component`, or the caller passes
-`children(mode, selectMode)` — `selectMode` lets the body switch segments itself (the paused-runs banner).
-A mode may carry a `count` and an `icon` (an `IconName`, drawn above the label). `wrap(toggle)` places the segmented control inside a caller's layout (the Downloads control row).
-
-`.mode-toggle` is the language switcher's light control (a `--nav-track` track, a white raised active segment); `.mode-toggle--light` is the same control on a page surface, shared by the Downloads page tabs, the manual download and each recording's kind toggle so they
-read as one family.
-`.mode-toggle--cards` turns the segments into equal-width icon cards, the chosen one filled with the
-accent — the downloads media switch. `LanguageSwitcher` reuses the base CSS without the component.
+`.mode-toggle` is the language switcher's light control (a `--nav-track` track, a white raised active segment); `.mode-toggle--light` is the same control on a page surface, shared by the Downloads page tabs and scope switch, the manual download and each recording's kind toggle so they
+read as one family. `.mode-toggle-count` rides a segment's label.
 
 ## Styling
 

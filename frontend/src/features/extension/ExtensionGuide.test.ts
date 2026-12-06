@@ -9,9 +9,13 @@ import { extensionsUrl } from './browsers'
 
 const EXTENSIONS_URL = extensionsUrl('chrome')
 
-function mount() {
+function mount(done = false, onDone = vi.fn()) {
   return render(
-    createElement(I18nProvider, { i18n }, createElement(ExtensionGuide, { browser: 'chrome' })),
+    createElement(
+      I18nProvider,
+      { i18n },
+      createElement(ExtensionGuide, { browser: 'chrome', onBrowser: vi.fn(), done, onDone }),
+    ),
   )
 }
 
@@ -86,5 +90,25 @@ describe('ExtensionGuide', () => {
     await act(async () => fireEvent.click(address))
     await act(async () => fireEvent.click(folder))
     expect(writeText.mock.calls).toEqual([[EXTENSIONS_URL], ['/state/extension']])
+  })
+
+  it('marks the guide done from its last button', () => {
+    const onDone = vi.fn()
+    const { getByText } = mount(false, onDone)
+    fireEvent.click(getByText("I've set it up"))
+    expect(onDone).toHaveBeenCalledWith(true)
+  })
+
+  it('folds once done and unfolds and hides on its button', () => {
+    const { container, getByText, queryByText } = mount(true)
+    expect(container.querySelectorAll('.extension-step')).toHaveLength(0)
+    expect(queryByText("I've set it up")).toBeNull()
+    const show = getByText('Show guide')
+    expect(show.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(show)
+    expect(container.querySelectorAll('.extension-step')).toHaveLength(5)
+    expect(getByText('Hide guide').getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(getByText('Hide guide'))
+    expect(container.querySelectorAll('.extension-step')).toHaveLength(0)
   })
 })
