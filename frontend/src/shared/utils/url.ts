@@ -59,15 +59,6 @@ export function assignmentFileTranscribePath(
   return assignmentBase(course, assignment) + path`/files/${file}/transcribe`
 }
 
-// `POST` here fires one assignment file's waiting auto retry immediately.
-export function assignmentFileRetryNowPath(
-  course: string,
-  assignment: string,
-  file: string,
-): string {
-  return assignmentFileTranscribePath(course, assignment, file) + '/retry/now'
-}
-
 // Browser route for a course overview; three segments so no `/:course/:lecture` URL can reach it.
 export function courseRoute(course: string): string {
   return path`/course/${course}/overview`

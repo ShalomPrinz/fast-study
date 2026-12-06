@@ -71,7 +71,7 @@ msgstr "\"<0>{lecture}</0>\" ב\"<1>{course}</1>\""
 
 #. placeholder {0}: inputs.files
 #. placeholder {1}: inputs.summaries
-#: src/features/lectures/assignment/AssignmentView.tsx:288
+#: src/features/lectures/assignment/AssignmentView.tsx:310
 msgid "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 msgstr "{0, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}} · {1, plural, one {סיכום אחד} two {# סיכומים} other {# סיכומים}}"
 
@@ -318,7 +318,7 @@ msgstr "{file} לא נמצא."
 msgid "{fileCount, plural, one {# file} other {# files}}"
 msgstr "{fileCount, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}}"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:164
+#: src/features/lectures/assignment/AssignmentView.tsx:182
 msgid "{files, plural, one {# file} other {# files}} · {lectures, plural, =0 {no course material} one {# lecture attached} other {# lectures attached}}"
 msgstr "{files, plural, one {קובץ אחד} other {# קבצים}} · {lectures, plural, =0 {בלי חומר מהקורס} one {הרצאה אחת מצורפת} other {# הרצאות מצורפות}}"
 
@@ -771,11 +771,11 @@ msgstr "מטלה"
 msgid "Assignment · {assignment}"
 msgstr "מטלה · {assignment}"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:109
+#: src/features/lectures/assignment/AssignmentView.tsx:108
 msgid "Assignment material copied — paste it in the chat with Ctrl+V."
 msgstr "חומר המטלה הועתק — הדבק אותו בצ'אט עם Ctrl+V."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:285
+#: src/features/lectures/assignment/AssignmentView.tsx:307
 msgid "Assignment Solution"
 msgstr "פתרון המטלה"
 
@@ -838,8 +838,8 @@ msgstr "זמין רק לאיחוד שנשמר עם טקסט הסיכומים."
 msgid "Available once the summary is generated."
 msgstr "זמין אחרי יצירת הסיכום."
 
+#: src/features/lectures/assignment/AssignmentView.tsx:105
 #: src/features/lectures/assignment/AssignmentView.tsx:106
-#: src/features/lectures/assignment/AssignmentView.tsx:107
 msgid "Available once you add an assignment file, choose course material or generate a guide."
 msgstr "זמין לאחר הוספת קובץ מטלה, בחירת חומר מהקורס או יצירת מדריך."
 
@@ -873,7 +873,7 @@ msgstr "דפדפן להורדת הקלטות"
 msgid "Building the PDF took too long and was stopped after {seconds} seconds."
 msgstr "בניית ה-PDF נמשכה יותר מדי זמן ונעצרה אחרי {seconds} שניות."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:201
+#: src/features/lectures/assignment/AssignmentView.tsx:219
 msgid "Can't change the inputs while a document is being generated"
 msgstr "אי אפשר לשנות את הקלטים בזמן יצירת מסמך"
 
@@ -1254,7 +1254,7 @@ msgstr "הועתק ✓"
 msgid "Copied!"
 msgstr "הועתק!"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:105
+#: src/features/lectures/assignment/AssignmentView.tsx:104
 msgid "Copies the assignment files, the chosen summaries and the generated guides, then opens {provider}."
 msgstr "מעתיק את קבצי המטלה, הסיכומים שנבחרו והמדריכים שנוצרו, ואז פותח את {provider}."
 
@@ -1344,7 +1344,7 @@ msgstr "לא ניתן לשנות את השם מ\"{from}\" ל\"{to}\"."
 msgid "Could not tell what {url} is — the site didn't answer usefully."
 msgstr "לא ניתן לזהות מה יש ב-{url} — האתר לא החזיר תשובה ברורה."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:110
+#: src/features/lectures/assignment/AssignmentView.tsx:109
 msgid "Couldn't copy the assignment material. Try again."
 msgstr "לא הצלחנו להעתיק את חומר המטלה. נסה שוב."
 
@@ -1395,13 +1395,17 @@ msgstr "לא הצלחנו לטעון את ההגדרות שלך. חלק מ-FastS
 msgid "Couldn't reach Google Drive."
 msgstr "לא הצלחנו להתחבר ל-Google Drive."
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:34
+#: src/features/lectures/assignment/FileTextStatus.tsx:45
 msgid "Couldn't read this file. It is left out of the AI chat until it is read."
 msgstr "לא הצלחנו לקרוא את הקובץ. הוא לא ייכלל בצ'אט עד שיקרא."
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:33
-msgid "Couldn't read this file. Retrying shortly; Retry reads it now. It is left out of the AI chat until it is read."
-msgstr "לא הצלחנו לקרוא את הקובץ. ננסה שוב בקרוב; לחיצה על ניסיון חוזר תקרא אותו עכשיו. הוא לא נכלל בצ'אט עם ה-AI עד שייקרא."
+#: src/features/lectures/assignment/FileTextStatus.tsx:42
+msgid "Couldn't read this file. It is left out of the AI chat."
+msgstr "לא הצלחנו לקרוא את הקובץ. הוא לא ייכלל בצ'אט."
+
+#: src/features/lectures/assignment/FileTextStatus.tsx:44
+msgid "Couldn't read this file. Retrying shortly; Extract reads it now. It is left out of the AI chat until it is read."
+msgstr "לא הצלחנו לקרוא את הקובץ. ננסה שוב בקרוב; חילוץ יקרא אותו עכשיו. הוא לא ייכלל בצ'אט עד שיקרא."
 
 #: src/features/downloads/manual/ManualImportList.tsx:164
 msgid "Couldn't remove the original file. It's still in its folder."
@@ -1860,6 +1864,7 @@ msgid "Extension"
 msgstr "תוסף"
 
 #: src/features/course-overview/branches.ts:16
+#: src/features/lectures/assignment/FileTextStatus.tsx:76
 msgid "Extract"
 msgstr "חילוץ"
 
@@ -1952,7 +1957,7 @@ msgstr "קובץ מהמחשב"
 msgid "File type"
 msgstr "סוג קובץ"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:187
+#: src/features/lectures/assignment/AssignmentView.tsx:205
 msgid "Files that are switched on are sent to Gemini."
 msgstr "קבצים שמסומנים נשלחים ל-Gemini."
 
@@ -2010,7 +2015,7 @@ msgstr "פתרון מלא — {assignment}"
 msgid "Gemini 4 Hydrogen is now the default model. You can change the model any time in Settings."
 msgstr "Gemini 4 Hydrogen הוא כעת מודל ברירת המחדל. אפשר להחליף מודל בכל עת בהגדרות."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:199
+#: src/features/lectures/assignment/AssignmentView.tsx:217
 #: src/features/lectures/materials/MaterialChip.tsx:78
 msgid "Gemini can't read this file type"
 msgstr "Gemini לא יכול לקרוא סוג קובץ כזה"
@@ -2166,7 +2171,7 @@ msgstr "אני רוצה ללמוד את החומר הזה לעומק, ובקרו
 "\n"
 "כדי להתחיל, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך כל החומר לבחירה."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:124
+#: src/features/lectures/assignment/AssignmentView.tsx:142
 msgid "I'm working on this assignment and want to understand it in depth, not just get answers. Below are the assignment's files, transcribed to text with the questions included, the course material I chose and any guides I already have.\n"
 "\n"
 "To start, reply with a single sentence — \"Which question do you want to work on first?\" — followed by a numbered list of the assignment's questions, each with a one-line description."
@@ -2174,7 +2179,7 @@ msgstr "אני עובד על המטלה הזו ורוצה להבין אותה ל
 "\n"
 "כדי להתחיל, ענה במשפט אחד — \"על איזו שאלה תרצה לעבוד קודם?\" — ואחריו רשימה ממוספרת של שאלות המטלה, לכל אחת תיאור בשורה אחת."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:128
+#: src/features/lectures/assignment/AssignmentView.tsx:146
 msgid "I'm working on this assignment and want to understand it in depth, not just get answers. Below are the course material I chose and any guides I already have.\n"
 "\n"
 "To start, reply with a single sentence — \"Which question do you want to work on first?\" — followed by a numbered list of the assignment's questions, each with a one-line description."
@@ -2182,7 +2187,7 @@ msgstr "אני עובד על המטלה הזו ורוצה להבין אותה ל
 "\n"
 "כדי להתחיל, ענה במשפט אחד — \"על איזו שאלה תרצה לעבוד קודם?\" — ואחריו רשימה ממוספרת של שאלות המטלה, לכל אחת תיאור בשורה אחת."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:131
+#: src/features/lectures/assignment/AssignmentView.tsx:149
 msgid "I'm working on this assignment and want to understand it in depth, not just get answers. Below is the course material I chose. The assignment itself is not included.\n"
 "\n"
 "To start, reply with a single sentence asking me to paste the question I want to work on, or to attach the assignment file or text. After that, help me work through it in depth."
@@ -2415,7 +2420,7 @@ msgstr "התאמת מילה שלמה"
 
 #: src/features/downloads/DownloadsView.tsx:207
 #: src/features/downloads/recordings/NewView.tsx:170
-#: src/features/lectures/assignment/AssignmentView.tsx:184
+#: src/features/lectures/assignment/AssignmentView.tsx:202
 #: src/features/lectures/MainView.tsx:695
 msgid "Materials"
 msgstr "חומרים"
@@ -2508,7 +2513,7 @@ msgstr "העברת הווידאו נכשלה. המקור נשמר בתיקיית
 msgid "Name in the course"
 msgstr "השם בקורס"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:251
+#: src/features/lectures/assignment/AssignmentView.tsx:273
 msgid "Needs the desktop app"
 msgstr "דורש את אפליקציית שולחן העבודה"
 
@@ -2702,7 +2707,7 @@ msgstr "חסר"
 msgid "Not queued"
 msgstr "לא בתור"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:204
+#: src/features/lectures/assignment/AssignmentView.tsx:222
 #: src/features/lectures/materials/MaterialChip.tsx:83
 msgid "Not sent to Gemini"
 msgstr "לא נשלח ל-Gemini"
@@ -2798,7 +2803,7 @@ msgstr "פתיחת דף התוספים של Chrome"
 msgid "Open Edge's extensions page"
 msgstr "פתיחת דף התוספים של Edge"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:210
+#: src/features/lectures/assignment/AssignmentView.tsx:228
 msgid "Open file"
 msgstr "פתיחת הקובץ"
 
@@ -2900,8 +2905,8 @@ msgstr "אחר…"
 msgid "Outdated PDF"
 msgstr "PDF לא עדכני"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:218
-#: src/features/lectures/assignment/AssignmentView.tsx:223
+#: src/features/lectures/assignment/AssignmentView.tsx:236
+#: src/features/lectures/assignment/AssignmentView.tsx:241
 msgid "Over 10 MB — generating might fail while this is attached"
 msgstr "מעל 10 MB — היצירה עלולה להיכשל כל עוד הקובץ מצורף"
 
@@ -2945,7 +2950,7 @@ msgstr "הדבקת כתובת במקום"
 msgid "Paste a video link first"
 msgstr "הדבק קודם קישור לוידאו"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:108
+#: src/features/lectures/assignment/AssignmentView.tsx:107
 msgid "Paste the assignment material with Ctrl+V, we already copied it for you."
 msgstr "הדבק את חומר המטלה עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
@@ -3038,6 +3043,10 @@ msgstr "יש ליצור מחדש כדי לסכם"
 msgid "Re-download ↻"
 msgstr "הורדה מחדש ↻"
 
+#: src/features/lectures/assignment/FileTextStatus.tsx:76
+msgid "Re-extract"
+msgstr "חילוץ מחדש"
+
 #: src/features/course-overview/extractor/ExtractorHeader.tsx:109
 #: src/features/course-overview/extractor/ExtractorHeader.tsx:112
 msgid "Re-generate {title}"
@@ -3051,16 +3060,24 @@ msgstr "יצירה מחדש משלב {stepLabel}"
 msgid "Re-summarize"
 msgstr "סיכום מחדש"
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:45
-#: src/features/lectures/assignment/FileTextStatus.tsx:49
+#: src/features/lectures/assignment/FileTextStatus.tsx:60
+#: src/features/lectures/assignment/FileTextStatus.tsx:64
 msgid "Read — included in the AI chat"
 msgstr "נקרא — נכלל בצ'אט"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:278
+#: src/features/lectures/assignment/FileTextStatus.tsx:72
+msgid "Read this PDF with Gemini"
+msgstr "קריאת ה-PDF באמצעות Gemini"
+
+#: src/features/lectures/assignment/FileTextStatus.tsx:72
+msgid "Read this PDF with Gemini again"
+msgstr "קריאת ה-PDF באמצעות Gemini שוב"
+
+#: src/features/lectures/assignment/AssignmentView.tsx:300
 msgid "Reading the assignment files…"
 msgstr "קורא את קבצי המטלה…"
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:19
+#: src/features/lectures/assignment/FileTextStatus.tsx:33
 msgid "Reading the file…"
 msgstr "קורא את הקובץ…"
 
@@ -3252,7 +3269,6 @@ msgstr "שחזור המקור"
 msgid "Results"
 msgstr "תוצאות"
 
-#: src/features/lectures/assignment/FileTextStatus.tsx:39
 #: src/features/lectures/editor/DocEditor.tsx:415
 #: src/features/lectures/pdf/FiguresWarning.tsx:60
 #: src/features/settings/SettingsView.tsx:258
@@ -3418,7 +3434,7 @@ msgstr "בחירת הכול"
 msgid "Select all in this section"
 msgstr "בחירת כל היחידה"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:240
+#: src/features/lectures/assignment/AssignmentView.tsx:262
 msgid "Send {name} to Gemini"
 msgstr "לשלוח את {name} ל-Gemini"
 
@@ -3430,7 +3446,7 @@ msgstr "שליחת {name} ל-Gemini עם הסיכום"
 msgid "Send error reports"
 msgstr "שליחת דיווחי שגיאות"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:203
+#: src/features/lectures/assignment/AssignmentView.tsx:221
 msgid "Sent to Gemini"
 msgstr "נשלח ל-Gemini"
 
@@ -3460,7 +3476,7 @@ msgstr "כמה הקלטות יורדו לאותה הרצאה ({names}). שנה �
 msgid "Show captcha window"
 msgstr "הצגת חלון החידה"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:258
+#: src/features/lectures/assignment/AssignmentView.tsx:280
 msgid "Show in folder"
 msgstr "הצגה בתיקייה"
 
@@ -4054,7 +4070,7 @@ msgstr "חלון ה-Zoom נסגר במהלך ההורדה. נסה להוריד �
 msgid "Then {0} will be regenerated."
 msgstr "לאחר מכן {0} ייווצר מחדש."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:135
+#: src/features/lectures/assignment/AssignmentView.tsx:153
 msgid "These assignment files are not included below, so ask me to attach them: {missing}"
 msgstr "קבצי המטלה האלה לא כלולים למטה, אז בקש ממני לצרף אותם: {missing}"
 
@@ -4386,7 +4402,7 @@ msgstr "ממתין לטעינת ההרצאות של הקורס"
 msgid "Waiting for the summary of <0>{0}</0> to finish"
 msgstr "ממתין לסיום הסיכום של <0>{0}</0>"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:197
+#: src/features/lectures/assignment/AssignmentView.tsx:215
 #: src/features/lectures/materials/MaterialChip.tsx:76
 msgid "Waiting for the supported file types"
 msgstr "ממתין לסוגי הקבצים הנתמכים"

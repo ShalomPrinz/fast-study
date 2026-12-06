@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AssignmentFile, RunError, RunnerStatus } from '@/types'
-import { attachedFileTexts, fileTextState } from './assignmentFileText'
+import { attachedFileTexts, fileRun, fileTextState, needsConversion } from './assignmentFileText'
 
 const file = (name: string, text_mtime: number | null = null, attach = true): AssignmentFile => ({
   name,
@@ -88,5 +88,40 @@ describe('attachedFileTexts', () => {
 
   it('is not pending once nothing runs', () => {
     expect(attachedFileTexts(status([]), 'C', 'A', [file('a.pdf')], supported).pending).toBe(false)
+  })
+})
+
+describe('fileRun', () => {
+  it('finds the running entry of the file only', () => {
+    expect(fileRun(status(['a.pdf']), 'C', 'A', 'a.pdf')?.file).toBe('a.pdf')
+    expect(fileRun(status(['b.pdf']), 'C', 'A', 'a.pdf')).toBeUndefined()
+    expect(fileRun(null, 'C', 'A', 'a.pdf')).toBeUndefined()
+  })
+})
+
+describe('needsConversion', () => {
+  const all = new Set(['pdf', 'txt', 'docx', 'png'])
+  it('lists attached code-converted files with no text and no failure', () => {
+    const files = [
+      file('a.txt'),
+      file('b.docx', 5),
+      file('c.pdf'),
+      file('d.png'),
+      file('e.txt', null, false),
+      file('f.txt'),
+    ]
+    const st = status([], { [KEY('f.txt')]: err() })
+    expect(needsConversion(st, 'C', 'A', files, all)).toEqual(['a.txt'])
+  })
+})
+
+describe('non-PDF rows', () => {
+  const all = new Set(['pdf', 'txt'])
+  it('show ready or failed, never a run state', () => {
+    expect(fileTextState(status([]), 'C', 'A', file('a.txt', 5), all)).toBe('ready')
+    expect(fileTextState(status([], { [KEY('a.txt')]: err() }), 'C', 'A', file('a.txt'), all)).toBe(
+      'failed',
+    )
+    expect(fileTextState(status([]), 'C', 'A', file('a.txt'), all)).toBeNull()
   })
 })

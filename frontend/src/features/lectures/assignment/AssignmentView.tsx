@@ -15,14 +15,20 @@ import {
   fetchSummaryContent,
   setAssignmentFileAttach,
 } from '@/services/database'
-import { retryAssignmentFileNow, transcribeAssignmentFile } from '@/services/backend'
+import { transcribeAssignmentFile } from '@/services/backend'
 import { toastFailure } from '@/shared/utils/failure'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
 import { materialAttached, materialSupported, materialTooLarge } from '@/shared/utils/materials'
 import { assignmentClipboardText, hasAssignmentGuides } from '@/shared/utils/aiChat'
 import { chosenSummaries, docInputs, inputsLocked } from './assignmentDocs'
-import { attachedFileTexts, fileTextState } from './assignmentFileText'
+import {
+  attachedFileTexts,
+  fileRun,
+  fileTextState,
+  isPdf,
+  needsConversion,
+} from './assignmentFileText'
 import {
   canOpenWith,
   canReveal,
@@ -73,20 +79,13 @@ export default function AssignmentView() {
     inputs.summaries > 0 ||
     docs.intuition !== null ||
     docs.solution !== null ||
-    fileTexts.withText.length > 0
+    fileTexts.withText.length > 0 ||
+    needsConversion(status, course, assignment, fileRows, supported).length > 0
 
-  async function retryTranscribe(name: string) {
+  // A forced run: Gemini reads the PDF again whatever its text or error state.
+  async function extract(name: string) {
     try {
-      const waiting =
-        fileTextState(
-          status,
-          course,
-          assignment,
-          fileRows.find((f) => f.name === name)!,
-          supported,
-        ) === 'retrying'
-      if (!waiting || !(await retryAssignmentFileNow(course, assignment, name)).fired)
-        await transcribeAssignmentFile(course, assignment, name)
+      await transcribeAssignmentFile(course, assignment, name, true)
     } catch (e) {
       toastFailure(e)
     }
@@ -112,14 +111,33 @@ export default function AssignmentView() {
 
   async function collectAiText(): Promise<string> {
     const summaries = chosenSummaries(courseNode!, chosen)
-    const [texts, fileContents, intuition, solution] = await Promise.all([
+    // Code-converted files from before the feature (or a lost trigger) have no text yet; convert them now (`done` is synchronous).
+    const converted = await Promise.all(
+      needsConversion(status, course, assignment, fileRows, supported).map(async (n) => {
+        try {
+          await transcribeAssignmentFile(course, assignment, n)
+          return { name: n, text: (await fetchAssignmentFileText(course, assignment, n)).content }
+        } catch {
+          return null // unreadable: it stays in the "please attach" line
+        }
+      }),
+    )
+    const gotConverted = converted.filter((c) => c !== null)
+    const missingNames = fileTexts.withoutText.filter(
+      (n) => !gotConverted.some((c) => c.name === n),
+    )
+    const [texts, fetched, intuition, solution] = await Promise.all([
       Promise.all(summaries.map((s) => fetchSummaryContent(course, s.entry.name, s.entry.kind))),
       Promise.all(fileTexts.withText.map((n) => fetchAssignmentFileText(course, assignment, n))),
       docs.intuition ? fetchAssignmentDoc(course, assignment, 'intuition') : null,
       docs.solution ? fetchAssignmentDoc(course, assignment, 'solution') : null,
     ])
-    const hasFiles = fileTexts.withText.length > 0
-    const missing = fileTexts.withoutText.join(', ')
+    const fileList = [
+      ...fileTexts.withText.map((name, i) => ({ name, text: fetched[i].content })),
+      ...gotConverted,
+    ]
+    const hasFiles = fileList.length > 0
+    const missing = missingNames.join(', ')
     const base = hasFiles
       ? t`I'm working on this assignment and want to understand it in depth, not just get answers. Below are the assignment's files, transcribed to text with the questions included, the course material I chose and any guides I already have.
 
@@ -138,7 +156,7 @@ To start, reply with a single sentence asking me to paste the question I want to
       prompt,
       course,
       assignment,
-      files: fileTexts.withText.map((name, i) => ({ name, text: fileContents[i].content })),
+      files: fileList,
       lectures: summaries.map((s, i) => ({
         kind: s.entry.kind,
         title: s.entry.name,
@@ -228,7 +246,11 @@ To start, reply with a single sentence asking me to paste the question I want to
                         )}
                         <FileTextStatus
                           state={fileTextState(status, course, assignment, f, supported)}
-                          onRetry={() => void retryTranscribe(f.name)}
+                          pdf={attached && isPdf(f.name)}
+                          hasText={f.text_mtime !== null}
+                          size={f.size}
+                          run={fileRun(status, course, assignment, f.name)}
+                          onExtract={() => void extract(f.name)}
                         />
                         <Tooltip content={switchHint}>
                           <label className="material-switch">

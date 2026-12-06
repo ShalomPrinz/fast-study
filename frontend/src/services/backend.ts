@@ -30,7 +30,6 @@ import {
   overviewGenerateQuery,
   mergedBase,
   retryPath,
-  assignmentFileRetryNowPath,
   assignmentFileTranscribePath,
   retryNowPath,
   overviewRetryNowPath,
@@ -64,22 +63,17 @@ export async function runFigures(
   )
 }
 
-// Starts (or retries) one assignment file's Markdown transcription; the status refresh shows the rest.
+// Gets one assignment file's text: a PDF starts a Gemini run (`force` re-runs it whatever its state), other types
+// are converted inline (`done`); the status refresh shows the rest.
 export async function transcribeAssignmentFile(
   course: string,
   assignment: string,
   file: string,
-): Promise<{ status: 'started' | 'busy' | 'skipped' }> {
-  return backend.post(assignmentFileTranscribePath(course, assignment, file))
-}
-
-// Fires an assignment file's waiting auto retry now; `fired: false` means none was waiting.
-export async function retryAssignmentFileNow(
-  course: string,
-  assignment: string,
-  file: string,
-): Promise<{ fired: boolean }> {
-  return backend.post(assignmentFileRetryNowPath(course, assignment, file))
+  force?: boolean,
+): Promise<{ status: 'started' | 'busy' | 'skipped' | 'done' }> {
+  return backend.post(
+    assignmentFileTranscribePath(course, assignment, file) + (force ? '?force=true' : ''),
+  )
 }
 
 // Starts an assignment's doc generation or PDF re-render; `fresh` applies to `*_pdf` only.

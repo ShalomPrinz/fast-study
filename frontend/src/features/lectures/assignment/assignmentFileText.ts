@@ -1,8 +1,28 @@
-import type { AssignmentFile, RunnerStatus } from '@/types'
+import type { AssignmentFile, InFlightEntry, RunnerStatus } from '@/types'
 import { assignmentFileKey } from '@/shared/utils/inFlightKey'
-import { materialAttached, type SupportedExtensions } from '@/shared/utils/materials'
+import { extensionOf, materialAttached, type SupportedExtensions } from '@/shared/utils/materials'
+
+// Mirrors the backend's `_CODE_CONVERTED` (course/assignment_text.py): the types it turns into text by code, no Gemini.
+const CODE_CONVERTED: ReadonlySet<string> = new Set(['txt', 'md', 'csv', 'docx', 'pptx', 'xlsx'])
+
+export const isPdf = (name: string) => extensionOf(name) === 'pdf'
+export const convertedByCode = (name: string) => CODE_CONVERTED.has(extensionOf(name))
 
 export type FileTextState = 'transcribing' | 'retrying' | 'failed' | 'ready' | null
+
+/** The file's running Gemini extraction, if any (PDFs only: other types convert inline). */
+export function fileRun(
+  status: RunnerStatus | null,
+  course: string,
+  assignment: string,
+  name: string,
+): InFlightEntry | undefined {
+  const key = assignmentFileKey(course, assignment, name)
+  return status?.inFlight.find(
+    (e) =>
+      e.kind === 'assignment_file' && assignmentFileKey(e.course, e.lecture, e.file ?? '') === key,
+  )
+}
 
 /** What a file row says about its Markdown transcription; null for a switched-off or unsupported file, or one with no text, run or error. */
 export function fileTextState(
@@ -14,11 +34,7 @@ export function fileTextState(
 ): FileTextState {
   if (!materialAttached(file, supported)) return null
   const key = assignmentFileKey(course, assignment, file.name)
-  const running = status?.inFlight.some(
-    (e) =>
-      e.kind === 'assignment_file' && assignmentFileKey(e.course, e.lecture, e.file ?? '') === key,
-  )
-  if (running) return 'transcribing'
+  if (fileRun(status, course, assignment, file.name)) return 'transcribing'
   const error = status?.errors[key]
   if (error) return error.retry ? 'retrying' : 'failed'
   return file.text_mtime !== null ? 'ready' : null
@@ -50,4 +66,23 @@ export function attachedFileTexts(
     else out.withoutText.push(f.name)
   }
   return out
+}
+
+/** Attached code-converted files with no text and no recorded failure: converting them now yields their text. */
+export function needsConversion(
+  status: RunnerStatus | null,
+  course: string,
+  assignment: string,
+  files: AssignmentFile[],
+  supported: SupportedExtensions,
+): string[] {
+  return files
+    .filter(
+      (f) =>
+        materialAttached(f, supported) &&
+        convertedByCode(f.name) &&
+        f.text_mtime === null &&
+        fileTextState(status, course, assignment, f, supported) !== 'failed',
+    )
+    .map((f) => f.name)
 }
