@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BACKEND, DATABASE, bytes, call, json, saveSettings } from '../lib/api.mjs';
 import { FAKE_COURSE_URL } from '../lib/env.mjs';
-import { loadRecordings } from '../lib/downloads.mjs';
+import { loadRecordings, openEditor } from '../lib/downloads.mjs';
 import { expect, harness, providers, reseed, reset, site, test } from './fixtures.mjs';
 
 // The fake site's course, alone in the empty scratch root so "Run these now" queues only its lectures.
@@ -65,6 +65,7 @@ async function download(page, { recording, lecture, filter }) {
   const card = page.locator('.recording-card').filter({
     has: page.locator('.recording-title', { hasText: recording }),
   });
+  await openEditor(card);
   await expect(card.locator('.recording-name-input')).toHaveValue(lecture);
   await card.locator('.recording-download-btn').click();
   await expect(card).toHaveClass(/recording-card--downloaded/, { timeout: 15_000 });

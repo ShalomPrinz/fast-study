@@ -1,24 +1,37 @@
-/* One discovered recording, on two lines: what it is, then where it is going. The state modifiers
-   below outspecify the base rather than relying on source order. */
+/* One discovered recording on one ~56px line: what it is, where it is going (a chip), the action.
+   Opening the chip adds the editor as a second line. The state modifiers below outspecify the base
+   rather than relying on source order. */
 .recording-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-5) var(--space-6);
+  min-height: var(--row-h);
+  justify-content: center;
+  padding: var(--space-4) var(--space-6);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface);
 }
 
-/* The card's two lines: what the recording is, then where it is going. */
+/* The card's lines: the recording and its action, then (when the chip is open) the editor. */
 .recording-card-line {
   display: flex;
   align-items: center;
   gap: var(--space-4);
 }
 
-.recording-title {
+/* Title and date side by side at the reading edge; the chip and action trail after the free space. */
+.recording-heading {
+  display: flex;
   flex: 1;
+  align-items: baseline;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.recording-title {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -41,6 +54,52 @@
   color: var(--text-3);
 }
 
+/* The folded target: kind and name behind a pencil, a button that unfolds the editor. */
+.chip.recording-target {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 40%;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.chip.recording-target:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.chip.recording-target:disabled {
+  cursor: not-allowed;
+}
+
+.recording-target-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recording-done-link {
+  min-width: 0;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.recording-done-link:hover {
+  text-decoration: underline;
+}
+
+/* The open editor: an accent edge on the card's reading edge, over a second line. */
+.recording-card.recording-card--editing::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  border-start-start-radius: var(--r-lg);
+  border-end-start-radius: var(--r-lg);
+  background: var(--accent);
+}
+
 /* The name takes whatever the fixed-width furniture on either side of it leaves. */
 .recording-name-field {
   display: flex;
@@ -59,7 +118,14 @@
 }
 
 .recording-download-btn {
+  flex-shrink: 0;
   min-width: 110px;
+}
+
+/* A spinner inside a filled button takes the button's own text colour. */
+.btn--primary .recording-spinner {
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
 }
 
 /* The settled action: the `In course` chip and its re-download icon, paired tight enough to read as
@@ -130,8 +196,28 @@
   color: var(--text-3);
 }
 
-/* A locked kind or name says so on hover; the tooltip explains why. */
-.recording-card-line .mode-toggle-btn:disabled,
-.recording-name-input:disabled {
+/* A settled row's pencil: the folded chip's job on a row whose chip is the green link. Same quiet
+   icon button as Download again, under its own class so the two stay told apart. */
+.recording-target-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
+  border: none;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text-4);
+  cursor: pointer;
+}
+
+.recording-target-edit:hover:not(:disabled) {
+  background: var(--line-soft);
+  color: var(--accent);
+}
+
+.recording-target-edit:disabled {
+  opacity: 0.35;
   cursor: not-allowed;
 }

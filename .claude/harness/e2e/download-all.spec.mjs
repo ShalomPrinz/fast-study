@@ -2,7 +2,7 @@
 // zoom share through its passcode prompt included — lands every reachable row and sums the run up.
 import { DATABASE, call, saveSettings } from '../lib/api.mjs';
 import { ZOOM_PASSCODE, ZOOM_ROW } from '../lib/env.mjs';
-import { loadRecordings } from '../lib/downloads.mjs';
+import { loadRecordings, openEditor } from '../lib/downloads.mjs';
 import { restart } from '../lib/stack.mjs';
 import { expect, harness, reseed, reset, site, test, treeLecture } from './fixtures.mjs';
 
@@ -60,6 +60,7 @@ test("a section's Download all lands every reachable recording", async ({ page }
   // auto keeps a zoom capture per target name for the session, so a fresh name asks for the
   // passcode again on a rerun against the same stack, as the first download of a session does.
   const zoomName = `שיעור ${100 + (Date.now() % 100_000)}`;
+  await openEditor(card(ZOOM_ROW));
   await card(ZOOM_ROW).locator('.recording-name-input').fill(zoomName);
   const videoNames = await namesOf(cards);
   await run.click();
@@ -85,7 +86,7 @@ test("a section's Download all lands every reachable recording", async ({ page }
   summary = section.locator('.recordings-section-progress');
   cards = section.locator('.recording-card');
   await expect(run).toHaveText('Download all 7');
-  await expect(card(RECORDING_1).locator('.recording-name-input')).toHaveValue(SEEDED);
+  await expect(card(RECORDING_1).locator('.recording-target-name')).toHaveText(SEEDED);
   const unknownNames = await namesOf(cards);
   await run.click();
   await expect(run).toHaveText(/^Downloading/);
@@ -99,13 +100,13 @@ test("a section's Download all lands every reachable recording", async ({ page }
   expect((await videoOf(SEEDED)).mtime).toBe(seededMtime);
 });
 
-/** Each card's title → the lecture name it was submitted under. */
+/** Each card's title → the lecture name it was submitted under, read off its target chip. */
 async function namesOf(cards) {
   const names = {};
   for (const card of await cards.all())
     names[await card.locator('.recording-title').textContent()] = await card
-      .locator('.recording-name-input')
-      .inputValue();
+      .locator('.recording-target-name')
+      .textContent();
   return names;
 }
 

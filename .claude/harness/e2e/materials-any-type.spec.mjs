@@ -2,7 +2,7 @@
 // and supported, and an attached file over 10 MB fails Summarize. Runs stop at Summarize (empty Gemini answer).
 import fs from 'node:fs';
 import { BACKEND, DATABASE, call, saveSettings } from '../lib/api.mjs';
-import { loadRecordings, recordingCard } from '../lib/downloads.mjs';
+import { loadRecordings, openEditor, recordingCard } from '../lib/downloads.mjs';
 import {
   test,
   expect,
@@ -45,6 +45,7 @@ async function attach(page, lecture, resources) {
   await loadRecordings(page, COURSE);
   for (const { title } of resources) {
     const card = recordingCard(page, title);
+    await openEditor(card);
     await card.getByLabel('Attach material to').fill(lecture);
     await card.locator('.recording-download-btn').click();
     await expect(card.getByText(`In ${lecture}`)).toBeVisible({ timeout: 15_000 });
@@ -124,6 +125,7 @@ test('a material held by one lecture reads "Also in" it for another, and downloa
 
   await attach(page, A, [PPTX]);
   const card = recordingCard(page, PPTX.title);
+  await openEditor(card);
   await card.getByLabel('Attach material to').fill(B);
   await expect(card.getByText(`Also in ${A}`)).toBeVisible();
   await expect(card.getByText(`In ${B}`)).toHaveCount(0);

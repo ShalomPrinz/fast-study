@@ -53,7 +53,9 @@
 
 .new-row-check-wrap {
   display: flex;
-  margin-block-start: var(--space-5);
+  align-items: center;
+  /* The folded row's height, so the box stays centred on its line when the editor opens beneath. */
+  min-block-size: var(--row-h);
   flex-shrink: 0;
 }
 

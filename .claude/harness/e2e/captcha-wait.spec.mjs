@@ -2,7 +2,7 @@
 // waits while the banner asks for it, and carries on by itself once it is solved — no Retry, no
 // second click — or fails with site_captcha_timeout when nobody solves it.
 import { DATABASE, call, saveSettings } from '../lib/api.mjs';
-import { loadRecordings, showRecording } from '../lib/downloads.mjs';
+import { loadRecordings, openEditor, showRecording } from '../lib/downloads.mjs';
 import { restart } from '../lib/stack.mjs';
 import { expect, harness, reseed, reset, site, test, treeLecture } from './fixtures.mjs';
 
@@ -63,9 +63,10 @@ test('a videostream download waits for the captcha and lands once it is solved',
   page,
 }) => {
   const lecture = freshLecture();
-  const card = await downloadBehindWall(page, VIDEOSTREAM, (row) =>
-    row.locator('.recording-name-input').fill(lecture),
-  );
+  const card = await downloadBehindWall(page, VIDEOSTREAM, async (row) => {
+    await openEditor(row);
+    await row.locator('.recording-name-input').fill(lecture);
+  });
   await expectContinued(page, card);
   // The landed row leaves the New list, so the card can vanish before a class check sees it.
   await expect
@@ -79,9 +80,10 @@ test('a course PDF download waits for the captcha and attaches once it is solved
   page,
 }) => {
   const lecture = freshLecture();
-  const card = await downloadBehindWall(page, PDF, (row) =>
-    row.getByLabel('Attach material to').fill(lecture),
-  );
+  const card = await downloadBehindWall(page, PDF, async (row) => {
+    await openEditor(row);
+    await row.getByLabel('Attach material to').fill(lecture);
+  });
   await expectContinued(page, card);
   // The landed row leaves the New list, so the database is the proof, not the row's badge.
   await expect
@@ -108,9 +110,10 @@ test.describe('with nobody to solve it', () => {
 
   test('an unsolved captcha fails the download with site_captcha_timeout', async ({ page }) => {
     const lecture = freshLecture();
-    await downloadBehindWall(page, VIDEOSTREAM, (row) =>
-      row.locator('.recording-name-input').fill(lecture),
-    );
+    await downloadBehindWall(page, VIDEOSTREAM, async (row) => {
+      await openEditor(row);
+      await row.locator('.recording-name-input').fill(lecture);
+    });
     await expect(page.getByText(TIMED_OUT)).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('.captcha-banner')).toHaveCount(0);
     expect(await treeLecture(COURSE, lecture)).toBeUndefined();

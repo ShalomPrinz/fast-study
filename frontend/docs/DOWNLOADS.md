@@ -50,11 +50,15 @@ Moodle: rendering and filtering call no Moodle or downloader service, and the co
 (`Course.lectures` / `recitations`, what is on disk), never a Moodle number. No courses is an empty state with "+ Add course"; loading is a `sk-shape` grid;
 a failed first load (no courses yet) shows only the `.source-list-failed` note, and a failed refresh keeps the last list.
 
-A recording is a two-line card — what it is, then where it is going (`Save as`, kind toggle, name,
-action). States are tints: accent while downloading, `--ok` once the target is in the course (an
-`In course` chip — `In <lecture>` on a material row — plus an icon-only `Download again`, always visible so it is keyboard- and
-touch-reachable, routed into the overwrite confirm; on a material it just appends), faded for `unsupported`.
-The kind toggle and name field are disabled from Download until the job ends (`pending`, running, or a clip retry in flight), since they pick the target the bars are scoped to; a locked control shows a not-allowed cursor and a "Can't change while downloading" tooltip; a card only queued by a bulk run stays editable.
+A recording is a one-line (~56 px) card: title with its date right after it (`dir="auto"`, muted), a target chip
+(`Lecture · <name>`, pencil; the typed name shows) and the action — Download, the primary button, on a row not yet downloaded. Clicking the
+chip unfolds `Save as`, the kind toggle, the name and `Done` as a second line under an accent edge; a lock folds it. States are tints: accent
+while downloading (the title line reads `Downloading · 62% · 1:05 left` from the job's timing stats, with a per-row Cancel; a stalled job's
+note stays beneath), `--ok` once the target is in the course (a green `In course · <lecture>` chip linking to the lecture — `In <lecture>` on
+a material row — a pencil to retarget, and an icon-only `Download again`, always visible so it is keyboard- and touch-reachable, routed into
+the overwrite confirm; on a material it just appends), faded for `unsupported`.
+The chip is disabled from Download until the job ends (`pending`, running, or a clip retry in flight), since the kind and name pick the target the bars are scoped to; it shows a not-allowed cursor and a "Can't change while downloading" tooltip; a card only queued by a bulk run stays editable.
+A section's or playlist's heading adds `· N in course` to its item count when some are (`rows/rowDone.ts`: stored by source or under the suggested name, as New's done test).
 
 ## Course sources
 
