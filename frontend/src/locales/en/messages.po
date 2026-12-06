@@ -2779,6 +2779,7 @@ msgstr "Only technical error details are sent, never your files or keys. It's an
 msgid "Only YouTube playlists can be opened up; {host} cannot."
 msgstr "Only YouTube playlists can be opened up; {host} cannot."
 
+#: src/features/lectures/assignment/AssignmentView.tsx:228
 #: src/features/lectures/materials/MaterialChip.tsx:92
 msgid "Open {name}"
 msgstr "Open {name}"
@@ -2802,10 +2803,6 @@ msgstr "Open Chrome's extensions page"
 #: src/features/extension/ExtensionGuide.tsx:81
 msgid "Open Edge's extensions page"
 msgstr "Open Edge's extensions page"
-
-#: src/features/lectures/assignment/AssignmentView.tsx:228
-msgid "Open file"
-msgstr "Open file"
 
 #: src/features/extension/ExtensionGuide.tsx:61
 msgid "Open folder"

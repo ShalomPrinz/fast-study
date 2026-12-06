@@ -225,7 +225,7 @@ To start, reply with a single sentence asking me to paste the question I want to
                         <Icon icon="file" />
                         <MaterialNameButton
                           label={f.name}
-                          hint={t`Open file`}
+                          hint={t`Open ${{ name: f.name }}`}
                           onOpen={() => openAssignmentFile(course, assignment, f.name)}
                         />
                         <span className="assignment-file-size">
