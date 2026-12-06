@@ -1,5 +1,5 @@
-// SSE push (docs/JOBS.md): a contentless `job:change`/`run:change` per transition, plus `folder:pick
-// {folder}`, sent only to `?picker=1` streams — windows that can open a native picker.
+// SSE push (docs/JOBS.md): `job:change`/`run:change` pings, `folder:pick {folder}` to `?picker=1` streams,
+// and `extension:seen {seenAt}` once.
 const subscribers = new Set();
 const pickers = new Set();
 
@@ -59,4 +59,8 @@ export function pickerCount() {
 
 export function broadcastFolderPick(folder) {
   send('folder:pick', { folder }, pickers);
+}
+
+export function broadcastExtensionSeen(data) {
+  send('extension:seen', data);
 }

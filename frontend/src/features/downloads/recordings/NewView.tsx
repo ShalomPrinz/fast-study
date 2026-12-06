@@ -1,40 +1,30 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import type { Item, Media } from '@/services/autoDownloader'
-import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { updateSkipped } from '@/services/database'
 import { toastFailure } from '@/shared/utils/failure'
-import { jobsForRef, useJobsByRef } from '@/shared/contexts/DownloadJobsContext'
 import { useMoodleLockState } from '@/features/downloads/moodle-lock/MoodleLockContext'
-import {
-  resolveRow,
-  useRowEdits,
-  useRowLocksMap,
-} from '@/features/downloads/session/RowEditsContext'
-import { useAllExpansions } from '@/features/downloads/session/RowExpansionsContext'
-import { useEngagedRefs } from '@/features/downloads/bulk/SectionRunsContext'
+import { useRowEdits, useRowLocksMap } from '@/features/downloads/session/RowEditsContext'
 import { useBulkRun } from '@/features/downloads/bulk/useBulkRun'
-import { hasResource } from '@/features/downloads/existingItems'
 import { moodleLocked } from '@/features/downloads/moodle-lock/moodleLock'
 import {
-  anyRecognised,
-  buildNewView,
   checkedRefs,
   courseSubmitGated,
   entryCount,
   leftWithoutLanding,
-  recognisedByRef,
   rowChecked,
   sectionCheck,
   selectableRefs,
-  showsSkipBanner,
-  skippableRefs,
   toggleSection,
 } from './recordingGroups'
 import type { NewEntry } from './recordingGroups'
+import { filterNewGroups, queueBreakdown } from './recordingFilter'
+import { useNewList } from './useNewList'
 import { courseRunId, sectionTitle, OTHER_LINKS_SECTION } from './sections'
 import { moodleBusyMessage } from '@/features/downloads/downloadErrors'
 import Tooltip from '@/shared/components/Tooltip'
+import MediaNote from '@/features/downloads/media-note/MediaNote'
 import BulkRunNotes from '@/features/downloads/bulk/BulkRunNotes'
 import PausedRunsBanner from '@/features/downloads/bulk/PausedRunsBanner'
 import PlaylistGroup from './PlaylistGroup'
@@ -48,59 +38,22 @@ interface Props {
   onReconnect: () => void
   // Opens the All view on this media, for a paused section run whose prompt lives there.
   onShowAll: (media: Media) => void
+  // The filter row's chips and name filter: only matching rows are listed and selectable.
+  filter: { media: ReadonlySet<Media>; query: string }
 }
 
 // The "approve what's new" list: not-downloaded, not-skipped rows grouped by media then Moodle section,
-// each with a checkbox, under a sticky bar that downloads or skips the checked ones. Mounted per load,
+// each with a checkbox, under one sticky bar that downloads or skips the checked ones. Mounted per load,
 // so its checks reset on a reload. See docs/DOWNLOADS.md.
-export default function NewView({ course, items, onReconnect, onShowAll }: Props) {
+export default function NewView({ course, items, onReconnect, onShowAll, filter }: Props) {
   const { t } = useLingui()
-  const { courses } = useCourseTreeContext()
-  const edits = useRowEdits()
-  const locks = useRowLocksMap()
-  const expansions = useAllExpansions()
-  const jobsByRef = useJobsByRef()
-  const heldByRun = useEngagedRefs(course)
   const lock = useMoodleLockState()
   const bulk = useBulkRun(courseRunId(course), course, course, 'course')
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set())
   const [marking, setMarking] = useState(false)
   // Refs of the last accepted submit, waiting for the run to report and release them.
   const [submitted, setSubmitted] = useState<ReadonlySet<string>>(new Set())
-
-  const skipped = courses.find((c) => c.name === course)?.skipped ?? []
-  const childrenOf = (ref: string) => {
-    const state = expansions[ref]
-    return state?.expanded ? state.children : null
-  }
-  // Fetched children, even once collapsed: a playlist counts as 1 only while never fetched.
-  const fetchedOf = (ref: string) => expansions[ref]?.children ?? null
-
-  // Downloaded by stored source, or by the suggested name — never the typed one, so a row does not
-  // vanish while the user retypes its name onto an existing lecture.
-  const isDone = (item: Item) => {
-    const { name, kind } = resolveRow(
-      item,
-      { kind: edits[item.ref]?.kind },
-      courses,
-      course,
-      locks[item.ref],
-    )
-    return recognisedByRef(item, courses, course) || hasResource(item, name, kind, courses, course)
-  }
-
-  // A run walking the row or a download running on it keeps it listed until it lands.
-  const byRef = new Map<string, Item>()
-  for (const item of items) {
-    byRef.set(item.ref, item)
-    for (const child of expansions[item.ref]?.children ?? []) byRef.set(child.ref, child)
-  }
-  const engaged = (ref: string) => {
-    const item = byRef.get(ref)
-    const working =
-      heldByRun.has(ref) || jobsForRef(jobsByRef, course, ref).some((j) => j.status === 'running')
-    return working && !(item && isDone(item))
-  }
+  const { groups: allGroups, engaged, isDone, byRef } = useNewList(course, items)
 
   // A submitted row the run has released without landing returns unchecked, never silently checked.
   const inRun = new Set((bulk.run?.targets ?? []).map((t) => t.ref))
@@ -120,20 +73,10 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
     setSubmitted((prev) => new Set([...prev].filter((r) => !released.settled.includes(r))))
   }, [releasedKey])
 
-  const groups = buildNewView(items, {
-    skipped: new Set(skipped),
-    isDone,
-    engaged,
-    childrenOf,
-    fetchedOf,
-  })
+  const groups = filterNewGroups(allGroups, filter.media, filter.query)
   const refs = selectableRefs(groups)
   const checked = checkedRefs(refs, unchecked, engaged)
   const queue = checked.flatMap((ref) => byRef.get(ref) ?? [])
-  const total = groups.reduce(
-    (n, g) => n + g.sections.reduce((m, s) => m + entryCount(s.entries), 0),
-    0,
-  )
   const moodleGated = queue.some((i) => i.moodle)
   const appending = bulk.run?.status === 'running' || bulk.run?.status === 'paused'
   const blocked = courseSubmitGated({
@@ -141,12 +84,8 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
     locked: moodleLocked(lock),
     appending,
   })
-
-  const showBanner = showsSkipBanner({
-    skipped,
-    recognised: anyRecognised(items, courses, course),
-    newCount: total,
-  })
+  const selectAll = sectionCheck(refs, unchecked, engaged)
+  const nothingFree = refs.every(engaged)
 
   async function mark(toSkip: string[]) {
     if (!toSkip.length || marking) return
@@ -171,38 +110,33 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
     assignment: t`Assignments`,
     unknown: t`Unknown`,
   }
+  const parts: Record<Media, (n: number) => ReactNode> = {
+    video: (n) => <Plural value={n} one="# video" other="# videos" />,
+    material: (n) => <Plural value={n} one="# material" other="# materials" />,
+    assignment: (n) => <Plural value={n} one="# assignment" other="# assignments" />,
+    unknown: (n) => <Trans>{n} unknown</Trans>,
+  }
+  const breakdown = queueBreakdown(queue)
 
   const { state, run } = bulk
   return (
     <div className="new-view">
       <PausedRunsBanner course={course} media={null} onSelectMedia={(media) => onShowAll(media)} />
 
-      {showBanner && (
-        <div className="new-banner">
-          <span className="new-banner-text">
-            <Plural
-              value={total}
-              one="This course has # item you haven't marked. Skip all old content?"
-              other="This course has # items you haven't marked. Skip all old content?"
-            />
-          </span>
-          <Tooltip content={marking ? t`Marking items as skipped…` : undefined}>
-            <button
-              className="btn btn--ghost new-banner-skip"
-              disabled={marking}
-              onClick={() => void mark(skippableRefs(groups, engaged))}
-            >
-              <Trans>Skip all</Trans>
-            </button>
-          </Tooltip>
-        </div>
-      )}
-
       <BulkRunNotes bulk={bulk} scope="course" />
 
-      {!groups.length && (
+      {!allGroups.length && (
         <div className="recordings-status new-empty">
           <Trans>Nothing new in this course.</Trans>
+        </div>
+      )}
+      {allGroups.length > 0 && !groups.length && (
+        <div className="recordings-status new-empty">
+          {filter.media.size ? (
+            <Trans>Nothing new matches the filters.</Trans>
+          ) : (
+            <Trans>Choose a content type above.</Trans>
+          )}
         </div>
       )}
 
@@ -214,6 +148,7 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
               {group.sections.reduce((n, s) => n + entryCount(s.entries), 0)}
             </span>
           </h3>
+          <MediaNote media={group.media} />
           {group.sections.map((section) => {
             const sectionRefs = section.entries.filter((e) => !e.playlist).map((e) => e.item.ref)
             const check = sectionCheck(sectionRefs, unchecked, engaged)
@@ -276,49 +211,95 @@ export default function NewView({ course, items, onReconnect, onShowAll }: Props
       ))}
 
       <div className="new-bar">
-        <span className="new-bar-status">
-          {state.queueing && run && (
-            <Trans>
-              Downloading {run.at}/{run.total}…
-            </Trans>
-          )}
-          {!state.queueing && state.active > 0 && <Trans>Downloading {state.active} more…</Trans>}
-          {state.summary}
-        </span>
-        <Tooltip
-          content={
-            marking
-              ? t`Marking items as irrelevant…`
-              : !checked.length
-                ? t`Tick the items to mark first`
-                : t`They'll no longer show under New, but stay listed under All.`
-          }
-        >
-          <button
-            className="btn btn--ghost new-bar-skip"
-            disabled={!checked.length || marking}
-            onClick={() => void mark(checked)}
+        <div className="new-bar-main">
+          <Tooltip
+            content={
+              !refs.length
+                ? t`Nothing is listed to select`
+                : nothingFree
+                  ? t`Everything here is already downloading or queued`
+                  : undefined
+            }
           >
-            <Trans>Mark selected as irrelevant</Trans>
-          </button>
-        </Tooltip>
-        <Tooltip
-          content={
-            blocked
-              ? moodleBusyMessage()
-              : !queue.length
-                ? t`Tick the items to download first`
-                : undefined
-          }
-        >
-          <button
-            className="btn btn--primary new-bar-download"
-            disabled={!queue.length || blocked}
-            onClick={() => void submit()}
+            <span className="new-bar-check-wrap">
+              <input
+                type="checkbox"
+                className="new-bar-check"
+                checked={selectAll === 'all' && refs.length > 0}
+                disabled={!refs.length || nothingFree}
+                ref={(el) => {
+                  if (el) el.indeterminate = selectAll === 'some'
+                }}
+                onChange={() => setUnchecked(toggleSection(refs, unchecked, engaged))}
+                aria-label={
+                  selectAll === 'all' && refs.length > 0 ? t`Clear selection` : t`Select all`
+                }
+              />
+            </span>
+          </Tooltip>
+          <div className="new-bar-selection">
+            <span className="new-bar-count">
+              {checked.length ? (
+                <Plural value={checked.length} one="# selected" other="# selected" />
+              ) : (
+                <Trans>Nothing selected</Trans>
+              )}
+            </span>
+            {breakdown.length > 0 && (
+              <span className="new-bar-breakdown">
+                {breakdown.map(([media, n], i) => (
+                  <Fragment key={media}>
+                    {i > 0 && ' · '}
+                    {parts[media](n)}
+                  </Fragment>
+                ))}
+              </span>
+            )}
+          </div>
+          <span className="new-bar-status">
+            {state.queueing && run && (
+              <Trans>
+                Downloading {run.at}/{run.total}…
+              </Trans>
+            )}
+            {!state.queueing && state.active > 0 && <Trans>Downloading {state.active} more…</Trans>}
+            {state.summary}
+          </span>
+          <Tooltip
+            content={
+              marking
+                ? t`Skipping…`
+                : !checked.length
+                  ? t`Tick the items to skip first`
+                  : t`They'll no longer show under New, but stay listed under All.`
+            }
           >
-            {t`Download selected (${queue.length})`}
-          </button>
-        </Tooltip>
+            <button
+              className="btn btn--ghost new-bar-skip"
+              disabled={!checked.length || marking}
+              onClick={() => void mark(checked)}
+            >
+              {marking ? <Trans>Skipping…</Trans> : <Trans>Skip selected</Trans>}
+            </button>
+          </Tooltip>
+          <Tooltip
+            content={
+              blocked
+                ? moodleBusyMessage()
+                : !queue.length
+                  ? t`Tick the items to download first`
+                  : undefined
+            }
+          >
+            <button
+              className="btn btn--primary new-bar-download"
+              disabled={!queue.length || blocked}
+              onClick={() => void submit()}
+            >
+              {queue.length ? t`Download ${queue.length}` : t`Download`}
+            </button>
+          </Tooltip>
+        </div>
       </div>
     </div>
   )

@@ -16,6 +16,8 @@ import jobsRouter from './routes/jobs.js';
 import runsRouter from './routes/runs.js';
 import pdfRouter from './routes/pdf.js';
 import configRouter from './routes/config.js';
+import extensionRouter from './routes/extension.js';
+import { noteExtension } from './extensionSeen.js';
 import generalFolderRouter from './routes/generalFolder.js';
 
 const app = express();
@@ -34,6 +36,7 @@ app.use(
 );
 // After cors, which answers the preflight itself, so no OPTIONS ever reaches the guard.
 app.use(requireSecret);
+app.use(noteExtension);
 // JSON for probe/download; /upload-pdf parses its own raw body per-route.
 app.use(express.json({ limit: '5mb' }));
 
@@ -59,6 +62,7 @@ app.use(runsRouter);
 app.use(pdfRouter);
 app.use(configRouter);
 app.use(generalFolderRouter);
+app.use(extensionRouter);
 
 // Captures a 5xx-bound error, then hands it on unchanged to the handler below; a no-op without a DSN.
 Sentry.setupExpressErrorHandler(app);

@@ -30,6 +30,9 @@ export type IconName =
   | 'question'
   | 'book'
   | 'clock'
+  | 'graduation-cap'
+  | 'browser'
+  | 'link'
 
 const ExternalLinkIcon = () => (
   <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -422,6 +425,60 @@ const ClockIcon = () => (
   </svg>
 )
 
+// Tab icons: 16px outline marks, drawn at the page tabs' size.
+const GraduationCapIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M8 3L1.5 6.2L8 9.4l6.5-3.2L8 3z"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M4 7.6v3c0 .9 1.8 1.9 4 1.9s4-1 4-1.9v-3"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M14.5 6.2v3.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+)
+
+const BrowserIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect
+      x="1.7"
+      y="2.7"
+      width="12.6"
+      height="10.6"
+      rx="1.8"
+      stroke="currentColor"
+      strokeWidth="1.4"
+    />
+    <path d="M1.7 6h12.6" stroke="currentColor" strokeWidth="1.4" />
+    <circle cx="3.9" cy="4.35" r=".6" fill="currentColor" />
+    <circle cx="5.8" cy="4.35" r=".6" fill="currentColor" />
+  </svg>
+)
+
+const LinkIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M6.7 9.3a2.6 2.6 0 0 0 3.7 0l2.4-2.4a2.6 2.6 0 0 0-3.7-3.7l-.8.8"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+    />
+    <path
+      d="M9.3 6.7a2.6 2.6 0 0 0-3.7 0L3.2 9.1a2.6 2.6 0 0 0 3.7 3.7l.8-.8"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
 const icons: Record<IconName, () => JSX.Element> = {
   'external-link': ExternalLinkIcon,
   edit: EditIcon,
@@ -454,6 +511,9 @@ const icons: Record<IconName, () => JSX.Element> = {
   question: QuestionIcon,
   book: BookIcon,
   clock: ClockIcon,
+  'graduation-cap': GraduationCapIcon,
+  browser: BrowserIcon,
+  link: LinkIcon,
 }
 
 export default function Icon({ icon }: { icon: IconName }) {

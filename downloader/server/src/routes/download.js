@@ -22,7 +22,7 @@ const router = Router();
  *   reresolve refreshes a stale cached cap so the SAME job re-runs; null when there is no ref.
  *   ref, a discovery row's, rides to a material upload as its `source`. `moodle`: the job reads `source: 'moodle'` (a
  *   course-list pick, or a pasted link auto proxies from the Moodle site); `inRun`: a section run owns the job.
- *   `media`: `'assignment'` for an assignment fetch, else null; a restart keeps it.
+ *   `via`: `'extension'` for the extension's routes, else null. `media`: `'assignment'` for an assignment fetch, else null; a restart keeps it.
  */
 export function startJob(
   downloader,
@@ -36,6 +36,7 @@ export function startJob(
     fromCache = false,
     reresolve = null,
     moodle = false,
+    via = null,
     inRun = false,
   },
 ) {
@@ -49,6 +50,7 @@ export function startJob(
       ref,
       fromCache,
       source: moodle ? 'moodle' : 'other',
+      via,
       inRun,
       restart: launch,
     });
@@ -100,6 +102,7 @@ function startFolderJob(res, downloader, input, fileName) {
       dest: 'folder',
       folder,
       fileName: stem,
+      via: 'extension',
       restart: launch,
     });
     runDownloadJob(downloader, input, { jobId, save: folderSaver(folder, stem), label: stem });
@@ -111,8 +114,8 @@ function startFolderJob(res, downloader, input, fileName) {
 
 // The extension reads `status`/`target` verbatim, so the public routes keep answering
 // with them alongside the job id.
-function startAndAnswer(res, downloader, input, { course, lecture, kind }) {
-  const jobId = startJob(downloader, input, { course, lecture, kind });
+function startAndAnswer(res, downloader, input, { course, lecture, kind, via }) {
+  const jobId = startJob(downloader, input, { course, lecture, kind, via });
   res.json({ status: 'Downloading in background...', target: `${course}/${lecture}`, jobId });
 }
 
@@ -121,7 +124,7 @@ function startAndAnswer(res, downloader, input, { course, lecture, kind }) {
 async function ensureThenStart(res, downloader, input, meta) {
   const failure = await ensureCourse(meta.course);
   if (failure) return res.status(502).json(failure);
-  startAndAnswer(res, downloader, input, meta);
+  startAndAnswer(res, downloader, input, { ...meta, via: 'extension' });
 }
 
 router.post('/download', async (req, res) => {

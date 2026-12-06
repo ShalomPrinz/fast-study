@@ -23,7 +23,7 @@ export interface TourStep {
 export const TOUR_SHOTS: TourShot[] = [
   {
     id: 'downloads',
-    alt: msg`The Downloads screen, with the University, Extension and Manual tabs`,
+    alt: msg`The Downloads screen, with the University site, Browser extension and Link or file tabs`,
   },
   { id: 'lecture', alt: msg`A finished lecture, showing its PDF summary` },
 ]

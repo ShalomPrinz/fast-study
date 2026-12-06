@@ -73,9 +73,20 @@
   font-size: var(--fs-row);
 }
 
-.manual-download-hint {
+.manual-download-hint,
+.manual-download-reason {
   grid-column: 1 / -1;
   text-align: center;
+}
+
+.manual-download-reason {
+  margin: 0;
+}
+
+.manual-download-intro {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--text-2);
 }
 
 .manual-download-jobs {

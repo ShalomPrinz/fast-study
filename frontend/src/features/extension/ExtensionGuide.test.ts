@@ -6,12 +6,17 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import ExtensionGuide from './ExtensionGuide'
 import { extensionsUrl } from './browsers'
+import type { SetupState } from './setupState'
 
 const EXTENSIONS_URL = extensionsUrl('chrome')
 
-function mount() {
+function mount(setup: SetupState = 'needed') {
   return render(
-    createElement(I18nProvider, { i18n }, createElement(ExtensionGuide, { browser: 'chrome' })),
+    createElement(
+      I18nProvider,
+      { i18n },
+      createElement(ExtensionGuide, { browser: 'chrome', onBrowser: vi.fn(), setup }),
+    ),
   )
 }
 
@@ -86,5 +91,24 @@ describe('ExtensionGuide', () => {
     await act(async () => fireEvent.click(address))
     await act(async () => fireEvent.click(folder))
     expect(writeText.mock.calls).toEqual([[EXTENSIONS_URL], ['/state/extension']])
+  })
+
+  it('renders nothing while the server is still being asked', () => {
+    const { container } = mount('checking')
+    expect(container.querySelectorAll('.extension-step')).toHaveLength(0)
+    expect(container.querySelector('.extension-fold')).toBeNull()
+  })
+
+  it('folds once connected and unfolds and hides on its button', () => {
+    const { container, getByText } = mount('connected')
+    expect(container.querySelectorAll('.extension-step')).toHaveLength(0)
+    expect(getByText('Extension connected')).toBeTruthy()
+    const show = getByText('Show guide')
+    expect(show.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(show)
+    expect(container.querySelectorAll('.extension-step')).toHaveLength(5)
+    expect(getByText('Hide guide').getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(getByText('Hide guide'))
+    expect(container.querySelectorAll('.extension-step')).toHaveLength(0)
   })
 })

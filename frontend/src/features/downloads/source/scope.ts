@@ -1,3 +1,5 @@
+import type { Media } from '@/services/autoDownloader'
+
 export type Scope = 'new' | 'all'
 
 export const SCOPE_KEY = 'fastStudyDownloadsScope'
@@ -23,5 +25,33 @@ export function writeScope(scope: Scope): void {
   }
 }
 
-// The media cards' storage key, shared with the All view's `ModeToggle`.
-export const MEDIA_KEY = 'fastStudyDownloadsMedia'
+export const MEDIA_FILTER_KEY = 'fastStudyDownloadsMediaFilter'
+
+const ALL_MEDIA: readonly Media[] = ['video', 'material', 'assignment', 'unknown']
+
+// The chosen media chips: every media unless a readable list says otherwise (an empty list is a real choice).
+export function storedMediaFilter(raw: string | null): Set<Media> {
+  try {
+    const parsed: unknown = JSON.parse(raw ?? 'null')
+    if (Array.isArray(parsed)) return new Set(ALL_MEDIA.filter((m) => parsed.includes(m)))
+  } catch {
+    // Unreadable: every media on.
+  }
+  return new Set(ALL_MEDIA)
+}
+
+export function readMediaFilter(): Set<Media> {
+  try {
+    return storedMediaFilter(localStorage.getItem(MEDIA_FILTER_KEY))
+  } catch {
+    return new Set(ALL_MEDIA)
+  }
+}
+
+export function writeMediaFilter(selected: ReadonlySet<Media>): void {
+  try {
+    localStorage.setItem(MEDIA_FILTER_KEY, JSON.stringify([...selected]))
+  } catch {
+    // Storage blocked: the choice lasts this visit only.
+  }
+}

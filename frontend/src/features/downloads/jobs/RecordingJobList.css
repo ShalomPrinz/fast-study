@@ -66,3 +66,11 @@
   font-size: var(--fs-fine);
   color: var(--text-3);
 }
+
+/* A lone running download's progress, on the row's title line beside Cancel. */
+.recording-status-text {
+  flex-shrink: 0;
+  font-size: var(--fs-meta);
+  color: var(--accent-ink);
+  white-space: nowrap;
+}

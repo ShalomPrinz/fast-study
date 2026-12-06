@@ -37,11 +37,12 @@ const api = {
       return result;
     },
   },
-  // Identifiers, never a path, go page -> main for a file; http(s) only for a link. Each resolves empty or rejects.
+  // Identifiers go page -> main for a file (`revealPath`'s select-only path is the one exception); http(s) only for a link. Each resolves empty or rejects.
   open: {
     file: action('faststudy:open-file'),
     fileWith: action('faststudy:open-file-with'),
     reveal: action('faststudy:open-reveal'),
+    revealPath: action('faststudy:open-reveal-path'),
     external: action('faststudy:open-external'),
   },
   // The OS folder dialog, raising the window first; resolves to an absolute path, or `null` on cancel.

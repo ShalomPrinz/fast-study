@@ -79,6 +79,8 @@ export interface DownloadJob {
   stalled: boolean
   // `moodle` for a university-list pick or a link resolved through the Moodle site; picks the stall wording.
   source: JobSource
+  // `extension` for a job the browser extension started (app or folder dest); absent from an older server.
+  via?: 'extension' | null
   // The protocol's failure fields on a terminal `error` job; null on `cancelled`, a status, not a failure (repo-root docs/ERROR-CODES.md).
   message: string | null
   code?: string | null
@@ -224,6 +226,24 @@ function subscribe(event: 'job:change' | 'run:change', onChange: () => void): ()
   return () => {
     es.removeEventListener('open', onChange)
     es.removeEventListener(event, onChange)
+    es.close()
+  }
+}
+
+// Whether the extension has ever called this server; the signal that its setup is done.
+export async function fetchExtensionSeen(): Promise<boolean> {
+  return (await downloadServer.get<{ seen: boolean }>('/extension')).seen
+}
+
+// `onSeen` fires once when the extension first calls in; `onOpen` on each (re)connect, when a missed
+// flip is re-read with `fetchExtensionSeen` (the server sends no initial event).
+export function subscribeExtensionSeen(onSeen: () => void, onOpen: () => void): () => void {
+  const es = new EventSource(withSecretParam(downloadServer.url('/events')))
+  es.addEventListener('open', onOpen)
+  es.addEventListener('extension:seen', onSeen)
+  return () => {
+    es.removeEventListener('open', onOpen)
+    es.removeEventListener('extension:seen', onSeen)
     es.close()
   }
 }

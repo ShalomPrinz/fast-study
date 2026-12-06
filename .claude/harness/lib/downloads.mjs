@@ -22,10 +22,14 @@ export async function pickCourse(page, course) {
 export async function loadRecordings(page, course) {
   await pickCourse(page, course);
   // ScopeControls.tsx renders the buttons `new`, then `all`; the text is localized, the order is not.
-  await page.locator('.downloads-scope-switch .mode-toggle-btn').nth(1).click();
+  // The loading skeleton draws the same classes as inert spans, so only the loaded panel's real buttons count.
+  const all =
+    '.recordings-panel:not([aria-busy="true"]) .downloads-scope-switch button.mode-toggle-btn:nth-child(2)';
+  await page.locator(all).click();
+  await page.locator(`${all}[aria-pressed="true"]`).waitFor();
 }
 
-/** Open the loaded list's segment (Videos, Materials, Unknown) holding `title`; → its card. */
+/** Find the card for `title`, switching on a media chip (Videos, Materials, Unknown) if it is off; → its card. */
 export async function showRecording(page, title) {
   const card = recordingCard(page, title);
   const shown = () =>
@@ -34,13 +38,22 @@ export async function showRecording(page, title) {
       () => false,
     );
   if (await shown()) return card;
-  for (const segment of await page
-    .locator('.recordings-panel .mode-toggle--cards .mode-toggle-btn')
-    .all()) {
-    await segment.click();
+  // Every selected media is listed at once; a chip left off hides its media, so switch those on.
+  for (const chip of await page.locator('.recordings-panel .downloads-chip').all()) {
+    if ((await chip.getAttribute('aria-pressed')) === 'true') continue;
+    await chip.click();
     if (await shown()) return card;
   }
   throw new Error(`no recording titled "${title}" in the loaded list`);
+}
+
+/** Unfold `card`'s target editor (the chip, or the pencil of a done row); a no-op when it is already open. */
+export async function openEditor(card) {
+  const input = card.locator('.recording-name-input');
+  if (await input.isVisible()) return card;
+  await card.locator('.recording-target, .recording-target-edit').click();
+  await input.waitFor();
+  return card;
 }
 
 /** Load `course`'s recordings and press Download on the row titled `title`; → its card. */

@@ -1,7 +1,7 @@
-// Downloads → University's New view on a course nothing is filed from: the first-load banner,
-// marking a row irrelevant and restoring it from All, then "Download selected" on a subset where
-// the dead link is auto-skipped.
-import { exactly, pickCourse, recordingCard, showRecording } from '../lib/downloads.mjs';
+// Downloads → University's New view on a course nothing is filed from: the first-load checked rows,
+// marking a row irrelevant ("Skip selected") and restoring it from All, then "Download N" on a
+// subset where the dead link is auto-skipped.
+import { pickCourse, recordingCard, showRecording } from '../lib/downloads.mjs';
 import { FAILURE_ROWS } from '../lib/env.mjs';
 import { restart } from '../lib/stack.mjs';
 import { expect, harness, reseed, reset, site, test } from './fixtures.mjs';
@@ -27,7 +27,7 @@ test.afterEach(async () => {
 });
 
 const scope = (page, name) =>
-  page.locator('.downloads-scope-switch .mode-toggle-btn', { hasText: exactly(name) });
+  page.locator('.downloads-scope-switch .mode-toggle-btn', { hasText: new RegExp(`^${name}`) });
 const newRow = (page, title) =>
   page.locator('.new-row').filter({ has: page.locator('.recording-title', { hasText: title }) });
 
@@ -50,17 +50,19 @@ test('mark a row irrelevant, restore it, then download a subset with the dead li
 }) => {
   await loadNew(page);
 
-  // First load: the banner offers one action.
-  const banner = page.locator('.new-banner');
-  await expect(banner).toBeVisible();
-  await expect(banner.getByRole('button')).toHaveText(['Skip all']);
+  // First load: every row starts checked.
+  await expect(page.locator('.new-bar')).toBeVisible();
+  const boxes = page.locator('.new-row-check');
+  const total = await boxes.count();
+  expect(total).toBeGreaterThan(0);
+  for (const box of await boxes.all()) await expect(box).toBeChecked();
+  await expect(page.locator('.new-bar')).toContainText(`${total} selected`);
   await expect(newRow(page, KEEP)).toBeVisible();
 
-  // Mark one row irrelevant: it leaves New, shows Skipped in All, and the banner goes.
+  // Mark one row irrelevant: it leaves New, shows Skipped in All.
   await selectOnly(page, [KEEP]);
-  await page.getByRole('button', { name: 'Mark selected as irrelevant' }).click();
+  await page.getByRole('button', { name: 'Skip selected' }).click();
   await expect(newRow(page, KEEP)).toHaveCount(0);
-  await expect(banner).toHaveCount(0);
   await scope(page, 'All').click();
   const card = await showRecording(page, KEEP);
   await expect(card.locator('.skipped-chip')).toHaveText('Skipped');
@@ -74,7 +76,7 @@ test('mark a row irrelevant, restore it, then download a subset with the dead li
   // Download a subset slowly: a row shows its downloading state, the good ones land, the dead one is skipped.
   await site({ downloadMs: 4000 });
   await selectOnly(page, SUBSET);
-  await page.getByRole('button', { name: 'Download selected (3)' }).click();
+  await page.getByRole('button', { name: 'Download 3' }).click();
   await expect(page.locator('.new-row .recording-card--downloading').first()).toBeVisible({
     timeout: 20_000,
   });
