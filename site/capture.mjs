@@ -22,7 +22,11 @@ import {
   waitFor,
   writeLecture,
 } from '../.claude/harness/showcase/capture.mjs';
-import { pickCourse, showRecording } from '../.claude/harness/lib/downloads.mjs';
+import {
+  loadRecordings,
+  openEditor as openTarget,
+  showRecording,
+} from '../.claude/harness/lib/downloads.mjs';
 
 const IMG = path.join(path.dirname(fileURLToPath(import.meta.url)), 'img');
 const SIZE = { width: 1280, height: 800 };
@@ -129,9 +133,9 @@ async function journey(page, open, shot, lectureRoute) {
   // Samples for the download's own bar (a curl download), so it shows time left, not "not enough data".
   await calibrate('download:curl', 470_000, 30);
   // Picking the course in the bar loads it; the panel opens on New, so switch to All, the per-card list.
-  await pickCourse(page, course);
-  await page.locator('.downloads-scope-switch .mode-toggle-btn').nth(1).click();
+  await loadRecordings(page, course);
   const row = await showRecording(page, JOURNEY.recording);
+  await openTarget(row);
   await row.locator('.recording-name-input').fill(lecture);
   await row.locator('.recording-download-btn').click();
   await page.waitForTimeout(4000);
@@ -147,7 +151,7 @@ async function journey(page, open, shot, lectureRoute) {
           return e;
       return document.scrollingElement;
     })(document.querySelector('.recordings-panel'));
-    const cards = document.querySelector('.recordings-panel .mode-toggle--cards');
+    const cards = document.querySelector('.recordings-panel .recording-playlist');
     // The document scroller's rect top is -scrollY, so its viewport top is 0.
     const scrollerTop =
       scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top;
