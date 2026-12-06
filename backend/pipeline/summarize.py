@@ -192,3 +192,15 @@ def _generate_sized(
     inline: list[tuple[str, list[str]]],
 ) -> str:
     return _generate(prompt, groups, code="assignment_generation_failed", inline=inline)
+
+
+@timed_pipeline("assignment_file_text")
+def transcribe_assignment_file(path: Path, mime: str) -> str:
+    """Transcribe one assignment file to Markdown (questions verbatim, math in LaTeX, figures in words)."""
+
+    prompt = resource_path(
+        "assets", "instructions", "assignment_file_text.md"
+    ).read_text(encoding="utf-8")
+    return _generate(
+        prompt, [(ASSIGNMENT_FILES_MARKER, [(path, mime)])], code="file_text_failed"
+    )

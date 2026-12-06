@@ -129,6 +129,9 @@ const MESSAGES: Record<string, MessageDescriptor> = {
   }),
   // Gemini's own error text rides in `detail`.
   assignment_generation_failed: msg({ message: "Gemini couldn't write this document." }),
+  // Gemini's own error text rides in `detail`.
+  file_text_failed: msg({ message: "Gemini couldn't read this assignment file." }),
+  file_text_unreadable: msg({ message: 'The file "{file}" has no text that can be read.' }),
   drive_upload_failed: msg({ message: 'Uploading to Google Drive failed.' }),
   // A token refresh that never reached Google; the transport's own text rides in `detail`.
   drive_unreachable: msg({ message: "Couldn't reach Google Drive." }),

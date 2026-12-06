@@ -163,9 +163,9 @@ describe('chosenSummaries and docInputs', () => {
   it('counts switched-on supported files and chosen summaries, and sums their bytes', () => {
     const a = asg({
       files: [
-        { name: 'a.pdf', size: 1000, mtime: 1, attach: true },
-        { name: 'b.pdf', size: 500, mtime: 1, attach: false },
-        { name: 'c.zip', size: 700, mtime: 1, attach: true },
+        { name: 'a.pdf', size: 1000, mtime: 1, attach: true, text_mtime: null },
+        { name: 'b.pdf', size: 500, mtime: 1, attach: false, text_mtime: null },
+        { name: 'c.zip', size: 700, mtime: 1, attach: true, text_mtime: null },
       ],
       lectures: [{ name: 'L1', kind: 'lecture' }],
     })

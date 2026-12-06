@@ -80,6 +80,8 @@ export type AssignmentFile = {
   source?: string
   // Whether the file goes to Gemini when a doc is generated; true unless the user switched it off.
   attach: boolean
+  // When its Markdown transcription was written; null while there is none (a file from before the feature never gets one).
+  text_mtime: number | null
 }
 
 export type AssignmentDocName = 'intuition' | 'solution'
@@ -122,7 +124,7 @@ export type Step = 'audio' | 'transcribe' | 'summarize' | 'pdf' | 'drive'
 // The runner also runs assignments, keyed by name in the lecture slot; they are never queued.
 export type RunKind = Kind | 'assignment'
 // What `/status` keys and in-flight entries can name: a merged-PDF run and a merge's summary run are course-level, so they are not a `RunKind`.
-export type StatusKind = RunKind | 'merged' | 'merged_summary'
+export type StatusKind = RunKind | 'merged' | 'merged_summary' | 'assignment_file'
 export type AssignmentStep = 'intuition' | 'solution' | 'intuition_pdf' | 'solution_pdf'
 
 export interface CourseSummary {
@@ -137,6 +139,7 @@ export type TimingOperation =
   | 'summarize_materials'
   | 'assignment_intuition'
   | 'assignment_solution'
+  | 'assignment_file_text'
   | 'merge_pdf'
   | 'merged_summarize'
   | DownloadOperation
@@ -178,6 +181,8 @@ export interface InFlightEntry {
   // Merged-summary runs only: the chain's step ids (`drive` absent when Drive is off) and the timing operation the current step is sized by.
   steps?: string[]
   operation?: TimingOperation | null
+  // `assignment_file` runs only: the file being transcribed (the assignment's name is in `lecture`).
+  file?: string
 }
 
 // How far an entry's trigger may take it: `full` is every remaining step, `audio` stops at audio.mp3.

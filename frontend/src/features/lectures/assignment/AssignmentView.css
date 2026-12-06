@@ -57,8 +57,8 @@
 
 .assignment-file {
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
+  flex-direction: column;
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-5);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
@@ -67,17 +67,42 @@
   font-size: var(--fs-meta);
 }
 
-.assignment-file > svg {
+.assignment-file-head,
+.assignment-file-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.assignment-file-head > svg {
   color: var(--text-4);
   flex-shrink: 0;
 }
 
-/* The name takes the row's slack, so the size and the actions sit at the inline-end. */
+/* The name takes the line's slack (it ellipsizes; the full name is in its tooltip). */
 .assignment-file .material-chip-name {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   text-align: start;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assignment-file-head > :not(.material-chip-name) {
+  flex-shrink: 0;
+}
+
+/* Line 2 aligns under the name: the file icon (13px) plus the line's gap. */
+.assignment-file-actions {
+  padding-inline-start: calc(13px + var(--space-4));
+}
+
+/* "Show in folder" sits at the inline-end of line 2 whatever else it holds. */
+.assignment-file-actions > :last-child {
+  margin-inline-start: auto;
+  flex-shrink: 0;
 }
 
 .assignment-file-size {
@@ -86,6 +111,30 @@
 }
 
 .btn.assignment-file-reveal {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--fs-fine);
+}
+
+.assignment-file-text {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-4);
+}
+
+.assignment-file-text--ready {
+  color: var(--success);
+}
+
+.assignment-file-text--failed {
+  color: var(--danger);
+}
+
+.assignment-file-progress {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.btn.assignment-file-extract {
   padding: var(--space-2) var(--space-4);
   font-size: var(--fs-fine);
 }

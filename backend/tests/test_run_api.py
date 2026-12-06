@@ -554,3 +554,36 @@ class TestMergedRoute:
     def test_a_bad_part_kind_is_a_422(self):
         body = {"title": "T", "parts": [{"name": "x", "kind": "assignment"}]}
         assert client.post("/courses/C/merged", json=body).status_code == 422
+
+
+class TestTranscribeAssignmentFile:
+    URL = "/courses/C/assignments/A1/files/hw.pdf/transcribe"
+
+    def test_starts_a_run(self):
+        with (
+            patch.object(backend_main.assignment_text, "request", return_value=None),
+            patch.object(
+                backend_main.assignment_text, "try_start", return_value="started"
+            ) as start,
+        ):
+            response = client.post(self.URL + "?force=true")
+        assert response.json() == {"status": "started"}
+        start.assert_called_once_with("C", "A1", "hw.pdf")
+
+    def test_a_skipped_file_starts_nothing(self):
+        with (
+            patch.object(
+                backend_main.assignment_text, "request", return_value="skipped"
+            ),
+            patch.object(backend_main.assignment_text, "try_start") as start,
+        ):
+            response = client.post(self.URL)
+        assert response.json() == {"status": "skipped"}
+        start.assert_not_called()
+
+    def test_a_gone_file_is_a_404(self):
+        err = DbClientError("gone", "file_not_found", file="hw.pdf")
+        with patch.object(backend_main.assignment_text, "request", side_effect=err):
+            response = client.post(self.URL)
+        assert response.status_code == 404
+        assert response.json()["code"] == "file_not_found"

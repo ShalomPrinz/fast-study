@@ -523,3 +523,54 @@ def test_empty_folder_seed_persists_v2(client, data_root):
     assert json.loads(manifest.read_text()) == {"v": 2, "files": {}}
     (d / "later.pdf").write_bytes(b"1")
     assert _names(client) == []
+
+
+def test_file_text_round_trip_listing_and_refusals(client, asg):
+    T = f"{A}/files/ex1.pdf/text"
+    assert client.get(T).status_code == 404
+    assert client.get(T).json()["code"] == "file_not_found"
+    assert _entry(client)["files"][0]["text_mtime"] is None
+    assert client.put(T, content="# שאלה $x^2$".encode()).status_code == 204
+    assert client.get(T).json() == {"content": "# שאלה $x^2$"}
+    f = _entry(client)["files"][0]
+    assert isinstance(f["text_mtime"], float)
+    assert (asg / ".generated" / "file_text" / "ex1.pdf.md").is_file()
+    # never a row, never a doc
+    assert [x["name"] for x in _entry(client)["files"]] == ["ex1.pdf"]
+    assert _entry(client)["docs"] == {"intuition": None, "solution": None}
+    r = client.put(f"{A}/files/nope.pdf/text", content=b"x")
+    assert (r.status_code, r.json()["code"]) == (404, "file_not_found")
+    assert not (asg / ".generated" / "file_text" / "nope.pdf.md").exists()
+    assert (
+        client.put(f"{A}/files/.assignment_files.json/text", content=b"x").status_code
+        == 400
+    )
+    assert (
+        client.put(f"{A}/files/.assignment_files.json/text", content=b"x").json()[
+            "code"
+        ]
+        == "unsafe_path_segment"
+    )
+
+
+def test_file_text_missing_assignment_not_created(client, data_root):
+    r = client.put("/courses/Algo/assignments/ghost/files/a.pdf/text", content=b"x")
+    assert (r.status_code, r.json()["code"]) == (404, "lecture_not_found")
+    assert not (data_root / "Algo" / "Assignments" / "ghost").exists()
+
+
+def test_new_upload_drops_stale_text(client, asg):
+    T = f"{A}/files/ex1.pdf/text"
+    client.put(T, content=b"old")
+    (asg / "ex1.pdf").unlink()
+    assert _post(client, name="t", filename="ex1.pdf").status_code == 200
+    assert client.get(T).status_code == 404
+
+
+def test_file_text_put_notifies(client, asg, monkeypatch):
+    import database_main
+
+    hits = []
+    monkeypatch.setattr(database_main, "broadcast_notify", lambda *t: hits.append(t))
+    client.put(f"{A}/files/ex1.pdf/text", content=b"x")
+    assert hits == [("tree",)]

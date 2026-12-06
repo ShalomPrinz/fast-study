@@ -19,7 +19,7 @@ Read the relevant doc before changing that area, and update it in the same pass 
 
 ## Layout
 
-Fonts in `assets/fonts/` are bundled — never assume a system install; the render copies them into its build dir rather than pointing at them ([docs/PDF.md](docs/PDF.md)). Hebrew prompts live in `assets/instructions/` (`summarize.md`, `summarize_materials.md` for a lecture with materials but no video, `summarize_figures.md` appended only when `SUMMARY_FIGURES` is on, `figure_boxes.md` for the figure box call, `overview/{slug}.md`, `assignment_{intuition,solution}.md`); edit the file, no code change. With the setting on, PDF and PPTX materials also yield cropped graphs in the summary ([docs/PIPELINE.md](docs/PIPELINE.md#summary-figures)); `pypdfium2` and `Pillow` do the rendering and cropping.
+Fonts in `assets/fonts/` are bundled — never assume a system install; the render copies them into its build dir rather than pointing at them ([docs/PDF.md](docs/PDF.md)). Hebrew prompts live in `assets/instructions/` (`summarize.md`, `summarize_materials.md` for a lecture with materials but no video, `summarize_figures.md` appended only when `SUMMARY_FIGURES` is on, `figure_boxes.md` for the figure box call, `overview/{slug}.md`, `assignment_{intuition,solution,file_text}.md`); edit the file, no code change. With the setting on, PDF and PPTX materials also yield cropped graphs in the summary ([docs/PIPELINE.md](docs/PIPELINE.md#summary-figures)); `pypdfium2` and `Pillow` do the rendering and cropping.
 
 ## Lecture files
 

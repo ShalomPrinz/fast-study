@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import NamedTuple, Optional
 
 import sentry_sdk
+from course import assignment_text
 from course import merged as course_merged
 from course import merged_summary as course_merged_summary
 from course import runner as course_runner
@@ -228,11 +229,13 @@ def get_status() -> dict:
             *_in_flight.values(),
             *course_merged.in_flight(),
             *course_merged_summary.in_flight(),
+            *assignment_text.in_flight(),
         ],
         "errors": {
             **_errors,
             **course_merged.errors(),
             **course_merged_summary.errors(),
+            **assignment_text.errors(),
         },
         "queue": [entry._asdict() for entry in _queue],
         "overview_running": course_runner.active_courses(),
@@ -286,12 +289,14 @@ async def _prune() -> None:
         not _errors
         and not course_merged.errors()
         and not course_merged_summary.errors()
+        and not assignment_text.errors()
     ):
         return
     # A record written while the tree is fetched postdates it, so only earlier ones may go.
     before = dict(_errors)
     merged_before = course_merged.errors()
     summary_before = course_merged_summary.errors()
+    text_before = assignment_text.errors()
     try:
         tree = await asyncio.to_thread(db_client.get_tree)
     except Exception:
@@ -306,6 +311,12 @@ async def _prune() -> None:
         for c in tree
         for a in c.get("assignments") or []
     }
+    live_files = {
+        (c["name"], a["name"], f["name"])
+        for c in tree
+        for a in c.get("assignments") or []
+        for f in a.get("files") or []
+    }
     removed = False
     for skey, record in before.items():
         if skey not in live and skey not in _in_flight and _errors.get(skey) is record:
@@ -316,6 +327,8 @@ async def _prune() -> None:
     if course_merged.prune_errors(merged_before, live_courses):
         removed = True
     if course_merged_summary.prune_errors(summary_before, live_courses):
+        removed = True
+    if assignment_text.prune_errors(text_before, live_files):
         removed = True
     if removed:
         db_client.notify("runner")

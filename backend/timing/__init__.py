@@ -17,7 +17,9 @@ DOWNLOAD_OPERATIONS = frozenset(
     {"download:curl", "download:ytdlp", "download:material"}
 )
 
-ASSIGNMENT_OPERATIONS = frozenset({"assignment_intuition", "assignment_solution"})
+ASSIGNMENT_OPERATIONS = frozenset(
+    {"assignment_intuition", "assignment_solution", "assignment_file_text"}
+)
 
 # The merged PDF run (sized by its summed input bytes) and a merge's Gemini summary (sized by its Markdown bytes).
 MERGE_OPERATIONS = frozenset({"merge_pdf", "merged_summarize"})

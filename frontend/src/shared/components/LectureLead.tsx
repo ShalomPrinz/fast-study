@@ -27,3 +27,17 @@ export function MergedSummaryLead({ course, name }: { course: string; name: stri
   const { t } = useLingui()
   return <>{t`${course} · merged summary ${name}`}</>
 }
+
+// A transcribed assignment file's toast lead: the file, then its assignment.
+export function AssignmentFileLead({
+  course,
+  assignment,
+  file,
+}: {
+  course: string
+  assignment: string
+  file: string
+}) {
+  const { t } = useLingui()
+  return <>{t`${course} · assignment ${assignment} · file ${file}`}</>
+}

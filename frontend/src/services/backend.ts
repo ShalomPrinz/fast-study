@@ -30,6 +30,7 @@ import {
   overviewGenerateQuery,
   mergedBase,
   retryPath,
+  assignmentFileTranscribePath,
   retryNowPath,
   overviewRetryNowPath,
   overviewRetryPath,
@@ -59,6 +60,19 @@ export async function runFigures(
 ): Promise<RunInitResult> {
   return backend.post<RunInitResult>(
     `${lectureBase(course, lecture)}/run/figures${kindQuery(kind)}`,
+  )
+}
+
+// Gets one assignment file's text: a PDF starts a Gemini run (`force` re-runs it whatever its state), other types
+// are converted inline (`done`); the status refresh shows the rest.
+export async function transcribeAssignmentFile(
+  course: string,
+  assignment: string,
+  file: string,
+  force?: boolean,
+): Promise<{ status: 'started' | 'busy' | 'skipped' | 'done' }> {
+  return backend.post(
+    assignmentFileTranscribePath(course, assignment, file) + (force ? '?force=true' : ''),
   )
 }
 
@@ -139,6 +153,7 @@ interface RawInFlightEntry {
   size?: number | null
   steps?: string[]
   operation?: TimingOperation | null
+  file?: string
 }
 
 interface RawRunnerStatus {
@@ -168,6 +183,7 @@ function normalizeRunner(raw: RawRunnerStatus): RunnerStatus {
       size: e.size ?? null,
       steps: e.steps,
       operation: e.operation ?? null,
+      file: e.file,
     })),
     queue: raw.queue ?? [],
     notices: normalizeNotices(raw.notices),

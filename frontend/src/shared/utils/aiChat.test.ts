@@ -58,6 +58,7 @@ describe('assignmentClipboardText', () => {
     prompt: 'P',
     course: 'C',
     assignment: 'HW "1"',
+    files: [],
     lectures: [],
     intuition: null,
     solution: null,
@@ -73,6 +74,18 @@ describe('assignmentClipboardText', () => {
       }),
     ).toBe(
       'P\n\n<assignment course="C" title="HW \'1\'">\n<lecture kind="recitation" title="R 4">\nsum\n</lecture>\n<intuition_guide>\nhints\n</intuition_guide>\n<solution>\nanswers\n</solution>\n</assignment>',
+    )
+  })
+
+  it('puts each file transcription first, inside the assignment tag', () => {
+    expect(
+      assignmentClipboardText({
+        ...base,
+        files: [{ name: 'hw "1".pdf', text: 'Q1' }],
+        lectures: [{ kind: 'lecture', title: 'L', summary: 's' }],
+      }),
+    ).toBe(
+      'P\n\n<assignment course="C" title="HW \'1\'">\n<assignment_file name="hw \'1\'.pdf">\nQ1\n</assignment_file>\n<lecture kind="lecture" title="L">\ns\n</lecture>\n</assignment>',
     )
   })
 

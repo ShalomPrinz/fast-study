@@ -44,6 +44,11 @@ describe('headerState', () => {
     expect(headerState(status(false, [entry, merged]))).toEqual({ kind: 'manual', count: 1 })
   })
 
+  it('ignores a file transcription: not a pipeline run, so the header stays idle', () => {
+    const transcribe: InFlightEntry = { ...entry, kind: 'assignment_file', file: 'a.pdf' }
+    expect(headerState(status(false, [transcribe]))).toEqual({ kind: 'idle' })
+  })
+
   it('reports the sweep position, capped at total', () => {
     expect(headerState(status(true, [entry], 1, 3))).toEqual({
       kind: 'sweep',

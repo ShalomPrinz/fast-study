@@ -4,7 +4,7 @@ import { Readable } from 'node:stream';
 import { DATABASE_URL, VIDEO_FILENAME, MATERIAL_TEMP_FILENAME } from '../config.js';
 import { emitLog, emitError } from '../progress.js';
 import { peerHeaders } from '@faststudy/runtime';
-import { reportVideoArrived } from './backend.js';
+import { reportVideoArrived, requestAssignmentTranscription } from './backend.js';
 
 // All DATABASE_URL I/O lives here. Contract details (video PUT wipes derived
 // artifacts vs appending /materials, /tree reshape, notify) in docs/DATABASE.md.
@@ -148,7 +148,7 @@ export function assignmentFilesUrl(course, assignment, source = null, filename =
 
 // Stream the temp file to `url`, removing the temp dir either way. Never throws: null on
 // success, else the job's failure. `where` names the destination in the log.
-async function postTempFile(url, tempDir, tool, where) {
+async function postTempFile(url, tempDir, tool, where, onStored = null) {
   const file = path.join(tempDir, MATERIAL_TEMP_FILENAME);
   try {
     // duplex: 'half' is required when a fetch body is a stream (undici).
@@ -169,6 +169,7 @@ async function postTempFile(url, tempDir, tool, where) {
     }
     emitLog(`✅ Uploaded ${body?.name} to database (${where})`);
     notifyFrontend(['tree']);
+    onStored?.(body);
     return null;
   } catch (err) {
     // undici's message is a bare "fetch failed"; the cause (a missing file, a reset) is the reason.
@@ -206,7 +207,14 @@ export function uploadAssignmentFile(
   filename = null,
 ) {
   const url = assignmentFilesUrl(course, assignment, source, filename);
-  return postTempFile(url, tempDir, tool, `${course}/Assignments/${assignment}`);
+  // The database answers the effective {assignment, name}, which can differ from what was asked.
+  return postTempFile(url, tempDir, tool, `${course}/Assignments/${assignment}`, (stored) =>
+    requestAssignmentTranscription(
+      course,
+      stored?.assignment ?? assignment,
+      stored?.name ?? filename,
+    ),
+  );
 }
 
 // Forward already-fetched bytes (a PDF unless `filename`/`contentType` say otherwise) to /materials. Throws on a network error (route → 500);
