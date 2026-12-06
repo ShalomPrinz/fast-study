@@ -348,6 +348,19 @@ def put_assignment_doc(
     _raise_for_status(r)
 
 
+def put_assignment_file_text(
+    course: str, name: str, filename: str, content: str
+) -> None:
+    """Store the file's Markdown transcription; the database broadcasts `tree` itself."""
+
+    r = _request(
+        "PUT",
+        f"{_assignment_url(course, name)}/files/{_q(filename)}/text",
+        data=content.encode("utf-8"),
+    )
+    _raise_for_status(r)
+
+
 def _generated_url(course: str, name: str, filename: str) -> str:
     return f"{_assignment_url(course, name)}/generated/{_q(filename)}"
 

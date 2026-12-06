@@ -157,6 +157,8 @@ failures it was given, so a refusal the user can act on is caught by the route i
 | `pipeline/summarize.py`                 | `summarization_failed`      | `detail`                        | user  |
 | `pipeline/summary_figures.py` box call  | `figure_boxes_failed`       | `detail`                        | user  |
 | `pipeline/summarize.py` `generate_assignment_doc` | `assignment_generation_failed` | `detail`     | user  |
+| `pipeline/summarize.py` `transcribe_assignment_file` | `file_text_failed` | `detail`     | user  |
+| `course/assignment_text.py`             | `file_text_unreadable`      | `file`                          | user  |
 | `pipeline/to_pdf.py`                    | `pdf_tool_timeout`          | `tool`, `seconds`               | user  |
 | `pipeline/to_pdf.py`                    | `pdf_pandoc_failed`         | `detail`                        | user  |
 | `pipeline/to_pdf.py`                    | `pdf_engine_no_output`      | `detail`                        | user  |

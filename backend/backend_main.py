@@ -8,9 +8,9 @@ from typing import Literal
 import runtime
 import sentry_policy
 import sentry_sdk
+from course import assignment_text, overview
 from course import merged as course_merged
 from course import merged_summary as course_merged_summary
-from course import overview
 from course import runner as course_runner
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -292,6 +292,40 @@ async def run_assignment_step(
     }
 
 
+@app.post("/courses/{course}/assignments/{assignment}/files/{file}/transcribe")
+async def transcribe_assignment_file(
+    course: str, assignment: str, file: str, force: bool = Query(False)
+):
+    """Start (or restart) one file's Markdown transcription. `skipped` when its switch is off, its type
+    is unsupported, or it has a transcription and `force` is off. Docs: PIPELINE.md#file-transcription."""
+
+    try:
+        skipped = await asyncio.to_thread(
+            assignment_text.check, course, assignment, file, force=force
+        )
+    except db_client.DbClientError as e:
+        if e.code not in ("lecture_not_found", "file_not_found"):
+            raise
+        return _error(failure(str(e), e.code, **e.params), 404)
+    return {"status": skipped or assignment_text.try_start(course, assignment, file)}
+
+
+@app.delete("/courses/{course}/assignments/{assignment}/files/{file}/transcribe/retry")
+async def assignment_text_cancel_retry(course: str, assignment: str, file: str):
+    """Cancel a file transcription's waiting auto retry; its error stays. `cancelled` is false when none waited."""
+
+    return {"cancelled": assignment_text.cancel_retry(course, assignment, file)}
+
+
+@app.post(
+    "/courses/{course}/assignments/{assignment}/files/{file}/transcribe/retry/now"
+)
+async def assignment_text_retry_now(course: str, assignment: str, file: str):
+    """Fire a file transcription's waiting auto retry now. `fired` is false when none waited."""
+
+    return {"fired": assignment_text.run_retry_now(course, assignment, file)}
+
+
 @app.post("/courses/{course}/merged")
 async def merge_pdfs(course: str, body: course_merged.MergeRequest):
     """Join the chosen parts' summary.pdf under one title. Refusals and the run: docs/PIPELINE.md#merged-pdf."""
@@ -570,6 +604,7 @@ async def config_update(update: ConfigUpdate):
         runner.cancel_all_retries()
         course_runner.cancel_all_retries()
         course_merged_summary.cancel_all_retries()
+        assignment_text.cancel_all_retries()
     return {"status": "ok", "applied": applied}
 
 
