@@ -871,7 +871,7 @@ msgstr "זמין אחרי יצירת הסיכום."
 
 #: src/features/lectures/editor/DocEditor.tsx:283
 #: src/features/lectures/sidebar/CourseList.tsx:24
-#: src/features/tour/TourCallout.tsx:81
+#: src/features/tour/TourCallout.tsx:96
 msgid "Back"
 msgstr "חזרה"
 
@@ -1275,7 +1275,7 @@ msgstr "מתחבר…"
 msgid "Contact"
 msgstr "יצירת קשר"
 
-#: src/features/tour/TourCallout.tsx:85
+#: src/features/tour/TourCallout.tsx:100
 msgid "Continue"
 msgstr "המשך"
 
@@ -1638,7 +1638,7 @@ msgid "Do nothing — I'll start runs myself"
 msgstr "לא לעשות דבר — אתחיל הרצות בעצמי"
 
 #: src/features/lectures/study/StudyDoneButton.tsx:74
-#: src/features/tour/TourCallout.tsx:85
+#: src/features/tour/TourCallout.tsx:100
 msgid "Done"
 msgstr "סיימתי"
 
