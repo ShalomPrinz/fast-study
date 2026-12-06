@@ -129,8 +129,13 @@
   color: var(--danger);
 }
 
+/* The bar takes a full line of its own; the Show in folder button wraps beneath it. */
+.assignment-file-actions:has(> .assignment-file-progress) {
+  flex-wrap: wrap;
+}
+
 .assignment-file-progress {
-  flex: 1 1 0;
+  flex: 1 1 100%;
   min-width: 0;
 }
 
