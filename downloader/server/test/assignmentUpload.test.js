@@ -30,6 +30,15 @@ const { toRun } = await import('../src/routes/downloadItem.js');
 const { startJob } = await import('../src/routes/download.js');
 const { listJobs } = await import('../src/jobs.js');
 
+// The upload fires its transcribe request without awaiting it; a test drains it so it cannot land in the next test.
+async function transcribeCall(course) {
+  const want = `/courses/${encodeURIComponent(course)}/assignments/`;
+  const find = () =>
+    calls.find((c) => c.url.pathname.startsWith(want) && c.url.pathname.endsWith('/transcribe'));
+  for (let i = 0; i < 500 && !find(); i++) await new Promise((r) => setTimeout(r, 10));
+  return find();
+}
+
 const REF = 'eyJ0aXRsZSI6IkwxIn0-_+/=';
 
 test('assignmentFilesUrl encodes course, assignment, filename and source', () => {
@@ -56,6 +65,7 @@ test('uploadAssignmentFile posts to the assignment-files route', async () => {
     await new Promise((r) => setTimeout(r, 10));
   const notify = calls.find((c) => c.url.pathname === '/notify');
   assert.deepEqual(JSON.parse(notify.body), { topics: ['tree'] });
+  await transcribeCall('C');
 });
 
 test('toRun picks the assignment fetcher only for media assignment', () => {
@@ -86,6 +96,7 @@ test('an assignment job uploads to the assignment route and calls no backend pip
   for (let i = 0; i < 500 && listJobs().find((j) => j.id === id)?.status !== 'done'; i++)
     await new Promise((r) => setTimeout(r, 10));
   assert.equal(listJobs().find((j) => j.id === id)?.status, 'done');
+  await transcribeCall('C');
   const paths = calls.map((c) => c.url.pathname);
   assert.ok(paths.includes('/courses/C/assignments/A/files'));
   assert.ok(!paths.some((p) => p.includes('video-arrived') || p.includes('/materials')));
@@ -105,9 +116,7 @@ test('a stored assignment file is sent for transcription under the effective nam
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fast-study-asg-'));
   fs.writeFileSync(path.join(dir, 'material.bin'), 'x');
   assert.equal(await uploadAssignmentFile(dir, 'C d', 'A', 'fetch', null, 'f.pdf'), null);
-  for (let i = 0; i < 200 && !calls.some((c) => c.url.pathname.endsWith('/transcribe')); i++)
-    await new Promise((r) => setTimeout(r, 10));
-  const t = calls.find((c) => c.url.pathname.endsWith('/transcribe'));
+  const t = await transcribeCall('C d');
   assert.equal(t.method, 'POST');
   assert.equal(t.url.pathname, '/courses/C%20d/assignments/A/files/f.pdf/transcribe');
 });
