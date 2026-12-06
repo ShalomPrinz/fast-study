@@ -124,7 +124,7 @@ const PlaylistGroup = memo(function PlaylistGroup({
 export default PlaylistGroup
 
 // Owns the edits subscription for the "in course" count, so typing re-renders this wrapper only;
-// the memoized GroupHeader gets the same props and bails unless the count itself changes.
+// the rest of the group does not re-render with it.
 function CountedHeader({
   items,
   course,

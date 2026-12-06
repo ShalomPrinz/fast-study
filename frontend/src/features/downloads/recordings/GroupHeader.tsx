@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import Tooltip from '@/shared/components/Tooltip'
 import Chevron from '@/shared/components/Chevron'
@@ -23,7 +23,7 @@ interface Props {
 
 // A collapsible group's heading line — a section's or a playlist's: caret, bold title and count, with
 // the whole line as the toggle except the run button that follows.
-const GroupHeader = memo(function GroupHeader({
+export default function GroupHeader({
   scope,
   title,
   count,
@@ -71,6 +71,4 @@ const GroupHeader = memo(function GroupHeader({
       {children}
     </div>
   )
-})
-
-export default GroupHeader
+}
