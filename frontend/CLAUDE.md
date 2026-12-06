@@ -60,6 +60,7 @@ There are no sub-services under `frontend/` — this is the only CLAUDE.md.
 - `shared/` and `services/` never import from `features/` (`eslint.config.js`); a module a second other feature needs moves to `shared/`.
 - UI lives in components, not contexts or hooks — those expose state and callbacks only.
 - Import via `@/` (`src/*`, set in `tsconfig.json` and `vite.config.ts`) for anything outside the current
+- An empty or no-results state is always an `EmptyCard` (`shared/components/EmptyCard.tsx`), never a bare string.
   directory; siblings may be relative.
 - Tests assert decisions, never markup, CSS or translated copy; a UI-state bug fix moves the deciding
   logic into a pure function and tests it in the same change ([docs/TESTING.md](docs/TESTING.md)).

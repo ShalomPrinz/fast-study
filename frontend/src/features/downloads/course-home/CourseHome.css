@@ -26,11 +26,6 @@
   flex: 1 1 auto;
 }
 
-.course-home-none {
-  margin: 0;
-  color: var(--text-2);
-}
-
 .course-home-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -345,7 +345,7 @@ msgstr "{input} was removed"
 msgid "{kind, select, recitation {{part, select, text {The recitation \"{name}\" has no summary text to merge.} other {The recitation \"{name}\" has no summary PDF to merge.}}} other {{part, select, text {The lecture \"{name}\" has no summary text to merge.} other {The lecture \"{name}\" has no summary PDF to merge.}}}}"
 msgstr "{kind, select, recitation {{part, select, text {The recitation \"{name}\" has no summary text to merge.} other {The recitation \"{name}\" has no summary PDF to merge.}}} other {{part, select, text {The lecture \"{name}\" has no summary text to merge.} other {The lecture \"{name}\" has no summary PDF to merge.}}}}"
 
-#: src/features/downloads/course-home/CourseHome.tsx:101
+#: src/features/downloads/course-home/CourseHome.tsx:102
 msgid "{l, plural, one {# lecture} other {# lectures}}"
 msgstr "{l, plural, one {# lecture} other {# lectures}}"
 
@@ -475,7 +475,7 @@ msgstr "{provider, select, gemini {The Gemini API key is not set. Add it in Sett
 msgid "{provider, select, gemini {The Gemini API key was rejected. Check it in Settings.} groq {The Groq API key was rejected. Check it in Settings.} other {The {provider} API key was rejected. Check it in Settings.}}"
 msgstr "{provider, select, gemini {The Gemini API key was rejected. Check it in Settings.} groq {The Groq API key was rejected. Check it in Settings.} other {The {provider} API key was rejected. Check it in Settings.}}"
 
-#: src/features/downloads/course-home/CourseHome.tsx:103
+#: src/features/downloads/course-home/CourseHome.tsx:104
 msgid "{r, plural, one {# recitation} other {# recitations}}"
 msgstr "{r, plural, one {# recitation} other {# recitations}}"
 
@@ -555,8 +555,8 @@ msgstr "{upstreamFailed, plural, one {# download failed: {upstreamBecause}} othe
 msgid "{url} no longer exists. Check the course page for a new link."
 msgstr "{url} no longer exists. Check the course page for a new link."
 
-#: src/features/downloads/course-home/CourseHome.tsx:36
-#: src/features/downloads/course-home/CourseHome.tsx:68
+#: src/features/downloads/course-home/CourseHome.tsx:37
+#: src/features/downloads/course-home/CourseHome.tsx:69
 #: src/features/downloads/source/CourseSourceBar.tsx:85
 msgid "+ Add course"
 msgstr "+ Add course"
@@ -2052,8 +2052,8 @@ msgstr "Fill in the required fields first"
 msgid "Filter by name"
 msgstr "Filter by name"
 
-#: src/features/downloads/course-home/CourseHome.tsx:63
 #: src/features/downloads/course-home/CourseHome.tsx:64
+#: src/features/downloads/course-home/CourseHome.tsx:65
 msgid "Filter courses…"
 msgstr "Filter courses…"
 
@@ -2651,11 +2651,11 @@ msgstr "No Chrome or Edge was found on this computer. Install Chrome and try aga
 msgid "No Chrome window is waiting on a captcha anymore."
 msgstr "No Chrome window is waiting on a captcha anymore."
 
-#: src/features/downloads/course-home/CourseHome.tsx:73
+#: src/features/downloads/course-home/CourseHome.tsx:74
 msgid "No course matches this filter."
 msgstr "No course matches this filter."
 
-#: src/features/downloads/course-home/CourseHome.tsx:44
+#: src/features/downloads/course-home/CourseHome.tsx:45
 msgid "No courses yet"
 msgstr "No courses yet"
 
@@ -2711,7 +2711,7 @@ msgstr "no material found"
 msgid "no material will be sent"
 msgstr "no material will be sent"
 
-#: src/features/downloads/course-home/CourseHome.tsx:112
+#: src/features/downloads/course-home/CourseHome.tsx:113
 msgid "No Moodle source yet"
 msgstr "No Moodle source yet"
 
@@ -3103,7 +3103,7 @@ msgstr "PDF is older than this summary"
 msgid "PDF rendered with warnings"
 msgstr "PDF rendered with warnings"
 
-#: src/features/downloads/course-home/CourseHome.tsx:56
+#: src/features/downloads/course-home/CourseHome.tsx:57
 msgid "Pick a course to see its recordings"
 msgstr "Pick a course to see its recordings"
 
@@ -3593,7 +3593,7 @@ msgstr "Server is responding slowly. Restart could help."
 msgid "session expired"
 msgstr "session expired"
 
-#: src/features/downloads/course-home/CourseHome.tsx:115
+#: src/features/downloads/course-home/CourseHome.tsx:116
 msgid "Set source →"
 msgstr "Set source →"
 

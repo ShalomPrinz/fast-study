@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
+import EmptyCard from '@/shared/components/EmptyCard'
 import type { Course } from '@/types'
 import { filterCourses, sortCourses } from './courseList'
 import '@/styles/button.css'
@@ -69,9 +70,9 @@ export default function CourseHome({ courses, loaded, onPick, onAdd }: Props) {
         </button>
       </div>
       {shown.length === 0 ? (
-        <p className="course-home-none">
+        <EmptyCard icon="search">
           <Trans>No course matches this filter.</Trans>
-        </p>
+        </EmptyCard>
       ) : (
         <div className="course-home-grid">
           {shown.map((c) => (

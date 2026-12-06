@@ -345,7 +345,7 @@ msgstr "{input} הוסר"
 msgid "{kind, select, recitation {{part, select, text {The recitation \"{name}\" has no summary text to merge.} other {The recitation \"{name}\" has no summary PDF to merge.}}} other {{part, select, text {The lecture \"{name}\" has no summary text to merge.} other {The lecture \"{name}\" has no summary PDF to merge.}}}}"
 msgstr "{kind, select, recitation {{part, select, text {אין טקסט סיכום לאיחוד בתרגול \"{name}\".} other {אין סיכום PDF לאיחוד בתרגול \"{name}\".}}} other {{part, select, text {אין טקסט סיכום לאיחוד בהרצאה \"{name}\".} other {אין סיכום PDF לאיחוד בהרצאה \"{name}\".}}}}"
 
-#: src/features/downloads/course-home/CourseHome.tsx:101
+#: src/features/downloads/course-home/CourseHome.tsx:102
 msgid "{l, plural, one {# lecture} other {# lectures}}"
 msgstr "{l, plural, one {הרצאה אחת} two {# הרצאות} other {# הרצאות}}"
 
@@ -475,7 +475,7 @@ msgstr "{provider, select, gemini {מפתח ה-API של Gemini לא מוגדר. 
 msgid "{provider, select, gemini {The Gemini API key was rejected. Check it in Settings.} groq {The Groq API key was rejected. Check it in Settings.} other {The {provider} API key was rejected. Check it in Settings.}}"
 msgstr "{provider, select, gemini {מפתח ה-API של Gemini נדחה. בדוק אותו בהגדרות.} groq {מפתח ה-API של Groq נדחה. בדוק אותו בהגדרות.} other {מפתח ה-API של {provider} נדחה. בדוק אותו בהגדרות.}}"
 
-#: src/features/downloads/course-home/CourseHome.tsx:103
+#: src/features/downloads/course-home/CourseHome.tsx:104
 msgid "{r, plural, one {# recitation} other {# recitations}}"
 msgstr "{r, plural, one {תרגול אחד} two {# תרגולים} other {# תרגולים}}"
 
@@ -555,8 +555,8 @@ msgstr "{upstreamFailed, plural, one {הורדה אחת נכשלה: {upstreamBec
 msgid "{url} no longer exists. Check the course page for a new link."
 msgstr "{url} כבר לא קיים. בדוק בדף הקורס אם יש קישור חדש."
 
-#: src/features/downloads/course-home/CourseHome.tsx:36
-#: src/features/downloads/course-home/CourseHome.tsx:68
+#: src/features/downloads/course-home/CourseHome.tsx:37
+#: src/features/downloads/course-home/CourseHome.tsx:69
 #: src/features/downloads/source/CourseSourceBar.tsx:85
 msgid "+ Add course"
 msgstr "+ הוספת קורס"
@@ -2052,8 +2052,8 @@ msgstr "מלא קודם את שדות החובה"
 msgid "Filter by name"
 msgstr "סינון לפי שם"
 
-#: src/features/downloads/course-home/CourseHome.tsx:63
 #: src/features/downloads/course-home/CourseHome.tsx:64
+#: src/features/downloads/course-home/CourseHome.tsx:65
 msgid "Filter courses…"
 msgstr "סינון קורסים…"
 
@@ -2651,11 +2651,11 @@ msgstr "לא נמצא Chrome או Edge במחשב הזה. התקן את Chrome �
 msgid "No Chrome window is waiting on a captcha anymore."
 msgstr "כבר אין חלון Chrome שמחכה לפתרון חידה."
 
-#: src/features/downloads/course-home/CourseHome.tsx:73
+#: src/features/downloads/course-home/CourseHome.tsx:74
 msgid "No course matches this filter."
 msgstr "אין קורס שמתאים לסינון הזה."
 
-#: src/features/downloads/course-home/CourseHome.tsx:44
+#: src/features/downloads/course-home/CourseHome.tsx:45
 msgid "No courses yet"
 msgstr "עדיין אין קורסים"
 
@@ -2711,7 +2711,7 @@ msgstr "לא נמצא חומר"
 msgid "no material will be sent"
 msgstr "אף חומר לא יישלח"
 
-#: src/features/downloads/course-home/CourseHome.tsx:112
+#: src/features/downloads/course-home/CourseHome.tsx:113
 msgid "No Moodle source yet"
 msgstr "עדיין אין מקור ב-Moodle"
 
@@ -3103,7 +3103,7 @@ msgstr "ה-PDF ישן יותר מהסיכום הזה"
 msgid "PDF rendered with warnings"
 msgstr "ה-PDF נוצר עם אזהרות"
 
-#: src/features/downloads/course-home/CourseHome.tsx:56
+#: src/features/downloads/course-home/CourseHome.tsx:57
 msgid "Pick a course to see its recordings"
 msgstr "בחרו קורס כדי לראות את ההקלטות שלו"
 
@@ -3593,7 +3593,7 @@ msgstr "השרת מגיב לאט. הורדה מחדש יכולה לעזור."
 msgid "session expired"
 msgstr "תוקף החיבור פג"
 
-#: src/features/downloads/course-home/CourseHome.tsx:115
+#: src/features/downloads/course-home/CourseHome.tsx:116
 msgid "Set source →"
 msgstr "הגדרת מקור ←"
 
