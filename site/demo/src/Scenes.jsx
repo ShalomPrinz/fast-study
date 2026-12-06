@@ -10,7 +10,8 @@ export function Download({ lang, dir, shots, frame }) {
   const { rect, boxes } = shots['download-0'];
   const { card, button } = boxes;
   // Nothing under the next section's card is ever framed: the list below it is the course's other rows.
-  const floor = card.y + card.height + 216;
+  // Measured from the folded card (56px), since the name editor's 114px unfolds only in download-0.
+  const floor = card.y + shots['download-done'].boxes.card.height + 120;
   const pane = { ...rect, height: floor };
   // The window down to that floor, as wide as its shape allows, the sidebar's side kept whole.
   const width = (floor * APP.width) / APP.height;
@@ -21,7 +22,7 @@ export function Download({ lang, dir, shots, frame }) {
     { from: 34, to: 84, value: close },
     { from: 300, to: 392, value: fit(close, 46, pane) },
   ]);
-  const rest = { x: card.x + card.width / 2, y: card.y + card.height + 150 };
+  const rest = { x: card.x + card.width / 2, y: card.y + card.height + 40 };
   const cursor = lerp(rest, center(button), progress(frame, 72, 116));
   const leave = progress(frame, 136, 170);
   return (
