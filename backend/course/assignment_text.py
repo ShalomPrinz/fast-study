@@ -2,6 +2,7 @@
 store and auto retry. See docs/PIPELINE.md#file-transcription."""
 
 import asyncio
+import codecs
 import logging
 import tempfile
 from datetime import datetime, timezone
@@ -78,6 +79,17 @@ def request(course: str, assignment: str, file: str, *, force: bool) -> str | No
     return "done"
 
 
+def _decode(data: bytes) -> str:
+    """UTF-16 by its BOM, else strict UTF-8 (BOM dropped), else Windows Hebrew cp1255."""
+
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1255", errors="replace")
+
+
 def _convert(course: str, assignment: str, file: str, ext: str) -> None:
     """Store a non-PDF's text made by code; a failure lands in the per-file error store."""
 
@@ -90,7 +102,7 @@ def _convert(course: str, assignment: str, file: str, ext: str) -> None:
                 path.write_bytes(data)
                 text = extract_text(path, ext)
         else:
-            text = data.decode("utf-8", errors="replace")
+            text = _decode(data)
         if not text.strip():
             raise CodedError(
                 f"{file} is empty or unreadable", "file_text_unreadable", file=file

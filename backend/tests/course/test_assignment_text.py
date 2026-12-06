@@ -107,6 +107,21 @@ class TestConvert:
         assert at.request("C", "A1", "a.csv", force=False) == "done"
         assert puts[0][3] == "a,\ufffd"
 
+    @pytest.mark.parametrize(
+        "data",
+        [
+            "שלום עולם".encode("cp1255"),
+            "שלום עולם".encode("utf-16"),
+            b"\xef\xbb\xbf" + "שלום עולם".encode(),
+        ],
+        ids=["cp1255", "utf16_bom", "utf8_bom"],
+    )
+    def test_other_encodings_are_decoded(self, env, data):
+        puts, _ = env
+        self._file("a.txt", data, env)
+        assert at.request("C", "A1", "a.txt", force=False) == "done"
+        assert puts[0][3] == "שלום עולם"
+
     def test_a_corrupt_office_file_is_unreadable(self, env):
         puts, _ = env
         self._file("a.docx", b"not a zip", env)
