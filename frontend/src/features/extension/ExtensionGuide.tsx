@@ -4,6 +4,7 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import { runtimeBridge } from '@/services/runtime'
 import { toast } from '@/services/toaster'
 import BrowserSwitch from './BrowserSwitch'
+import { guideOpen, type SetupState } from './setupState'
 import { extensionsUrl, shotKey, type Browser } from './browsers'
 import '@/styles/button.css'
 import '@/styles/modal.css'
@@ -290,8 +291,7 @@ function BrowserSteps({
 interface GuideProps {
   browser: Browser
   onBrowser: (browser: Browser) => void
-  done: boolean
-  onDone: (done: boolean) => void
+  setup: SetupState
 }
 
 // The folded state of a finished guide: one card whose button unfolds or folds the steps.
@@ -321,7 +321,7 @@ function FoldCard({ open, onToggle }: { open: boolean; onToggle: () => void }) {
         </span>
       </div>
       <span className="chip chip--ok">
-        <Trans>Marked as done</Trans>
+        <Trans>Extension connected</Trans>
       </span>
       <button className="btn btn--ghost" aria-expanded={open} onClick={onToggle}>
         {open ? <Trans>Hide guide</Trans> : <Trans>Show guide</Trans>}
@@ -331,8 +331,8 @@ function FoldCard({ open, onToggle }: { open: boolean; onToggle: () => void }) {
 }
 
 // A one-time walkthrough for loading the shipped extension unpacked in the chosen browser, folded
-// once marked done — see docs/EXTENSION.md.
-export default function ExtensionGuide({ browser, onBrowser, done, onDone }: GuideProps) {
+// once the extension has connected and empty while that is still being read — see docs/EXTENSION.md.
+export default function ExtensionGuide({ browser, onBrowser, setup }: GuideProps) {
   const [zoomed, setZoomed] = useState<Zoomed | null>(null)
   const [unfolded, setUnfolded] = useState(false)
   // The overlay's Close holds focus and unmounts on close, so focus goes back to the screenshot clicked.
@@ -345,13 +345,15 @@ export default function ExtensionGuide({ browser, onBrowser, done, onDone }: Gui
     setZoomed(null)
     opener.current?.focus()
   }, [])
-  const open = !done || unfolded
+  const open = guideOpen(setup, unfolded)
   return (
     <section className="extension-guide">
-      {done && <FoldCard open={unfolded} onToggle={() => setUnfolded((u) => !u)} />}
+      {setup === 'connected' && (
+        <FoldCard open={unfolded} onToggle={() => setUnfolded((u) => !u)} />
+      )}
       {open && (
         <div className="extension-guide-open">
-          {!done && (
+          {setup === 'needed' && (
             <p className="extension-note">
               <Trans>A one-time setup of about three minutes.</Trans>
             </p>
@@ -361,13 +363,6 @@ export default function ExtensionGuide({ browser, onBrowser, done, onDone }: Gui
             <Trans>Click any screenshot to enlarge it.</Trans>
           </p>
           <BrowserSteps browser={browser} onZoom={zoom} />
-          {!done && (
-            <div className="extension-done-row">
-              <button className="btn btn--primary" onClick={() => onDone(true)}>
-                <Trans>I've set it up</Trans>
-              </button>
-            </div>
-          )}
         </div>
       )}
       {zoomed && <ZoomOverlay shot={zoomed} onClose={close} />}

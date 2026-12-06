@@ -56,34 +56,6 @@
   color: var(--danger);
 }
 
-/* The tab row, and under it the University course row, ride in the header's secondary row, which
-   `.main-view--page` keeps frozen above the scrolling body; both span its full width, and
-   `.mode-toggle-btn`'s `flex: 1` shares the tabs out equally. */
-.downloads-header-rows {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-/* Each tab's header facts stacked in one cell; the hidden ones still claim their height. */
-.downloads-meta {
-  display: grid;
-}
-
-.downloads-meta-item {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-}
-
-.downloads-meta-item.downloads-meta-item--hidden {
-  visibility: hidden;
-}
-
 /* No tab is chosen yet: the first account answer decides the default, and it is still on its way. */
 .downloads-tab-loading {
   display: flex;
@@ -124,4 +96,52 @@
   margin: 0;
   font-size: var(--fs-meta);
   color: var(--text-3);
+}
+
+/* Underlined page tabs; each sits on the header's bottom border and its underline overlaps it. */
+.downloads-tabs {
+  display: flex;
+  gap: 32px;
+}
+
+.downloads-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 2px 12px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.downloads-tab-badge {
+  /* Takes no block size, so the tab row is as tall with the badge as without. */
+  margin-block: calc(-1 * var(--space-4));
+  margin-inline-start: calc(-1 * var(--space-1));
+}
+
+.downloads-tab:hover {
+  color: var(--text);
+}
+
+.downloads-tab.active {
+  font-weight: 600;
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* The toolbar sits frozen under the tab line, on the page background. */
+.downloads-toolbar {
+  flex-shrink: 0;
+  padding: 20px 56px;
+}
+
+.downloads-account--hidden {
+  visibility: hidden;
 }

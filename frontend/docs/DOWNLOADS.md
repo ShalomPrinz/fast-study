@@ -8,12 +8,13 @@ section's "Download all" is [BULK.md](BULK.md).
 
 ## Layout
 
-Three tabs, University, Extension and Manual (`DownloadsTabs`, the light segmented switch at full width), ride in the
-`PageHeader`'s secondary row, so title and tabs stay frozen while `.page-body` scrolls; the body is keyed
-by tab, so each opens at its top. The header meta is per tab: University the account chip and the count
-of courses with a source, Extension the setup time, Manual a one-line description, and "Loading your data…"
-while no tab is chosen; all share one grid cell with the rest hidden (plus a hidden button-height
-placeholder for the chip still loading), so the header's height and the tab row never move. Extension is `ExtensionTab` (the setup guide, folded once marked done, then the extension downloads; [EXTENSION.md](EXTENSION.md)), Manual is `ManualDownload` (below), whose first line is the one-line description.
+The header is the compact `PageHeader` (`tabbed`; 123px), frozen while `.page-body` scrolls. Row 1 is a fixed-height
+bar: the "Downloads" title and, at the end, the account chip. Row 2 is the page tabs (`DownloadsTabs`: "University
+site", "Browser extension", "Link or file"), each an icon, a label and a tooltip saying what it is for (Browser extension also wears an amber "Set up" badge until the extension has connected, [EXTENSION.md](EXTENSION.md)), underlined in
+the accent when selected; they sit on the header's bottom border (no bottom padding, the 2px underline overlaps the 1px
+line). The row's position never changes between tabs (the chip keeps row 1's height). `AccountStatus` stays mounted on
+every tab so its account read always runs, and is `visibility: hidden` off University. No tab chosen yet shows only the
+body spinner. The body is keyed by tab, so each opens at its top. Extension is `ExtensionTab` (the setup guide with the browser switch, folded once the extension has connected, then the extension downloads; [EXTENSION.md](EXTENSION.md)), Manual is `ManualDownload` (below).
 
 `useDownloadsTab` picks the tab through the pure `defaultTab`: a valid stored choice
 (`fastStudyDownloadsTab`, written only on a click), else University when the account is connected and
@@ -23,9 +24,10 @@ one-shot read finishing or failing — it is mounted on every tab, so that read 
 body is a spinner and no tab is selected. That default is then fixed for the app session, so a later
 sign-out or a return to the page never moves it.
 
-
-The University tab's frozen row sits in the header under the tabs (`CourseSourceBar`, only while University
-is chosen): the course box, a pencil ("Edit source URL"; always shown, disabled with a "Choose a course first" hint until a course is picked) and "+ Add course", centred as a group, text and controls at 1.2x size, the box a fixed narrower width. The box
+The University toolbar (`CourseSourceBar`, only while University is chosen) sits on the page background just under the tab line, in a frozen strip above the scrolling body (`.downloads-toolbar`, 20px 56px), and is start-aligned: an "All courses" button
+(only while a course is chosen; it closes the open course and clears the box, returning the body to its no-course state), the
+box under a visible "Course" label, a pencil ("Edit source URL"; always shown, disabled with a "Choose a course first" hint until
+a course is picked), "+ Add course", and at the end the loaded course's item count ("23 items"; none while loading or failed). The box
 is the shared `Combobox` in pick-only mode (`onPick`; typed text filters and reverts to the picked name on blur,
 so it never creates) over every course. Picking loads at once (`discover`); a course with no source
 is still pickable: it opens the Moodle picker (`EditSourcePanel`) at once, one `/courses` fetch per open, and
@@ -36,7 +38,7 @@ cleared one loads nothing). Saving a source on the picked course loads it the sa
 fails leaves the box on the picked course, which the inline error below names. An unconfigured
 site is the nudge, not a note (it reads as disconnected too). The body then holds
 the nudge, the `.source-list-failed` danger note when `courseLoadNotice` says the load failed, the
-source-less note, the barred-pick note and the picked course's section head with, in turn, its `.recordings-panel` skeleton (loading), its `.recordings-error` (failed) or its `.recordings-panel` (loaded). The 880px measure
+source-less note, the barred-pick note and, in turn, its `.recordings-panel` skeleton (loading), its `.recordings-error` (failed) or its `.recordings-panel` (loaded). The 880px measure
 fits a recording's second line: kind toggle, name input and action side by side.
 
 The panel is a flex column: the filter row (`ScopeControls`), then the New or All list.
@@ -129,6 +131,11 @@ the link form's. A disabled Download (or Copy / Move) also shows its reason as a
 
 ## Auth
 
+The Downloads header mounts `AccountStatus compact`: one chip ("Connected" with a green dot, or the warn/danger/checking
+tones in the same spot) that opens an `OverflowMenu` of what the state offers today: Disconnect, Connect or Reconnect,
+and the unverified state's verify button. Every confirm and the Moodle-lock disabling still apply, and a disabled item
+carries its why as a tooltip (`OverflowAction.disabled`). Settings and the init wall render the full chip and buttons.
+
 `AuthStatusProvider` sits in `Layout` so the header chip and every course row read one state: the
 auto-downloader's `GET /auth/events` stream (`subscribeAuth`, the current state on subscribe and on every
 change), opened on mount. It never toasts, so a route with no account control never reports the service
@@ -197,7 +204,7 @@ itself, a section run included.
 post-login check) is neither connected nor not: `accountView` (`account/accountView.ts`, the one decision of
 chip and panel) gives it a `data-account="unverified"` warn chip ("waiting for you to solve the captcha"),
 the button that finishes a login (it calls `/auth/complete`, which re-verifies the stored token, reopening
-the window if the wall is still up) and Disconnect, and an inline `.account-panel`. The panel comes from the
+the window if the wall is still up) and Disconnect, and an `.account-panel` (inline in Settings, floating under the header on Downloads). The panel comes from the
 state's `site_blocked` `challengeWindow` corrected by the pushed
 `challenge: { open, captcha }`: a captcha on screen is `window` (button "I solved the captcha", though auto
 verifies by itself once it is solved); a recorded captcha gone from a still-open window that showed it (`captchaSeen`,
@@ -256,8 +263,8 @@ identity.
 
 `discover` empties the page the moment it starts (the old course's rows, typed names, expansions; a
 failure never brings them back), sets `pending`, and promotes the course to `selected` only once
-`listRecordings` resolves. While `pending`, the section head reads `Recordings · {course}` with no count,
-under it `RecordingsSkeleton`: a `.recordings-panel[aria-busy]` built from the loaded panel's own classes and following the current scope's layout, so the first row lands where the real one does at any width. Both carry the real `PausedRunsBanner` (its runs are in a context, known before the load). New: the filter row (ghost switch, three chip placeholders, name field), then `.new-media` with its `MediaNote ghost` under the heading, `.new-section` and five `.new-row` placeholders. All: the same row, `MediaNote ghost` of the first chosen media (stored under `fastStudyDownloadsMediaFilter`; never Unknown), a `.recordings-section` head with its run-button slot and five `.sk-row` cards. It cannot know the course's content, so it shows only the real banner; it has a visually hidden label and no spinner, and `PageHeader`'s `loading` draws the 3px `.page-header-loadbar` on the header's bottom
+`listRecordings` resolves. While `pending`, the body is
+`RecordingsSkeleton`: a `.recordings-panel[aria-busy]` built from the loaded panel's own classes and following the current scope's layout, so the first row lands where the real one does at any width. Both carry the real `PausedRunsBanner` (its runs are in a context, known before the load). New: the filter row (ghost switch, three chip placeholders, name field), then `.new-media` with its `MediaNote ghost` under the heading, `.new-section` and five `.new-row` placeholders. All: the same row, `MediaNote ghost` of the first chosen media (stored under `fastStudyDownloadsMediaFilter`; never Unknown), a `.recordings-section` head with its run-button slot and five `.sk-row` cards. It cannot know the course's content, so it shows only the real banner; it has a visually hidden label and no spinner, and `PageHeader`'s `loading` draws the 3px `.page-header-loadbar` on the header's bottom
 border (University tab only). A failure lands in the session's `failed` (`{ course, detail }`, kept
 across leaving the page) and shows `.recordings-error` in place of the skeleton: the headline naming the
 course, `detail` (the service's reason, only for a coded refusal) and a **Try again** button that goes through `loadCourse`: disabled with `moodleBusyMessage()` while the

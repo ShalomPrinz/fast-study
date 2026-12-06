@@ -26,14 +26,15 @@ test('the new course shows a skeleton and a loadbar until its recordings arrive'
   await switchTo(page, B);
 
   await expect(cards).toHaveCount(0);
-  await expect(page.locator('.section-head').first()).toContainText(`Recordings · ${B}`);
-  await expect(page.locator('.section-count')).toHaveCount(0);
+  await expect(page.locator('#course-source')).toHaveValue(B);
+  await expect(page.locator('.course-source-count')).toHaveCount(0);
   const skeleton = page.locator('.recordings-panel[aria-busy="true"]');
   await expect(skeleton.locator('.sk-row')).toHaveCount(5);
   await expect(page.locator('.page-header-loadbar')).toBeVisible();
 
   await site({ hold: false });
   await expect(cards.first()).toBeVisible();
+  await expect(page.locator('.course-source-count')).toBeVisible();
   await expect(page.locator('.recordings-panel[aria-busy="true"]')).toHaveCount(0);
   await expect(page.locator('.page-header-loadbar')).toHaveCount(0);
 });

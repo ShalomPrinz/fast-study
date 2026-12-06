@@ -6,15 +6,16 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import ExtensionGuide from './ExtensionGuide'
 import { extensionsUrl } from './browsers'
+import type { SetupState } from './setupState'
 
 const EXTENSIONS_URL = extensionsUrl('chrome')
 
-function mount(done = false, onDone = vi.fn()) {
+function mount(setup: SetupState = 'needed') {
   return render(
     createElement(
       I18nProvider,
       { i18n },
-      createElement(ExtensionGuide, { browser: 'chrome', onBrowser: vi.fn(), done, onDone }),
+      createElement(ExtensionGuide, { browser: 'chrome', onBrowser: vi.fn(), setup }),
     ),
   )
 }
@@ -92,17 +93,16 @@ describe('ExtensionGuide', () => {
     expect(writeText.mock.calls).toEqual([[EXTENSIONS_URL], ['/state/extension']])
   })
 
-  it('marks the guide done from its last button', () => {
-    const onDone = vi.fn()
-    const { getByText } = mount(false, onDone)
-    fireEvent.click(getByText("I've set it up"))
-    expect(onDone).toHaveBeenCalledWith(true)
+  it('renders nothing while the server is still being asked', () => {
+    const { container } = mount('checking')
+    expect(container.querySelectorAll('.extension-step')).toHaveLength(0)
+    expect(container.querySelector('.extension-fold')).toBeNull()
   })
 
-  it('folds once done and unfolds and hides on its button', () => {
-    const { container, getByText, queryByText } = mount(true)
+  it('folds once connected and unfolds and hides on its button', () => {
+    const { container, getByText } = mount('connected')
     expect(container.querySelectorAll('.extension-step')).toHaveLength(0)
-    expect(queryByText("I've set it up")).toBeNull()
+    expect(getByText('Extension connected')).toBeTruthy()
     const show = getByText('Show guide')
     expect(show.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(show)

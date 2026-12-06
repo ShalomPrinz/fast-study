@@ -22,10 +22,10 @@ import '@/features/downloads/manual/ManualDownload.css'
 import './ExtensionJobList.css'
 
 // The Extension tab's extension-started downloads, General video and lecture alike. See docs/JOBS.md §Extension jobs.
-export default function ExtensionJobList({ setupDone }: { setupDone: boolean }) {
+export default function ExtensionJobList({ connected }: { connected: boolean }) {
   const jobs = useExtensionJobs()
   if (!jobs.length) {
-    if (!setupDone) return null
+    if (!connected) return null
     return (
       <section className="extension-jobs extension-jobs--empty">
         <EmptyCard icon="nav-downloads">

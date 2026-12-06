@@ -15,3 +15,41 @@
 .account-panel p {
   margin: 0;
 }
+
+/* The compact chip is the menu's trigger: a button wearing the chip's tone. */
+.chip.chip--menu {
+  border: none;
+  font: inherit;
+  font-size: var(--fs-fine);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Row 1's chip: comfortable padding and a fixed height, centred on the title and tabs. */
+.page-header--compact .chip.chip--menu {
+  gap: var(--space-3);
+  min-height: 32px;
+  padding: 0 var(--space-6);
+}
+
+.chip--menu:hover {
+  filter: brightness(0.96);
+}
+
+.account-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Under the header instead of inside its fixed-height row; `.page-header` is the positioned ancestor. */
+.account-panel.account-panel--floating {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: 100%;
+  inset-inline-end: var(--space-8);
+  inline-size: 60ch;
+  max-inline-size: calc(100% - 2 * var(--space-8));
+  box-shadow: var(--shadow-md);
+}
