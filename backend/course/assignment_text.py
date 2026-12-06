@@ -193,7 +193,7 @@ def _transcribe(course: str, assignment: str, file: str, record: dict) -> None:
 
     entry = db_client.get_assignment(course, assignment)
     found = next((f for f in entry.get("files") or [] if f["name"] == file), None)
-    if found is None:
+    if found is None or not found.get("attach", True):
         return
     runner._check_sizes([found])
     data = db_client.get_assignment_file_bytes(course, assignment, file)

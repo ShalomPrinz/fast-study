@@ -76,6 +76,17 @@ class TestCheck:
         assert e.value.code == "file_not_found"
 
 
+class TestSwitchedOff:
+    def test_a_run_for_a_switched_off_file_calls_nothing_and_leaves_no_error(self, env):
+        puts, gem = env
+        at.db_client.get_assignment.side_effect = lambda c, a: _entry(
+            {**PDF, "attach": False}
+        )
+        assert _go() == ["started"]
+        gem.assert_not_called()
+        assert puts == [] and at.errors() == {}
+
+
 class TestConvert:
     def _file(self, name, data, env):
         at.db_client.get_assignment.side_effect = lambda c, a: _entry(
