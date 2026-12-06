@@ -122,7 +122,10 @@ test('two summaries merge in the dragged order, open, go stale and are replaced'
   const [opened, popup] = await Promise.all([
     context.waitForEvent('response', (r) => /\/courses\/[^/]+\/merged\/[^/]+\/pdf$/.test(r.url())),
     context.waitForEvent('page'),
-    page.locator('.merged-box--merged .merged-open-btn').click(),
+    page
+      .locator('.merged-box--merged .pdf-hero-link')
+      .filter({ hasText: 'Open in full screen' })
+      .click(),
   ]);
   expect(opened.status()).toBe(200);
   expect(opened.headers()['content-type']).toContain('application/pdf');

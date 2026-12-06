@@ -28,12 +28,12 @@ interface Props {
   onOpen: () => void
   /** Shown as "Choose app" where the OS can; omit for no such action. */
   onOpenWith?: () => void
-  /** The caller lays out its own Open actions, so the file-name strip is left out. */
-  hideStrip?: boolean
+  /** Drops the file name (the page's header already names it) and puts Open at inline-start, Choose app at inline-end. */
+  nameless?: boolean
 }
 
 // A finished summary's lead: page 1 of its PDF as a still, and the ways to open the whole.
-export default function PdfHero({ src: url, name, onOpen: open, onOpenWith, hideStrip }: Props) {
+export default function PdfHero({ src: url, name, onOpen: open, onOpenWith, nameless }: Props) {
   const { t } = useLingui()
   // A failed load belongs to one url; a new lecture or regenerated PDF gets a fresh try.
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
@@ -161,24 +161,36 @@ export default function PdfHero({ src: url, name, onOpen: open, onOpenWith, hide
     if (phase === 'ready') measureRef.current()
   }, [phase])
 
+  const chooseLink = onOpenWith && canOpenWith() && (
+    <button className="pdf-hero-link" onClick={onOpenWith}>
+      <Trans>Choose app</Trans>
+    </button>
+  )
+  const openLink = (
+    <button className="pdf-hero-link" onClick={open}>
+      <Trans>Open in full screen</Trans>
+      <Icon icon="external-link" />
+    </button>
+  )
+
   return (
     <section className="pdf-hero" data-testid="pdf-hero">
-      {!hideStrip && (
-        <div className="pdf-hero-strip">
-          <span className="pdf-hero-name">{name}</span>
-          <div className="pdf-hero-actions">
-            {onOpenWith && canOpenWith() && (
-              <button className="pdf-hero-link" onClick={onOpenWith}>
-                <Trans>Choose app</Trans>
-              </button>
-            )}
-            <button className="pdf-hero-link" onClick={open}>
-              <Trans>Open in full screen</Trans>
-              <Icon icon="external-link" />
-            </button>
-          </div>
+      <div className={`pdf-hero-strip${nameless ? ' pdf-hero-strip--nameless' : ''}`}>
+        {!nameless && <span className="pdf-hero-name">{name}</span>}
+        <div className="pdf-hero-actions">
+          {nameless ? (
+            <>
+              {openLink}
+              {chooseLink}
+            </>
+          ) : (
+            <>
+              {chooseLink}
+              {openLink}
+            </>
+          )}
         </div>
-      )}
+      </div>
       <button
         ref={thumbRef}
         className="pdf-thumbnail"

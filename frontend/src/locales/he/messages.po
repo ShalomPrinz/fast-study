@@ -610,7 +610,7 @@ msgstr "הרצה מתבצעת כרגע על ההרצאה הזו"
 msgid "A section is waiting for a passcode"
 msgstr "יחידה ממתינה לקוד גישה"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:83
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:82
 msgid "A summary is already being made"
 msgstr "הסיכום כבר בהכנה"
 
@@ -825,12 +825,12 @@ msgstr "הרצה אוטומטית: כל השלבים"
 msgid "Automatic retry"
 msgstr "ניסיון חוזר אוטומטי"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:103
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:102
 msgid "Available once the merge has a Markdown snapshot."
 msgstr "זמין רק לאיחוד שנשמר עם טקסט הסיכומים."
 
 #: src/features/lectures/MainView.tsx:488
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:111
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:110
 msgid "Available once the summary is generated."
 msgstr "זמין אחרי יצירת הסיכום."
 
@@ -1036,7 +1036,7 @@ msgstr "בחירת ספק AI"
 msgid "Choose an .mp4 file first"
 msgstr "בחר קובץ mp4 קודם"
 
-#: src/features/lectures/pdf/PdfHero.tsx:172
+#: src/features/lectures/pdf/PdfHero.tsx:166
 msgid "Choose app"
 msgstr "בחירת אפליקציה"
 
@@ -1106,11 +1106,11 @@ msgctxt "edge"
 msgid "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 msgstr "לחץ על \"טען הרחבה שהועלתה\". בחלון שנפתח, הדבק את נתיב התיקייה שלמטה בשורת הכתובת שבראש החלון, הקש Enter ולחץ על \"בחר תיקייה\"."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:110
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:109
 msgid "Click \"Open chat\" to study the merge's summary with {provider}."
 msgstr "לחץ על \"פתיחת צ'אט\" בשביל ללמוד את סיכום האיחוד עם {provider}."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:102
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:101
 msgid "Click \"Open chat\" to study the merged summaries with {provider}."
 msgstr "לחץ על \"פתיחת צ'אט\" בשביל ללמוד את הסיכומים המאוחדים עם {provider}."
 
@@ -1340,12 +1340,12 @@ msgstr "לא ניתן לזהות מה יש ב-{url} — האתר לא החזיר
 msgid "Couldn't copy the assignment material. Try again."
 msgstr "לא הצלחנו להעתיק את חומר המטלה. נסה שוב."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:107
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:106
 msgid "Couldn't copy the merged summaries. Try again."
 msgstr "לא הצלחנו להעתיק את הסיכומים המאוחדים. נסה שוב."
 
 #: src/features/lectures/MainView.tsx:492
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:115
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:114
 msgid "Couldn't copy the summary. Try again."
 msgstr "לא הצלחנו להעתיק את הסיכום. נסה שוב."
 
@@ -2400,16 +2400,16 @@ msgstr "סדר המיזוג"
 msgid "Merge summaries"
 msgstr "איחוד סיכומים"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:156
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:155
 msgid "Merged"
 msgstr "מאוחד"
 
 #: src/features/merged-pdfs/history/MergedPdfsView.tsx:30
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:146
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:145
 msgid "Merged summaries"
 msgstr "איחודי סיכומים"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:106
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:105
 msgid "Merged summaries copied — paste them in the chat with Ctrl+V."
 msgstr "הסיכומים המאוחדים הועתקו — הדבק אותם בצ'אט עם Ctrl+V."
 
@@ -2725,7 +2725,7 @@ msgstr "בעיבוד עכשיו"
 msgid "Number of retries"
 msgstr "מספר ניסיונות חוזרים"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:216
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:200
 msgid "Older than the merge"
 msgstr "ישן יותר מהאיחוד"
 
@@ -2745,11 +2745,6 @@ msgstr "נשלחים רק פרטים טכניים על שגיאות, אף פעם
 #: src/shared/i18n/serviceErrors.ts:332
 msgid "Only YouTube playlists can be opened up; {host} cannot."
 msgstr "אפשר לטעון רק פלייליסטים של YouTube, לא של {host}."
-
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:181
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:295
-msgid "Open"
-msgstr "פתיחה"
 
 #: src/features/lectures/materials/MaterialChip.tsx:92
 msgid "Open {name}"
@@ -2791,7 +2786,7 @@ msgstr "פתח את Google Chrome, הדבק את הכתובת הזו בשורת 
 msgid "Open in Drive"
 msgstr "פתיחה ב-Drive"
 
-#: src/features/lectures/pdf/PdfHero.tsx:176
+#: src/features/lectures/pdf/PdfHero.tsx:171
 msgid "Open in full screen"
 msgstr "פתיחה במסך מלא"
 
@@ -2808,7 +2803,7 @@ msgstr "פתח את Microsoft Edge, הדבק את הכתובת הזו בשורת
 #: src/features/course-overview/extractor/ExtractorHeader.tsx:101
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:167
 #: src/features/lectures/MainView.tsx:555
-#: src/features/lectures/pdf/PdfHero.tsx:192
+#: src/features/lectures/pdf/PdfHero.tsx:204
 #: src/features/lectures/pdf/PdfViewer.tsx:127
 #: src/features/lectures/pdf/PdfViewer.tsx:128
 #: src/features/search/SearchResult.tsx:34
@@ -2840,8 +2835,6 @@ msgid "Open the university site in your browser and solve the captcha there, the
 msgstr "פתח את אתר האוניברסיטה בדפדפן שלך ופתור שם את החידה, ואז לחץ על \"אישרתי, לנסות שוב\"."
 
 #: src/features/lectures/materials/OpenWithMenu.tsx:70
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:188
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:302
 msgid "Open with…"
 msgstr "פתיחה באמצעות…"
 
@@ -2928,7 +2921,7 @@ msgstr "הדבק קודם קישור לוידאו"
 msgid "Paste the assignment material with Ctrl+V, we already copied it for you."
 msgstr "הדבק את חומר המטלה עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:105
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:104
 msgid "Paste the content with Ctrl+V, we already copied it for you."
 msgstr "הדבק את התוכן עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
@@ -2940,7 +2933,7 @@ msgstr "הדבק את כתובת עמוד הקורס (…/course/view.php?id=…
 msgid "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgstr "הדבק את תוכן ההרצאה עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:113
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:112
 msgid "Paste the summary with Ctrl+V, we already copied it for you."
 msgstr "הדבק את הסיכום עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
@@ -3001,11 +2994,11 @@ msgstr "שאלות אפשר לשלוח לדף ה-issues של הפרויקט ב-G
 msgid "Queued"
 msgstr "בתור"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:162
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:161
 msgid "Re-create"
 msgstr "יצירה מחדש"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:104
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:103
 msgid "Re-create this merge to enable this"
 msgstr "צור את האיחוד הזה מחדש כדי לאפשר זאת"
 
@@ -3022,7 +3015,7 @@ msgstr "יצירה מחדש של {title}"
 msgid "Re-generate from {stepLabel}"
 msgstr "יצירה מחדש משלב {stepLabel}"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:118
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:117
 msgid "Re-summarize"
 msgstr "סיכום מחדש"
 
@@ -3558,11 +3551,11 @@ msgid "Summaries upload to this account's Drive. Connecting opens a Google sign-
 msgstr "הסיכומים מועלים ל-Drive של החשבון הזה. חיבור פותח דף התחברות של Google בדפדפן, ואפשר לחבר גם מאוחר יותר."
 
 #: src/features/lectures/pipeline/pipeline.ts:40
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:118
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:117
 msgid "Summarize"
 msgstr "סיכום"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:112
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:111
 msgid "Summarize the merge first"
 msgstr "סכם קודם את האיחוד"
 
@@ -3584,12 +3577,12 @@ msgid "Summarizing the transcript failed."
 msgstr "סיכום התמלול נכשל."
 
 #: src/features/lectures/pipeline/pipeline.ts:37
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:211
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:195
 msgid "Summary"
 msgstr "סיכום"
 
 #: src/features/lectures/MainView.tsx:491
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:114
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:113
 msgid "Summary copied — paste it in the chat with Ctrl+V."
 msgstr "הסיכום הועתק — הדבק אותו בצ'אט עם Ctrl+V."
 
@@ -4085,7 +4078,7 @@ msgstr "הסרטון של ההרצאה הזו כבר אינו זמין במאג�
 msgid "This lecture's video isn't a downloadable MP4 file."
 msgstr "הווידאו של ההרצאה הזו אינו קובץ MP4 שאפשר להוריד."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:87
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:86
 msgid "This merge was made before summaries existed. Re-create it to summarize it."
 msgstr "האיחוד הזה נוצר לפני שאפשר היה לסכם איחודים. צור אותו מחדש כדי לסכם אותו."
 
@@ -4171,7 +4164,7 @@ msgstr "תמלול"
 
 #: src/features/downloads/account/AccountStatus.tsx:250
 #: src/features/downloads/DownloadsView.tsx:426
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:118
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:117
 msgid "Try again"
 msgstr "לנסות שוב"
 
@@ -4310,7 +4303,7 @@ msgstr "קישור לווידאו"
 msgid "Videos"
 msgstr "וידאו"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:85
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:84
 msgid "Wait for the merge to finish"
 msgstr "המתן לסיום האיחוד"
 

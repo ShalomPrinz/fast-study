@@ -5,7 +5,7 @@
   align-items: stretch;
   margin-bottom: var(--space-7);
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: var(--pdf-hero-border) solid var(--line);
   border-radius: var(--r-xl);
   background: var(--surface);
 }
@@ -23,6 +23,17 @@
   padding-inline: var(--space-5) var(--space-4);
   border-bottom: 1px solid var(--line-soft);
   background: var(--surface-sunken);
+}
+
+.pdf-hero-strip--nameless {
+  box-sizing: border-box;
+  block-size: var(--pdf-strip-nameless-size);
+  padding-inline: var(--space-4);
+}
+
+.pdf-hero-strip--nameless .pdf-hero-actions {
+  flex: 1;
+  justify-content: space-between;
 }
 
 .pdf-hero-name {

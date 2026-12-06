@@ -610,7 +610,7 @@ msgstr "A run is in progress on this lecture"
 msgid "A section is waiting for a passcode"
 msgstr "A section is waiting for a passcode"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:83
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:82
 msgid "A summary is already being made"
 msgstr "A summary is already being made"
 
@@ -825,12 +825,12 @@ msgstr "Auto-run: the whole pipeline"
 msgid "Automatic retry"
 msgstr "Automatic retry"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:103
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:102
 msgid "Available once the merge has a Markdown snapshot."
 msgstr "Available once the merge has a Markdown snapshot."
 
 #: src/features/lectures/MainView.tsx:488
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:111
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:110
 msgid "Available once the summary is generated."
 msgstr "Available once the summary is generated."
 
@@ -1036,7 +1036,7 @@ msgstr "Choose AI provider"
 msgid "Choose an .mp4 file first"
 msgstr "Choose an .mp4 file first"
 
-#: src/features/lectures/pdf/PdfHero.tsx:172
+#: src/features/lectures/pdf/PdfHero.tsx:166
 msgid "Choose app"
 msgstr "Choose app"
 
@@ -1106,11 +1106,11 @@ msgctxt "edge"
 msgid "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 msgstr "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:110
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:109
 msgid "Click \"Open chat\" to study the merge's summary with {provider}."
 msgstr "Click \"Open chat\" to study the merge's summary with {provider}."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:102
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:101
 msgid "Click \"Open chat\" to study the merged summaries with {provider}."
 msgstr "Click \"Open chat\" to study the merged summaries with {provider}."
 
@@ -1340,12 +1340,12 @@ msgstr "Could not tell what {url} is — the site didn't answer usefully."
 msgid "Couldn't copy the assignment material. Try again."
 msgstr "Couldn't copy the assignment material. Try again."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:107
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:106
 msgid "Couldn't copy the merged summaries. Try again."
 msgstr "Couldn't copy the merged summaries. Try again."
 
 #: src/features/lectures/MainView.tsx:492
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:115
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:114
 msgid "Couldn't copy the summary. Try again."
 msgstr "Couldn't copy the summary. Try again."
 
@@ -2400,16 +2400,16 @@ msgstr "Merge order"
 msgid "Merge summaries"
 msgstr "Merge summaries"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:156
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:155
 msgid "Merged"
 msgstr "Merged"
 
 #: src/features/merged-pdfs/history/MergedPdfsView.tsx:30
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:146
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:145
 msgid "Merged summaries"
 msgstr "Merged summaries"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:106
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:105
 msgid "Merged summaries copied — paste them in the chat with Ctrl+V."
 msgstr "Merged summaries copied — paste them in the chat with Ctrl+V."
 
@@ -2725,7 +2725,7 @@ msgstr "Now running"
 msgid "Number of retries"
 msgstr "Number of retries"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:216
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:200
 msgid "Older than the merge"
 msgstr "Older than the merge"
 
@@ -2745,11 +2745,6 @@ msgstr "Only technical error details are sent, never your files or keys. It's an
 #: src/shared/i18n/serviceErrors.ts:332
 msgid "Only YouTube playlists can be opened up; {host} cannot."
 msgstr "Only YouTube playlists can be opened up; {host} cannot."
-
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:181
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:295
-msgid "Open"
-msgstr "Open"
 
 #: src/features/lectures/materials/MaterialChip.tsx:92
 msgid "Open {name}"
@@ -2791,7 +2786,7 @@ msgstr "Open Google Chrome, paste this address into the address bar at the top a
 msgid "Open in Drive"
 msgstr "Open in Drive"
 
-#: src/features/lectures/pdf/PdfHero.tsx:176
+#: src/features/lectures/pdf/PdfHero.tsx:171
 msgid "Open in full screen"
 msgstr "Open in full screen"
 
@@ -2808,7 +2803,7 @@ msgstr "Open Microsoft Edge, paste this address into the address bar at the top 
 #: src/features/course-overview/extractor/ExtractorHeader.tsx:101
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:167
 #: src/features/lectures/MainView.tsx:555
-#: src/features/lectures/pdf/PdfHero.tsx:192
+#: src/features/lectures/pdf/PdfHero.tsx:204
 #: src/features/lectures/pdf/PdfViewer.tsx:127
 #: src/features/lectures/pdf/PdfViewer.tsx:128
 #: src/features/search/SearchResult.tsx:34
@@ -2840,8 +2835,6 @@ msgid "Open the university site in your browser and solve the captcha there, the
 msgstr "Open the university site in your browser and solve the captcha there, then press “I confirmed, try again”."
 
 #: src/features/lectures/materials/OpenWithMenu.tsx:70
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:188
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:302
 msgid "Open with…"
 msgstr "Open with…"
 
@@ -2928,7 +2921,7 @@ msgstr "Paste a video link first"
 msgid "Paste the assignment material with Ctrl+V, we already copied it for you."
 msgstr "Paste the assignment material with Ctrl+V, we already copied it for you."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:105
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:104
 msgid "Paste the content with Ctrl+V, we already copied it for you."
 msgstr "Paste the content with Ctrl+V, we already copied it for you."
 
@@ -2940,7 +2933,7 @@ msgstr "Paste the course page's address (…/course/view.php?id=…)"
 msgid "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgstr "Paste the lecture content with Ctrl+V, we already copied it for you."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:113
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:112
 msgid "Paste the summary with Ctrl+V, we already copied it for you."
 msgstr "Paste the summary with Ctrl+V, we already copied it for you."
 
@@ -3001,11 +2994,11 @@ msgstr "Questions go to the project's GitHub issues page: <0>github.com/ShalomPr
 msgid "Queued"
 msgstr "Queued"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:162
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:161
 msgid "Re-create"
 msgstr "Re-create"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:104
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:103
 msgid "Re-create this merge to enable this"
 msgstr "Re-create this merge to enable this"
 
@@ -3022,7 +3015,7 @@ msgstr "Re-generate {title}"
 msgid "Re-generate from {stepLabel}"
 msgstr "Re-generate from {stepLabel}"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:118
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:117
 msgid "Re-summarize"
 msgstr "Re-summarize"
 
@@ -3558,11 +3551,11 @@ msgid "Summaries upload to this account's Drive. Connecting opens a Google sign-
 msgstr "Summaries upload to this account's Drive. Connecting opens a Google sign-in page in your browser, and you can do it later."
 
 #: src/features/lectures/pipeline/pipeline.ts:40
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:118
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:117
 msgid "Summarize"
 msgstr "Summarize"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:112
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:111
 msgid "Summarize the merge first"
 msgstr "Summarize the merge first"
 
@@ -3584,12 +3577,12 @@ msgid "Summarizing the transcript failed."
 msgstr "Summarizing the transcript failed."
 
 #: src/features/lectures/pipeline/pipeline.ts:37
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:211
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:195
 msgid "Summary"
 msgstr "Summary"
 
 #: src/features/lectures/MainView.tsx:491
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:114
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:113
 msgid "Summary copied — paste it in the chat with Ctrl+V."
 msgstr "Summary copied — paste it in the chat with Ctrl+V."
 
@@ -4085,7 +4078,7 @@ msgstr "This lecture's video is no longer available in BIU's video store."
 msgid "This lecture's video isn't a downloadable MP4 file."
 msgstr "This lecture's video isn't a downloadable MP4 file."
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:87
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:86
 msgid "This merge was made before summaries existed. Re-create it to summarize it."
 msgstr "This merge was made before summaries existed. Re-create it to summarize it."
 
@@ -4171,7 +4164,7 @@ msgstr "Transcript"
 
 #: src/features/downloads/account/AccountStatus.tsx:250
 #: src/features/downloads/DownloadsView.tsx:426
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:118
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:117
 msgid "Try again"
 msgstr "Try again"
 
@@ -4310,7 +4303,7 @@ msgstr "Video link"
 msgid "Videos"
 msgstr "Videos"
 
-#: src/features/merged-pdfs/page/MergedPdfPage.tsx:85
+#: src/features/merged-pdfs/page/MergedPdfPage.tsx:84
 msgid "Wait for the merge to finish"
 msgstr "Wait for the merge to finish"
 

@@ -14,7 +14,6 @@ import {
   mergedSummaryPdfUrl,
 } from '@/services/database'
 import {
-  canOpenWith,
   openMergedPdf,
   openMergedPdfWith,
   openMergedSummaryPdf,
@@ -156,7 +155,7 @@ function MergedPdfBody({ course, item }: { course: string; item: MergedPdf }) {
                   <Trans>Merged</Trans>
                 </h2>
                 <button
-                  className="btn btn--ghost merged-recreate"
+                  className="btn btn--secondary merged-recreate"
                   onClick={() => recreateMerged(navigate, course, item)}
                 >
                   <Trans>Re-create</Trans>
@@ -170,24 +169,9 @@ function MergedPdfBody({ course, item }: { course: string; item: MergedPdf }) {
                   )}
                   name={`${name}.pdf`}
                   onOpen={() => void openMergedPdf(course, name)}
-                  hideStrip
+                  onOpenWith={() => void openMergedPdfWith(course, name)}
+                  nameless
                 />
-              </div>
-              <div className="merged-open">
-                <button
-                  className="btn btn--secondary merged-open-btn"
-                  onClick={() => void openMergedPdf(course, name)}
-                >
-                  <Trans>Open</Trans>
-                </button>
-                {canOpenWith() && (
-                  <button
-                    className="btn btn--secondary merged-open-with"
-                    onClick={() => void openMergedPdfWith(course, name)}
-                  >
-                    <Trans>Open with…</Trans>
-                  </button>
-                )}
               </div>
               <div className="merged-study">
                 <StudyWithAiCard
@@ -225,7 +209,8 @@ function MergedPdfBody({ course, item }: { course: string; item: MergedPdf }) {
                     src={cacheBustedUrl(mergedSummaryPdfUrl(course, name), item.summaryMtime)}
                     name="summary.pdf"
                     onOpen={() => void openMergedSummaryPdf(course, name)}
-                    hideStrip
+                    onOpenWith={() => void openMergedSummaryPdfWith(course, name)}
+                    nameless
                   />
                 )}
                 {showSteps && (
@@ -283,26 +268,6 @@ function MergedPdfBody({ course, item }: { course: string; item: MergedPdf }) {
                       )
                     })}
                   </div>
-                )}
-              </div>
-              <div className="merged-open">
-                {item.summaryPdf && (
-                  <>
-                    <button
-                      className="btn btn--secondary merged-open-btn"
-                      onClick={() => void openMergedSummaryPdf(course, name)}
-                    >
-                      <Trans>Open</Trans>
-                    </button>
-                    {canOpenWith() && (
-                      <button
-                        className="btn btn--secondary merged-open-with"
-                        onClick={() => void openMergedSummaryPdfWith(course, name)}
-                      >
-                        <Trans>Open with…</Trans>
-                      </button>
-                    )}
-                  </>
                 )}
               </div>
               <div className="merged-study">
