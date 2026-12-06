@@ -20,3 +20,7 @@
 .extension-job-actions a.btn {
   text-decoration: none;
 }
+
+.extension-videos {
+  margin-block: var(--space-6) var(--space-4);
+}

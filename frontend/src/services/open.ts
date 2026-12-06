@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro'
-import type { Kind } from '@/types'
+import type { FileName, Kind } from '@/types'
 import {
   assignmentFileUrl,
   assignmentGeneratedUrl,
@@ -173,13 +173,14 @@ export async function revealFolderFile(folder: string, fileName: string): Promis
   await openFile(revealPath(folder.endsWith(sep) ? folder + fileName : folder + sep + fileName))
 }
 
-/** Shows a lecture's downloaded `video.mp4` in its folder; callers gate on `canReveal`. */
-export async function revealLectureVideo(
+/** Shows one of a lecture's files in its folder; callers gate on `canReveal`. */
+export async function revealLectureFile(
   course: string,
   lecture: string,
+  name: FileName,
   kind: Kind,
 ): Promise<void> {
   const reveal = runtimeBridge()?.open?.reveal
   if (!reveal) return
-  await openFile(reveal({ course, lecture, name: 'video.mp4', kind }))
+  await openFile(reveal({ course, lecture, name, kind }))
 }

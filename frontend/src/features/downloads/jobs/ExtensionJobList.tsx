@@ -8,8 +8,10 @@ import { toast } from '@/services/toaster'
 import { useExtensionJobs } from '@/shared/contexts/DownloadJobsContext'
 import type { ExtensionJob } from '@/shared/contexts/DownloadJobsContext'
 import { cancelJob } from '@/services/downloadServer'
-import { canReveal, canRevealPath, revealFolderFile, revealLectureVideo } from '@/services/open'
+import { canReveal, canRevealPath, revealFolderFile, revealLectureFile } from '@/services/open'
 import { assignmentRoute, lectureRoute } from '@/shared/utils/url'
+import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
+import { canRevealFolder, revealableFile } from './revealTarget'
 import { cancelFailure } from '@/features/downloads/downloadErrors'
 import { JobProgressBar } from './RecordingJobList'
 import '@/styles/pipeline-card.css'
@@ -27,21 +29,35 @@ export default function ExtensionJobList({ connected }: { connected: boolean }) 
   if (!jobs.length) {
     if (!connected) return null
     return (
-      <section className="extension-jobs extension-jobs--empty">
-        <EmptyCard icon="nav-downloads">
-          <Trans>Videos you download with the extension will show here.</Trans>
-        </EmptyCard>
-      </section>
+      <>
+        <ExtensionVideosHeading />
+        <section className="extension-jobs extension-jobs--empty">
+          <EmptyCard icon="nav-downloads">
+            <Trans>Videos you download with the extension will show here.</Trans>
+          </EmptyCard>
+        </section>
+      </>
     )
   }
   return (
-    <section className="extension-jobs">
-      <div className="manual-download-jobs">
-        {jobs.map((entry) => (
-          <ExtensionJobRow key={entry.job.id} entry={entry} />
-        ))}
-      </div>
-    </section>
+    <>
+      <ExtensionVideosHeading />
+      <section className="extension-jobs">
+        <div className="manual-download-jobs">
+          {jobs.map((entry) => (
+            <ExtensionJobRow key={entry.job.id} entry={entry} />
+          ))}
+        </div>
+      </section>
+    </>
+  )
+}
+
+function ExtensionVideosHeading() {
+  return (
+    <h2 className="section-title extension-videos">
+      <Trans>Videos from the extension</Trans>
+    </h2>
   )
 }
 
@@ -53,6 +69,12 @@ function ExtensionJobRow({ entry }: { entry: ExtensionJob }) {
   const assignment = entry.type === 'lecture' && entry.job.media === 'assignment'
   const running = job.status === 'queued' || job.status === 'running'
   const [cancelling, setCancelling] = useState(false)
+  const { courses } = useCourseTreeContext()
+  // A lecture job's file on disk now: auto-remove may have taken the video, and a revealed 404 only toasts.
+  const revealFile =
+    entry.type === 'lecture' && !assignment
+      ? revealableFile(entry.job.course, entry.job.lecture, entry.job.kind, courses)
+      : undefined
 
   // The row turns `cancelled` through the usual job ping; only a real refusal toasts.
   async function cancel() {
@@ -99,7 +121,7 @@ function ExtensionJobRow({ entry }: { entry: ExtensionJob }) {
                 {assignment ? t`Open assignment` : t`Open lecture`}
               </Link>
             )}
-            {entry.type === 'folder' && canRevealPath() && (
+            {entry.type === 'folder' && canRevealPath() && canRevealFolder(entry.job.folder) && (
               <button
                 className="btn btn--ghost"
                 onClick={() => void revealFolderFile(entry.job.folder, entry.job.fileName)}
@@ -107,11 +129,16 @@ function ExtensionJobRow({ entry }: { entry: ExtensionJob }) {
                 <Trans>Open folder</Trans>
               </button>
             )}
-            {entry.type === 'lecture' && !assignment && canReveal() && (
+            {entry.type === 'lecture' && revealFile && canReveal() && (
               <button
                 className="btn btn--ghost"
                 onClick={() =>
-                  void revealLectureVideo(entry.job.course, entry.job.lecture, entry.job.kind)
+                  void revealLectureFile(
+                    entry.job.course,
+                    entry.job.lecture,
+                    revealFile,
+                    entry.job.kind,
+                  )
                 }
               >
                 <Trans>Open folder</Trans>

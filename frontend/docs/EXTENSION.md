@@ -1,7 +1,7 @@
 # Browser extension guide
 
 The Downloads page's Extension tab (`features/extension/ExtensionTab`, [DOWNLOADS.md](DOWNLOADS.md)
-§Layout) top to bottom: `ExtensionGuide`, whether open or folded, then a "Videos from the extension" heading and `ExtensionJobList` ([JOBS.md](JOBS.md) §Extension jobs; with nothing live or recent it shows an `EmptyCard` saying what will appear, centered in the content column, but only once the extension has connected). The guide walks the user once
+§Layout) top to bottom: `ExtensionGuide`, whether open or folded, then `ExtensionJobList`, which carries its own "Videos from the extension" heading and renders nothing before connect when it has no jobs ([JOBS.md](JOBS.md) §Extension jobs; with nothing live or recent it shows an `EmptyCard` saying what will appear, centered in the content column, but only once the extension has connected). The guide walks the user once
 through loading the shipped extension unpacked in Chrome or Edge: open the extensions page, Developer mode, Load
 unpacked, pin, use. The downloader server knows whether the extension has ever called it: `GET /extension` → `{seen}` on load and each
 SSE reconnect, and the `extension:seen` event on `/events` when it first flips (`shared/hooks/useExtensionSeen`, one

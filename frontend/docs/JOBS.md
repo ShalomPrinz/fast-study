@@ -134,7 +134,7 @@ and a finished row moves once, never at eviction. A re-download is a new row; th
 offers Cancel (`POST /jobs/:id/cancel`); the row ends `cancelled` through the usual ping, and a `job_unknown` 404 (the job
 already left `/jobs`) does not toast (`cancelFailure`).
 A done row also puts its buttons inline on the title line, between the title and the status chip, which sits at the line's inline end (the name truncates with an ellipsis), with "Open folder", hidden when the bridge lacks the call: a folder job `revealPath`s `folder + sep + fileName`
-(sep from the bridge `platform`); a lecture job reveals the lecture's `video.mp4` by identifiers (`open.reveal`; auto-remove may have deleted it, and the database `/path` 404 then toasts "it no longer exists"). A lecture job
+(sep from the bridge `platform`; not offered for a UNC folder, which the launcher refuses); a lecture job reveals a file the lecture holds now by identifiers (`open.reveal`, `revealableFile`: `video.mp4`, else the next pipeline file on the live tree, so auto-remove keeps the button; none when the tree has no file for it). A lecture job
 also links to its lecture route (an assignment job, `media: 'assignment'`, to the assignment's, with no reveal). Failures toast like other open failures.
 
 ## Failure toasts
