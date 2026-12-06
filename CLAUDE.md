@@ -170,6 +170,7 @@ A control exempt from this is exempt only where its own service docs say so, wit
 ## Workflow
 
 - For non-trivial changes, ground yourself in the actual code first; whether to stop and ask before implementing is in [When to ask](#when-to-ask).
+- Write every reply in the caveman mode the plugin's hooks announce each turn (default set in `.caveman.json`), explanations and reports included, until the user says "stop caveman" or "normal mode"; only the exceptions the plugin itself lists get plain prose.
 - Send no status updates mid-task. Report once, after the main session and every subagent it started have finished.
 - When a workaround fails twice, stop implementing and research the root cause — official docs, the API surface, community threads — instead of trying a third variant.
 - Before surfacing an incidental finding — git history, branch state, earlier attempts, side effects — ask whether the user would decide or act differently knowing it. If yes, say it in one line with what it changes; if not, drop it, from replies and prompt files alike.
