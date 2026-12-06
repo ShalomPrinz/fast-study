@@ -1,13 +1,12 @@
-import Icon from '@/shared/components/Icon'
 import { trackProgress } from '@/features/lectures/study/studyProgress'
 import { foldTrack } from './foldTrack'
 import { Trans } from '@lingui/react/macro'
-import { useMatch, useNavigate } from 'react-router-dom'
+import { useMatch } from 'react-router-dom'
 import { ROUTES, routeParam } from '@/shared/utils/routes'
-import { assignmentRoute } from '@/shared/utils/url'
 import { useCourseGroup } from './CourseGroupContext'
 import TreeProgress from './TreeProgress'
 import StudiedSummaryRow from './StudiedSummaryRow'
+import AssignmentItem from './AssignmentItem'
 import PlaceholderLectureItem from './PlaceholderLectureItem'
 import { useCourseJobs } from '@/shared/contexts/DownloadJobsContext'
 import { placeholderJobs } from '@/features/downloads/jobs/placeholders'
@@ -18,7 +17,6 @@ import './RecitationsGroup.css'
 // and none downloading there is no group, since nothing adds one by hand.
 export default function AssignmentsGroup() {
   const { course, studied, expanded } = useCourseGroup()
-  const navigate = useNavigate()
   const match = useMatch(ROUTES.assignment)
   const open =
     match && routeParam(match.params.course) === course.name
@@ -61,24 +59,14 @@ export default function AssignmentsGroup() {
               timeline={row.timeline}
             />
           ) : (
-            <li key={row.item.name} className={row.timeline}>
-              <button
-                className={`lecture-btn${open === row.item.name ? ' selected' : ''}`}
-                data-testid="assignment"
-                data-course={course.name}
-                data-assignment={row.item.name}
-                onClick={() => navigate(assignmentRoute(course.name, row.item.name))}
-              >
-                <span
-                  className={`lecture-mark lecture-mark--${row.item.done ? 'done' : progress.current?.name === row.item.name ? 'current' : 'todo'}`}
-                >
-                  {row.item.done ? <Icon icon="check" /> : null}
-                </span>
-                <span className="lecture-name" dir="auto">
-                  {row.item.name}
-                </span>
-              </button>
-            </li>
+            <AssignmentItem
+              key={row.item.name}
+              name={row.item.name}
+              done={row.item.done}
+              mark={progress.current?.name === row.item.name ? 'current' : 'todo'}
+              timeline={row.timeline}
+              open={open === row.item.name}
+            />
           ),
         )}
         {pending.map((job, i) => (

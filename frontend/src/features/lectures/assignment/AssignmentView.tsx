@@ -41,6 +41,7 @@ import StudyDoneButton from '@/features/lectures/study/StudyDoneButton'
 import { MaterialNameButton } from '@/features/lectures/materials/MaterialChip'
 import OpenWithMenu from '@/features/lectures/materials/OpenWithMenu'
 import StudyWithAiCard, { type StudyWithAiCopy } from '@/features/lectures/study/StudyWithAiCard'
+import { RenamableAssignmentTitle } from '@/features/lectures/rename/RenamableTitle'
 import FileTextStatus from './FileTextStatus'
 import AssignmentDocCard from './AssignmentDocCard'
 import CourseMaterialBox from './CourseMaterialBox'
@@ -177,7 +178,13 @@ To start, reply with a single sentence asking me to paste the question I want to
     >
       <PageHeader
         eyebrow={course}
-        title={assignment}
+        title={
+          <RenamableAssignmentTitle
+            key={`${course}/${assignment}`}
+            course={course}
+            assignment={assignment}
+          />
+        }
         meta={
           <span>
             {t`${plural(files, { one: '# file', other: '# files' })} · ${plural(lectures, { 0: 'no course material', one: '# lecture attached', other: '# lectures attached' })}`}

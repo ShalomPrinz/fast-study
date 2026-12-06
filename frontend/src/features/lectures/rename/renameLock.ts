@@ -1,4 +1,5 @@
 import type { Kind, RunnerStatus } from '@/types'
+import type { DownloadJob } from '@/services/downloadServer'
 import { inFlightKey } from '@/shared/utils/inFlightKey'
 
 type RunSnapshot = Pick<RunnerStatus, 'inFlight' | 'queue' | 'overviewRunning'> | null
@@ -36,4 +37,29 @@ export function isLectureRunning(
 ): boolean {
   const key = inFlightKey(course, lecture, kind)
   return (status?.inFlight ?? []).some((e) => inFlightKey(e.course, e.lecture, e.kind) === key)
+}
+
+/** Whether renaming this assignment must wait: a guide run or a file's text extraction on it, or a download into it, is running or queued. */
+export function isAssignmentRenameLocked(
+  status: RunSnapshot,
+  jobs: readonly DownloadJob[],
+  course: string,
+  assignment: string,
+): boolean {
+  const busy = (status?.inFlight ?? []).some(
+    (e) =>
+      e.course === course &&
+      e.lecture === assignment &&
+      (e.kind === 'assignment' || e.kind === 'assignment_file'),
+  )
+  return (
+    busy ||
+    jobs.some(
+      (j) =>
+        j.media === 'assignment' &&
+        j.course === course &&
+        j.lecture === assignment &&
+        (j.status === 'queued' || j.status === 'running'),
+    )
+  )
 }

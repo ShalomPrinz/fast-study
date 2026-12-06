@@ -325,7 +325,7 @@ the folder under a run that would finish from the old video. The replace confirm
 name the rename answers (`rename/renameFollow.ts` decides where), since the database may sanitize the typed one, in the render of the first tree that
 holds it — usually the database's own notify, which lands before the rename's refetch does — through
 `refreshUntil`, which falls back to that refetch settling. The row shows the new name from Enter until then
-(`rename/renameFlow.ts`). `useShiftHeld`
+(`rename/renameFlow.ts`). An assignment renames the same way (`useAssignmentRename`, `AssignmentItem` in the sidebar, `RenamableAssignmentTitle` in the page header, `renameAssignment`), locked by `isAssignmentRenameLocked` while a guide run or a file's text extraction is in flight on it or a download job into it is queued or running; the rename is announced through `ItemRenamesContext` so its studied-fold entry follows. `useShiftHeld`
 resets on window blur, because an alt-tab mid-hold never delivers `keyup`.
 
 `shared/utils/nextName.ts` suggests `<prefix> N+1`, except a trailing `N.1` suggests `N.2` (a split session's second

@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import type { InFlightEntry, Kind, QueueEntry } from '@/types'
-import { isCourseRenameLocked, isLectureRenameLocked, isLectureRunning } from './renameLock'
+import type { DownloadJob } from '@/services/downloadServer'
+import {
+  isAssignmentRenameLocked,
+  isCourseRenameLocked,
+  isLectureRenameLocked,
+  isLectureRunning,
+} from './renameLock'
 
 const queued = (course: string, lecture: string, kind: Kind = 'lecture'): QueueEntry => ({
   course,
@@ -88,5 +94,43 @@ describe('isLectureRunning', () => {
     expect(isLectureRunning(status, 'c', 'L1', 'lecture')).toBe(true)
     expect(isLectureRunning(status, 'c', 'L2', 'lecture')).toBe(false)
     expect(isLectureRunning(null, 'c', 'L1', 'lecture')).toBe(false)
+  })
+})
+
+describe('isAssignmentRenameLocked', () => {
+  const job = (over: Partial<DownloadJob>) =>
+    ({
+      course: 'c',
+      lecture: 'HW',
+      media: 'assignment',
+      status: 'running',
+      ...over,
+    }) as DownloadJob
+  const idle = { inFlight: [], queue: [], overviewRunning: [] }
+
+  it('locks on a guide run and on a file extraction', () => {
+    const guide = { ...idle, inFlight: [running('c', 'HW', 'assignment' as Kind)] }
+    expect(isAssignmentRenameLocked(guide, [], 'c', 'HW')).toBe(true)
+    const file = {
+      ...idle,
+      inFlight: [{ ...running('c', 'HW'), kind: 'assignment_file' as const }],
+    }
+    expect(isAssignmentRenameLocked(file, [], 'c', 'HW')).toBe(true)
+  })
+
+  it('locks on a queued or running download into it, not a finished or other one', () => {
+    expect(isAssignmentRenameLocked(idle, [job({ status: 'queued' })], 'c', 'HW')).toBe(true)
+    expect(isAssignmentRenameLocked(idle, [job({})], 'c', 'HW')).toBe(true)
+    expect(isAssignmentRenameLocked(idle, [job({ status: 'done' })], 'c', 'HW')).toBe(false)
+    expect(isAssignmentRenameLocked(idle, [job({ lecture: 'X' })], 'c', 'HW')).toBe(false)
+    expect(isAssignmentRenameLocked(idle, [job({ media: null })], 'c', 'HW')).toBe(false)
+  })
+
+  it('ignores another course and a lecture of the same name', () => {
+    const other = { ...idle, inFlight: [running('d', 'HW', 'assignment' as Kind)] }
+    expect(isAssignmentRenameLocked(other, [], 'c', 'HW')).toBe(false)
+    const lecture = { ...idle, inFlight: [running('c', 'HW')] }
+    expect(isAssignmentRenameLocked(lecture, [], 'c', 'HW')).toBe(false)
+    expect(isAssignmentRenameLocked(null, [], 'c', 'HW')).toBe(false)
   })
 })

@@ -317,6 +317,18 @@ export async function renameLecture(
   return name
 }
 
+/** Answers the folder name the rename created, which the database may have sanitized. */
+export async function renameAssignment(
+  course: string,
+  oldName: string,
+  newName: string,
+): Promise<string> {
+  const { name } = await database.patch<{ name: string }>(assignmentBase(course, oldName), {
+    json: { name: newName },
+  })
+  return name
+}
+
 export async function deleteFile(
   course: string,
   lecture: string,

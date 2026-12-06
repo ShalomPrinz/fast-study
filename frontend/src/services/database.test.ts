@@ -6,6 +6,7 @@ import {
   deleteMaterial,
   renameCourse,
   renameLecture,
+  renameAssignment,
 } from './database'
 import { ConnectionError, type RequestError } from './http'
 
@@ -144,6 +145,15 @@ describe('renameLecture and renameCourse', () => {
 
     stubFetch(() => answered({ name: 'x two' }))
     await expect(renameCourse('C', 'x: two')).resolves.toBe('x two')
+  })
+})
+
+describe('renameAssignment', () => {
+  it('PATCHes the assignment and answers the effective name', async () => {
+    const calls = stubFetch(() => answered({ name: 'HW 1' }))
+    await expect(renameAssignment('C', 'HW: 1', 'HW 1')).resolves.toBe('HW 1')
+    expect(calls[0]).toContain('PATCH ')
+    expect(calls[0]).toContain('/courses/C/assignments/')
   })
 })
 
