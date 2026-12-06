@@ -7,13 +7,14 @@ import { useCourseGroup } from './CourseGroupContext'
 import '@/styles/sidebar-tree.css'
 import './CourseOverviewRow.css'
 
-// The row under a course's overview: the merged-summaries history, selected on it and on the create page.
+// The row under a course's overview: the merged-summaries history, selected on it, the create page and a merge's page.
 export default function CourseMergedRow() {
   const { course } = useCourseGroup()
   const navigate = useNavigate()
   const history = useMatch(ROUTES.merged)
   const create = useMatch(ROUTES.mergedNew)
-  const match = history ?? create
+  const item = useMatch(ROUTES.mergedPdf)
+  const match = history ?? create ?? item
   const isSelected = routeParam(match?.params.course) === course.name
 
   return (

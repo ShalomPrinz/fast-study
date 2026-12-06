@@ -12,6 +12,7 @@ import EditSummaryView from '@/features/lectures/editor/EditSummaryView'
 import CourseView from '@/features/course-overview/CourseView'
 import MergedPdfsView from '@/features/merged-pdfs/history/MergedPdfsView'
 import MergedNewView from '@/features/merged-pdfs/create/MergedNewView'
+import MergedPdfPage from '@/features/merged-pdfs/page/MergedPdfPage'
 import DownloadsView from '@/features/downloads/DownloadsView'
 import SearchView from '@/features/search/SearchView'
 import RunnerView from '@/features/runner/RunnerView'
@@ -68,6 +69,7 @@ export default function App() {
               <Route path={ROUTES.overview} element={<CourseView />} />
               <Route path={ROUTES.merged} element={<MergedPdfsView />} />
               <Route path={ROUTES.mergedNew} element={<MergedNewView />} />
+              <Route path={ROUTES.mergedPdf} element={<MergedPdfPage />} />
               <Route path={ROUTES.assignment} element={<AssignmentView />} />
               <Route path={ROUTES.lecture} element={<MainView />} />
             </Route>

@@ -72,6 +72,8 @@
   --space-6: 18px;
   --space-7: 26px;
   --space-8: 40px;
+  --pdf-strip-nameless-size: calc(var(--space-8) + var(--space-3));
+  --pdf-hero-border: 1px;
   --icon-box: 24px; /* round hit area around an icon; also the header title's line height */
 
   --r-sm: 8px;

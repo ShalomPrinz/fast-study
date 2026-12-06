@@ -51,9 +51,13 @@ function LecturesTreePaneBody() {
   const assignmentMatch = useMatch(ROUTES.assignment)
   const mergedMatch = useMatch(ROUTES.merged)
   const mergedNewMatch = useMatch(ROUTES.mergedNew)
+  const mergedPdfMatch = useMatch(ROUTES.mergedPdf)
   const routeCourse = firstCourseName(
     selected?.course,
-    routeParam((overviewMatch ?? assignmentMatch ?? mergedMatch ?? mergedNewMatch)?.params.course),
+    routeParam(
+      (overviewMatch ?? assignmentMatch ?? mergedMatch ?? mergedNewMatch ?? mergedPdfMatch)?.params
+        .course,
+    ),
   )
   // `was` keeps a renamed course open until the refreshed tree carries its new name; the route wins on first paint.
   const [want, setWant] = useState<WantedCourse>(() => ({

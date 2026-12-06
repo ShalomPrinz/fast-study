@@ -9,6 +9,7 @@ import runtime
 import sentry_policy
 import sentry_sdk
 from course import merged as course_merged
+from course import merged_summary as course_merged_summary
 from course import overview
 from course import runner as course_runner
 from fastapi import FastAPI, Query
@@ -306,6 +307,35 @@ async def merge_pdfs(course: str, body: course_merged.MergeRequest):
     return {"status": course_merged.try_start(course, title, name, body.parts)}
 
 
+@app.post("/courses/{course}/merged/{name}/summarize")
+async def summarize_merged_pdf(course: str, name: str):
+    """Summarize a merge's Markdown snapshot with Gemini → PDF → Drive. Refusals and the run: docs/PIPELINE.md#merged-summary."""
+
+    try:
+        stored = await asyncio.to_thread(course_merged_summary.validate, course, name)
+    except course_merged.Refused as e:
+        return _error(e.body, e.status)
+    except db_client.DbClientError as e:
+        if not _is_user_actionable(e):
+            raise
+        return _error(failure(str(e), e.code, **e.params), 409)
+    return {"status": course_merged_summary.try_start(course, stored)}
+
+
+@app.delete("/courses/{course}/merged/{name}/summarize/retry")
+async def merged_summary_cancel_retry(course: str, name: str):
+    """Cancel a merge summary's waiting auto retry; its error stays. `cancelled` is false when none waited."""
+
+    return {"cancelled": course_merged_summary.cancel_retry(course, name)}
+
+
+@app.post("/courses/{course}/merged/{name}/summarize/retry/now")
+async def merged_summary_retry_now(course: str, name: str):
+    """Fire a merge summary's waiting auto retry now. `fired` is false when none waited."""
+
+    return {"fired": course_merged_summary.run_retry_now(course, name)}
+
+
 @app.post("/courses/{course}/lectures/{lecture}/pipeline")
 async def run_pipeline(course: str, lecture: str, kind: Kind = Query("lecture")):
     return {"status": runner.try_run_pipeline(course, lecture, kind)}
@@ -539,6 +569,7 @@ async def config_update(update: ConfigUpdate):
     if values.get("auto_retry") is False:
         runner.cancel_all_retries()
         course_runner.cancel_all_retries()
+        course_merged_summary.cancel_all_retries()
     return {"status": "ok", "applied": applied}
 
 

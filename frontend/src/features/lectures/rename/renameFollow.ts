@@ -1,5 +1,11 @@
 import type { Kind } from '@/types'
-import { assignmentRoute, courseRoute, mergedNewRoute, mergedRoute } from '@/shared/utils/url'
+import {
+  assignmentRoute,
+  courseRoute,
+  mergedItemRoute,
+  mergedNewRoute,
+  mergedRoute,
+} from '@/shared/utils/url'
 
 export interface OpenPage {
   selected: { course: string; lecture: string; kind: Kind } | null
@@ -7,6 +13,7 @@ export interface OpenPage {
   openAssignment: string | null
   mergedOpen: boolean
   mergedNewOpen: boolean
+  openMerged: string | null
 }
 
 export type FollowTarget =
@@ -28,5 +35,8 @@ export function renameFollowTarget(
   }
   if (page.mergedOpen) return { type: 'path', to: mergedRoute(effective) }
   if (page.mergedNewOpen) return { type: 'path', to: mergedNewRoute(effective) }
+  if (page.openMerged !== null) {
+    return { type: 'path', to: mergedItemRoute(effective, page.openMerged) }
+  }
   return null
 }

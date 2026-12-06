@@ -8,7 +8,7 @@ build paths; they pass `(course, lecture, kind)` and let `fs/paths.py` resolve t
 {DATA_ROOT}/{course}/Recitations/{name}/...     recitations
 {DATA_ROOT}/{course}/Assignments/{name}/...     assignments: a named folder of files, filenames sanitized like folder names
 {DATA_ROOT}/{course}/overview/...               course-level files (see OVERVIEW.md)
-{DATA_ROOT}/{course}/overview/merged/...        merged PDFs + meta.json, named by sanitized title (see OVERVIEW.md)
+{DATA_ROOT}/{course}/overview/merged/...        merged PDFs, their md snapshot + summary files, and meta.json, named by sanitized title (see OVERVIEW.md)
 ```
 
 `lecture_dir(course, lecture, kind)` is the only resolver — `kind="recitation"` inserts the

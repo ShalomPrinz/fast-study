@@ -102,14 +102,6 @@ button.runner-row-main:hover {
   background: var(--surface-sunken);
 }
 
-.runner-row-sep {
-  flex-shrink: 0;
-  align-self: stretch;
-  width: 1px;
-  margin-block: var(--space-3);
-  background: var(--line);
-}
-
 .row-title {
   font-size: var(--fs-row);
   font-weight: 600;

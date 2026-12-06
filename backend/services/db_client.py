@@ -394,6 +394,52 @@ def put_merged_pdf(course: str, name: str, data: bytes) -> None:
     _raise_for_status(r)
 
 
+def put_merged_markdown(course: str, name: str, text: str) -> None:
+    """Write the merge's joined-Markdown snapshot `merged/{name}.md`."""
+
+    r = _request(
+        "PUT", f"{_merged_url(course, name)}/markdown", data=text.encode("utf-8")
+    )
+    _raise_for_status(r)
+
+
+def get_merged_markdown(course: str, name: str) -> str:
+    """Read the merge's snapshot; `file_not_found` when it has none (a merge from before snapshots)."""
+
+    r = _request("GET", f"{_merged_url(course, name)}/markdown")
+    _raise_for_status(r)
+    return r.content.decode("utf-8")
+
+
+def put_merged_summary_markdown(course: str, name: str, text: str) -> None:
+    """Write the merge's summary Markdown `merged/{name}.summary.md`."""
+
+    r = _request(
+        "PUT",
+        f"{_merged_url(course, name)}/summary/markdown",
+        data=text.encode("utf-8"),
+    )
+    _raise_for_status(r)
+
+
+def put_merged_summary_pdf(course: str, name: str, data: bytes) -> None:
+    """Write `merged/{name}.summary.pdf` (`file_locked` when another program holds it open)."""
+
+    r = _request("PUT", f"{_merged_url(course, name)}/summary/pdf", data=data)
+    _raise_for_status(r)
+
+
+def put_merged_summary_warning(course: str, name: str, text: str) -> None:
+    """Write the summary pdf's render warning; empty text marks a clean render."""
+
+    r = _request(
+        "PUT",
+        f"{_merged_url(course, name)}/summary/warning",
+        data=text.encode("utf-8"),
+    )
+    _raise_for_status(r)
+
+
 def patch_merged_meta(course: str, title: str, entry: dict) -> None:
     """Replace the merged entry a title sanitizes to, wholly."""
 

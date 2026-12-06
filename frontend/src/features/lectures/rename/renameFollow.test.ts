@@ -7,6 +7,7 @@ const none: OpenPage = {
   openAssignment: null,
   mergedOpen: false,
   mergedNewOpen: false,
+  openMerged: null,
 }
 
 describe('renameFollowTarget', () => {
@@ -49,6 +50,13 @@ describe('renameFollowTarget', () => {
     expect(renameFollowTarget('A', 'B', { ...none, mergedNewOpen: true })).toEqual({
       type: 'path',
       to: '/course/B/merged/new',
+    })
+  })
+
+  it('follows a single merge page', () => {
+    expect(renameFollowTarget('A', 'B', { ...none, openMerged: 'm1' })).toEqual({
+      type: 'path',
+      to: '/course/B/merged/m1',
     })
   })
 

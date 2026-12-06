@@ -16,11 +16,17 @@ NODE = {
     "lectures": [
         {
             "name": "Lecture 1",
-            "files": {"summary.pdf": {"exists": True, "mtime": 100.0}},
+            "files": {
+                "summary.pdf": {"exists": True, "mtime": 100.0},
+                "summary.md": {"exists": True, "mtime": 100.0},
+            },
         },
         {
             "name": "Lecture 2",
-            "files": {"summary.pdf": {"exists": True, "mtime": 200.0}},
+            "files": {
+                "summary.pdf": {"exists": True, "mtime": 200.0},
+                "summary.md": {"exists": True, "mtime": 200.0},
+            },
         },
         {
             "name": "Lecture 3",
@@ -30,7 +36,10 @@ NODE = {
     "recitations": [
         {
             "name": "Recitation 1",
-            "files": {"summary.pdf": {"exists": True, "mtime": 300.0}},
+            "files": {
+                "summary.pdf": {"exists": True, "mtime": 300.0},
+                "summary.md": {"exists": True, "mtime": 300.0},
+            },
         }
     ],
 }
@@ -80,6 +89,14 @@ def db():
             merged.db_client,
             "put_merged_pdf",
             side_effect=lambda c, n, data: written.setdefault(n, {}).update(pdf=data),
+        ),
+        patch.object(
+            merged.db_client, "get_summary", side_effect=lambda c, n, k: f"## {n} body"
+        ),
+        patch.object(
+            merged.db_client,
+            "put_merged_markdown",
+            side_effect=lambda c, n, text: written.setdefault(n, {}).update(md=text),
         ),
         patch.object(
             merged.db_client,
@@ -172,7 +189,24 @@ class TestValidate:
             merged.validate(_req(parts=[PARTS[0], part]), "C")
         assert e.value.status == 409
         assert e.value.body["code"] == "merged_part_missing"
-        assert e.value.body["params"] == {"name": part.name, "kind": part.kind}
+        assert e.value.body["params"] == {
+            "name": part.name,
+            "kind": part.kind,
+            "file": "summary.pdf",
+        }
+
+    def test_a_part_without_a_summary_md_is_refused(self, db):
+        node = NODE["lectures"][1]["files"]["summary.md"]
+        part = merged.Part(name="Lecture 2", kind="lecture")
+        with patch.dict(node, {"exists": False, "mtime": None}):
+            with pytest.raises(merged.Refused) as e:
+                merged.validate(_req(parts=[PARTS[0], part]), "C")
+        assert e.value.status == 409
+        assert e.value.body["params"] == {
+            "name": "Lecture 2",
+            "kind": "lecture",
+            "file": "summary.md",
+        }
 
 
 async def _finished():
@@ -211,6 +245,37 @@ class TestRun:
             },
         ]
         assert merged.errors() == {}
+
+    def test_the_snapshot_joins_the_summaries_in_the_requests_order(self, db):
+        _start_and_wait(("T", [PARTS[1], PARTS[0]]))
+        md = db["T"]["md"]
+        assert md.index("# תרגול 1") < md.index("# הרצאה 1")
+        assert "\n\n---\n\n" in md
+        assert "### Recitation 1 body" in md  # demoted like the overview's
+
+    def test_the_snapshot_is_written_before_the_meta_and_after_the_pdf(self, db):
+        order = []
+        merged.db_client.put_merged_pdf.side_effect = lambda *a: order.append("pdf")
+        merged.db_client.put_merged_markdown.side_effect = lambda *a: order.append("md")
+        merged.db_client.patch_merged_meta.side_effect = lambda *a: order.append("meta")
+        _start_and_wait(("T", PARTS))
+        assert order == ["pdf", "md", "meta"]
+
+    def test_a_failed_snapshot_write_leaves_no_entry(self, db):
+        merged.db_client.put_merged_markdown.side_effect = DbClientError(
+            "x", "storage_error"
+        )
+        _start_and_wait(("T", PARTS))
+        assert "entry" not in db.get("T", {})
+        assert merged.errors()
+
+    def test_a_part_without_summary_md_is_merged_part_missing(self, db):
+        merged.db_client.get_summary.side_effect = lambda *a: "  \n"
+        _start_and_wait(("T", PARTS))
+        record = merged.errors()[merged.skey("C", "T")]
+        assert record["code"] == "merged_part_missing"
+        assert "summary.md" in record["message"]
+        assert record["params"]["file"] == "summary.md"
 
     def test_timing_is_recorded_under_merge_pdf_with_the_summed_input_bytes(self, db):
         with patch.object(merged.timing, "record") as record:
@@ -345,7 +410,11 @@ class TestRun:
         _start_and_wait(("T", PARTS))
         record = merged.errors()[merged.skey("C", "T")]
         assert record["code"] == "merged_part_missing"
-        assert record["params"] == {"name": "Lecture 1", "kind": "lecture"}
+        assert record["params"] == {
+            "name": "Lecture 1",
+            "kind": "lecture",
+            "file": "summary.pdf",
+        }
         assert record["step"] == "merge_pdf"
         assert record["provider"] is None and record["blocked"] is False
         assert "T" not in db or "pdf" not in db["T"]

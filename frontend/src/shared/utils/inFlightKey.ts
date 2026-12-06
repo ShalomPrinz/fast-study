@@ -1,6 +1,6 @@
 import type { StatusKind } from '@/types'
 
-const STATUS_KINDS: string[] = ['lecture', 'recitation', 'assignment', 'merged']
+const STATUS_KINDS: string[] = ['lecture', 'recitation', 'assignment', 'merged', 'merged_summary']
 
 // Must mirror backend `_skey` in backend/pipeline/runner.py — same delimiter, same order.
 export function inFlightKey(course: string, lecture: string, kind: StatusKind) {

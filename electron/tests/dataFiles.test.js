@@ -41,6 +41,10 @@ test('each target shape resolves through its own database route', async () => {
     ],
     [{ course: 'A', name: 'syllabus.pdf' }, '/courses/A/overview/files/syllabus.pdf/path'],
     [{ course: 'A b', merged: 'all/1 x' }, '/courses/A%20b/merged/all%2F1%20x/pdf/path'],
+    [
+      { course: 'A b', merged: 'all/1 x', summary: true },
+      '/courses/A%20b/merged/all%2F1%20x/summary/pdf/path',
+    ],
   ];
   for (const [target] of cases) {
     assert.deepEqual(await dataFilePath(target, DATABASE), { path: '/data/file.pdf' });
@@ -60,6 +64,11 @@ test('a malformed generated or merged target is refused unasked', async () => {
     { course: 'A', merged: 'all', name: 'x.pdf' },
     { course: 'A', merged: 'all', lecture: 'L1' },
     { course: 'A', merged: '' },
+    { course: 'A', merged: '', summary: true },
+    { course: 'A', merged: 'all', summary: false },
+    { course: 'A', merged: 'all', summary: 'yes' },
+    { course: 'A', merged: 'all', summary: true, name: 'x.pdf' },
+    { course: 'A', name: 'x.pdf', summary: true },
   ]) {
     assert.deepEqual(await dataFilePath(target, DATABASE), { error: 'invalid target' });
   }

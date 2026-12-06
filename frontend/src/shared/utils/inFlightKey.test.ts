@@ -32,3 +32,10 @@ describe('parseInFlightKey', () => {
     expect(parseInFlightKey('a||b||other')).toBeNull()
   })
 })
+
+describe('merged_summary key', () => {
+  it('round-trips the merge-summary kind', () => {
+    const key = inFlightKey('C', 'm', 'merged_summary')
+    expect(parseInFlightKey(key)).toEqual({ course: 'C', lecture: 'm', kind: 'merged_summary' })
+  })
+})

@@ -1,0 +1,155 @@
+.merged-page-column {
+  max-width: none;
+  container: merged-page / inline-size;
+}
+
+/* Two columns share three rows (head, preview, study) so both documents line up across. */
+.merged-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-6);
+  row-gap: var(--space-4);
+}
+
+.merged-box {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-4);
+  min-width: 0;
+}
+
+.merged-box-head {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--space-8);
+}
+
+.merged-preview {
+  grid-row: 2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.merged-preview > .pdf-hero {
+  flex: 1;
+  margin-block-end: 0;
+}
+
+.merged-study {
+  grid-row: 3;
+  min-width: 0;
+}
+
+/* The hint hangs below its card out of flow, so it never counts toward the cards' shared height. */
+.merged-study > .study-ai-block {
+  position: relative;
+  height: 100%;
+}
+
+.merged-study .study-ai {
+  flex: 1;
+  align-content: start;
+}
+
+.merged-study .study-ai-info {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-3));
+  inset-inline: 0;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+/* Room for the hint hanging below the cards, whichever column holds it. */
+.merged-boxes:has(.study-ai-info) {
+  padding-block-end: calc(var(--space-8) * 2);
+}
+
+.merged-box-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.merged-steps {
+  flex: 1;
+}
+
+/* A re-run over an existing summary covers the preview below its strip so both columns keep their height. */
+.merged-steps--over {
+  position: absolute;
+  inset-block-start: calc(var(--pdf-hero-border) + var(--pdf-strip-nameless-size));
+  inset-inline: 0;
+  flex: none;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+/* Named, since the study card is itself a container and would answer an unnamed query for its own children. */
+@container merged-page (max-width: 600px) {
+  .merged-boxes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: var(--space-7);
+  }
+
+  .merged-box {
+    grid-row: auto;
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+
+  .merged-study > .study-ai-block {
+    height: auto;
+  }
+
+  .merged-study .study-ai-info {
+    position: static;
+  }
+
+  .merged-boxes:has(.study-ai-info) {
+    padding-block-end: 0;
+  }
+
+  .merged-box-head,
+  .merged-preview,
+  .merged-study {
+    grid-row: auto;
+  }
+}
+
+.merged-box-error {
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-meta);
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+.merged-box-error + .retry-line {
+  margin-block-start: var(--space-2);
+}
+
+.merged-step-name {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.merged-step-name--pending {
+  color: var(--text-3);
+}
+
+.merged-box-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

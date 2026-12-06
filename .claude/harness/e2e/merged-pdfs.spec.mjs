@@ -1,7 +1,7 @@
 // A course's merged PDF: two summaries ticked, reordered by a real pointer drag, merged into one PDF that
 // opens, goes stale when a part's PDF is re-rendered, and is replaced after the overwrite confirm.
 import { test, expect, reseed, reset } from './fixtures.mjs';
-import { DATABASE, call } from '../lib/api.mjs';
+import { BACKEND, DATABASE, call, json } from '../lib/api.mjs';
 import { minimalPdf } from '../lib/pdf.mjs';
 
 const COURSE = 'hb-merge';
@@ -109,16 +109,23 @@ test('two summaries merge in the dragged order, open, go stale and are replaced'
 
   await page.locator('.merged-create').click();
   await expect(page).toHaveURL(new RegExp(`/course/${encodeURIComponent(COURSE)}/merged$`));
-  const row = page.locator('.merged-row').filter({ hasText: TITLE });
+  const row = page.locator('a.merged-row--link').filter({ hasText: TITLE });
   await expect(row.locator('.merged-part')).toHaveText([RECITATION, LECTURE], { timeout: 30_000 });
   await expect(row).not.toHaveClass(/merged-row--(running|waiting)/);
-  await expect(row.getByRole('button', { name: 'Open', exact: true })).toBeVisible();
+
+  // The row is one link to the merge's page; Open and Re-create live there.
+  await row.click();
+  await expect(page).toHaveURL(new RegExp(`/course/${encodeURIComponent(COURSE)}/merged/[^/]+$`));
+  await expect(sidebarRow).toHaveClass(/selected/);
 
   // Open: a new tab on the PDF stream route (headless chromium downloads a PDF, so read the response).
   const [opened, popup] = await Promise.all([
     context.waitForEvent('response', (r) => /\/courses\/[^/]+\/merged\/[^/]+\/pdf$/.test(r.url())),
     context.waitForEvent('page'),
-    row.getByRole('button', { name: 'Open', exact: true }).click(),
+    page
+      .locator('.merged-box--merged .pdf-hero-link')
+      .filter({ hasText: 'Open in full screen' })
+      .click(),
   ]);
   expect(opened.status()).toBe(200);
   expect(opened.headers()['content-type']).toContain('application/pdf');
@@ -126,6 +133,8 @@ test('two summaries merge in the dragged order, open, go stale and are replaced'
     '%PDF-',
   );
   await popup.close();
+  await page.locator('.merged-back').click();
+  await expect(row).toBeVisible();
 
   // A part's PDF re-rendered (what the pdf step writes): the entry reads as outdated.
   await expect(row.locator('.chip--warn')).toHaveCount(0);
@@ -140,7 +149,9 @@ test('two summaries merge in the dragged order, open, go stale and are replaced'
   const before = (await call(`${course}/merged`)).body.merged[0];
 
   // Re-create with the same title: the overwrite confirm, then Replace, with one part dropped.
-  await row.getByRole('button', { name: 'Re-create' }).click();
+  await row.click();
+  await page.locator('.merged-recreate').click();
+  await expect(page).toHaveURL(/\/merged\/new$/);
   await expect(page.locator('#merged-title')).toHaveValue(TITLE);
   await expect
     .poll(() => orderKeys(page))
@@ -163,4 +174,48 @@ test('two summaries merge in the dragged order, open, go stale and are replaced'
   expect(list).toHaveLength(1);
   expect(list[0].name).toBe(before.name);
   expect(list[0].created_at).not.toBe(before.created_at);
+});
+
+test('a merge page summarizes the merge and copies both boxes for Study with AI', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120_000);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await json(`${BACKEND}/courses/${encodeURIComponent(COURSE)}/merged`, 'POST', {
+    title: TITLE,
+    parts: [
+      { name: LECTURE, kind: 'lecture' },
+      { name: RECITATION, kind: 'recitation' },
+    ],
+    overwrite: false,
+  });
+  await page.goto(`/course/${encodeURIComponent(COURSE)}/merged`);
+  const row = page.locator('a.merged-row--link').filter({ hasText: TITLE });
+  await expect(row.locator('.merged-part')).toHaveText([LECTURE, RECITATION], { timeout: 30_000 });
+  await row.click();
+
+  const summarize = page.locator('.merged-summarize');
+  await expect(summarize).toHaveText('Summarize');
+  await expect(page.locator('.merged-box--summary .study-ai-open')).toBeDisabled();
+  await summarize.click();
+  const steps = page.locator('.merged-steps .pipeline-row');
+  await expect(steps.first()).toBeVisible();
+  // The summary PDF lands and the box swaps the step list for the preview.
+  await expect(page.locator('.merged-box--summary .pdf-hero')).toBeVisible({ timeout: 90_000 });
+  await expect(summarize).toHaveText('Re-summarize');
+  await expect(page.locator('.merged-summary-stale')).toHaveCount(0);
+
+  const popup = context.waitForEvent('page');
+  await page.locator('.merged-box--merged .study-ai-open').click();
+  await popup;
+  const merged = await page.evaluate(() => navigator.clipboard.readText());
+  expect(merged).toContain(`<merged course="${COURSE}" title="${TITLE}">`);
+
+  const popup2 = context.waitForEvent('page');
+  await page.locator('.merged-box--summary .study-ai-open').click();
+  await popup2;
+  const summary = await page.evaluate(() => navigator.clipboard.readText());
+  expect(summary).toContain(`<merged course="${COURSE}" title="${TITLE}">`);
+  expect(summary).not.toBe(merged);
 });
