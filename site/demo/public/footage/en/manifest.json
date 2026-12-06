@@ -15,27 +15,27 @@
       "boxes": {
         "card": {
           "x": 327,
-          "y": 429,
+          "y": 389,
           "width": 842,
-          "height": 96
+          "height": 114
         },
         "button": {
           "x": 1040,
-          "y": 475,
+          "y": 400,
           "width": 110,
-          "height": 32
+          "height": 41
         },
         "name": {
-          "x": 563,
-          "y": 473,
-          "width": 467,
+          "x": 565,
+          "y": 453,
+          "width": 507,
           "height": 37
         },
         "panel": {
           "x": 308,
-          "y": 217,
+          "y": 193,
           "width": 880,
-          "height": 741
+          "height": 2472
         }
       }
     },
@@ -50,27 +50,27 @@
       "boxes": {
         "card": {
           "x": 327,
-          "y": 429,
+          "y": 389,
           "width": 842,
-          "height": 96
+          "height": 114
         },
         "button": {
           "x": 1040,
-          "y": 475,
+          "y": 400,
           "width": 110,
-          "height": 32
+          "height": 41
         },
         "name": {
-          "x": 563,
-          "y": 473,
-          "width": 467,
+          "x": 565,
+          "y": 453,
+          "width": 507,
           "height": 37
         },
         "panel": {
           "x": 308,
-          "y": 217,
+          "y": 193,
           "width": 880,
-          "height": 741
+          "height": 2472
         }
       }
     },
@@ -85,21 +85,21 @@
       "boxes": {
         "card": {
           "x": 327,
-          "y": 429,
+          "y": 389,
           "width": 842,
-          "height": 129
+          "height": 56
         },
-        "name": {
-          "x": 563,
-          "y": 473,
-          "width": 494,
-          "height": 37
+        "button": {
+          "x": 1040,
+          "y": 401,
+          "width": 110,
+          "height": 32
         },
         "panel": {
           "x": 308,
-          "y": 217,
+          "y": 193,
           "width": 880,
-          "height": 774
+          "height": 2414
         }
       }
     },
@@ -114,21 +114,21 @@
       "boxes": {
         "card": {
           "x": 327,
-          "y": 429,
+          "y": 389,
           "width": 842,
-          "height": 129
+          "height": 56
         },
-        "name": {
-          "x": 563,
-          "y": 473,
-          "width": 494,
-          "height": 37
+        "button": {
+          "x": 1040,
+          "y": 401,
+          "width": 110,
+          "height": 32
         },
         "panel": {
           "x": 308,
-          "y": 217,
+          "y": 193,
           "width": 880,
-          "height": 774
+          "height": 2414
         }
       }
     },
@@ -143,21 +143,21 @@
       "boxes": {
         "card": {
           "x": 327,
-          "y": 429,
+          "y": 389,
           "width": 842,
-          "height": 129
+          "height": 56
         },
-        "name": {
-          "x": 563,
-          "y": 473,
-          "width": 494,
-          "height": 37
+        "button": {
+          "x": 1040,
+          "y": 401,
+          "width": 110,
+          "height": 32
         },
         "panel": {
           "x": 308,
-          "y": 217,
+          "y": 193,
           "width": 880,
-          "height": 774
+          "height": 2414
         }
       }
     },
@@ -172,21 +172,21 @@
       "boxes": {
         "card": {
           "x": 327,
-          "y": 429,
+          "y": 389,
           "width": 842,
-          "height": 129
+          "height": 56
         },
-        "name": {
-          "x": 563,
-          "y": 473,
-          "width": 494,
-          "height": 37
+        "button": {
+          "x": 1040,
+          "y": 401,
+          "width": 110,
+          "height": 32
         },
         "panel": {
           "x": 308,
-          "y": 217,
+          "y": 193,
           "width": 880,
-          "height": 774
+          "height": 2414
         }
       }
     },
@@ -201,21 +201,21 @@
       "boxes": {
         "card": {
           "x": 327,
-          "y": 429,
+          "y": 389,
           "width": 842,
-          "height": 129
+          "height": 56
         },
-        "name": {
-          "x": 563,
-          "y": 473,
-          "width": 494,
-          "height": 37
+        "button": {
+          "x": 1040,
+          "y": 401,
+          "width": 110,
+          "height": 32
         },
         "panel": {
           "x": 308,
-          "y": 217,
+          "y": 193,
           "width": 880,
-          "height": 774
+          "height": 2414
         }
       }
     },
@@ -230,21 +230,15 @@
       "boxes": {
         "card": {
           "x": 327,
-          "y": 429,
+          "y": 389,
           "width": 842,
-          "height": 96
-        },
-        "name": {
-          "x": 563,
-          "y": 473,
-          "width": 463,
-          "height": 37
+          "height": 56
         },
         "panel": {
           "x": 308,
-          "y": 217,
+          "y": 193,
           "width": 880,
-          "height": 741
+          "height": 2414
         }
       }
     },
@@ -790,9 +784,9 @@
           "height": 446
         },
         "openPdf": {
-          "x": 766,
+          "x": 765,
           "y": 328,
-          "width": 147,
+          "width": 148,
           "height": 31
         },
         "actions": {
@@ -802,15 +796,15 @@
           "height": 31
         },
         "drive": {
-          "x": 1132,
+          "x": 1133,
           "y": 123,
-          "width": 108,
+          "width": 107,
           "height": 31
         },
         "state": {
           "x": 576,
           "y": 91,
-          "width": 62,
+          "width": 63,
           "height": 18
         },
         "header": {
@@ -849,9 +843,9 @@
           "height": 446
         },
         "openPdf": {
-          "x": 766,
+          "x": 765,
           "y": 328,
-          "width": 147,
+          "width": 148,
           "height": 31
         },
         "actions": {
@@ -861,15 +855,15 @@
           "height": 31
         },
         "drive": {
-          "x": 1132,
+          "x": 1133,
           "y": 123,
-          "width": 108,
+          "width": 107,
           "height": 31
         },
         "state": {
           "x": 576,
           "y": 91,
-          "width": 62,
+          "width": 63,
           "height": 18
         },
         "header": {

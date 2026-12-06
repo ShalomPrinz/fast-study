@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { Trans } from '@lingui/react/macro'
-import { placeCallout, type Rect, type Size } from './tourPlacement'
+import { placeCallout, revealDelta, type Rect, type Size } from './tourPlacement'
 
 interface Props {
   titleId: string
@@ -56,6 +56,21 @@ export default function TourCallout({
     rect && frameSize && boxSize
       ? placeCallout(rect, boxSize, frameSize, undefined, undefined, undefined, alignTop)
       : null
+  const docked = !!boxSize && !placed
+
+  // A docked box sits under the frame, possibly below the window: scroll only the dialog (never the overflow-hidden
+  // viewport: scrolling it would push the slide off) to show it, and back to the top once the box floats in the frame again.
+  useLayoutEffect(() => {
+    const el = box.current
+    const dialog = el?.closest<HTMLElement>('.tour-dialog')
+    if (!el || !dialog) return
+    if (!docked) {
+      dialog.scrollTop = 0
+      return
+    }
+    dialog.scrollTop += revealDelta(el.getBoundingClientRect(), dialog.getBoundingClientRect())
+  }, [docked, titleId, frameSize, boxSize])
+
   const style = placed
     ? ({
         left: placed.x,
@@ -66,7 +81,7 @@ export default function TourCallout({
   return (
     <div
       ref={box}
-      className={`tour-callout${boxSize && !placed ? ' tour-callout--docked' : ''}`}
+      className={`tour-callout${docked ? ' tour-callout--docked' : ''}`}
       data-side={placed?.side}
       dir={rtl ? 'rtl' : 'ltr'}
       style={boxSize ? style : { opacity: 0 }}

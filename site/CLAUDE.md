@@ -114,6 +114,7 @@ the language as a prop and picks that language's strings and footage.
 ```bash
 node site/demo/capture.mjs --harness DIR   # rewrites demo/public/footage/ on a live app-harness stack
 cd site/demo && npm ci && npm run render   # rewrites the four files in video/
+REMOTION_BROWSER_EXECUTABLE=/path/to/chrome-headless-shell npm run render   # when Remotion cannot download its own Chrome
 cd site/demo && npm run posters            # rewrites the two posters alone, the MP4s untouched
 ```
 
