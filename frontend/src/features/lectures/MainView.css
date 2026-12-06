@@ -42,14 +42,6 @@
   margin-top: var(--space-7);
 }
 
-/* A running row lays its body out as a grid so `ProgressBar`'s own ETA label can sit at the end of
-   the stage line while its track spans the full width beneath. */
-.pipeline-row--running .pipeline-row-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-4);
-}
-
 .pipeline-row--running .pipeline-file {
   grid-column: 1 / -1;
 }
@@ -103,37 +95,6 @@
   margin: var(--space-1) 0 0;
   font-size: var(--fs-meta);
   color: var(--text-3);
-}
-
-/* `display: contents` lifts `ProgressBar`'s track and label into the row grid. */
-.progress-wrap.pipeline-progress {
-  display: contents;
-}
-
-.pipeline-progress .progress-label {
-  grid-row: 1;
-  grid-column: 2;
-  margin-top: 0;
-  color: var(--accent);
-  font-size: var(--fs-meta);
-  font-weight: 500;
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-}
-
-.pipeline-progress .progress-track {
-  grid-column: 1 / -1;
-  margin-top: var(--space-3);
-}
-
-/* Keep below the rule above, which it overrides at equal specificity: the overflow message is a
-   whole sentence, far too long for the stage line, so it takes a full-width row of its own. */
-.pipeline-progress .progress-label--overflow {
-  grid-row: auto;
-  grid-column: 1 / -1;
-  margin-top: var(--space-2);
-  color: var(--warn);
-  text-align: start;
 }
 
 /* A long material name ellipsizes inside the row so the pill never covers the button; the full text is the tooltip. */

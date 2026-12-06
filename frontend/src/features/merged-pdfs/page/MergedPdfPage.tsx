@@ -261,6 +261,7 @@ function MergedPdfBody({ course, item }: { course: string; item: MergedPdf }) {
                               <ProgressBar
                                 stats={stats}
                                 startedAt={Date.parse(run.startedAt) || Date.now()}
+                                className="pipeline-progress"
                               />
                             )}
                           </div>

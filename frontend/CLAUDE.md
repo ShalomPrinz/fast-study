@@ -48,6 +48,7 @@ There are no sub-services under `frontend/` — this is the only CLAUDE.md.
 - Open every file and outside link through `services/open.ts` — never `window.open`, `target="_blank"` or
   an outside `href` without `preventDefault()`. Packaged, the first two do nothing; the last loads the site
   in the app window, secret included.
+- A progress bar always gets the full width its row offers, never a column beside other content ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) Styling).
 - Derive steps from `features/lectures/pipeline/pipeline.ts`; build URLs with `shared/utils/url.ts`;
   route patterns come from `shared/utils/routes.ts`.
 - Every user-facing string goes through a Lingui macro, every direction-sensitive CSS declaration is a
@@ -59,8 +60,8 @@ There are no sub-services under `frontend/` — this is the only CLAUDE.md.
   types; shared logic sits at the feature root ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §Folder layout).
 - `shared/` and `services/` never import from `features/` (`eslint.config.js`); a module a second other feature needs moves to `shared/`.
 - UI lives in components, not contexts or hooks — those expose state and callbacks only.
-- Import via `@/` (`src/*`, set in `tsconfig.json` and `vite.config.ts`) for anything outside the current
 - An empty or no-results state is always an `EmptyCard` (`shared/components/EmptyCard.tsx`), never a bare string.
+- Import via `@/` (`src/*`, set in `tsconfig.json` and `vite.config.ts`) for anything outside the current
   directory; siblings may be relative.
 - Tests assert decisions, never markup, CSS or translated copy; a UI-state bug fix moves the deciding
   logic into a pure function and tests it in the same change ([docs/TESTING.md](docs/TESTING.md)).

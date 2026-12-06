@@ -178,6 +178,8 @@ selector), and `main.tsx` imports only it and the fonts; `.claude/hooks/lint.sh`
 absence of a root `index.css`. It also blocks when the same selector sets the same property in two stylesheets (an
 equal-specificity tie only source order decides); a qualified override is a different selector and passes.
 
+A progress bar (`ProgressBar`, `JobProgressBar`, the import bar) always spans the full width its row offers, below the text it belongs to, never in a column beside a sibling (the sidebar placeholder is only as wide as the sidebar). A step row that wants the ETA label on the step line gives `ProgressBar` `className="pipeline-progress"`; `styles/pipeline-card.css` then turns that row body into a grid (via `:has(> .pipeline-progress)`, so no other row is affected) with the label at the line's end and the track beneath. The lecture and merged-summary pages share it.
+
 Every colour, size and space step resolves to a `tokens.css` property, whose comments give each its role.
 The filled primary button is the accent. Buttons use the palette: blue (`--accent` family), white and
 their tints, with green (`--success`) and red (`--danger`) kept for done and destructive states; no black

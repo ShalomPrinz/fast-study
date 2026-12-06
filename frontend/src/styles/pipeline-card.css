@@ -106,3 +106,42 @@
   margin-block: var(--space-3);
   background: var(--line);
 }
+
+/* A row body holding a `ProgressBar.pipeline-progress` is a grid: the ETA label sits at the end of the
+   step line while the track spans the full row beneath. Scoped by `:has`, so no other row turns grid. */
+.pipeline-row-body:has(> .pipeline-progress) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+}
+
+/* `display: contents` lifts `ProgressBar`'s track and label into the row grid. */
+.progress-wrap.pipeline-progress {
+  display: contents;
+}
+
+.pipeline-progress .progress-label {
+  grid-row: 1;
+  grid-column: 2;
+  margin-top: 0;
+  color: var(--accent);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.pipeline-progress .progress-track {
+  grid-column: 1 / -1;
+  margin-top: var(--space-3);
+}
+
+/* Keep below the rule above, which it overrides at equal specificity: the overflow message is a
+   whole sentence, far too long for the stage line, so it takes a full-width row of its own. */
+.pipeline-progress .progress-label--overflow {
+  grid-row: auto;
+  grid-column: 1 / -1;
+  margin-top: var(--space-2);
+  color: var(--warn);
+  text-align: start;
+}
