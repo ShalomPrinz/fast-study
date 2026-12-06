@@ -1,12 +1,16 @@
 # Browser extension guide
 
 The Downloads page's Extension tab (`features/extension/ExtensionTab`, [DOWNLOADS.md](DOWNLOADS.md)
-§Layout) top to bottom: `ExtensionGuide`, whether open or folded, then a "Videos from the extension" heading and `ExtensionJobList` ([JOBS.md](JOBS.md) §Extension jobs; with nothing live or recent it shows an `EmptyCard` saying what will appear, centered in the content column, but only once setup is marked done). The guide walks the user once
+§Layout) top to bottom: `ExtensionGuide`, whether open or folded, then a "Videos from the extension" heading and `ExtensionJobList` ([JOBS.md](JOBS.md) §Extension jobs; with nothing live or recent it shows an `EmptyCard` saying what will appear, centered in the content column, but only once the extension has connected). The guide walks the user once
 through loading the shipped extension unpacked in Chrome or Edge: open the extensions page, Developer mode, Load
-unpacked, pin, use. Nothing detects whether the extension is installed, so the guide's last button, "I've set it up",
-is the user's own mark (`setupDone.ts`, `localStorage` under `SETUP_DONE_KEY`). Not done, the guide is open under "A one-time setup of about three minutes."; done, it is one folded card
-(icon, "Extension setup", "5 steps · about three minutes · Chrome or Edge", a green "Marked as done" chip) whose
-"Show guide" / "Hide guide" button (`aria-expanded`) unfolds it, without the "I've set it up" button. `ExtensionTab` owns the browser choice and the done mark and passes them down.
+unpacked, pin, use. The downloader server knows whether the extension has ever called it: `GET /extension` → `{seen}` on load and each
+SSE reconnect, and the `extension:seen` event on `/events` when it first flips (`shared/hooks/useExtensionSeen`, one
+shared stream; no initial event, so no polling). `setupState.ts` turns that into `checking` (read in flight: the guide
+renders nothing, so no flash of it open), `needed` or `connected`; a failed read settles as `needed`. `needed`: the guide
+is open under "A one-time setup of about three minutes." and the Browser extension tab wears an amber "Set up" badge
+(`DownloadsTabs`). `connected`: no badge, and the guide is one folded card (icon, "Extension setup", "5 steps · about three
+minutes · Chrome or Edge", a green "Extension connected" chip) whose "Show guide" / "Hide guide" button (`aria-expanded`,
+local state, not remembered) unfolds it. The user marks nothing by hand. `ExtensionTab` owns the browser choice and passes it down.
 A labelled Chrome / Microsoft Edge switch (`BrowserSwitch`, inside the open guide above step 1; default Chrome,
 remembered in `localStorage` under `BROWSER_KEY`) picks the step text, address and closing note; same
 folder and extension ID in both; steps 4 and 5 share their text (each browser has its own screenshots); the step 2 title and step 3 body have an `edge` msgid context because Hebrew Edge words "Developer mode" and "Load unpacked" differently. Per-browser decisions are in `browsers.ts`.

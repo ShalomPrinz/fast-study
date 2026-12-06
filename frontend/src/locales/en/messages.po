@@ -605,7 +605,7 @@ msgstr "A merged PDF titled \"{overwriteTitle}\" already exists. Create it anywa
 msgid "A merged PDF titled \"{title}\" already exists."
 msgstr "A merged PDF titled \"{title}\" already exists."
 
-#: src/features/extension/ExtensionGuide.tsx:356
+#: src/features/extension/ExtensionGuide.tsx:358
 msgid "A one-time setup of about three minutes."
 msgstr "A one-time setup of about three minutes."
 
@@ -791,7 +791,7 @@ msgstr "Assignment Solution"
 msgid "Assignments"
 msgstr "Assignments"
 
-#: src/features/extension/ExtensionGuide.tsx:129
+#: src/features/extension/ExtensionGuide.tsx:130
 msgid "At the top of the page, turn on the \"Developer mode\" switch. A row of new buttons appears."
 msgstr "At the top of the page, turn on the \"Developer mode\" switch. A row of new buttons appears."
 
@@ -866,7 +866,7 @@ msgstr "Bar-Ilan University"
 msgid "Ben-Gurion University"
 msgstr "Ben-Gurion University"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:25
+#: src/features/downloads/tabs/DownloadsTabs.tsx:29
 msgid "Browser extension"
 msgstr "Browser extension"
 
@@ -1122,11 +1122,11 @@ msgstr "Click \"Create API key\"."
 msgid "Click \"Create API Key\"."
 msgstr "Click \"Create API Key\"."
 
-#: src/features/extension/ExtensionGuide.tsx:149
+#: src/features/extension/ExtensionGuide.tsx:150
 msgid "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 msgstr "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 
-#: src/features/extension/ExtensionGuide.tsx:144
+#: src/features/extension/ExtensionGuide.tsx:145
 msgctxt "edge"
 msgid "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 msgstr "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
@@ -1143,11 +1143,11 @@ msgstr "Click <0>Get a key</0> and sign in with Google or your email."
 msgid "Click <0>Get a key</0> and sign in with your Google account."
 msgstr "Click <0>Get a key</0> and sign in with your Google account."
 
-#: src/features/extension/ExtensionGuide.tsx:361
+#: src/features/extension/ExtensionGuide.tsx:363
 msgid "Click any screenshot to enlarge it."
 msgstr "Click any screenshot to enlarge it."
 
-#: src/features/extension/ExtensionGuide.tsx:164
+#: src/features/extension/ExtensionGuide.tsx:165
 msgid "Click the puzzle-piece icon next to the address bar, then click the pin beside FastStudy. Its icon now stays in the toolbar."
 msgstr "Click the puzzle-piece icon next to the address bar, then click the pin beside FastStudy. Its icon now stays in the toolbar."
 
@@ -1168,7 +1168,7 @@ msgstr "Click to mark this recitation as not done"
 msgid "Close"
 msgstr "Close"
 
-#: src/features/extension/ExtensionGuide.tsx:233
+#: src/features/extension/ExtensionGuide.tsx:234
 msgctxt "zoom overlay button"
 msgid "Close"
 msgstr "Close"
@@ -1259,7 +1259,7 @@ msgid "Copied ✓"
 msgstr "Copied ✓"
 
 #: src/app/ErrorBoundary.tsx:37
-#: src/features/extension/ExtensionGuide.tsx:40
+#: src/features/extension/ExtensionGuide.tsx:41
 msgid "Copied!"
 msgstr "Copied!"
 
@@ -1271,7 +1271,7 @@ msgstr "Copies the chosen summaries and the generated guides, then opens {provid
 msgid "Copy"
 msgstr "Copy"
 
-#: src/features/extension/ExtensionGuide.tsx:107
+#: src/features/extension/ExtensionGuide.tsx:108
 msgid "Copy address"
 msgstr "Copy address"
 
@@ -1283,7 +1283,7 @@ msgstr "Copy details"
 msgid "Copy keeps the original file where it is. Move transfers it into FastStudy and removes it from its folder."
 msgstr "Copy keeps the original file where it is. Move transfers it into FastStudy and removes it from its folder."
 
-#: src/features/extension/ExtensionGuide.tsx:61
+#: src/features/extension/ExtensionGuide.tsx:62
 msgid "Copy path"
 msgstr "Copy path"
 
@@ -1303,7 +1303,7 @@ msgstr "Copying {name} failed"
 msgid "Could not convert the summary for printing."
 msgstr "Could not convert the summary for printing."
 
-#: src/features/extension/ExtensionGuide.tsx:32
+#: src/features/extension/ExtensionGuide.tsx:33
 msgid "Could not copy. Select the text and copy it by hand."
 msgstr "Could not copy. Select the text and copy it by hand."
 
@@ -1610,7 +1610,7 @@ msgstr "Download"
 msgid "Download {0}"
 msgstr "Download {0}"
 
-#: src/features/extension/ExtensionGuide.tsx:173
+#: src/features/extension/ExtensionGuide.tsx:174
 msgid "Download a lecture"
 msgstr "Download a lecture"
 
@@ -1866,6 +1866,10 @@ msgstr "Export PDF"
 #: src/features/lectures/pipeline/pipeline.ts:47
 msgid "Exporting PDF"
 msgstr "Exporting PDF"
+
+#: src/features/extension/ExtensionGuide.tsx:324
+msgid "Extension connected"
+msgstr "Extension connected"
 
 #: src/features/extension/ExtensionGuide.tsx:317
 msgid "Extension setup"
@@ -2131,7 +2135,7 @@ msgstr "Google Drive gets the summary PDF, and only if you turned Drive upload o
 msgid "Google Drive is not connected. Connect it in Settings."
 msgstr "Google Drive is not connected. Connect it in Settings."
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:30
+#: src/features/downloads/tabs/DownloadsTabs.tsx:34
 msgid "Grab a video while you watch it"
 msgstr "Grab a video while you watch it"
 
@@ -2208,10 +2212,6 @@ msgstr "I'm working on this assignment and want to understand it in depth, not j
 "\n"
 "To start, reply with a single sentence asking me to paste the question I want to work on, or to attach the assignment file or text. After that, help me work through it in depth."
 
-#: src/features/extension/ExtensionGuide.tsx:367
-msgid "I've set it up"
-msgstr "I've set it up"
-
 #: src/features/settings/summary-models/SummaryModelsField.tsx:27
 msgid "If <0/> is busy"
 msgstr "If <0/> is busy"
@@ -2220,11 +2220,11 @@ msgstr "If <0/> is busy"
 msgid "If <0/> is busy too"
 msgstr "If <0/> is busy too"
 
-#: src/features/extension/ExtensionGuide.tsx:279
+#: src/features/extension/ExtensionGuide.tsx:280
 msgid "If Chrome shows FastStudy with an error, open <0>{url}</0> and click the reload arrow on the FastStudy card."
 msgstr "If Chrome shows FastStudy with an error, open <0>{url}</0> and click the reload arrow on the FastStudy card."
 
-#: src/features/extension/ExtensionGuide.tsx:274
+#: src/features/extension/ExtensionGuide.tsx:275
 msgid "If Edge shows FastStudy with an error, open <0>{url}</0> and click \"Reload\" on the FastStudy card."
 msgstr "If Edge shows FastStudy with an error, open <0>{url}</0> and click \"Reload\" on the FastStudy card."
 
@@ -2245,7 +2245,7 @@ msgstr "In course"
 msgid "In the project list, choose \"Create project\"."
 msgstr "In the project list, choose \"Create project\"."
 
-#: src/features/extension/ExtensionGuide.tsx:123
+#: src/features/extension/ExtensionGuide.tsx:124
 msgid "In the side pane of the page, turn on the \"Developer mode\" switch. If the pane is hidden because the window is narrow, click the ☰ menu at the top corner of the page to show it. A row of new buttons appears."
 msgstr "In the side pane of the page, turn on the \"Developer mode\" switch. If the pane is hidden because the window is narrow, click the ☰ menu at the top corner of the page to show it. A row of new buttons appears."
 
@@ -2384,7 +2384,7 @@ msgstr "Let's set things up"
 msgid "Link"
 msgstr "Link"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:26
+#: src/features/downloads/tabs/DownloadsTabs.tsx:30
 msgid "Link or file"
 msgstr "Link or file"
 
@@ -2392,7 +2392,7 @@ msgstr "Link or file"
 msgid "Load new version"
 msgstr "Load new version"
 
-#: src/features/extension/ExtensionGuide.tsx:139
+#: src/features/extension/ExtensionGuide.tsx:140
 msgid "Load the FastStudy folder"
 msgstr "Load the FastStudy folder"
 
@@ -2427,10 +2427,6 @@ msgstr "Loading your courses…"
 #: src/shared/sidebar/UpdateRow.tsx:52
 msgid "Loading…"
 msgstr "Loading…"
-
-#: src/features/extension/ExtensionGuide.tsx:324
-msgid "Marked as done"
-msgstr "Marked as done"
 
 #: src/features/search/SearchView.tsx:201
 msgid "Match whole word"
@@ -2535,7 +2531,7 @@ msgstr "New"
 msgid "New course"
 msgstr "New course"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:29
+#: src/features/downloads/tabs/DownloadsTabs.tsx:33
 msgid "New recordings from your courses"
 msgstr "New recordings from your courses"
 
@@ -2814,7 +2810,7 @@ msgstr "Open {name}"
 msgid "Open a chat with the lecture's content to study it with AI."
 msgstr "Open a chat with the lecture's content to study it with AI."
 
-#: src/features/extension/ExtensionGuide.tsx:176
+#: src/features/extension/ExtensionGuide.tsx:177
 msgid "Open a lecture on the course site and press play. Click the FastStudy icon, choose the course and the lecture, then click \"Download\". Once it finishes, the lecture appears under its course."
 msgstr "Open a lecture on the course site and press play. Click the FastStudy icon, choose the course and the lecture, then click \"Download\". Once it finishes, the lecture appears under its course."
 
@@ -2826,11 +2822,11 @@ msgstr "Open assignment"
 msgid "Open chat"
 msgstr "Open chat"
 
-#: src/features/extension/ExtensionGuide.tsx:85
+#: src/features/extension/ExtensionGuide.tsx:86
 msgid "Open Chrome's extensions page"
 msgstr "Open Chrome's extensions page"
 
-#: src/features/extension/ExtensionGuide.tsx:83
+#: src/features/extension/ExtensionGuide.tsx:84
 msgid "Open Edge's extensions page"
 msgstr "Open Edge's extensions page"
 
@@ -2840,11 +2836,11 @@ msgstr "Open file"
 
 #: src/features/downloads/jobs/ExtensionJobList.tsx:107
 #: src/features/downloads/jobs/ExtensionJobList.tsx:117
-#: src/features/extension/ExtensionGuide.tsx:63
+#: src/features/extension/ExtensionGuide.tsx:64
 msgid "Open folder"
 msgstr "Open folder"
 
-#: src/features/extension/ExtensionGuide.tsx:96
+#: src/features/extension/ExtensionGuide.tsx:97
 msgid "Open Google Chrome, paste this address into the address bar at the top and press Enter:"
 msgstr "Open Google Chrome, paste this address into the address bar at the top and press Enter:"
 
@@ -2866,7 +2862,7 @@ msgstr "Open in the course"
 msgid "Open lecture"
 msgstr "Open lecture"
 
-#: src/features/extension/ExtensionGuide.tsx:91
+#: src/features/extension/ExtensionGuide.tsx:92
 msgid "Open Microsoft Edge, paste this address into the address bar at the top and press Enter:"
 msgstr "Open Microsoft Edge, paste this address into the address bar at the top and press Enter:"
 
@@ -2988,7 +2984,7 @@ msgstr "Paste a URL instead"
 msgid "Paste a video link first"
 msgstr "Paste a video link first"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:31
+#: src/features/downloads/tabs/DownloadsTabs.tsx:35
 msgid "Paste a video link or add a file from your computer"
 msgstr "Paste a video link or add a file from your computer"
 
@@ -3026,7 +3022,7 @@ msgstr "Pick a course to see its recordings"
 msgid "Picked up {name}. Position {position} of {total}."
 msgstr "Picked up {name}. Position {position} of {total}."
 
-#: src/features/extension/ExtensionGuide.tsx:161
+#: src/features/extension/ExtensionGuide.tsx:162
 msgid "Pin FastStudy to the toolbar"
 msgstr "Pin FastStudy to the toolbar"
 
@@ -3378,7 +3374,7 @@ msgstr "Saving…"
 msgid "Screenshot of {name}, step {step}"
 msgstr "Screenshot of {name}, step {step}"
 
-#: src/features/extension/ExtensionGuide.tsx:207
+#: src/features/extension/ExtensionGuide.tsx:208
 msgid "Screenshot of step {step}"
 msgstr "Screenshot of step {step}"
 
@@ -3466,6 +3462,10 @@ msgstr "session expired"
 #: src/features/downloads/course-home/CourseHome.tsx:115
 msgid "Set source →"
 msgstr "Set source →"
+
+#: src/features/downloads/tabs/DownloadsTabs.tsx:53
+msgid "Set up"
+msgstr "Set up"
 
 #: src/features/settings/SettingsView.tsx:249
 #: src/features/settings/SettingsView.tsx:371
@@ -3808,8 +3808,8 @@ msgid "The downloader can't fetch this file"
 msgstr "The downloader can't fetch this file"
 
 #: src/features/tour/tourSteps.ts:26
-msgid "The Downloads screen, with the University courses, Browser extension and Link or file tabs"
-msgstr "The Downloads screen, with the University courses, Browser extension and Link or file tabs"
+msgid "The Downloads screen, with the University site, Browser extension and Link or file tabs"
+msgstr "The Downloads screen, with the University site, Browser extension and Link or file tabs"
 
 #: src/features/lectures/pdf/pdfBadge.ts:61
 msgid "The Drive copy is older than the PDF. Upload it again."
@@ -3831,7 +3831,7 @@ msgstr "The files weren't removed. Press Apply under “Disk space” to try aga
 msgid "The folder in your Drive that summaries are uploaded into. It is created if it does not exist yet."
 msgstr "The folder in your Drive that summaries are uploaded into. It is created if it does not exist yet."
 
-#: src/features/extension/ExtensionGuide.tsx:51
+#: src/features/extension/ExtensionGuide.tsx:52
 msgid "The folder path and its buttons are available in the FastStudy desktop app."
 msgstr "The folder path and its buttons are available in the FastStudy desktop app."
 
@@ -4222,11 +4222,11 @@ msgstr "Try again"
 msgid "Turn on automatic retries first"
 msgstr "Turn on automatic retries first"
 
-#: src/features/extension/ExtensionGuide.tsx:118
+#: src/features/extension/ExtensionGuide.tsx:119
 msgid "Turn on Developer mode"
 msgstr "Turn on Developer mode"
 
-#: src/features/extension/ExtensionGuide.tsx:116
+#: src/features/extension/ExtensionGuide.tsx:117
 msgctxt "edge"
 msgid "Turn on Developer mode"
 msgstr "Turn on Developer mode"
@@ -4264,13 +4264,13 @@ msgstr "University account"
 msgid "University account connected"
 msgstr "University account connected"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:24
-msgid "University courses"
-msgstr "University courses"
-
 #: src/features/downloads/jobs/RecordingJobList.tsx:124
 msgid "University is responding slowly. Restart could help."
 msgstr "University is responding slowly. Restart could help."
+
+#: src/features/downloads/tabs/DownloadsTabs.tsx:28
+msgid "University site"
+msgstr "University site"
 
 #: src/features/downloads/recordings/AllView.tsx:37
 #: src/features/downloads/recordings/NewView.tsx:111
@@ -4294,7 +4294,7 @@ msgstr "Update ready"
 msgid "Updates"
 msgstr "Updates"
 
-#: src/features/extension/ExtensionGuide.tsx:267
+#: src/features/extension/ExtensionGuide.tsx:268
 msgid "Updates arrive with the app: when FastStudy updates, the extension updates itself, so you set it up only once."
 msgstr "Updates arrive with the app: when FastStudy updates, the extension updates itself, so you set it up only once."
 
@@ -4358,7 +4358,7 @@ msgstr "Video link"
 msgid "Videos"
 msgstr "Videos"
 
-#: src/features/extension/ExtensionTab.tsx:30
+#: src/features/extension/ExtensionTab.tsx:27
 msgid "Videos from the extension"
 msgstr "Videos from the extension"
 

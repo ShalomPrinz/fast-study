@@ -10,11 +10,11 @@ section's "Download all" is [BULK.md](BULK.md).
 
 The header is the compact `PageHeader` (`tabbed`; 123px), frozen while `.page-body` scrolls. Row 1 is a fixed-height
 bar: the "Downloads" title and, at the end, the account chip. Row 2 is the page tabs (`DownloadsTabs`: "University
-courses", "Browser extension", "Link or file"), each an icon, a label and a tooltip saying what it is for, underlined in
+site", "Browser extension", "Link or file"), each an icon, a label and a tooltip saying what it is for (Browser extension also wears an amber "Set up" badge until the extension has connected, [EXTENSION.md](EXTENSION.md)), underlined in
 the accent when selected; they sit on the header's bottom border (no bottom padding, the 2px underline overlaps the 1px
 line). The row's position never changes between tabs (the chip keeps row 1's height). `AccountStatus` stays mounted on
 every tab so its account read always runs, and is `visibility: hidden` off University. No tab chosen yet shows only the
-body spinner. The body is keyed by tab, so each opens at its top. Extension is `ExtensionTab` (the setup guide with the browser switch, folded once marked done, then the extension downloads; [EXTENSION.md](EXTENSION.md)), Manual is `ManualDownload` (below).
+body spinner. The body is keyed by tab, so each opens at its top. Extension is `ExtensionTab` (the setup guide with the browser switch, folded once the extension has connected, then the extension downloads; [EXTENSION.md](EXTENSION.md)), Manual is `ManualDownload` (below).
 
 `useDownloadsTab` picks the tab through the pure `defaultTab`: a valid stored choice
 (`fastStudyDownloadsTab`, written only on a click), else University when the account is connected and

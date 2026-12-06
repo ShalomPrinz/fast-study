@@ -1,7 +1,10 @@
-import { useLingui } from '@lingui/react/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 import Icon from '@/shared/components/Icon'
 import type { IconName } from '@/shared/components/Icon'
 import Tooltip from '@/shared/components/Tooltip'
+import { useExtensionSeen } from '@/shared/hooks/useExtensionSeen'
+import { setupState } from '@/features/extension/setupState'
+import '@/styles/chip.css'
 import { DOWNLOADS_TABS } from './downloadsTab'
 import type { DownloadsTab } from './downloadsTab'
 
@@ -20,8 +23,9 @@ const ICONS: Record<DownloadsTab, IconName> = {
 // The page's tab row, worn as underlined tabs that sit on the header's bottom border.
 export default function DownloadsTabs({ tab, onSelect }: Props) {
   const { t } = useLingui()
+  const needsSetup = setupState(useExtensionSeen()) === 'needed'
   const labels: Record<DownloadsTab, string> = {
-    university: t`University courses`,
+    university: t`University site`,
     extension: t`Browser extension`,
     manual: t`Link or file`,
   }
@@ -44,6 +48,11 @@ export default function DownloadsTabs({ tab, onSelect }: Props) {
           >
             <Icon icon={ICONS[id]} />
             {labels[id]}
+            {id === 'extension' && needsSetup && (
+              <span className="chip chip--warn downloads-tab-badge">
+                <Trans>Set up</Trans>
+              </span>
+            )}
           </button>
         </Tooltip>
       ))}

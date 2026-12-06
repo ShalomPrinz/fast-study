@@ -3,14 +3,15 @@ import { Trans } from '@lingui/react/macro'
 import ExtensionJobList from '@/features/downloads/jobs/ExtensionJobList'
 import ExtensionGuide from './ExtensionGuide'
 import { readBrowser, saveBrowser, type Browser } from './browsers'
-import { readSetupDone, saveSetupDone } from './setupDone'
+import { useExtensionSeen } from '@/shared/hooks/useExtensionSeen'
+import { setupState } from './setupState'
 import '@/styles/pipeline-card.css'
 import './ExtensionTab.css'
 
-// The Downloads page's Extension tab: the setup guide first (it folds once marked done), then the extension's downloads. Owns the browser choice and the done mark; see docs/EXTENSION.md.
+// The Downloads page's Extension tab: the setup guide first (it folds once the extension has connected), then the extension's downloads. Owns the browser choice; see docs/EXTENSION.md.
 export default function ExtensionTab() {
   const [browser, setBrowser] = useState<Browser>(readBrowser)
-  const [done, setDone] = useState(readSetupDone)
+  const setup = setupState(useExtensionSeen())
   return (
     <>
       <ExtensionGuide
@@ -19,18 +20,14 @@ export default function ExtensionTab() {
           setBrowser(b)
           saveBrowser(b)
         }}
-        done={done}
-        onDone={(d) => {
-          setDone(d)
-          saveSetupDone(d)
-        }}
+        setup={setup}
       />
       <section className="extension-videos">
         <h2 className="section-title">
           <Trans>Videos from the extension</Trans>
         </h2>
       </section>
-      <ExtensionJobList setupDone={done} />
+      <ExtensionJobList connected={setup === 'connected'} />
     </>
   )
 }

@@ -120,6 +120,12 @@
   cursor: pointer;
 }
 
+.downloads-tab-badge {
+  /* Takes no block size, so the tab row is as tall with the badge as without. */
+  margin-block: calc(-1 * var(--space-4));
+  margin-inline-start: calc(-1 * var(--space-1));
+}
+
 .downloads-tab:hover {
   color: var(--text);
 }

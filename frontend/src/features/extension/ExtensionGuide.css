@@ -237,12 +237,6 @@
   flex-wrap: wrap;
 }
 
-.extension-done-row {
-  display: flex;
-  justify-content: center;
-  margin-block-start: var(--space-6);
-}
-
 .extension-fold + .extension-guide-open {
   margin-block-start: var(--space-6);
 }

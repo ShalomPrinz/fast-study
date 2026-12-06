@@ -230,6 +230,24 @@ function subscribe(event: 'job:change' | 'run:change', onChange: () => void): ()
   }
 }
 
+// Whether the extension has ever called this server; the signal that its setup is done.
+export async function fetchExtensionSeen(): Promise<boolean> {
+  return (await downloadServer.get<{ seen: boolean }>('/extension')).seen
+}
+
+// `onSeen` fires once when the extension first calls in; `onOpen` on each (re)connect, when a missed
+// flip is re-read with `fetchExtensionSeen` (the server sends no initial event).
+export function subscribeExtensionSeen(onSeen: () => void, onOpen: () => void): () => void {
+  const es = new EventSource(withSecretParam(downloadServer.url('/events')))
+  es.addEventListener('open', onOpen)
+  es.addEventListener('extension:seen', onSeen)
+  return () => {
+    es.removeEventListener('open', onOpen)
+    es.removeEventListener('extension:seen', onSeen)
+    es.close()
+  }
+}
+
 // One row of a bulk run and the run's decision on it — mirrors the server's target shape
 // (`downloader/server/docs/RUNS.md`); change one, change the other. See docs/BULK.md.
 export interface RunTarget {

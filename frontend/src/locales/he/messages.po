@@ -605,7 +605,7 @@ msgstr "קובץ PDF ממוזג בשם \"{overwriteTitle}\" כבר קיים. ל�
 msgid "A merged PDF titled \"{title}\" already exists."
 msgstr "כבר קיים קובץ PDF מאוחד בשם \"{title}\"."
 
-#: src/features/extension/ExtensionGuide.tsx:356
+#: src/features/extension/ExtensionGuide.tsx:358
 msgid "A one-time setup of about three minutes."
 msgstr "הגדרה חד־פעמית של כשלוש דקות."
 
@@ -791,7 +791,7 @@ msgstr "פתרון המטלה"
 msgid "Assignments"
 msgstr "מטלות"
 
-#: src/features/extension/ExtensionGuide.tsx:129
+#: src/features/extension/ExtensionGuide.tsx:130
 msgid "At the top of the page, turn on the \"Developer mode\" switch. A row of new buttons appears."
 msgstr "בראש הדף, הפעל את המתג \"מצב פיתוח\". תופיע שורה של כפתורים חדשים."
 
@@ -866,7 +866,7 @@ msgstr "אוניברסיטת בר-אילן"
 msgid "Ben-Gurion University"
 msgstr "אוניברסיטת בן-גוריון"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:25
+#: src/features/downloads/tabs/DownloadsTabs.tsx:29
 msgid "Browser extension"
 msgstr "תוסף הדפדפן"
 
@@ -1122,11 +1122,11 @@ msgstr "לחץ על \"Create API key\"."
 msgid "Click \"Create API Key\"."
 msgstr "לחץ על \"Create API Key\"."
 
-#: src/features/extension/ExtensionGuide.tsx:149
+#: src/features/extension/ExtensionGuide.tsx:150
 msgid "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 msgstr "לחץ על \"טעינת פריט Unpacked\". בחלון שנפתח, הדבק את נתיב התיקייה שלמטה בשורת הכתובת שבראש החלון, הקש Enter ולחץ על \"בחר תיקייה\"."
 
-#: src/features/extension/ExtensionGuide.tsx:144
+#: src/features/extension/ExtensionGuide.tsx:145
 msgctxt "edge"
 msgid "Click \"Load unpacked\". In the window that opens, paste the folder path below into the address bar at the top, press Enter, then click \"Select Folder\"."
 msgstr "לחץ על \"טען הרחבה שהועלתה\". בחלון שנפתח, הדבק את נתיב התיקייה שלמטה בשורת הכתובת שבראש החלון, הקש Enter ולחץ על \"בחר תיקייה\"."
@@ -1143,11 +1143,11 @@ msgstr "לחץ על <0>קבלת מפתח</0> והתחבר עם Google או עם 
 msgid "Click <0>Get a key</0> and sign in with your Google account."
 msgstr "לחץ על <0>קבלת מפתח</0> והתחבר עם חשבון Google שלך."
 
-#: src/features/extension/ExtensionGuide.tsx:361
+#: src/features/extension/ExtensionGuide.tsx:363
 msgid "Click any screenshot to enlarge it."
 msgstr "לחץ על צילום מסך כדי להגדיל אותו."
 
-#: src/features/extension/ExtensionGuide.tsx:164
+#: src/features/extension/ExtensionGuide.tsx:165
 msgid "Click the puzzle-piece icon next to the address bar, then click the pin beside FastStudy. Its icon now stays in the toolbar."
 msgstr "לחץ על סמל חלק הפאזל שליד שורת הכתובת, ואז על הנעץ שליד FastStudy. הסמל שלה יישאר מעכשיו בסרגל הכלים."
 
@@ -1168,7 +1168,7 @@ msgstr "לחץ כדי לסמן שעוד לא סיימת את התרגול הזה
 msgid "Close"
 msgstr "סגירה"
 
-#: src/features/extension/ExtensionGuide.tsx:233
+#: src/features/extension/ExtensionGuide.tsx:234
 msgctxt "zoom overlay button"
 msgid "Close"
 msgstr "סגור"
@@ -1259,7 +1259,7 @@ msgid "Copied ✓"
 msgstr "הועתק ✓"
 
 #: src/app/ErrorBoundary.tsx:37
-#: src/features/extension/ExtensionGuide.tsx:40
+#: src/features/extension/ExtensionGuide.tsx:41
 msgid "Copied!"
 msgstr "הועתק!"
 
@@ -1271,7 +1271,7 @@ msgstr "מעתיק את הסיכומים שנבחרו ואת המדריכים ש
 msgid "Copy"
 msgstr "העתקה"
 
-#: src/features/extension/ExtensionGuide.tsx:107
+#: src/features/extension/ExtensionGuide.tsx:108
 msgid "Copy address"
 msgstr "העתקת הכתובת"
 
@@ -1283,7 +1283,7 @@ msgstr "העתקת פרטים"
 msgid "Copy keeps the original file where it is. Move transfers it into FastStudy and removes it from its folder."
 msgstr "העתקה משאירה את הקובץ המקורי במקומו. העברה מעבירה אותו ל-FastStudy ומוחקת אותו מהתיקייה שלו."
 
-#: src/features/extension/ExtensionGuide.tsx:61
+#: src/features/extension/ExtensionGuide.tsx:62
 msgid "Copy path"
 msgstr "העתקת הנתיב"
 
@@ -1303,7 +1303,7 @@ msgstr "ההעתקה של {name} נכשלה"
 msgid "Could not convert the summary for printing."
 msgstr "לא ניתן להמיר את הסיכום להדפסה."
 
-#: src/features/extension/ExtensionGuide.tsx:32
+#: src/features/extension/ExtensionGuide.tsx:33
 msgid "Could not copy. Select the text and copy it by hand."
 msgstr "לא הצלחנו להעתיק. סמן את הטקסט והעתק אותו ידנית."
 
@@ -1610,7 +1610,7 @@ msgstr "הורדה"
 msgid "Download {0}"
 msgstr "הורדת {0}"
 
-#: src/features/extension/ExtensionGuide.tsx:173
+#: src/features/extension/ExtensionGuide.tsx:174
 msgid "Download a lecture"
 msgstr "הורדת הרצאה"
 
@@ -1866,6 +1866,10 @@ msgstr "ייצוא PDF"
 #: src/features/lectures/pipeline/pipeline.ts:47
 msgid "Exporting PDF"
 msgstr "מייצא PDF"
+
+#: src/features/extension/ExtensionGuide.tsx:324
+msgid "Extension connected"
+msgstr "התוסף מחובר"
 
 #: src/features/extension/ExtensionGuide.tsx:317
 msgid "Extension setup"
@@ -2131,7 +2135,7 @@ msgstr "Google Drive מקבל את ה-PDF של הסיכום, ורק אם הפע�
 msgid "Google Drive is not connected. Connect it in Settings."
 msgstr "Google Drive לא מחובר. חבר אותו בהגדרות."
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:30
+#: src/features/downloads/tabs/DownloadsTabs.tsx:34
 msgid "Grab a video while you watch it"
 msgstr "הורדת סרטון תוך כדי צפייה בו"
 
@@ -2208,10 +2212,6 @@ msgstr "אני עובד על המטלה הזו ורוצה להבין אותה ל
 "\n"
 "כדי להתחיל, ענה במשפט אחד שמבקש ממני להדביק את השאלה שאני רוצה לעבוד עליה, או לצרף את קובץ המטלה או את הטקסט שלה. אחר כך עזור לי לעבור עליה לעומק."
 
-#: src/features/extension/ExtensionGuide.tsx:367
-msgid "I've set it up"
-msgstr "סיימתי להגדיר"
-
 #: src/features/settings/summary-models/SummaryModelsField.tsx:27
 msgid "If <0/> is busy"
 msgstr "אם <0/> עמוס"
@@ -2220,11 +2220,11 @@ msgstr "אם <0/> עמוס"
 msgid "If <0/> is busy too"
 msgstr "אם גם <0/> עמוס"
 
-#: src/features/extension/ExtensionGuide.tsx:279
+#: src/features/extension/ExtensionGuide.tsx:280
 msgid "If Chrome shows FastStudy with an error, open <0>{url}</0> and click the reload arrow on the FastStudy card."
 msgstr "אם Chrome מציג את FastStudy עם שגיאה, פתח את <0>{url}</0> ולחץ על חץ הטעינה מחדש בכרטיס של FastStudy."
 
-#: src/features/extension/ExtensionGuide.tsx:274
+#: src/features/extension/ExtensionGuide.tsx:275
 msgid "If Edge shows FastStudy with an error, open <0>{url}</0> and click \"Reload\" on the FastStudy card."
 msgstr "אם Edge מציג את FastStudy עם שגיאה, פתח את <0>{url}</0> ולחץ על \"טעינה מחדש\" בכרטיס של FastStudy."
 
@@ -2245,7 +2245,7 @@ msgstr "כבר בקורס"
 msgid "In the project list, choose \"Create project\"."
 msgstr "ברשימת הפרויקטים, בחר \"Create project\"."
 
-#: src/features/extension/ExtensionGuide.tsx:123
+#: src/features/extension/ExtensionGuide.tsx:124
 msgid "In the side pane of the page, turn on the \"Developer mode\" switch. If the pane is hidden because the window is narrow, click the ☰ menu at the top corner of the page to show it. A row of new buttons appears."
 msgstr "בחלונית הצד של הדף, הפעל את המתג \"מצב מפתח\". אם החלונית מוסתרת כי החלון צר, לחץ על תפריט ☰ בפינת הדף העליונה כדי להציג אותה. תופיע שורה של כפתורים חדשים."
 
@@ -2384,7 +2384,7 @@ msgstr "בוא נגדיר כמה דברים"
 msgid "Link"
 msgstr "קישור"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:26
+#: src/features/downloads/tabs/DownloadsTabs.tsx:30
 msgid "Link or file"
 msgstr "קישור או קובץ"
 
@@ -2392,7 +2392,7 @@ msgstr "קישור או קובץ"
 msgid "Load new version"
 msgstr "טעינת הגרסה החדשה"
 
-#: src/features/extension/ExtensionGuide.tsx:139
+#: src/features/extension/ExtensionGuide.tsx:140
 msgid "Load the FastStudy folder"
 msgstr "טעינת התיקייה של FastStudy"
 
@@ -2427,10 +2427,6 @@ msgstr "טוען את הקורסים שלך…"
 #: src/shared/sidebar/UpdateRow.tsx:52
 msgid "Loading…"
 msgstr "טוען…"
-
-#: src/features/extension/ExtensionGuide.tsx:324
-msgid "Marked as done"
-msgstr "סומן כבוצע"
 
 #: src/features/search/SearchView.tsx:201
 msgid "Match whole word"
@@ -2535,7 +2531,7 @@ msgstr "חדשים"
 msgid "New course"
 msgstr "קורס חדש"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:29
+#: src/features/downloads/tabs/DownloadsTabs.tsx:33
 msgid "New recordings from your courses"
 msgstr "הקלטות חדשות מהקורסים שלך"
 
@@ -2814,7 +2810,7 @@ msgstr "פתיחת {name}"
 msgid "Open a chat with the lecture's content to study it with AI."
 msgstr "פתח צ'אט עם תוכן ההרצאה על מנת ללמוד אותה בעזרת AI."
 
-#: src/features/extension/ExtensionGuide.tsx:176
+#: src/features/extension/ExtensionGuide.tsx:177
 msgid "Open a lecture on the course site and press play. Click the FastStudy icon, choose the course and the lecture, then click \"Download\". Once it finishes, the lecture appears under its course."
 msgstr "פתח הקלטה בכל אתר שתבחר (אפשר גם באתר האוניברסיטה) והפעל אותה. לחץ על הסמל של FastStudy, בחר את הקורס ואת ההרצאה ולחץ על \"הורדה\". בסיום ההורדה, ההרצאה מופיעה תחת הקורס שלה."
 
@@ -2826,11 +2822,11 @@ msgstr "פתיחת המטלה"
 msgid "Open chat"
 msgstr "פתיחת צ'אט"
 
-#: src/features/extension/ExtensionGuide.tsx:85
+#: src/features/extension/ExtensionGuide.tsx:86
 msgid "Open Chrome's extensions page"
 msgstr "פתיחת דף התוספים של Chrome"
 
-#: src/features/extension/ExtensionGuide.tsx:83
+#: src/features/extension/ExtensionGuide.tsx:84
 msgid "Open Edge's extensions page"
 msgstr "פתיחת דף התוספים של Edge"
 
@@ -2840,11 +2836,11 @@ msgstr "פתיחת הקובץ"
 
 #: src/features/downloads/jobs/ExtensionJobList.tsx:107
 #: src/features/downloads/jobs/ExtensionJobList.tsx:117
-#: src/features/extension/ExtensionGuide.tsx:63
+#: src/features/extension/ExtensionGuide.tsx:64
 msgid "Open folder"
 msgstr "פתיחת התיקייה"
 
-#: src/features/extension/ExtensionGuide.tsx:96
+#: src/features/extension/ExtensionGuide.tsx:97
 msgid "Open Google Chrome, paste this address into the address bar at the top and press Enter:"
 msgstr "פתח את Google Chrome, הדבק את הכתובת הזו בשורת הכתובת שבראש החלון והקש Enter:"
 
@@ -2866,7 +2862,7 @@ msgstr "פתיחה בקורס"
 msgid "Open lecture"
 msgstr "פתיחת ההרצאה"
 
-#: src/features/extension/ExtensionGuide.tsx:91
+#: src/features/extension/ExtensionGuide.tsx:92
 msgid "Open Microsoft Edge, paste this address into the address bar at the top and press Enter:"
 msgstr "פתח את Microsoft Edge, הדבק את הכתובת הזו בשורת הכתובת שבראש החלון והקש Enter:"
 
@@ -2988,7 +2984,7 @@ msgstr "הדבקת כתובת במקום"
 msgid "Paste a video link first"
 msgstr "הדבק קודם קישור לוידאו"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:31
+#: src/features/downloads/tabs/DownloadsTabs.tsx:35
 msgid "Paste a video link or add a file from your computer"
 msgstr "הדבקת קישור לסרטון או הוספת קובץ מהמחשב"
 
@@ -3026,7 +3022,7 @@ msgstr "בחרו קורס כדי לראות את ההקלטות שלו"
 msgid "Picked up {name}. Position {position} of {total}."
 msgstr "{name} הורם. מיקום {position} מתוך {total}."
 
-#: src/features/extension/ExtensionGuide.tsx:161
+#: src/features/extension/ExtensionGuide.tsx:162
 msgid "Pin FastStudy to the toolbar"
 msgstr "הצמדת FastStudy לסרגל הכלים"
 
@@ -3378,7 +3374,7 @@ msgstr "שומר…"
 msgid "Screenshot of {name}, step {step}"
 msgstr "צילום מסך של {name}, שלב {step}"
 
-#: src/features/extension/ExtensionGuide.tsx:207
+#: src/features/extension/ExtensionGuide.tsx:208
 msgid "Screenshot of step {step}"
 msgstr "צילום מסך של שלב {step}"
 
@@ -3466,6 +3462,10 @@ msgstr "תוקף החיבור פג"
 #: src/features/downloads/course-home/CourseHome.tsx:115
 msgid "Set source →"
 msgstr "הגדרת מקור ←"
+
+#: src/features/downloads/tabs/DownloadsTabs.tsx:53
+msgid "Set up"
+msgstr "להגדרה"
 
 #: src/features/settings/SettingsView.tsx:249
 #: src/features/settings/SettingsView.tsx:371
@@ -3808,8 +3808,8 @@ msgid "The downloader can't fetch this file"
 msgstr "אי אפשר להוריד את הקובץ הזה"
 
 #: src/features/tour/tourSteps.ts:26
-msgid "The Downloads screen, with the University courses, Browser extension and Link or file tabs"
-msgstr "מסך ההורדות, עם הלשוניות קורסי אוניברסיטה, תוסף לדפדפן וקישור או קובץ"
+msgid "The Downloads screen, with the University site, Browser extension and Link or file tabs"
+msgstr "מסך ההורדות, עם הלשוניות אתר האוניברסיטה, תוסף לדפדפן וקישור או קובץ"
 
 #: src/features/lectures/pdf/pdfBadge.ts:61
 msgid "The Drive copy is older than the PDF. Upload it again."
@@ -3831,7 +3831,7 @@ msgstr "הקבצים לא הוסרו. כדי לנסות שוב, לחץ על \"ה
 msgid "The folder in your Drive that summaries are uploaded into. It is created if it does not exist yet."
 msgstr "התיקייה ב-Drive שאליה מועלים הסיכומים. היא נוצרת אם אינה קיימת."
 
-#: src/features/extension/ExtensionGuide.tsx:51
+#: src/features/extension/ExtensionGuide.tsx:52
 msgid "The folder path and its buttons are available in the FastStudy desktop app."
 msgstr "נתיב התיקייה והכפתורים שלו זמינים באפליקציית FastStudy למחשב."
 
@@ -4222,11 +4222,11 @@ msgstr "לנסות שוב"
 msgid "Turn on automatic retries first"
 msgstr "הפעילו תחילה ניסיון חוזר אוטומטי"
 
-#: src/features/extension/ExtensionGuide.tsx:118
+#: src/features/extension/ExtensionGuide.tsx:119
 msgid "Turn on Developer mode"
 msgstr "הפעלת מצב פיתוח"
 
-#: src/features/extension/ExtensionGuide.tsx:116
+#: src/features/extension/ExtensionGuide.tsx:117
 msgctxt "edge"
 msgid "Turn on Developer mode"
 msgstr "הפעלת מצב מפתח"
@@ -4264,13 +4264,13 @@ msgstr "חשבון האוניברסיטה"
 msgid "University account connected"
 msgstr "חשבון האוניברסיטה מחובר"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:24
-msgid "University courses"
-msgstr "אתר האוניברסיטה"
-
 #: src/features/downloads/jobs/RecordingJobList.tsx:124
 msgid "University is responding slowly. Restart could help."
 msgstr "האוניברסיטה מגיבה לאט. הורדה מחדש יכולה לעזור."
+
+#: src/features/downloads/tabs/DownloadsTabs.tsx:28
+msgid "University site"
+msgstr "אתר האוניברסיטה"
 
 #: src/features/downloads/recordings/AllView.tsx:37
 #: src/features/downloads/recordings/NewView.tsx:111
@@ -4294,7 +4294,7 @@ msgstr "עדכון מוכן"
 msgid "Updates"
 msgstr "עדכונים"
 
-#: src/features/extension/ExtensionGuide.tsx:267
+#: src/features/extension/ExtensionGuide.tsx:268
 msgid "Updates arrive with the app: when FastStudy updates, the extension updates itself, so you set it up only once."
 msgstr "העדכונים מגיעים עם האפליקציה: כש־FastStudy מתעדכנת, גם התוסף מתעדכן מעצמו, כך שמגדירים אותו פעם אחת בלבד."
 
@@ -4358,7 +4358,7 @@ msgstr "קישור לווידאו"
 msgid "Videos"
 msgstr "וידאו"
 
-#: src/features/extension/ExtensionTab.tsx:30
+#: src/features/extension/ExtensionTab.tsx:27
 msgid "Videos from the extension"
 msgstr "וידאו מהתוסף"
 
