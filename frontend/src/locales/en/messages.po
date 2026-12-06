@@ -332,8 +332,8 @@ msgid "{input} was removed"
 msgstr "{input} was removed"
 
 #: src/shared/i18n/serviceErrors.ts:159
-msgid "{kind, select, recitation {{file, select, summary.md {The recitation \"{name}\" has no summary text to merge.} other {The recitation \"{name}\" has no summary PDF to merge.}}} other {{file, select, summary.md {The lecture \"{name}\" has no summary text to merge.} other {The lecture \"{name}\" has no summary PDF to merge.}}}}"
-msgstr "{kind, select, recitation {{file, select, summary.md {The recitation \"{name}\" has no summary text to merge.} other {The recitation \"{name}\" has no summary PDF to merge.}}} other {{file, select, summary.md {The lecture \"{name}\" has no summary text to merge.} other {The lecture \"{name}\" has no summary PDF to merge.}}}}"
+msgid "{kind, select, recitation {{part, select, text {The recitation \"{name}\" has no summary text to merge.} other {The recitation \"{name}\" has no summary PDF to merge.}}} other {{part, select, text {The lecture \"{name}\" has no summary text to merge.} other {The lecture \"{name}\" has no summary PDF to merge.}}}}"
+msgstr "{kind, select, recitation {{part, select, text {The recitation \"{name}\" has no summary text to merge.} other {The recitation \"{name}\" has no summary PDF to merge.}}} other {{part, select, text {The lecture \"{name}\" has no summary text to merge.} other {The lecture \"{name}\" has no summary PDF to merge.}}}}"
 
 #: src/features/downloads/manual/ManualDownload.tsx:410
 msgid "{lecture} already exists in {course}. Download again and overwrite?"

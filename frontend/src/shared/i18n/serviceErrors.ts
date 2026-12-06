@@ -158,7 +158,7 @@ const MESSAGES: Record<string, MessageDescriptor> = {
   merged_pdf_exists: msg({ message: 'A merged PDF titled "{title}" already exists.' }),
   merged_part_missing: msg({
     message:
-      '{kind, select, recitation {{file, select, summary.md {The recitation "{name}" has no summary text to merge.} other {The recitation "{name}" has no summary PDF to merge.}}} other {{file, select, summary.md {The lecture "{name}" has no summary text to merge.} other {The lecture "{name}" has no summary PDF to merge.}}}}',
+      '{kind, select, recitation {{part, select, text {The recitation "{name}" has no summary text to merge.} other {The recitation "{name}" has no summary PDF to merge.}}} other {{part, select, text {The lecture "{name}" has no summary text to merge.} other {The lecture "{name}" has no summary PDF to merge.}}}}',
   }),
   merged_not_found: msg({ message: 'The merged summary "{name}" no longer exists.' }),
   merged_snapshot_missing: msg({
@@ -534,6 +534,9 @@ function detailOf(code: string, params: ErrorParams): string | null {
 // A null param must fall to a message's `undefined` branch like an absent one, so both spellings
 // of "nothing to say" pick the same clause.
 function present(params: ErrorParams, code?: string | null): ErrorParams {
+  // ICU select keys cannot hold a dot, so `file` ("summary.md" | "summary.pdf") selects through `part`.
+  if (code === 'merged_part_missing')
+    params = { ...params, part: params.file === 'summary.md' ? 'text' : 'pdf' }
   const modelKeys = code === 'model_fallback' ? ['from', 'to'] : ['model']
   return Object.fromEntries(
     Object.entries(params)
