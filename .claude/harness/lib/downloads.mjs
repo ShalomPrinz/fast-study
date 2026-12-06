@@ -22,7 +22,11 @@ export async function pickCourse(page, course) {
 export async function loadRecordings(page, course) {
   await pickCourse(page, course);
   // ScopeControls.tsx renders the buttons `new`, then `all`; the text is localized, the order is not.
-  await page.locator('.downloads-scope-switch .mode-toggle-btn').nth(1).click();
+  // The loading skeleton draws the same classes as inert spans, so only the loaded panel's real buttons count.
+  const all =
+    '.recordings-panel:not([aria-busy="true"]) .downloads-scope-switch button.mode-toggle-btn:nth-child(2)';
+  await page.locator(all).click();
+  await page.locator(`${all}[aria-pressed="true"]`).waitFor();
 }
 
 /** Find the card for `title`, switching on a media chip (Videos, Materials, Unknown) if it is off; → its card. */
