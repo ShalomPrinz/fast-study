@@ -66,6 +66,8 @@ cross-service contract: keep changes backward-compatible or flag the impact.
 | `DELETE /courses/{course}/assignments/{name}/done`         | clear studied (removes `.done`); idempotent `204`, then notifies; `404` `lecture_not_found` if the assignment is missing |
 | `GET    /courses/{course}/assignments/{name}/files/{file}/path` | `{path}`, the absolute path; `404` `file_not_found`; `400` `unsafe_path_segment` for a dotfile |
 | `GET    /courses/{course}/assignments/{name}/files/{file}` | the bytes, media type from `mimetypes.guess_type`; `404` `file_not_found` |
+| `GET    /courses/{course}/assignments/{name}/files/{file}/text` | `{content}`, the file's Markdown transcription; `404` `file_not_found` while none; `400` `unsafe_path_segment` for a dotfile |
+| `PUT    /courses/{course}/assignments/{name}/files/{file}/text` | raw utf-8 Markdown body; `204`, then notifies; `404` `file_not_found` for a file not in the manifest, `404` `lecture_not_found` for a missing assignment (never created); `423` `file_locked` |
 | `PATCH  /courses/{course}/assignments/{name}/files/{file}` | body `{attach: bool}` (the send-to-Gemini switch); `204`, then notifies; `404` `file_not_found` for an absent file; `400` `bad_request_body` for another body |
 | `PUT    /courses/{course}/assignments/{name}/lectures`     | body `{lectures: [{name, kind}]}` replaces the course-material selection; `204`, then notifies; `400` `bad_request_body` |
 | `GET    /courses/{course}/assignments/{name}/docs/{doc}`   | `{content, hasOriginal}` for `doc` in `intuition`, `solution`; `404` `file_not_found` without the `.md` or for another doc |

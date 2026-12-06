@@ -15,6 +15,8 @@ ASSIGNMENT_FILES_MARKER = ".assignment_files.json"
 ASSIGNMENT_META_MARKER = ".assignment_meta.json"
 # Assignment-dir subfolder holding the generated AI docs; the doc ids it holds are ASSIGNMENT_DOCS.
 GENERATED_DIR = ".generated"
+# Under GENERATED_DIR: one {file}.md transcription per assignment file.
+TEXT_DIR = "file_text"
 ASSIGNMENT_DOCS = ("intuition", "solution")
 
 # Windows rejects these in a path component

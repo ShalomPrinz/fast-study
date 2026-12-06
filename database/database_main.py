@@ -795,6 +795,29 @@ async def patch_assignment_file(course: str, name: str, file: str, request: Requ
         return _failure(e, 400, "file_write_failed", {"file": file})
 
 
+@app.get("/courses/{course}/assignments/{name}/files/{file}/text")
+def get_assignment_file_text(course: str, name: str, file: str):
+    """Return an assignment file's Markdown transcription as {content}; 404 file_not_found while absent."""
+
+    try:
+        return {"content": assignments.read_file_text(course, name, file)}
+    except Exception as e:
+        return _failure(e, 400, "file_read_failed", {"file": file})
+
+
+@app.put("/courses/{course}/assignments/{name}/files/{file}/text")
+async def put_assignment_file_text(course: str, name: str, file: str, request: Request):
+    """Store an assignment file's Markdown transcription from a raw utf-8 body."""
+
+    try:
+        content = (await request.body()).decode("utf-8")
+        assignments.write_file_text(course, name, file, content)
+        broadcast_notify("tree")
+        return Response(status_code=204)
+    except Exception as e:
+        return _failure(e, 400, "file_write_failed", {"file": file})
+
+
 @app.put("/courses/{course}/assignments/{name}/lectures")
 async def put_assignment_lectures(course: str, name: str, request: Request):
     """Replace an assignment's course-material selection (body: {lectures: [{name, kind}]})."""

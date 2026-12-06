@@ -17,6 +17,7 @@ from .paths import (
     PDF_BUILD_TEX_MARKER,
     PDF_WARNING_MARKER,
     RECITATIONS_DIR,
+    TEXT_DIR,
     AssignmentFileNotFound,
     CodedValueError,
     CourseNotFound,
@@ -158,6 +159,8 @@ def write_assignment_file(
         target.write_bytes(data)
         # Overwriting also replaces a stale entry left by a file removed outside the API.
         files[effective] = source or ""
+        # A text left by a file removed outside the API must not describe the new bytes.
+        text_path(d, effective).unlink(missing_ok=True)
         try:
             _write_manifest_strict(d, files)
         except OSError:
@@ -165,6 +168,55 @@ def write_assignment_file(
             target.unlink(missing_ok=True)
             raise
     return d.name, effective
+
+
+def text_path(d: Path, file: str) -> Path:
+    """Path of an assignment file's Markdown transcription: .generated/file_text/{file}.md, which no doc or whitelist name can collide with."""
+
+    return d / GENERATED_DIR / TEXT_DIR / f"{file}.md"
+
+
+def _text_mtime(d: Path, file: str) -> float | None:
+    """The transcription's mtime, or None while there is none."""
+
+    try:
+        return text_path(d, file).stat().st_mtime
+    except OSError:
+        return None
+
+
+def read_file_text(course: str, name: str, file: str) -> str:
+    """Return an assignment file's Markdown transcription; file_not_found while there is none."""
+
+    assignment_file_path(course, name, file)  # refuses an unsafe name
+    p = text_path(assignment_dir(course, name), file)
+    try:
+        return p.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        raise AssignmentFileNotFound(f"no text for {file}", file=file) from None
+
+
+def write_file_text(course: str, name: str, file: str, content: str) -> None:
+    """Store an assignment file's transcription; the assignment and the file must exist (the manifest decides), never created here."""
+
+    d = _existing_dir(course, name)
+    if not assignment_file_path(course, name, file).is_file():
+        raise AssignmentFileNotFound(f"{file} not found", file=file)
+    with _manifest_lock:
+        listed = file in _load_manifest(d)
+    if not listed:
+        raise AssignmentFileNotFound(f"{file} not found", file=file)
+    p = text_path(d, file)
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+    except FileNotFoundError:
+        raise LectureNotFound(
+            f"{course}/{name} does not exist", course=course, lecture=name
+        ) from None
+    except PermissionError as e:
+        reject_if_locked(e, p.name)
+        raise
 
 
 def _read_attach(d: Path) -> dict[str, bool]:
@@ -250,6 +302,7 @@ def list_assignments(course_path: Path) -> list[dict]:
             if sources[name]:
                 entry["source"] = sources[name]
             entry["attach"] = name not in detached
+            entry["text_mtime"] = _text_mtime(a, name)
             files.append(entry)
         out.append(
             {
