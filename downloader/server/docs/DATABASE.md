@@ -59,8 +59,10 @@ only because `auto/`'s ref is a pure function of the WS listing ([BROWSING.md](.
 A target whose `/resolve` answered `media: 'assignment'` is fetched like a material (`material.bin`) and
 POSTed to `/courses/{course}/assignments/{name}/files?filename=&source=` (all URL-encoded), where `name`
 is the submission's destination name (the job's `lecture`), `filename` the target's original name and
-`source` the row's `ref`. It makes no backend call (no `/video-arrived`, no auto-run); the `/timing`
-sample is recorded as for any fetch. The database's `{assignment, name}` answer is only logged: `renames`
+`source` the row's `ref`. On success it asks the backend to transcribe the stored file
+(`requestAssignmentTranscription`, `POST {BACKEND_URL}/courses/{course}/assignments/{assignment}/files/{name}/transcribe`,
+the database's effective `{assignment, name}`, no `force`), fire-and-forget: a failure or non-2xx is logged, never fails the job. No `/video-arrived`, no auto-run; the `/timing`
+sample is recorded as for any fetch. The database's `{assignment, name}` answer is otherwise only logged: `renames`
 carries the stored spelling of the submitted `name`, as for every submission.
 
 `uploadVideo`, `uploadMaterial` and `uploadAssignmentFile` are the job path: they stream from the temp dir, remove it either

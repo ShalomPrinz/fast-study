@@ -99,3 +99,31 @@ test('toRun marks only an assignment run with media assignment', () => {
   assert.equal(toRun(target, 'assignment').media, 'assignment');
   assert.equal(toRun(target, 'material').media, null);
 });
+
+test('a stored assignment file is sent for transcription under the effective name', async () => {
+  calls.length = 0;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fast-study-asg-'));
+  fs.writeFileSync(path.join(dir, 'material.bin'), 'x');
+  assert.equal(await uploadAssignmentFile(dir, 'C d', 'A', 'fetch', null, 'f.pdf'), null);
+  for (let i = 0; i < 200 && !calls.some((c) => c.url.pathname.endsWith('/transcribe')); i++)
+    await new Promise((r) => setTimeout(r, 10));
+  const t = calls.find((c) => c.url.pathname.endsWith('/transcribe'));
+  assert.equal(t.method, 'POST');
+  assert.equal(t.url.pathname, '/courses/C%20d/assignments/A/files/f.pdf/transcribe');
+});
+
+test('a failing transcribe request leaves the upload successful', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = (url, init) =>
+    String(url).endsWith('/transcribe')
+      ? Promise.reject(new Error('ECONNREFUSED'))
+      : original(url, init);
+  try {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fast-study-asg-'));
+    fs.writeFileSync(path.join(dir, 'material.bin'), 'x');
+    assert.equal(await uploadAssignmentFile(dir, 'C', 'A', 'fetch', null, 'f.pdf'), null);
+    await new Promise((r) => setImmediate(r));
+  } finally {
+    globalThis.fetch = original;
+  }
+});

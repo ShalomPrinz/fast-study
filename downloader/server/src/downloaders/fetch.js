@@ -33,7 +33,7 @@ export const fetchFile = {
 };
 
 // A `media: 'assignment'` target: fetched the same way, forwarded to the assignment-files route
-// (the job's `lecture` is the assignment name). No backend call follows.
+// (the job's `lecture` is the assignment name). The backend is then asked to transcribe the file (services/backend.js).
 export const fetchAssignment = {
   ...fetchFile,
   upload: (tempDir, course, assignment, _kind, tool, source, input) =>
