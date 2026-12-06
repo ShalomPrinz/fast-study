@@ -1,5 +1,5 @@
 const { spawn } = require('node:child_process');
-const { join } = require('node:path');
+const { isAbsolute, join } = require('node:path');
 
 /** The database `{path}` route for a target (merged, assignment-generated, assignment, lecture, overview);
  *  `null` for a refused shape, listed in `docs/RENDERER.md`. */
@@ -73,4 +73,13 @@ async function revealDataFile(target, database, show) {
   show(path);
 }
 
-module.exports = { dataFilePath, dataFileRoute, openDataFileWith, revealDataFile };
+/** Select an absolute path in the file manager: `undefined` or `{error}`. `show` is `showItemInFolder`,
+ *  which only selects and never launches, so a renderer-supplied path starts nothing; a UNC/network path (`//`, `\\`) is refused so Explorer never
+ *  contacts a remote host (docs/RENDERER.md). */
+function revealPath(target, show) {
+  if (typeof target !== 'string' || !isAbsolute(target) || /^[\\/]{2}/.test(target))
+    return { error: 'invalid target' };
+  show(target);
+}
+
+module.exports = { dataFilePath, dataFileRoute, openDataFileWith, revealDataFile, revealPath };

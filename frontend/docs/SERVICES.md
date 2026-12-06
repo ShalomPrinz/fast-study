@@ -78,7 +78,7 @@ is type-only, so the mutual import with `settings.ts` is erased.
 - **Launch secret** — `secretHeaders()` for requests; `withSecretParam(url)` only for the
   `EventSource`s, which cannot set a header. The header keeps the secret out of access logs. Both add
   nothing in browser dev, where no service enforces a secret.
-- **`open`** — a bridge without `open` (or without `open.file` / `open.external`) counts as no bridge, which is the browser-dev test and the harness's `services`-only stub; its `fileWith` and `reveal`, and the top-level `platform`, are optional (older launcher). `services` (`onStopped`, `restart`) feeds `serviceHealth.ts`; absent in dev.
+- **`open`** — a bridge without `open` (or without `open.file` / `open.external`) counts as no bridge, which is the browser-dev test and the harness's `services`-only stub; its `fileWith`, `reveal` and `revealPath`, and the top-level `platform`, are optional (older launcher). `services` (`onStopped`, `restart`) feeds `serviceHealth.ts`; absent in dev.
 - **`canStoreApiKeys`**, `defaultDataRoot` and `pickFolder` ([SETTINGS.md](SETTINGS.md)), the installed `version`, and
   the OS `locale` ([I18N.md](I18N.md)).
 - **`pathForFile`** — optional `(file: File) => string`, the picked or dropped file's absolute path, `''` when it has none. It is
@@ -92,7 +92,7 @@ is type-only, so the mutual import with `settings.ts` is erased.
 ## `open.ts` — opening a file or a link outside the app
 
 Packaged, a fresh navigation cannot carry `X-FastStudy-Secret`, so a service URL opened in a new window
-is a `401` and a blank page. `openLectureFile`, `openLectureFileWith` (Windows packaged only, no browser fallback; gate on `canOpenWith()`), `openOverviewFile`, `openMergedPdf`, `openMergedPdfWith` (gated like `openLectureFileWith`), `openAssignmentFile`, `openAssignmentFileWith`, `openAssignmentGenerated`, `revealAssignmentFile`, `canReveal` and `openExternalUrl` hand
+is a `401` and a blank page. `openLectureFile`, `openLectureFileWith` (Windows packaged only, no browser fallback; gate on `canOpenWith()`), `openOverviewFile`, `openMergedPdf`, `openMergedPdfWith` (gated like `openLectureFileWith`), `openAssignmentFile`, `openAssignmentFileWith`, `openAssignmentGenerated`, `revealAssignmentFile`, `canReveal`, `canRevealPath`, `revealFolderFile`, `revealLectureVideo` and `openExternalUrl` hand
 **identifiers** to `window.faststudy.open`, which resolves the path through `database/` and opens it in
 the user's own app — a path never reaches the renderer, so a compromised one gets no open-any-file
 primitive. A failure toasts its message inside a translated wrapper; a rejection with `code: 'file_not_found'` (no params) toasts its own translated sentence instead, since the shared catalog row needs a `{file}` the bridge does not send.
