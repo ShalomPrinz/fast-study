@@ -34,7 +34,8 @@ Send each screenshot to the user with `SendUserFile`, full window as always, and
 
 ## Environment
 
-Three settings prepare a container; none of them acts locally.
+Three settings prepare a container; none of them acts locally. Separately, the committed
+`.claude/settings.json` enables the third-party `caveman@caveman` plugin everywhere, and `.caveman.json` sets its `ultracave` mode, which is why cloud replies are terse.
 
 - **Setup script**: [`.claude/cloud/setup.sh`](../.claude/cloud/setup.sh), pasted into the cloud
   environment's "Setup script" at claude.ai/code. It installs tectonic and warms its LaTeX bundle,
