@@ -71,7 +71,7 @@ msgstr "\"<0>{lecture}</0>\" in \"<1>{course}</1>\""
 
 #. placeholder {0}: inputs.files
 #. placeholder {1}: inputs.summaries
-#: src/features/lectures/assignment/AssignmentView.tsx:310
+#: src/features/lectures/assignment/AssignmentView.tsx:314
 msgid "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 msgstr "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 
@@ -775,7 +775,7 @@ msgstr "Assignment · {assignment}"
 msgid "Assignment material copied — paste it in the chat with Ctrl+V."
 msgstr "Assignment material copied — paste it in the chat with Ctrl+V."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:307
+#: src/features/lectures/assignment/AssignmentView.tsx:311
 msgid "Assignment Solution"
 msgstr "Assignment Solution"
 
@@ -2513,7 +2513,7 @@ msgstr "Moving the video failed. The original is kept in the lecture's folder as
 msgid "Name in the course"
 msgstr "Name in the course"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:273
+#: src/features/lectures/assignment/AssignmentView.tsx:276
 msgid "Needs the desktop app"
 msgstr "Needs the desktop app"
 
@@ -2779,7 +2779,7 @@ msgstr "Only technical error details are sent, never your files or keys. It's an
 msgid "Only YouTube playlists can be opened up; {host} cannot."
 msgstr "Only YouTube playlists can be opened up; {host} cannot."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:228
+#: src/features/lectures/assignment/AssignmentView.tsx:229
 #: src/features/lectures/materials/MaterialChip.tsx:92
 msgid "Open {name}"
 msgstr "Open {name}"
@@ -2902,8 +2902,8 @@ msgstr "Other…"
 msgid "Outdated PDF"
 msgstr "Outdated PDF"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:236
-#: src/features/lectures/assignment/AssignmentView.tsx:241
+#: src/features/lectures/assignment/AssignmentView.tsx:237
+#: src/features/lectures/assignment/AssignmentView.tsx:242
 msgid "Over 10 MB — generating might fail while this is attached"
 msgstr "Over 10 MB — generating might fail while this is attached"
 
@@ -3070,7 +3070,7 @@ msgstr "Read this PDF with Gemini"
 msgid "Read this PDF with Gemini again"
 msgstr "Read this PDF with Gemini again"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:300
+#: src/features/lectures/assignment/AssignmentView.tsx:304
 msgid "Reading the assignment files…"
 msgstr "Reading the assignment files…"
 
@@ -3431,7 +3431,7 @@ msgstr "Select all"
 msgid "Select all in this section"
 msgstr "Select all in this section"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:262
+#: src/features/lectures/assignment/AssignmentView.tsx:255
 msgid "Send {name} to Gemini"
 msgstr "Send {name} to Gemini"
 
@@ -3473,7 +3473,7 @@ msgstr "Several rows would download into the same lecture ({names}). Rename them
 msgid "Show captcha window"
 msgstr "Show captcha window"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:280
+#: src/features/lectures/assignment/AssignmentView.tsx:283
 msgid "Show in folder"
 msgstr "Show in folder"
 

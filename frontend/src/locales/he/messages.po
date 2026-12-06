@@ -71,7 +71,7 @@ msgstr "\"<0>{lecture}</0>\" ב\"<1>{course}</1>\""
 
 #. placeholder {0}: inputs.files
 #. placeholder {1}: inputs.summaries
-#: src/features/lectures/assignment/AssignmentView.tsx:310
+#: src/features/lectures/assignment/AssignmentView.tsx:314
 msgid "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 msgstr "{0, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}} · {1, plural, one {סיכום אחד} two {# סיכומים} other {# סיכומים}}"
 
@@ -775,7 +775,7 @@ msgstr "מטלה · {assignment}"
 msgid "Assignment material copied — paste it in the chat with Ctrl+V."
 msgstr "חומר המטלה הועתק — הדבק אותו בצ'אט עם Ctrl+V."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:307
+#: src/features/lectures/assignment/AssignmentView.tsx:311
 msgid "Assignment Solution"
 msgstr "פתרון המטלה"
 
@@ -2513,7 +2513,7 @@ msgstr "העברת הווידאו נכשלה. המקור נשמר בתיקיית
 msgid "Name in the course"
 msgstr "השם בקורס"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:273
+#: src/features/lectures/assignment/AssignmentView.tsx:276
 msgid "Needs the desktop app"
 msgstr "דורש את אפליקציית שולחן העבודה"
 
@@ -2779,7 +2779,7 @@ msgstr "נשלחים רק פרטים טכניים על שגיאות, אף פעם
 msgid "Only YouTube playlists can be opened up; {host} cannot."
 msgstr "אפשר לטעון רק פלייליסטים של YouTube, לא של {host}."
 
-#: src/features/lectures/assignment/AssignmentView.tsx:228
+#: src/features/lectures/assignment/AssignmentView.tsx:229
 #: src/features/lectures/materials/MaterialChip.tsx:92
 msgid "Open {name}"
 msgstr "פתיחת {name}"
@@ -2902,8 +2902,8 @@ msgstr "אחר…"
 msgid "Outdated PDF"
 msgstr "PDF לא עדכני"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:236
-#: src/features/lectures/assignment/AssignmentView.tsx:241
+#: src/features/lectures/assignment/AssignmentView.tsx:237
+#: src/features/lectures/assignment/AssignmentView.tsx:242
 msgid "Over 10 MB — generating might fail while this is attached"
 msgstr "מעל 10 MB — היצירה עלולה להיכשל כל עוד הקובץ מצורף"
 
@@ -3070,7 +3070,7 @@ msgstr "קריאת ה-PDF באמצעות Gemini"
 msgid "Read this PDF with Gemini again"
 msgstr "קריאת ה-PDF באמצעות Gemini שוב"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:300
+#: src/features/lectures/assignment/AssignmentView.tsx:304
 msgid "Reading the assignment files…"
 msgstr "קורא את קבצי המטלה…"
 
@@ -3431,7 +3431,7 @@ msgstr "בחירת הכול"
 msgid "Select all in this section"
 msgstr "בחירת כל היחידה"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:262
+#: src/features/lectures/assignment/AssignmentView.tsx:255
 msgid "Send {name} to Gemini"
 msgstr "לשלוח את {name} ל-Gemini"
 
@@ -3473,7 +3473,7 @@ msgstr "כמה הקלטות יורדו לאותה הרצאה ({names}). שנה �
 msgid "Show captcha window"
 msgstr "הצגת חלון החידה"
 
-#: src/features/lectures/assignment/AssignmentView.tsx:280
+#: src/features/lectures/assignment/AssignmentView.tsx:283
 msgid "Show in folder"
 msgstr "הצגה בתיקייה"
 
