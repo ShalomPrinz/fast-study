@@ -20,7 +20,12 @@ import {
   waitFor,
   writeLecture,
 } from '../../.claude/harness/showcase/capture.mjs';
-import { pickCourse, recordingCard, showRecording } from '../../.claude/harness/lib/downloads.mjs';
+import {
+  loadRecordings,
+  openEditor as openTarget,
+  recordingCard,
+  showRecording,
+} from '../../.claude/harness/lib/downloads.mjs';
 
 const FOOTAGE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public', 'footage');
 const LANGS = ['he', 'en'];
@@ -131,9 +136,9 @@ async function download() {
   await calibrate('download:curl', 470_000, 26);
   // One page at a time: the course list is one Moodle call, and auto/ answers a single caller.
   for (const { page } of Object.values(views)) {
-    await pickCourse(page, course);
-    await page.locator('.downloads-scope-switch .mode-toggle-btn').nth(1).click();
+    await loadRecordings(page, course);
     const row = await showRecording(page, JOURNEY.recording);
+    await openTarget(row);
     await row.locator('.recording-name-input').fill(lecture);
     await page.evaluate(() => document.querySelector('.recordings-panel').scrollIntoView());
     await page.locator(':focus').blur();
