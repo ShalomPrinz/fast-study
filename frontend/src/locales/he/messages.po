@@ -830,6 +830,10 @@ msgstr "אוניברסיטת בר-אילן"
 msgid "Ben-Gurion University"
 msgstr "אוניברסיטת בן-גוריון"
 
+#: src/features/downloads/tabs/DownloadsTabs.tsx:25
+msgid "Browser extension"
+msgstr "תוסף הדפדפן"
+
 #: src/features/settings/browser-prereq/BrowserPrereqField.tsx:54
 msgid "Browser for downloading recordings"
 msgstr "דפדפן להורדת הקלטות"
@@ -1039,7 +1043,7 @@ msgstr "בחר את הדפדפן שלך:"
 msgid "Choose your university above to connect its account."
 msgstr "בחר את האוניברסיטה שלך למעלה כדי לחבר את החשבון שלה."
 
-#: src/features/downloads/DownloadsView.tsx:343
+#: src/features/downloads/DownloadsView.tsx:344
 msgid "Choose your university in <0>Settings</0> to download from Moodle."
 msgstr "בחר את האוניברסיטה שלך ב<0>הגדרות</0> כדי להוריד מ-Moodle."
 
@@ -1108,7 +1112,7 @@ msgstr "לחץ כדי לסמן שעוד לא סיימת את ההרצאה הזו
 msgid "Click to mark this recitation as not done"
 msgstr "לחץ כדי לסמן שעוד לא סיימת את התרגול הזה"
 
-#: src/features/downloads/DownloadsView.tsx:395
+#: src/features/downloads/DownloadsView.tsx:396
 #: src/features/lectures/pipeline/PipelineStepsModal.tsx:50
 #: src/features/tour/Tour.tsx:81
 msgid "Close"
@@ -1329,7 +1333,7 @@ msgstr "לא הצלחנו לייבא את “{file}”."
 msgid "Couldn't load entries. Try again."
 msgstr "לא ניתן לטעון את הפריטים. נסה שוב."
 
-#: src/features/downloads/DownloadsView.tsx:375
+#: src/features/downloads/DownloadsView.tsx:376
 msgid "Couldn't load recordings for \"{name}\""
 msgstr "לא ניתן לטעון את ההקלטות של \"{name}\""
 
@@ -1405,7 +1409,7 @@ msgid "Courses and lectures"
 msgstr "קורסים והרצאות"
 
 #: src/App.tsx:41
-#: src/features/downloads/DownloadsView.tsx:352
+#: src/features/downloads/DownloadsView.tsx:353
 #: src/features/lectures/sidebar/LecturesTreePane.tsx:129
 #: src/features/search/SearchView.tsx:223
 #: src/shared/utils/notFound.ts:35
@@ -1801,10 +1805,6 @@ msgstr "ייצוא PDF"
 msgid "Exporting PDF"
 msgstr "מייצא PDF"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:19
-msgid "Extension"
-msgstr "תוסף"
-
 #: src/features/course-overview/branches.ts:16
 msgid "Extract"
 msgstr "חילוץ"
@@ -2047,6 +2047,10 @@ msgstr "Google Drive מקבל את ה-PDF של הסיכום, ורק אם הפע�
 msgid "Google Drive is not connected. Connect it in Settings."
 msgstr "Google Drive לא מחובר. חבר אותו בהגדרות."
 
+#: src/features/downloads/tabs/DownloadsTabs.tsx:30
+msgid "Grab a video while you watch it"
+msgstr "הורדת סרטון תוך כדי צפייה בו"
+
 #: src/features/settings/privacy/PrivacyPolicyModal.tsx:120
 msgid "Groq gets a lecture's audio to transcribe it."
 msgstr "Groq מקבל את השמע של הרצאה כדי לתמלל אותו."
@@ -2275,6 +2279,10 @@ msgstr "בוא נגדיר כמה דברים"
 msgid "Link"
 msgstr "קישור"
 
+#: src/features/downloads/tabs/DownloadsTabs.tsx:26
+msgid "Link or file"
+msgstr "קישור או קובץ"
+
 #: src/features/lectures/editor/DocEditor.tsx:369
 msgid "Load new version"
 msgstr "טעינת הגרסה החדשה"
@@ -2314,10 +2322,6 @@ msgstr "טוען את הקורסים שלך…"
 #: src/shared/sidebar/UpdateRow.tsx:52
 msgid "Loading…"
 msgstr "טוען…"
-
-#: src/features/downloads/tabs/DownloadsTabs.tsx:20
-msgid "Manual"
-msgstr "ידני"
 
 #: src/features/downloads/recordings/NewView.tsx:302
 msgid "Mark selected as irrelevant"
@@ -2432,6 +2436,10 @@ msgstr "חדשים"
 #: src/features/lectures/sidebar/NewCourseRow.tsx:62
 msgid "New course"
 msgstr "קורס חדש"
+
+#: src/features/downloads/tabs/DownloadsTabs.tsx:29
+msgid "New recordings from your courses"
+msgstr "הקלטות חדשות מהקורסים שלך"
 
 #: src/features/merged-pdfs/history/MergedRow.tsx:73
 msgid "Newer version available"
@@ -2557,7 +2565,7 @@ msgstr "אין עדיין תרגולים"
 msgid "No recordings found."
 msgstr "לא נמצאו הקלטות."
 
-#: src/features/downloads/DownloadsView.tsx:358
+#: src/features/downloads/DownloadsView.tsx:359
 msgid "No source URL yet. Use the pencil to choose one."
 msgstr "אין עדיין כתובת מקור. בחרו אותה בעזרת העיפרון."
 
@@ -2858,6 +2866,10 @@ msgstr "הדבקת כתובת במקום"
 #: src/features/downloads/manual/ManualDownload.tsx:186
 msgid "Paste a video link first"
 msgstr "הדבק קודם קישור לוידאו"
+
+#: src/features/downloads/tabs/DownloadsTabs.tsx:31
+msgid "Paste a video link or add a file from your computer"
+msgstr "הדבקת קישור לסרטון או הוספת קובץ מהמחשב"
 
 #: src/features/lectures/assignment/AssignmentView.tsx:82
 msgid "Paste the assignment material with Ctrl+V, we already copied it for you."
@@ -3653,8 +3665,8 @@ msgid "The downloader can't fetch this file"
 msgstr "אי אפשר להוריד את הקובץ הזה"
 
 #: src/features/tour/tourSteps.ts:26
-msgid "The Downloads screen, with the University, Extension and Manual tabs"
-msgstr "מסך ההורדות, עם הלשוניות אוניברסיטה, תוסף וידני"
+msgid "The Downloads screen, with the University courses, Browser extension and Link or file tabs"
+msgstr "מסך ההורדות, עם הלשוניות קורסי אוניברסיטה, תוסף לדפדפן וקישור או קובץ"
 
 #: src/features/lectures/pdf/pdfBadge.ts:61
 msgid "The Drive copy is older than the PDF. Upload it again."
@@ -4059,7 +4071,7 @@ msgid "Transcript"
 msgstr "תמלול"
 
 #: src/features/downloads/account/AccountStatus.tsx:178
-#: src/features/downloads/DownloadsView.tsx:385
+#: src/features/downloads/DownloadsView.tsx:386
 msgid "Try again"
 msgstr "לנסות שוב"
 
@@ -4097,7 +4109,6 @@ msgstr "הקלד שם כלשהו (למשל FastStudy) ולחץ על \"Submit\"."
 msgid "Type in the search box first"
 msgstr "הקלידו תחילה בתיבת החיפוש"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:18
 #: src/features/settings/moodle/MoodleSiteField.tsx:116
 msgid "University"
 msgstr "אוניברסיטה"
@@ -4109,6 +4120,10 @@ msgstr "חשבון האוניברסיטה"
 #: src/features/downloads/account/AccountStatus.tsx:288
 msgid "University account connected"
 msgstr "חשבון האוניברסיטה מחובר"
+
+#: src/features/downloads/tabs/DownloadsTabs.tsx:24
+msgid "University courses"
+msgstr "קורסי האוניברסיטה"
 
 #: src/features/downloads/jobs/RecordingJobList.tsx:121
 msgid "University is responding slowly. Restart could help."

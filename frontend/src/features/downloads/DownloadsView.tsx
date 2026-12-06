@@ -236,17 +236,6 @@ export default function DownloadsView() {
         <PageHeader
           compact
           title={t`Downloads`}
-          lead={
-            <DownloadsTabs
-              compact
-              tab={tab}
-              onSelect={(next) => {
-                scrollTop.current = 0
-                if (panel) closePanel()
-                selectTab(next)
-              }}
-            />
-          }
           actions={
             // Mounted on every tab so the account read that settles the default tab runs; hidden keeps the
             // row's height. The key remounts on a reconnect hint, forcing a fresh probe.
@@ -255,27 +244,39 @@ export default function DownloadsView() {
             </div>
           }
           loading={tab === 'university' && (!!pending || pickerLoading)}
+          tabbed
           secondaryActions={
-            tab === 'university' ? (
-              <CourseSourceBar
-                chosen={chosenCourse?.name ?? ''}
-                names={courses.map((c) => c.name)}
-                onPick={pickCourse}
-                onEdit={() => navigate(editSourceRoute(shown), panelNav)}
-                onAdd={() => navigate(ROUTES.addCourse, panelNav)}
-                editing={panel === 'edit'}
-                adding={panel === 'add'}
-                onAll={() => {
-                  if (panel) closePanel()
-                  setDeferred(null)
-                  close()
-                  setChosen('')
-                }}
-                count={selected ? items.length : null}
-              />
-            ) : undefined
+            <DownloadsTabs
+              tab={tab}
+              onSelect={(next) => {
+                scrollTop.current = 0
+                if (panel) closePanel()
+                selectTab(next)
+              }}
+            />
           }
         />
+
+        {tab === 'university' && (
+          <div className="downloads-toolbar">
+            <CourseSourceBar
+              chosen={chosenCourse?.name ?? ''}
+              names={courses.map((c) => c.name)}
+              onPick={pickCourse}
+              onEdit={() => navigate(editSourceRoute(shown), panelNav)}
+              onAdd={() => navigate(ROUTES.addCourse, panelNav)}
+              editing={panel === 'edit'}
+              adding={panel === 'add'}
+              onAll={() => {
+                if (panel) closePanel()
+                setDeferred(null)
+                close()
+                setChosen('')
+              }}
+              count={selected ? items.length : null}
+            />
+          </div>
+        )}
 
         {/* Keyed by tab so each one opens at its own top rather than the last tab's scroll offset. */}
         {panel && (

@@ -16,6 +16,8 @@ interface Props {
   // eyebrow or meta. `secondaryActions` stays a row under it.
   compact?: boolean
   lead?: ReactNode
+  // Compact only: `secondaryActions` is a tab row that sits on the header's bottom border.
+  tabbed?: boolean
 }
 
 // The band every view opens with: breadcrumb, title, metadata row, and a right-aligned action group.
@@ -28,10 +30,11 @@ export default function PageHeader({
   loading,
   compact,
   lead,
+  tabbed,
 }: Props) {
   if (compact)
     return (
-      <header className="page-header page-header--compact">
+      <header className={`page-header page-header--compact${tabbed ? ' page-header--tabbed' : ''}`}>
         <div className="page-header-bar">
           <h1 className="page-header-title" dir="auto">
             {title}

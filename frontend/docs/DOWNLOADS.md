@@ -8,13 +8,15 @@ section's "Download all" is [BULK.md](BULK.md).
 
 ## Layout
 
-The header is the compact `PageHeader` (about 147px), frozen while `.page-body` scrolls. Row 1 is a fixed-height
-bar: the "Downloads" title, the three tabs (`DownloadsTabs compact`, a content-width segmented switch) and, at the
-end, the account chip. Row 2 is University's toolbar (below); Extension and Manual have none, so the header shrinks
-to row 1 on them and the body shifts up, but row 1, and so the tab row, never moves (its height is fixed, and the chip
-is end-aligned). `AccountStatus` stays mounted on every tab so its account read always runs, and is `visibility:
-hidden` off University. No tab chosen yet shows only the body spinner. The body is keyed by tab, so each opens at its
-top. Extension is the folder downloads and the guide ([EXTENSION.md](EXTENSION.md)), Manual is `ManualDownload` (below).
+The header is the compact `PageHeader` (`tabbed`; 123px), frozen while `.page-body` scrolls. Row 1 is a fixed-height
+bar: the "Downloads" title and, at the end, the account chip. Row 2 is the page tabs (`DownloadsTabs`: "University
+courses", "Browser extension", "Link or file"), each an icon, a label and a tooltip saying what it is for, underlined in
+the accent when selected; they sit on the header's bottom border (no bottom padding, the 2px underline overlaps the 1px
+line). The row's position never changes between tabs (the chip keeps row 1's height). `AccountStatus` stays mounted on
+every tab so its account read always runs, and is `visibility: hidden` off University. No tab chosen yet shows only the
+body spinner. The body is keyed by tab, so each opens at its top. Extension is the folder downloads and the guide
+([EXTENSION.md](EXTENSION.md)), Manual is `ManualDownload` (below). The Extension tab carries no "set up" badge: the
+frontend has no signal for whether the extension is installed.
 
 `useDownloadsTab` picks the tab through the pure `defaultTab`: a valid stored choice
 (`fastStudyDownloadsTab`, written only on a click), else University when the account is connected and
@@ -24,7 +26,7 @@ one-shot read finishing or failing — it is mounted on every tab, so that read 
 body is a spinner and no tab is selected. That default is then fixed for the app session, so a later
 sign-out or a return to the page never moves it.
 
-The University toolbar (row 2, `CourseSourceBar`, only while University is chosen) is start-aligned: an "All courses" button
+The University toolbar (`CourseSourceBar`, only while University is chosen) sits on the page background just under the tab line, in a frozen strip above the scrolling body (`.downloads-toolbar`, 20px 56px), and is start-aligned: an "All courses" button
 (only while a course is chosen; it closes the open course and clears the box, returning the body to its no-course state), the
 box under a visible "Course" label, a pencil ("Edit source URL"; always shown, disabled with a "Choose a course first" hint until
 a course is picked), "+ Add course", and at the end the loaded course's item count ("23 items"; none while loading or failed). The box

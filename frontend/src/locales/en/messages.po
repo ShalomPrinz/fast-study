@@ -830,6 +830,10 @@ msgstr "Bar-Ilan University"
 msgid "Ben-Gurion University"
 msgstr "Ben-Gurion University"
 
+#: src/features/downloads/tabs/DownloadsTabs.tsx:25
+msgid "Browser extension"
+msgstr "Browser extension"
+
 #: src/features/settings/browser-prereq/BrowserPrereqField.tsx:54
 msgid "Browser for downloading recordings"
 msgstr "Browser for downloading recordings"
@@ -1039,7 +1043,7 @@ msgstr "Choose your browser:"
 msgid "Choose your university above to connect its account."
 msgstr "Choose your university above to connect its account."
 
-#: src/features/downloads/DownloadsView.tsx:343
+#: src/features/downloads/DownloadsView.tsx:344
 msgid "Choose your university in <0>Settings</0> to download from Moodle."
 msgstr "Choose your university in <0>Settings</0> to download from Moodle."
 
@@ -1108,7 +1112,7 @@ msgstr "Click to mark this lecture as not done"
 msgid "Click to mark this recitation as not done"
 msgstr "Click to mark this recitation as not done"
 
-#: src/features/downloads/DownloadsView.tsx:395
+#: src/features/downloads/DownloadsView.tsx:396
 #: src/features/lectures/pipeline/PipelineStepsModal.tsx:50
 #: src/features/tour/Tour.tsx:81
 msgid "Close"
@@ -1329,7 +1333,7 @@ msgstr "Couldn't import “{file}”."
 msgid "Couldn't load entries. Try again."
 msgstr "Couldn't load entries. Try again."
 
-#: src/features/downloads/DownloadsView.tsx:375
+#: src/features/downloads/DownloadsView.tsx:376
 msgid "Couldn't load recordings for \"{name}\""
 msgstr "Couldn't load recordings for \"{name}\""
 
@@ -1405,7 +1409,7 @@ msgid "Courses and lectures"
 msgstr "Courses and lectures"
 
 #: src/App.tsx:41
-#: src/features/downloads/DownloadsView.tsx:352
+#: src/features/downloads/DownloadsView.tsx:353
 #: src/features/lectures/sidebar/LecturesTreePane.tsx:129
 #: src/features/search/SearchView.tsx:223
 #: src/shared/utils/notFound.ts:35
@@ -1801,10 +1805,6 @@ msgstr "Export PDF"
 msgid "Exporting PDF"
 msgstr "Exporting PDF"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:19
-msgid "Extension"
-msgstr "Extension"
-
 #: src/features/course-overview/branches.ts:16
 msgid "Extract"
 msgstr "Extract"
@@ -2047,6 +2047,10 @@ msgstr "Google Drive gets the summary PDF, and only if you turned Drive upload o
 msgid "Google Drive is not connected. Connect it in Settings."
 msgstr "Google Drive is not connected. Connect it in Settings."
 
+#: src/features/downloads/tabs/DownloadsTabs.tsx:30
+msgid "Grab a video while you watch it"
+msgstr "Grab a video while you watch it"
+
 #: src/features/settings/privacy/PrivacyPolicyModal.tsx:120
 msgid "Groq gets a lecture's audio to transcribe it."
 msgstr "Groq gets a lecture's audio to transcribe it."
@@ -2275,6 +2279,10 @@ msgstr "Let's set things up"
 msgid "Link"
 msgstr "Link"
 
+#: src/features/downloads/tabs/DownloadsTabs.tsx:26
+msgid "Link or file"
+msgstr "Link or file"
+
 #: src/features/lectures/editor/DocEditor.tsx:369
 msgid "Load new version"
 msgstr "Load new version"
@@ -2314,10 +2322,6 @@ msgstr "Loading your courses…"
 #: src/shared/sidebar/UpdateRow.tsx:52
 msgid "Loading…"
 msgstr "Loading…"
-
-#: src/features/downloads/tabs/DownloadsTabs.tsx:20
-msgid "Manual"
-msgstr "Manual"
 
 #: src/features/downloads/recordings/NewView.tsx:302
 msgid "Mark selected as irrelevant"
@@ -2432,6 +2436,10 @@ msgstr "New"
 #: src/features/lectures/sidebar/NewCourseRow.tsx:62
 msgid "New course"
 msgstr "New course"
+
+#: src/features/downloads/tabs/DownloadsTabs.tsx:29
+msgid "New recordings from your courses"
+msgstr "New recordings from your courses"
 
 #: src/features/merged-pdfs/history/MergedRow.tsx:73
 msgid "Newer version available"
@@ -2557,7 +2565,7 @@ msgstr "No recitations yet"
 msgid "No recordings found."
 msgstr "No recordings found."
 
-#: src/features/downloads/DownloadsView.tsx:358
+#: src/features/downloads/DownloadsView.tsx:359
 msgid "No source URL yet. Use the pencil to choose one."
 msgstr "No source URL yet. Use the pencil to choose one."
 
@@ -2858,6 +2866,10 @@ msgstr "Paste a URL instead"
 #: src/features/downloads/manual/ManualDownload.tsx:186
 msgid "Paste a video link first"
 msgstr "Paste a video link first"
+
+#: src/features/downloads/tabs/DownloadsTabs.tsx:31
+msgid "Paste a video link or add a file from your computer"
+msgstr "Paste a video link or add a file from your computer"
 
 #: src/features/lectures/assignment/AssignmentView.tsx:82
 msgid "Paste the assignment material with Ctrl+V, we already copied it for you."
@@ -3653,8 +3665,8 @@ msgid "The downloader can't fetch this file"
 msgstr "The downloader can't fetch this file"
 
 #: src/features/tour/tourSteps.ts:26
-msgid "The Downloads screen, with the University, Extension and Manual tabs"
-msgstr "The Downloads screen, with the University, Extension and Manual tabs"
+msgid "The Downloads screen, with the University courses, Browser extension and Link or file tabs"
+msgstr "The Downloads screen, with the University courses, Browser extension and Link or file tabs"
 
 #: src/features/lectures/pdf/pdfBadge.ts:61
 msgid "The Drive copy is older than the PDF. Upload it again."
@@ -4059,7 +4071,7 @@ msgid "Transcript"
 msgstr "Transcript"
 
 #: src/features/downloads/account/AccountStatus.tsx:178
-#: src/features/downloads/DownloadsView.tsx:385
+#: src/features/downloads/DownloadsView.tsx:386
 msgid "Try again"
 msgstr "Try again"
 
@@ -4097,7 +4109,6 @@ msgstr "Type any name (for example FastStudy) and click \"Submit\"."
 msgid "Type in the search box first"
 msgstr "Type in the search box first"
 
-#: src/features/downloads/tabs/DownloadsTabs.tsx:18
 #: src/features/settings/moodle/MoodleSiteField.tsx:116
 msgid "University"
 msgstr "University"
@@ -4109,6 +4120,10 @@ msgstr "University account"
 #: src/features/downloads/account/AccountStatus.tsx:288
 msgid "University account connected"
 msgstr "University account connected"
+
+#: src/features/downloads/tabs/DownloadsTabs.tsx:24
+msgid "University courses"
+msgstr "University courses"
 
 #: src/features/downloads/jobs/RecordingJobList.tsx:121
 msgid "University is responding slowly. Restart could help."

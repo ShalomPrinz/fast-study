@@ -153,3 +153,12 @@
   justify-content: flex-start;
   margin-top: 18px;
 }
+
+/* A header whose last row is tabs: they sit on its bottom border, so it takes no bottom padding. */
+.page-header--tabbed {
+  padding-bottom: 0;
+}
+
+.page-header--tabbed .page-header-secondary {
+  margin-top: 12px;
+}

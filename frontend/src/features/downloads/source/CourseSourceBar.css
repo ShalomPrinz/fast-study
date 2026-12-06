@@ -1,5 +1,4 @@
-/* The University toolbar under the title row, start-aligned: All courses, the labelled course box,
-   pencil, Add course, and the item count pushed to the end. */
+/* The University toolbar strip below the header: course picker, Add course, and the item count at the end. */
 .course-source-bar {
   display: flex;
   align-items: center;
