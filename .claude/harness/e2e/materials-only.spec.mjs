@@ -1,7 +1,7 @@
 // A lecture made only of course PDFs attached from Downloads skips video, audio and transcript, stays
 // out of the automatic queue, and runs by hand from its materials to a finished lecture on Drive.
 import { DATABASE, call, saveSettings } from '../lib/api.mjs';
-import { loadRecordings } from '../lib/downloads.mjs';
+import { loadRecordings, openEditor } from '../lib/downloads.mjs';
 import { test, expect, expectRunComplete, reseed, reset, treeLecture } from './fixtures.mjs';
 
 const COURSE = 'hb-dl';
@@ -32,7 +32,6 @@ test('course PDFs attached to a new lecture summarise on their own to Drive', as
   test.setTimeout(150_000);
 
   await loadRecordings(page, COURSE);
-  await page.locator('.recordings-panel .mode-toggle-btn', { hasText: 'Materials' }).click();
 
   const section = page.locator('.recordings-section').filter({
     has: page.locator('.recordings-section-title', { hasText: SECTION }),
@@ -43,17 +42,23 @@ test('course PDFs attached to a new lecture summarise on their own to Drive', as
     });
   for (const file of FILES) {
     // `תרגול` in the title makes the row default to Recitation.
+    await openEditor(card(file));
     await card(file).locator('.mode-toggle-btn', { hasText: 'Lecture' }).click();
     await card(file).getByLabel('Attach material to').fill(LECTURE);
   }
 
   await card(FILES[0]).locator('.recording-download-btn').click();
+  // The download folds the editor, which holds the count; open it only once the row has settled.
+  await expect(card(FILES[0]).locator('.recording-target-edit')).toBeVisible({ timeout: 15_000 });
+  await openEditor(card(FILES[0]));
   await expect(card(FILES[0]).locator('.recording-material-count')).toHaveText('1 material', {
     timeout: 15_000,
   });
   // A material row reads "In <lecture>" only once its own file is in that lecture, so the second row still
   // offers a plain download, which appends to the lecture rather than replacing the first material.
   await card(FILES[1]).locator('.recording-download-btn').click();
+  await expect(card(FILES[1]).locator('.recording-target-edit')).toBeVisible({ timeout: 15_000 });
+  await openEditor(card(FILES[1]));
   await expect(card(FILES[1]).locator('.recording-material-count')).toHaveText('2 materials', {
     timeout: 15_000,
   });

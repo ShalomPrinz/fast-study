@@ -7,14 +7,14 @@ import Combobox from './Combobox'
 const COURSES = ['Algebra', 'Calculus', 'Physics']
 
 // A controlled host, as ManualDownload is: the typed text feeds straight back as the value.
-function open(initial = 'Calculus') {
+function open(initial = 'Calculus', options: readonly string[] = COURSES) {
   const onChange = vi.fn()
   function Host() {
     const [value, setValue] = useState(initial)
     return createElement(Combobox, {
       id: 'c',
       value,
-      options: COURSES,
+      options,
       onChange: (v: string) => {
         onChange(v)
         setValue(v)
@@ -106,5 +106,27 @@ describe('Combobox', () => {
     expect(fireEvent.keyDown(input, { key: 'ArrowDown' })).toBe(true)
     expect(fireEvent.keyDown(input, { key: 'ArrowUp' })).toBe(true)
     expect(input.getAttribute('aria-activedescendant')).toBeNull()
+  })
+
+  it('picks the one option equal to the typed text on Enter with none highlighted', () => {
+    const { input, onChange } = open('')
+    fireEvent.change(input, { target: { value: '  physics ' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onChange).toHaveBeenLastCalledWith('Physics')
+    expect(shown()).toEqual([])
+  })
+
+  it('leaves Enter alone for a partial match', () => {
+    const { input } = open('')
+    fireEvent.change(input, { target: { value: 'phys' } })
+    expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(true)
+    expect(shown()).toEqual(['Physics'])
+  })
+
+  it('leaves Enter alone when two options equal the text', () => {
+    const { input } = open('', ['A', 'a'])
+    fireEvent.change(input, { target: { value: 'a' } })
+    expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(true)
+    expect(shown()).toEqual(['A', 'a'])
   })
 })

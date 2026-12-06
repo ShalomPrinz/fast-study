@@ -8,13 +8,13 @@ section's "Download all" is [BULK.md](BULK.md).
 
 ## Layout
 
-Three tabs, University, Extension and Manual (`DownloadsTabs`, the light segmented switch at full width), ride in the
-`PageHeader`'s secondary row, so title and tabs stay frozen while `.page-body` scrolls; the body is keyed
-by tab, so each opens at its top. The header meta is per tab: University the account chip and the count
-of courses with a source, Extension the setup time, Manual a one-line description, and "Loading your data…"
-while no tab is chosen; all share one grid cell with the rest hidden (plus a hidden button-height
-placeholder for the chip still loading), so the header's height and the tab row never move. Extension is the folder downloads and the guide
-([EXTENSION.md](EXTENSION.md)), Manual is `ManualDownload` (below).
+The header is the compact `PageHeader` (`tabbed`; 123px), frozen while `.page-body` scrolls. Row 1 is a fixed-height
+bar: the "Downloads" title and, at the end, the account chip. Row 2 is the page tabs (`DownloadsTabs`: "University
+site", "Browser extension", "Link or file"), each an icon, a label and a tooltip saying what it is for (Browser extension also wears an amber "Set up" badge until the extension has connected, [EXTENSION.md](EXTENSION.md)), underlined in
+the accent when selected; they sit on the header's bottom border (no bottom padding, the 2px underline overlaps the 1px
+line). The row's position never changes between tabs (the chip keeps row 1's height). `AccountStatus` stays mounted on
+every tab so its account read always runs, and is `visibility: hidden` off University. No tab chosen yet shows only the
+body spinner. The body is keyed by tab, so each opens at its top. Extension is `ExtensionTab` (the setup guide with the browser switch, folded once the extension has connected, then the extension downloads; [EXTENSION.md](EXTENSION.md)), Manual is `ManualDownload` (below).
 
 `useDownloadsTab` picks the tab through the pure `defaultTab`: a valid stored choice
 (`fastStudyDownloadsTab`, written only on a click), else University when the account is connected and
@@ -24,10 +24,10 @@ one-shot read finishing or failing — it is mounted on every tab, so that read 
 body is a spinner and no tab is selected. That default is then fixed for the app session, so a later
 sign-out or a return to the page never moves it.
 
-The Extension tab's header row, also under the tabs, holds the browser switch (`BrowserSwitch`, only while Extension is chosen); see [EXTENSION.md](EXTENSION.md).
-
-The University tab's frozen row sits in the header under the tabs (`CourseSourceBar`, only while University
-is chosen): the course box, a pencil ("Edit source URL"; always shown, disabled with a "Choose a course first" hint until a course is picked) and "+ Add course", centred as a group, text and controls at 1.2x size, the box a fixed narrower width. The box
+The University toolbar (`CourseSourceBar`, only while University is chosen) sits on the page background just under the tab line, in a frozen strip above the scrolling body (`.downloads-toolbar`, 20px 56px), and is start-aligned: an "All courses" button
+(only while a course is chosen; it closes the open course and clears the box, returning the body to its no-course state), the
+box under a visible "Course" label, a pencil ("Edit source URL"; always shown, disabled with a "Choose a course first" hint until
+a course is picked), "+ Add course", and at the end the loaded course's item count ("23 items"; none while loading or failed). The box
 is the shared `Combobox` in pick-only mode (`onPick`; typed text filters and reverts to the picked name on blur,
 so it never creates) over every course. Picking loads at once (`discover`); a course with no source
 is still pickable: it opens the Moodle picker (`EditSourcePanel`) at once, one `/courses` fetch per open, and
@@ -38,19 +38,29 @@ cleared one loads nothing). Saving a source on the picked course loads it the sa
 fails leaves the box on the picked course, which the inline error below names. An unconfigured
 site is the nudge, not a note (it reads as disconnected too). The body then holds
 the nudge, the `.source-list-failed` danger note when `courseLoadNotice` says the load failed, the
-source-less note, the barred-pick note and the picked course's section head with, in turn, its `.recordings-panel` skeleton (loading), its `.recordings-error` (failed) or its `.recordings-panel` (loaded). The 880px measure
+source-less note, the barred-pick note and, in turn, its `.recordings-panel` skeleton (loading), its `.recordings-error` (failed) or its `.recordings-panel` (loaded). The 880px measure
 fits a recording's second line: kind toggle, name input and action side by side.
 
-`ModeToggle` emits its cards and body as siblings, so the panel is a three-column grid: the cards centred
-in row 1 between two close-button-wide tracks, the close button in the end one, the body spanning all three
-beneath; each card's floor yields to a third of the middle track, so the cards never run under the close
-button.
+The panel is a flex column: the filter row (`ScopeControls`), then the New or All list.
 
-A recording is a two-line card — what it is, then where it is going (`Save as`, kind toggle, name,
-action). States are tints: accent while downloading, `--ok` once the target is in the course (an
-`In course` chip — `In <lecture>` on a material row — plus an icon-only `Download again`, always visible so it is keyboard- and
-touch-reachable, routed into the overwrite confirm; on a material it just appends), faded for `unsupported`.
-The kind toggle and name field are disabled from Download until the job ends (`pending`, running, or a clip retry in flight), since they pick the target the bars are scoped to; a locked control shows a not-allowed cursor and a "Can't change while downloading" tooltip; a card only queued by a bulk run stays editable.
+With no course chosen (and nothing loading or failed) the body ends in `CourseHome` (`course-home/`): the heading
+"Pick a course to see its recordings", a filter input (case-insensitive name contains, one line when nothing
+matches) beside "+ Add course", then a three-column grid of course cards, courses with a source first (name,
+lecture and recitation counts), source-less ones after as dashed "No Moodle source yet / Set source →" cards.
+A card is a real button calling `pickCourse`, so it behaves exactly like the combobox; only that click can reach
+Moodle: rendering and filtering call no Moodle or downloader service, and the counts are the local course tree's
+(`Course.lectures` / `recitations`, what is on disk), never a Moodle number. No courses is an empty state with "+ Add course"; loading is a `sk-shape` grid;
+a failed first load (no courses yet) shows only the `.source-list-failed` note, and a failed refresh keeps the last list.
+
+A recording is a one-line (~56 px) card: title with its date right after it (`dir="auto"`, muted), a target chip
+(`Lecture · <name>`, pencil; the typed name shows) and the action — Download, the primary button, on a row not yet downloaded. Clicking the
+chip unfolds `Save as`, the kind toggle, the name and `Done` as a second line under an accent edge; a lock folds it. States are tints: accent
+while downloading (the title line reads `Downloading · 62% · 1:05 left` from the job's timing stats, with a per-row Cancel; a stalled job's
+note stays beneath), `--ok` once the target is in the course (a green `In course · <lecture>` chip linking to the lecture that holds the video (`videoHolder`, which can differ from the suggested name) — `In <lecture>` on
+a material row — a pencil to retarget, and an icon-only `Download again`, always visible so it is keyboard- and touch-reachable, routed into
+the overwrite confirm; on a material it just appends), faded for `unsupported`.
+The chip is disabled from Download until the job ends (`pending`, running, or a clip retry in flight), since the kind and name pick the target the bars are scoped to; it shows a not-allowed cursor and a "Can't change while downloading" tooltip; a card only queued by a bulk run stays editable.
+A section's or playlist's heading adds `· N in course` to its item count when some are (`rows/rowDone.ts`: stored by source or under the suggested name, as New's done test).
 
 ## Course sources
 
@@ -117,9 +127,14 @@ The whole tab body is a drop target (accent-dashed veil while dragging): one `.m
 files or another type toast and change nothing. Copy and Move replace Download in File mode and start an import
 ([JOBS.md](JOBS.md) §Manual jobs), under a muted one-line hint that Copy keeps the original and Move takes it out of its folder. Move is disabled with "Moving needs the desktop app" in a plain browser,
 where a `File` has no path to move; Copy there uploads the bytes. A running import into the same lecture (same course and kind, names casefolded and trimmed) disables Copy, Move and Download with "An import into this lecture is already running"; a finished import counts as holding a video until the course tree next refreshes (then the tree is the truth), so it triggers the overwrite confirm (`importsInto`). Course, kind, name and the overwrite confirm are
-the link form's.
+the link form's. A disabled Download (or Copy / Move) also shows its reason as a muted line under the button, beside the tooltip.
 
 ## Auth
+
+The Downloads header mounts `AccountStatus compact`: one chip ("Connected" with a green dot, or the warn/danger/checking
+tones in the same spot) that opens an `OverflowMenu` of what the state offers today: Disconnect, Connect or Reconnect,
+and the unverified state's verify button. Every confirm and the Moodle-lock disabling still apply, and a disabled item
+carries its why as a tooltip (`OverflowAction.disabled`). Settings and the init wall render the full chip and buttons.
 
 `AuthStatusProvider` sits in `Layout` so the header chip and every course row read one state: the
 auto-downloader's `GET /auth/events` stream (`subscribeAuth`, the current state on subscribe and on every
@@ -189,7 +204,7 @@ itself, a section run included.
 post-login check) is neither connected nor not: `accountView` (`account/accountView.ts`, the one decision of
 chip and panel) gives it a `data-account="unverified"` warn chip ("waiting for you to solve the captcha"),
 the button that finishes a login (it calls `/auth/complete`, which re-verifies the stored token, reopening
-the window if the wall is still up) and Disconnect, and an inline `.account-panel`. The panel comes from the
+the window if the wall is still up) and Disconnect, and an `.account-panel` (inline in Settings, floating under the header on Downloads). The panel comes from the
 state's `site_blocked` `challengeWindow` corrected by the pushed
 `challenge: { open, captcha }`: a captcha on screen is `window` (button "I solved the captcha", though auto
 verifies by itself once it is solved); a recorded captcha gone from a still-open window that showed it (`captchaSeen`,
@@ -248,8 +263,8 @@ identity.
 
 `discover` empties the page the moment it starts (the old course's rows, typed names, expansions; a
 failure never brings them back), sets `pending`, and promotes the course to `selected` only once
-`listRecordings` resolves. While `pending`, the section head reads `Recordings · {course}` with no count,
-under it `RecordingsSkeleton`: a `.recordings-panel[aria-busy]` built from the loaded panel's own classes and following the current scope's layout, so the first row lands where the real one does at any width. Both carry the real `PausedRunsBanner` (its runs are in a context, known before the load). New: the controls row (note in the types slot), the `.new-banner` prompt when the course has no skips yet, then `.new-media`, `.new-section` and five `.new-row` placeholders. All: three card placeholders (the segments every course has: Videos, Materials, Assignments), `MediaNote ghost` of the stored side (never Unknown), a `.recordings-section` head with its run-button slot and five `.sk-row` cards. It cannot know the course's content, so a course that has no skips but recognised items shows the banner placeholder it then drops; it has a visually hidden label and no spinner, and `PageHeader`'s `loading` draws the 3px `.page-header-loadbar` on the header's bottom
+`listRecordings` resolves. While `pending`, the body is
+`RecordingsSkeleton`: a `.recordings-panel[aria-busy]` built from the loaded panel's own classes and following the current scope's layout, so the first row lands where the real one does at any width. Both carry the real `PausedRunsBanner` (its runs are in a context, known before the load). New: the filter row (ghost switch, three chip placeholders, name field), then `.new-media` with its `MediaNote ghost` under the heading, `.new-section` and five `.new-row` placeholders. All: the same row, `MediaNote ghost` of the first chosen media (stored under `fastStudyDownloadsMediaFilter`; never Unknown), a `.recordings-section` head with its run-button slot and five `.sk-row` cards. It cannot know the course's content, so it shows only the real banner; it has a visually hidden label and no spinner, and `PageHeader`'s `loading` draws the 3px `.page-header-loadbar` on the header's bottom
 border (University tab only). A failure lands in the session's `failed` (`{ course, detail }`, kept
 across leaving the page) and shows `.recordings-error` in place of the skeleton: the headline naming the
 course, `detail` (the service's reason, only for a coded refusal) and a **Try again** button that goes through `loadCourse`: disabled with `moodleBusyMessage()` while the
@@ -277,8 +292,7 @@ it.
 Each row shows auto's optional `modifiedAt` (unix ms, omitted when Moodle has no time) as muted date + time via
 `formatDateTime`; display only, row order is unchanged.
 
-A `ModeToggle` (`mode-toggle--cards`) splits the segments Videos · Materials · Assignments · Unknown, each an icon card with its count — Unknown
-only while it holds a row (`showsMediaSegment`). `MediaNote` captions the chosen card: `mediaNote(media,
+`AllView` lists every chosen media (a chip in the filter row; one with no items hides) under its own heading with its count, each followed by `MediaNote`: `mediaNote(media,
 autoRun)` picks the hint, and only the video side's follows AUTO_RUN and links to Settings, since only a
 video download starts a pipeline step. Then `groupSections(items, media)` filters
 by media _before_ grouping by Moodle heading (first-seen order, blank → "Other"; auto's `section: 'Sidebar'` on BIU sidebar-block videos is its own
@@ -309,13 +323,16 @@ the passcode prompt can't stay hidden.
 
 ## Scope and the control row
 
-The panel's top is `ScopeControls`: two captioned groups on one row, the **New | All** switch ("What to show", a light
-segmented control) and the "Content type" slot: today's media cards in All, a muted "All types are displayed" in New.
-`ModeToggle`'s `wrap` places the cards inside that row. The slot is one CSS box in both scopes (`--types-inline-size` /
-`--types-block-size` in `ScopeControls.css`), so at the slot's full width the row's size is fixed and a switch changes
-nothing; the switch's position never changes. The cards fill it with `minmax(0, 1fr)` columns and wrap a long label, so
-they shrink with the slot instead of overflowing it. Once the slot is narrow enough for a label to wrap, the cards grow
-taller than New's 70px note and the row height does change on a switch.
+The panel's top is `ScopeControls`, one wrapping row identical in New and All: the **New | All** switch with its counts
+("New 18", "All 23"), a divider, one pill chip per media with its count ("Videos 4"), then a "Filter by name" field at the
+end. `RecordingsPanel` owns the state and takes the New counts from `useNewList` (the same pure `buildNewView` read
+`NewView` renders from, so the row counts without remounting it). Chip counts follow the scope: New counts rows to approve per
+media, All every discovered item; a chip with none in the scope hides. Each chip has a `Tooltip` with a one-sentence summary
+of that media (the same `mediaNote` kind as `MediaNote`, so the video one follows AUTO_RUN). Chips multi-select (`aria-pressed`), all on by default,
+persisted as a JSON list under `fastStudyDownloadsMediaFilter` (`source/scope.ts`); an empty selection lists nothing and says
+so. The name filter is a case-insensitive contains on the title, in both scopes (`recordings/recordingFilter.ts`); sections
+with no match hide, a playlist header stays for a matching child, and nothing matching says so. The filter is not persisted
+and resets per load with the panel. `showAll(media)` (a paused section run's prompt) switches to All, turns that media's chip on and clears the name filter.
 The scope persists in `localStorage` as `fastStudyDownloadsScope` (`source/scope.ts`, try/catch, default New). Recordings
 load when a course is picked — on demand, never on launch.
 
@@ -323,19 +340,16 @@ load when a course is picked — on demand, never on launch.
 
 `NewView` (mounted per load, `key={loadKey}` from the session, so checks reset on every
 reload) lists the rows that are neither downloaded nor skipped, grouped by media (Videos, Materials, Assignments, Unknown) and then Moodle
-section, each section header with a select-all checkbox; `buildNewView` in `recordings/recordingGroups.ts` holds the rules. Every row keeps its
-editable name, kind and target and starts checked; a sticky bar acts on exactly the checked rows:
-**Download selected (n)** (one course run — [BULK.md](BULK.md) §Course run) and **Mark selected as irrelevant**
-(`updateSkipped(course, { add })`).
+section (each media heading is followed by its `MediaNote`, as in All), each section header with a select-all checkbox; `buildNewView` in `recordings/recordingGroups.ts` holds the rules. Every row keeps its
+editable name, kind and target and starts checked; one sticky bar (white, accent border) acts on exactly the checked rows that the chips and name filter leave listed: a select-all checkbox, "21 selected" over a breakdown by media (`queueBreakdown`, zero parts omitted), **Skip selected**
+(`updateSkipped(course, { add })`) and **Download 21** (one course run — [BULK.md](BULK.md) §Course run).
 
 - A row is done when its ref is held (`recognisedByRef`: video source, material source, assignment-file source) or `hasResource` holds for its
   **suggested** name — never the typed one, so a row does not vanish while the user retypes onto an existing lecture.
 - An **engaged** row — a run walking it, or a download running on it — stays listed, checked and disabled, until it lands. A row of an accepted submit (not a refused one) that the run then releases without landing — `queue-failed`, `unsupported`, `skipped` (also at submit), or a failed job — comes back unchecked (`leftWithoutLanding`) — within one mount of the view, since the submitted set is component state: a reload or a switch to All and back mid-run forgets it; no chip, the box alone. The section select-all reads checked while all its rows are engaged.
-- The first-load banner ("This course has N items you haven't marked. Skip all old content?", **Skip all**) shows when the
-  course has no skips, no listed item is recognised by ref, and something is new, and goes away once anything is skipped or a downloaded file is recognised by its source.
 - A playlist renders as `PlaylistGroup expandOnly`: only the expand toggle, no checkbox and no run controls. Its expanded children join the
   list as ordinary rows, minus the done and skipped ones, in the playlist's section.
-  The section, media and banner counts count a playlist as 1 while its children were never fetched, else its listed children (not skipped, not done unless engaged), so one found empty stays 0 and a collapsed one keeps its count.
+  The section, media and chip counts count a playlist as 1 while its children were never fetched, else its listed children (not skipped, not done unless engaged), so one found empty stays 0 and a collapsed one keeps its count.
 - `PausedRunsBanner` (media `null`) shows the course run's passcode entry; paused section runs of the All view send the user there via `onShowAll`.
 
 ## Skipped rows in All

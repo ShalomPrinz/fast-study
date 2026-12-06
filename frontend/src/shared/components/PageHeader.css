@@ -127,3 +127,38 @@
     animation-duration: 3.2s;
   }
 }
+
+/* The compact header: title row and one toolbar row, each of fixed height so nothing shifts as the
+   row's contents load. */
+.page-header--compact {
+  padding: var(--space-7) var(--page-gutter) var(--space-6);
+}
+
+.page-header-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 40px;
+}
+
+.page-header--compact .page-header-title {
+  margin-bottom: 0;
+}
+
+.page-header--compact .page-header-actions {
+  margin-inline-start: auto;
+}
+
+.page-header--compact .page-header-secondary {
+  justify-content: flex-start;
+  margin-top: var(--space-6);
+}
+
+/* A header whose last row is tabs: they sit on its bottom border, so it takes no bottom padding. */
+.page-header--tabbed {
+  padding-bottom: 0;
+}
+
+.page-header--tabbed .page-header-secondary {
+  margin-top: var(--space-4);
+}

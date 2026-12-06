@@ -176,3 +176,67 @@
   color: var(--accent-ink);
   font-weight: 500;
 }
+
+/* The folded guide: one card with its state and the button that unfolds it. */
+.extension-fold {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.extension-fold-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.extension-fold-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.extension-fold-title {
+  margin: 0;
+  font-size: var(--fs-section);
+  font-weight: 600;
+}
+
+.extension-fold-meta {
+  font-size: var(--fs-body);
+  color: var(--text-3);
+}
+
+.extension-guide-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.extension-guide-open .extension-intro {
+  margin: 0;
+}
+
+.extension-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.extension-fold + .extension-guide-open {
+  margin-block-start: var(--space-6);
+}

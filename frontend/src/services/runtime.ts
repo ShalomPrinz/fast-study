@@ -79,6 +79,8 @@ declare global {
         fileWith?: (target: OpenTarget) => Promise<void>
         // Shows the file in its folder. Absent on older launchers.
         reveal?: (target: OpenTarget) => Promise<void>
+        // Shows an absolute local path in its folder; rejects `invalid target` for a relative or UNC path. Absent on older launchers.
+        revealPath?: (path: string) => Promise<void>
       }
       // The launcher pushes the name of a service that exited after boot; `restart()` reboots all four
       // behind its boot screen and reloads the window, fire-and-forget. Absent on older launchers.

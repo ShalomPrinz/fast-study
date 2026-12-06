@@ -72,6 +72,10 @@
   --space-6: 18px;
   --space-7: 26px;
   --space-8: 40px;
+  /* A compact page header's and the Downloads toolbar's side margin: no step lands on it. */
+  --page-gutter: calc(var(--space-8) + var(--space-5));
+  --row-h: 56px; /* the folded recording row's line height */
+  --icon-btn: 28px; /* a compact square icon button */
   --pdf-strip-nameless-size: calc(var(--space-8) + var(--space-3));
   --pdf-hero-border: 1px;
   --icon-box: 24px; /* round hit area around an icon; also the header title's line height */

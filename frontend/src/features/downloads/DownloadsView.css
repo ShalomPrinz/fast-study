@@ -33,50 +33,15 @@
   color: var(--text-3);
 }
 
-/* The open course's recordings. `ModeToggle` emits cards and body as siblings, so the panel centres the
-   cards in row 1 between two close-button-wide tracks — the close control in the end one — and the
-   body spans all three beneath. A container, so the cards' floor can yield to a narrow panel. */
+/* The open course's recordings: the filter row over the list. */
 .recordings-panel {
-  --recordings-close-size: 28px;
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: var(--recordings-close-size) minmax(0, 1fr) var(--recordings-close-size);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-5);
   padding: var(--space-6);
   border: 1px solid var(--line);
   border-radius: var(--r-xl);
   background: var(--bg);
-}
-
-.recordings-panel > * {
-  grid-column: 1 / -1;
-}
-
-.recordings-panel > .recordings-close {
-  grid-column: 3;
-  grid-row: 1;
-  align-self: center;
-}
-
-.recordings-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--recordings-close-size);
-  height: var(--recordings-close-size);
-  background: none;
-  border: none;
-  border-radius: var(--r-sm);
-  color: var(--text-4);
-  font: inherit;
-  font-size: var(--fs-section);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.recordings-close:hover {
-  background: var(--line-soft);
-  color: var(--text);
 }
 
 /* Also rendered by RecordingRow, which imports this sheet, for a playlist that failed to expand. */
@@ -89,34 +54,6 @@
 /* Outspecifies the base rather than relying on source order. */
 .recordings-status.recordings-status--error {
   color: var(--danger);
-}
-
-/* The tab row, and under it the University course row, ride in the header's secondary row, which
-   `.main-view--page` keeps frozen above the scrolling body; both span its full width, and
-   `.mode-toggle-btn`'s `flex: 1` shares the tabs out equally. */
-.downloads-header-rows {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-/* Each tab's header facts stacked in one cell; the hidden ones still claim their height. */
-.downloads-meta {
-  display: grid;
-}
-
-.downloads-meta-item {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-}
-
-.downloads-meta-item.downloads-meta-item--hidden {
-  visibility: hidden;
 }
 
 /* No tab is chosen yet: the first account answer decides the default, and it is still on its way. */
@@ -159,4 +96,52 @@
   margin: 0;
   font-size: var(--fs-meta);
   color: var(--text-3);
+}
+
+/* Underlined page tabs; each sits on the header's bottom border and its underline overlaps it. */
+.downloads-tabs {
+  display: flex;
+  gap: var(--space-7);
+}
+
+.downloads-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-1) var(--space-4);
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.downloads-tab-badge {
+  /* Takes no block size, so the tab row is as tall with the badge as without. */
+  margin-block: calc(-1 * var(--space-4));
+  margin-inline-start: calc(-1 * var(--space-1));
+}
+
+.downloads-tab:hover {
+  color: var(--text);
+}
+
+.downloads-tab.active {
+  font-weight: 600;
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* The toolbar sits frozen under the tab line, on the page background. */
+.downloads-toolbar {
+  flex-shrink: 0;
+  padding: var(--space-6) var(--page-gutter);
+}
+
+.downloads-account--hidden {
+  visibility: hidden;
 }

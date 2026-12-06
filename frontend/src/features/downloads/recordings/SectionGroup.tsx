@@ -17,6 +17,8 @@ import {
   toggleSection,
   useSectionOpen,
 } from '@/features/downloads/session/SectionCollapseContext'
+import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
+import { inCourseCount, rowDone } from '@/features/downloads/rows/rowDone'
 import { useBulkRun } from '@/features/downloads/bulk/useBulkRun'
 import { anyRunBusy, bulkGate } from '@/features/downloads/bulk/runStatus'
 import { courseRunId, leafCount, sectionTitle } from './sections'
@@ -66,6 +68,10 @@ export default function SectionGroup({ section, collapseKey, items, course, onRe
   const allExpanded = items.every((i) => !i.expandable || childrenOf(i.ref) !== null)
   // The header's count and the button's are the leaves the run would queue, not the rows shown.
   const leaves = leafCount(items, childrenOf)
+  const { courses } = useCourseTreeContext()
+  const inCourse = inCourseCount(items, childrenOf, (i) =>
+    rowDone(i, edits[i.ref], locks[i.ref], courses, course),
+  )
   const gate = bulkGate({
     ready: allExpanded,
     busy: bulk.state.busy,
@@ -83,6 +89,7 @@ export default function SectionGroup({ section, collapseKey, items, course, onRe
         scope="section"
         title={label}
         count={leaves}
+        inCourse={inCourse}
         toggle={{
           open,
           loading: false,

@@ -1,5 +1,6 @@
 import Tooltip from '@/shared/components/Tooltip'
-import { memo, useId, useState } from 'react'
+import { memo, useEffect, useId, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { msg } from '@lingui/core/macro'
 import type { MessageDescriptor } from '@lingui/core'
@@ -11,7 +12,7 @@ import ConfirmModal from '@/shared/components/ConfirmModal'
 import Combobox from '@/shared/components/Combobox'
 import type { Item, ProbedMedia } from '@/services/autoDownloader'
 import PasscodePrompt from '@/features/downloads/bulk/PasscodePrompt'
-import RecordingJobList from '@/features/downloads/jobs/RecordingJobList'
+import RecordingJobList, { JobStatusText } from '@/features/downloads/jobs/RecordingJobList'
 import SkippedMark from './SkippedMark'
 import type { JobProgress } from '@/shared/contexts/DownloadJobsContext'
 import { jobsForTarget, rowStatus, useRowJobs } from '@/shared/contexts/DownloadJobsContext'
@@ -29,8 +30,11 @@ import {
   materialsOf,
   overwritesVideo,
   splitSiblings,
+  videoHolder,
 } from '@/features/downloads/existingItems'
 import { useRecordingDownload } from './useRecordingDownload'
+import { useCancelJobs } from './useCancelJobs'
+import { assignmentRoute, lectureRoute } from '@/shared/utils/url'
 import { rowAction } from './rowAction'
 import { useMoodleLockState } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { rowLocked } from '@/features/downloads/moodle-lock/moodleLock'
@@ -59,7 +63,7 @@ const RESOLVED_LABEL: Record<ProbedMedia | 'unsupported', MessageDescriptor> = {
   unsupported: msg`Unsupported`,
 }
 
-// One recording as a two-line card; a playlist is `PlaylistGroup`. Memoized on its own `edit`
+// One recording as a one-line card (its save target a chip that unfolds the editor beneath); a playlist is `PlaylistGroup`. Memoized on its own `edit`
 // slice, so typing in one card leaves its siblings untouched.
 const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onReconnect }: Props) {
   const { t } = useLingui()
@@ -108,6 +112,8 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
   })
 
   const id = useId()
+  const [open, setOpen] = useState(false)
+  const { cancelling, cancel } = useCancelJobs(jobs, item.title)
   const onlyLectures = lecturesOnly(courses, course, false)
   // A lectures-only course lists its recitations among the lectures, so a material can reach either.
   const node = courses.find((c) => c.name === course)
@@ -216,6 +222,39 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
         })
       : retryClip(job)
 
+  const kindLabel = kind === 'recitation' ? t`Recitation` : t`Lecture`
+  // The folded chip's lead: a lectures-only course has no kind, an assignment is its own thing.
+  const targetLead = assignment ? t`Assignment` : onlyLectures ? null : kindLabel
+  const targetTitle = t`Change where this is saved`
+  // A settled, non-split row's chip is the green link into the lecture it landed in.
+  const settled = !split && !downloading && alreadyDownloaded && !failed
+  // A video's chip names the lecture that holds it (renamed or custom-named ones differ from the suggestion).
+  const holder = !material && !assignment ? videoHolder(item.ref, courses, course) : undefined
+  const shownName = holder?.name ?? effectiveName
+  const targetLink = assignment
+    ? assignmentRoute(course, effectiveName)
+    : lectureRoute(course, shownName, holder?.kind ?? kind)
+  // A lock folds the editor for good: it stays folded once the job ends rather than reopening.
+  useEffect(() => {
+    if (editLocked) setOpen(false)
+  }, [editLocked])
+  const editorOpen = open && !editLocked
+  const targetChip = (
+    <Tooltip content={editLocked ? lockHint : targetTitle}>
+      <button
+        type="button"
+        className="chip chip--neutral recording-target"
+        aria-expanded={editorOpen}
+        disabled={editLocked}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Icon icon="edit" />
+        {targetLead && <span>{targetLead} ·</span>}
+        <bdi className="recording-target-name">{effectiveName}</bdi>
+      </button>
+    </Tooltip>
+  )
+
   return (
     <div
       className={[
@@ -223,131 +262,107 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
         downloading && 'recording-card--downloading',
         alreadyDownloaded && 'recording-card--downloaded',
         unsupported && 'recording-card--unsupported',
+        editorOpen && 'recording-card--editing',
       ]
         .filter(Boolean)
         .join(' ')}
     >
       <div className="recording-card-line">
-        <Tooltip content={item.title}>
-          <span className="recording-title" dir="auto">
-            {item.title}
-          </span>
-        </Tooltip>
-        {item.modifiedAt !== undefined && (
-          <Tooltip content={t`Last modified on Moodle`}>
-            <span className="recording-modified">{formatDateTime(item.modifiedAt)}</span>
+        <span className="recording-heading">
+          <Tooltip content={item.title}>
+            <span className="recording-title" dir="auto">
+              {item.title}
+            </span>
           </Tooltip>
-        )}
-        {unknown && (
-          <Tooltip content={t`File type`}>
-            <span className="chip chip--neutral">{verdict ? t(RESOLVED_LABEL[verdict]) : '?'}</span>
-          </Tooltip>
-        )}
-        <SkippedMark course={course} refKey={item.ref} />
-      </div>
-
-      <div className="recording-card-line">
-        <span className="recording-save-label">
-          <Trans>Save as</Trans>
+          {item.modifiedAt !== undefined && (
+            <Tooltip content={t`Last modified on Moodle`}>
+              <span className="recording-modified">{formatDateTime(item.modifiedAt)}</span>
+            </Tooltip>
+          )}
+          {unknown && (
+            <Tooltip content={t`File type`}>
+              <span className="chip chip--neutral">
+                {verdict ? t(RESOLVED_LABEL[verdict]) : '?'}
+              </span>
+            </Tooltip>
+          )}
+          <SkippedMark course={course} refKey={item.ref} />
         </span>
 
-        {/* A lectures-only course saves every new recording as a lecture. */}
-        {!onlyLectures && !assignment && (
-          <Tooltip content={editLocked ? lockHint : null}>
-            <div className="mode-toggle mode-toggle--light">
-              <button
-                className={kind === 'lecture' ? 'mode-toggle-btn active' : 'mode-toggle-btn'}
-                onClick={() => setKind('lecture')}
-                disabled={editLocked}
-              >
-                <Trans>Lecture</Trans>
-              </button>
-              <button
-                className={kind === 'recitation' ? 'mode-toggle-btn active' : 'mode-toggle-btn'}
-                onClick={() => setKind('recitation')}
-                disabled={editLocked}
-              >
-                <Trans>Recitation</Trans>
-              </button>
-            </div>
-          </Tooltip>
-        )}
+        {downloading && <JobStatusText jobs={jobs} />}
 
-        {/* Material and assignment rows pick an existing lecture or assignment, so the input offers
-            them — while staying free text, since the target may not exist yet. */}
-        <Tooltip content={editLocked ? lockHint : null}>
-          {/* A plain wrapper, so the tooltip's focus/hover handlers land on a DOM node, not Combobox's onBlur. */}
-          <div className="recording-name-field">
-            <Combobox
-              id={id}
-              inputClassName="source-row-input recording-name-input"
-              value={value}
-              options={material || assignment ? attachable : []}
-              onChange={setName}
-              disabled={editLocked}
-              placeholder={suggestion}
-              ariaLabel={
-                assignment ? t`Assignment` : material ? t`Attach material to` : t`Lecture name`
-              }
-              // A suggestion input follows the UI direction so its text aligns with the list (I18N.md).
-              dir={material || assignment ? undefined : 'auto'}
-            />
-          </div>
-        </Tooltip>
-        {fileCount > 0 && (
-          <span className="recording-material-count">
-            <Plural value={fileCount} one="# file" other="# files" />
-          </span>
-        )}
-        {materialCount > 0 && (
-          <span className="recording-material-count">
-            <Plural value={materialCount} one="# material" other="# materials" />
-          </span>
-        )}
-
-        {split ? (
-          // Per-clip buttons own re-download/retry, so the main button is just a status label here.
-          <span className="btn recording-download-btn recording-download-btn--label">
-            {downloading
-              ? t`Downloading…`
-              : status === 'error'
-                ? t`Failed ✗`
-                : status === 'cancelled'
-                  ? t`Cancelled`
-                  : t`Downloaded ✓`}
-          </span>
-        ) : downloading ? (
-          // The bars below say how far along it is, so the action reduces to naming the state.
-          <span className="chip chip--accent">
-            <Trans>Downloading</Trans>
-          </span>
-        ) : alreadyDownloaded && !failed ? (
-          // Settled: an always-visible icon (keyboard- and touch-reachable) through the same handler,
-          // which turns a settled row into the overwrite confirm.
+        {settled ? (
           <span className="recording-settled">
-            <span className="chip chip--ok">
-              <Icon icon="check" />
-              {material ? <Trans>In {effectiveName}</Trans> : <Trans>In course</Trans>}
-            </span>
-            <Tooltip
-              content={
-                pending
-                  ? t`Starting the download…`
-                  : inPipeline
-                    ? busyTitle
-                    : (lockedTitle ?? t`Download again`)
-              }
-            >
+            <Tooltip content={t`Open in the course`}>
+              <Link className="chip chip--ok recording-done-link" to={targetLink}>
+                <Icon icon="check" />
+                {material ? (
+                  <Trans>In {effectiveName}</Trans>
+                ) : (
+                  <>
+                    <Trans>In course</Trans> ·{' '}
+                    <bdi className="recording-target-name">{shownName}</bdi>
+                  </>
+                )}
+              </Link>
+            </Tooltip>
+            <Tooltip content={editLocked ? lockHint : targetTitle}>
               <button
-                className="pipeline-icon-btn"
-                onClick={onDownloadClick}
-                disabled={pending || inPipeline || locked}
-                aria-label={t`Download again`}
+                type="button"
+                className="recording-target-edit"
+                aria-label={targetTitle}
+                aria-expanded={editorOpen}
+                disabled={editLocked}
+                onClick={() => setOpen((o) => !o)}
               >
-                <Icon icon="rotate" />
+                <Icon icon="edit" />
               </button>
             </Tooltip>
           </span>
+        ) : (
+          targetChip
+        )}
+
+        {downloading ? (
+          <Tooltip content={cancelling ? t`Cancelling…` : undefined}>
+            <button
+              className="btn btn--ghost recording-download-btn"
+              onClick={() => void cancel()}
+              disabled={cancelling}
+            >
+              {cancelling ? <span className="recording-spinner" /> : t`Cancel`}
+            </button>
+          </Tooltip>
+        ) : split ? (
+          // Per-clip buttons own re-download/retry, so the main button is just a status label here.
+          <span className="btn recording-download-btn recording-download-btn--label">
+            {status === 'error'
+              ? t`Failed ✗`
+              : status === 'cancelled'
+                ? t`Cancelled`
+                : t`Downloaded ✓`}
+          </span>
+        ) : settled ? (
+          // An always-visible icon (keyboard- and touch-reachable) through the same handler,
+          // which turns a settled row into the overwrite confirm.
+          <Tooltip
+            content={
+              pending
+                ? t`Starting the download…`
+                : inPipeline
+                  ? busyTitle
+                  : (lockedTitle ?? t`Download again`)
+            }
+          >
+            <button
+              className="pipeline-icon-btn"
+              onClick={onDownloadClick}
+              disabled={pending || inPipeline || locked}
+              aria-label={t`Download again`}
+            >
+              <Icon icon="rotate" />
+            </button>
+          </Tooltip>
         ) : (
           <>
             {otherVideo && !failed && status !== 'cancelled' && (
@@ -376,7 +391,7 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
               }
             >
               <button
-                className="btn btn--ghost recording-download-btn"
+                className={`btn recording-download-btn ${unsupported || failed ? 'btn--ghost' : 'btn--primary'}`}
                 onClick={onDownloadClick}
                 disabled={pending || unsupported || inPipeline || locked}
               >
@@ -394,6 +409,63 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
           </>
         )}
       </div>
+
+      {editorOpen && (
+        <div className="recording-card-line recording-editor">
+          <span className="recording-save-label">
+            <Trans>Save as</Trans>
+          </span>
+
+          {/* A lectures-only course saves every new recording as a lecture. */}
+          {!onlyLectures && !assignment && (
+            <div className="mode-toggle mode-toggle--light">
+              <button
+                className={kind === 'lecture' ? 'mode-toggle-btn active' : 'mode-toggle-btn'}
+                onClick={() => setKind('lecture')}
+              >
+                <Trans>Lecture</Trans>
+              </button>
+              <button
+                className={kind === 'recitation' ? 'mode-toggle-btn active' : 'mode-toggle-btn'}
+                onClick={() => setKind('recitation')}
+              >
+                <Trans>Recitation</Trans>
+              </button>
+            </div>
+          )}
+
+          {/* Material and assignment rows pick an existing lecture or assignment, so the input offers
+              them — while staying free text, since the target may not exist yet. */}
+          <div className="recording-name-field">
+            <Combobox
+              id={id}
+              inputClassName="source-row-input recording-name-input"
+              value={value}
+              options={material || assignment ? attachable : []}
+              onChange={setName}
+              placeholder={suggestion}
+              ariaLabel={
+                assignment ? t`Assignment` : material ? t`Attach material to` : t`Lecture name`
+              }
+              // A suggestion input follows the UI direction so its text aligns with the list (I18N.md).
+              dir={material || assignment ? undefined : 'auto'}
+            />
+          </div>
+          {fileCount > 0 && (
+            <span className="recording-material-count">
+              <Plural value={fileCount} one="# file" other="# files" />
+            </span>
+          )}
+          {materialCount > 0 && (
+            <span className="recording-material-count">
+              <Plural value={materialCount} one="# material" other="# materials" />
+            </span>
+          )}
+          <button type="button" className="btn btn--secondary" onClick={() => setOpen(false)}>
+            <Trans context="close the target editor">Done</Trans>
+          </button>
+        </div>
+      )}
 
       {assignmentDone && (
         <div className="recording-done-note">

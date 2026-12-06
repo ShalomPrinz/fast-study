@@ -1,4 +1,4 @@
-import { Plural, Trans } from '@lingui/react/macro'
+import { Trans } from '@lingui/react/macro'
 import type { Scope } from '@/features/downloads/source/scope'
 import type { Media } from '@/services/autoDownloader'
 import MediaNote from '@/features/downloads/media-note/MediaNote'
@@ -22,8 +22,8 @@ function InertBanner({ name, media }: { name: string; media: Media | null }) {
   )
 }
 
-// Videos, Materials and Assignments are the segments every course shows; Unknown appears only with content.
-const CARDS = 3
+// Videos, Materials and Assignments are the chips most courses show; Unknown appears only with content.
+const CHIPS = 3
 
 // The panel while a course loads, built from the loaded panel's own classes: the controls row, the
 // media note, a section head and cards, so its heights follow the same rules at every width.
@@ -31,73 +31,43 @@ export default function RecordingsSkeleton({
   name,
   media,
   scope,
-  fresh,
 }: {
   name: string
   media: Media
   scope: Scope
-  // A course with no skips yet, which gets the first-load skip prompt above its list.
-  fresh: boolean
 }) {
-  const total = 12
   return (
     <div className="recordings-panel" aria-busy="true">
       <span className="visually-hidden">
         <Trans>Loading recordings for {name}</Trans>
       </span>
       <div className="downloads-controls" aria-hidden="true">
-        <div className="downloads-control">
-          <span className="downloads-control-caption sk-shape sk-text">&nbsp;</span>
-          <div className="mode-toggle mode-toggle--light downloads-scope-switch">
-            <span className="mode-toggle-btn">
-              <span className="sk-shape sk-text">&nbsp;</span>
-            </span>
-            <span className="mode-toggle-btn">
-              <span className="sk-shape sk-text">&nbsp;</span>
-            </span>
-          </div>
+        <div className="mode-toggle mode-toggle--light downloads-scope-switch">
+          <span className="mode-toggle-btn">
+            <span className="sk-shape sk-text">&nbsp;</span>
+          </span>
+          <span className="mode-toggle-btn">
+            <span className="sk-shape sk-text">&nbsp;</span>
+          </span>
         </div>
-        <div className="downloads-control downloads-control--types">
-          <span className="downloads-control-caption sk-shape sk-text">&nbsp;</span>
-          {scope === 'new' ? (
-            <p className="downloads-types-note">
-              <span className="sk-shape sk-text">&nbsp;</span>
-            </p>
-          ) : (
-            <div className="mode-toggle mode-toggle--cards">
-              {Array.from({ length: CARDS }, (_, i) => (
-                <span className="mode-toggle-btn" key={i}>
-                  <span className="sk-shape sk-icon" />
-                  <span className="sk-shape sk-text">&nbsp;</span>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
+        <span className="downloads-controls-divider" />
+        {Array.from({ length: CHIPS }, (_, i) => (
+          <span className="downloads-chip" key={i}>
+            <span className="sk-shape sk-text">&nbsp;</span>
+          </span>
+        ))}
+        <span className="downloads-name-filter">
+          <span className="sk-shape sk-text">&nbsp;</span>
+        </span>
       </div>
       {scope === 'new' ? (
         <div className="new-view" aria-hidden="true">
           <InertBanner name={name} media={null} />
-          {fresh && (
-            <div className="new-banner">
-              <span className="new-banner-text sk-shape sk-ghost">
-                <Plural
-                  value={total}
-                  one="This course has # item you haven't marked. Skip all old content?"
-                  other="This course has # items you haven't marked. Skip all old content?"
-                />
-              </span>
-              <span className="btn btn--ghost new-banner-skip">
-                <span className="sk-shape sk-ghost">
-                  <Trans>Skip all</Trans>
-                </span>
-              </span>
-            </div>
-          )}
           <section className="new-media">
             <h3 className="new-media-title">
               <span className="sk-shape sk-text">&nbsp;</span>
             </h3>
+            <MediaNote media={media} ghost />
             <div className="new-section">
               <div className="new-section-head">
                 <span className="new-section-title sk-shape sk-text sk-title">&nbsp;</span>
