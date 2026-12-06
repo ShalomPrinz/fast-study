@@ -79,3 +79,17 @@ export function placeCallout(
   }
   return null
 }
+
+// How far a scroll container must scroll (positive = down) to bring a box fully into view with `margin` to spare,
+// preferring the box's bottom edge; 0 when it already shows. Tops and bottoms share one coordinate space.
+export function revealDelta(
+  box: { top: number; bottom: number },
+  view: { top: number; bottom: number },
+  margin = 12,
+): number {
+  if (box.bottom > view.bottom - margin) {
+    return Math.min(box.bottom - (view.bottom - margin), box.top - (view.top + margin))
+  }
+  if (box.top < view.top + margin) return box.top - (view.top + margin)
+  return 0
+}

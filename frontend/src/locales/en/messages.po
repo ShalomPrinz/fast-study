@@ -871,7 +871,7 @@ msgstr "Available once the summary is generated."
 
 #: src/features/lectures/editor/DocEditor.tsx:283
 #: src/features/lectures/sidebar/CourseList.tsx:24
-#: src/features/tour/TourCallout.tsx:81
+#: src/features/tour/TourCallout.tsx:96
 msgid "Back"
 msgstr "Back"
 
@@ -1275,7 +1275,7 @@ msgstr "connecting…"
 msgid "Contact"
 msgstr "Contact"
 
-#: src/features/tour/TourCallout.tsx:85
+#: src/features/tour/TourCallout.tsx:100
 msgid "Continue"
 msgstr "Continue"
 
@@ -1638,7 +1638,7 @@ msgid "Do nothing — I'll start runs myself"
 msgstr "Do nothing — I'll start runs myself"
 
 #: src/features/lectures/study/StudyDoneButton.tsx:74
-#: src/features/tour/TourCallout.tsx:85
+#: src/features/tour/TourCallout.tsx:100
 msgid "Done"
 msgstr "Done"
 

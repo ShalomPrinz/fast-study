@@ -14,7 +14,13 @@
 
 .tour-dialog {
   position: relative;
-  width: 900px;
+  /* The frame keeps 1440:900, so the width follows the height that fits: the viewport minus the overlay padding and the dialog's own chrome (border, padding, gap, footer), plus the inline chrome. */
+  --tour-chrome-block: 140px;
+  --tour-chrome-inline: calc(2 * var(--space-7) + 2px);
+  width: min(
+    900px,
+    calc((100vh - 2 * var(--space-7) - var(--tour-chrome-block)) * 1.6 + var(--tour-chrome-inline))
+  );
   max-width: 100%;
   max-height: 100%;
   display: flex;
@@ -53,6 +59,8 @@
 }
 
 .tour-viewport {
+  /* Never shrinks under its content: a short window scrolls the dialog instead of clipping the callout. */
+  flex-shrink: 0;
   overflow: hidden;
   /* Room for the frame's shadow, which the clip would otherwise cut; each slide insets itself by the same amount. */
   margin: calc(-1 * var(--space-4));
