@@ -11,15 +11,19 @@ import type { CourseSummary } from '@/types'
 import { useCourseSummaries } from './useCourseSummaries'
 import { buildHit, findMatches, groupMatches, type MatchGroup } from './search'
 import SearchResult from './SearchResult'
+import {
+  PAGE_SIZE,
+  applySearchChange,
+  recallSearch,
+  rememberSearch,
+  type SearchMemory,
+} from './searchMemory'
 import '@/styles/panel.css'
 import '@/styles/button.css'
 import '@/styles/pipeline-card.css'
 import './SearchView.css'
 
 const COURSE_STORAGE_KEY = 'fastStudySearchCourse'
-
-// Findings per page. Snippets are built only for what's on screen, so "Show more" stays cheap.
-const PAGE_SIZE = 20
 
 // Findings a lecture card shows collapsed, before its own "Show more" opens the lecture in full.
 const PER_LECTURE = 5
@@ -56,18 +60,18 @@ export default function SearchView() {
   const notice = courseLoadNotice(courses, loaded, loadFailed)
 
   const [chosen, setChosen] = useState(() => localStorage.getItem(COURSE_STORAGE_KEY))
-  const [query, setQuery] = useState('')
-  const [wholeWord, setWholeWord] = useState(false)
-  const [includeLectures, setIncludeLectures] = useState(true)
-  const [includeRecitations, setIncludeRecitations] = useState(true)
-  const [shown, setShown] = useState(PAGE_SIZE)
-  const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  // Seeded from the in-memory store so the page survives navigation; a reset only follows a user change.
+  const [state, setState] = useState(recallSearch)
+  const { query, wholeWord, includeLectures, includeRecitations, shown, expanded } = state
+  useEffect(() => rememberSearch(state), [state])
+  const change = (patch: Partial<SearchMemory>) => setState((p) => applySearchChange(p, patch))
 
   // Derived rather than stored, so a stale stored name (or a tree that hasn't loaded) falls back.
   const course = courses.find((c) => c.name === chosen)?.name ?? courses[0]?.name ?? null
   const { summaries, loading, error } = useCourseSummaries(course)
 
   function selectCourse(name: string) {
+    if (name !== course) change({ shown: PAGE_SIZE, expanded: new Set() })
     setChosen(name)
     localStorage.setItem(COURSE_STORAGE_KEY, name)
   }
@@ -123,12 +127,6 @@ export default function SearchView() {
   // Named for the message placeholder it fills: Lingui keys the plural on the identifier.
   const lectures = lectureList.length
 
-  // A new search must not inherit the previous one's page or expanded cards.
-  useEffect(() => {
-    setShown(PAGE_SIZE)
-    setExpanded(new Set())
-  }, [query, wholeWord, includeLectures, includeRecitations, course])
-
   // Which lectures have a summary.pdf to open, straight off the live tree.
   const withPdf = useMemo(() => {
     const node = courses.find((c) => c.name === course)
@@ -165,7 +163,7 @@ export default function SearchView() {
             <input
               className="search-input"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => change({ query: e.target.value })}
               placeholder={t`Search this course's summaries…`}
               dir="auto"
               autoFocus
@@ -186,7 +184,7 @@ export default function SearchView() {
               className="search-pill"
               role="switch"
               aria-checked={includeLectures}
-              onClick={() => setIncludeLectures((v) => !v)}
+              onClick={() => change({ includeLectures: !includeLectures })}
             >
               <Trans>Lectures</Trans>
             </button>
@@ -194,7 +192,7 @@ export default function SearchView() {
               className="search-pill"
               role="switch"
               aria-checked={includeRecitations}
-              onClick={() => setIncludeRecitations((v) => !v)}
+              onClick={() => change({ includeRecitations: !includeRecitations })}
             >
               <Trans>Recitations</Trans>
             </button>
@@ -203,7 +201,7 @@ export default function SearchView() {
                 className="search-pill"
                 role="switch"
                 aria-checked={wholeWord}
-                onClick={() => setWholeWord((w) => !w)}
+                onClick={() => change({ wholeWord: !wholeWord })}
               >
                 <Trans>Whole word only</Trans>
               </button>
@@ -268,7 +266,7 @@ export default function SearchView() {
                   course={course ?? ''}
                   hasPdf={withPdf.has(key)}
                   remaining={block.remaining}
-                  onShowMore={() => setExpanded((s) => new Set(s).add(key))}
+                  onShowMore={() => change({ expanded: new Set(expanded).add(key) })}
                 />
               )
             })}
@@ -279,7 +277,7 @@ export default function SearchView() {
           {visibleLectures.length < lectureList.length && (
             <button
               className="btn btn--ghost search-more"
-              onClick={() => setShown(pageCount + PAGE_SIZE)}
+              onClick={() => change({ shown: pageCount + PAGE_SIZE })}
             >
               <Trans>Show more</Trans>
             </button>

@@ -66,8 +66,10 @@ keyed on lectures remaining, since collapsed cards always leave findings over.
 
 The caption's counts are **two `<Plural>` messages**, since one would need a plural nested in a plural.
 The lecture count is bound to a local named `lectures` because Lingui keys the placeholder on the
-identifier — renaming it orphans the Hebrew translation. The threshold and `expanded` reset on any change
-to query, filters, whole-word or course.
+identifier — renaming it orphans the Hebrew translation. The threshold and `expanded` reset on a user
+change to query, filters, whole-word or course — in the handlers (`applySearchChange`), never an effect, so a mount or a course fallback during load can't wipe them.
+
+**Persistence.** Query, filters, `shown` and `expanded` live in a module-level store (`searchMemory.ts`): they survive leaving the route (opening a lecture and coming back) and reset on app restart or reload, by design — no provider, no sessionStorage. Only the course also survives a restart (localStorage). Scroll is not restored.
 
 ## Controls
 

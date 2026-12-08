@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/features/search/SearchView.tsx:247
+#: src/features/search/SearchView.tsx:245
 msgid " — showing {shownFindings}"
 msgstr " — מוצגות {shownFindings}"
 
@@ -108,7 +108,7 @@ msgid "{0, plural, one {# recitation} other {# recitations}}"
 msgstr "{0, plural, one {תרגול אחד} two {# תרגולים} other {# תרגולים}}"
 
 #. placeholder {0}: matches.length
-#: src/features/search/SearchView.tsx:245
+#: src/features/search/SearchView.tsx:243
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {תוצאה אחת} two {# תוצאות} other {# תוצאות}}"
 
@@ -353,7 +353,7 @@ msgstr "{l, plural, one {הרצאה אחת} two {# הרצאות} other {# הרצ
 msgid "{lecture} already exists in {course}. Download again and overwrite?"
 msgstr "{lecture} כבר קיים ב{course}. להוריד שוב ולדרוס?"
 
-#: src/features/search/SearchView.tsx:246
+#: src/features/search/SearchView.tsx:244
 msgid "{lectures, plural, one {in # lecture} other {in # lectures}}"
 msgstr "{lectures, plural, one {בהרצאה אחת} two {ב-# הרצאות} other {ב-# הרצאות}}"
 
@@ -657,7 +657,7 @@ msgstr "נפתח חלון באתר האוניברסיטה. פתור שם את ה
 msgid "Add a course from Downloads or New course to get started"
 msgstr "הוסף קורס דרך \"הורדות\" או \"קורס חדש\" כדי להתחיל"
 
-#: src/features/search/SearchView.tsx:216
+#: src/features/search/SearchView.tsx:214
 msgid "Add a course to search its summaries."
 msgstr "הוסף קורס כדי לחפש בסיכומים שלו."
 
@@ -1476,7 +1476,7 @@ msgstr "לא הצלחנו לזהות מאיפה להוריד את הקובץ. נ
 
 #: src/features/downloads/manual/ManualDownload.tsx:315
 #: src/features/downloads/source/CourseSourceBar.tsx:52
-#: src/features/search/SearchView.tsx:176
+#: src/features/search/SearchView.tsx:174
 msgid "Course"
 msgstr "קורס"
 
@@ -1516,7 +1516,7 @@ msgstr "קורסים והרצאות"
 #: src/App.tsx:42
 #: src/features/downloads/DownloadsView.tsx:291
 #: src/features/lectures/sidebar/LecturesTreePane.tsx:134
-#: src/features/search/SearchView.tsx:223
+#: src/features/search/SearchView.tsx:221
 #: src/shared/utils/notFound.ts:35
 msgid "Courses failed to load."
 msgstr "לא הצלחנו לטעון את הקורסים."
@@ -2421,7 +2421,7 @@ msgid "Lecture recordings — downloading one starts nothing else"
 msgstr "הקלטות הרצאה — הורדת הקלטה לא מפעילה דבר נוסף"
 
 #: src/features/merged-pdfs/create/MergedPicker.tsx:138
-#: src/features/search/SearchView.tsx:191
+#: src/features/search/SearchView.tsx:189
 #: src/shared/sidebar/Sidebar.tsx:81
 msgid "Lectures"
 msgstr "הרצאות"
@@ -2484,7 +2484,7 @@ msgstr "טוען קורסים…"
 msgid "Loading recordings for {name}"
 msgstr "טוען את ההקלטות של {name}"
 
-#: src/features/search/SearchView.tsx:232
+#: src/features/search/SearchView.tsx:230
 msgid "Loading summaries…"
 msgstr "טוען סיכומים…"
 
@@ -2508,7 +2508,7 @@ msgstr "טוען את הקורסים שלך…"
 msgid "Loading…"
 msgstr "טוען…"
 
-#: src/features/search/SearchView.tsx:201
+#: src/features/search/SearchView.tsx:199
 msgid "Match whole word"
 msgstr "התאמת מילה שלמה"
 
@@ -2825,7 +2825,7 @@ msgstr "שים לב: הפעולה הזו תמחק את השמע, התמלול, �
 msgid "Nothing is listed to select"
 msgstr "אין פריטים לבחירה"
 
-#: src/features/search/SearchView.tsx:255
+#: src/features/search/SearchView.tsx:253
 msgid "Nothing matched this search"
 msgstr "לא נמצאו תוצאות לחיפוש הזה"
 
@@ -3250,7 +3250,7 @@ msgstr "שם התרגול…"
 
 #: src/features/lectures/sidebar/tree/RecitationsGroup.tsx:26
 #: src/features/merged-pdfs/create/MergedPicker.tsx:143
-#: src/features/search/SearchView.tsx:199
+#: src/features/search/SearchView.tsx:197
 msgid "Recitations"
 msgstr "תרגולים"
 
@@ -3399,7 +3399,7 @@ msgstr "שחזור"
 msgid "Restore original"
 msgstr "שחזור המקור"
 
-#: src/features/search/SearchView.tsx:240
+#: src/features/search/SearchView.tsx:238
 msgid "Results"
 msgstr "תוצאות"
 
@@ -3534,15 +3534,15 @@ msgstr "חיפוש"
 msgid "Search settings"
 msgstr "חיפוש בהגדרות"
 
-#: src/features/search/SearchView.tsx:149
+#: src/features/search/SearchView.tsx:147
 msgid "Search summaries"
 msgstr "חיפוש בסיכומים"
 
-#: src/features/search/SearchView.tsx:169
+#: src/features/search/SearchView.tsx:167
 msgid "Search this course's summaries…"
 msgstr "חפש בסיכומים של הקורס…"
 
-#: src/features/search/SearchView.tsx:152
+#: src/features/search/SearchView.tsx:150
 msgid "Searches the summaries of the course picked in the field"
 msgstr "מחפש בסיכומים של הקורס שנבחר בשדה"
 
@@ -3628,7 +3628,7 @@ msgstr "הצגת המדריך"
 msgid "Show in folder"
 msgstr "הצגה בתיקייה"
 
-#: src/features/search/SearchView.tsx:284
+#: src/features/search/SearchView.tsx:282
 msgid "Show more"
 msgstr "הצג עוד"
 
@@ -4617,7 +4617,7 @@ msgstr "הצ'אט שאיתו תלמד את ההרצאה בלחיצה על \"לל
 msgid "Where to keep everything"
 msgstr "איפה לשמור הכול"
 
-#: src/features/search/SearchView.tsx:208
+#: src/features/search/SearchView.tsx:206
 msgid "Whole word only"
 msgstr "מילה שלמה בלבד"
 
