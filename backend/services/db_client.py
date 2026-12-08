@@ -2,6 +2,7 @@
 goes through here so the layout under DATA_ROOT is owned by `database/` alone."""
 
 import os
+from pathlib import Path
 from urllib.parse import quote
 
 import requests
@@ -97,6 +98,27 @@ def get_file_bytes(course: str, lecture: str, kind: str, filename: str) -> bytes
         )
     _raise_for_status(r)
     return r.content
+
+
+def get_video_path(course: str, lecture: str, kind: str) -> Path:
+    """Absolute path of the stored video.mp4, for a reader that opens it in place (ffmpeg) rather
+    than copying it. Raises like get_file_bytes when it is absent."""
+
+    r = _request(
+        "GET",
+        f"{DATABASE_URL}/courses/{_q(course)}/lectures/{_q(lecture)}/video/path",
+        params={"kind": kind},
+    )
+    if r.status_code == 404 and _peer_code(r) in (None, "file_not_found"):
+        raise DbClientError(
+            f"video.mp4 not found for {course}/{lecture}",
+            "file_not_found",
+            file="video.mp4",
+            course=course,
+            lecture=lecture,
+        )
+    _raise_for_status(r)
+    return Path(r.json()["path"])
 
 
 def put_file_bytes(

@@ -126,6 +126,22 @@ class TestNotFound:
         assert e.value.params == {"file": "audio.mp3", "course": "C", "lecture": "L"}
 
 
+class TestVideoPath:
+    def test_returns_the_path_the_database_computed(self):
+        with _answering(FakeResponse(200, {"path": "/data/C/L/video.mp4"})) as req:
+            path = db_client.get_video_path("C", "L", "recitation")
+        assert str(path) == "/data/C/L/video.mp4"
+        assert req.call_args.kwargs["params"] == {"kind": "recitation"}
+
+    def test_a_missing_video_is_coded_like_a_missing_file(self):
+        body = {"error": "x", "code": "file_not_found", "params": {"file": "video.mp4"}}
+        with _answering(FakeResponse(404, body)):
+            with pytest.raises(DbClientError) as e:
+                db_client.get_video_path("C", "L", "lecture")
+        assert e.value.code == "file_not_found"
+        assert e.value.params == {"file": "video.mp4", "course": "C", "lecture": "L"}
+
+
 class TestPutSummary:
     def _sent_params(self, **kwargs) -> dict:
         with _answering(FakeResponse(204)) as request:

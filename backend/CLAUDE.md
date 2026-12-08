@@ -23,7 +23,7 @@ Fonts in `assets/fonts/` are bundled — never assume a system install; the rend
 
 ## Lecture files
 
-Each lecture lives at `{DATA_ROOT}/{course}/{lecture}/`, recitations at `{DATA_ROOT}/{course}/Recitations/{name}/`. Paths are never resolved here — every read/write goes through `services/db_client.py` (HTTP to `database/` on port 8001), and `(course, lecture, kind)` is the only identifier the backend carries. File names and their producing steps are in [docs/PIPELINE.md](docs/PIPELINE.md).
+Each lecture lives at `{DATA_ROOT}/{course}/{lecture}/`, recitations at `{DATA_ROOT}/{course}/Recitations/{name}/`. Paths are never resolved here — every read/write goes through `services/db_client.py` (HTTP to `database/` on port 8001), and `(course, lecture, kind)` is the only identifier the backend carries. The one exception is `video.mp4`, which Extract Audio reads in place via a path the database returns ([docs/PIPELINE.md](docs/PIPELINE.md#in-place-video-read)). File names and their producing steps are in [docs/PIPELINE.md](docs/PIPELINE.md).
 
 ## Key rules
 

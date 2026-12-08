@@ -423,6 +423,19 @@ async def _drain_import(task, queue, cancelled):
             cancelled.set()
 
 
+@app.get("/courses/{course}/lectures/{lecture}/video/path")
+def get_video_path(course: str, lecture: str, kind: str = Query("lecture")):
+    """Return video.mp4's absolute path so the backend's ffmpeg reads it in place instead of copying it through HTTP; video only."""
+
+    try:
+        p = file_path(course, lecture, "video.mp4", kind)
+    except Exception as e:
+        return _failure(e, 400, "file_read_failed", {"file": "video.mp4"})
+    if not p.is_file():
+        return _error("Not found", 404, "file_not_found", {"file": "video.mp4"})
+    return {"path": str(p.resolve())}
+
+
 @app.post("/courses/{course}/lectures/{lecture}/video/import")
 async def import_video(
     course: str, lecture: str, request: Request, kind: str = Query("lecture")

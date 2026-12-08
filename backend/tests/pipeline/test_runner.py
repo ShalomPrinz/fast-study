@@ -257,6 +257,54 @@ def test_db_workspace_rejects_empty_upload():
     put.assert_not_called()
 
 
+def test_audio_reads_the_video_in_place_and_never_downloads_it(tmp_path):
+    video = tmp_path / "video.mp4"
+    video.write_bytes(b"v")
+
+    def fake_strip(src, dst):
+        assert src == str(video)
+        Path(dst).write_bytes(b"mp3")
+
+    with (
+        patch.object(runner.db_client, "file_exists", return_value=True),
+        patch.object(runner.db_client, "get_video_path", return_value=video),
+        patch.object(runner.db_client, "get_file_bytes") as get_bytes,
+        patch.object(runner.db_client, "put_file_bytes") as put,
+        patch.object(runner, "strip_audio", side_effect=fake_strip),
+    ):
+        result = runner._exec_audio("C1", "L1", "lecture")
+    assert result == {"status": "done"}
+    get_bytes.assert_not_called()
+    assert put.call_args.args[3:] == ("audio.mp3", b"mp3")
+
+
+def test_audio_video_vanishing_after_the_check_is_a_clean_step_error():
+    gone = runner.db_client.DbClientError(
+        "gone", "file_not_found", file="video.mp4", course="C1", lecture="L1"
+    )
+    with (
+        patch.object(runner.db_client, "file_exists", return_value=True),
+        patch.object(runner.db_client, "get_video_path", side_effect=gone),
+        patch.object(runner.db_client, "put_file_bytes") as put,
+    ):
+        result = runner._exec_audio("C1", "L1", "lecture")
+    assert (result["status"], result["code"]) == ("error", "file_not_found")
+    put.assert_not_called()
+
+
+def test_audio_rejects_an_empty_video(tmp_path):
+    video = tmp_path / "video.mp4"
+    video.write_bytes(b"")
+    with (
+        patch.object(runner.db_client, "file_exists", return_value=True),
+        patch.object(runner.db_client, "get_video_path", return_value=video),
+        patch.object(runner, "strip_audio") as strip,
+    ):
+        result = runner._exec_audio("C1", "L1", "lecture")
+    assert result["code"] == "empty_file"
+    strip.assert_not_called()
+
+
 def test_db_workspace_allows_nonempty_upload():
     with patch.object(runner.db_client, "put_file_bytes") as put:
         with runner._db_workspace("C1", "L1", "lecture", upload=["audio.mp3"]) as ws:

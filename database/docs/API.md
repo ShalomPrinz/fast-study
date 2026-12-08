@@ -81,6 +81,7 @@ cross-service contract: keep changes backward-compatible or flag the impact.
 | `HEAD   /courses/{course}/lectures/{lecture}/files/{name}` | 200 if present, else 404                                                  |
 | `GET    /courses/{course}/lectures/{lecture}/files/{name}` | stream one file                                                           |
 | `GET    /courses/{course}/lectures/{lecture}/files/{name}/path` | `{path}`, the absolute on-disk path; 404 if absent                   |
+| `GET    /courses/{course}/lectures/{lecture}/video/path`  | `{path}`, `video.mp4`'s absolute path (`?kind=`); `404` `file_not_found` `{file}`; `400` `file_read_failed`. Backend-only, see below |
 | `DELETE /courses/{course}/lectures/{lecture}/files/{name}` | delete one file; `423` if it is open in another program                   |
 | `PUT    /courses/{course}/lectures/{lecture}/figures/{name}` | write one summary figure (raw body); `name` must be `fig<N>.<pdf\|png\|jpg\|jpeg\|gif>`, else `400` `figure_name_invalid` `{name}`; creates `figures/` on demand, never the lecture (`404` `lecture_not_found`); neutral, no notify; `423` if locked |
 | `GET    /courses/{course}/lectures/{lecture}/figures/{name}` | the bytes, media type from `mimetypes.guess_type`; `400` `figure_name_invalid`; `404` `file_not_found` |
@@ -188,6 +189,15 @@ The two `GET /…/files/{name}/path` routes hand back the absolute on-disk path 
 the Electron launcher can `shell.openPath` a file in the user's own registered app without
 re-deriving the layout this service owns. The name is validated first — `shell.openPath` _launches_
 what it is given, so an unchecked `..\` or `C:\…` would be an open-any-file primitive.
+
+## In-place video read (deliberate exception)
+
+`GET /…/video/path` lets the backend's ffmpeg read `video.mp4` where it lies. A semester is hundreds of
+0.5-2 GB videos, and streaming each through HTTP into backend RAM and a temp dir cost a 1-2 GB spike plus a
+second full SSD write per Extract Audio run. The backend still holds no path convention (this service computes
+the path); it only reads, and relies on every service sharing one machine. The exception is `video.mp4`,
+read-only: the backend uses only this dedicated video route (the generic `GET /…/files/{name}/path` serves the launcher's open/reveal). On Windows, while ffmpeg holds the
+file open, a lecture rename fails as `folder_in_use`, and a replace, re-download or delete of `video.mp4` as `file_locked`.
 
 ## Summary editing
 

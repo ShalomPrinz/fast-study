@@ -6,11 +6,15 @@
 
 | Step         | Output           | Notes                                                                                     |
 | ------------ | ---------------- | ----------------------------------------------------------------------------------------- |
-| `audio`      | `audio.mp3`      | ffmpeg → mono 16 kHz 32 kbps. Minimal size, enough for ASR.                               |
+| `audio`      | `audio.mp3`      | ffmpeg → mono 16 kHz 32 kbps. Minimal size, enough for ASR. Reads `video.mp4` in place ([below](#in-place-video-read)). |
 | `transcribe` | `transcript.txt` | Groq `whisper-large-v3`, Hebrew, 10-min chunks overlapping by 10 s (Groq caps a request at 25 MB). Chunks are frame copies of `audio.mp3`, never re-encoded; `verbose_json` segment timestamps split each overlap at its midpoint so no boundary text repeats. Chunk count comes from `services/mp3.py`, an in-process header parse rather than a spawned probe. |
 | `summarize`  | `summary.md`     | Gemini via `google-genai`; transcript (+ every attached material) uploaded as file parts — or, for a materials-only lecture, the attached materials alone under `summarize_materials.md`. With `SUMMARY_FIGURES` on it also links the slides' graphs ([below](#summary-figures)). |
 | `pdf`        | `summary.pdf`    | pandoc → `.tex` → tectonic (one run). See [PDF.md](PDF.md).                                      |
 | `drive`      | `drive_url.txt`  | Uploads to `{GDRIVE_ROOT_FOLDER}/{course}/[Recitations/]`, writes the share link. Runs only while `DRIVE_ENABLED` is on, and only with Drive connected. |
+
+### In-place video read
+
+`audio` asks `database/` for the video's absolute path (`db_client.get_video_path`) and ffmpeg opens it directly, instead of copying a 0.5–2 GB video into backend RAM and a tempdir (hundreds of videos a semester: a 1–2 GB spike plus a full extra SSD write per run). A deliberate, narrow exception to "the backend never touches `DATA_ROOT`": the path convention stays in `database/`, and the backend only reads `video.mp4`, read-only, on the one machine all services share. While ffmpeg holds it open on Windows, `database/` refuses a re-download, replace or delete of `video.mp4` as `file_locked` and a lecture rename as `folder_in_use` (the database has no whole-lecture delete route). Contract: [database/docs/API.md](../../database/docs/API.md#in-place-video-read-deliberate-exception). `audio.mp3` still goes out through the workspace upload.
 
 Other files in a lecture dir: `video.mp4` (user/downloader), any number of materials (user, optional), `transcript.partial.txt` + `transcript.partial.meta.json` (transcribe, on failure), `.pdf_warning` + `.pdf_build.tex` (pdf, on a recovered or failed render — see [PDF.md](PDF.md)), `figures/` (summarize, with `SUMMARY_FIGURES` on).
 

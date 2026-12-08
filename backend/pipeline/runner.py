@@ -541,10 +541,12 @@ def _exec_audio(course: str, lecture: str, kind: str) -> dict:
             return _missing_prerequisite(
                 "video.mp4 is required", "video.mp4", "download"
             )
-        with _db_workspace(
-            course, lecture, kind, download=["video.mp4"], upload=["audio.mp3"]
-        ) as ws:
-            strip_audio(str(ws["video.mp4"]), str(ws["audio.mp3"]))
+        # ffmpeg reads the stored video in place: a multi-GB copy into RAM is the cost avoided.
+        video = db_client.get_video_path(course, lecture, kind)
+        if video.is_file() and video.stat().st_size == 0:
+            _require_nonempty("video.mp4", b"")
+        with _db_workspace(course, lecture, kind, upload=["audio.mp3"]) as ws:
+            strip_audio(str(video), str(ws["audio.mp3"]))
         return {"status": "done"}
     except Exception as e:
         return _failed(e)

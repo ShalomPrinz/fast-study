@@ -1,7 +1,7 @@
 # CLAUDE.md — database
 
 FastAPI service that owns every read, write and listing under `DATA_ROOT`, plus the cross-service
-SSE notify channel. No other service touches disk. The one file it writes outside `DATA_ROOT` is the
+SSE notify channel. It owns all writes and the layout; the one read exception is that the backend reads `video.mp4` in place from a path the database hands it ([in-place video read](docs/API.md#in-place-video-read-deliberate-exception)). The one file it writes outside `DATA_ROOT` is the
 repo-root `.env` behind the settings store.
 
 It is the single source of truth for the on-disk layout and for the HTTP contract the other services
