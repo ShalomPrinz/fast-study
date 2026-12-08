@@ -312,6 +312,59 @@ def test_db_workspace_allows_nonempty_upload():
     put.assert_called_once()
 
 
+def test_db_workspace_streams_both_ways_without_bytes_helpers(tmp_path):
+    def download(c, lec, k, name, dest):
+        dest.write_bytes(b"in")
+        return 2
+
+    with (
+        patch.object(runner.db_client, "download_file", side_effect=download) as dl,
+        patch.object(runner.db_client, "upload_file") as up,
+        patch.object(runner.db_client, "get_file_bytes") as get_bytes,
+        patch.object(runner.db_client, "put_file_bytes") as put_bytes,
+    ):
+        with runner._db_workspace(
+            "C1", "L1", "lecture", download=["audio.mp3"], upload=["out.bin"]
+        ) as ws:
+            assert ws["audio.mp3"].read_bytes() == b"in"
+            ws["out.bin"].write_bytes(b"out")
+    assert dl.call_args.args[3] == "audio.mp3"
+    assert up.call_args.args[3:] == ("out.bin", ws["out.bin"])
+    get_bytes.assert_not_called()
+    put_bytes.assert_not_called()
+
+
+def test_transcribe_streams_audio_and_restores_its_mtime():
+    seen = {}
+
+    def download(c, lec, k, name, dest):
+        dest.write_bytes(b"audio")
+        return 5
+
+    def transcribe(path):
+        seen["mtime"] = int(Path(path).stat().st_mtime)
+        return "text"
+
+    meta = b'{"audio_mtime": 1000000000}'
+    with (
+        patch.object(
+            runner.db_client,
+            "file_exists",
+            side_effect=lambda c, lec, k, n: (
+                n != "partial.txt" and n != runner.PARTIAL_TXT
+            ),
+        ),
+        patch.object(runner.db_client, "download_file", side_effect=download),
+        patch.object(runner.db_client, "get_file_bytes", return_value=meta),
+        patch.object(runner, "transcribe_audio", side_effect=transcribe),
+        patch.object(runner.db_client, "put_file_bytes"),
+        patch.object(runner.db_client, "delete_file"),
+    ):
+        result = runner._exec_transcribe("C1", "L1", "lecture")
+    assert result == {"status": "done"}
+    assert seen["mtime"] == 1000000000
+
+
 def test_db_workspace_rejects_empty_download():
     """Input side: a 0-byte prerequisite halts the step before it runs, so the
     body of the `with` never executes."""

@@ -581,14 +581,36 @@ async def post_removed(
 async def put_file(
     course: str, lecture: str, name: str, request: Request, kind: str = Query("lecture")
 ):
-    """Write raw body bytes to one file in an existing lecture dir; neutral — does NOT wipe derived artifacts."""
+    """Stream the raw body in chunks into one file of an existing lecture dir, in place; neutral — does NOT wipe derived artifacts."""
 
     try:
-        data = await request.body()
-        crud.write_file(course, lecture, name, kind, data)
+        out = await run_in_threadpool(
+            crud.open_file_for_write, course, lecture, name, kind
+        )
+    except Exception as refusal:
+        # Unread body at close makes h11 reset the connection and the coded reply is lost, so discard it first.
+        async for _ in request.stream():
+            pass
+        return _failure(refusal, 400, "file_write_failed", {"file": name})
+    try:
+        try:
+            async for chunk in request.stream():
+                # Off the loop per chunk, so a 100 MB body never sits whole in memory or stalls other requests.
+                await run_in_threadpool(out.write, chunk)
+        finally:
+            out.close()
         return Response(status_code=204)
-    except Exception as e:
-        return _failure(e, 400, "file_write_failed", {"file": name})
+    except BaseException as e:
+        # Never leave a truncated file that looks finished; the old content is already gone (wb truncated it).
+        try:
+            os.unlink(out.name)
+        except FileNotFoundError:
+            pass
+        except OSError:
+            log.warning("file upload: partial file cleanup failed")
+        if isinstance(e, Exception):
+            return _failure(e, 400, "file_write_failed", {"file": name})
+        raise
 
 
 @app.head("/courses/{course}/lectures/{lecture}/files/{name}")

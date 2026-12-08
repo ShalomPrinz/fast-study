@@ -73,7 +73,7 @@ def on_windows(monkeypatch):
 
 class TestWriteFile:
     def test_sharing_violation_is_423(self, client, lecture, monkeypatch):
-        monkeypatch.setattr("pathlib.Path.write_bytes", _sharing_violation)
+        monkeypatch.setattr("pathlib.Path.open", _sharing_violation)
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -82,7 +82,7 @@ class TestWriteFile:
         assert r.json() == _locked_body("summary.pdf")
 
     def test_plain_permission_error_stays_400(self, client, lecture, monkeypatch):
-        monkeypatch.setattr("pathlib.Path.write_bytes", _plain_permission_error)
+        monkeypatch.setattr("pathlib.Path.open", _plain_permission_error)
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -95,12 +95,12 @@ class TestWriteFile:
 
 
 class TestWriteFileCrtDenial:
-    """EACCES with no winerror — what a locked file actually raises through write_bytes()."""
+    """EACCES with no winerror — what a locked file actually raises through open()."""
 
     def test_writable_file_on_win32_is_423(
         self, client, lecture, on_windows, monkeypatch
     ):
-        monkeypatch.setattr("pathlib.Path.write_bytes", _crt_denial)
+        monkeypatch.setattr("pathlib.Path.open", _crt_denial)
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -109,7 +109,7 @@ class TestWriteFileCrtDenial:
         assert r.json() == _locked_body("summary.pdf")
 
     def test_same_error_on_posix_stays_400(self, client, lecture, monkeypatch):
-        monkeypatch.setattr("pathlib.Path.write_bytes", _crt_denial)
+        monkeypatch.setattr("pathlib.Path.open", _crt_denial)
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -124,7 +124,7 @@ class TestWriteFileCrtDenial:
         self, client, lecture, on_windows, monkeypatch
     ):
         os.chmod(lecture / "summary.pdf", 0o444)
-        monkeypatch.setattr("pathlib.Path.write_bytes", _crt_denial)
+        monkeypatch.setattr("pathlib.Path.open", _crt_denial)
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -138,7 +138,7 @@ class TestWriteFileCrtDenial:
     def test_missing_file_on_win32_stays_400(
         self, client, lecture, on_windows, monkeypatch
     ):
-        monkeypatch.setattr("pathlib.Path.write_bytes", _crt_denial)
+        monkeypatch.setattr("pathlib.Path.open", _crt_denial)
 
         r = client.put("/courses/Algo/lectures/L1/files/gone.pdf", content=b"%PDF-new")
         assert r.status_code == 400

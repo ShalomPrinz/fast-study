@@ -347,14 +347,14 @@ def delete_file(course: str, lecture: str, file: str, kind: str) -> None:
         (d / PDF_BUILD_TEX_MARKER).unlink(missing_ok=True)
 
 
-def write_file(course: str, lecture: str, file: str, kind: str, data: bytes) -> None:
-    """Write raw bytes to one file in an existing lecture dir; neutral — does NOT wipe derived artifacts."""
+def open_file_for_write(course: str, lecture: str, file: str, kind: str):
+    """Open one file of an existing lecture dir for in-place writing (`wb`); neutral — does NOT wipe derived artifacts."""
 
     check_safe_segment(file)
     d = lecture_dir(course, lecture, kind)
     # No mkdir: a pipeline step finishing after its lecture was deleted or renamed must not resurrect it.
     try:
-        (d / file).write_bytes(data)
+        return (d / file).open("wb")
     except FileNotFoundError:
         # The file is a single safe segment, so only a missing lecture dir can raise this.
         raise LectureNotFound(
