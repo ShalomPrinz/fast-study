@@ -1,8 +1,5 @@
-// The fake `curl` and `yt-dlp`, reached through PATH (a dev run resolves both by bare name).
-// A download writes the fixture matching the URL into the job's temp dir in slices, so the real
-// job, its progress and its SSE stream run on real growing bytes; a file auto streams is fetched
-// for real. A URL path is the switch for a failure: /gone/ is a 404, /deny/ a 403, /die/ a drop,
-// /cut/ a drop halfway every time. `--output -` (`-o -`) writes to stdout, as curl does.
+// The fake `curl` and `yt-dlp`, reached through PATH: each writes the fixture its URL names in slices, so real jobs see growing bytes.
+// Failure switches and stdout output are in docs/FAKES.md and docs/FAILURES.md.
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
