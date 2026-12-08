@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/features/search/SearchView.tsx:247
+#: src/features/search/SearchView.tsx:245
 msgid " — showing {shownFindings}"
 msgstr " — showing {shownFindings}"
 
@@ -108,7 +108,7 @@ msgid "{0, plural, one {# recitation} other {# recitations}}"
 msgstr "{0, plural, one {# recitation} other {# recitations}}"
 
 #. placeholder {0}: matches.length
-#: src/features/search/SearchView.tsx:245
+#: src/features/search/SearchView.tsx:243
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
@@ -353,7 +353,7 @@ msgstr "{l, plural, one {# lecture} other {# lectures}}"
 msgid "{lecture} already exists in {course}. Download again and overwrite?"
 msgstr "{lecture} already exists in {course}. Download again and overwrite?"
 
-#: src/features/search/SearchView.tsx:246
+#: src/features/search/SearchView.tsx:244
 msgid "{lectures, plural, one {in # lecture} other {in # lectures}}"
 msgstr "{lectures, plural, one {in # lecture} other {in # lectures}}"
 
@@ -657,7 +657,7 @@ msgstr "A window opened on the university site. Solve the captcha there, and the
 msgid "Add a course from Downloads or New course to get started"
 msgstr "Add a course from Downloads or New course to get started"
 
-#: src/features/search/SearchView.tsx:216
+#: src/features/search/SearchView.tsx:214
 msgid "Add a course to search its summaries."
 msgstr "Add a course to search its summaries."
 
@@ -1476,7 +1476,7 @@ msgstr "Couldn't work out where to download this from. Try again."
 
 #: src/features/downloads/manual/ManualDownload.tsx:315
 #: src/features/downloads/source/CourseSourceBar.tsx:52
-#: src/features/search/SearchView.tsx:176
+#: src/features/search/SearchView.tsx:174
 msgid "Course"
 msgstr "Course"
 
@@ -1516,7 +1516,7 @@ msgstr "Courses and lectures"
 #: src/App.tsx:42
 #: src/features/downloads/DownloadsView.tsx:291
 #: src/features/lectures/sidebar/LecturesTreePane.tsx:134
-#: src/features/search/SearchView.tsx:223
+#: src/features/search/SearchView.tsx:221
 #: src/shared/utils/notFound.ts:35
 msgid "Courses failed to load."
 msgstr "Courses failed to load."
@@ -2421,7 +2421,7 @@ msgid "Lecture recordings — downloading one starts nothing else"
 msgstr "Lecture recordings — downloading one starts nothing else"
 
 #: src/features/merged-pdfs/create/MergedPicker.tsx:138
-#: src/features/search/SearchView.tsx:191
+#: src/features/search/SearchView.tsx:189
 #: src/shared/sidebar/Sidebar.tsx:81
 msgid "Lectures"
 msgstr "Lectures"
@@ -2484,7 +2484,7 @@ msgstr "Loading courses…"
 msgid "Loading recordings for {name}"
 msgstr "Loading recordings for {name}"
 
-#: src/features/search/SearchView.tsx:232
+#: src/features/search/SearchView.tsx:230
 msgid "Loading summaries…"
 msgstr "Loading summaries…"
 
@@ -2508,7 +2508,7 @@ msgstr "Loading your courses…"
 msgid "Loading…"
 msgstr "Loading…"
 
-#: src/features/search/SearchView.tsx:201
+#: src/features/search/SearchView.tsx:199
 msgid "Match whole word"
 msgstr "Match whole word"
 
@@ -2825,7 +2825,7 @@ msgstr "Note: This deletes the lecture's audio, transcript, summary and PDF. Mat
 msgid "Nothing is listed to select"
 msgstr "Nothing is listed to select"
 
-#: src/features/search/SearchView.tsx:255
+#: src/features/search/SearchView.tsx:253
 msgid "Nothing matched this search"
 msgstr "Nothing matched this search"
 
@@ -3250,7 +3250,7 @@ msgstr "Recitation name…"
 
 #: src/features/lectures/sidebar/tree/RecitationsGroup.tsx:26
 #: src/features/merged-pdfs/create/MergedPicker.tsx:143
-#: src/features/search/SearchView.tsx:199
+#: src/features/search/SearchView.tsx:197
 msgid "Recitations"
 msgstr "Recitations"
 
@@ -3399,7 +3399,7 @@ msgstr "Restore"
 msgid "Restore original"
 msgstr "Restore original"
 
-#: src/features/search/SearchView.tsx:240
+#: src/features/search/SearchView.tsx:238
 msgid "Results"
 msgstr "Results"
 
@@ -3534,15 +3534,15 @@ msgstr "Search"
 msgid "Search settings"
 msgstr "Search settings"
 
-#: src/features/search/SearchView.tsx:149
+#: src/features/search/SearchView.tsx:147
 msgid "Search summaries"
 msgstr "Search summaries"
 
-#: src/features/search/SearchView.tsx:169
+#: src/features/search/SearchView.tsx:167
 msgid "Search this course's summaries…"
 msgstr "Search this course's summaries…"
 
-#: src/features/search/SearchView.tsx:152
+#: src/features/search/SearchView.tsx:150
 msgid "Searches the summaries of the course picked in the field"
 msgstr "Searches the summaries of the course picked in the field"
 
@@ -3628,7 +3628,7 @@ msgstr "Show guide"
 msgid "Show in folder"
 msgstr "Show in folder"
 
-#: src/features/search/SearchView.tsx:284
+#: src/features/search/SearchView.tsx:282
 msgid "Show more"
 msgstr "Show more"
 
@@ -4617,7 +4617,7 @@ msgstr "Where \"Study with AI\" opens a lecture's summary."
 msgid "Where to keep everything"
 msgstr "Where to keep everything"
 
-#: src/features/search/SearchView.tsx:208
+#: src/features/search/SearchView.tsx:206
 msgid "Whole word only"
 msgstr "Whole word only"
 
