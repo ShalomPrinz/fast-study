@@ -39,16 +39,13 @@ export const AUTODL_FILES = new Set([HEADER_FILE, RESPONSE_FILE, COOKIE_FILE]);
 
 // curl's failure, retry and stall flags for `url`; auto's get only a connect timeout (loopback), no retry or stall
 // flag, so its refusal stays typed and a gate-queue wait is not mistaken for a stall (docs/DOWNLOAD.md). Writes autodlHeaders to a file in `tempDir` for auto.
-export function curlTransferArgs(url, tempDir) {
+export function curlTransferArgs(url, tempDir, { retry = true } = {}) {
   const headers = Object.entries(autodlHeaders(url));
+  // A retry after output re-sends the body from byte 0, which a stdout stream cannot take back.
   if (!headers.length)
     return [
       '--fail',
-      '--retry',
-      '3',
-      '--retry-delay',
-      '2',
-      '--retry-all-errors',
+      ...(retry ? ['--retry', '3', '--retry-delay', '2', '--retry-all-errors'] : []),
       '--connect-timeout',
       '30',
       '--speed-limit',

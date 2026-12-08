@@ -35,8 +35,9 @@ export function deregisterDownload(key) {
 }
 
 // yt-dlp writes separate audio+video temp files pre-merge, so sum the dir; curl
-// writes the lone video.mp4, so stat it. The dir sum leaves out curl's header files for auto.
+// writes the lone video.mp4, so stat it; a curl piped into the database ('stream') counts its bytes. The dir sum leaves out curl's header files for auto.
 export function measureBytes(entry) {
+  if (entry.measure === 'stream') return entry.streamed ?? 0; // counted off the pipe, no file
   try {
     if (entry.measure === 'dir') {
       let sum = 0;

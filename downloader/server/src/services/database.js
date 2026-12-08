@@ -4,6 +4,7 @@ import { Readable } from 'node:stream';
 import { DATABASE_URL, VIDEO_FILENAME, MATERIAL_TEMP_FILENAME } from '../config.js';
 import { emitLog, emitError } from '../progress.js';
 import { peerHeaders } from '@faststudy/runtime';
+import { openPutStream } from '../streamUpload.js';
 import { reportVideoArrived, requestAssignmentTranscription } from './backend.js';
 
 // All DATABASE_URL I/O lives here. Contract details (video PUT wipes derived
@@ -118,6 +119,41 @@ export async function uploadVideo(tempDir, course, lecture, kind, tool, source =
       fs.rmSync(tempDir, { recursive: true, force: true });
     } catch {}
   }
+}
+
+// A video PUT whose body is written to `input`: `finish()` ends it (after a clean exit only), `abort()`
+// drops it so the database discards the partial. `outcome` is null or the job's failure, maybe before the body ends.
+export function openVideoStream(course, lecture, kind, tool, source = null, onBytes = () => {}) {
+  const put = openPutStream(
+    videoUrl(course, lecture, kind, source),
+    peerHeaders({ 'Content-Type': 'application/octet-stream' }),
+    { onBytes },
+  );
+  let dropped = false;
+  const outcome = put.outcome.then((res) => {
+    if (dropped) return storeFailed('upload aborted'); // our own abort: nobody reads it, nothing to log
+    if (res.error !== undefined) {
+      emitError(`❌ ${tool} upload to database failed: ${res.error}`);
+      return storeFailed(res.error);
+    }
+    if (!res.ok) {
+      const failure = refused(res.body, res.status);
+      emitError(`❌ ${tool} upload to database failed: ${failure.error}`);
+      return failure;
+    }
+    emitLog(`✅ Uploaded ${VIDEO_FILENAME} to database (${course}/${lecture}, kind=${kind})`);
+    notifyFrontend(['tree']);
+    reportVideoArrived(course, lecture, kind);
+    return null;
+  });
+  return {
+    ...put,
+    outcome,
+    abort: () => {
+      dropped = true;
+      put.abort();
+    },
+  };
 }
 
 // Add refs to a course's skip set (`POST /courses/{c}/skipped`, idempotent). Throws on a network

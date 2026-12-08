@@ -300,7 +300,10 @@ test('a job gets at most one cut-short re-run and one re-resolve, in either orde
   // cut short → re-run → 401 → re-resolve → cut short again: the third run ends the job.
   const afterRerun = recovery(start, onAuto, 56, null, false).next;
   const afterResolve = recovery(afterRerun, onAuto, 0, null, true);
-  assert.deepEqual(afterResolve, { step: 'reresolve', next: { rerun: true, reresolved: true } });
+  assert.deepEqual(afterResolve, {
+    step: 'reresolve',
+    next: { rerun: true, reresolved: true, retries: 0 },
+  });
   assert.equal(recovery(afterResolve.next, onAuto, 18, null, false), null);
 
   // 401 → re-resolve → cut short → re-run → 401: no second re-resolve.
@@ -308,6 +311,31 @@ test('a job gets at most one cut-short re-run and one re-resolve, in either orde
   const rerunAfter = recovery(resolved, onAuto, 18, null, false);
   assert.equal(rerunAfter.step, 'rerun');
   assert.equal(recovery(rerunAfter.next, onAuto, 0, null, true), null);
+});
+
+test('a streamed run retries any non-zero exit three times, but re-resolves a cached auth failure first', () => {
+  const url = 'https://cdn.test/v.mp4';
+  const state = { fromCache: false, reresolve: null, rerun: false, streaming: true };
+  for (const exit of [18, 28, 56, 7])
+    assert.equal(recovery(state, url, exit, null, false).step, 'retry');
+  let at = state;
+  for (let n = 1; n <= 3; n++) {
+    const r = recovery(at, url, 56, null, false);
+    assert.equal(r.next.retries, n);
+    at = { ...state, ...r.next, streaming: true };
+  }
+  assert.equal(recovery(at, url, 56, null, false), null, 'budget spent');
+  assert.equal(
+    recovery({ ...state, streaming: false }, url, 56, null, false),
+    null,
+    'file mode: curl flags',
+  );
+  const cached = { ...state, fromCache: true, reresolve: () => {} };
+  assert.equal(recovery(cached, url, 22, null, true).step, 'reresolve');
+  assert.equal(
+    recovery({ ...cached, fromCache: false, reresolved: true }, url, 22, null, true).step,
+    'retry',
+  );
 });
 
 test('a re-run of the fresh-token run still counts as re-resolved', () => {

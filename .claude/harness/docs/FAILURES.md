@@ -80,6 +80,8 @@ the self-check proves all three are listed):
   `♻️` in `downloader-server.log`).
 - `/die/` — the site drops the download halfway the first time per path, until a reset; the
   downloader's own silent re-fetch (logged `♻️`) succeeds, so the row lands.
+- `/cut/` — the fake curl or yt-dlp drops the transfer halfway every time (curl exit 18, the partial
+  body already written); the site probes it as a video. Not a seeded row and no spec: the downloader's unit tests own the abort on a cut stream.
 
 ## Materials, assignments and Gemini uploads
 

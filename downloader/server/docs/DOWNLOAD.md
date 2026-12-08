@@ -2,11 +2,32 @@
 
 The server never downloads inline. Each source is a `src/downloaders/*.js` descriptor
 `{ tool, measure, upload, probeSize(input), buildCommand(input, tempDir) }` registered in
-`downloaders/index.js`, and `runner.js#runDownloadJob` is source-agnostic: private temp dir, size
+`downloaders/index.js`, and `runner.js#runDownloadJob` is source-agnostic: private temp dir (none for a streamed curl, below), size
 probe, the silent child spawned in that dir, and on a clean exit the source's `upload` —
 `uploadVideo` for curl/yt-dlp, `uploadMaterial` for `fetch` (temp file `material.bin`, the original
 name carried in the input's `filename` and sent to the database, which picks the disk extension). `fetchAssignment` is `fetch` with the assignment-files upload, chosen in `toRun` when the `/resolve` answer's `media` is `assignment`; an assignment answer that is not a `fetch` target with a `filename` is refused (`toRun` → `null`, the 502). A new source is a new module + one
 registry line.
+
+## Curl streams into the database (no temp file)
+
+A `curl` video job for the database (no `save`, not on auto/) pipes curl's stdout (`--output -`) into the
+video PUT: the descriptor's `streams(input)` is true and `openStream` opens the PUT (`streamUpload.js`), so
+there is no temp dir, `measure:'stream'` counts the bytes through the pipe, and the first byte through is the
+timing sample's clock. Why: hundreds of 0.5-2 GB videos a semester were written twice, the temp file and the
+database's copy, and the job sat in `storing` while it was copied. yt-dlp/`hls` (ffmpeg merges on disk), folder
+mode and auto-proxied targets keep the temp file: an auto refusal is a body curl writes to the output, which a
+stream would upload as the video.
+
+- The body ends cleanly only after curl exits 0 (`commitsUpload`). A non-zero exit, a cancel or a spawn failure
+  aborts the request, so the database sees a disconnect, drops its hidden temp and keeps the old video.
+- A refusal from the database's middleware (secret, unset root) arrives before the body ends: curl is killed at
+  once and the job fails with the database's code. A target/lock refusal does not: `put_video` drains the whole
+  body first, so the full video downloads, then the job fails with the coded refusal. A dead connection
+  mid-body ends it as `database_store_failed`.
+- No `--retry*` flags on a stream (a retry after output resends from byte 0 into the same stdout); the job
+  retries instead (`recovery` step `retry`): any non-zero exit aborts the PUT (the database discards its temp, the
+  old video stays) and starts a fresh curl and PUT from zero, up to 3 times, 2 s apart (`STREAM_RETRY`), cancel
+  honoured in the wait. An auth failure that can re-resolve re-resolves first; a database refusal or a cancel never retries.
 
 ## General mode — into a computer folder (`src/generalFolder.js`)
 
@@ -51,7 +72,8 @@ Flags: `-L --fail --compressed --silent --show-error --retry 3 --retry-delay 2 -
 (under 1 B/s for 2 min, so a slow but moving download is never cut); the resulting exit 28 retries,
 then ends as `download_tool_failed` with curl's text. There is no `--max-time` and no runner watchdog.
 `--retry-all-errors` covers CDNs that close TLS without `close_notify` mid-stream (OpenSSL 3 →
-`SSL_read: unexpected eof`). `--silent` because the server renders progress; `--show-error` still writes a failure reason for the
+`SSL_read: unexpected eof`). A streamed curl drops the three `--retry*` flags and the job retries the
+same failures itself (above), so both modes recover alike. `--silent` because the server renders progress; `--show-error` still writes a failure reason for the
 stderr tail. `fetch` is the same curl with no header replay.
 
 A target on auto/ (any file on the Moodle host, `fetch` or `curl`) carries no captured headers —
