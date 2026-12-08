@@ -71,9 +71,32 @@ def on_windows(monkeypatch):
     monkeypatch.setattr(sys, "platform", "win32")
 
 
+def _deny_replace(monkeypatch):
+    """Make os.replace fail the way a Windows replace over a held file does, so the in-place fallback runs."""
+
+    def denied(*_a, **_k):
+        raise PermissionError(13, "denied")
+
+    monkeypatch.setattr("os.replace", denied)
+
+
+def _locked_target(fail):
+    """A Path.open replacement that applies `fail` to the file being written to and passes the rest through."""
+
+    real_open = Path.open
+
+    def fake_open(self, *args, **kwargs):
+        if self.name in ("summary.pdf", "gone.pdf") and "w" in (args[:1] or ("",))[0]:
+            fail(self)
+        return real_open(self, *args, **kwargs)
+
+    return fake_open
+
+
 class TestWriteFile:
     def test_sharing_violation_is_423(self, client, lecture, monkeypatch):
-        monkeypatch.setattr("pathlib.Path.open", _sharing_violation)
+        _deny_replace(monkeypatch)
+        monkeypatch.setattr("pathlib.Path.open", _locked_target(_sharing_violation))
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -82,7 +105,10 @@ class TestWriteFile:
         assert r.json() == _locked_body("summary.pdf")
 
     def test_plain_permission_error_stays_400(self, client, lecture, monkeypatch):
-        monkeypatch.setattr("pathlib.Path.open", _plain_permission_error)
+        _deny_replace(monkeypatch)
+        monkeypatch.setattr(
+            "pathlib.Path.open", _locked_target(_plain_permission_error)
+        )
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -100,7 +126,8 @@ class TestWriteFileCrtDenial:
     def test_writable_file_on_win32_is_423(
         self, client, lecture, on_windows, monkeypatch
     ):
-        monkeypatch.setattr("pathlib.Path.open", _crt_denial)
+        _deny_replace(monkeypatch)
+        monkeypatch.setattr("pathlib.Path.open", _locked_target(_crt_denial))
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -109,7 +136,8 @@ class TestWriteFileCrtDenial:
         assert r.json() == _locked_body("summary.pdf")
 
     def test_same_error_on_posix_stays_400(self, client, lecture, monkeypatch):
-        monkeypatch.setattr("pathlib.Path.open", _crt_denial)
+        _deny_replace(monkeypatch)
+        monkeypatch.setattr("pathlib.Path.open", _locked_target(_crt_denial))
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -124,7 +152,8 @@ class TestWriteFileCrtDenial:
         self, client, lecture, on_windows, monkeypatch
     ):
         os.chmod(lecture / "summary.pdf", 0o444)
-        monkeypatch.setattr("pathlib.Path.open", _crt_denial)
+        _deny_replace(monkeypatch)
+        monkeypatch.setattr("pathlib.Path.open", _locked_target(_crt_denial))
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -138,7 +167,8 @@ class TestWriteFileCrtDenial:
     def test_missing_file_on_win32_stays_400(
         self, client, lecture, on_windows, monkeypatch
     ):
-        monkeypatch.setattr("pathlib.Path.open", _crt_denial)
+        _deny_replace(monkeypatch)
+        monkeypatch.setattr("pathlib.Path.open", _locked_target(_crt_denial))
 
         r = client.put("/courses/Algo/lectures/L1/files/gone.pdf", content=b"%PDF-new")
         assert r.status_code == 400

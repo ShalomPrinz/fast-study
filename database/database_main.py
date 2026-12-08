@@ -5,8 +5,10 @@ import mimetypes
 import os
 import signal
 import threading
+import time
 from contextlib import asynccontextmanager
 from json import JSONDecodeError
+from pathlib import Path
 
 import runtime
 import sentry_policy
@@ -72,6 +74,12 @@ DEFAULT_PORT = 8001
 # state the first-run wall exists for, and POST /config is how it gets filled in.
 if os.environ.get("DATA_ROOT"):
     paths.set_data_root(os.environ["DATA_ROOT"])
+    # A daemon thread keeps the directory walk of a big root off /health, so uploads can start mid-sweep: the cutoff taken before the thread starts spares any temp touched after it.
+    threading.Thread(
+        target=crud.purge_stale_temps,
+        args=(paths.data_root(), time.time()),
+        daemon=True,
+    ).start()
 
 # Seeded like the root: `.env` in dev, the launcher's store env under Electron; POST /config changes it live.
 tree.set_course_structure(
@@ -316,9 +324,8 @@ async def put_video(
     tmp = None
     try:
         try:
-            # Refused before the first body byte, so a doomed upload fails fast; the wipe re-probes after the body.
-            d = crud.check_video_target(course, lecture, kind)
-            crud.check_video_wipe_unlocked(d)
+            # Refused before the first body byte; locks are decided only by the wipe's probe after the body, since one can clear during a long download.
+            crud.check_video_target(course, lecture, kind)
         except Exception as refusal:
             # Unread body at close makes h11 reset the connection and the coded reply is lost, so discard it first.
             async for _ in request.stream():
@@ -581,17 +588,18 @@ async def post_removed(
 async def put_file(
     course: str, lecture: str, name: str, request: Request, kind: str = Query("lecture")
 ):
-    """Stream the raw body in chunks into one file of an existing lecture dir, in place; neutral — does NOT wipe derived artifacts."""
+    """Stream the raw body in chunks into a hidden temp, then replace the file with it once complete; neutral — does NOT wipe derived artifacts."""
 
     try:
         out = await run_in_threadpool(
-            crud.open_file_for_write, course, lecture, name, kind
+            crud.stage_file_for_write, course, lecture, name, kind
         )
     except Exception as refusal:
         # Unread body at close makes h11 reset the connection and the coded reply is lost, so discard it first.
         async for _ in request.stream():
             pass
         return _failure(refusal, 400, "file_write_failed", {"file": name})
+    tmp = Path(out.name)
     try:
         try:
             async for chunk in request.stream():
@@ -599,18 +607,18 @@ async def put_file(
                 await run_in_threadpool(out.write, chunk)
         finally:
             out.close()
+        await run_in_threadpool(crud.commit_staged_file, tmp, tmp.parent / name)
         return Response(status_code=204)
     except BaseException as e:
-        # Never leave a truncated file that looks finished; the old content is already gone (wb truncated it).
-        try:
-            os.unlink(out.name)
-        except FileNotFoundError:
-            pass
-        except OSError:
-            log.warning("file upload: partial file cleanup failed")
         if isinstance(e, Exception):
             return _failure(e, 400, "file_write_failed", {"file": name})
         raise
+    finally:
+        # The old file is never touched until the commit, so a failure needs only the temp gone.
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            log.warning("file upload: temp cleanup failed")
 
 
 @app.head("/courses/{course}/lectures/{lecture}/files/{name}")

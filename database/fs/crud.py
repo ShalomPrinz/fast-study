@@ -1,6 +1,7 @@
 import errno
 import logging
 import os
+import secrets
 import shutil
 import sys
 import threading
@@ -347,21 +348,35 @@ def delete_file(course: str, lecture: str, file: str, kind: str) -> None:
         (d / PDF_BUILD_TEX_MARKER).unlink(missing_ok=True)
 
 
-def open_file_for_write(course: str, lecture: str, file: str, kind: str):
-    """Open one file of an existing lecture dir for in-place writing (`wb`); neutral — does NOT wipe derived artifacts."""
+def stage_file_for_write(course: str, lecture: str, file: str, kind: str):
+    """Open a unique hidden temp beside the target in an existing lecture dir for streaming a body; neutral — does NOT wipe derived artifacts."""
 
     check_safe_segment(file)
     d = lecture_dir(course, lecture, kind)
     # No mkdir: a pipeline step finishing after its lecture was deleted or renamed must not resurrect it.
     try:
-        return (d / file).open("wb")
+        return open(d / f".upload.{secrets.token_hex(6)}.tmp", "wb")
     except FileNotFoundError:
-        # The file is a single safe segment, so only a missing lecture dir can raise this.
+        # The temp name is a single safe segment, so only a missing lecture dir can raise this.
         raise LectureNotFound(
             f"{course}/{lecture} does not exist", course=course, lecture=lecture
         ) from None
+
+
+def commit_staged_file(tmp: Path, target: Path) -> None:
+    """Replace the target with the finished temp; on a Windows denial (a GET streaming it) copy into it in place instead."""
+
+    try:
+        os.replace(tmp, target)
+        return
+    except PermissionError:
+        pass
+    # os.replace fails while a reader holds the target on Windows; the in-place copy is the old behaviour for that case.
+    try:
+        with tmp.open("rb") as src, target.open("wb") as dst:
+            shutil.copyfileobj(src, dst)
     except PermissionError as e:
-        reject_if_locked(e, file)
+        reject_if_locked(e, target.name)
         raise
 
 
@@ -400,3 +415,34 @@ def remove_files(course: str, lecture: str, kind: str, files) -> None:
             raise CodedError(
                 str(e), "file_delete_failed", file=p.name, detail=str(e)
             ) from e
+
+
+def _unlink_stale(p: Path, before: float) -> None:
+    """Best-effort delete of one stray temp file last modified before `before`, logging instead of raising."""
+
+    try:
+        if p.is_file() and p.stat().st_mtime < before:
+            p.unlink()
+            log.info("removed stale temp %s", p.name)
+    except OSError as e:
+        log.warning("could not remove stale temp %s: %s", p.name, e)
+
+
+def purge_stale_temps(root: Path, before: float) -> None:
+    """Delete `.video.*.tmp` in the data root and `.upload.*.tmp` in every lecture and recitation dir, left by a killed or raced upload; spares any temp modified at or after `before` (a `time.time()` taken before the sweep thread starts) so an upload staged during the walk survives; best-effort, never raises."""
+
+    # `.video.*.tmp` only in the root: a lecture dir's copy may be an import's moved source, the user's only one. `.upload.*.tmp` is only ever this service's own staging, so it is safe in lecture dirs.
+    try:
+        for p in root.glob(".video.*.tmp"):
+            _unlink_stale(p, before)
+        for course in root.iterdir():
+            if not course.is_dir():
+                continue
+            dirs = [d for d in course.iterdir() if d.is_dir()]
+            for rec in [d for d in dirs if d.name == RECITATIONS_DIR]:
+                dirs.extend(d for d in rec.iterdir() if d.is_dir())
+            for d in dirs:
+                for p in d.glob(".upload.*.tmp"):
+                    _unlink_stale(p, before)
+    except OSError as e:
+        log.warning("could not scan %s for stale temps: %s", root, e)

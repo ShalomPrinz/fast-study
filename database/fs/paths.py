@@ -47,7 +47,7 @@ VIDEO_SOURCE_MARKER = ".video_source.json"
 def new_video_tmp(d: Path) -> Path:
     """Return a unique hidden temp path in the given dir, `.video.<random>.tmp`, for a video being placed before it is renamed to video.mp4."""
 
-    # Unique so two concurrent placements in one lecture never share a file; nothing ever deletes a stray one blindly.
+    # Unique so two concurrent placements never share a file. Only strays directly in the DATA_ROOT root are swept (at startup, crud.purge_stale_temps); one in a lecture dir may be an import's stranded source, so it is never deleted blindly.
     return d / f".video.{secrets.token_hex(6)}.tmp"
 
 

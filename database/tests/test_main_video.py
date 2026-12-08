@@ -3,6 +3,7 @@
 import errno
 import os
 import shutil
+import time
 from pathlib import Path
 
 import pytest
@@ -194,7 +195,6 @@ def test_put_video_locked_wipe_target_is_423_and_removes_the_temp(
             raise FileLocked("summary.pdf")
 
     monkeypatch.setattr(crud, "check_none_locked", lambda *_: None)
-    monkeypatch.setattr(crud, "check_video_wipe_unlocked", lambda _d: None)
     monkeypatch.setattr(
         crud,
         "wipe_for_new_video",
@@ -362,3 +362,62 @@ def test_put_video_wipe_failure_across_volumes_keeps_old_video(
     assert r.status_code >= 400
     assert (lec / "video.mp4").read_bytes() == b"old"
     assert not list(data_root.rglob(".video.*.tmp"))
+
+
+def test_purge_stale_temps_scopes(data_root):
+    """Stale .video.*.tmp go from the root only; .upload.*.tmp go from every lecture and recitation dir."""
+
+    from fs import crud
+
+    lecture = data_root / "Algo" / "L1"
+    rec = data_root / "Algo" / "Recitations" / "R1"
+    lecture.mkdir(parents=True)
+    rec.mkdir(parents=True)
+    (data_root / ".video.abc123.tmp").write_bytes(b"x")
+    (lecture / ".video.abc123.tmp").write_bytes(b"mine")
+    (lecture / ".upload.abc123.tmp").write_bytes(b"x")
+    (rec / ".upload.abc123.tmp").write_bytes(b"x")
+    (lecture / "summary.md").write_bytes(b"keep")
+    crud.purge_stale_temps(data_root, time.time() + 10)
+    assert not (data_root / ".video.abc123.tmp").exists()
+    assert (lecture / ".video.abc123.tmp").read_bytes() == b"mine"
+    assert not (lecture / ".upload.abc123.tmp").exists()
+    assert not (rec / ".upload.abc123.tmp").exists()
+    assert (lecture / "summary.md").read_bytes() == b"keep"
+    crud.purge_stale_temps(data_root / "missing", time.time())
+
+
+def test_purge_stale_temps_spares_temps_at_or_after_cutoff(data_root):
+    """A temp whose mtime is at or after the cutoff survives; an older one is removed."""
+
+    from fs import crud
+
+    lecture = data_root / "Algo" / "L1"
+    lecture.mkdir(parents=True)
+    cutoff = 1_000_000.0
+    old = data_root / ".video.old.tmp"
+    at = data_root / ".video.at.tmp"
+    new = lecture / ".upload.new.tmp"
+    for f, t in ((old, cutoff - 1), (at, cutoff), (new, cutoff + 1)):
+        f.write_bytes(b"x")
+        os.utime(f, (t, t))
+    crud.purge_stale_temps(data_root, cutoff)
+    assert not old.exists()
+    assert at.exists()
+    assert new.exists()
+
+
+def test_put_video_lock_cleared_during_body_succeeds(client, data_root, monkeypatch):
+    """No up-front lock probe: a lock that is gone by the end of the body does not refuse the upload."""
+
+    from fs import crud
+
+    (data_root / "Algo" / "L1").mkdir(parents=True)
+
+    def boom(_d):
+        raise AssertionError("probed up front")
+
+    monkeypatch.setattr(crud, "check_video_wipe_unlocked", boom)
+    assert (
+        client.put("/courses/Algo/lectures/L1/video", content=b"v").status_code == 204
+    )
