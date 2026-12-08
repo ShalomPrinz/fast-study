@@ -20,8 +20,8 @@ stream would upload as the video.
 
 - The body ends cleanly only after curl exits 0 (`commitsUpload`). A non-zero exit, a cancel or a spawn failure
   aborts the request, so the database sees a disconnect, drops its hidden temp and keeps the old video.
-- A refusal from the database's middleware (secret, unset root) arrives before the body ends: curl is killed at
-  once and the job fails with the database's code. A target/lock refusal does not: `put_video` drains the whole
+- A refusal from the database's secret middleware arrives before the body ends: curl is killed at
+  once and the job fails with the database's code. An unset-root or target/lock refusal does not: `put_video` drains the whole
   body first, so the full video downloads, then the job fails with the coded refusal. A dead connection
   mid-body ends it as `database_store_failed`.
 - No `--retry*` flags on a stream (a retry after output resends from byte 0 into the same stdout); the job

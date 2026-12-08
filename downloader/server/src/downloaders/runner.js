@@ -78,11 +78,8 @@ const CUT_SHORT = new Set([18, 52, 56]);
 // the job redoes the whole stream: this many times, this far apart, as the flags did.
 export const STREAM_RETRY = { max: 3, delayMs: 2000 };
 
-/**
- * The one recovery a failed run gets, or null: `{ step: 'rerun'|'reresolve'|'retry', next }`, `next` being the
- * following run's `{fromCache, reresolve, rerun, reresolved, retries}`. `rerun` and `reresolved` ride through, so each fires once a job;
- * `retry` (a streamed run's failure, up to STREAM_RETRY.max) comes last, so an auth failure that can re-resolve does that.
- */
+/** The one recovery a failed run gets, or null: `{ step: 'rerun'|'reresolve'|'retry', next }`, `next` the following
+ * run's flags; `retry` comes last, so an auth failure that can re-resolve does that (docs/JOBS.md). */
 export function recovery(
   { fromCache, reresolve, rerun, reresolved = false, streaming = false, retries = 0 },
   url,
@@ -108,9 +105,8 @@ function cancelled(jobId, tool, tempDir) {
   finishJob(jobId, 'cancelled');
 }
 
-// Source-agnostic runner (docs/DOWNLOAD.md); every exit path terminates `jobId`. `reresolve`: silent
-// auth recovery (docs/JOBS.md); `reresolved`: this run follows it; `retries`: stream restarts so far; `save` replaces the upload; `source`: a row's ref, a material's identity.
-// A downloader with `streams(input)` true (and no `save`) pipes the child's stdout into `openStream`'s database PUT, no temp dir.
+// Source-agnostic runner (docs/DOWNLOAD.md, docs/JOBS.md); every exit path terminates `jobId`.
+// A downloader with `streams(input)` true (and no `save`) pipes the child's stdout into the database PUT, no temp dir.
 export async function runDownloadJob(
   downloader,
   input,
@@ -202,7 +198,7 @@ export async function runDownloadJob(
       ...NO_WINDOW,
     });
     const tail = makeStderrTail(child);
-    // The database answering before the body ends (a refusal, a dead connection) stops curl.
+    // Only an early secret refusal or a dead connection ends the PUT before curl does; an unset root drains the body, then 409s.
     let streamFailure = null;
     let closed = false;
     if (stream) {
