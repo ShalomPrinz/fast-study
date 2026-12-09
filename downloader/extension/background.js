@@ -87,11 +87,21 @@ chrome.webRequest.onHeadersReceived.addListener(
   (details) => {
     const header = (n) =>
       details.responseHeaders?.find((h) => h.name.toLowerCase() === n)?.value ?? null;
-    if (!/^application\/pdf\b/i.test(header('content-type') ?? '')) return;
-    const entry = {
-      url: noHash(details.url),
-      name: dispositionName(header('content-disposition')),
-    };
+    const url = noHash(details.url);
+    const type = header('content-type') ?? '';
+    if (!/^application\/pdf\b/i.test(type)) {
+      // Only a 2xx with a non-PDF Content-Type (an expired session's login page) un-PDFs a URL; a redirect or 304 says nothing.
+      if (details.statusCode < 200 || details.statusCode > 299 || !type) return;
+      pdfWrites = pdfWrites
+        .then(async () => {
+          const { pdfPages = [] } = await chrome.storage.local.get('pdfPages');
+          if (!pdfPages.some((e) => e.url === url)) return;
+          await chrome.storage.local.set({ pdfPages: pdfPages.filter((e) => e.url !== url) });
+        })
+        .catch(() => {});
+      return;
+    }
+    const entry = { url, name: dispositionName(header('content-disposition')) };
     pdfWrites = pdfWrites
       .then(async () => {
         const { pdfPages = [] } = await chrome.storage.local.get('pdfPages');
