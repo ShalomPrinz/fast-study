@@ -75,7 +75,7 @@ export function exitFailure(tool, exitCode, detail, refusal, reresolved = false)
 const CUT_SHORT = new Set([18, 52, 56]);
 
 // A streamed curl has no `--retry*` flags (a retry after output would resend into the same stdout), so
-// the job redoes the whole stream: this many times, this far apart, as the flags did.
+// the job redoes the whole stream this many times, this far apart; not for auto (docs/DOWNLOAD.md).
 export const STREAM_RETRY = { max: 3, delayMs: 2000 };
 
 /** The one recovery a failed run gets, or null: `{ step: 'rerun'|'reresolve'|'retry', next }`, `next` the following
@@ -91,7 +91,7 @@ export function recovery(
     return { step: 'rerun', next: { fromCache, reresolve, rerun: true, reresolved, retries } };
   if (auth && fromCache && reresolve)
     return { step: 'reresolve', next: { rerun, reresolved: true, retries } };
-  if (streaming && exitCode !== 0 && !refusal && retries < STREAM_RETRY.max)
+  if (streaming && !onAutodl(url) && exitCode !== 0 && !refusal && retries < STREAM_RETRY.max)
     return {
       step: 'retry',
       next: { fromCache, reresolve, rerun, reresolved, retries: retries + 1 },
@@ -128,8 +128,9 @@ export async function runDownloadJob(
   const signal = jobSignal(jobId);
   if (!signal) return; // a restart dropped the job during the retry wait: nothing to run against
   const streaming = !save && downloader.streams?.(input) === true;
-  const tempDir = streaming ? null : makeTempDir();
-  const key = tempDir ?? `stream:${jobId}`; // registerDownload's key
+  // An auto target keeps a dir only for curl's header files; the video still goes to stdout.
+  const tempDir = streaming && !onAutodl(input.url) ? null : makeTempDir();
+  const key = streaming ? `stream:${jobId}` : tempDir; // registerDownload's key
   let stream = null;
   let stopWatch = () => {};
   try {
@@ -139,6 +140,19 @@ export async function runDownloadJob(
     emitLog(
       `${spacer}📥 ${downloader.tool} ${streaming ? 'streaming to the database' : `downloading to temp: ${tempDir}`}`,
     );
+    // Before any request to the source: a refused target never costs a download (every run, retries included).
+    if (streaming && downloader.preflight) {
+      const failure = await downloader.preflight(course, lecture, kind, downloader.tool, signal);
+      if (signal?.aborted) {
+        cancelled(jobId, downloader.tool, tempDir);
+        return;
+      }
+      if (failure) {
+        removeTempDir(tempDir);
+        finishJob(jobId, 'error', failure.error, failure.code, failure.params);
+        return;
+      }
+    }
     const bytes = await downloader.probeSize(input);
     emitLog(`📦 Expected size: ${bytes ? formatBytes(bytes) : 'unknown'}`);
     setExpectedBytes(jobId, bytes);
@@ -241,9 +255,10 @@ export async function runDownloadJob(
       if (streamFailure) {
         // The database's own coded refusal, not a download failure: no recovery applies.
         finishJob(jobId, 'error', streamFailure.error, streamFailure.code, streamFailure.params);
+        removeTempDir(tempDir);
         return;
       }
-      const refusal = (tempDir && downloader.refusal?.(tempDir)) || null;
+      const refusal = (tempDir && downloader.refusal?.(tempDir, { stream: streaming })) || null;
       const failure = exitFailure(
         downloader.tool,
         code,
@@ -341,6 +356,7 @@ export async function runDownloadJob(
           Math.max(0.001, (Date.now() - firstByteAt) / 1000),
         );
       markStoring(jobId);
+      if (stream) removeTempDir(tempDir); // an auto target's header files; any other upload removes its own dir
       // Not done at exit 0: the bytes are still a temp dir or a PUT body nobody else sees.
       // `done` only once the database has them; a streamed job is `storing` just for its rename.
       let uploadError;

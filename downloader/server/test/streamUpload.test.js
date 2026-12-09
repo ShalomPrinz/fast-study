@@ -9,7 +9,14 @@ import http from 'node:http';
 // otherwise the server answers 204 after reading the whole body. Each request is logged.
 const requests = [];
 let reply = null;
+let check = { status: 204, body: null }; // the preflight's answer
+const checks = [];
 const database = http.createServer((req, res) => {
+  if (req.url.includes('/video/check')) {
+    checks.push(req.url);
+    res.writeHead(check.status, { 'content-type': 'application/json' });
+    return res.end(check.body ? JSON.stringify(check.body) : undefined);
+  }
   if (req.method !== 'PUT') return res.end('{}'); // the frontend ping after a stored video
   const seen = { url: req.url, bytes: 0, complete: false, closedEarly: false };
   requests.push(seen);
@@ -41,7 +48,7 @@ test.after(() => {
 });
 
 const { commitsUpload, openPutStream } = await import('../src/streamUpload.js');
-const { openVideoStream } = await import('../src/services/database.js');
+const { openVideoStream, checkVideo } = await import('../src/services/database.js');
 const { runDownloadJob, STREAM_RETRY } = await import('../src/downloaders/runner.js');
 const { cancelJob } = await import('../src/jobs.js');
 STREAM_RETRY.delayMs = 20;
@@ -111,6 +118,7 @@ function streamed(script) {
     measure: 'file',
     probeSize: async () => 4000,
     streams: () => true,
+    preflight: checkVideo,
     openStream: openVideoStream,
     upload: async () => assert.fail('a streamed job must not use the temp-file upload'),
     buildCommand: () => ({ command: process.execPath, args: ['-e', script] }),
@@ -211,5 +219,47 @@ test('cancelling during the retry delay ends the job cancelled with no new PUT',
     assert.equal(requests.length, 1);
   } finally {
     STREAM_RETRY.delayMs = 20;
+  }
+});
+
+test('preflight 204 lets the job run; the check names the lecture and kind', async () => {
+  requests.length = 0;
+  checks.length = 0;
+  reply = null;
+  const id = run(streamed('process.stdout.write(Buffer.alloc(100))'), 'pre-ok');
+  await until(() => job(id).status === 'done');
+  assert.match(checks[0], /\/courses\/C\/lectures\/pre-ok\/video\/check\?kind=video/);
+});
+
+test('a refused preflight fails the job with the database code and never spawns curl', async () => {
+  requests.length = 0;
+  checks.length = 0;
+  const marker = `${process.env.TMPDIR ?? '/tmp'}/spawned-${process.pid}`;
+  check = {
+    status: 423,
+    body: { error: 'locked', code: 'file_locked', params: { file: 'video.mp4' } },
+  };
+  try {
+    const id = run(
+      streamed(`require('fs').writeFileSync(${JSON.stringify(marker)},'x')`),
+      'pre-423',
+    );
+    await until(() => job(id).status === 'error');
+    assert.equal(job(id).code, 'file_locked');
+    assert.deepEqual(job(id).params, { file: 'video.mp4' });
+    assert.equal(requests.length, 0, 'no PUT');
+    assert.equal((await import('node:fs')).existsSync(marker), false, 'curl never ran');
+  } finally {
+    check = { status: 204, body: null };
+  }
+});
+
+test('an uncoded preflight refusal is database_store_failed', async () => {
+  check = { status: 500, body: { error: 'boom' } };
+  try {
+    const failure = await checkVideo('C', 'L', 'lecture', 'curl');
+    assert.equal(failure.code, 'database_store_failed');
+  } finally {
+    check = { status: 204, body: null };
   }
 });

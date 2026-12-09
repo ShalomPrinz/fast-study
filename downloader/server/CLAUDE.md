@@ -107,7 +107,7 @@ All `DATABASE_URL` I/O goes through `services/database.js`.
 Children run **silent** (curl `--silent`, yt-dlp `--no-progress`) and the server is the sole
 terminal writer: two children's own `\r` bars on one terminal stomp each other and our logs. One
 shared ~1.5s interval measures each temp dir against the probed total — a curl piped into the database
-counts its bytes through the pipe (`measure:'stream'`), curl's lone `video.mp4` (auto targets) is stat'ed (`measure:'file'`); yt-dlp writes separate audio/video files before merging, so the whole
+counts its bytes through the pipe (`measure:'stream'`), curl's lone `video.mp4` (folder mode, saved downloads) is stat'ed (`measure:'file'`); yt-dlp writes separate audio/video files before merging, so the whole
 dir is summed (`measure:'dir'`) and percent is clamped ≤99% until exit, since the merge can overshoot.
 
 - **TTY** (`npm start`) repaints a compact block in place via ANSI.

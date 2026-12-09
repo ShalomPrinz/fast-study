@@ -10,14 +10,24 @@ registry line.
 
 ## Curl streams into the database (no temp file)
 
-A `curl` video job for the database (no `save`, not on auto/) pipes curl's stdout (`--output -`) into the
+A `curl` video job for the database (no `save`) pipes curl's stdout (`--output -`) into the
 video PUT: the descriptor's `streams(input)` is true and `openStream` opens the PUT (`streamUpload.js`), so
-there is no temp dir, `measure:'stream'` counts the bytes through the pipe, and the first byte through is the
+there is no temp file, `measure:'stream'` counts the bytes through the pipe, and the first byte through is the
 timing sample's clock. Why: hundreds of 0.5-2 GB videos a semester were written twice, the temp file and the
-database's copy, and the job sat in `storing` while it was copied. yt-dlp/`hls` (ffmpeg merges on disk), folder
-mode and auto-proxied targets keep the temp file: an auto refusal is a body curl writes to the output, which a
-stream would upload as the video.
+database's copy, and the job sat in `storing` while it was copied. yt-dlp/`hls` (ffmpeg merges on disk) and
+folder mode keep the temp file.
 
+- **Preflight.** Before every run (each stream retry and re-resolve included, a loopback call) the descriptor's
+  `preflight` asks `GET /courses/{c}/lectures/{l}/video/check?kind=`; a non-204 fails the job with the
+  database's own code (`course_not_found`, `name_reserved`, `file_locked`, …), no curl spawned, no recovery. An
+  unreachable database is `database_store_failed`. The PUT still re-probes locks after the body, so a lock
+  appearing mid-download fails at the end.
+- **Auto targets stream too.** curl gets `--fail` (no refusal body on stdout) and keeps a tiny private dir for
+  `request-headers.txt` and the `--dump-header` file only. A refusal is read from that dump
+  (`readAutodlHeaderRefusal`): the final status plus auto's `X-FastStudy-Error` header (the URI-encoded JSON
+  envelope, sent on every non-2xx JSON answer). No readable header (a 401 from the secret check, a plain Moodle
+  404/403/416 passed through) is a status-only refusal, as a non-envelope body always was. Mid-stream failures carry
+  no header: a 2xx status with a non-zero exit is a `rerun`, never a refusal.
 - The body ends cleanly only after curl exits 0 (`commitsUpload`). A non-zero exit, a cancel or a spawn failure
   aborts the request, so the database sees a disconnect, drops its hidden temp and keeps the old video.
 - A refusal from the database's secret middleware arrives before the body ends: curl is killed at
@@ -27,7 +37,7 @@ stream would upload as the video.
 - No `--retry*` flags on a stream (a retry after output resends from byte 0 into the same stdout); the job
   retries instead (`recovery` step `retry`): any non-zero exit aborts the PUT (the database discards its temp, the
   old video stays) and starts a fresh curl and PUT from zero, up to 3 times, 2 s apart (`STREAM_RETRY`), cancel
-  honoured in the wait. An auth failure that can re-resolve re-resolves first; a database refusal or a cancel never retries.
+  honoured in the wait. An auto (Moodle) stream is the exception: each re-send waits on the Moodle gate and hits Moodle again, so it keeps its single cut-short `rerun` and otherwise fails. An auth failure that can re-resolve re-resolves first; a database refusal or a cancel never retries.
 
 ## General mode — into a computer folder (`src/generalFolder.js`)
 
@@ -81,9 +91,9 @@ auto/ keeps them — only the launch secret and the Moodle wait marker, from a `
 dir, never argv. auto/ answers its `HEAD` from memory and the probe skips the ranged fallback there,
 so sizing costs no turn of the Moodle lock.
 
-A URL on auto/ takes none of `--fail`/`--retry*`: its refusal (a `503 site_blocked`, a `401`) is a
+A URL on auto/ takes no `--retry*`, and `--fail` only when streamed (its refusal is read from the header dump, above): its refusal (a `503 site_blocked`, a `401`) is a
 typed answer a re-send cannot fix, and each re-send would queue on its gate and hit Moodle again.
-curl dumps auto's headers to `response-headers.txt` and keeps its JSON body in the output file, and
+curl dumps auto's headers to `response-headers.txt`; a non-streamed fetch keeps the JSON body in the output file, and
 the runner ends the job with auto's own `code`/`params` (`readAutodlRefusal`). A fetch from auto cut
 short with no refusal (curl exit 18, 52 or 56) is re-run once in a fresh temp dir (`recovery`).
 Auto gets only `--connect-timeout 10` (it is localhost): a stall limit would kill a call waiting in

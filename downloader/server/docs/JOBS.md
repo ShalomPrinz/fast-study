@@ -24,7 +24,7 @@ would find nothing. `createJob` runs synchronously in the route, before any awai
 — [DOWNLOAD.md](DOWNLOAD.md)), not that the child exited 0 — in between the bytes
 sit in a private temp dir nobody else can see, and a failed upload is an `error` like any other.
 A streamed curl job ([DOWNLOAD.md](DOWNLOAD.md#curl-streams-into-the-database-no-temp-file)) has no temp dir
-and no copy phase: it is `running` until curl exits 0 and is `storing` (not restartable) only for the database's
+(an auto target: only its header files) and no copy phase: it is `running` until curl exits 0 and is `storing` (not restartable) only for the database's
 final rename; any other end aborts the PUT.
 First terminal call wins, so a spawn failure (which fires both `error` and `close`) keeps the
 informative reason. `message` carries the child's stderr tail, the upload's error, or the thrown
@@ -98,7 +98,7 @@ re-resolve. The re-resolve waits its turn at auto's Moodle lock rather than bein
 ([DOWNLOAD.md](DOWNLOAD.md)), in either order. The re-resolved input runs with `fromCache:false` and no
 closure, so a second auth failure lands in "otherwise"; `rerun` rides through both, so a second cut
 short fails. At most three runs (`recovery`): the first, the re-run and the re-resolved one, in either order.
-A streamed run's failure is retried separately (`retries`, up to `STREAM_RETRY.max`; [DOWNLOAD.md](DOWNLOAD.md#curl-streams-into-the-database-no-temp-file)).
+A streamed run's failure is retried separately (`retries`, up to `STREAM_RETRY.max`, never for an auto stream, which keeps its one `rerun`; [DOWNLOAD.md](DOWNLOAD.md#curl-streams-into-the-database-no-temp-file)).
 The runner's options: `reresolve` is the silent-recovery closure, `reresolved` marks a run that follows it, `save` replaces the upload, `source` is a row's ref or a material's identity.
 
 ## Events

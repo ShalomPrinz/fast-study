@@ -81,6 +81,24 @@ export function videoUrl(course, lecture, kind, source = null) {
   return url;
 }
 
+// Asks the database whether a fresh video could be placed now (`GET .../video/check`; creates nothing), so a refused
+// target never costs a download. Null on 204, else the job's failure: its own refusal, or `database_store_failed` when unreachable.
+export async function checkVideo(course, lecture, kind, tool, signal) {
+  const base = videoUrl(course, lecture, kind).replace('/video?', '/video/check?');
+  try {
+    const res = await fetch(base, { headers: peerHeaders(), signal });
+    if (res.status === 204) return null;
+    const failure = refused(await res.json().catch(() => null), res.status);
+    emitError(`❌ ${tool} not started, the database refused the target: ${failure.error}`);
+    return failure;
+  } catch (err) {
+    if (signal?.aborted) return null; // the caller sees the abort itself
+    const reason = err.cause?.message ?? err.message;
+    emitError(`❌ ${tool} not started, the database check failed: ${reason}`);
+    return storeFailed(reason);
+  }
+}
+
 // Stream the temp video.mp4 to the database (a PUT that wipes derived artifacts), removing the
 // temp dir either way. Never throws: null on success, else the job's failure.
 export async function uploadVideo(tempDir, course, lecture, kind, tool, source = null) {
