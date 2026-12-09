@@ -106,13 +106,24 @@ def test_creates_missing_lecture_and_notifies(client, data_root, src, monkeypatc
     assert calls == [("tree",)]
 
 
-@pytest.mark.parametrize("name", ["Lecture.mp4", "tool.exe", "noext"])
+@pytest.mark.parametrize("name", ["Lecture.mp4", "tool.exe"])
 def test_rejects_unsupported_type(client, lecture, tmp_path, name):
     p = tmp_path / name
     p.write_bytes(b"x")
     r = client.post(URL, json={"path": str(p), "mode": "move"})
     assert r.status_code == 400
     assert r.json()["code"] == "material_type_unsupported"
+    assert p.exists()
+    assert list(lecture.iterdir()) == []
+
+
+def test_rejects_missing_extension(client, lecture, tmp_path):
+    p = tmp_path / "noext"
+    p.write_bytes(b"x")
+    r = client.post(URL, json={"path": str(p), "mode": "move"})
+    assert r.status_code == 400
+    assert r.json()["code"] == "material_extension_missing"
+    assert r.json()["params"] == {"file": "noext"}
     assert p.exists()
     assert list(lecture.iterdir()) == []
 
@@ -161,7 +172,11 @@ def test_sidecar_failure_undoes_import(client, lecture, src, monkeypatch, mode):
 
 
 def test_failed_restore_reports_stranded(client, lecture, src, monkeypatch):
+    import database_main
     from fs import material_import, materials
+
+    calls = []
+    monkeypatch.setattr(database_main, "broadcast_notify", lambda *t: calls.append(t))
 
     def boom(*_a, **_k):
         raise OSError("locked")
@@ -177,4 +192,85 @@ def test_failed_restore_reports_stranded(client, lecture, src, monkeypatch):
     monkeypatch.setattr(material_import.os, "replace", replace)
     r = client.post(URL, json={"path": str(src), "mode": "move"})
     assert r.json()["code"] == "import_source_stranded"
-    assert (lecture / r.json()["params"]["kept"]).read_bytes() == b"%PDF-bytes"
+    assert r.json()["params"]["kept"] == "material.pdf"
+    assert (lecture / "material.pdf").read_bytes() == b"%PDF-bytes"
+    assert calls == [("tree",)]
+
+
+def test_same_volume_move_renames_straight_to_final_name(
+    client, lecture, src, monkeypatch
+):
+    from fs import material_import
+
+    seen = []
+    real = material_import._rename_into
+
+    def spy(a, b):
+        seen.append(b.name)
+        return real(a, b)
+
+    monkeypatch.setattr(material_import, "_rename_into", spy)
+    r = client.post(URL, json={"path": str(src), "mode": "move"})
+    assert r.json() == {"name": "material.pdf", "originalKept": False}
+    assert seen == ["material.pdf"]
+    assert sorted(p.name for p in lecture.iterdir()) == [
+        ".materials.json",
+        "material.pdf",
+    ]
+
+
+def test_material_missing_from_sidecar_is_listed(client, lecture):
+    (lecture / "material.pdf").write_bytes(b"x")
+    mats = client.get("/courses/Algo/lectures/L1/materials").json()["materials"]
+    assert [m["name"] for m in mats] == ["material.pdf"]
+
+
+def test_concurrent_reservations_get_distinct_names(lecture):
+    from fs import materials
+
+    with materials.reserve_material(lecture, "a.pdf") as a:
+        with materials.reserve_material(lecture, "b.pdf") as b:
+            assert (a, b) == ("material.pdf", "material.2.pdf")
+            # An upload while both are in flight skips them too.
+            assert (
+                materials.write_material("Algo", "L1", "lecture", b"x")
+                == "material.3.pdf"
+            )
+    with materials.reserve_material(lecture, "c.pdf") as c:
+        assert c == "material.4.pdf"
+
+
+def test_reservation_released_on_failure(lecture):
+    from fs import materials
+
+    with pytest.raises(RuntimeError):
+        with materials.reserve_material(lecture, "a.pdf"):
+            raise RuntimeError
+    with materials.reserve_material(lecture, "a.pdf") as n:
+        assert n == "material.pdf"
+
+
+UPLOAD = "/courses/Algo/lectures/L1/materials"
+
+
+@pytest.mark.parametrize("name", ["clip.mp4", "tool.exe", "a.verylongextension"])
+def test_upload_rejects_unsupported_type(client, lecture, name):
+    r = client.post(UPLOAD, params={"filename": name}, content=b"x")
+    assert r.status_code == 400
+    assert r.json()["code"] == "material_type_unsupported"
+    assert r.json()["params"]["file"] == name
+    assert list(lecture.iterdir()) == []
+
+
+def test_upload_rejects_missing_extension(client, lecture):
+    r = client.post(UPLOAD, params={"filename": "noext"}, content=b"x")
+    assert r.status_code == 400
+    assert r.json()["code"] == "material_extension_missing"
+    assert r.json()["params"] == {"file": "noext"}
+    assert list(lecture.iterdir()) == []
+
+
+def test_upload_without_filename_is_pdf(client, lecture):
+    r = client.post(UPLOAD, content=b"x")
+    assert r.status_code == 200
+    assert r.json() == {"name": "material.pdf"}

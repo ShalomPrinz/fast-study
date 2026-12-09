@@ -511,6 +511,8 @@ async def post_material(
     """Save a raw-body file as the lecture's next material, tagged with its opaque source and display filename, and return its {name}."""
 
     try:
+        # Checked before the body is read, so a refused type never buffers its upload.
+        materials.check_material_type(filename)
         data = await request.body()
         name = materials.write_material(course, lecture, kind, data, source, filename)
         return JSONResponse({"name": name})
@@ -533,15 +535,22 @@ async def import_material(
                 "bad_request_body",
                 detail="body must be a JSON object",
             )
-        # Staged off the loop (a macOS privacy prompt can hang a stat); the slot claim and sidecar write stay on it, the single async writer.
-        st = await run_in_threadpool(
-            material_import.stage, course, lecture, kind, body["path"], body["mode"]
+        # Validated and transferred off the loop (a macOS privacy prompt can hang a stat); the slot reservation and sidecar write stay on it, the single async writer.
+        p = await run_in_threadpool(
+            material_import.prepare, course, lecture, kind, body["path"], body["mode"]
         )
-        name = material_import.commit(course, lecture, kind, st)
+        with materials.reserve_material(p.d, p.filename) as name:
+            renamed = await run_in_threadpool(material_import.transfer, p, name)
+            material_import.record(p, name, renamed)
         broadcast_notify("tree")
-        original_kept = await run_in_threadpool(material_import.delete_source, st)
+        original_kept = await run_in_threadpool(
+            material_import.delete_source, p, renamed
+        )
         return JSONResponse({"name": name, "originalKept": original_kept})
     except Exception as e:
+        # A stranded move leaves the file visible as material.N.ext, so the tree must refresh.
+        if getattr(e, "code", None) == "import_source_stranded":
+            broadcast_notify("tree")
         return _failure(e, 400, "material_import_failed")
 
 

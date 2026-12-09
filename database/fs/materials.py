@@ -1,11 +1,15 @@
 import logging
-import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
+
+from materials import MATERIAL_EXTS
 
 from .crud import check_not_reserved
 from .material_meta import read_meta, write_meta
 from .paths import (
     MATERIAL_EXT_RE,
+    CodedValueError,
     CourseNotFound,
     course_dir,
     lecture_dir,
@@ -14,6 +18,9 @@ from .paths import (
 )
 
 MAX_FILENAME_LEN = 255
+
+# In-flight reserved indices per lecture dir; touched only on the loop.
+_reserved: dict[Path, set[int]] = {}
 
 log = logging.getLogger("db")
 
@@ -31,6 +38,28 @@ def _indexed_materials(d: Path) -> list[tuple[int, str]]:
         if index is not None:
             pairs.append((index, p.name))
     return sorted(pairs)
+
+
+def _next_index(d: Path, pairs: list[tuple[int, str]]) -> int:
+    """Highest index across all extensions, on disk or reserved, + 1, so deleted slots are never reused."""
+
+    return max([i for i, _ in pairs] + list(_reserved.get(d, ())), default=0) + 1
+
+
+@contextmanager
+def reserve_material(d: Path, filename: str | None) -> Iterator[str]:
+    """Reserve the next material name on the loop so a concurrent upload or import skips it; released on exit, by when the file is on disk."""
+
+    ext = _disk_ext(_clean_filename(filename))
+    # No await between scan and reservation, so two callers can never pick the same index.
+    index = _next_index(d, _indexed_materials(d))
+    _reserved.setdefault(d, set()).add(index)
+    try:
+        yield material_name(index, ext)
+    finally:
+        _reserved[d].discard(index)
+        if not _reserved[d]:
+            del _reserved[d]
 
 
 def material_names(d: Path) -> list[str]:
@@ -87,6 +116,28 @@ def _disk_ext(filename: str | None) -> str:
     return f".{ext}" if MATERIAL_EXT_RE.fullmatch(ext) else ".pdf"
 
 
+def check_material_type(filename: str | None) -> None:
+    """Refuse a display filename whose extension is missing or not a supported material type; a blank name is a PDF and passes."""
+
+    filename = _clean_filename(filename)
+    if filename is None:
+        return
+    ext = Path(filename).suffix.lower().lstrip(".")
+    if not ext:
+        raise CodedValueError(
+            f"{filename} has no file extension",
+            "material_extension_missing",
+            file=filename,
+        )
+    if ext not in MATERIAL_EXTS:
+        raise CodedValueError(
+            f"{filename} is not a supported material type",
+            "material_type_unsupported",
+            file=filename,
+            ext=ext,
+        )
+
+
 def write_material(
     course: str,
     lecture: str,
@@ -97,6 +148,7 @@ def write_material(
 ) -> str:
     """Save a material under the next free index (or adopt an identical legacy one), record its meta, return its name."""
 
+    check_material_type(filename)
     # The downloader uploads to brand-new lectures, so the create path's name check applies.
     check_not_reserved(lecture)
     # The lecture dir is made on demand, the course never: a download finishing after its course
@@ -122,8 +174,7 @@ def write_material(
                 entry["filename"] = filename
             write_meta(d, meta)
             return adopted
-    # Highest index across all extensions + 1, so deleted slots are never reused.
-    name = material_name(max((i for i, _ in pairs), default=0) + 1, ext)
+    name = material_name(_next_index(d, pairs), ext)
     (d / name).write_bytes(data)
     # A stale entry left by a file removed outside the API must not mislabel the new one.
     stale = meta.pop(name, None)
@@ -135,36 +186,17 @@ def write_material(
     return name
 
 
-def place_material(
-    course: str, lecture: str, kind: str, staged: Path, filename: str
-) -> str:
-    """Rename a finished temp file in the lecture dir into the next free material slot, record its display filename, return its name; a failed sidecar write puts the temp back and raises."""
+def record_material(d: Path, name: str, filename: str) -> None:
+    """Record the display filename of a material already on disk under name; raises when the sidecar write fails."""
 
-    d = lecture_dir(course, lecture, kind)
     filename = _clean_filename(filename)
-    ext = _disk_ext(filename)
-    # No await between scan and rename, like write_material: that is the lock-free allocation.
-    name = material_name(max((i for i, _ in _indexed_materials(d)), default=0) + 1, ext)
     meta = read_meta(d)
-    os.replace(staged, d / name)
     stale = meta.pop(name, None)
     if filename:
         meta[name] = {"filename": filename[:MAX_FILENAME_LEN]}
     if filename or stale is not None:
-        try:
-            # Strict: the filename is the import's whole point, so losing it undoes the import rather than half-landing it.
-            write_meta(d, meta, strict=True)
-        except BaseException:
-            try:
-                os.replace(d / name, staged)
-            except OSError:
-                # Cannot undo: the material stays in its slot, its sidecar entry may be missing or stale.
-                log.error(
-                    "material import: could not undo the slot after a sidecar failure"
-                )
-                return name
-            raise
-    return name
+        # Strict: the filename is the import's whole point, so losing it undoes the import rather than half-landing it.
+        write_meta(d, meta, strict=True)
 
 
 def set_attach(course: str, lecture: str, kind: str, name: str, attach: bool) -> bool:

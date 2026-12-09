@@ -1,10 +1,12 @@
-"""POST …/materials/import: stage a local file into the lecture dir off the loop, then claim a material slot on the loop."""
+"""POST …/materials/import: validate off the loop, reserve a slot on it, move or copy the source straight into that slot, then record its filename on the loop."""
 
 import logging
 import os
 import threading
 from pathlib import Path
 from typing import NamedTuple
+
+from materials import MATERIAL_EXTS
 
 from . import materials
 from .crud import check_not_reserved, drop_if_fresh, make_lecture_dir
@@ -13,36 +15,29 @@ from .video_import import _copy, _rename_into, check_path
 
 log = logging.getLogger("db")
 
-# Copy of backend/pipeline/material_types.py _MIME (database may not import backend), downloader/extension/background.js
-# FILE_TYPES and downloader/server/src/routes/pdf.js FILE_TYPES; change all four together.
-ALLOWED_EXTS = frozenset(
-    "pdf png jpg jpeg webp heic heif txt md csv docx pptx xlsx".split()
-)
 
-
-class Staged(NamedTuple):
-    """A source placed as a hidden temp in the lecture dir, waiting for commit to claim its slot."""
+class Prepared(NamedTuple):
+    """A validated import request: the lecture dir, display filename, resolved source and whether it is a move."""
 
     d: Path
-    tmp: Path
     filename: str
     src: Path
-    renamed: bool
     move: bool
 
 
-def stage(course: str, lecture: str, kind: str, raw, mode) -> Staged:
-    """Validate the request and stage the source as a hidden temp in the lecture dir (rename for a same-volume move, else copy); run off the loop."""
+def prepare(course: str, lecture: str, kind: str, raw, mode) -> Prepared:
+    """Validate the request and make the lecture dir; run off the loop, touching no file."""
 
     src = check_path(raw, mode)
     filename = os.path.basename(raw)
-    ext = Path(raw).suffix.lower().lstrip(".")
-    if ext not in ALLOWED_EXTS or src.suffix.lower().lstrip(".") not in ALLOWED_EXTS:
+    materials.check_material_type(filename)
+    # The resolved source's own type counts too, so a symlink cannot smuggle an unsupported file in.
+    if src.suffix.lower().lstrip(".") not in MATERIAL_EXTS:
         raise CodedValueError(
             f"{filename} is not a supported material type",
             "material_type_unsupported",
             file=filename,
-            ext=ext,
+            ext=Path(raw).suffix.lower().lstrip("."),
         )
     check_not_reserved(lecture)
     # The course is never created here, as in write_material: an import landing after a rename must not make a ghost course.
@@ -50,51 +45,63 @@ def stage(course: str, lecture: str, kind: str, raw, mode) -> Staged:
         raise CourseNotFound(f"course not found: {course}", course=course)
     d = lecture_dir(course, lecture, kind)
     make_lecture_dir(d, True)
-    tmp = d / f".material.{os.urandom(6).hex()}.tmp"
+    return Prepared(d, filename, src, mode == "move")
+
+
+def transfer(p: Prepared, name: str) -> bool:
+    """Put the source at the reserved name (run off the loop); return True when it was renamed there, so a move never parks the user's only copy under a hidden name."""
+
+    final = p.d / name
     try:
-        renamed = mode == "move" and _rename_into(src, tmp)
-        if not renamed:
-            _copy(src, tmp, lambda *_: None, threading.Event())
+        if p.move and _rename_into(p.src, final):
+            return True
+        # A partial copy is disposable, so it may sit hidden until it is whole.
+        tmp = p.d / f".material.{os.urandom(6).hex()}.tmp"
+        try:
+            _copy(p.src, tmp, lambda *_: None, threading.Event())
+            os.replace(tmp, final)
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
+        return False
     except BaseException:
-        tmp.unlink(missing_ok=True)
-        drop_if_fresh(d)
+        drop_if_fresh(p.d)
         raise
-    return Staged(d, tmp, filename, src, renamed, mode == "move")
 
 
-def commit(course: str, lecture: str, kind: str, st: Staged) -> str:
-    """Claim the next slot for a staged file (call on the loop, no await) and return its name (the source is not touched); a failure restores a renamed source."""
+def record(p: Prepared, name: str, renamed: bool) -> None:
+    """Record the filename of the placed material (call on the loop); a failure undoes the placement, putting a renamed source back."""
 
     try:
-        name = materials.place_material(course, lecture, kind, st.tmp, st.filename)
+        materials.record_material(p.d, name, p.filename)
+        # Releases the fresh-dir claim: the dir now holds a material.
+        drop_if_fresh(p.d)
     except BaseException:
-        if st.renamed:
+        final = p.d / name
+        if renamed:
             try:
-                os.replace(st.tmp, st.src)
+                os.replace(final, p.src)
             except OSError as e2:
-                # The user's only copy stays as the hidden temp rather than being deleted.
+                # The user's only copy stays in its visible slot rather than being deleted.
                 log.error("material import: could not put the moved source back")
-                drop_if_fresh(st.d)
                 raise CodedError(
                     "the moved source could not be put back and was kept in the lecture folder",
                     "import_source_stranded",
-                    kept=st.tmp.name,
+                    kept=name,
                 ) from e2
         else:
-            st.tmp.unlink(missing_ok=True)
-        drop_if_fresh(st.d)
+            final.unlink(missing_ok=True)
+        drop_if_fresh(p.d)
         raise
-    drop_if_fresh(st.d)
-    return name
 
 
-def delete_source(st: Staged) -> bool:
+def delete_source(p: Prepared, renamed: bool) -> bool:
     """Delete a copied move's source (run off the loop: touching the user's file can hang); return originalKept, True when it stayed."""
 
-    if not (st.move and not st.renamed):
+    if not (p.move and not renamed):
         return False
     try:
-        st.src.unlink()
+        p.src.unlink()
     except OSError:
         # The material is already placed; a source that cannot be deleted just stays.
         return True

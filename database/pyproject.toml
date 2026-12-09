@@ -8,6 +8,7 @@ dependencies = [
     "python-dotenv>=1.0",
     "faststudy-runtime",
     "faststudy-logging",
+    "faststudy-materials",
     "sentry-sdk>=2",
     "faststudy-sentry",
 ]
@@ -15,6 +16,7 @@ dependencies = [
 [tool.uv.sources]
 faststudy-runtime = { path = "../lib/runtime/py", editable = true }
 faststudy-logging = { path = "../lib/logging/py", editable = true }
+faststudy-materials = { path = "../lib/materials/py", editable = true }
 faststudy-sentry = { path = "../lib/sentry/py", editable = true }
 
 [project.optional-dependencies]

@@ -286,7 +286,8 @@ for the code whichever view chooses to show it.
 | `fs/video_import.py`  | `import_source_is_target` | `file` | user |
 | `fs/video_import.py`  | `import_mode_unknown` | `mode` | dev |
 | `fs/video_import.py`, `fs/material_import.py`  | `import_source_stranded` | `kept` | user |
-| `fs/material_import.py` | `material_type_unsupported` | `file`, `ext` | user |
+| `fs/materials.py`, `fs/material_import.py` | `material_type_unsupported` | `file`, `ext`     | user      |
+| `fs/materials.py`    | `material_extension_missing`    | `file`            | user      |
 | `database_main.py`    | `material_import_failed`        | `detail`          | user      |
 | `database_main.py`    | `video_import_failed`           | `file`, `detail`  | user      |
 | `fs/figures.py`       | `figure_name_invalid`           | `name`            | dev       |
