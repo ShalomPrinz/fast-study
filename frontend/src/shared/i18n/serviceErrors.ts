@@ -349,16 +349,20 @@ const MESSAGES: Record<string, MessageDescriptor> = {
   import_source_not_mp4: msg({ message: '\u201c{file}\u201d is not an .mp4 file.' }),
   import_source_unreadable: msg({ message: "The file \u201c{file}\u201d couldn't be read." }),
   import_source_is_target: msg({ message: "\u201c{file}\u201d is already this lecture's video." }),
-  // `kept` is the hidden temporary file in the lecture folder that now holds the original.
+  // `kept` is where the original now lives in the lecture folder: the visible material.N.ext for a
+  // material import, the hidden temp file for a video import.
   import_source_stranded: msg({
     message:
-      "Moving the video failed. The original is kept in the lecture's folder as \u201c{kept}\u201d.",
+      "Moving the file failed. The original is kept in the lecture's folder as \u201c{kept}\u201d.",
   }),
   // The OS's own error text rides in `detail`.
   video_import_failed: msg({ message: "Couldn't import \u201c{file}\u201d." }),
   // Importing a local material file into a lecture; `ext` is the refused extension, `detail` the OS's text.
   material_type_unsupported: msg({
     message: "\u201c{file}\u201d can't be added: .{ext} files aren't supported as materials.",
+  }),
+  material_extension_missing: msg({
+    message: "\u201c{file}\u201d has no file extension, so it can't be added as a material.",
   }),
   material_import_failed: msg({ message: "Couldn't add the material file." }),
   zoom_no_media_request: msg({

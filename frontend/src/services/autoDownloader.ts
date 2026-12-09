@@ -86,6 +86,8 @@ export interface Item {
   origin?: string
   assignment?: string
   filename?: string
+  // A material row whose file type the app can't store: shown greyed, never downloaded or selected.
+  unsupported?: { code: string; params: ErrorParams }
 }
 
 // HTTP 401 { status: 'reconnect' }: the stored Moodle session is gone. Distinct type so the UI

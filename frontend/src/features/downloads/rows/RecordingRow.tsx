@@ -36,6 +36,8 @@ import { useRecordingDownload } from './useRecordingDownload'
 import { useCancelJobs } from './useCancelJobs'
 import { assignmentRoute, lectureRoute } from '@/shared/utils/url'
 import { rowAction } from './rowAction'
+import { useUnsupportedTarget } from '@/features/downloads/bulk/SectionRunsContext'
+import { unsupportedReason } from './unsupportedItem'
 import { useMoodleLockState } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { rowLocked } from '@/features/downloads/moodle-lock/moodleLock'
 import { moodleBusyMessage } from '@/features/downloads/downloadErrors'
@@ -86,7 +88,15 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
   const resolved = item.resolvedMedia
   // Only an 'unknown' (Google Drive) row has a type worth showing; elsewhere it restates the segment.
   const unknown = item.media === 'unknown'
-  const unsupported = unknown && resolved === 'unsupported'
+  // Auto declared the type unsupported (a material the app can't store), or a probe or run found it so.
+  const runTarget = useUnsupportedTarget(course, item.ref)
+  // Only unknown and material rows take the verdict; a video or zoom row keeps its own flow.
+  const verdictRow = unknown || item.media === 'material' || resolved === 'material'
+  const typeReason = verdictRow
+    ? (unsupportedReason(item.unsupported) ?? unsupportedReason(runTarget))
+    : null
+  const unsupported =
+    verdictRow && (resolved === 'unsupported' || typeReason !== null || runTarget !== null)
   const verdict = resolved === 'video' || resolved === 'unsupported' ? resolved : undefined
   // A material row (declared or probe-resolved) attaches a file to an existing lecture instead of creating one.
   const material = (resolved ?? item.media) === 'material'
@@ -384,7 +394,7 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
                 pending
                   ? t`Starting the download…`
                   : unsupported
-                    ? t`The downloader can't fetch this file`
+                    ? (typeReason ?? t`The downloader can't fetch this file`)
                     : inPipeline
                       ? busyTitle
                       : lockedTitle
@@ -464,6 +474,13 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
           <button type="button" className="btn btn--secondary" onClick={() => setOpen(false)}>
             <Trans context="close the target editor">Done</Trans>
           </button>
+        </div>
+      )}
+
+      {typeReason && (
+        <div className="recording-done-note">
+          <Icon icon="warning" />
+          {typeReason}
         </div>
       )}
 

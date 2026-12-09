@@ -25,7 +25,7 @@ Moodle heading or ref contains, so it never collides with a section key and `run
 `queue-failed`, or `queued`, the only one whose outcome is still open. `moodle` is the Item's own flag,
 sent per target; `code` is `site_captcha_timeout`, on the row whose captcha went unsolved and every
 later `moodle` row the server then fails unsent, or `moodle_upstream_error`, on a row whose resolve
-hit a persistent Moodle 5xx (the run goes on).
+hit a persistent Moodle 5xx (the run goes on). An `unsupported` target also carries the `code` and `params` auto (or the item's own `unsupported`) gave; its row reads them through `useUnsupportedTarget` and shows the catalog sentence.
 
 ## Submit
 

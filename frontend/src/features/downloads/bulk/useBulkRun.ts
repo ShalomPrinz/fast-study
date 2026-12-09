@@ -85,7 +85,13 @@ export function useBulkRun(
         continue
       if (target.disposition !== 'queued' && target.disposition !== 'unsupported') continue
       reported.current.add(target.ref)
-      resolveMedia(target.ref, target.media)
+      resolveMedia(
+        target.ref,
+        target.media,
+        target.media === 'unsupported' && target.code
+          ? { code: target.code, params: target.params ?? {} }
+          : undefined,
+      )
     }
   }, [targets, resolveMedia])
 
@@ -189,7 +195,7 @@ function buildTargets(
     const { name, kind } = resolveRow(item, edits[item.ref], courses, course, locks[item.ref])
     const target = targetOf(item, name, kind)
     const { media } = target
-    const unsupported = item.resolvedMedia === 'unsupported'
+    const unsupported = item.resolvedMedia === 'unsupported' || !!item.unsupported
     // The lectures this target may write — a video's split siblings too, as the row's own lock.
     // An assignment file lands in no lecture, so the pipeline never locks it.
     const lands =
@@ -206,7 +212,10 @@ function buildTargets(
       hasResource(item, name, kind, courses, course) ||
       overwritesVideo(item, name, kind, courses, course) ||
       lands.some((n) => isLectureRenameLocked(runner, course, n, kind))
-    return { ...target, disposition: targetDisposition({ scope, unsupported, skip }) }
+    return {
+      ...target,
+      disposition: targetDisposition({ scope, unsupported, declared: !!item.unsupported, skip }),
+    }
   })
   return demoteClashingUnsupported(targets)
 }

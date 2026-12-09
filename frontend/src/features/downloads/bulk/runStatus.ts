@@ -35,7 +35,14 @@ export function hasRunningJob(jobsByRef: JobsByRef, course: string, ref: string)
 // A queue leaf as a target, before its disposition: the row's resolved name and kind, its best-known
 // media, and auto's `moodle` flag, which lets the server fail later Moodle rows after a captcha timeout.
 export function targetOf(item: Item, name: string, kind: Kind): Omit<RunTarget, 'disposition'> {
-  return { ref: item.ref, name, kind, media: item.resolvedMedia ?? item.media, moodle: item.moodle }
+  const target: Omit<RunTarget, 'disposition'> = {
+    ref: item.ref,
+    name,
+    kind,
+    media: item.resolvedMedia ?? item.media,
+    moodle: item.moodle,
+  }
+  return item.unsupported ? { ...target, unsupported: item.unsupported } : target
 }
 
 // A row's disposition at submit. A course run leaves `unsupported` rows pending so the server
@@ -43,9 +50,11 @@ export function targetOf(item: Item, name: string, kind: Kind): Omit<RunTarget, 
 export function targetDisposition(args: {
   scope?: 'course'
   unsupported: boolean
+  // The item itself says its type is unsupported, so even a course run records it without re-resolving.
+  declared?: boolean
   skip: boolean
 }): 'pending' | 'skipped' | 'unsupported' {
-  if (args.unsupported && args.scope !== 'course') return 'unsupported'
+  if (args.unsupported && (args.scope !== 'course' || args.declared)) return 'unsupported'
   return args.skip ? 'skipped' : 'pending'
 }
 

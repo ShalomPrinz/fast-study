@@ -1,6 +1,8 @@
 import Tooltip from '@/shared/components/Tooltip'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
+import { useSettingsContext } from '@/shared/contexts/SettingsContext'
+import { isInsideDataRoot } from './dataFolder'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import ConfirmModal from '@/shared/components/ConfirmModal'
 import ServiceError from '@/shared/components/ServiceError'
@@ -156,6 +158,9 @@ function ManualForm() {
   const hasVideo = files.some(isMp4)
   // Each File's absolute path through the desktop bridge; '' in a plain browser.
   const pathFor = (f: File) => pathOf(f, runtimeBridge())
+  // A plain browser has no paths, so the note never shows there.
+  const dataRoot = useSettingsContext().settings?.dataRoot ?? null
+  const inDataFolder = files.some((f) => isInsideDataRoot(pathFor(f), dataRoot))
   // When the tree last changed; a done import older than that is in it or was removed from it.
   const treeAt = useRef(0)
   useEffect(() => {
@@ -429,6 +434,14 @@ function ManualForm() {
               </Tooltip>
             )}
           </div>
+          {inDataFolder && (
+            <p className="manual-download-note" data-testid="manual-data-folder-note">
+              <Trans>
+                Some of these files are already in the app's data folder. Moving or copying files
+                between lectures by hand isn't recommended.
+              </Trans>
+            </p>
+          )}
           {fileReasons.map((r) => (
             <p key={r} className="manual-download-note manual-download-reason">
               {r}

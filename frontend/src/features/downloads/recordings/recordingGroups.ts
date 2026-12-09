@@ -96,10 +96,14 @@ export function entryCount(entries: readonly NewEntry[]): number {
   return entries.reduce((n, e) => n + e.count, 0)
 }
 
+export const selectableEntries = (entries: readonly NewEntry[]) =>
+  entries.filter((e) => !e.playlist && !e.item.unsupported)
+
 // Every selectable row on screen, in on-screen order.
+// A row auto declared unsupported has no box to tick, so no selection or select-all reaches it.
 export function selectableRefs(groups: readonly NewGroup[]): string[] {
   return groups.flatMap((g) =>
-    g.sections.flatMap((s) => s.entries.filter((e) => !e.playlist).map((e) => e.item.ref)),
+    g.sections.flatMap((s) => selectableEntries(s.entries).map((e) => e.item.ref)),
   )
 }
 
