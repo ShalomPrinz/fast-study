@@ -73,8 +73,9 @@ is a live constraint on every new top-level module: `backend/` owns `course`, `p
 
 Freezing moves `__file__` inside the bundle, so **every read-only file that ships with the code
 resolves through `resource_path()`** (`backend/services/resources.py`), never a `__file__` walk —
-`assets/` and `credentials.json`. Binaries are not among them: they resolve through `lib/tools/` off
-`FASTSTUDY_BIN_DIR`, which freezing does not affect.
+`assets/` and `credentials.json` (the one exception is `lib/materials`' `materials.json`, which reads
+`sys._MEIPASS` itself; the spec ships it at the bundle root). Binaries are not among them: they resolve
+through `lib/tools/` off `FASTSTUDY_BIN_DIR`, which freezing does not affect.
 
 ## Docs
 

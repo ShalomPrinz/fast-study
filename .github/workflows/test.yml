@@ -179,13 +179,17 @@ jobs:
         run: uv sync --extra test && uv run pytest tests/ -q
         working-directory: lib/sentry/py
 
+      - name: Run materials (py) tests
+        run: uv sync --extra test && uv run pytest tests/ -q
+        working-directory: lib/materials/py
+
       # Both JS halves are npm workspaces of the repo root ("lib/*/js"), so one root install covers
       # them. --workspaces without --if-present on purpose: a new lib/*/js with no test script
       # should fail here rather than pass by being skipped.
       - name: Install JS workspace dependencies
         run: npm ci
 
-      - name: Run runtime, tools and sentry (js) tests
+      - name: Run runtime, tools, sentry and materials (js) tests
         run: npm test --workspaces
 
       # The harness's own logic, no stack: its tests import only node: builtins and harness files.

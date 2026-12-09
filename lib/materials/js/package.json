@@ -1,0 +1,17 @@
+{
+  "name": "@faststudy/materials",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./materials.js",
+    "./materials.json": "./materials.json"
+  },
+  "files": [
+    "materials.js",
+    "materials.json"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

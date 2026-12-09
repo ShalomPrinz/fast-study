@@ -14,6 +14,7 @@ dependencies = [
     "faststudy-runtime",
     "faststudy-logging",
     "faststudy-tools",
+    "faststudy-materials",
     "sentry-sdk[fastapi]>=2",
     "faststudy-sentry",
     "pypdfium2>=4",
@@ -25,6 +26,7 @@ dependencies = [
 faststudy-runtime = { path = "../lib/runtime/py", editable = true }
 faststudy-logging = { path = "../lib/logging/py", editable = true }
 faststudy-tools = { path = "../lib/tools/py", editable = true }
+faststudy-materials = { path = "../lib/materials/py", editable = true }
 faststudy-sentry = { path = "../lib/sentry/py", editable = true }
 
 [project.optional-dependencies]
