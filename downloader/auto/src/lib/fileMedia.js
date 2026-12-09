@@ -1,3 +1,5 @@
+import { MATERIAL_EXTS, MATERIAL_MIME } from '@faststudy/materials';
+
 // What a filename says the file is. Shared by every probe that ends up holding a name —
 // one table, so a Drive link and a plain URL can never disagree about what a .mp4 is.
 
@@ -73,4 +75,28 @@ export function filenameFromDisposition(header) {
   const plain = /filename\s*=\s*"([^"]+)"|filename\s*=\s*([^;]+)/i.exec(header);
   const name = (plain?.[1] ?? plain?.[2] ?? '').trim();
   return NAMED_FILE.test(name) ? name : null;
+}
+
+const MATERIAL_EXT_SET = new Set(MATERIAL_EXTS);
+
+/**
+ * Why a Moodle file cannot land as a material, or null when it can. The extension decides; the
+ * mimetype stands in only when there is no filename at all.
+ * @param {string|null|undefined} filename
+ * @param {string|null|undefined} mimetype
+ * @returns {{code:string, params:{file:string, ext:string}}|null}
+ */
+export function materialTypeRefusal(filename, mimetype) {
+  const file = String(filename ?? '');
+  if (!file) {
+    const mime = String(mimetype ?? '').toLowerCase();
+    if (Object.values(MATERIAL_MIME).includes(mime)) return null;
+    return { code: 'material_extension_missing', params: { file, ext: '' } };
+  }
+  const dot = file.lastIndexOf('.');
+  const ext = dot > 0 ? file.slice(dot + 1).toLowerCase() : '';
+  if (!ext) return { code: 'material_extension_missing', params: { file, ext } };
+  return MATERIAL_EXT_SET.has(ext)
+    ? null
+    : { code: 'material_type_unsupported', params: { file, ext } };
 }

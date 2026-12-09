@@ -65,6 +65,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { moodleGate, MoodleBusyError, WAIT_HEADER } from '../moodle/gate.js';
 import { fileById } from '../moodle/files.js';
+import { materialTypeRefusal } from '../lib/fileMedia.js';
 import { biuVideoUrl } from '../extractors/BiuVideoExtractor.js';
 
 // Strategies whose row type is only knowable from a download-time probe — the WS payload names
@@ -94,16 +95,25 @@ function resolvedMediaOf(recording) {
   return media ?? 'unsupported';
 }
 
+// A material file whose type the database would refuse: the row stays listed but is never downloaded.
+// Assignment files take another route and are not gated.
+function unsupportedOf(recording) {
+  if (recording.strategy !== 'moodle-file' || recording.assignment) return null;
+  return materialTypeRefusal(recording.filename, recording.mimetype);
+}
+
 // Mechanism-agnostic item; the mechanism hides inside the opaque `ref`. An unexpanded playlist
 // (pageUrl, no url) is expandable. Field meanings in docs/BROWSING.md.
-function toItem(recording) {
+export function toItem(recording) {
   const resolvedMedia = resolvedMediaOf(recording);
+  const unsupported = unsupportedOf(recording);
   return {
     ref: encodeRef(recording),
     title: recording.title,
     kind: recording.kind,
     media: mediaOf(recording),
     ...(resolvedMedia ? { resolvedMedia } : {}),
+    ...(unsupported ? { unsupported } : {}),
     likelyRecording: recording.likelyRecording !== false,
     moodle: reachesMoodle(recording),
     expandable: recording.strategy === 'youtube-playlist' && !recording.url,
@@ -758,6 +768,13 @@ async function resolveItem(req, res, signal) {
   // moodle-file needs no browser either: the ref carries the Moodle fileurl, and the WS
   // token (query-string auth for pluginfile) makes it a plain fetch for server/.
   if (recording.strategy === 'moodle-file') {
+    const refusal = unsupportedOf(recording);
+    if (refusal)
+      throw new UnsupportedError(
+        refusal.code,
+        refusal.params,
+        `${refusal.params.file}: type not supported`,
+      );
     const found = siteOr(res, recording.fileurl);
     if (!found) return;
     const { auth } = found;

@@ -52,7 +52,9 @@ grey in place as unsupported.
 
 `MoodleFileExtractor` claims every `resource` file by mimetype/name alone, except `video/*` (too large for a material) audio (`audio/*` or an audio extension, `isAudioFile`) and HTML (`text/html`, indistinguishable from a block page at preflight). A mimetype
 is exact, and the errors aren't symmetric: a listed grade sheet costs one ignored row, a missed
-slide deck costs the material. The resolved target carries the original `filename`, which `server/` hands to the database for the disk extension.
+slide deck costs the material.
+
+A material's type is then decided by its filename's extension against `@faststudy/materials`' `MATERIAL_EXTS` (mimetype is not consulted: the ref carries no mimetype). An unsupported or extensionless one is still listed but carries `unsupported` (below) and `/resolve` refuses it `422`, so it is never fetched. Assignment files are not gated. The resolved target carries the original `filename`, which `server/` hands to the database for the disk extension.
 
 ## Assignment files
 
@@ -78,6 +80,7 @@ The frontend never sees the mechanism. `/list` and `/list/expand` return
 - `resolvedMedia` — what a row was probed as this session (`'video'` or
   `'unsupported'`), read off the probe cache so it survives a re-list; absent when never probed. A
   resolved row keeps its original `media` rather than moving segments.
+- `unsupported` — `{ code, params:{ file, ext } }`, only on a `material` row whose file type cannot land: `material_type_unsupported` (extension not in `MATERIAL_EXTS`) or `material_extension_missing` (`ext:''`). The row is visible but never downloaded; `/resolve` answers the same code as `422 {status:'unsupported'}`.
 - `origin`, `assignment`, `filename` — only on an assignment file (`media:'assignment'`, `origin:'assign'`): the
   assignment's title verbatim and the file's original name; `title` is `"<assignment> — <filename>"` and `kind` is
   not meaningful. See § Assignment files.

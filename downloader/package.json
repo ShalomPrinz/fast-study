@@ -10,6 +10,7 @@
     "@sentry/bundler-plugins": "$@sentry/bundler-plugins"
   },
   "dependencies": {
+    "@faststudy/materials": "file:../lib/materials/js",
     "@faststudy/runtime": "file:../lib/runtime/js",
     "@faststudy/sentry": "file:../lib/sentry/js",
     "@faststudy/tools": "file:../lib/tools/js",

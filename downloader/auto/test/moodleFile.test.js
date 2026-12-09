@@ -87,7 +87,12 @@ function stubMoodle(t, base) {
 test('a Moodle file resolves to a path on auto, and streams through it whole or ranged', async (t) => {
   const base = await serve(t);
   const { asked, local } = stubMoodle(t, base);
-  const ref = encodeRef({ strategy: 'moodle-file', fileurl: FILEURL, kind: 'lecture' });
+  const ref = encodeRef({
+    strategy: 'moodle-file',
+    fileurl: FILEURL,
+    filename: 'notes.pdf',
+    kind: 'lecture',
+  });
   const resolved = await local(`${base}/resolve`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -119,6 +124,27 @@ test('a Moodle file resolves to a path on auto, and streams through it whole or 
   assert.equal(part.headers.get('content-range'), `bytes 5-${PDF.length - 1}/${PDF.length}`);
   assert.deepEqual(Buffer.from(await part.arrayBuffer()), PDF.subarray(5));
   assert.equal(asked.at(-1).range, 'bytes=5-');
+});
+
+test('a material of an unsupported type is refused 422 with its code and never fetched', async (t) => {
+  const base = await serve(t);
+  const { asked, local } = stubMoodle(t, base);
+  const ref = encodeRef({
+    strategy: 'moodle-file',
+    fileurl: FILEURL.replace('notes.pdf', 'notes.zip'),
+    filename: 'notes.zip',
+    kind: 'lecture',
+  });
+  const res = await local(`${base}/resolve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ref, course: 'C', name: 'L1', kind: 'lecture' }),
+  });
+  assert.equal(res.status, 422);
+  const body = await res.json();
+  assert.equal(body.code, 'material_type_unsupported');
+  assert.deepEqual(body.params, { file: 'notes.zip', ext: 'zip' });
+  assert.equal(asked.length, 0);
 });
 
 test('a resolved Moodle material target carries the original filename', async (t) => {
@@ -155,7 +181,12 @@ test('a frontend /resolve is refused 429 moodle_busy while the lock is held; a w
   await moodleGate.run({}, async () => {
     lease = await moodleGate.hold();
   });
-  const ref = encodeRef({ strategy: 'moodle-file', fileurl: FILEURL, kind: 'lecture' });
+  const ref = encodeRef({
+    strategy: 'moodle-file',
+    fileurl: FILEURL,
+    filename: 'notes.pdf',
+    kind: 'lecture',
+  });
   const post = (headers = {}) =>
     local(`${base}/resolve`, {
       method: 'POST',
@@ -290,10 +321,11 @@ test('two materials with different fileurls in one lecture each stream their own
     });
   });
   const got = [];
-  for (const file of ['a.pptx', 'b.zip']) {
+  for (const file of ['a.pptx', 'b.docx']) {
     const ref = encodeRef({
       strategy: 'moodle-file',
       fileurl: `${SITE}/webservice/pluginfile.php/9/mod_resource/content/1/${file}`,
+      filename: file,
       kind: 'lecture',
     });
     const res = await local(`${base}/resolve`, {
@@ -330,6 +362,7 @@ test('a caller that hangs up during the upstream open aborts the Moodle fetch', 
   const ref = encodeRef({
     strategy: 'moodle-file',
     fileurl: `${SITE}/webservice/pluginfile.php/9/mod_resource/content/1/hangup.pdf`,
+    filename: 'hangup.pdf',
     kind: 'lecture',
   });
   const res = await local(`${base}/resolve`, {
@@ -354,7 +387,12 @@ const envelopeOf = (res) => JSON.parse(decodeURIComponent(res.headers.get(ERROR_
 test('a refusal on /moodle/file carries its envelope in X-FastStudy-Error, equal to the body', async (t) => {
   const base = await serve(t);
   stubMoodle(t, base);
-  const ref = encodeRef({ strategy: 'moodle-file', fileurl: FILEURL, kind: 'lecture' });
+  const ref = encodeRef({
+    strategy: 'moodle-file',
+    fileurl: FILEURL,
+    filename: 'notes.pdf',
+    kind: 'lecture',
+  });
   const resolved = await realFetch(`${base}/resolve`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

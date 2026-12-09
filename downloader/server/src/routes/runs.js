@@ -13,6 +13,13 @@ function targetError(target) {
     return invalidRequest('name', 'each target needs a name with a legal character');
   if (target.moodle !== undefined && typeof target.moodle !== 'boolean')
     return invalidRequest('moodle', 'moodle must be a boolean');
+  const { unsupported } = target;
+  if (
+    unsupported !== undefined &&
+    (typeof unsupported?.code !== 'string' ||
+      (unsupported.params !== undefined && typeof unsupported.params !== 'object'))
+  )
+    return invalidRequest('unsupported', 'unsupported must be {code, params}');
   return validateKind(target.kind);
 }
 

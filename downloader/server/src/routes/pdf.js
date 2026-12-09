@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { MATERIAL_MIME_DOTTED } from '@faststudy/materials';
 import { Router } from 'express';
 import express from 'express';
 import { ensureCourse, uploadPdf } from '../services/database.js';
@@ -8,30 +9,12 @@ import { folderTarget, writeIntoFolder } from '../generalFolder.js';
 
 const router = Router();
 
-// The material types the backend accepts (backend/pipeline/material_types.py), with the content type
-// the database is sent; it picks the disk extension from `filename`, not from this.
-export const FILE_TYPES = {
-  '.pdf': 'application/pdf',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.heic': 'image/heic',
-  '.heif': 'image/heif',
-  '.txt': 'text/plain',
-  '.md': 'text/markdown',
-  '.csv': 'text/csv',
-  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-};
-
 // `?filename=` of /upload-file → `{filename, ext, stem}` or `{body}` (the 400 to send).
 export function parseFilename(raw) {
   const filename = typeof raw === 'string' ? raw.trim() : '';
   if (!filename) return { body: invalidRequest('filename', 'filename is required') };
   const ext = path.extname(filename).toLowerCase();
-  if (!Object.hasOwn(FILE_TYPES, ext))
+  if (!Object.hasOwn(MATERIAL_MIME_DOTTED, ext))
     return { body: invalidRequest('filename', `unsupported file type: ${ext || filename}`) };
   return { filename, ext, stem: filename.slice(0, -ext.length) };
 }
@@ -94,7 +77,12 @@ async function receive(req, res, file) {
 }
 
 const rawBody = express.raw({ type: '*/*', limit: '1gb' });
-const PDF = { ext: '.pdf', filename: null, contentType: FILE_TYPES['.pdf'], label: 'PDF' };
+const PDF = {
+  ext: '.pdf',
+  filename: null,
+  contentType: MATERIAL_MIME_DOTTED['.pdf'],
+  label: 'PDF',
+};
 
 // The extension's service worker fetches the PDF itself (its session cookies authenticate) and streams
 // the raw bytes here; express.raw collects them into a Buffer.
@@ -106,7 +94,13 @@ router.post('/upload-file', rawBody, (req, res) => {
   const parsed = parseFilename(req.query.filename);
   if (parsed.body) return res.status(400).json(parsed.body);
   const { filename, ext, stem } = parsed;
-  return receive(req, res, { ext, filename, stem, contentType: FILE_TYPES[ext], label: 'File' });
+  return receive(req, res, {
+    ext,
+    filename,
+    stem,
+    contentType: MATERIAL_MIME_DOTTED[ext],
+    label: 'File',
+  });
 });
 
 export default router;

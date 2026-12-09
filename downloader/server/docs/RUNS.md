@@ -71,15 +71,15 @@ serially. It differs from a section run in two rules:
 
 ## Dispositions
 
-Each target is `{ ref, name, kind, media, disposition, moodle?, code? }` — `moodle` as submitted,
-`code` only `site_captcha_timeout` (below) or `moodle_upstream_error`:
+Each target is `{ ref, name, kind, media, disposition, moodle?, code?, params? }` — `moodle` as submitted,
+`code` only `site_captcha_timeout` (below), `moodle_upstream_error`, or an `unsupported` row's auto code (with `params`):
 
 | disposition    | meaning                                                                    |
 | -------------- | -------------------------------------------------------------------------- |
 | `pending`      | the queue hasn't reached it yet                                            |
 | `skipped`      | the caller decided it was already on disk (below)                          |
 | `queued`       | triggered; jobs exist, and its outcome is read later off the tree and jobs |
-| `unsupported`  | auto 422'd — the source genuinely can't be handled                         |
+| `unsupported`  | auto 422'd, or the submitted target carried `unsupported: {code, params}` (a material type the app can't store) and was never sent |
 | `queue-failed` | anything else failed while triggering it                                   |
 
 `queued` is the only disposition whose outcome is still open, and the run never derives one: "did
@@ -95,7 +95,7 @@ The driver maps `downloadItem`'s status (the same function `POST /download-item`
 - **2xx** → `queued`, continue.
 - **401** → `status:'reconnect'`, stop — the Moodle session is gone and every remaining row would fail.
 - **409** → `status:'paused'` at this index (below).
-- **422** → `unsupported`, continue — one row's verdict, not the run's.
+- **422** → `unsupported`, continue — one row's verdict, not the run's; auto's `code`/`params` are recorded on the row.
 - **anything else** (500, 502, auto unreachable) → `queue-failed`, continue.
 
 **A Moodle 5xx marks its row only.** A row answered `503 moodle_upstream_error` (the 5xx outlasted

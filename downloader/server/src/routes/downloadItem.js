@@ -38,6 +38,12 @@ export function reresolveFailure(status, body) {
     return { error: 'reconnect Moodle', code: 'recapture_reconnect_required', params: {} };
   if (status === 409)
     return { error: 'passcode needed', code: 'recapture_passcode_required', params: {} };
+  if (status === 422 && MATERIAL_REFUSALS.has(body?.code))
+    return {
+      error: body.message ?? body.error ?? 'type not supported',
+      code: body.code,
+      params: body.params ?? {},
+    };
   if (status === 422)
     return {
       error: `source unsupported${body?.message ? `: ${body.message}` : ''}`,
@@ -54,6 +60,7 @@ export function reresolveFailure(status, body) {
   return recaptureFailed(body?.error ?? `HTTP ${status || 'network'}`);
 }
 
+const MATERIAL_REFUSALS = new Set(['material_type_unsupported', 'material_extension_missing']);
 const SITE_REFUSALS = new Set(['site_blocked', 'site_captcha_timeout', 'moodle_upstream_error']);
 
 function recaptureFailed(detail) {
