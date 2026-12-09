@@ -1,3 +1,5 @@
+import logging
+import os
 from pathlib import Path
 
 from .crud import check_not_reserved
@@ -12,6 +14,8 @@ from .paths import (
 )
 
 MAX_FILENAME_LEN = 255
+
+log = logging.getLogger("db")
 
 
 def _indexed_materials(d: Path) -> list[tuple[int, str]]:
@@ -128,6 +132,38 @@ def write_material(
         meta[name] = entry
     if entry or stale is not None:
         write_meta(d, meta)
+    return name
+
+
+def place_material(
+    course: str, lecture: str, kind: str, staged: Path, filename: str
+) -> str:
+    """Rename a finished temp file in the lecture dir into the next free material slot, record its display filename, return its name; a failed sidecar write puts the temp back and raises."""
+
+    d = lecture_dir(course, lecture, kind)
+    filename = _clean_filename(filename)
+    ext = _disk_ext(filename)
+    # No await between scan and rename, like write_material: that is the lock-free allocation.
+    name = material_name(max((i for i, _ in _indexed_materials(d)), default=0) + 1, ext)
+    meta = read_meta(d)
+    os.replace(staged, d / name)
+    stale = meta.pop(name, None)
+    if filename:
+        meta[name] = {"filename": filename[:MAX_FILENAME_LEN]}
+    if filename or stale is not None:
+        try:
+            # Strict: the filename is the import's whole point, so losing it undoes the import rather than half-landing it.
+            write_meta(d, meta, strict=True)
+        except BaseException:
+            try:
+                os.replace(d / name, staged)
+            except OSError:
+                # Cannot undo: the material stays in its slot, its sidecar entry may be missing or stale.
+                log.error(
+                    "material import: could not undo the slot after a sidecar failure"
+                )
+                return name
+            raise
     return name
 
 

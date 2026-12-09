@@ -25,8 +25,8 @@ class ImportCancelled(Exception):
     """The caller went away mid-copy; the temp file is already gone."""
 
 
-def check_source(raw, mode) -> Path:
-    """Validate the request's mode and path and return the resolved source file; reads nothing."""
+def check_path(raw, mode, ext: str | None = None) -> Path:
+    """Validate the request's mode and path and return the resolved source file; `ext` (e.g. ".mp4") is required of the given name and its target, checked before readability; reads nothing."""
 
     if mode not in MODES:
         raise CodedValueError(
@@ -48,15 +48,21 @@ def check_source(raw, mode) -> Path:
         raise CodedValueError(
             f"{name} is not a file", "import_source_not_a_file", file=name
         )
-    if src.suffix.lower() != ".mp4" or Path(raw).suffix.lower() != ".mp4":
+    if ext and (src.suffix.lower() != ext or Path(raw).suffix.lower() != ext):
         raise CodedValueError(
-            f"{name} is not an .mp4 file", "import_source_not_mp4", file=name
+            f"{name} is not an {ext} file", "import_source_not_mp4", file=name
         )
     if not os.access(src, os.R_OK):
         raise CodedValueError(
             f"{name} cannot be read", "import_source_unreadable", file=name
         )
     return src
+
+
+def check_source(raw, mode) -> Path:
+    """check_path with the video's .mp4 rule."""
+
+    return check_path(raw, mode, ".mp4")
 
 
 def prepare_import(

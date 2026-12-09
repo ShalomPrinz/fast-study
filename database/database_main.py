@@ -22,6 +22,7 @@ from fs import (
     assignments,
     crud,
     figures,
+    material_import,
     materials,
     merged,
     overview,
@@ -516,6 +517,31 @@ async def post_material(
     except Exception as e:
         # The name is allocated inside the failing write, so only the OS detail is knowable here.
         return _failure(e, 400, "file_write_failed")
+
+
+@app.post("/courses/{course}/lectures/{lecture}/materials/import")
+async def import_material(
+    course: str, lecture: str, request: Request, kind: str = Query("lecture")
+):
+    """Copy or move a local material file (body {path, mode}) in as the lecture's next material, keeping its original filename; returns {name}."""
+
+    try:
+        body = await request.json()
+        if not isinstance(body, dict):
+            raise CodedValueError(
+                "body must be a JSON object",
+                "bad_request_body",
+                detail="body must be a JSON object",
+            )
+        # Staged off the loop (a macOS privacy prompt can hang a stat); the slot claim and sidecar write stay on it, the single async writer.
+        st = await run_in_threadpool(
+            material_import.stage, course, lecture, kind, body["path"], body["mode"]
+        )
+        name = material_import.commit(course, lecture, kind, st)
+        broadcast_notify("tree")
+        return JSONResponse({"name": name})
+    except Exception as e:
+        return _failure(e, 400, "material_import_failed")
 
 
 @app.patch("/courses/{course}/lectures/{lecture}/materials/{name}")
