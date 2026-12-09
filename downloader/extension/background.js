@@ -78,6 +78,32 @@ chrome.webRequest.onSendHeaders.addListener(
   ['requestHeaders', 'extraHeaders'],
 );
 
+// A tab opened on a PDF whose URL has no `.pdf` (Google's viewer, a download script): the main-frame
+// response's Content-Type is the only signal, since Chrome's PDF viewer page can't be scripted.
+const noHash = (url) => url.split('#')[0];
+let pdfWrites = Promise.resolve();
+
+chrome.webRequest.onHeadersReceived.addListener(
+  (details) => {
+    const header = (n) =>
+      details.responseHeaders?.find((h) => h.name.toLowerCase() === n)?.value ?? null;
+    if (!/^application\/pdf\b/i.test(header('content-type') ?? '')) return;
+    const entry = {
+      url: noHash(details.url),
+      name: dispositionName(header('content-disposition')),
+    };
+    pdfWrites = pdfWrites
+      .then(async () => {
+        const { pdfPages = [] } = await chrome.storage.local.get('pdfPages');
+        const next = [entry, ...pdfPages.filter((e) => e.url !== entry.url)].slice(0, MAX_ENTRIES);
+        await chrome.storage.local.set({ pdfPages: next });
+      })
+      .catch(() => {});
+  },
+  { urls: ['<all_urls>'], types: ['main_frame'] },
+  ['responseHeaders'],
+);
+
 // A browser start is when an app update has most likely refreshed this folder underneath us.
 chrome.runtime.onStartup.addListener(() => {
   askBridge()
