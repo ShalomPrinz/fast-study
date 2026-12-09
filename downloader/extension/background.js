@@ -288,8 +288,7 @@ const interruptedSwept = (async () => {
 // ── Right-click menu: send a linked file ──
 
 const MENU_ID = 'send-file';
-// A copy of backend/pipeline/material_types.py (also downloader/server/src/routes/pdf.js's FILE_TYPES);
-// and database/fs/material_import.py's ALLOWED_EXTS; change all four together.
+// A copy of the extensions in lib/materials/js/materials.json; lib/materials' drift test keeps them in step.
 const FILE_TYPES = [
   'pdf',
   'png',
