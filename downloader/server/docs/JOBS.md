@@ -23,6 +23,9 @@ would find nothing. `createJob` runs synchronously in the route, before any awai
 `done` means the file reached the **database** (or, for a `dest:'folder'` job, the general folder
 — [DOWNLOAD.md](DOWNLOAD.md)), not that the child exited 0 — in between the bytes
 sit in a private temp dir nobody else can see, and a failed upload is an `error` like any other.
+A streamed curl job ([DOWNLOAD.md](DOWNLOAD.md#curl-streams-into-the-database-no-temp-file)) has no temp dir
+(an auto target: only its header files) and no copy phase: it is `running` until curl exits 0 and is `storing` (not restartable) only for the database's
+final rename; any other end aborts the PUT.
 First terminal call wins, so a spawn failure (which fires both `error` and `close`) keeps the
 informative reason. `message` carries the child's stderr tail, the upload's error, or the thrown
 message, and `code`/`params` carry the same failure in machine form (below).
@@ -95,6 +98,8 @@ re-resolve. The re-resolve waits its turn at auto's Moodle lock rather than bein
 ([DOWNLOAD.md](DOWNLOAD.md)), in either order. The re-resolved input runs with `fromCache:false` and no
 closure, so a second auth failure lands in "otherwise"; `rerun` rides through both, so a second cut
 short fails. At most three runs (`recovery`): the first, the re-run and the re-resolved one, in either order.
+A streamed run's failure is retried separately (`retries`, up to `STREAM_RETRY.max`, never for an auto stream, which keeps its one `rerun`; [DOWNLOAD.md](DOWNLOAD.md#curl-streams-into-the-database-no-temp-file)).
+The runner's options: `reresolve` is the silent-recovery closure, `reresolved` marks a run that follows it, `save` replaces the upload, `source` is a row's ref or a material's identity.
 
 ## Events
 
@@ -162,7 +167,7 @@ On a clean exit the runner posts `{operation, file_size_bytes, duration_seconds}
 
 - `operation` is per tool (`curl`, `yt-dlp`, and `fetch` as `download:material`, assignment files included): a curl-replayed in-site `.mp4` and a yt-dlp fetch have very different
   throughput curves, and one merged regression makes both estimates worse.
-- `duration_seconds` is wall-clock first byte on disk → exit, the first byte seen by an `fs.watch` on the temp dir (opened before the spawn, closed at first byte and on every exit, since Windows locks a watched dir against its removal). A wait in auto's gate or a proxy queue is not charged, and neither is a pre-spawn `cookies.txt`. A clean exit with no byte seen sends nothing; a sample floors at 1 ms (the backend rejects a zero). `startedAt` (the bar's clock) stays the spawn. The upload is a separate concern.
+- `duration_seconds` is wall-clock first byte on disk → exit (a streamed curl: the first byte through the pipe), the first byte seen by an `fs.watch` on the temp dir (opened before the spawn, closed at first byte and on every exit, since Windows locks a watched dir against its removal). A wait in auto's gate or a proxy queue is not charged, and neither is a pre-spawn `cookies.txt`. A clean exit with no byte seen sends nothing; a sample floors at 1 ms (the backend rejects a zero). `startedAt` (the bar's clock) stays the spawn. The upload is a separate concern.
 - `file_size_bytes` is the bytes measured on disk, falling back to the probed size. The backend
   rejects a non-positive size, so a job with neither sends nothing.
 - A non-zero exit or a cancel sends nothing — a truncated download is not a valid sample. Fire-and-forget and

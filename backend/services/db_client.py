@@ -2,6 +2,7 @@
 goes through here so the layout under DATA_ROOT is owned by `database/` alone."""
 
 import os
+from pathlib import Path
 from urllib.parse import quote
 
 import requests
@@ -15,6 +16,9 @@ DATABASE_URL = os.environ.get("DATABASE_URL", "http://localhost:8001")
 _session = requests.Session()
 if _secret := runtime.secret():
     _session.headers["X-FastStudy-Secret"] = _secret
+
+
+_CHUNK = 1024 * 1024
 
 
 class DbClientError(CodedError):
@@ -97,6 +101,75 @@ def get_file_bytes(course: str, lecture: str, kind: str, filename: str) -> bytes
         )
     _raise_for_status(r)
     return r.content
+
+
+def download_file(
+    course: str, lecture: str, kind: str, filename: str, dest: Path
+) -> int:
+    """Stream one file into `dest` in chunks, never holding it whole in memory; returns its size.
+    Raises like get_file_bytes when absent, and leaves no partial `dest` on any failure."""
+
+    r = _request(
+        "GET",
+        _file_url(course, lecture, filename),
+        params={"kind": kind},
+        stream=True,
+    )
+    try:
+        if r.status_code == 404 and _peer_code(r) in (None, "file_not_found"):
+            raise DbClientError(
+                f"{filename} not found for {course}/{lecture}",
+                "file_not_found",
+                file=filename,
+                course=course,
+                lecture=lecture,
+            )
+        _raise_for_status(r)
+        try:
+            with open(dest, "wb") as f:
+                for chunk in r.iter_content(_CHUNK):
+                    f.write(chunk)
+        except requests.RequestException as e:
+            dest.unlink(missing_ok=True)
+            raise DbClientError(str(e), "storage_error", detail=str(e)) from e
+        except BaseException:
+            dest.unlink(missing_ok=True)
+            raise
+        return dest.stat().st_size
+    finally:
+        r.close()
+
+
+def upload_file(course: str, lecture: str, kind: str, filename: str, src: Path) -> None:
+    """Stream `src` to the lecture dir as the request body (chunked from disk, never read whole).
+    Neutral write like put_file_bytes."""
+
+    with open(src, "rb") as f:
+        r = _request(
+            "PUT", _file_url(course, lecture, filename), params={"kind": kind}, data=f
+        )
+    _raise_for_status(r)
+
+
+def get_video_path(course: str, lecture: str, kind: str) -> Path:
+    """Absolute path of the stored video.mp4, for a reader that opens it in place (ffmpeg) rather
+    than copying it. Raises like get_file_bytes when it is absent."""
+
+    r = _request(
+        "GET",
+        f"{DATABASE_URL}/courses/{_q(course)}/lectures/{_q(lecture)}/video/path",
+        params={"kind": kind},
+    )
+    if r.status_code == 404 and _peer_code(r) in (None, "file_not_found"):
+        raise DbClientError(
+            f"video.mp4 not found for {course}/{lecture}",
+            "file_not_found",
+            file="video.mp4",
+            course=course,
+            lecture=lecture,
+        )
+    _raise_for_status(r)
+    return Path(r.json()["path"])
 
 
 def put_file_bytes(

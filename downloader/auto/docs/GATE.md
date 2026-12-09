@@ -87,6 +87,11 @@ random id. These kinds land there:
   (BIU's object storage) is not Moodle traffic and stays a plain `curl` target with no headers
   ([MOODLE.md](MOODLE.md#videostream)).
 
+Every non-2xx `GET` answer of ours (429 busy, 401 unknown id or reconnect, 503 walls, `site_unreachable`,
+`moodle_upstream_error`, the 500 backstop) also carries its `{error, code, params}` body, URL-encoded
+JSON, in `X-FastStudy-Error`, so `curl --fail` (no body written) still yields it in the dump-header
+file. Not carried: a failure after the first byte (the stream is cut, which curl reports as a short read), `requireSecret`'s 401, `HEAD`'s bare 401, and a plain Moodle upstream 404/403/416 passed through with Moodle's body.
+
 `GET` streams the file under the lock with `Range` passed through; an HTML answer where a file was
 due is `503 site_blocked`. `HEAD` answers from the size the resolve learned (the preflight's
 `Content-Range`, the link probe's answer) with no Moodle call. An unknown id

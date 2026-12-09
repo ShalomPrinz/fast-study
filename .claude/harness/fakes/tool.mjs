@@ -1,7 +1,5 @@
-// The fake `curl` and `yt-dlp`, reached through PATH (a dev run resolves both by bare name).
-// A download writes the fixture matching the URL into the job's temp dir in slices, so the real
-// job, its progress and its SSE stream run on real growing bytes; a file auto streams is fetched
-// for real. A URL path is the switch for a failure: /gone/ is a 404, /deny/ a 403, /die/ a drop.
+// The fake `curl` and `yt-dlp`, reached through PATH: each writes the fixture its URL names in slices, so real jobs see growing bytes.
+// Failure switches and stdout output are in docs/FAKES.md and docs/FAILURES.md.
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -27,13 +25,15 @@ function fail(kind) {
 }
 
 async function download(outputName) {
+  const toStdout = outputName === '-';
   const name = (outputName ?? 'video.mp4').replace('%(ext)s', 'mp4');
-  if (tool === 'curl' && onAuto(url)) return fetchThroughAuto(name);
+  if (tool === 'curl' && onAuto(url)) return fetchThroughAuto(name, toStdout);
   if (url.includes('/gone/')) fail(404);
   if (url.includes('/deny/')) fail(403);
   // Speed and the one-time drop are the fake site's live settings, changed through its /control.
   const { downloadMs, die } = await toolSettings();
-  await writeSlices(name, fs.readFileSync(fixtureFor(url, FIXTURES)), downloadMs, die);
+  const body = fs.readFileSync(fixtureFor(url, FIXTURES));
+  await writeSlices(name, body, downloadMs, die || url.includes('/cut/'), toStdout);
 }
 
 async function toolSettings() {
@@ -43,7 +43,7 @@ async function toolSettings() {
 
 // A file auto streams hides the site URL behind an id, so curl's fetch is real: auto asks the fake
 // site, which plants the /deny/ and /die/ faults, and the answer lands as curl would leave it.
-async function fetchThroughAuto(name) {
+async function fetchThroughAuto(name, toStdout) {
   let response;
   try {
     response = await fetch(url, {
@@ -55,29 +55,36 @@ async function fetchThroughAuto(name) {
   }
   const dump = valueAfter(args, '--dump-header', '-D');
   if (dump) fs.writeFileSync(dump, headerDump(response.status, [...response.headers]));
+  // --fail: a refusal leaves no body, curl exits 22 and names the status.
+  if (!response.ok && args.includes('--fail')) {
+    process.stderr.write(`curl: (22) The requested URL returned error: ${response.status}\n`);
+    process.exit(22);
+  }
   let body;
   try {
     body = Buffer.from(await response.arrayBuffer());
   } catch {
     fail('drop');
   }
-  // No --fail on auto's files: a refusal's body lands as the output, its status in the dump.
   const { downloadMs } = await toolSettings();
-  await writeSlices(name, body, downloadMs, false);
+  await writeSlices(name, body, downloadMs, false, toStdout);
 }
 
-async function writeSlices(name, source, downloadMs, die) {
-  const target = path.resolve(process.cwd(), name);
-  const handle = fs.openSync(target, 'w');
+async function writeSlices(name, source, downloadMs, die, toStdout) {
+  const handle = toStdout ? null : fs.openSync(path.resolve(process.cwd(), name), 'w');
+  const emit = (chunk) =>
+    toStdout
+      ? new Promise((resolve) => process.stdout.write(chunk, resolve))
+      : fs.writeSync(handle, chunk);
   try {
     const slice = Math.ceil(source.length / SLICES);
     for (let at = 0; at < source.length; at += slice) {
       if (die && at >= source.length / 2) fail('drop');
-      fs.writeSync(handle, source.subarray(at, Math.min(at + slice, source.length)));
+      await emit(source.subarray(at, Math.min(at + slice, source.length)));
       await sleep(downloadMs / SLICES);
     }
   } finally {
-    fs.closeSync(handle);
+    if (handle !== null) fs.closeSync(handle);
   }
 }
 

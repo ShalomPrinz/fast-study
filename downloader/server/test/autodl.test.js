@@ -29,7 +29,8 @@ const { downloadItem, itemAnswer } = await import('../src/routes/downloadItem.js
 const { fetchFile } = await import('../src/downloaders/fetch.js');
 const { listJobs } = await import('../src/jobs.js');
 const { curl } = await import('../src/downloaders/curl.js');
-const { finalStatus, autodlRefusal, readAutodlRefusal } = await import('../src/services/autodl.js');
+const { finalStatus, autodlRefusal, readAutodlRefusal, readAutodlHeaderRefusal } =
+  await import('../src/services/autodl.js');
 const { exitFailure, recovery } = await import('../src/downloaders/runner.js');
 
 const json = (status, body) => (req, res) => {
@@ -300,7 +301,10 @@ test('a job gets at most one cut-short re-run and one re-resolve, in either orde
   // cut short → re-run → 401 → re-resolve → cut short again: the third run ends the job.
   const afterRerun = recovery(start, onAuto, 56, null, false).next;
   const afterResolve = recovery(afterRerun, onAuto, 0, null, true);
-  assert.deepEqual(afterResolve, { step: 'reresolve', next: { rerun: true, reresolved: true } });
+  assert.deepEqual(afterResolve, {
+    step: 'reresolve',
+    next: { rerun: true, reresolved: true, retries: 0 },
+  });
   assert.equal(recovery(afterResolve.next, onAuto, 18, null, false), null);
 
   // 401 → re-resolve → cut short → re-run → 401: no second re-resolve.
@@ -308,6 +312,42 @@ test('a job gets at most one cut-short re-run and one re-resolve, in either orde
   const rerunAfter = recovery(resolved, onAuto, 18, null, false);
   assert.equal(rerunAfter.step, 'rerun');
   assert.equal(recovery(rerunAfter.next, onAuto, 0, null, true), null);
+});
+
+test('a streamed run retries any non-zero exit three times, but re-resolves a cached auth failure first', () => {
+  const url = 'https://cdn.test/v.mp4';
+  const state = { fromCache: false, reresolve: null, rerun: false, streaming: true };
+  for (const exit of [18, 28, 56, 7])
+    assert.equal(recovery(state, url, exit, null, false).step, 'retry');
+  let at = state;
+  for (let n = 1; n <= 3; n++) {
+    const r = recovery(at, url, 56, null, false);
+    assert.equal(r.next.retries, n);
+    at = { ...state, ...r.next, streaming: true };
+  }
+  assert.equal(recovery(at, url, 56, null, false), null, 'budget spent');
+  assert.equal(
+    recovery({ ...state, streaming: false }, url, 56, null, false),
+    null,
+    'file mode: curl flags',
+  );
+  const onAuto = targetUrl('/moodle/file/abc');
+  assert.equal(
+    recovery({ ...state, rerun: true }, onAuto, 7, null, false),
+    null,
+    'auto: no stream retry',
+  );
+  assert.equal(
+    recovery({ ...state, rerun: true }, onAuto, 56, null, false),
+    null,
+    'auto: only the one rerun',
+  );
+  const cached = { ...state, fromCache: true, reresolve: () => {} };
+  assert.equal(recovery(cached, url, 22, null, true).step, 'reresolve');
+  assert.equal(
+    recovery({ ...cached, fromCache: false, reresolved: true }, url, 22, null, true).step,
+    'retry',
+  );
 });
 
 test('a re-run of the fresh-token run still counts as re-resolved', () => {
@@ -329,4 +369,45 @@ test("auto's captchaSolved crosses to the /download-item answer, and is absent o
   assert.deepEqual(solved, { media: 'video', jobIds: ['j'], renames: [], captchaSolved: true });
   const plain = itemAnswer({ media: 'video', targets: [] }, ['j'], []);
   assert.equal('captchaSolved' in plain, false);
+});
+
+test('a streamed auto curl gets --fail, writes the video to stdout and keeps only the header files', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'curl-auto-stream-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const input = { url: targetUrl('/moodle/file/abc'), headers: [] };
+  assert.equal(curl.streams(input), true);
+  const { args } = curl.buildCommand(input, dir, { stream: true });
+  assert.equal(args.includes('--fail'), true);
+  assert.equal(args[args.indexOf('--output') + 1], '-');
+  assert.equal(args.includes('--dump-header'), true);
+  for (const flag of ['--retry', '--retry-all-errors']) assert.equal(args.includes(flag), false);
+  assert.deepEqual(fs.readdirSync(dir), ['request-headers.txt']);
+});
+
+test('a header refusal: the envelope decodes; a missing or malformed header is status-only', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'header-refusal-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dump = (text) => fs.writeFileSync(path.join(dir, 'response-headers.txt'), text);
+  assert.equal(readAutodlHeaderRefusal(path.join(dir, 'nope')), null, 'no dump: another host');
+  dump('HTTP/1.1 200 OK\r\n\r\n');
+  assert.equal(readAutodlHeaderRefusal(dir), null);
+  const env = encodeURIComponent(JSON.stringify(BLOCKED));
+  dump(`HTTP/1.1 503 Service Unavailable\r\nX-FastStudy-Error: ${env}\r\n\r\n`);
+  assert.deepEqual(readAutodlHeaderRefusal(dir), autodlRefusal(503, JSON.stringify(BLOCKED)));
+  dump(
+    `HTTP/1.1 302 Found\r\nLocation: /x\r\n\r\nHTTP/1.1 503 X\r\nx-faststudy-error: ${env}\r\n\r\n`,
+  );
+  assert.equal(readAutodlHeaderRefusal(dir).code, 'site_blocked', 'last of a -L chain, any case');
+  dump('HTTP/1.1 404 Not Found\r\nContent-Type: text/html\r\n\r\n');
+  assert.deepEqual(readAutodlHeaderRefusal(dir), {
+    status: 404,
+    error: 'auto answered HTTP 404',
+    code: null,
+    params: null,
+  });
+  for (const bad of ['%E0%A4%A', encodeURIComponent('not json'), '']) {
+    dump(`HTTP/1.1 401 Unauthorized\r\nX-FastStudy-Error: ${bad}\r\n\r\n`);
+    assert.equal(readAutodlHeaderRefusal(dir).code, null, bad);
+    assert.equal(readAutodlHeaderRefusal(dir).status, 401);
+  }
 });

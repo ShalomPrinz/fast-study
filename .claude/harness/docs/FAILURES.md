@@ -75,11 +75,15 @@ the self-check proves all three are listed):
 - `/gone/` — the site answers 404, so the resolve probe calls the link dead before any download.
 - `/deny/` — probes as a video, then the download fails 403. auto streams a Moodle-host file through
   `/moodle/file/<id>`, which the fake curl fetches for real, so the site plants this on the GET auto
-  makes (a HEAD or `bytes=0-0` probe passes). A proxied capture always counts as cached, so the 403
-  drives the downloader's one silent re-resolve, which fails again "authentication failed" (logged
-  `♻️` in `downloader-server.log`).
+  makes (a HEAD or `bytes=0-0` probe passes); the fake curl exits 22 on it under `--fail`. The 403 is
+  a plain upstream answer `/moodle/file` passes through with the site's body, so no `X-FastStudy-Error`:
+  the dump holds only the status and server takes its status-only branch. A proxied capture always
+  counts as cached, so the 403 drives the downloader's one silent re-resolve, which fails again
+  "authentication failed" (logged `♻️` in `downloader-server.log`).
 - `/die/` — the site drops the download halfway the first time per path, until a reset; the
   downloader's own silent re-fetch (logged `♻️`) succeeds, so the row lands.
+- `/cut/` — the fake curl or yt-dlp drops the transfer halfway every time (curl exit 18, the partial
+  body already written); the site probes it as a video. Not a seeded row and no spec: the downloader's unit tests own the abort on a cut stream.
 
 ## Materials, assignments and Gemini uploads
 

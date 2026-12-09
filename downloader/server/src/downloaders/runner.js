@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { NO_WINDOW } from '@faststudy/tools';
 import {
   registerDownload,
@@ -12,6 +13,7 @@ import {
   formatBytes,
   measureBytes,
 } from '../progress.js';
+import { commitsUpload } from '../streamUpload.js';
 import { recordDownloadTiming } from '../services/timing.js';
 import { onAutodl } from '../services/autodl.js';
 import {
@@ -28,6 +30,7 @@ function makeTempDir() {
 }
 
 function removeTempDir(dir) {
+  if (!dir) return;
   try {
     fs.rmSync(dir, { recursive: true, force: true });
   } catch {}
@@ -71,21 +74,28 @@ export function exitFailure(tool, exitCode, detail, refusal, reresolved = false)
 // auto down, which a re-run can't fix.
 const CUT_SHORT = new Set([18, 52, 56]);
 
-/**
- * The one recovery a failed run gets, or null: `{ step: 'rerun'|'reresolve', next }`, `next` being the
- * following run's `{fromCache, reresolve, rerun, reresolved}`. `rerun` and `reresolved` ride through both, so each fires once a job.
- */
+// A streamed curl has no `--retry*` flags (a retry after output would resend into the same stdout), so
+// the job redoes the whole stream this many times, this far apart; not for auto (docs/DOWNLOAD.md).
+export const STREAM_RETRY = { max: 3, delayMs: 2000 };
+
+/** The one recovery a failed run gets, or null: `{ step: 'rerun'|'reresolve'|'retry', next }`, `next` the following
+ * run's flags; `retry` comes last, so an auth failure that can re-resolve does that (docs/JOBS.md). */
 export function recovery(
-  { fromCache, reresolve, rerun, reresolved = false },
+  { fromCache, reresolve, rerun, reresolved = false, streaming = false, retries = 0 },
   url,
   exitCode,
   refusal,
   auth,
 ) {
   if (!rerun && onAutodl(url) && CUT_SHORT.has(exitCode) && !refusal)
-    return { step: 'rerun', next: { fromCache, reresolve, rerun: true, reresolved } };
+    return { step: 'rerun', next: { fromCache, reresolve, rerun: true, reresolved, retries } };
   if (auth && fromCache && reresolve)
-    return { step: 'reresolve', next: { rerun, reresolved: true } };
+    return { step: 'reresolve', next: { rerun, reresolved: true, retries } };
+  if (streaming && !onAutodl(url) && exitCode !== 0 && !refusal && retries < STREAM_RETRY.max)
+    return {
+      step: 'retry',
+      next: { fromCache, reresolve, rerun, reresolved, retries: retries + 1 },
+    };
   return null;
 }
 
@@ -95,8 +105,8 @@ function cancelled(jobId, tool, tempDir) {
   finishJob(jobId, 'cancelled');
 }
 
-// Source-agnostic runner (docs/DOWNLOAD.md); every exit path terminates `jobId`. `reresolve`: silent
-// auth recovery (docs/JOBS.md); `reresolved`: this run follows it; `save` replaces the upload; `source`: a row's ref, a material's identity.
+// Source-agnostic runner (docs/DOWNLOAD.md, docs/JOBS.md); every exit path terminates `jobId`.
+// A downloader with `streams(input)` true (and no `save`) pipes the child's stdout into the database PUT, no temp dir.
 export async function runDownloadJob(
   downloader,
   input,
@@ -109,6 +119,7 @@ export async function runDownloadJob(
     reresolve = null,
     rerun = false,
     reresolved = false,
+    retries = 0,
     save = null,
     source = null,
     label = `${course}/${lecture}`,
@@ -116,13 +127,32 @@ export async function runDownloadJob(
 ) {
   const signal = jobSignal(jobId);
   if (!signal) return; // a restart dropped the job during the retry wait: nothing to run against
-  const tempDir = makeTempDir();
+  const streaming = !save && downloader.streams?.(input) === true;
+  // An auto target keeps a dir only for curl's header files; the video still goes to stdout.
+  const tempDir = streaming && !onAutodl(input.url) ? null : makeTempDir();
+  const key = streaming ? `stream:${jobId}` : tempDir; // registerDownload's key
+  let stream = null;
   let stopWatch = () => {};
   try {
     // Leading blank line is a TTY-only spacer for the in-place render. Under concurrently
     // stdout is a pipe where each newline gets its own `Downloader |` prefix.
     const spacer = process.stdout.isTTY ? '\n' : '';
-    emitLog(`${spacer}📥 ${downloader.tool} downloading to temp: ${tempDir}`);
+    emitLog(
+      `${spacer}📥 ${downloader.tool} ${streaming ? 'streaming to the database' : `downloading to temp: ${tempDir}`}`,
+    );
+    // Before any request to the source: a refused target never costs a download (every run, retries included).
+    if (streaming && downloader.preflight) {
+      const failure = await downloader.preflight(course, lecture, kind, downloader.tool, signal);
+      if (signal?.aborted) {
+        cancelled(jobId, downloader.tool, tempDir);
+        return;
+      }
+      if (failure) {
+        removeTempDir(tempDir);
+        finishJob(jobId, 'error', failure.error, failure.code, failure.params);
+        return;
+      }
+    }
     const bytes = await downloader.probeSize(input);
     emitLog(`📦 Expected size: ${bytes ? formatBytes(bytes) : 'unknown'}`);
     setExpectedBytes(jobId, bytes);
@@ -133,11 +163,12 @@ export async function runDownloadJob(
 
     // `env` is a downloader's own additions to this process's environment, never a replacement:
     // yt-dlp needs ELECTRON_RUN_AS_NODE set on its spawn to accept the launcher as a JS runtime.
-    const { command, args, env } = downloader.buildCommand(input, tempDir);
+    const { command, args, env } = downloader.buildCommand(input, tempDir, { stream: streaming });
     const entry = {
       label,
       tempDir,
-      measure: downloader.measure,
+      measure: streaming ? 'stream' : downloader.measure,
+      streamed: 0,
       expected: bytes,
       tool: downloader.tool,
       lastPercent: null,
@@ -154,32 +185,54 @@ export async function runDownloadJob(
       } catch {}
       watcher = null;
     };
-    try {
-      watcher = fs.watch(tempDir, () => {
-        if (firstByteAt === null && measureBytes(entry) > 0) {
-          firstByteAt = Date.now();
-          stopWatch();
-        }
+    if (streaming) {
+      // Ending the body is the close handler's call, never the pipe's: only a clean exit commits it.
+      stream = downloader.openStream(course, lecture, kind, downloader.tool, source, (n) => {
+        entry.streamed += n;
+        firstByteAt ??= Date.now();
       });
-      watcher.on('error', stopWatch); // a watch failure costs only the sample
-    } catch {}
-    // stdio ignore/ignore/pipe: child stays silent; stderr captured for error detail.
+    } else {
+      try {
+        watcher = fs.watch(tempDir, () => {
+          if (firstByteAt === null && measureBytes(entry) > 0) {
+            firstByteAt = Date.now();
+            stopWatch();
+          }
+        });
+        watcher.on('error', stopWatch); // a watch failure costs only the sample
+      } catch {}
+    }
+    // stdio ignore/ignore/pipe: child stays silent; stderr captured for error detail. A streamed
+    // child's stdout is the video, piped to the database.
     const child = spawn(command, args, {
-      cwd: tempDir,
-      stdio: ['ignore', 'ignore', 'pipe'],
+      cwd: tempDir ?? undefined,
+      stdio: ['ignore', streaming ? 'pipe' : 'ignore', 'pipe'],
       env: { ...process.env, ...env },
       signal,
       ...NO_WINDOW,
     });
     const tail = makeStderrTail(child);
-    registerDownload(tempDir, entry);
+    // Only an early secret refusal or a dead connection ends the PUT before curl does; an unset root drains the body, then 409s.
+    let streamFailure = null;
+    let closed = false;
+    if (stream) {
+      child.stdout.pipe(stream.input, { end: false });
+      stream.outcome.then((failure) => {
+        if (failure && !closed) {
+          streamFailure = failure;
+          child.kill();
+        }
+      });
+    }
+    registerDownload(key, entry);
     startJob(jobId, entry); // the job reads bytes off the same entry the renderer polls
 
     child.on('error', (err) => {
       stopWatch();
       // An abort kills the child and surfaces here as an AbortError; `close` ends it as cancelled.
       if (signal?.aborted) return;
-      deregisterDownload(tempDir);
+      stream?.abort();
+      deregisterDownload(key);
       emitError(`❌ ${downloader.tool} failed: ${err.message}`);
       finishJob(jobId, 'error', err.message, 'download_tool_spawn_failed', {
         tool: downloader.tool,
@@ -188,15 +241,24 @@ export async function runDownloadJob(
       removeTempDir(tempDir);
     });
     child.on('close', async (code) => {
+      closed = true;
       stopWatch();
-      deregisterDownload(tempDir);
+      deregisterDownload(key);
       const finalBytes = freezeJobBytes(jobId); // last measurement before the upload deletes the temp dir
+      if (stream && !commitsUpload({ code, aborted: signal?.aborted, early: streamFailure }))
+        stream.abort(); // the database sees a disconnect and discards the partial, never a clean EOF
       // Killed by a cancel: whatever reached the temp dir is partial, so nothing is uploaded or timed.
       if (signal?.aborted) {
         cancelled(jobId, downloader.tool, tempDir);
         return;
       }
-      const refusal = downloader.refusal?.(tempDir) ?? null;
+      if (streamFailure) {
+        // The database's own coded refusal, not a download failure: no recovery applies.
+        finishJob(jobId, 'error', streamFailure.error, streamFailure.code, streamFailure.params);
+        removeTempDir(tempDir);
+        return;
+      }
+      const refusal = (tempDir && downloader.refusal?.(tempDir, { stream: streaming })) || null;
       const failure = exitFailure(
         downloader.tool,
         code,
@@ -211,7 +273,7 @@ export async function runDownloadJob(
         // fromCache so a restarted auto's 401 still reaches the re-resolve. A cached cap's token
         // went stale: re-resolve it fresh and re-run the SAME job with fromCache:false.
         const next = recovery(
-          { fromCache, reresolve, rerun, reresolved },
+          { fromCache, reresolve, rerun, reresolved, streaming, retries },
           input.url,
           code,
           refusal,
@@ -219,6 +281,29 @@ export async function runDownloadJob(
         );
         if (next?.step === 'rerun') {
           emitError(`♻️  ${downloader.tool} cut short (exit ${code}) — fetching from auto again`);
+          runDownloadJob(downloader, input, {
+            course,
+            lecture,
+            kind,
+            jobId,
+            save,
+            source,
+            label,
+            ...next.next,
+          });
+          return;
+        }
+        if (next?.step === 'retry') {
+          // The PUT is already aborted (the database drops its partial); start over from byte 0.
+          emitError(
+            `♻️  ${downloader.tool} failed (exit ${code}) — retrying the stream (${next.next.retries}/${STREAM_RETRY.max})`,
+          );
+          try {
+            await sleep(STREAM_RETRY.delayMs, null, { signal });
+          } catch {
+            cancelled(jobId, downloader.tool, null);
+            return;
+          }
           runDownloadJob(downloader, input, {
             course,
             lecture,
@@ -271,11 +356,18 @@ export async function runDownloadJob(
           Math.max(0.001, (Date.now() - firstByteAt) / 1000),
         );
       markStoring(jobId);
-      // Not done at exit 0 — the bytes are still in a temp dir nobody else can see.
-      // The job turns `done` only once the database has them.
-      const uploadError = save
-        ? await save(tempDir, jobId)
-        : await downloader.upload(tempDir, course, lecture, kind, downloader.tool, source, input);
+      if (stream) removeTempDir(tempDir); // an auto target's header files; any other upload removes its own dir
+      // Not done at exit 0: the bytes are still a temp dir or a PUT body nobody else sees.
+      // `done` only once the database has them; a streamed job is `storing` just for its rename.
+      let uploadError;
+      if (stream) {
+        stream.finish();
+        uploadError = await stream.outcome;
+      } else {
+        uploadError = save
+          ? await save(tempDir, jobId)
+          : await downloader.upload(tempDir, course, lecture, kind, downloader.tool, source, input);
+      }
       if (uploadError)
         finishJob(jobId, 'error', uploadError.error, uploadError.code, uploadError.params);
       else finishJob(jobId, 'done');
@@ -287,6 +379,7 @@ export async function runDownloadJob(
       detail: err.message,
     });
     stopWatch();
+    stream?.abort();
     removeTempDir(tempDir);
   }
 }

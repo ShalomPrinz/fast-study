@@ -26,6 +26,17 @@ test.after(() => {
   auto.close();
 });
 
+// The database stand-in: it passes the video preflight, so a streamed curl job reaches auto.
+const database = http.createServer((req, res) => {
+  req.resume();
+  res.writeHead(204).end();
+});
+await new Promise((r) => database.listen(0, '127.0.0.1', r));
+test.after(() => {
+  database.closeAllConnections();
+  database.close();
+});
+process.env.DATABASE_URL = `http://127.0.0.1:${database.address().port}`;
 process.env.AUTODL_URL = `http://127.0.0.1:${auto.address().port}`;
 const { downloadUrl } = await import('../src/routes/downloadItem.js');
 const { downloadItem } = await import('../src/routes/downloadItem.js');

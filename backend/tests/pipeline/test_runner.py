@@ -257,11 +257,112 @@ def test_db_workspace_rejects_empty_upload():
     put.assert_not_called()
 
 
+def test_audio_reads_the_video_in_place_and_never_downloads_it(tmp_path):
+    video = tmp_path / "video.mp4"
+    video.write_bytes(b"v")
+
+    def fake_strip(src, dst):
+        assert src == str(video)
+        Path(dst).write_bytes(b"mp3")
+
+    with (
+        patch.object(runner.db_client, "file_exists", return_value=True),
+        patch.object(runner.db_client, "get_video_path", return_value=video),
+        patch.object(runner.db_client, "get_file_bytes") as get_bytes,
+        patch.object(runner.db_client, "put_file_bytes") as put,
+        patch.object(runner, "strip_audio", side_effect=fake_strip),
+    ):
+        result = runner._exec_audio("C1", "L1", "lecture")
+    assert result == {"status": "done"}
+    get_bytes.assert_not_called()
+    assert put.call_args.args[3:] == ("audio.mp3", b"mp3")
+
+
+def test_audio_video_vanishing_after_the_check_is_a_clean_step_error():
+    gone = runner.db_client.DbClientError(
+        "gone", "file_not_found", file="video.mp4", course="C1", lecture="L1"
+    )
+    with (
+        patch.object(runner.db_client, "file_exists", return_value=True),
+        patch.object(runner.db_client, "get_video_path", side_effect=gone),
+        patch.object(runner.db_client, "put_file_bytes") as put,
+    ):
+        result = runner._exec_audio("C1", "L1", "lecture")
+    assert (result["status"], result["code"]) == ("error", "file_not_found")
+    put.assert_not_called()
+
+
+def test_audio_rejects_an_empty_video(tmp_path):
+    video = tmp_path / "video.mp4"
+    video.write_bytes(b"")
+    with (
+        patch.object(runner.db_client, "file_exists", return_value=True),
+        patch.object(runner.db_client, "get_video_path", return_value=video),
+        patch.object(runner, "strip_audio") as strip,
+    ):
+        result = runner._exec_audio("C1", "L1", "lecture")
+    assert result["code"] == "empty_file"
+    strip.assert_not_called()
+
+
 def test_db_workspace_allows_nonempty_upload():
     with patch.object(runner.db_client, "put_file_bytes") as put:
         with runner._db_workspace("C1", "L1", "lecture", upload=["audio.mp3"]) as ws:
             ws["audio.mp3"].write_bytes(b"data")
     put.assert_called_once()
+
+
+def test_db_workspace_streams_both_ways_without_bytes_helpers(tmp_path):
+    def download(c, lec, k, name, dest):
+        dest.write_bytes(b"in")
+        return 2
+
+    with (
+        patch.object(runner.db_client, "download_file", side_effect=download) as dl,
+        patch.object(runner.db_client, "upload_file") as up,
+        patch.object(runner.db_client, "get_file_bytes") as get_bytes,
+        patch.object(runner.db_client, "put_file_bytes") as put_bytes,
+    ):
+        with runner._db_workspace(
+            "C1", "L1", "lecture", download=["audio.mp3"], upload=["out.bin"]
+        ) as ws:
+            assert ws["audio.mp3"].read_bytes() == b"in"
+            ws["out.bin"].write_bytes(b"out")
+    assert dl.call_args.args[3] == "audio.mp3"
+    assert up.call_args.args[3:] == ("out.bin", ws["out.bin"])
+    get_bytes.assert_not_called()
+    put_bytes.assert_not_called()
+
+
+def test_transcribe_streams_audio_and_restores_its_mtime():
+    seen = {}
+
+    def download(c, lec, k, name, dest):
+        dest.write_bytes(b"audio")
+        return 5
+
+    def transcribe(path):
+        seen["mtime"] = int(Path(path).stat().st_mtime)
+        return "text"
+
+    meta = b'{"audio_mtime": 1000000000}'
+    with (
+        patch.object(
+            runner.db_client,
+            "file_exists",
+            side_effect=lambda c, lec, k, n: (
+                n != "partial.txt" and n != runner.PARTIAL_TXT
+            ),
+        ),
+        patch.object(runner.db_client, "download_file", side_effect=download),
+        patch.object(runner.db_client, "get_file_bytes", return_value=meta),
+        patch.object(runner, "transcribe_audio", side_effect=transcribe),
+        patch.object(runner.db_client, "put_file_bytes"),
+        patch.object(runner.db_client, "delete_file"),
+    ):
+        result = runner._exec_transcribe("C1", "L1", "lecture")
+    assert result == {"status": "done"}
+    assert seen["mtime"] == 1000000000
 
 
 def test_db_workspace_rejects_empty_download():

@@ -126,6 +126,22 @@ class TestNotFound:
         assert e.value.params == {"file": "audio.mp3", "course": "C", "lecture": "L"}
 
 
+class TestVideoPath:
+    def test_returns_the_path_the_database_computed(self):
+        with _answering(FakeResponse(200, {"path": "/data/C/L/video.mp4"})) as req:
+            path = db_client.get_video_path("C", "L", "recitation")
+        assert str(path) == "/data/C/L/video.mp4"
+        assert req.call_args.kwargs["params"] == {"kind": "recitation"}
+
+    def test_a_missing_video_is_coded_like_a_missing_file(self):
+        body = {"error": "x", "code": "file_not_found", "params": {"file": "video.mp4"}}
+        with _answering(FakeResponse(404, body)):
+            with pytest.raises(DbClientError) as e:
+                db_client.get_video_path("C", "L", "lecture")
+        assert e.value.code == "file_not_found"
+        assert e.value.params == {"file": "video.mp4", "course": "C", "lecture": "L"}
+
+
 class TestPutSummary:
     def _sent_params(self, **kwargs) -> dict:
         with _answering(FakeResponse(204)) as request:
@@ -225,3 +241,76 @@ class TestUnpatchedGuard:
     def test_an_unpatched_call_raises_at_once(self):
         with pytest.raises(DbClientError, match="left a db_client call unpatched"):
             db_client.list_materials("C", "L", "lecture")
+
+
+class StreamResponse(FakeResponse):
+    def __init__(self, status_code, chunks=(), **kw):
+        super().__init__(status_code, **kw)
+        self._chunks = chunks
+        self.closed = False
+
+    def iter_content(self, size):
+        yield from self._chunks
+
+    def close(self):
+        self.closed = True
+
+
+class TestStreaming:
+    def test_download_writes_chunks_and_returns_size(self, tmp_path):
+        r = StreamResponse(200, [b"ab", b"cde"])
+        with _answering(r) as req:
+            n = db_client.download_file(
+                "C", "L", "lecture", "audio.mp3", tmp_path / "a"
+            )
+        assert n == 5 and (tmp_path / "a").read_bytes() == b"abcde"
+        assert req.call_args.kwargs["stream"] is True and r.closed
+
+    def test_download_of_an_empty_file_reports_zero(self, tmp_path):
+        with _answering(StreamResponse(200, [])):
+            assert (
+                db_client.download_file("C", "L", "lecture", "a", tmp_path / "a") == 0
+            )
+
+    def test_download_404_is_coded_and_leaves_no_file(self, tmp_path):
+        r = StreamResponse(404)
+        with _answering(r):
+            with pytest.raises(DbClientError) as e:
+                db_client.download_file(
+                    "C", "L", "lecture", "audio.mp3", tmp_path / "a"
+                )
+        assert e.value.code == "file_not_found"
+        assert e.value.params == {"file": "audio.mp3", "course": "C", "lecture": "L"}
+        assert not (tmp_path / "a").exists() and r.closed
+
+    def test_a_dropped_download_leaves_no_partial(self, tmp_path):
+        def chunks():
+            yield b"ab"
+            raise requests.ConnectionError("reset")
+
+        with _answering(StreamResponse(200, chunks())):
+            with pytest.raises(DbClientError) as e:
+                db_client.download_file("C", "L", "lecture", "a", tmp_path / "a")
+        assert e.value.code == "storage_error" and not (tmp_path / "a").exists()
+
+    def test_upload_sends_a_file_object_not_bytes(self, tmp_path):
+        src = tmp_path / "a.mp3"
+        src.write_bytes(b"audio")
+        seen = {}
+
+        def request(method, url, **kw):
+            seen["data"] = kw["data"]
+            seen["body"] = kw["data"].read()
+            return FakeResponse(200)
+
+        with patch.object(db_client._session, "request", side_effect=request):
+            db_client.upload_file("C", "L", "lecture", "audio.mp3", src)
+        assert hasattr(seen["data"], "read") and seen["body"] == b"audio"
+
+    def test_upload_refusal_is_forwarded(self, tmp_path):
+        src = tmp_path / "a"
+        src.write_bytes(b"x")
+        with _answering(FakeResponse(423, {"error": "open", "code": "file_locked"})):
+            with pytest.raises(DbClientError) as e:
+                db_client.upload_file("C", "L", "lecture", "a", src)
+        assert e.value.code == "file_locked"

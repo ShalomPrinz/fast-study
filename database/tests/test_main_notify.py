@@ -158,3 +158,17 @@ def test_broadcast_notify_wire_format():
         assert q.get_nowait() == 'event: notify\ndata: {"topics":["runner","tree"]}\n\n'
     finally:
         sse._subscribers.discard(q)
+
+
+def test_config_never_purges_temps(client, data_root, tmp_path):
+    """Only startup sweeps stale temps: a /config call (same or new root) could unlink a live upload's temp."""
+
+    stray = data_root / ".video.abc123.tmp"
+    stray.write_bytes(b"x")
+    assert client.post("/config", json={"data_root": str(data_root)}).status_code == 204
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / ".video.abc123.tmp").write_bytes(b"x")
+    assert client.post("/config", json={"data_root": str(other)}).status_code == 204
+    assert stray.exists()
+    assert (other / ".video.abc123.tmp").exists()

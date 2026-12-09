@@ -477,11 +477,11 @@ EMPTY_FILE_ISSUES: dict[str, str] = {
 }
 
 
-def _require_nonempty(filename: str, data: bytes) -> None:
-    """Reject a 0-byte pipeline file at every read and write — advancing on one
+def _require_nonempty(filename: str, data: bytes | int) -> None:
+    """Reject a 0-byte pipeline file (bytes or a size) at every read and write — advancing on one
     (`next_step` counts it as "exists") surfaces a misleading downstream error."""
 
-    if not data:
+    if not (data if isinstance(data, int) else len(data)):
         hint = EMPTY_FILE_ISSUES.get(filename)
         # The hint is prose, so it rides the message only: `file` is what a renderer keys off.
         raise CodedError(
@@ -520,14 +520,12 @@ def _db_workspace(course: str, lecture: str, kind: str, *, download=(), upload=(
         tmp_path = Path(tmp)
         paths = {name: tmp_path / name for name in set(download) | set(upload)}
         for name in download:
-            data = db_client.get_file_bytes(course, lecture, kind, name)
-            _require_nonempty(name, data)
-            paths[name].write_bytes(data)
+            size = db_client.download_file(course, lecture, kind, name, paths[name])
+            _require_nonempty(name, size)
         yield paths
         for name in upload:
-            data = paths[name].read_bytes()
-            _require_nonempty(name, data)
-            db_client.put_file_bytes(course, lecture, kind, name, data)
+            _require_nonempty(name, paths[name].stat().st_size)
+            db_client.upload_file(course, lecture, kind, name, paths[name])
 
 
 # ---- Step executors ----
@@ -541,10 +539,12 @@ def _exec_audio(course: str, lecture: str, kind: str) -> dict:
             return _missing_prerequisite(
                 "video.mp4 is required", "video.mp4", "download"
             )
-        with _db_workspace(
-            course, lecture, kind, download=["video.mp4"], upload=["audio.mp3"]
-        ) as ws:
-            strip_audio(str(ws["video.mp4"]), str(ws["audio.mp3"]))
+        # ffmpeg reads the stored video in place: a multi-GB copy into RAM is the cost avoided.
+        video = db_client.get_video_path(course, lecture, kind)
+        if video.is_file() and video.stat().st_size == 0:
+            _require_nonempty("video.mp4", b"")
+        with _db_workspace(course, lecture, kind, upload=["audio.mp3"]) as ws:
+            strip_audio(str(video), str(ws["audio.mp3"]))
         return {"status": "done"}
     except Exception as e:
         return _failed(e)
@@ -573,9 +573,10 @@ def _exec_transcribe(course: str, lecture: str, kind: str) -> dict:
 
         with tempfile.TemporaryDirectory() as tmp:
             audio_path = Path(tmp) / "audio.mp3"
-            audio_bytes = db_client.get_file_bytes(course, lecture, kind, "audio.mp3")
-            _require_nonempty("audio.mp3", audio_bytes)
-            audio_path.write_bytes(audio_bytes)
+            _require_nonempty(
+                "audio.mp3",
+                db_client.download_file(course, lecture, kind, "audio.mp3", audio_path),
+            )
 
             # Resume validates audio mtime+size against the meta, and re-downloading gives
             # audio a fresh mtime — so restore the recorded mtime or resume restarts from 0.

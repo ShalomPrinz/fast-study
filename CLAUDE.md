@@ -17,7 +17,7 @@ All services read the same `.env` at the repo root and share one on-disk layout 
 {DATA_ROOT}/{course}/Recitations/{name}/...         # recitations
 ```
 
-`database/` is the single source of truth for this layout. When changing paths, file names, or course/recitation conventions, update it there — the other services hold no path conventions and reach disk only by calling the database service.
+`database/` is the single source of truth for this layout. When changing paths, file names, or course/recitation conventions, update it there — the other services hold no path conventions and reach disk only by calling the database service. The one exception is reading a large file in place: the backend asks the database for `video.mp4`'s path and ffmpeg reads it directly, so a multi-GB video is never copied through RAM and a temp dir — why and where are in [`database/docs/API.md`](database/docs/API.md#in-place-video-read-deliberate-exception).
 
 Beyond that, `downloader/` also calls `backend/` to record download durations into `timing.db`, so the frontend can show a calibrated ETA for a download the same way it does for a pipeline step.
 

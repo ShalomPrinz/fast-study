@@ -708,8 +708,8 @@ function serveSite(req, res, url, route, host) {
     if (!file) return serveFile(req, res, PDF, 'application/pdf');
     return serveFile(req, res, path.join(HARNESS, 'fixtures', file.from ?? name), file.mime);
   }
-  // /deny/ and /die/ probe as a video like /media/; they fail only on the download auto streams.
-  if (/^\/(media|deny|die)\//.test(route)) {
+  // /deny/, /die/ and /cut/ probe as a video like /media/; they fail only on the download auto streams.
+  if (/^\/(media|deny|die|cut)\//.test(route)) {
     const fault = site.fault(route, { method: req.method, range: req.headers.range });
     if (fault === 'deny') return json(res, { error: 'forbidden' }, 403);
     if (fault === 'die') return dropHalfway(res, VIDEO, 'video/mp4');

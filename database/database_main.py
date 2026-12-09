@@ -5,8 +5,10 @@ import mimetypes
 import os
 import signal
 import threading
+import time
 from contextlib import asynccontextmanager
 from json import JSONDecodeError
+from pathlib import Path
 
 import runtime
 import sentry_policy
@@ -72,6 +74,12 @@ DEFAULT_PORT = 8001
 # state the first-run wall exists for, and POST /config is how it gets filled in.
 if os.environ.get("DATA_ROOT"):
     paths.set_data_root(os.environ["DATA_ROOT"])
+    # A daemon thread keeps the directory walk of a big root off /health, so uploads can start mid-sweep: the cutoff taken before the thread starts spares any temp touched after it.
+    threading.Thread(
+        target=crud.purge_stale_temps,
+        args=(paths.data_root(), time.time()),
+        daemon=True,
+    ).start()
 
 # Seeded like the root: `.env` in dev, the launcher's store env under Electron; POST /config changes it live.
 tree.set_course_structure(
@@ -316,9 +324,8 @@ async def put_video(
     tmp = None
     try:
         try:
-            # Refused before the first body byte, so a doomed upload fails fast; the wipe re-probes after the body.
-            d = crud.check_video_target(course, lecture, kind)
-            crud.check_video_wipe_unlocked(d)
+            # Refused before the first body byte; locks are decided only by the wipe's probe after the body, since one can clear during a long download.
+            crud.check_video_target(course, lecture, kind)
         except Exception as refusal:
             # Unread body at close makes h11 reset the connection and the coded reply is lost, so discard it first.
             async for _ in request.stream():
@@ -421,6 +428,32 @@ async def _drain_import(task, queue, cancelled):
         # A disconnect closes the generator here: the worker stops at its next chunk and deletes its temp file.
         if not task.done():
             cancelled.set()
+
+
+@app.get("/courses/{course}/lectures/{lecture}/video/check")
+def check_video_placeable(course: str, lecture: str, kind: str = Query("lecture")):
+    """Preflight for PUT /…/video: 204 if a fresh video could be placed now, else the coded refusal the PUT would give; creates nothing."""
+
+    # Lets the downloader refuse before spawning curl, since a PUT can only refuse after draining the whole body.
+    try:
+        d = crud.check_video_target(course, lecture, kind)
+        crud.check_video_wipe_unlocked(d)
+        return Response(status_code=204)
+    except Exception as e:
+        return _failure(e, 400, "file_write_failed", {"file": "video.mp4"})
+
+
+@app.get("/courses/{course}/lectures/{lecture}/video/path")
+def get_video_path(course: str, lecture: str, kind: str = Query("lecture")):
+    """Return video.mp4's absolute path so the backend's ffmpeg reads it in place instead of copying it through HTTP; video only."""
+
+    try:
+        p = file_path(course, lecture, "video.mp4", kind)
+    except Exception as e:
+        return _failure(e, 400, "file_read_failed", {"file": "video.mp4"})
+    if not p.is_file():
+        return _error("Not found", 404, "file_not_found", {"file": "video.mp4"})
+    return {"path": str(p.resolve())}
 
 
 @app.post("/courses/{course}/lectures/{lecture}/video/import")
@@ -568,14 +601,37 @@ async def post_removed(
 async def put_file(
     course: str, lecture: str, name: str, request: Request, kind: str = Query("lecture")
 ):
-    """Write raw body bytes to one file in an existing lecture dir; neutral — does NOT wipe derived artifacts."""
+    """Stream the raw body in chunks into a hidden temp, then replace the file with it once complete; neutral — does NOT wipe derived artifacts."""
 
     try:
-        data = await request.body()
-        crud.write_file(course, lecture, name, kind, data)
+        out = await run_in_threadpool(
+            crud.stage_file_for_write, course, lecture, name, kind
+        )
+    except Exception as refusal:
+        # Unread body at close makes h11 reset the connection and the coded reply is lost, so discard it first.
+        async for _ in request.stream():
+            pass
+        return _failure(refusal, 400, "file_write_failed", {"file": name})
+    tmp = Path(out.name)
+    try:
+        try:
+            async for chunk in request.stream():
+                # Off the loop per chunk, so a 100 MB body never sits whole in memory or stalls other requests.
+                await run_in_threadpool(out.write, chunk)
+        finally:
+            out.close()
+        await run_in_threadpool(crud.commit_staged_file, tmp, tmp.parent / name)
         return Response(status_code=204)
-    except Exception as e:
-        return _failure(e, 400, "file_write_failed", {"file": name})
+    except BaseException as e:
+        if isinstance(e, Exception):
+            return _failure(e, 400, "file_write_failed", {"file": name})
+        raise
+    finally:
+        # The old file is never touched until the commit, so a failure needs only the temp gone.
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            log.warning("file upload: temp cleanup failed")
 
 
 @app.head("/courses/{course}/lectures/{lecture}/files/{name}")

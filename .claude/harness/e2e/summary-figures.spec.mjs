@@ -95,7 +95,7 @@ async function pdfText({ soft = false } = {}) {
     res = await fetch(`${lecture()}/files/summary.pdf`);
     if (res.ok) body = Buffer.from(await res.arrayBuffer());
   } catch (err) {
-    // The database writes in place, so a GET overlapping the re-render PUT is cut short ("terminated"): not yet.
+    // The database replaces the file atomically, so a Linux GET reads it whole; a GET can still fail around the backend's replace: not yet.
     if (soft) return null;
     throw err;
   }
@@ -119,7 +119,7 @@ async function pdfText({ soft = false } = {}) {
       { encoding: 'utf8' },
     );
   } catch (err) {
-    // A poll can land mid-upload and read a truncated PDF; that is "not yet" too.
+    // A truncated PDF (the Windows in-place fallback) or one caught mid-replace is "not yet" too.
     if (soft) return null;
     throw err;
   }

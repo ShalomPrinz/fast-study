@@ -37,18 +37,18 @@ export const COOKIE_FILE = 'cookies.txt';
 // The temp-dir files that are not the download, which a byte count leaves out.
 export const AUTODL_FILES = new Set([HEADER_FILE, RESPONSE_FILE, COOKIE_FILE]);
 
-// curl's failure, retry and stall flags for `url`; auto's get only a connect timeout (loopback), no retry or stall
-// flag, so its refusal stays typed and a gate-queue wait is not mistaken for a stall (docs/DOWNLOAD.md). Writes autodlHeaders to a file in `tempDir` for auto.
-export function curlTransferArgs(url, tempDir) {
+// auto's refusal envelope on every non-2xx JSON answer: encodeURIComponent(JSON.stringify(body)).
+export const ERROR_HEADER = 'X-FastStudy-Error';
+
+// curl's failure, retry and stall flags for `url`; auto's get only a connect timeout, so a gate wait is not a stall (docs/DOWNLOAD.md).
+// Writes auto's headers to a file in `tempDir`; `stream` (body to stdout) drops retries, and auto's adds `--fail` (refusal read from the dump).
+export function curlTransferArgs(url, tempDir, { stream = false } = {}) {
   const headers = Object.entries(autodlHeaders(url));
+  // A retry after output re-sends the body from byte 0, which a stdout stream cannot take back.
   if (!headers.length)
     return [
       '--fail',
-      '--retry',
-      '3',
-      '--retry-delay',
-      '2',
-      '--retry-all-errors',
+      ...(stream ? [] : ['--retry', '3', '--retry-delay', '2', '--retry-all-errors']),
       '--connect-timeout',
       '30',
       '--speed-limit',
@@ -58,7 +58,15 @@ export function curlTransferArgs(url, tempDir) {
     ];
   const lines = headers.map(([name, value]) => `${name}: ${value}\n`).join('');
   fs.writeFileSync(path.join(tempDir, HEADER_FILE), lines, { mode: 0o600 });
-  return ['-H', `@${HEADER_FILE}`, '--dump-header', RESPONSE_FILE, '--connect-timeout', '10'];
+  return [
+    ...(stream ? ['--fail'] : []),
+    '-H',
+    `@${HEADER_FILE}`,
+    '--dump-header',
+    RESPONSE_FILE,
+    '--connect-timeout',
+    '10',
+  ];
 }
 
 /** The final HTTP status in a curl header dump (the last of a -L chain); null with none. */
@@ -103,6 +111,26 @@ export function readAutodlRefusal(tempDir, output) {
     body = fs.readFileSync(path.join(tempDir, output), 'utf8');
   } catch {}
   return autodlRefusal(status, body);
+}
+
+/** A streamed curl's refusal from auto, read off its header dump: final status plus the `X-FastStudy-Error` envelope
+ * (status-only, code null, without one); null for a 2xx, any other host, or no answer. */
+export function readAutodlHeaderRefusal(tempDir) {
+  let dump;
+  try {
+    dump = fs.readFileSync(path.join(tempDir, RESPONSE_FILE), 'utf8');
+  } catch {
+    return null;
+  }
+  const status = finalStatus(dump);
+  if (status === null || resolved(status)) return null;
+  const block = dump.split(/^HTTP\/\S+\s/m).at(-1); // the last response of a -L chain
+  const value = block.match(new RegExp(`^${ERROR_HEADER}:[ \\t]*(.*?)\\r?$`, 'im'))?.[1];
+  let text = '';
+  try {
+    text = decodeURIComponent(value ?? '');
+  } catch {}
+  return autodlRefusal(status, text);
 }
 
 /** A target's url as a fetchable one: auto hands its own files out as paths relative to itself. */

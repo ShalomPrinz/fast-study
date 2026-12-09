@@ -33,6 +33,7 @@ import {
   handleWindowShow,
   handleMoodleFileHead,
   handleMoodleFile,
+  send,
 } from './src/http/server.js';
 
 const app = express();
@@ -96,7 +97,7 @@ Sentry.setupExpressErrorHandler(app);
 app.use((err, req, res, _next) => {
   console.error(err?.stack ?? String(err));
   if (err instanceof UnsupportedError) return sendUnsupported(res, err);
-  res.status(500).json(failureOf(err));
+  send(res, 500, failureOf(err));
 });
 
 // Close every session, the challenge window (and the managed Xvfb) on shutdown so no browser or

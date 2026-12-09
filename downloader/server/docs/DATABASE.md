@@ -27,7 +27,7 @@ as success. Any other refusal is answered as a 502 with the database's own `code
 
 ## `uploadVideo` — the video PUT wipes derived artifacts
 
-Streams the temp `video.mp4` to `PUT /courses/{course}/lectures/{lecture}/video?kind=[&source=<ref>]`, which **also
+Streams the temp `video.mp4` (a curl download streams its stdout instead, `openVideoStream`: [DOWNLOAD.md](DOWNLOAD.md#curl-streams-into-the-database-no-temp-file)) to `PUT /courses/{course}/lectures/{lecture}/video?kind=[&source=<ref>]`, which **also
 wipes any derived `audio.mp3` / `transcript.txt` / `summary.*`** — correct for a fresh video.
 `duplex: 'half'` is required by undici for a stream body.
 

@@ -47,7 +47,7 @@ VIDEO_SOURCE_MARKER = ".video_source.json"
 def new_video_tmp(d: Path) -> Path:
     """Return a unique hidden temp path in the given dir, `.video.<random>.tmp`, for a video being placed before it is renamed to video.mp4."""
 
-    # Unique so two concurrent placements in one lecture never share a file; nothing ever deletes a stray one blindly.
+    # Unique so two concurrent placements never share a file. Only strays directly in the DATA_ROOT root are swept (at startup, crud.purge_stale_temps); one in a lecture dir may be an import's stranded source, so it is never deleted blindly.
     return d / f".video.{secrets.token_hex(6)}.tmp"
 
 
@@ -175,26 +175,30 @@ def check_safe_segment(segment: str) -> None:
         )
 
 
-def _denied_by_share(exc: PermissionError) -> bool:
-    """Tell whether a winerror-less Windows EACCES can only be a sharing violation."""
+def _denied_by_share(exc: PermissionError, path: Path | None = None) -> bool:
+    """Tell whether a Windows EACCES can only be a sharing violation, judged on `path` (default: the error's own file)."""
 
-    # The CRT path sets errno but no winerror, so only an EACCES on a writable regular file counts —
-    # see docs/API.md.
-    if sys.platform != "win32" or exc.errno != errno.EACCES or not exc.filename:
+    # EACCES (CRT open, or a denied os.replace as winerror 5) counts only on a writable regular file;
+    # for a replace that is the target, not the temp source — see docs/API.md.
+    subject = path or exc.filename
+    if sys.platform != "win32" or exc.errno != errno.EACCES or not subject:
         return False
     try:
-        st = os.stat(exc.filename)
+        st = os.stat(subject)
     except OSError:
         return False
     return stat.S_ISREG(st.st_mode) and bool(st.st_mode & stat.S_IWRITE)
 
 
-def reject_if_locked(exc: PermissionError, file: str) -> None:
+def reject_if_locked(exc: PermissionError, file: str, path: Path | None = None) -> None:
     """Turn a Windows sharing violation into FileLocked; let every other PermissionError through."""
 
+    # `path` is for errors whose filename isn't the file at stake (os.replace names the source temp).
     # POSIX has no mandatory locking, so a bare PermissionError there is a real permissions
     # problem — relabelling it would send the user chasing a viewer that isn't the cause.
-    if getattr(exc, "winerror", None) in _SHARING_VIOLATIONS or _denied_by_share(exc):
+    if getattr(exc, "winerror", None) in _SHARING_VIOLATIONS or _denied_by_share(
+        exc, path
+    ):
         raise FileLocked(
             f"{file} is open in another program. Close it and try again.", file=file
         ) from exc

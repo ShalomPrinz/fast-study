@@ -4,6 +4,7 @@ import { Readable } from 'node:stream';
 import { DATABASE_URL, VIDEO_FILENAME, MATERIAL_TEMP_FILENAME } from '../config.js';
 import { emitLog, emitError } from '../progress.js';
 import { peerHeaders } from '@faststudy/runtime';
+import { openPutStream } from '../streamUpload.js';
 import { reportVideoArrived, requestAssignmentTranscription } from './backend.js';
 
 // All DATABASE_URL I/O lives here. Contract details (video PUT wipes derived
@@ -80,6 +81,24 @@ export function videoUrl(course, lecture, kind, source = null) {
   return url;
 }
 
+// Asks the database whether a fresh video could be placed now (`GET .../video/check`; creates nothing), so a refused
+// target never costs a download. Null on 204, else the job's failure: its own refusal, or `database_store_failed` when unreachable.
+export async function checkVideo(course, lecture, kind, tool, signal) {
+  const base = videoUrl(course, lecture, kind).replace('/video?', '/video/check?');
+  try {
+    const res = await fetch(base, { headers: peerHeaders(), signal });
+    if (res.status === 204) return null;
+    const failure = refused(await res.json().catch(() => null), res.status);
+    emitError(`❌ ${tool} not started, the database refused the target: ${failure.error}`);
+    return failure;
+  } catch (err) {
+    if (signal?.aborted) return null; // the caller sees the abort itself
+    const reason = err.cause?.message ?? err.message;
+    emitError(`❌ ${tool} not started, the database check failed: ${reason}`);
+    return storeFailed(reason);
+  }
+}
+
 // Stream the temp video.mp4 to the database (a PUT that wipes derived artifacts), removing the
 // temp dir either way. Never throws: null on success, else the job's failure.
 export async function uploadVideo(tempDir, course, lecture, kind, tool, source = null) {
@@ -118,6 +137,41 @@ export async function uploadVideo(tempDir, course, lecture, kind, tool, source =
       fs.rmSync(tempDir, { recursive: true, force: true });
     } catch {}
   }
+}
+
+// A video PUT whose body is written to `input`: `finish()` ends it (after a clean exit only), `abort()`
+// drops it so the database discards the partial. `outcome` is null or the job's failure, maybe before the body ends.
+export function openVideoStream(course, lecture, kind, tool, source = null, onBytes = () => {}) {
+  const put = openPutStream(
+    videoUrl(course, lecture, kind, source),
+    peerHeaders({ 'Content-Type': 'application/octet-stream' }),
+    { onBytes },
+  );
+  let dropped = false;
+  const outcome = put.outcome.then((res) => {
+    if (dropped) return storeFailed('upload aborted'); // our own abort: nobody reads it, nothing to log
+    if (res.error !== undefined) {
+      emitError(`❌ ${tool} upload to database failed: ${res.error}`);
+      return storeFailed(res.error);
+    }
+    if (!res.ok) {
+      const failure = refused(res.body, res.status);
+      emitError(`❌ ${tool} upload to database failed: ${failure.error}`);
+      return failure;
+    }
+    emitLog(`✅ Uploaded ${VIDEO_FILENAME} to database (${course}/${lecture}, kind=${kind})`);
+    notifyFrontend(['tree']);
+    reportVideoArrived(course, lecture, kind);
+    return null;
+  });
+  return {
+    ...put,
+    outcome,
+    abort: () => {
+      dropped = true;
+      put.abort();
+    },
+  };
 }
 
 // Add refs to a course's skip set (`POST /courses/{c}/skipped`, idempotent). Throws on a network

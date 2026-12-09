@@ -77,3 +77,62 @@ def test_head_keeps_its_bodyless_404(client, data_root):
     # Absence is this route's normal answer, not a failure, so it carries no envelope.
     assert r.status_code == 404
     assert r.content == b""
+
+
+def test_video_path_lecture(client, data_root):
+    d = data_root / "Algo" / "Lecture 1"
+    d.mkdir(parents=True)
+    (d / "video.mp4").write_bytes(b"mp4")
+
+    r = client.get("/courses/Algo/lectures/Lecture 1/video/path")
+
+    assert r.status_code == 200
+    assert r.json() == {"path": str(d / "video.mp4")}
+
+
+def test_video_path_recitation(client, data_root):
+    d = data_root / "Algo" / "Recitations" / "Rec 1"
+    d.mkdir(parents=True)
+    (d / "video.mp4").write_bytes(b"mp4")
+
+    r = client.get(
+        "/courses/Algo/lectures/Rec 1/video/path", params={"kind": "recitation"}
+    )
+
+    assert r.status_code == 200
+    assert r.json() == {"path": str(d / "video.mp4")}
+
+
+def test_video_path_absent_is_404(client, data_root):
+    (data_root / "Algo" / "Lecture 1").mkdir(parents=True)
+
+    r = client.get("/courses/Algo/lectures/Lecture 1/video/path")
+
+    assert r.status_code == 404
+    assert r.json() == {
+        "error": "Not found",
+        "code": "file_not_found",
+        "params": {"file": "video.mp4"},
+    }
+
+
+def test_video_path_unsafe_lecture_is_not_escaped(client, data_root):
+    (data_root / "Algo" / "Lecture 1").mkdir(parents=True)
+    (data_root / "video.mp4").write_bytes(b"mp4")
+
+    r = client.get("/courses/Algo/lectures/..%2F..%2F/video/path")
+
+    assert r.status_code in (400, 404)
+    assert str(data_root / "video.mp4") not in r.text
+
+
+def test_video_path_is_absolute_for_relative_data_root(client, data_root, monkeypatch):
+    d = data_root / "Algo" / "Lecture 1"
+    d.mkdir(parents=True)
+    (d / "video.mp4").write_bytes(b"mp4")
+    monkeypatch.chdir(data_root.parent)
+    monkeypatch.setattr("fs.paths._data_root", data_root.relative_to(data_root.parent))
+
+    r = client.get("/courses/Algo/lectures/Lecture 1/video/path")
+
+    assert r.json() == {"path": str(d.resolve() / "video.mp4")}
