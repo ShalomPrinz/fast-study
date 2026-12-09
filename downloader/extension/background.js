@@ -289,7 +289,7 @@ const interruptedSwept = (async () => {
 
 const MENU_ID = 'send-file';
 // A copy of backend/pipeline/material_types.py (also downloader/server/src/routes/pdf.js's FILE_TYPES);
-// change all three together.
+// and database/fs/material_import.py's ALLOWED_EXTS; change all four together.
 const FILE_TYPES = [
   'pdf',
   'png',

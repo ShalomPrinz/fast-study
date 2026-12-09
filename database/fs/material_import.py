@@ -13,7 +13,8 @@ from .video_import import _copy, _rename_into, check_path
 
 log = logging.getLogger("db")
 
-# Copied from backend/pipeline/material_types.py _MIME (database may not import backend); change both together.
+# Copy of backend/pipeline/material_types.py _MIME (database may not import backend), downloader/extension/background.js
+# FILE_TYPES and downloader/server/src/routes/pdf.js FILE_TYPES; change all four together.
 ALLOWED_EXTS = frozenset(
     "pdf png jpg jpeg webp heic heif txt md csv docx pptx xlsx".split()
 )
