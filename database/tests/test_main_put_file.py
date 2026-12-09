@@ -53,8 +53,10 @@ def test_mid_stream_failure_keeps_old_file(client, data_root, monkeypatch):
     assert (data_root / "Algo" / "L1" / "audio.mp3").read_bytes() == b"old"
 
 
-def test_denied_replace_falls_back_to_in_place_copy(client, data_root, monkeypatch):
-    """When os.replace is denied (a GET streaming the target on Windows) the temp is copied into the target and removed."""
+def test_denied_replace_keeps_old_file_and_leaves_no_temp(
+    client, data_root, monkeypatch
+):
+    """A denied os.replace never copies into the target: the old content stays and the temp is removed."""
 
     client.put(URL, content=b"old")
 
@@ -62,9 +64,10 @@ def test_denied_replace_falls_back_to_in_place_copy(client, data_root, monkeypat
         raise PermissionError(13, "denied")
 
     monkeypatch.setattr("os.replace", denied)
-    assert client.put(URL, content=b"new").status_code == 204
+    r = client.put(URL, content=b"new")
+    assert (r.status_code, r.json()["code"]) == (400, "file_write_failed")
     d = data_root / "Algo" / "L1"
-    assert (d / "audio.mp3").read_bytes() == b"new"
+    assert (d / "audio.mp3").read_bytes() == b"old"
     assert [p.name for p in d.iterdir()] == ["audio.mp3"]
 
 

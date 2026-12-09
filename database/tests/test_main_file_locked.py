@@ -64,6 +64,14 @@ def _crt_denial(self, *_args, **_kwargs):
     raise PermissionError(errno.EACCES, "Permission denied", str(self))
 
 
+def _access_denied(*_args, **_kwargs):
+    """Raise winerror 5 / EACCES, what a Windows replace over a target held without share-delete raises."""
+
+    e = PermissionError(errno.EACCES, "Access is denied")
+    e.winerror = 5
+    raise e
+
+
 @pytest.fixture
 def on_windows(monkeypatch):
     """Make the platform check in fs.paths see win32 so CRT-shaped denials can be tested from Linux."""
@@ -71,32 +79,25 @@ def on_windows(monkeypatch):
     monkeypatch.setattr(sys, "platform", "win32")
 
 
-def _deny_replace(monkeypatch):
-    """Make os.replace fail the way a Windows replace over a held file does, so the in-place fallback runs."""
+def _deny_replace(monkeypatch, fail=None):
+    """Make os.replace fail with `fail` (default a bare denial), the way a Windows replace over a held file does."""
 
-    def denied(*_a, **_k):
-        raise PermissionError(13, "denied")
+    def denied(src, dst):
+        try:
+            if fail:
+                fail(Path(dst))
+            raise PermissionError(13, "denied")
+        except PermissionError as e:
+            # Like the real os.replace: filename is the source temp, filename2 the target.
+            e.filename, e.filename2 = str(src), str(dst)
+            raise
 
     monkeypatch.setattr("os.replace", denied)
 
 
-def _locked_target(fail):
-    """A Path.open replacement that applies `fail` to the file being written to and passes the rest through."""
-
-    real_open = Path.open
-
-    def fake_open(self, *args, **kwargs):
-        if self.name in ("summary.pdf", "gone.pdf") and "w" in (args[:1] or ("",))[0]:
-            fail(self)
-        return real_open(self, *args, **kwargs)
-
-    return fake_open
-
-
 class TestWriteFile:
     def test_sharing_violation_is_423(self, client, lecture, monkeypatch):
-        _deny_replace(monkeypatch)
-        monkeypatch.setattr("pathlib.Path.open", _locked_target(_sharing_violation))
+        _deny_replace(monkeypatch, _sharing_violation)
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -105,10 +106,7 @@ class TestWriteFile:
         assert r.json() == _locked_body("summary.pdf")
 
     def test_plain_permission_error_stays_400(self, client, lecture, monkeypatch):
-        _deny_replace(monkeypatch)
-        monkeypatch.setattr(
-            "pathlib.Path.open", _locked_target(_plain_permission_error)
-        )
+        _deny_replace(monkeypatch, _plain_permission_error)
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -120,14 +118,41 @@ class TestWriteFile:
         assert "Permission denied" in r.json()["params"]["detail"]
 
 
+class TestCommitDenied:
+    def test_denied_replace_on_win32_is_423_and_keeps_old_file(
+        self, client, lecture, on_windows, monkeypatch
+    ):
+        _deny_replace(monkeypatch, _crt_denial)
+
+        r = client.put(
+            "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
+        )
+        assert r.status_code == 423
+        assert r.json() == _locked_body("summary.pdf")
+        assert (lecture / "summary.pdf").read_bytes() == b"%PDF-old"
+        assert [p.name for p in lecture.iterdir()] == ["summary.pdf"]
+
+    def test_winerror_5_replace_over_held_target_is_423(
+        self, client, lecture, on_windows, monkeypatch
+    ):
+        _deny_replace(monkeypatch, _access_denied)
+
+        r = client.put(
+            "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
+        )
+        assert r.status_code == 423
+        assert r.json() == _locked_body("summary.pdf")
+        assert (lecture / "summary.pdf").read_bytes() == b"%PDF-old"
+        assert [p.name for p in lecture.iterdir()] == ["summary.pdf"]
+
+
 class TestWriteFileCrtDenial:
     """EACCES with no winerror — what a locked file actually raises through open()."""
 
     def test_writable_file_on_win32_is_423(
         self, client, lecture, on_windows, monkeypatch
     ):
-        _deny_replace(monkeypatch)
-        monkeypatch.setattr("pathlib.Path.open", _locked_target(_crt_denial))
+        _deny_replace(monkeypatch, _crt_denial)
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -136,8 +161,7 @@ class TestWriteFileCrtDenial:
         assert r.json() == _locked_body("summary.pdf")
 
     def test_same_error_on_posix_stays_400(self, client, lecture, monkeypatch):
-        _deny_replace(monkeypatch)
-        monkeypatch.setattr("pathlib.Path.open", _locked_target(_crt_denial))
+        _deny_replace(monkeypatch, _crt_denial)
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -152,8 +176,7 @@ class TestWriteFileCrtDenial:
         self, client, lecture, on_windows, monkeypatch
     ):
         os.chmod(lecture / "summary.pdf", 0o444)
-        _deny_replace(monkeypatch)
-        monkeypatch.setattr("pathlib.Path.open", _locked_target(_crt_denial))
+        _deny_replace(monkeypatch, _crt_denial)
 
         r = client.put(
             "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
@@ -164,11 +187,32 @@ class TestWriteFileCrtDenial:
         assert r.json()["params"]["file"] == "summary.pdf"
         assert "Permission denied" in r.json()["params"]["detail"]
 
+    def test_read_only_target_with_winerror_5_on_win32_is_400_and_keeps_old_file(
+        self, client, lecture, on_windows, monkeypatch
+    ):
+        os.chmod(lecture / "summary.pdf", 0o444)
+
+        def access_denied(_target):
+            """Raise the winerror-5 denial a replace over a read-only target gets."""
+
+            e = PermissionError(errno.EACCES, "Access is denied")
+            e.winerror = 5
+            raise e
+
+        _deny_replace(monkeypatch, access_denied)
+
+        r = client.put(
+            "/courses/Algo/lectures/L1/files/summary.pdf", content=b"%PDF-new"
+        )
+        assert r.status_code == 400
+        assert r.json()["code"] == "file_write_failed"
+        assert (lecture / "summary.pdf").read_bytes() == b"%PDF-old"
+        assert [p.name for p in lecture.iterdir()] == ["summary.pdf"]
+
     def test_missing_file_on_win32_stays_400(
         self, client, lecture, on_windows, monkeypatch
     ):
-        _deny_replace(monkeypatch)
-        monkeypatch.setattr("pathlib.Path.open", _locked_target(_crt_denial))
+        _deny_replace(monkeypatch, _crt_denial)
 
         r = client.put("/courses/Algo/lectures/L1/files/gone.pdf", content=b"%PDF-new")
         assert r.status_code == 400
@@ -436,3 +480,30 @@ class TestRevertSummary:
         r = client.delete("/courses/Algo/lectures/L1/summary")
         assert r.status_code == 500
         assert r.json()["code"] == "summary_io_failed"
+
+
+class TestCheckVideo:
+    URL = "/courses/Algo/lectures/{}/video/check"
+
+    def test_existing_unlocked_lecture_is_204(self, client, lecture):
+        assert client.get(self.URL.format("L1")).status_code == 204
+
+    def test_new_lecture_is_204_and_nothing_is_created(
+        self, client, lecture, data_root
+    ):
+        before = sorted(p.name for p in data_root.rglob("*"))
+        assert client.get(self.URL.format("New")).status_code == 204
+        assert sorted(p.name for p in data_root.rglob("*")) == before
+        assert not (data_root / "Algo" / "New").exists()
+
+    def test_missing_course_is_refused(self, client, data_root):
+        r = client.get("/courses/Nope/lectures/L1/video/check")
+        assert r.status_code == 404
+        assert r.json()["code"] == "course_not_found"
+        assert not (data_root / "Nope").exists()
+
+    def test_locked_wipe_file_is_423_naming_it(self, client, lecture, monkeypatch):
+        monkeypatch.setattr("pathlib.Path.open", _locked_file("summary.pdf"))
+        r = client.get(self.URL.format("L1"))
+        assert r.status_code == 423
+        assert r.json() == _locked_body("summary.pdf")

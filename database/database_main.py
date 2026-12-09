@@ -430,6 +430,19 @@ async def _drain_import(task, queue, cancelled):
             cancelled.set()
 
 
+@app.get("/courses/{course}/lectures/{lecture}/video/check")
+def check_video_placeable(course: str, lecture: str, kind: str = Query("lecture")):
+    """Preflight for PUT /…/video: 204 if a fresh video could be placed now, else the coded refusal the PUT would give; creates nothing."""
+
+    # Lets the downloader refuse before spawning curl, since a PUT can only refuse after draining the whole body.
+    try:
+        d = crud.check_video_target(course, lecture, kind)
+        crud.check_video_wipe_unlocked(d)
+        return Response(status_code=204)
+    except Exception as e:
+        return _failure(e, 400, "file_write_failed", {"file": "video.mp4"})
+
+
 @app.get("/courses/{course}/lectures/{lecture}/video/path")
 def get_video_path(course: str, lecture: str, kind: str = Query("lecture")):
     """Return video.mp4's absolute path so the backend's ffmpeg reads it in place instead of copying it through HTTP; video only."""

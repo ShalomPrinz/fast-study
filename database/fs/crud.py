@@ -364,19 +364,13 @@ def stage_file_for_write(course: str, lecture: str, file: str, kind: str):
 
 
 def commit_staged_file(tmp: Path, target: Path) -> None:
-    """Replace the target with the finished temp; on a Windows denial (a GET streaming it) copy into it in place instead."""
+    """Replace the target with the finished temp; a denied replace (Windows: a reader holds the target) fails and keeps the old file."""
 
+    # No in-place copy fallback: a copy failing partway would lose the old file, so a held target is refused instead.
     try:
         os.replace(tmp, target)
-        return
-    except PermissionError:
-        pass
-    # os.replace fails while a reader holds the target on Windows; the in-place copy is the old behaviour for that case.
-    try:
-        with tmp.open("rb") as src, target.open("wb") as dst:
-            shutil.copyfileobj(src, dst)
     except PermissionError as e:
-        reject_if_locked(e, target.name)
+        reject_if_locked(e, target.name, target)
         raise
 
 
