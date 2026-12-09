@@ -121,13 +121,20 @@ the wide Download button centred; its text and controls are one type step above 
 
 A light segmented switch above the source row (`Link | File from computer`, `ManualFileSource`) swaps only that
 row; the choice is remembered in `localStorage` (`manualSource.ts`, Link by default) and the link warning shows in
-Link mode only. File mode is a dashed drop zone ("Drop an .mp4 here, or Choose file"), then one line with the name
-and size and Change / remove once a file is chosen; the chosen `File` lives in the same draft store as the link.
-The whole tab body is a drop target (accent-dashed veil while dragging): one `.mp4` is taken (`classifyDrop`), several
-files or another type toast and change nothing. Copy and Move replace Download in File mode and start an import
-([JOBS.md](JOBS.md) §Manual jobs), under a muted one-line hint that Copy keeps the original and Move takes it out of its folder. Move is disabled with "Moving needs the desktop app" in a plain browser,
-where a `File` has no path to move; Copy there uploads the bytes. A running import into the same lecture (same course and kind, names casefolded and trimmed) disables Copy, Move and Download with "An import into this lecture is already running"; a finished import counts as holding a video until the course tree next refreshes (then the tree is the truth), so it triggers the overwrite confirm (`importsInto`). Course, kind, name and the overwrite confirm are
-the link form's. A disabled Download (or Copy / Move) also shows its reason as a muted line under the button, beside the tooltip.
+Link mode only. File mode is a dashed drop zone ("Drop the lecture video and its material files here, or Choose files") that lists each chosen
+file with its size and a remove ✕, beside "Add more files"; the chosen `File`s (`files`) live in the same draft store as the link.
+The whole tab body is a drop target (accent-dashed veil while dragging). `addToSelection` takes at most one `.mp4` (the
+video) plus any number of other files whose type is in the app's supported-materials set (`pickableExtensions`: the set
+once read, else anything and the database decides); a second `.mp4` or an unsupported type toasts and is skipped. Copy and
+Move apply to every file and replace Download in File mode, starting one import per file ([JOBS.md](JOBS.md) §Manual
+jobs), under a muted hint that Copy keeps the originals and Move takes them out of their folders. With a video plus
+at least one other file a third button, **Move video**, moves the video and copies the rest (`ImportAction`, `modeFor`). Each is disabled
+with its reason as tooltip: Move and Move video say "Moving needs the desktop app" in a plain browser, where a `File` has no path to move;
+Copy there uploads the bytes. A running import into the same lecture (same course and kind, names casefolded and trimmed) disables
+all of them and Download with "An import into this lecture is already running"; a finished video import counts as holding a video until
+the course tree next refreshes (then the tree is the truth), so a video import triggers the overwrite confirm (`importsInto`) and a
+material-only one never does. Course, kind, name and the overwrite confirm are
+the link form's. A disabled Download (or Copy / Move / Move video) also shows its reason as a muted line under the button, beside the tooltip.
 
 ## Auth
 
@@ -451,3 +458,8 @@ A row's failure to _start_ flips its button to "Retry ✗" and toasts through `t
 reconnect, passcode and a cancelled prompt don't toast, they steer the UI. A coded failure — here, in a
 section run and in a playlist's in-row `expandErrorText` — reads in the service's words; only a codeless
 one gets the generic line.
+
+## Add files from a lecture
+
+The lecture header's "Add files…" action (in both header shapes) calls `prefillAddFiles`: it stores `manual` as the Downloads tab, sets the
+draft to the File source with the lecture's course, kind and name, and navigates to Downloads. No upload UI lives on the lecture page.

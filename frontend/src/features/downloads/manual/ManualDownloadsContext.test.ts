@@ -34,7 +34,7 @@ describe('the manual form draft', () => {
   it('starts empty and merges each edit, leaving the other fields as they were', () => {
     expect(manualDraft()).toEqual({
       source: 'link',
-      file: null,
+      files: [],
       url: '',
       course: null,
       kind: 'lecture',
@@ -45,7 +45,7 @@ describe('the manual form draft', () => {
     updateManualDraft({ name: null })
     expect(manualDraft()).toEqual({
       source: 'link',
-      file: null,
+      files: [],
       url: 'https://x.test/v',
       course: 'New course',
       kind: 'recitation',
@@ -53,12 +53,12 @@ describe('the manual form draft', () => {
     })
   })
 
-  it('keeps the chosen file and source across edits to other fields', () => {
+  it('keeps the chosen files and source across edits to other fields', () => {
     const file = new File(['x'], 'lecture.mp4')
-    updateManualDraft({ source: 'file', file })
+    updateManualDraft({ source: 'file', files: [file] })
     updateManualDraft({ name: 'Lecture 1' })
-    expect(manualDraft()).toMatchObject({ source: 'file', file, name: 'Lecture 1' })
-    updateManualDraft({ file: null, source: 'link' })
-    expect(manualDraft().file).toBeNull()
+    expect(manualDraft()).toMatchObject({ source: 'file', files: [file], name: 'Lecture 1' })
+    updateManualDraft({ files: [], source: 'link' })
+    expect(manualDraft().files).toEqual([])
   })
 })

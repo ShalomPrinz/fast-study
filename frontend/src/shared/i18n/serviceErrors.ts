@@ -356,6 +356,11 @@ const MESSAGES: Record<string, MessageDescriptor> = {
   }),
   // The OS's own error text rides in `detail`.
   video_import_failed: msg({ message: "Couldn't import \u201c{file}\u201d." }),
+  // Importing a local material file into a lecture; `ext` is the refused extension, `detail` the OS's text.
+  material_type_unsupported: msg({
+    message: "\u201c{file}\u201d can't be added: .{ext} files aren't supported as materials.",
+  }),
+  material_import_failed: msg({ message: "Couldn't add the material file." }),
   zoom_no_media_request: msg({
     message:
       'No video was captured on that Zoom page. The passcode or the player may need a manual start.',

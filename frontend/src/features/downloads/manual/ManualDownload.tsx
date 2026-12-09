@@ -1,5 +1,5 @@
 import Tooltip from '@/shared/components/Tooltip'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import ConfirmModal from '@/shared/components/ConfirmModal'
@@ -19,15 +19,17 @@ import {
 } from './ManualDownloadsContext'
 import { claimedByImports, startImport, useImportEntries } from './ManualImportsContext'
 import {
-  classifyDrop,
+  actionRoute,
   importBlocker,
-  importRoute,
   importsInto,
+  isMp4,
+  modeFor,
+  offersMoveVideo,
   pathOf,
+  type ImportAction,
   type ImportBlocker,
-  type ImportMode,
 } from './fileImport'
-import ManualFileSource, { useRejectedDrop } from './ManualFileSource'
+import ManualFileSource, { useAddFiles } from './ManualFileSource'
 import ManualImportList from './ManualImportList'
 import ManualImportAnnouncer from './ManualImportAnnouncer'
 import { hasResource, overwritesVideo } from '@/features/downloads/existingItems'
@@ -54,8 +56,8 @@ import './ManualDownload.css'
 // The Downloads page's Manual tab: a "paste a link" form for any video that opens without signing in.
 // auto routes it (Moodle-site links under the Moodle lock, others through yt-dlp); see docs/DOWNLOADS.md.
 export default function ManualDownload() {
-  const { source } = useManualDraft()
-  const rejected = useRejectedDrop()
+  const { source, files } = useManualDraft()
+  const addFiles = useAddFiles(files)
   const [dragging, setDragging] = useState(false)
   const depth = useRef(0)
 
@@ -77,9 +79,8 @@ export default function ManualDownload() {
     e.preventDefault()
     depth.current = 0
     setDragging(false)
-    const verdict = classifyDrop(Array.from(e.dataTransfer.files))
-    if (verdict.kind === 'file') updateManualDraft({ source: 'file', file: verdict.file })
-    else rejected(verdict)
+    updateManualDraft({ source: 'file' })
+    addFiles(Array.from(e.dataTransfer.files))
   }
 
   return (
@@ -114,7 +115,7 @@ export default function ManualDownload() {
       <ManualImportAnnouncer />
       {dragging && (
         <div className="manual-download-dropveil">
-          <Trans>Drop the .mp4 to upload it</Trans>
+          <Trans>Drop the files to add them</Trans>
         </div>
       )}
     </section>
@@ -127,12 +128,13 @@ function ManualForm() {
   const { courses } = useCourseTreeContext()
   const entries = useManualEntries()
   // In the module store, so a trip to another page keeps what was typed; null fields follow defaults.
-  const { source, file, url, course: typed, kind: picked, name } = useManualDraft()
+  const { source, files, url, course: typed, kind: picked, name } = useManualDraft()
   const imports = useImportEntries()
   const { status: runner } = useRunnerStatus()
-  const [importConfirm, setImportConfirm] = useState<{ mode: ImportMode; lecture: string } | null>(
-    null,
-  )
+  const [importConfirm, setImportConfirm] = useState<{
+    action: ImportAction
+    lecture: string
+  } | null>(null)
   const newCoursesLecturesOnly = useNewCoursesLecturesOnly()
   const [pending, setPending] = useState(false)
   const [confirm, setConfirm] = useState(false)
@@ -151,8 +153,9 @@ function ManualForm() {
   const lecture = name ?? (course ? suggestManualName(courses, course, suggestKind, claimed) : '')
   const kind = onlyLectures ? lecturesOnlyKind(courses, course, lecture.trim()) : picked
   const locked = source === 'link' && lockedFor(url)
-  // The File's absolute path through the desktop bridge; '' in a plain browser.
-  const path = useMemo(() => (file ? pathOf(file, runtimeBridge()) : ''), [file])
+  const hasVideo = files.some(isMp4)
+  // Each File's absolute path through the desktop bridge; '' in a plain browser.
+  const pathFor = (f: File) => pathOf(f, runtimeBridge())
   // When the tree last changed; a done import older than that is in it or was removed from it.
   const treeAt = useRef(0)
   useEffect(() => {
@@ -161,18 +164,19 @@ function ManualForm() {
   const importBusy = isLectureRenameLocked(runner, course, lecture.trim(), kind)
   const target = { course, lecture, kind }
   const importing = importsInto(imports, target, 'running')
-  const blockerFor = (mode: ImportMode) =>
+  const blockerFor = (action: ImportAction) =>
     importBlocker({
-      hasFile: !!file,
+      hasFiles: files.length > 0,
       course,
       name: lecture,
-      busy: importBusy,
+      // Only a video replaces anything the pipeline is working on.
+      busy: hasVideo && importBusy,
       importing,
-      route: importRoute(mode, path),
+      route: actionRoute(action, files, pathFor),
     })
   const blockerText = (b: ImportBlocker | null) =>
-    b === 'no-file'
-      ? t`Choose an .mp4 file first`
+    b === 'no-files'
+      ? t`Choose a file first`
       : b === 'no-course'
         ? t`Choose a course first`
         : b === 'no-name'
@@ -200,13 +204,12 @@ function ManualForm() {
               : undefined
 
   // Each distinct reason a Copy or Move is disabled, shown under the buttons beside their tooltips.
+  const actions: ImportAction[] = offersMoveVideo(files)
+    ? ['copy', 'move', 'move-video']
+    : ['copy', 'move']
   const fileReasons = pending
     ? []
-    : [
-        ...new Set(
-          (['copy', 'move'] as const).map((m) => blockerText(blockerFor(m))).filter(Boolean),
-        ),
-      ]
+    : [...new Set(actions.map((a) => blockerText(blockerFor(a))).filter(Boolean))]
 
   async function submit() {
     const request = { url: url.trim(), course, lecture: lecture.trim(), kind }
@@ -232,8 +235,8 @@ function ManualForm() {
     setPending(false)
   }
 
-  async function submitImport(mode: ImportMode, name: string) {
-    if (!file) return
+  async function submitImport(action: ImportAction, name: string) {
+    if (!files.length) return
     setPending(true)
     if (!existing) {
       try {
@@ -244,22 +247,29 @@ function ManualForm() {
         return
       }
     }
-    startImport({ file, mode, course, lecture: name, kind })
-    // Move spends the file; Copy keeps it for another copy. The entry holds its own File for Retry.
-    updateManualDraft(mode === 'move' ? { name: null, file: null } : { name: null })
+    // The video starts last so its row is the newest, on top. Each entry holds its own File for Retry.
+    for (const file of [...files].sort((a, b) => Number(isMp4(a)) - Number(isMp4(b)))) {
+      startImport({ file, mode: modeFor(action, file), course, lecture: name, kind })
+    }
+    // Move spends what it moves; what Copy keeps stays chosen for another copy.
+    updateManualDraft({
+      name: null,
+      files: files.filter((f) => modeFor(action, f) === 'copy'),
+    })
     setPending(false)
   }
 
-  function onImport(mode: ImportMode) {
-    if (pending || blockerFor(mode)) return
+  function onImport(action: ImportAction) {
+    if (pending || blockerFor(action)) return
     const name = lecture.trim()
-    // A finished import counts as holding a video until the tree next refreshes.
+    // A finished import counts as holding a video until the tree next refreshes; materials replace nothing.
     const taken =
-      overwritesVideo({ media: 'video' }, name, kind, courses, course) ||
-      importsInto(imports, { course, lecture: name, kind }, 'done', treeAt.current)
+      hasVideo &&
+      (overwritesVideo({ media: 'video' }, name, kind, courses, course) ||
+        importsInto(imports, { course, lecture: name, kind }, 'done', treeAt.current))
     if (taken) {
-      setImportConfirm({ mode, lecture: name })
-    } else void submitImport(mode, name)
+      setImportConfirm({ action, lecture: name })
+    } else void submitImport(action, name)
   }
 
   // A video PUT wipes the lecture's transcript and summary, so replacing one confirms first.
@@ -292,7 +302,7 @@ function ManualForm() {
         </div>
       </div>
       {source === 'file' ? (
-        <ManualFileSource file={file} onPick={(f) => updateManualDraft({ file: f })} />
+        <ManualFileSource files={files} />
       ) : (
         <div className="manual-download-field manual-download-url">
           <label className="manual-download-label" htmlFor={`${id}-url`}>
@@ -367,12 +377,14 @@ function ManualForm() {
         <>
           <div className="manual-download-note manual-download-hint">
             <Trans>
-              Copy keeps the original file where it is. Move transfers it into FastStudy and removes
-              it from its folder.
+              Copy keeps the originals where they are. Move transfers them into FastStudy and
+              removes them from their folders.
             </Trans>
           </div>
           <div className="manual-download-actions">
-            <Tooltip content={pending ? t`Importing the file...` : blockerText(blockerFor('copy'))}>
+            <Tooltip
+              content={pending ? t`Importing the files...` : blockerText(blockerFor('copy'))}
+            >
               <button
                 data-testid="manual-import-start"
                 data-mode="copy"
@@ -383,7 +395,9 @@ function ManualForm() {
                 {pending ? <span className="recording-spinner" /> : t`Copy`}
               </button>
             </Tooltip>
-            <Tooltip content={pending ? t`Importing the file...` : blockerText(blockerFor('move'))}>
+            <Tooltip
+              content={pending ? t`Importing the files...` : blockerText(blockerFor('move'))}
+            >
               <button
                 data-testid="manual-import-start"
                 data-mode="move"
@@ -394,6 +408,26 @@ function ManualForm() {
                 <Trans>Move</Trans>
               </button>
             </Tooltip>
+            {offersMoveVideo(files) && (
+              <Tooltip
+                content={
+                  pending
+                    ? t`Importing the files...`
+                    : (blockerText(blockerFor('move-video')) ??
+                      t`Moves the video into FastStudy and copies the other files`)
+                }
+              >
+                <button
+                  data-testid="manual-import-start"
+                  data-mode="move-video"
+                  className="btn btn--secondary"
+                  onClick={() => onImport('move-video')}
+                  disabled={pending || !!blockerFor('move-video')}
+                >
+                  <Trans>Move video</Trans>
+                </button>
+              </Tooltip>
+            )}
           </div>
           {fileReasons.map((r) => (
             <p key={r} className="manual-download-note manual-download-reason">
@@ -419,9 +453,9 @@ function ManualForm() {
           message={t`Replace the existing video in "${importConfirm.lecture}"?`}
           warning={t`Note: This deletes the lecture's audio, transcript, summary and PDF. Materials are kept.`}
           onConfirm={() => {
-            const { mode, lecture: name } = importConfirm
+            const { action, lecture: name } = importConfirm
             setImportConfirm(null)
-            void submitImport(mode, name)
+            void submitImport(action, name)
           }}
           onCancel={() => setImportConfirm(null)}
         />

@@ -1,0 +1,5 @@
+/* The compact header puts this button at the row's inline-start, so the list opens toward the end rather than under the tree pane. */
+.lecture-actions-menu .actions-menu-list {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+}

@@ -66,6 +66,8 @@ import '@/styles/button.css'
 import '@/styles/chip.css'
 import '@/styles/pipeline-card.css'
 import '@/styles/ai-split.css'
+import { prefillAddFiles } from '@/features/downloads/manual/prefillAddFiles'
+import { ROUTES } from '@/shared/utils/routes'
 import './MainView.css'
 
 interface RotateTarget {
@@ -560,6 +562,15 @@ To start, reply with a single sentence — "What do you want to learn first?" �
       icon: 'cloud' as const,
       label: t`Open in Drive`,
       onClick: () => openExternalUrl(files!['drive_url.txt'].url),
+    },
+    {
+      icon: 'file' as const,
+      label: t`Add files…`,
+      onClick: () => {
+        prefillAddFiles(course, lecture, kind ?? 'lecture')
+        navigate(ROUTES.downloads)
+      },
+      testId: 'add-files',
     },
   ].filter(Boolean) as HeaderAction[]
 

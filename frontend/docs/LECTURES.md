@@ -25,9 +25,9 @@ relabels it "Continue transcription".
 when the MP4 header yields one, material count, the `StudyDoneButton` toggle, the single primary `Run Remaining`, offered only when
 `canRunRemaining` says the backend's `next_step` exists and can start) over one
 `.pipeline-card` holding all stages as rows parted by inset rules. The per-file actions — edit summary,
-open PDF, open in Drive, each once its file exists — sit on a second header row, keeping them off a title
+open PDF, open in Drive (each once its file exists) and "Add files…" (always; opens Downloads' File tab prefilled, [DOWNLOADS.md](DOWNLOADS.md)) — sit on a second header row, keeping them off a title
 column with no width floor. Below 960px `useCompactHeaderActions` (one `matchMedia` on window width; the
-content pane is always the window less 536) folds them into `LectureActionsMenu` (a thin wrapper of the shared `OverflowMenu`), a ⋮ left of
+content pane is always the window less 536) folds them into `LectureActionsMenu` (a thin wrapper of the shared `OverflowMenu`), a ⋮ (its list opens toward the end, since the button sits at the row's start) left of
 `Run Remaining` so the primary button never moves. While a run is in flight `Run Remaining` is disabled and its tooltip says a run is already in progress.
 A complete lecture (`filesComplete`) shows the pipeline as one `Summary ready` row with `N steps` on its `pipeline-file` line and an
 `info` button at its end; a click anywhere on the row opens `PipelineStepsModal` (the `info` button is the keyboard target) with the full rows (the same `stepRows` the incomplete page renders)

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAuthStatus } from '@/features/downloads/account/AuthStatusContext'
-import { defaultTab, TAB_STORAGE_KEY } from './downloadsTab'
+import { defaultTab, storeTab, TAB_STORAGE_KEY } from './downloadsTab'
 import type { DownloadsTab } from './downloadsTab'
 
 // The account-based default, fixed for the app session the first time the account read settles, so a
@@ -17,7 +17,7 @@ function readStored(): string | null {
 }
 
 // The open Downloads tab, or null while nothing is stored and the account read has not settled.
-// Only a click is stored.
+// A click, or an explicit prefill, is stored; the default never is.
 export function useDownloadsTab(): [DownloadsTab | null, (tab: DownloadsTab) => void] {
   const { status, settled } = useAuthStatus()
   const [chosen, setChosen] = useState(() => defaultTab(readStored(), null))
@@ -26,11 +26,7 @@ export function useDownloadsTab(): [DownloadsTab | null, (tab: DownloadsTab) => 
 
   function select(next: DownloadsTab) {
     setChosen(next)
-    try {
-      localStorage.setItem(TAB_STORAGE_KEY, next)
-    } catch {
-      // Not remembered this time; the switch itself still works.
-    }
+    storeTab(next)
   }
 
   return [chosen ?? sessionDefault, select]

@@ -58,10 +58,10 @@ export function useManualEntries(): readonly ManualEntry[] {
 }
 
 // The form's half-typed fields for this session, restored on return; null course/name follow the
-// first course and the suggestion. `file` is lost on restart; `source` is remembered across restarts.
+// first course and the suggestion. `files` is lost on restart; `source` is remembered across restarts.
 export interface ManualDraft {
   source: ManualSource
-  file: File | null
+  files: File[]
   url: string
   course: string | null
   kind: Kind
@@ -70,7 +70,7 @@ export interface ManualDraft {
 
 let draft: ManualDraft = {
   source: readSource(),
-  file: null,
+  files: [],
   url: '',
   course: null,
   kind: 'lecture',

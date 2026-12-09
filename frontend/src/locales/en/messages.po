@@ -33,6 +33,10 @@ msgstr "\"{course}\" has no merged summary named \"{name}\"."
 msgid "\"{course}\" has no recitation named \"{lecture}\"."
 msgstr "\"{course}\" has no recitation named \"{lecture}\"."
 
+#: src/shared/i18n/serviceErrors.ts:360
+msgid "“{file}” can't be added: .{ext} files aren't supported as materials."
+msgstr "“{file}” can't be added: .{ext} files aren't supported as materials."
+
 #: src/shared/i18n/serviceErrors.ts:351
 msgid "“{file}” is already this lecture's video."
 msgstr "“{file}” is already this lecture's video."
@@ -61,7 +65,7 @@ msgstr "\"{name}\" is reserved for the course's own folders. Choose another name
 msgid "\"{title}\" is a reserved name. Choose another title."
 msgstr "\"{title}\" is a reserved name. Choose another title."
 
-#: src/shared/i18n/serviceErrors.ts:389
+#: src/shared/i18n/serviceErrors.ts:394
 msgid "\"{value}\" is not an allowed value for the setting \"{field}\"."
 msgstr "\"{value}\" is not an allowed value for the setting \"{field}\"."
 
@@ -93,7 +97,7 @@ msgid "{0, plural, one {# lecture} other {# lectures}}"
 msgstr "{0, plural, one {# lecture} other {# lectures}}"
 
 #. placeholder {0}: materials.length
-#: src/features/lectures/MainView.tsx:540
+#: src/features/lectures/MainView.tsx:542
 msgid "{0, plural, one {# material} other {# materials}}"
 msgstr "{0, plural, one {# material} other {# materials}}"
 
@@ -206,7 +210,7 @@ msgid "{0} studied items are being processed or waiting in line"
 msgstr "{0} studied items are being processed or waiting in line"
 
 #. placeholder {0}: formatDuration(videoDuration)
-#: src/features/lectures/MainView.tsx:537
+#: src/features/lectures/MainView.tsx:539
 msgid "{0} video"
 msgstr "{0} video"
 
@@ -259,11 +263,11 @@ msgstr "{course} · merged summary {name}"
 msgid "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 msgstr "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 
-#: src/features/lectures/MainView.tsx:741
+#: src/features/lectures/MainView.tsx:752
 msgid "{deleteName} will be deleted."
 msgstr "{deleteName} will be deleted."
 
-#: src/features/lectures/MainView.tsx:627
+#: src/features/lectures/MainView.tsx:638
 msgid "{doneCount} of {stageCount} complete"
 msgstr "{doneCount} of {stageCount} complete"
 
@@ -337,7 +341,7 @@ msgstr "{host} could not be reached. Check your internet connection and try agai
 msgid "{inCourse} in course"
 msgstr "{inCourse} in course"
 
-#: src/features/lectures/MainView.tsx:325
+#: src/features/lectures/MainView.tsx:327
 msgid "{input} was removed"
 msgstr "{input} was removed"
 
@@ -349,7 +353,7 @@ msgstr "{kind, select, recitation {{part, select, text {The recitation \"{name}\
 msgid "{l, plural, one {# lecture} other {# lectures}}"
 msgstr "{l, plural, one {# lecture} other {# lectures}}"
 
-#: src/features/downloads/manual/ManualDownload.tsx:432
+#: src/features/downloads/manual/ManualDownload.tsx:466
 msgid "{lecture} already exists in {course}. Download again and overwrite?"
 msgstr "{lecture} already exists in {course}. Download again and overwrite?"
 
@@ -369,11 +373,11 @@ msgstr "{materialCount, plural, one {# material} other {# materials}}"
 msgid "{model, select, undefined {Could not reach Gemini. Check your internet connection and try again.} other {Could not reach the model {model}. Check your internet connection and try again.}}"
 msgstr "{model, select, undefined {Could not reach Gemini. Check your internet connection and try again.} other {Could not reach the model {model}. Check your internet connection and try again.}}"
 
-#: src/shared/i18n/serviceErrors.ts:409
+#: src/shared/i18n/serviceErrors.ts:414
 msgid "{model, select, undefined {Could not reach Gemini. Check your internet connection.} other {Could not reach the model {model}. Check your internet connection.}}"
 msgstr "{model, select, undefined {Could not reach Gemini. Check your internet connection.} other {Could not reach the model {model}. Check your internet connection.}}"
 
-#: src/shared/i18n/serviceErrors.ts:441
+#: src/shared/i18n/serviceErrors.ts:446
 msgid "{model, select, undefined {Gemini could not be reached} other {the model {model} could not be reached}}"
 msgstr "{model, select, undefined {Gemini could not be reached} other {the model {model} could not be reached}}"
 
@@ -381,11 +385,11 @@ msgstr "{model, select, undefined {Gemini could not be reached} other {the model
 msgid "{model, select, undefined {The Gemini model did not respond for {seconds} seconds, so the request was stopped. Try again.} other {The model {model} did not respond for {seconds} seconds, so the request was stopped. Try again.}}"
 msgstr "{model, select, undefined {The Gemini model did not respond for {seconds} seconds, so the request was stopped. Try again.} other {The model {model} did not respond for {seconds} seconds, so the request was stopped. Try again.}}"
 
-#: src/shared/i18n/serviceErrors.ts:405
+#: src/shared/i18n/serviceErrors.ts:410
 msgid "{model, select, undefined {The Gemini model did not respond for {seconds} seconds, so the request was stopped.} other {The model {model} did not respond for {seconds} seconds, so the request was stopped.}}"
 msgstr "{model, select, undefined {The Gemini model did not respond for {seconds} seconds, so the request was stopped.} other {The model {model} did not respond for {seconds} seconds, so the request was stopped.}}"
 
-#: src/shared/i18n/serviceErrors.ts:437
+#: src/shared/i18n/serviceErrors.ts:442
 msgid "{model, select, undefined {the Gemini model did not respond for {seconds} seconds} other {the model {model} did not respond for {seconds} seconds}}"
 msgstr "{model, select, undefined {the Gemini model did not respond for {seconds} seconds} other {the model {model} did not respond for {seconds} seconds}}"
 
@@ -393,11 +397,11 @@ msgstr "{model, select, undefined {the Gemini model did not respond for {seconds
 msgid "{model, select, undefined {The Gemini model is under high demand right now. This is usually temporary, so try again later.} other {The model {model} is under high demand right now. This is usually temporary, so try again later.}}"
 msgstr "{model, select, undefined {The Gemini model is under high demand right now. This is usually temporary, so try again later.} other {The model {model} is under high demand right now. This is usually temporary, so try again later.}}"
 
-#: src/shared/i18n/serviceErrors.ts:401
+#: src/shared/i18n/serviceErrors.ts:406
 msgid "{model, select, undefined {The Gemini model is under high demand right now.} other {The model {model} is under high demand right now.}}"
 msgstr "{model, select, undefined {The Gemini model is under high demand right now.} other {The model {model} is under high demand right now.}}"
 
-#: src/shared/i18n/serviceErrors.ts:433
+#: src/shared/i18n/serviceErrors.ts:438
 msgid "{model, select, undefined {the Gemini model is under high demand} other {the model {model} is under high demand}}"
 msgstr "{model, select, undefined {the Gemini model is under high demand} other {the model {model} is under high demand}}"
 
@@ -451,7 +455,7 @@ msgstr "{path} exists but is not a folder."
 msgid "{pct}% · {0} of {1}"
 msgstr "{pct}% · {0} of {1}"
 
-#: src/shared/i18n/serviceErrors.ts:461
+#: src/shared/i18n/serviceErrors.ts:466
 msgid "{phase, select, analyze {Analyzing \"{title}\" failed in the course \"{course}\"} other {Generating \"{title}\" failed in the course \"{course}\"}}"
 msgstr "{phase, select, analyze {Analyzing \"{title}\" failed in the course \"{course}\"} other {Generating \"{title}\" failed in the course \"{course}\"}}"
 
@@ -495,7 +499,7 @@ msgstr "{remaining, plural, one {Show # more} other {Show # more}}"
 msgid "{removed, plural, =0 {No lecture had files to remove.} one {Removed files from # lecture.} other {Removed files from # lectures.}}"
 msgstr "{removed, plural, =0 {No lecture had files to remove.} one {Removed files from # lecture.} other {Removed files from # lectures.}}"
 
-#: src/shared/i18n/serviceErrors.ts:445
+#: src/shared/i18n/serviceErrors.ts:450
 msgid "{scope, select, daily {Gemini's daily quota is used up until midnight Pacific time} other {Gemini's rate limit was reached}}"
 msgstr "{scope, select, daily {Gemini's daily quota is used up until midnight Pacific time} other {Gemini's rate limit was reached}}"
 
@@ -503,11 +507,11 @@ msgstr "{scope, select, daily {Gemini's daily quota is used up until midnight Pa
 msgid "{scope, select, daily {Gemini's daily quota is used up. It resets at midnight Pacific time.} other {Gemini's rate limit was reached. Try again in a minute.}}"
 msgstr "{scope, select, daily {Gemini's daily quota is used up. It resets at midnight Pacific time.} other {Gemini's rate limit was reached. Try again in a minute.}}"
 
-#: src/features/lectures/MainView.tsx:517
+#: src/features/lectures/MainView.tsx:519
 msgid "{stage} · step {stepNumber} of {stepCount}"
 msgstr "{stage} · step {stepNumber} of {stepCount}"
 
-#: src/features/lectures/MainView.tsx:647
+#: src/features/lectures/MainView.tsx:658
 msgid "{stageCount, plural, one {# step} other {# steps}}"
 msgstr "{stageCount, plural, one {# step} other {# steps}}"
 
@@ -519,15 +523,15 @@ msgstr "{stalled, plural, one {Couldn't confirm # download — the lecture may h
 msgid "{step, select, download {This step needs {file}, which is not there yet. Download the lecture video first.} other {This step needs {file}, which is not there yet. Run the step before it first.}}"
 msgstr "{step, select, download {This step needs {file}, which is not there yet. Download the lecture video first.} other {This step needs {file}, which is not there yet. Run the step before it first.}}"
 
-#: src/shared/i18n/serviceErrors.ts:457
+#: src/shared/i18n/serviceErrors.ts:462
 msgid "{step, select, intuition {The intuition guide failed for assignment \"{assignment}\" in \"{course}\"} solution {The full solution failed for assignment \"{assignment}\" in \"{course}\"} other {The run failed for assignment \"{assignment}\" in \"{course}\"}}"
 msgstr "{step, select, intuition {The intuition guide failed for assignment \"{assignment}\" in \"{course}\"} solution {The full solution failed for assignment \"{assignment}\" in \"{course}\"} other {The run failed for assignment \"{assignment}\" in \"{course}\"}}"
 
-#: src/shared/i18n/serviceErrors.ts:453
+#: src/shared/i18n/serviceErrors.ts:458
 msgid "{step, select, summarize {The summary failed for \"{lecture}\" in \"{course}\"} other {The run failed for \"{lecture}\" in \"{course}\"}}"
 msgstr "{step, select, summarize {The summary failed for \"{lecture}\" in \"{course}\"} other {The run failed for \"{lecture}\" in \"{course}\"}}"
 
-#: src/shared/i18n/serviceErrors.ts:471
+#: src/shared/i18n/serviceErrors.ts:476
 msgid "{subject} because {reason}."
 msgstr "{subject} because {reason}."
 
@@ -625,7 +629,7 @@ msgstr "A merged PDF titled \"{title}\" already exists."
 msgid "A one-time setup of about three minutes."
 msgstr "A one-time setup of about three minutes."
 
-#: src/shared/i18n/serviceErrors.ts:521
+#: src/shared/i18n/serviceErrors.ts:526
 msgid "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
 msgstr "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
 
@@ -670,10 +674,18 @@ msgstr "Add a lecture or recitation"
 msgid "Add figures to the summary"
 msgstr "Add figures to the summary"
 
+#: src/features/lectures/MainView.tsx:568
+msgid "Add files…"
+msgstr "Add files…"
+
 #: src/features/lectures/sidebar/tree/CourseHeader.tsx:157
 #: src/features/lectures/sidebar/tree/CourseHeader.tsx:158
 msgid "Add lecture"
 msgstr "Add lecture"
+
+#: src/features/downloads/manual/ManualFileSource.tsx:80
+msgid "Add more files"
+msgstr "Add more files"
 
 #: src/features/lectures/sidebar/tree/RecitationsGroup.tsx:28
 #: src/features/lectures/sidebar/tree/RecitationsGroup.tsx:29
@@ -749,8 +761,8 @@ msgstr "Already up to date"
 msgid "Also in {alsoInNames}"
 msgstr "Also in {alsoInNames}"
 
-#: src/features/downloads/manual/ManualDownload.tsx:183
-#: src/features/downloads/manual/ManualDownload.tsx:197
+#: src/features/downloads/manual/ManualDownload.tsx:187
+#: src/features/downloads/manual/ManualDownload.tsx:201
 msgid "An import into this lecture is already running"
 msgstr "An import into this lecture is already running"
 
@@ -864,7 +876,7 @@ msgstr "Available once an assignment file is read, or you choose course material
 msgid "Available once the merge has a Markdown snapshot."
 msgstr "Available once the merge has a Markdown snapshot."
 
-#: src/features/lectures/MainView.tsx:488
+#: src/features/lectures/MainView.tsx:490
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:110
 msgid "Available once the summary is generated."
 msgstr "Available once the summary is generated."
@@ -941,8 +953,8 @@ msgstr "Can't rename while it's being processed, waiting in line or downloading"
 msgid "Can't rename while something in this course is being processed, downloaded or generated"
 msgstr "Can't rename while something in this course is being processed, downloaded or generated"
 
-#: src/features/downloads/manual/ManualDownload.tsx:181
-#: src/features/downloads/manual/ManualImportList.tsx:136
+#: src/features/downloads/manual/ManualDownload.tsx:185
+#: src/features/downloads/manual/ManualImportList.tsx:140
 #: src/features/lectures/sidebar/PendingUploadModal.tsx:39
 #: src/features/lectures/sidebar/tree/LectureItem.tsx:71
 msgid "Can't replace the video while it's being processed or waiting in line"
@@ -954,7 +966,7 @@ msgstr "Can't replace the video while it's being processed or waiting in line"
 #: src/features/downloads/course-picker/CoursePicker.tsx:178
 #: src/features/downloads/course-picker/CourseUrlPaste.tsx:82
 #: src/features/downloads/jobs/ExtensionJobList.tsx:176
-#: src/features/downloads/manual/ManualImportList.tsx:117
+#: src/features/downloads/manual/ManualImportList.tsx:120
 #: src/features/downloads/rows/RecordingRow.tsx:333
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:215
 #: src/features/merged-pdfs/create/MergedNewView.tsx:179
@@ -968,14 +980,14 @@ msgstr "Cancel retry"
 
 #: src/features/downloads/jobs/ExtensionJobList.tsx:166
 #: src/features/downloads/jobs/RecordingJobList.tsx:66
-#: src/features/downloads/manual/ManualDownload.tsx:521
-#: src/features/downloads/manual/ManualImportList.tsx:129
+#: src/features/downloads/manual/ManualDownload.tsx:555
+#: src/features/downloads/manual/ManualImportList.tsx:133
 #: src/features/downloads/rows/RecordingRow.tsx:342
 #: src/features/downloads/rows/RecordingRow.tsx:379
 msgid "Cancelled"
 msgstr "Cancelled"
 
-#: src/features/downloads/manual/ManualImportList.tsx:103
+#: src/features/downloads/manual/ManualImportList.tsx:106
 msgid "Cancelling..."
 msgstr "Cancelling..."
 
@@ -995,10 +1007,6 @@ msgstr "Captcha solved. Continuing."
 #: src/features/downloads/captcha/zoomCaptcha.ts:9
 msgid "Caught the Zoom video. The download is in progress."
 msgstr "Caught the Zoom video. The download is in progress."
-
-#: src/features/downloads/manual/ManualFileSource.tsx:64
-msgid "Change"
-msgstr "Change"
 
 #: src/features/downloads/media-note/MediaNote.tsx:33
 #: src/features/downloads/media-note/MediaNote.tsx:35
@@ -1056,8 +1064,8 @@ msgstr "Choose \"Load new version\" or \"Keep my edits\" first"
 msgid "Choose a content type above."
 msgstr "Choose a content type above."
 
-#: src/features/downloads/manual/ManualDownload.tsx:177
-#: src/features/downloads/manual/ManualDownload.tsx:191
+#: src/features/downloads/manual/ManualDownload.tsx:181
+#: src/features/downloads/manual/ManualDownload.tsx:195
 #: src/features/downloads/source/CourseSourceBar.tsx:68
 msgid "Choose a course first"
 msgstr "Choose a course first"
@@ -1074,6 +1082,10 @@ msgstr "Choose a data folder."
 msgid "Choose a different university site first"
 msgstr "Choose a different university site first"
 
+#: src/features/downloads/manual/ManualDownload.tsx:179
+msgid "Choose a file first"
+msgstr "Choose a file first"
+
 #: src/features/tour/tourSteps.ts:48
 msgid "Choose a name for the recording and download it."
 msgstr "Choose a name for the recording and download it."
@@ -1082,10 +1094,6 @@ msgstr "Choose a name for the recording and download it."
 #: src/features/lectures/study/StudyWithAiCard.tsx:130
 msgid "Choose AI provider"
 msgstr "Choose AI provider"
-
-#: src/features/downloads/manual/ManualDownload.tsx:175
-msgid "Choose an .mp4 file first"
-msgstr "Choose an .mp4 file first"
 
 #: src/features/lectures/pdf/PdfHero.tsx:166
 msgid "Choose app"
@@ -1169,7 +1177,7 @@ msgstr "Click \"Open chat\" to study the merge's summary with {provider}."
 msgid "Click \"Open chat\" to study the merged summaries with {provider}."
 msgstr "Click \"Open chat\" to study the merged summaries with {provider}."
 
-#: src/features/lectures/MainView.tsx:487
+#: src/features/lectures/MainView.tsx:489
 msgid "Click \"Open chat\" to study this lecture with {provider}."
 msgstr "Click \"Open chat\" to study this lecture with {provider}."
 
@@ -1227,7 +1235,7 @@ msgstr "Collect"
 msgid "Compile"
 msgstr "Compile"
 
-#: src/features/lectures/MainView.tsx:531
+#: src/features/lectures/MainView.tsx:533
 msgid "Complete"
 msgstr "Complete"
 
@@ -1288,15 +1296,15 @@ msgstr "Continue"
 msgid "Continue Generating"
 msgstr "Continue Generating"
 
-#: src/features/lectures/MainView.tsx:329
+#: src/features/lectures/MainView.tsx:331
 msgid "Continue transcription"
 msgstr "Continue transcription"
 
-#: src/features/downloads/manual/ManualImportAnnouncer.tsx:22
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:23
 msgid "Copied {name}"
 msgstr "Copied {name}"
 
-#: src/features/downloads/manual/ManualImportList.tsx:124
+#: src/features/downloads/manual/ManualImportList.tsx:128
 msgid "Copied ✓"
 msgstr "Copied ✓"
 
@@ -1309,7 +1317,7 @@ msgstr "Copied!"
 msgid "Copies the assignment files, the chosen summaries and the generated guides, then opens {provider}."
 msgstr "Copies the assignment files, the chosen summaries and the generated guides, then opens {provider}."
 
-#: src/features/downloads/manual/ManualDownload.tsx:383
+#: src/features/downloads/manual/ManualDownload.tsx:395
 msgid "Copy"
 msgstr "Copy"
 
@@ -1321,23 +1329,23 @@ msgstr "Copy address"
 msgid "Copy details"
 msgstr "Copy details"
 
-#: src/features/downloads/manual/ManualDownload.tsx:369
-msgid "Copy keeps the original file where it is. Move transfers it into FastStudy and removes it from its folder."
-msgstr "Copy keeps the original file where it is. Move transfers it into FastStudy and removes it from its folder."
+#: src/features/downloads/manual/ManualDownload.tsx:379
+msgid "Copy keeps the originals where they are. Move transfers them into FastStudy and removes them from their folders."
+msgstr "Copy keeps the originals where they are. Move transfers them into FastStudy and removes them from their folders."
 
 #: src/features/extension/ExtensionGuide.tsx:62
 msgid "Copy path"
 msgstr "Copy path"
 
-#: src/features/downloads/manual/ManualImportList.tsx:98
+#: src/features/downloads/manual/ManualImportList.tsx:100
 msgid "Copying"
 msgstr "Copying"
 
-#: src/features/downloads/manual/ManualImportAnnouncer.tsx:21
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:22
 msgid "Copying {name}"
 msgstr "Copying {name}"
 
-#: src/features/downloads/manual/ManualImportAnnouncer.tsx:24
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:25
 msgid "Copying {name} failed"
 msgstr "Copying {name} failed"
 
@@ -1395,6 +1403,10 @@ msgstr "Could not rename \"{from}\" to \"{to}\"."
 msgid "Could not tell what {url} is — the site didn't answer usefully."
 msgstr "Could not tell what {url} is — the site didn't answer usefully."
 
+#: src/shared/i18n/serviceErrors.ts:363
+msgid "Couldn't add the material file."
+msgstr "Couldn't add the material file."
+
 #: src/features/lectures/assignment/AssignmentView.tsx:111
 msgid "Couldn't copy the assignment material. Try again."
 msgstr "Couldn't copy the assignment material. Try again."
@@ -1403,12 +1415,12 @@ msgstr "Couldn't copy the assignment material. Try again."
 msgid "Couldn't copy the merged summaries. Try again."
 msgstr "Couldn't copy the merged summaries. Try again."
 
-#: src/features/lectures/MainView.tsx:492
+#: src/features/lectures/MainView.tsx:494
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:114
 msgid "Couldn't copy the summary. Try again."
 msgstr "Couldn't copy the summary. Try again."
 
-#: src/features/downloads/manual/ManualDownload.tsx:557
+#: src/features/downloads/manual/ManualDownload.tsx:591
 msgid "Couldn't download \"{lecture}\". Try again."
 msgstr "Couldn't download \"{lecture}\". Try again."
 
@@ -1458,7 +1470,7 @@ msgstr "Couldn't read this file. It is left out of the AI chat."
 msgid "Couldn't read this file. Retrying shortly; Extract reads it now. It is left out of the AI chat until it is read."
 msgstr "Couldn't read this file. Retrying shortly; Extract reads it now. It is left out of the AI chat until it is read."
 
-#: src/features/downloads/manual/ManualImportList.tsx:164
+#: src/features/downloads/manual/ManualImportList.tsx:170
 msgid "Couldn't remove the original file. It's still in its folder."
 msgstr "Couldn't remove the original file. It's still in its folder."
 
@@ -1466,7 +1478,7 @@ msgstr "Couldn't remove the original file. It's still in its folder."
 msgid "Couldn't save all settings. Restart the app and try again."
 msgstr "Couldn't save all settings. Restart the app and try again."
 
-#: src/shared/i18n/serviceErrors.ts:373
+#: src/shared/i18n/serviceErrors.ts:378
 msgid "Couldn't start capturing the Zoom recording. Try again."
 msgstr "Couldn't start capturing the Zoom recording. Try again."
 
@@ -1474,7 +1486,7 @@ msgstr "Couldn't start capturing the Zoom recording. Try again."
 msgid "Couldn't work out where to download this from. Try again."
 msgstr "Couldn't work out where to download this from. Try again."
 
-#: src/features/downloads/manual/ManualDownload.tsx:315
+#: src/features/downloads/manual/ManualDownload.tsx:325
 #: src/features/downloads/source/CourseSourceBar.tsx:52
 #: src/features/search/SearchView.tsx:174
 msgid "Course"
@@ -1525,7 +1537,7 @@ msgstr "Courses failed to load."
 msgid "Create"
 msgstr "Create"
 
-#: src/features/lectures/MainView.tsx:452
+#: src/features/lectures/MainView.tsx:454
 msgid "Create {input} first"
 msgstr "Create {input} first"
 
@@ -1658,7 +1670,7 @@ msgid "Done"
 msgstr "Done"
 
 #: src/features/downloads/jobs/RecordingJobList.tsx:80
-#: src/features/downloads/manual/ManualDownload.tsx:408
+#: src/features/downloads/manual/ManualDownload.tsx:442
 #: src/features/downloads/recordings/NewView.tsx:300
 #: src/features/downloads/rows/RecordingRow.tsx:405
 msgid "Download"
@@ -1690,7 +1702,7 @@ msgstr "Download all"
 msgid "Download all {leaves}"
 msgstr "Download all {leaves}"
 
-#: src/features/downloads/manual/ManualDownload.tsx:104
+#: src/features/downloads/manual/ManualDownload.tsx:105
 msgid "Download any open video, or add one from your computer."
 msgstr "Download any open video, or add one from your computer."
 
@@ -1703,7 +1715,7 @@ msgid "Download recordings here so you can summarize them."
 msgstr "Download recordings here so you can summarize them."
 
 #: src/features/downloads/jobs/ExtensionJobList.tsx:161
-#: src/features/downloads/manual/ManualDownload.tsx:516
+#: src/features/downloads/manual/ManualDownload.tsx:550
 #: src/features/downloads/rows/RecordingRow.tsx:343
 #: src/features/downloads/rows/RecordingRow.tsx:403
 msgid "Downloaded ✓"
@@ -1714,7 +1726,7 @@ msgid "Downloaded recordings appear on the Lectures page."
 msgstr "Downloaded recordings appear on the Lectures page."
 
 #: src/features/downloads/jobs/ExtensionJobList.tsx:156
-#: src/features/downloads/manual/ManualDownload.tsx:511
+#: src/features/downloads/manual/ManualDownload.tsx:545
 msgid "Downloading"
 msgstr "Downloading"
 
@@ -1779,17 +1791,13 @@ msgstr "Drive folder name"
 msgid "Drive upload isn't saved yet. Approve the Drive folder first."
 msgstr "Drive upload isn't saved yet. Approve the Drive folder first."
 
-#: src/features/downloads/manual/ManualFileSource.tsx:78
-msgid "Drop an .mp4 here, or <0>Choose file</0>"
-msgstr "Drop an .mp4 here, or <0>Choose file</0>"
+#: src/features/downloads/manual/ManualDownload.tsx:118
+msgid "Drop the files to add them"
+msgstr "Drop the files to add them"
 
-#: src/features/downloads/manual/ManualFileSource.tsx:15
-msgid "Drop one file at a time"
-msgstr "Drop one file at a time"
-
-#: src/features/downloads/manual/ManualDownload.tsx:117
-msgid "Drop the .mp4 to upload it"
-msgstr "Drop the .mp4 to upload it"
+#: src/features/downloads/manual/ManualFileSource.tsx:85
+msgid "Drop the lecture video and its material files here, or <0>Choose files</0>"
+msgstr "Drop the lecture video and its material files here, or <0>Choose files</0>"
 
 #: src/features/tour/tourSteps.ts:60
 msgid "Each course shows the lectures, recitations and assignments you downloaded to it."
@@ -1813,7 +1821,7 @@ msgstr "Edit"
 msgid "Edit source URL"
 msgstr "Edit source URL"
 
-#: src/features/lectures/MainView.tsx:550
+#: src/features/lectures/MainView.tsx:552
 msgid "Edit summary"
 msgstr "Edit summary"
 
@@ -1829,8 +1837,8 @@ msgstr "Enter a data folder first"
 msgid "Enter a Drive folder first"
 msgstr "Enter a Drive folder first"
 
-#: src/features/downloads/manual/ManualDownload.tsx:179
-#: src/features/downloads/manual/ManualDownload.tsx:193
+#: src/features/downloads/manual/ManualDownload.tsx:183
+#: src/features/downloads/manual/ManualDownload.tsx:197
 msgid "Enter a name first"
 msgstr "Enter a name first"
 
@@ -2020,13 +2028,17 @@ msgstr "FastStudy uses two free services: one turns the recording into text, the
 msgid "FastStudy's use and transfer of information received from Google APIs will adhere to the <0>Google API Services User Data Policy</0>, including the Limited Use requirements."
 msgstr "FastStudy's use and transfer of information received from Google APIs will adhere to the <0>Google API Services User Data Policy</0>, including the Limited Use requirements."
 
-#: src/features/downloads/manual/ManualDownload.tsx:290
+#: src/features/downloads/manual/ManualDownload.tsx:300
 msgid "File from computer"
 msgstr "File from computer"
 
 #: src/features/downloads/rows/RecordingRow.tsx:283
 msgid "File type"
 msgstr "File type"
+
+#: src/features/downloads/manual/ManualFileSource.tsx:44
+msgid "Files"
+msgstr "Files"
 
 #: src/features/lectures/assignment/AssignmentView.tsx:213
 msgid "Files that are switched on are sent to Gemini."
@@ -2141,7 +2153,7 @@ msgstr "Gemini will write it again."
 msgid "Gemini's daily quota is used up. It resets at midnight Pacific time."
 msgstr "Gemini's daily quota is used up. It resets at midnight Pacific time."
 
-#: src/shared/i18n/serviceErrors.ts:400
+#: src/shared/i18n/serviceErrors.ts:405
 msgid "Gemini's rate limit was reached."
 msgstr "Gemini's rate limit was reached."
 
@@ -2153,7 +2165,7 @@ msgstr "Generate"
 msgid "Generate Course Overviews"
 msgstr "Generate Course Overviews"
 
-#: src/features/lectures/MainView.tsx:489
+#: src/features/lectures/MainView.tsx:491
 msgid "Generate the summary first"
 msgstr "Generate the summary first"
 
@@ -2252,7 +2264,7 @@ msgstr "I confirmed, try again"
 msgid "I solved the captcha"
 msgstr "I solved the captcha"
 
-#: src/features/lectures/MainView.tsx:497
+#: src/features/lectures/MainView.tsx:499
 msgid "I want to study this lecture in depth, and soon I'll ask you specific questions about it. Its summary is below.\n"
 "\n"
 "To start, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
@@ -2308,10 +2320,11 @@ msgstr "If Chrome shows FastStudy with an error, open <0>{url}</0> and click the
 msgid "If Edge shows FastStudy with an error, open <0>{url}</0> and click \"Reload\" on the FastStudy card."
 msgstr "If Edge shows FastStudy with an error, open <0>{url}</0> and click \"Reload\" on the FastStudy card."
 
-#: src/features/downloads/manual/ManualDownload.tsx:375
 #: src/features/downloads/manual/ManualDownload.tsx:386
-msgid "Importing the file..."
-msgstr "Importing the file..."
+#: src/features/downloads/manual/ManualDownload.tsx:399
+#: src/features/downloads/manual/ManualDownload.tsx:415
+msgid "Importing the files..."
+msgstr "Importing the files..."
 
 #: src/features/downloads/rows/RecordingRow.tsx:300
 msgid "In {effectiveName}"
@@ -2367,7 +2380,7 @@ msgstr "Key verified"
 msgid "Language"
 msgstr "Language"
 
-#: src/features/lectures/MainView.tsx:478
+#: src/features/lectures/MainView.tsx:480
 msgid "Last error:"
 msgstr "Last error:"
 
@@ -2379,7 +2392,7 @@ msgstr "Last modified on Moodle"
 msgid "lecture"
 msgstr "lecture"
 
-#: src/features/downloads/manual/ManualDownload.tsx:340
+#: src/features/downloads/manual/ManualDownload.tsx:350
 #: src/features/downloads/rows/RecordingRow.tsx:225
 #: src/features/downloads/rows/RecordingRow.tsx:426
 #: src/features/lectures/assignment/CourseMaterialBox.tsx:85
@@ -2460,7 +2473,7 @@ msgstr "Lemida is responding slowly. Restart could help."
 msgid "Let's set things up"
 msgstr "Let's set things up"
 
-#: src/features/downloads/manual/ManualDownload.tsx:282
+#: src/features/downloads/manual/ManualDownload.tsx:292
 msgid "Link"
 msgstr "Link"
 
@@ -2516,7 +2529,7 @@ msgstr "Match whole word"
 #: src/features/downloads/recordings/NewView.tsx:110
 #: src/features/downloads/source/ScopeControls.tsx:47
 #: src/features/lectures/assignment/AssignmentView.tsx:210
-#: src/features/lectures/MainView.tsx:695
+#: src/features/lectures/MainView.tsx:706
 msgid "Materials"
 msgstr "Materials"
 
@@ -2553,7 +2566,7 @@ msgstr "Minutes between retries"
 msgid "missing"
 msgstr "missing"
 
-#: src/shared/i18n/serviceErrors.ts:379
+#: src/shared/i18n/serviceErrors.ts:384
 msgid "Moodle refused the request."
 msgstr "Moodle refused the request."
 
@@ -2564,7 +2577,7 @@ msgstr "Moodle refused the request."
 msgid "More actions"
 msgstr "More actions"
 
-#: src/features/downloads/manual/ManualDownload.tsx:394
+#: src/features/downloads/manual/ManualDownload.tsx:408
 msgid "Move"
 msgstr "Move"
 
@@ -2576,27 +2589,35 @@ msgstr "Move down"
 msgid "Move up"
 msgstr "Move up"
 
-#: src/features/downloads/manual/ManualImportAnnouncer.tsx:22
+#: src/features/downloads/manual/ManualDownload.tsx:427
+msgid "Move video"
+msgstr "Move video"
+
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:23
 msgid "Moved {name}"
 msgstr "Moved {name}"
 
-#: src/features/downloads/manual/ManualImportList.tsx:124
+#: src/features/downloads/manual/ManualImportList.tsx:128
 msgid "Moved ✓"
 msgstr "Moved ✓"
 
-#: src/features/downloads/manual/ManualImportList.tsx:98
+#: src/features/downloads/manual/ManualDownload.tsx:417
+msgid "Moves the video into FastStudy and copies the other files"
+msgstr "Moves the video into FastStudy and copies the other files"
+
+#: src/features/downloads/manual/ManualImportList.tsx:100
 msgid "Moving"
 msgstr "Moving"
 
-#: src/features/downloads/manual/ManualImportAnnouncer.tsx:21
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:22
 msgid "Moving {name}"
 msgstr "Moving {name}"
 
-#: src/features/downloads/manual/ManualImportAnnouncer.tsx:24
+#: src/features/downloads/manual/ManualImportAnnouncer.tsx:25
 msgid "Moving {name} failed"
 msgstr "Moving {name} failed"
 
-#: src/features/downloads/manual/ManualDownload.tsx:185
+#: src/features/downloads/manual/ManualDownload.tsx:189
 msgid "Moving needs the desktop app"
 msgstr "Moving needs the desktop app"
 
@@ -2604,7 +2625,7 @@ msgstr "Moving needs the desktop app"
 msgid "Moving the video failed. The original is kept in the lecture's folder as “{kept}”."
 msgstr "Moving the video failed. The original is kept in the lecture's folder as “{kept}”."
 
-#: src/features/downloads/manual/ManualDownload.tsx:355
+#: src/features/downloads/manual/ManualDownload.tsx:365
 msgid "Name in the course"
 msgstr "Name in the course"
 
@@ -2652,7 +2673,7 @@ msgstr "No Chrome or Edge found on this computer."
 msgid "No Chrome or Edge was found on this computer. Install Chrome and try again."
 msgstr "No Chrome or Edge was found on this computer. Install Chrome and try again."
 
-#: src/shared/i18n/serviceErrors.ts:380
+#: src/shared/i18n/serviceErrors.ts:385
 msgid "No Chrome window is waiting on a captcha anymore."
 msgstr "No Chrome window is waiting on a captcha anymore."
 
@@ -2696,7 +2717,7 @@ msgstr "No lectures yet"
 msgid "No lectures yet. Add one from Downloads, or add a course manually."
 msgstr "No lectures yet. Add one from Downloads, or add a course manually."
 
-#: src/shared/i18n/serviceErrors.ts:378
+#: src/shared/i18n/serviceErrors.ts:383
 msgid "No login is in progress. Connect again."
 msgstr "No login is in progress. Connect again."
 
@@ -2768,7 +2789,7 @@ msgstr "no university chosen"
 msgid "No university is chosen yet. Choose yours in Settings."
 msgstr "No university is chosen yet. Choose yours in Settings."
 
-#: src/shared/i18n/serviceErrors.ts:359
+#: src/shared/i18n/serviceErrors.ts:364
 msgid "No video was captured on that Zoom page. The passcode or the player may need a manual start."
 msgstr "No video was captured on that Zoom page. The passcode or the player may need a manual start."
 
@@ -2799,7 +2820,7 @@ msgstr "Not enough data to estimate"
 msgid "Not in course"
 msgstr "Not in course"
 
-#: src/features/lectures/MainView.tsx:466
+#: src/features/lectures/MainView.tsx:468
 msgid "not provided"
 msgstr "not provided"
 
@@ -2816,7 +2837,7 @@ msgstr "Not sent to Gemini"
 msgid "Not used — tap to add"
 msgstr "Not used — tap to add"
 
-#: src/features/downloads/manual/ManualDownload.tsx:420
+#: src/features/downloads/manual/ManualDownload.tsx:454
 #: src/features/lectures/sidebar/PendingUploadModal.tsx:64
 msgid "Note: This deletes the lecture's audio, transcript, summary and PDF. Materials are kept."
 msgstr "Note: This deletes the lecture's audio, transcript, summary and PDF. Materials are kept."
@@ -2878,10 +2899,13 @@ msgstr "Older than the merge"
 msgid "Once a lecture is processed, its summary appears on this page."
 msgstr "Once a lecture is processed, its summary appears on this page."
 
-#: src/features/downloads/manual/ManualFileSource.tsx:14
 #: src/features/lectures/sidebar/tree/LectureItem.tsx:75
 msgid "Only .mp4 files are allowed"
 msgstr "Only .mp4 files are allowed"
+
+#: src/features/downloads/manual/ManualFileSource.tsx:19
+msgid "Only one .mp4 video can be added at a time"
+msgstr "Only one .mp4 video can be added at a time"
 
 #: src/features/settings/privacy/ErrorReportsField.tsx:36
 msgid "Only technical error details are sent, never your files or keys. It's anonymous, and it helps us improve FastStudy."
@@ -2930,7 +2954,7 @@ msgstr "Open folder"
 msgid "Open Google Chrome, paste this address into the address bar at the top and press Enter:"
 msgstr "Open Google Chrome, paste this address into the address bar at the top and press Enter:"
 
-#: src/features/lectures/MainView.tsx:561
+#: src/features/lectures/MainView.tsx:563
 msgid "Open in Drive"
 msgstr "Open in Drive"
 
@@ -2955,7 +2979,7 @@ msgstr "Open Microsoft Edge, paste this address into the address bar at the top 
 #: src/features/course-overview/extractor/ExtractorHeader.tsx:98
 #: src/features/course-overview/extractor/ExtractorHeader.tsx:101
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:167
-#: src/features/lectures/MainView.tsx:555
+#: src/features/lectures/MainView.tsx:557
 #: src/features/lectures/pdf/PdfHero.tsx:204
 #: src/features/lectures/pdf/PdfViewer.tsx:130
 #: src/features/lectures/pdf/PdfViewer.tsx:131
@@ -3066,7 +3090,7 @@ msgstr "Passcode"
 msgid "Paste a URL instead"
 msgstr "Paste a URL instead"
 
-#: src/features/downloads/manual/ManualDownload.tsx:189
+#: src/features/downloads/manual/ManualDownload.tsx:193
 msgid "Paste a video link first"
 msgstr "Paste a video link first"
 
@@ -3086,7 +3110,7 @@ msgstr "Paste the content with Ctrl+V, we already copied it for you."
 msgid "Paste the course page's address (…/course/view.php?id=…)"
 msgstr "Paste the course page's address (…/course/view.php?id=…)"
 
-#: src/features/lectures/MainView.tsx:490
+#: src/features/lectures/MainView.tsx:492
 msgid "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgstr "Paste the lecture content with Ctrl+V, we already copied it for you."
 
@@ -3120,11 +3144,11 @@ msgstr "Picked up {name}. Position {position} of {total}."
 msgid "Pin FastStudy to the toolbar"
 msgstr "Pin FastStudy to the toolbar"
 
-#: src/features/lectures/MainView.tsx:625
+#: src/features/lectures/MainView.tsx:636
 msgid "Pipeline"
 msgstr "Pipeline"
 
-#: src/features/lectures/MainView.tsx:256
+#: src/features/lectures/MainView.tsx:258
 #: src/features/runner/RunnerView.tsx:285
 msgid "Pipeline already running"
 msgstr "Pipeline already running"
@@ -3150,7 +3174,7 @@ msgid "Questions go to the project's GitHub issues page: <0>github.com/ShalomPri
 msgstr "Questions go to the project's GitHub issues page: <0>github.com/ShalomPrinz/fast-study/issues</0>"
 
 #: src/features/downloads/jobs/ExtensionJobList.tsx:151
-#: src/features/downloads/manual/ManualDownload.tsx:506
+#: src/features/downloads/manual/ManualDownload.tsx:540
 #: src/features/runner/RunnerView.tsx:413
 msgid "Queued"
 msgstr "Queued"
@@ -3226,7 +3250,7 @@ msgstr "Ready"
 msgid "recitation"
 msgstr "recitation"
 
-#: src/features/downloads/manual/ManualDownload.tsx:348
+#: src/features/downloads/manual/ManualDownload.tsx:358
 #: src/features/downloads/rows/RecordingRow.tsx:225
 #: src/features/downloads/rows/RecordingRow.tsx:432
 #: src/features/lectures/assignment/CourseMaterialBox.tsx:85
@@ -3299,20 +3323,21 @@ msgstr "Regenerate {doc}?"
 msgid "Reload"
 msgstr "Reload"
 
+#. placeholder {0}: file.name
+#: src/features/downloads/manual/ManualFileSource.tsx:68
+#: src/features/downloads/manual/ManualFileSource.tsx:71
+msgid "Remove {0}"
+msgstr "Remove {0}"
+
 #: src/features/lectures/assignment/CourseMaterialBox.tsx:157
 msgid "Remove {name}"
 msgstr "Remove {name}"
-
-#: src/features/downloads/manual/ManualFileSource.tsx:66
-#: src/features/downloads/manual/ManualFileSource.tsx:69
-msgid "Remove file"
-msgstr "Remove file"
 
 #: src/features/settings/SettingsView.tsx:702
 msgid "Remove files from every existing lecture?"
 msgstr "Remove files from every existing lecture?"
 
-#: src/features/lectures/MainView.tsx:407
+#: src/features/lectures/MainView.tsx:409
 msgid "Removed"
 msgstr "Removed"
 
@@ -3346,7 +3371,7 @@ msgstr "Replace"
 
 #. placeholder {0}: importConfirm.lecture
 #. placeholder {0}: pending.lecture
-#: src/features/downloads/manual/ManualDownload.tsx:419
+#: src/features/downloads/manual/ManualDownload.tsx:453
 #: src/features/lectures/sidebar/PendingUploadModal.tsx:63
 msgid "Replace the existing video in \"{0}\"?"
 msgstr "Replace the existing video in \"{0}\"?"
@@ -3410,8 +3435,8 @@ msgid "Retry"
 msgstr "Retry"
 
 #: src/features/downloads/jobs/RecordingJobList.tsx:78
-#: src/features/downloads/manual/ManualDownload.tsx:535
-#: src/features/downloads/manual/ManualImportList.tsx:148
+#: src/features/downloads/manual/ManualDownload.tsx:569
+#: src/features/downloads/manual/ManualImportList.tsx:152
 #: src/features/downloads/rows/RecordingRow.tsx:401
 msgid "Retry ✗"
 msgstr "Retry ✗"
@@ -3424,12 +3449,12 @@ msgstr "Retry automatically when Gemini is busy or unreachable"
 msgid "Retrying in {time} (attempt {attempt}/{of})"
 msgstr "Retrying in {time} (attempt {attempt}/{of})"
 
-#: src/features/downloads/manual/ManualDownload.tsx:527
+#: src/features/downloads/manual/ManualDownload.tsx:561
 msgid "Retrying the download..."
 msgstr "Retrying the download..."
 
-#: src/features/lectures/MainView.tsx:427
-#: src/features/lectures/MainView.tsx:431
+#: src/features/lectures/MainView.tsx:429
+#: src/features/lectures/MainView.tsx:433
 msgid "Rotate {file}"
 msgstr "Rotate {file}"
 
@@ -3636,8 +3661,8 @@ msgstr "Show more"
 msgid "Show screenshot"
 msgstr "Show screenshot"
 
-#: src/features/lectures/MainView.tsx:650
-#: src/features/lectures/MainView.tsx:653
+#: src/features/lectures/MainView.tsx:661
+#: src/features/lectures/MainView.tsx:664
 msgid "Show steps"
 msgstr "Show steps"
 
@@ -3661,7 +3686,7 @@ msgstr "skipped"
 msgid "Skipped"
 msgstr "Skipped"
 
-#: src/features/lectures/MainView.tsx:441
+#: src/features/lectures/MainView.tsx:443
 msgid "skipped (no video)"
 msgstr "skipped (no video)"
 
@@ -3679,7 +3704,7 @@ msgid "Something went wrong"
 msgstr "Something went wrong"
 
 #: src/shared/i18n/serviceErrors.ts:44
-#: src/shared/i18n/serviceErrors.ts:504
+#: src/shared/i18n/serviceErrors.ts:509
 msgid "Something went wrong."
 msgstr "Something went wrong."
 
@@ -3695,7 +3720,7 @@ msgstr "Source URL (optional)…"
 msgid "Start using FastStudy"
 msgstr "Start using FastStudy"
 
-#: src/features/downloads/manual/ManualDownload.tsx:199
+#: src/features/downloads/manual/ManualDownload.tsx:203
 msgid "Starting the download..."
 msgstr "Starting the download..."
 
@@ -3725,11 +3750,11 @@ msgstr "Step {0} of {1}"
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:83
 #: src/features/lectures/editor/DocEditor.tsx:240
 #: src/features/lectures/editor/DocEditor.tsx:284
-#: src/features/lectures/MainView.tsx:203
-#: src/features/lectures/MainView.tsx:224
-#: src/features/lectures/MainView.tsx:415
-#: src/features/lectures/MainView.tsx:427
-#: src/features/lectures/MainView.tsx:450
+#: src/features/lectures/MainView.tsx:205
+#: src/features/lectures/MainView.tsx:226
+#: src/features/lectures/MainView.tsx:417
+#: src/features/lectures/MainView.tsx:429
+#: src/features/lectures/MainView.tsx:452
 #: src/features/lectures/pdf/FiguresWarning.tsx:53
 #: src/features/merged-pdfs/create/OutdatedChip.tsx:27
 msgid "Step already running"
@@ -3777,7 +3802,7 @@ msgstr "Summarize the merge first"
 msgid "Summarized"
 msgstr "Summarized"
 
-#: src/features/lectures/MainView.tsx:372
+#: src/features/lectures/MainView.tsx:374
 msgid "summarized from materials only"
 msgstr "summarized from materials only"
 
@@ -3795,7 +3820,7 @@ msgstr "Summarizing the transcript failed."
 msgid "Summary"
 msgstr "Summary"
 
-#: src/features/lectures/MainView.tsx:491
+#: src/features/lectures/MainView.tsx:493
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:113
 msgid "Summary copied — paste it in the chat with Ctrl+V."
 msgstr "Summary copied — paste it in the chat with Ctrl+V."
@@ -3816,7 +3841,7 @@ msgstr "Summary models"
 msgid "Summary out of date"
 msgstr "Summary out of date"
 
-#: src/features/lectures/MainView.tsx:643
+#: src/features/lectures/MainView.tsx:654
 msgid "Summary ready"
 msgstr "Summary ready"
 
@@ -3994,7 +4019,7 @@ msgstr "The folder in your Drive that summaries are uploaded into. It is created
 msgid "The folder path and its buttons are available in the FastStudy desktop app."
 msgstr "The folder path and its buttons are available in the FastStudy desktop app."
 
-#: src/features/lectures/MainView.tsx:725
+#: src/features/lectures/MainView.tsx:736
 msgid "The following files will be deleted:"
 msgstr "The following files will be deleted:"
 
@@ -4010,7 +4035,7 @@ msgstr "The Google access token is stored only on your computer and is never sen
 msgid "The login didn't finish. Press Connect and sign in again."
 msgstr "The login didn't finish. Press Connect and sign in again."
 
-#: src/shared/i18n/serviceErrors.ts:375
+#: src/shared/i18n/serviceErrors.ts:380
 msgid "The login window was closed before login finished. Connect again."
 msgstr "The login window was closed before login finished. Connect again."
 
@@ -4022,7 +4047,7 @@ msgstr "The merged summary \"{name}\" no longer exists."
 msgid "The merged summary \"{title}\" has no saved text. Re-create the merge to summarize it."
 msgstr "The merged summary \"{title}\" has no saved text. Re-create the merge to summarize it."
 
-#: src/shared/i18n/serviceErrors.ts:374
+#: src/shared/i18n/serviceErrors.ts:379
 msgid "The Moodle login timed out. Try connecting again."
 msgstr "The Moodle login timed out. Try connecting again."
 
@@ -4031,7 +4056,7 @@ msgstr "The Moodle login timed out. Try connecting again."
 msgid "The Moodle session expired. Reconnect the account and try again."
 msgstr "The Moodle session expired. Reconnect the account and try again."
 
-#: src/features/lectures/MainView.tsx:742
+#: src/features/lectures/MainView.tsx:753
 msgid "The other materials keep their names."
 msgstr "The other materials keep their names."
 
@@ -4099,23 +4124,23 @@ msgstr "the run was cancelled. Run the section again to pick them up."
 msgid "the runner takes these in order"
 msgstr "the runner takes these in order"
 
-#: src/shared/i18n/serviceErrors.ts:383
+#: src/shared/i18n/serviceErrors.ts:388
 msgid "The setting \"{field}\" isn't recognized, so it wasn't saved."
 msgstr "The setting \"{field}\" isn't recognized, so it wasn't saved."
 
-#: src/shared/i18n/serviceErrors.ts:388
+#: src/shared/i18n/serviceErrors.ts:393
 msgid "The setting \"{field}\" must be a whole number."
 msgstr "The setting \"{field}\" must be a whole number."
 
-#: src/shared/i18n/serviceErrors.ts:392
+#: src/shared/i18n/serviceErrors.ts:397
 msgid "The setting \"{field}\" must be between {min} and {max}."
 msgstr "The setting \"{field}\" must be between {min} and {max}."
 
-#: src/shared/i18n/serviceErrors.ts:387
+#: src/shared/i18n/serviceErrors.ts:392
 msgid "The setting \"{field}\" must be on or off."
 msgstr "The setting \"{field}\" must be on or off."
 
-#: src/shared/i18n/serviceErrors.ts:386
+#: src/shared/i18n/serviceErrors.ts:391
 msgid "The setting \"{field}\" must be text."
 msgstr "The setting \"{field}\" must be text."
 
@@ -4213,16 +4238,16 @@ msgstr "The window on the university site passed, with no captcha to solve. Pres
 msgid "The window was closed before the captcha was solved. Press “Open the captcha again” to bring it back."
 msgstr "The window was closed before the captcha was solved. Press “Open the captcha again” to bring it back."
 
-#: src/shared/i18n/serviceErrors.ts:369
+#: src/shared/i18n/serviceErrors.ts:374
 msgid "The Zoom captcha wasn't solved within 10 minutes. Try the download again."
 msgstr "The Zoom captcha wasn't solved within 10 minutes. Try the download again."
 
-#: src/shared/i18n/serviceErrors.ts:363
+#: src/shared/i18n/serviceErrors.ts:368
 msgid "The Zoom window was closed during the capture. Try the download again."
 msgstr "The Zoom window was closed during the capture. Try the download again."
 
 #. placeholder {0}: rotateTarget.file
-#: src/features/lectures/MainView.tsx:726
+#: src/features/lectures/MainView.tsx:737
 msgid "Then {0} will be regenerated."
 msgstr "Then {0} will be regenerated."
 
@@ -4280,6 +4305,11 @@ msgstr "This error could not be reported automatically. Copy the details to repo
 msgid "This error was reported automatically. Reference: <0>{eventId}</0>"
 msgstr "This error was reported automatically. Reference: <0>{eventId}</0>"
 
+#. placeholder {0}: unsupported.join(', ')
+#: src/features/downloads/manual/ManualFileSource.tsx:18
+msgid "This file type isn't supported: {0}"
+msgstr "This file type isn't supported: {0}"
+
 #: src/shared/i18n/serviceErrors.ts:330
 msgid "This Google Drive file is not shared publicly, or was removed. Open it in a browser and download it yourself."
 msgstr "This Google Drive file is not shared publicly, or was removed. Open it in a browser and download it yourself."
@@ -4320,7 +4350,7 @@ msgstr "This only needs to be done once."
 msgid "This recording needs a passcode."
 msgstr "This recording needs a passcode."
 
-#: src/shared/i18n/serviceErrors.ts:372
+#: src/shared/i18n/serviceErrors.ts:377
 msgid "This recording type can't be downloaded."
 msgstr "This recording type can't be downloaded."
 
@@ -4360,11 +4390,11 @@ msgstr "Title"
 msgid "To pick up a part, press Space. Use the arrow keys to move it, Space to drop it, or Escape to cancel."
 msgstr "To pick up a part, press Space. Use the arrow keys to move it, Space to drop it, or Escape to cancel."
 
-#: src/features/downloads/manual/ManualImportList.tsx:159
+#: src/features/downloads/manual/ManualImportList.tsx:165
 msgid "Too late to cancel, finishing…"
 msgstr "Too late to cancel, finishing…"
 
-#: src/features/downloads/manual/ManualImportList.tsx:105
+#: src/features/downloads/manual/ManualImportList.tsx:108
 msgid "Too late to cancel: the file is already copied, finishing up"
 msgstr "Too late to cancel: the file is already copied, finishing up"
 
@@ -4416,7 +4446,7 @@ msgstr "Turn on the Google Drive upload above to choose this."
 msgid "Tutorial"
 msgstr "Tutorial"
 
-#: src/features/downloads/manual/ManualDownload.tsx:331
+#: src/features/downloads/manual/ManualDownload.tsx:341
 msgid "Type"
 msgstr "Type"
 
@@ -4478,7 +4508,7 @@ msgstr "Updates arrive with the app: when FastStudy updates, the extension updat
 msgid "Updating PDF…"
 msgstr "Updating PDF…"
 
-#: src/features/lectures/MainView.tsx:421
+#: src/features/lectures/MainView.tsx:423
 msgid "Upload again"
 msgstr "Upload again"
 
@@ -4520,11 +4550,7 @@ msgstr "Video"
 msgid "Video and audio"
 msgstr "Video and audio"
 
-#: src/features/downloads/manual/ManualFileSource.tsx:45
-msgid "Video file"
-msgstr "Video file"
-
-#: src/features/downloads/manual/ManualDownload.tsx:299
+#: src/features/downloads/manual/ManualDownload.tsx:309
 msgid "Video link"
 msgstr "Video link"
 
@@ -4637,7 +4663,7 @@ msgstr "Work in progress will be stopped."
 msgid "Work in progress will stop. Restart anyway?"
 msgstr "Work in progress will stop. Restart anyway?"
 
-#: src/features/downloads/manual/ManualDownload.tsx:108
+#: src/features/downloads/manual/ManualDownload.tsx:109
 msgid "Works only for video links, and only if they open without signing in."
 msgstr "Works only for video links, and only if they open without signing in."
 
@@ -4693,7 +4719,7 @@ msgstr "Your university session expired. Reconnect your account."
 msgid "Your university's Moodle address"
 msgstr "Your university's Moodle address"
 
-#: src/shared/i18n/serviceErrors.ts:366
+#: src/shared/i18n/serviceErrors.ts:371
 msgid "Zoom asked for a captcha, and solving it is only supported on Windows and macOS."
 msgstr "Zoom asked for a captcha, and solving it is only supported on Windows and macOS."
 

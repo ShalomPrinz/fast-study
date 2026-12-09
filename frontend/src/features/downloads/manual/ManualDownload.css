@@ -139,6 +139,12 @@
   color: var(--text-3);
 }
 
+.manual-download-dropzone--filled {
+  flex-direction: column;
+  align-items: flex-start;
+  color: inherit;
+}
+
 .manual-download-file {
   display: flex;
   align-items: center;
