@@ -523,7 +523,7 @@ async def post_material(
 async def import_material(
     course: str, lecture: str, request: Request, kind: str = Query("lecture")
 ):
-    """Copy or move a local material file (body {path, mode}) in as the lecture's next material, keeping its original filename; returns {name}."""
+    """Copy or move a local material file (body {path, mode}) in as the lecture's next material, keeping its original filename; returns {name, originalKept}."""
 
     try:
         body = await request.json()
@@ -539,7 +539,8 @@ async def import_material(
         )
         name = material_import.commit(course, lecture, kind, st)
         broadcast_notify("tree")
-        return JSONResponse({"name": name})
+        original_kept = await run_in_threadpool(material_import.delete_source, st)
+        return JSONResponse({"name": name, "originalKept": original_kept})
     except Exception as e:
         return _failure(e, 400, "material_import_failed")
 

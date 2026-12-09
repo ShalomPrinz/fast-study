@@ -62,7 +62,7 @@ def stage(course: str, lecture: str, kind: str, raw, mode) -> Staged:
 
 
 def commit(course: str, lecture: str, kind: str, st: Staged) -> str:
-    """Claim the next slot for a staged file (call on the loop, no await) and return its name; a failure restores a renamed source."""
+    """Claim the next slot for a staged file (call on the loop, no await) and return its name (the source is not touched); a failure restores a renamed source."""
 
     try:
         name = materials.place_material(course, lecture, kind, st.tmp, st.filename)
@@ -84,10 +84,17 @@ def commit(course: str, lecture: str, kind: str, st: Staged) -> str:
         drop_if_fresh(st.d)
         raise
     drop_if_fresh(st.d)
-    if st.move and not st.renamed:
-        try:
-            st.src.unlink()
-        except OSError:
-            # The material is placed; a source that cannot be deleted just stays.
-            pass
     return name
+
+
+def delete_source(st: Staged) -> bool:
+    """Delete a copied move's source (run off the loop: touching the user's file can hang); return originalKept, True when it stayed."""
+
+    if not (st.move and not st.renamed):
+        return False
+    try:
+        st.src.unlink()
+    except OSError:
+        # The material is already placed; a source that cannot be deleted just stays.
+        return True
+    return False

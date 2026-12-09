@@ -39,7 +39,7 @@ def src(tmp_path):
 def test_copy_keeps_source_and_records_filename(client, lecture, src):
     r = client.post(URL, json={"path": str(src), "mode": "copy"})
     assert r.status_code == 200
-    assert r.json() == {"name": "material.pdf"}
+    assert r.json() == {"name": "material.pdf", "originalKept": False}
     assert src.read_bytes() == b"%PDF-bytes"
     assert (lecture / "material.pdf").read_bytes() == b"%PDF-bytes"
     mats = client.get("/courses/Algo/lectures/L1/materials").json()["materials"]
@@ -51,6 +51,7 @@ def test_copy_keeps_source_and_records_filename(client, lecture, src):
 def test_move_removes_source(client, lecture, src):
     r = client.post(URL, json={"path": str(src), "mode": "move"})
     assert r.status_code == 200
+    assert r.json() == {"name": "material.pdf", "originalKept": False}
     assert not src.exists()
     assert (lecture / "material.pdf").read_bytes() == b"%PDF-bytes"
 
@@ -59,8 +60,29 @@ def test_move_across_volumes_copies_then_deletes(client, lecture, src, monkeypat
     from fs import material_import
 
     monkeypatch.setattr(material_import, "_rename_into", lambda *_: False)
-    assert client.post(URL, json={"path": str(src), "mode": "move"}).status_code == 200
+    r = client.post(URL, json={"path": str(src), "mode": "move"})
+    assert r.json() == {"name": "material.pdf", "originalKept": False}
     assert not src.exists()
+    assert (lecture / "material.pdf").read_bytes() == b"%PDF-bytes"
+
+
+def test_move_across_volumes_undeletable_source_is_kept(
+    client, lecture, src, monkeypatch
+):
+    from pathlib import Path
+
+    from fs import material_import
+
+    monkeypatch.setattr(material_import, "_rename_into", lambda *_: False)
+
+    def boom(self, *_a, **_k):
+        raise PermissionError("held")
+
+    monkeypatch.setattr(Path, "unlink", boom)
+    r = client.post(URL, json={"path": str(src), "mode": "move"})
+    assert r.status_code == 200
+    assert r.json() == {"name": "material.pdf", "originalKept": True}
+    assert src.exists()
     assert (lecture / "material.pdf").read_bytes() == b"%PDF-bytes"
 
 
@@ -70,7 +92,7 @@ def test_numbers_after_existing_materials(client, lecture, src, tmp_path):
     doc = tmp_path / "Notes.docx"
     doc.write_bytes(b"d")
     r = client.post(URL, json={"path": str(doc), "mode": "copy"})
-    assert r.json() == {"name": "material.3.docx"}
+    assert r.json() == {"name": "material.3.docx", "originalKept": False}
 
 
 def test_creates_missing_lecture_and_notifies(client, data_root, src, monkeypatch):

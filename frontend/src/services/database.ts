@@ -208,19 +208,18 @@ export async function importVideo(
   }
 }
 
-/** Copies or moves a local material file by its path, answering the name it was stored under; the
- *  database announces the tree change. */
+/** Copies or moves a local material file by its path, answering the name it was stored under and
+ *  whether a move had to leave the original behind; the database announces the tree change. */
 export async function importMaterial(
   course: string,
   lecture: string,
   request: { path: string; mode: 'copy' | 'move' },
   kind: Kind,
-): Promise<string> {
-  const { name } = await database.post<{ name: string }>(
+): Promise<{ name: string; originalKept: boolean }> {
+  return database.post<{ name: string; originalKept: boolean }>(
     `${lectureBase(course, lecture)}/materials/import${kindQuery(kind)}`,
     { json: request },
   )
-  return name
 }
 
 /** Uploads a material's bytes, for a plain browser's Copy, keeping the file's own name as its display name. */

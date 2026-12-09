@@ -87,10 +87,18 @@ describe('the import store', () => {
     expect(entry(key)).toMatchObject({ status: 'done', originalKept: true })
   })
 
+  it('keeps the original-kept flag of a material moved by path', async () => {
+    bridge.current = { pathForFile: () => '/tmp/notes.pdf' }
+    importMaterial.mockResolvedValue({ name: 'material.pdf', originalKept: true })
+    const key = startImport({ ...request, file: new File(['x'], 'notes.pdf'), mode: 'move' })
+    await settle()
+    expect(entry(key)).toMatchObject({ status: 'done', originalKept: true })
+  })
+
   it('imports a material by path or by upload, and never reports a video arrival', async () => {
     const pdf = new File(['x'], 'notes.pdf')
     bridge.current = { pathForFile: () => '/tmp/notes.pdf' }
-    importMaterial.mockResolvedValue('material.pdf')
+    importMaterial.mockResolvedValue({ name: 'material.pdf', originalKept: false })
     const byPath = startImport({ ...request, file: pdf, mode: 'move' })
     await settle()
     expect(importMaterial).toHaveBeenCalledWith(

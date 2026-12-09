@@ -80,7 +80,7 @@ async function run(key: number) {
     if (!isMp4(file)) {
       // A material is small: no progress, no cancel, and the database announces the tree change.
       if (importRoute(mode, path) === 'path')
-        await importMaterial(course, lecture, { path, mode }, kind)
+        originalKept = (await importMaterial(course, lecture, { path, mode }, kind)).originalKept
       else await uploadMaterial(course, lecture, file, kind)
     } else if (importRoute(mode, path) === 'path') {
       originalKept = (await importVideo(course, lecture, { path, mode }, kind, opts)).originalKept
