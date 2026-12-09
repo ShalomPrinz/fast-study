@@ -6,7 +6,7 @@
 | Google Drive        | an in-process fake service writing `drive/store.json` + `ops.jsonl`   | `googleapiclient.discovery.build`, replaced    |
 | Drive OAuth consent | a pending → connected flow with no browser and no account            | `services.google_auth`, four functions replaced |
 | The lecture site    | `fakes/site.mjs` — Moodle WS, pluginfile files, media, over http + TLS | every non-loopback socket, redirected          |
-| `curl`, `yt-dlp`    | `fakes/tool.mjs` — writes the fixture the URL names (PDF or video) in slices, to the `-o` file or to stdout for `--output -`, asking the fake site only for its live settings; a file auto streams (`/moodle/file/<id>`) is fetched for real | first on `PATH`, where `toolPath()` looks      |
+| `curl`, `yt-dlp`    | `fakes/tool.mjs` — writes the fixture the URL names (PDF or video) in slices, to the `-o` file or to stdout for `--output -`, asking the fake site only for its live settings; a file auto streams (`/moodle/file/<id>`) is fetched for real, honouring `--fail` (exit 22, no body) and `--dump-header` (status plus every header, `X-FastStudy-Error` included) | first on `PATH`, where `toolPath()` looks      |
 | The Moodle login    | a pre-seeded WS token for the fake site, naming it as its `site`; Connect mints the same one from the fake `launch.php` | `state/auth/moodle-token.json`; auto/'s browsers, below |
 
 The two shims (`shim/sitecustomize.py` on `PYTHONPATH`, `shim/node.mjs` through `NODE_OPTIONS`)

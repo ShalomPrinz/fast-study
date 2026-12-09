@@ -95,7 +95,7 @@ async function pdfText({ soft = false } = {}) {
     res = await fetch(`${lecture()}/files/summary.pdf`);
     if (res.ok) body = Buffer.from(await res.arrayBuffer());
   } catch (err) {
-    // The database replaces the file atomically, so a Linux GET reads it whole; a GET can still fail around the backend's replace, or be cut short where Windows forces the in-place copy: not yet.
+    // The database replaces the file atomically, so a Linux GET reads it whole; a GET can still fail around the backend's replace: not yet.
     if (soft) return null;
     throw err;
   }

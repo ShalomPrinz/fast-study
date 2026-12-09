@@ -55,13 +55,17 @@ async function fetchThroughAuto(name, toStdout) {
   }
   const dump = valueAfter(args, '--dump-header', '-D');
   if (dump) fs.writeFileSync(dump, headerDump(response.status, [...response.headers]));
+  // --fail: a refusal leaves no body, curl exits 22 and names the status.
+  if (!response.ok && args.includes('--fail')) {
+    process.stderr.write(`curl: (22) The requested URL returned error: ${response.status}\n`);
+    process.exit(22);
+  }
   let body;
   try {
     body = Buffer.from(await response.arrayBuffer());
   } catch {
     fail('drop');
   }
-  // No --fail on auto's files: a refusal's body lands as the output, its status in the dump.
   const { downloadMs } = await toolSettings();
   await writeSlices(name, body, downloadMs, false, toStdout);
 }
