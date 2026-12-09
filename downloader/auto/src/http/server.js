@@ -119,9 +119,23 @@ function toItem(recording) {
   };
 }
 
-// Thin wrapper over Express's res.status().json() so the handler call sites stay
-// send(res, status, body) — no manual writeHead / JSON.stringify.
-function send(res, status, body) {
+// A refusal's envelope as a header too, so a `curl --fail` caller (no body written) still reads it.
+export const ERROR_HEADER = 'X-FastStudy-Error';
+const HEADER_CAP = 4096; // an encoded envelope past this has its long strings cut (header limits)
+const clip = (v) => (typeof v === 'string' && v.length > 300 ? `${v.slice(0, 300)}…` : v);
+function errorHeader(body) {
+  const full = encodeURIComponent(JSON.stringify(body));
+  if (full.length <= HEADER_CAP) return full;
+  const cut = Object.fromEntries(Object.entries(body).map(([k, v]) => [k, clip(v)]));
+  if (cut.params && typeof cut.params === 'object')
+    cut.params = Object.fromEntries(Object.entries(cut.params).map(([k, v]) => [k, clip(v)]));
+  return encodeURIComponent(JSON.stringify(cut));
+}
+
+// Thin wrapper over res.status().json(); every non-2xx also carries its body in
+// ERROR_HEADER (docs/GATE.md).
+export function send(res, status, body) {
+  if (status >= 400) res.set(ERROR_HEADER, errorHeader(body));
   res.status(status).json(body);
 }
 

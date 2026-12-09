@@ -51,6 +51,9 @@ function fakeRes() {
   const res = {
     code: null,
     body: null,
+    set() {
+      return res;
+    },
     status(code) {
       res.code = code;
       return res;

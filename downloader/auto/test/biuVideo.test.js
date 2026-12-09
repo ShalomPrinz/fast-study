@@ -121,6 +121,9 @@ test('a 404 is a site without the block: no entries, no error', async (t) => {
 
 function fakeRes() {
   const res = {
+    set() {
+      return res;
+    },
     status(c) {
       res.code = c;
       return res;

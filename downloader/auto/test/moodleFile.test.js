@@ -13,7 +13,14 @@ process.on('exit', () => fs.rmSync(STATE_DIR, { recursive: true, force: true }))
 import express from 'express';
 import { setCurrentSite } from '../src/moodle/site.js';
 import { writeTokenFile } from '../src/auth/tokenStore.js';
-import { handleMoodleFile, handleMoodleFileHead, handleResolve } from '../src/http/server.js';
+import {
+  handleMoodleFile,
+  handleMoodleFileHead,
+  handleResolve,
+  send,
+  ERROR_HEADER,
+} from '../src/http/server.js';
+import { failureOf, CodedError } from '../src/lib/errors.js';
 import { encodeRef } from '../src/lib/ref.js';
 import { moodleGate } from '../src/moodle/gate.js';
 import { proxyCap } from '../src/moodle/files.js';
@@ -339,4 +346,66 @@ test('a caller that hangs up during the upstream open aborts the Moodle fetch', 
   await assert.rejects(pending, { name: 'AbortError' });
   // The lock is free only once the handler returned, which needs the upstream fetch aborted.
   await gated(async () => {});
+});
+
+// What server/ reads from its --dump-header file when `curl --fail` wrote no body.
+const envelopeOf = (res) => JSON.parse(decodeURIComponent(res.headers.get(ERROR_HEADER)));
+
+test('a refusal on /moodle/file carries its envelope in X-FastStudy-Error, equal to the body', async (t) => {
+  const base = await serve(t);
+  stubMoodle(t, base);
+  const ref = encodeRef({ strategy: 'moodle-file', fileurl: FILEURL, kind: 'lecture' });
+  const resolved = await realFetch(`${base}/resolve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ref, course: 'C', name: 'L9', kind: 'lecture' }),
+  });
+  const [{ url }] = (await resolved.json()).targets;
+  const unknown = await realFetch(`${base}/moodle/file/not-an-id`);
+  assert.equal(unknown.status, 401);
+  assert.deepEqual(envelopeOf(unknown), await unknown.json());
+  assert.equal(envelopeOf(unknown).code, 'moodle_file_unknown');
+
+  // Holding the lock makes a caller that does not wait a 429 busy, extra `status` field and all.
+  let lease;
+  await moodleGate.run({}, async () => {
+    lease = await moodleGate.hold();
+  });
+  t.after(() => lease.release());
+  const busy = await realFetch(`${base}${url}`);
+  assert.equal(busy.status, 429);
+  assert.deepEqual(envelopeOf(busy), await busy.json());
+  assert.equal(envelopeOf(busy).code, 'moodle_busy');
+  assert.equal(envelopeOf(busy).status, 'busy');
+});
+
+test('the 500 backstop and Hebrew params ride the header; a 2xx and an oversized detail behave', async (t) => {
+  const app = express();
+  app.get('/ok', (req, res) => send(res, 200, { fine: true }));
+  app.get('/boom', (req, res) =>
+    send(res, 500, failureOf(new CodedError('x_failed', { name: 'הרצאה 1' }, 'שגיאה'))),
+  );
+  app.get('/plain', (req, res) => send(res, 500, failureOf(new Error('kaboom'))));
+  app.get('/huge', (req, res) =>
+    send(res, 500, { error: 'e', code: 'internal_error', params: { detail: 'x'.repeat(50000) } }),
+  );
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+  t.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  assert.equal((await realFetch(`${base}/ok`)).headers.has(ERROR_HEADER), false);
+  const boom = await realFetch(`${base}/boom`);
+  assert.deepEqual(envelopeOf(boom), await boom.json());
+  assert.equal(envelopeOf(boom).params.name, 'הרצאה 1');
+  const plain = await realFetch(`${base}/plain`);
+  assert.equal(envelopeOf(plain).code, 'internal_error');
+  const huge = await realFetch(`${base}/huge`);
+  assert.equal(huge.status, 500);
+  assert.equal(envelopeOf(huge).code, 'internal_error');
+  assert.ok(envelopeOf(huge).params.detail.length < 400);
+  assert.equal((await huge.json()).params.detail.length, 50000);
 });
