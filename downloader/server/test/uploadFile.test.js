@@ -1,3 +1,4 @@
+import { MATERIAL_MIME } from '@faststudy/materials';
 // POST /upload-file: filename validation, forwarding to the database's /materials with the original
 // name, and General mode keeping the original extension. A loopback stand-in database records posts.
 import test from 'node:test';
@@ -75,7 +76,7 @@ test('app mode forwards the original name and a fitting content type', async () 
   assert.deepEqual(await res.json(), { status: 'File uploaded', target: 'C/latest' });
   const material = posts.find((p) => p.url.pathname.endsWith('/materials'));
   assert.equal(material.url.searchParams.get('filename'), 'Week 1.pptx');
-  assert.match(material.type, /presentationml\.presentation$/);
+  assert.equal(material.type, MATERIAL_MIME.pptx);
 });
 
 test('app mode still needs course and lecture', async () => {

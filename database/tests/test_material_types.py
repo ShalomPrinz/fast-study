@@ -62,12 +62,12 @@ def test_allocation_spans_extensions(client, lecture):
         client.post(
             f"{URL}/materials", params={"filename": f}, content=b"x" + f.encode()
         ).json()["name"]
-        for f in ("a.pdf", "b.PPTX", "c.7z", "d.pdf")
+        for f in ("a.pdf", "b.PPTX", "c.docx", "d.pdf")
     ]
     assert names == [
         "material.pdf",
         "material.2.pptx",
-        "material.3.7z",
+        "material.3.docx",
         "material.4.pdf",
     ]
 
@@ -88,13 +88,27 @@ def test_filename_stored_trimmed_and_capped(client, lecture):
     assert tree_entry == entry
 
 
-@pytest.mark.parametrize(
-    "filename", [None, "", "noext", "a.toolongext", "a.", "a.p-f", "a.001"]
-)
-def test_no_or_invalid_extension_is_pdf(client, lecture, filename):
+@pytest.mark.parametrize("filename", [None, "", "  "])
+def test_no_filename_is_pdf(client, lecture, filename):
     params = {"filename": filename} if filename is not None else {}
     r = client.post(f"{URL}/materials", params=params, content=b"a")
     assert r.json() == {"name": "material.pdf"}
+
+
+@pytest.mark.parametrize(
+    "filename", ["a.toolongext", "a.p-f", "a.001", "a.7z", "a.mp4"]
+)
+def test_unsupported_extension_is_refused(client, lecture, filename):
+    r = client.post(f"{URL}/materials", params={"filename": filename}, content=b"a")
+    assert r.status_code == 400 and r.json()["code"] == "material_type_unsupported"
+    assert r.json()["params"]["file"] == filename
+
+
+@pytest.mark.parametrize("filename", ["noext", "a."])
+def test_missing_extension_is_refused(client, lecture, filename):
+    r = client.post(f"{URL}/materials", params={"filename": filename}, content=b"a")
+    assert r.status_code == 400 and r.json()["code"] == "material_extension_missing"
+    assert r.json()["params"] == {"file": filename}
 
 
 def test_filename_is_never_a_path(client, lecture):

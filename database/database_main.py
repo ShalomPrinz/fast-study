@@ -22,6 +22,7 @@ from fs import (
     assignments,
     crud,
     figures,
+    material_import,
     materials,
     merged,
     overview,
@@ -510,12 +511,47 @@ async def post_material(
     """Save a raw-body file as the lecture's next material, tagged with its opaque source and display filename, and return its {name}."""
 
     try:
+        # Checked before the body is read, so a refused type never buffers its upload.
+        materials.check_material_type(filename)
         data = await request.body()
         name = materials.write_material(course, lecture, kind, data, source, filename)
         return JSONResponse({"name": name})
     except Exception as e:
         # The name is allocated inside the failing write, so only the OS detail is knowable here.
         return _failure(e, 400, "file_write_failed")
+
+
+@app.post("/courses/{course}/lectures/{lecture}/materials/import")
+async def import_material(
+    course: str, lecture: str, request: Request, kind: str = Query("lecture")
+):
+    """Copy or move a local material file (body {path, mode}) in as the lecture's next material, keeping its original filename; returns {name, originalKept}."""
+
+    try:
+        body = await request.json()
+        if not isinstance(body, dict):
+            raise CodedValueError(
+                "body must be a JSON object",
+                "bad_request_body",
+                detail="body must be a JSON object",
+            )
+        # Validated and transferred off the loop (a macOS privacy prompt can hang a stat); the slot reservation and sidecar write stay on it, the single async writer.
+        p = await run_in_threadpool(
+            material_import.prepare, course, lecture, kind, body["path"], body["mode"]
+        )
+        with materials.reserve_material(p.d, p.filename) as name:
+            renamed = await run_in_threadpool(material_import.transfer, p, name)
+            material_import.record(p, name, renamed)
+        broadcast_notify("tree")
+        original_kept = await run_in_threadpool(
+            material_import.delete_source, p, renamed
+        )
+        return JSONResponse({"name": name, "originalKept": original_kept})
+    except Exception as e:
+        # A stranded move leaves the file visible as material.N.ext, so the tree must refresh.
+        if getattr(e, "code", None) == "import_source_stranded":
+            broadcast_notify("tree")
+        return _failure(e, 400, "material_import_failed")
 
 
 @app.patch("/courses/{course}/lectures/{lecture}/materials/{name}")

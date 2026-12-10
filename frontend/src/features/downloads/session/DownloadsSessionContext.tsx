@@ -5,7 +5,7 @@ import type { Course, Kind } from '@/types'
 import { isConnectionError, isMoodleBusyError } from '@/services/http'
 import { serviceErrorNode } from '@/shared/components/ServiceError'
 import { failureOf } from '@/shared/utils/failure'
-import type { Item, ResolvedMedia } from '@/services/autoDownloader'
+import type { Item } from '@/services/autoDownloader'
 import { isBlockedError, isReconnectError, listRecordings } from '@/services/autoDownloader'
 import { blockedMessage, blockedToastKind } from '@/features/downloads/downloadErrors'
 import { useWithMoodleLock } from '@/features/downloads/moodle-lock/MoodleLockContext'
@@ -82,8 +82,19 @@ export function DownloadsSessionProvider({ sendUpdate, children }: ProviderProps
 
   // Stamps a probe verdict onto the item, changing only its identity. An unknown ref (a playlist
   // child, held in the expansions store) is a no-op — those are never 'unknown' rows.
-  const resolveMedia = useCallback((ref: string, media: ResolvedMedia) => {
-    setItems((prev) => prev.map((i) => (i.ref === ref ? { ...i, resolvedMedia: media } : i)))
+  // A 422's `reason` becomes the item's `unsupported`, so the row, selection and run targets treat it like a declared one.
+  const resolveMedia = useCallback<ResolveMedia>((ref, media, reason) => {
+    setItems((prev) =>
+      prev.map((i) =>
+        i.ref === ref
+          ? {
+              ...i,
+              resolvedMedia: media,
+              ...(media === 'unsupported' && reason ? { unsupported: reason } : {}),
+            }
+          : i,
+      ),
+    )
   }, [])
 
   const reconnectHint = useCallback(() => {

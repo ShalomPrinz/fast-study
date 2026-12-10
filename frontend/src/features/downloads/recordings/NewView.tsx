@@ -16,6 +16,7 @@ import {
   leftWithoutLanding,
   rowChecked,
   sectionCheck,
+  selectableEntries,
   selectableRefs,
   toggleSection,
 } from './recordingGroups'
@@ -29,6 +30,7 @@ import MediaNote from '@/features/downloads/media-note/MediaNote'
 import BulkRunNotes from '@/features/downloads/bulk/BulkRunNotes'
 import PausedRunsBanner from '@/features/downloads/bulk/PausedRunsBanner'
 import PlaylistGroup from './PlaylistGroup'
+import { unsupportedReason } from '@/features/downloads/rows/unsupportedItem'
 import RecordingRow from '@/features/downloads/rows/RecordingRow'
 import '@/styles/button.css'
 import './NewView.css'
@@ -151,7 +153,7 @@ export default function NewView({ course, items, onReconnect, onShowAll, filter 
           </h3>
           <MediaNote media={group.media} />
           {group.sections.map((section) => {
-            const sectionRefs = section.entries.filter((e) => !e.playlist).map((e) => e.item.ref)
+            const sectionRefs = selectableEntries(section.entries).map((e) => e.item.ref)
             const check = sectionCheck(sectionRefs, unchecked, engaged)
             return (
               <div
@@ -192,8 +194,10 @@ export default function NewView({ course, items, onReconnect, onShowAll, filter 
                     key={entry.item.ref}
                     entry={entry}
                     course={course}
-                    checked={rowChecked(entry.item.ref, unchecked, engaged)}
-                    disabled={engaged(entry.item.ref)}
+                    checked={
+                      !entry.item.unsupported && rowChecked(entry.item.ref, unchecked, engaged)
+                    }
+                    disabled={engaged(entry.item.ref) || !!entry.item.unsupported}
                     onCheck={(on) =>
                       setUnchecked((prev) => {
                         const next = new Set(prev)
@@ -326,6 +330,7 @@ function NewRow({
   const edits = useRowEdits()
   const locks = useRowLocksMap()
   const { item } = entry
+  const unsupported = !!item.unsupported
   if (entry.playlist)
     return (
       <PlaylistGroup
@@ -339,7 +344,15 @@ function NewRow({
     )
   return (
     <div className="new-row">
-      <Tooltip content={disabled ? t`Already downloading or queued` : undefined}>
+      <Tooltip
+        content={
+          unsupported
+            ? (unsupportedReason(item.unsupported) ?? undefined)
+            : disabled
+              ? t`Already downloading or queued`
+              : undefined
+        }
+      >
         <span className="new-row-check-wrap">
           <input
             type="checkbox"

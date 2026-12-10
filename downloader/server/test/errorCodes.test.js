@@ -203,3 +203,14 @@ test('a database with no body at all still says what happened', async (t) => {
     detail: 'HTTP 500',
   });
 });
+
+test('a material refusal from auto keeps its code and params as the job failure', () => {
+  const params = { file: 'a.zip', ext: 'zip' };
+  const failure = reresolveFailure(422, {
+    status: 'unsupported',
+    code: 'material_type_unsupported',
+    params,
+  });
+  assert.equal(failure.code, 'material_type_unsupported');
+  assert.deepEqual(failure.params, params);
+});

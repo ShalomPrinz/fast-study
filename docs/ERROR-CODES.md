@@ -285,7 +285,10 @@ for the code whichever view chooses to show it.
 | `fs/video_import.py`  | `import_source_unreadable` | `file` | user |
 | `fs/video_import.py`  | `import_source_is_target` | `file` | user |
 | `fs/video_import.py`  | `import_mode_unknown` | `mode` | dev |
-| `fs/video_import.py`  | `import_source_stranded` | `kept` | user |
+| `fs/video_import.py`, `fs/material_import.py`  | `import_source_stranded` | `kept` | user |
+| `fs/materials.py`, `fs/material_import.py` | `material_type_unsupported` | `file`, `ext`     | user      |
+| `fs/materials.py`    | `material_extension_missing`    | `file`            | user      |
+| `database_main.py`    | `material_import_failed`        | `detail`          | user      |
 | `database_main.py`    | `video_import_failed`           | `file`, `detail`  | user      |
 | `fs/figures.py`       | `figure_name_invalid`           | `name`            | dev       |
 | `database_main.py`    | `summary_io_failed`             | `detail`          | uncertain |
@@ -349,6 +352,10 @@ carry rows despite being `dev`: a launcher/frontend key drift reaches real users
 | `routes/downloadItem.js`  | job        | `recapture_passcode_required`  | —                       | user  |
 | `routes/downloadItem.js`  | job        | `recapture_unsupported`     | `detail`                   | user  |
 | `routes/downloadItem.js`  | job        | `recapture_failed`          | `detail`                   | user  |
+| `routes/downloadItem.js`  | job        | `material_type_unsupported` | `file`, `ext`              | user  |
+| `routes/downloadItem.js`  | job        | `material_extension_missing`| `file`, `ext`              | user  |
+| `runs.js`                 | run target | `material_type_unsupported` | `file`, `ext`              | user  |
+| `runs.js`                 | run target | `material_extension_missing`| `file`, `ext`              | user  |
 | `routes/jobs.js`          | http       | `job_unknown`               | —                          | user  |
 | `routes/jobs.js`          | http       | `job_not_restartable`       | —                          | user  |
 | `routes/jobs.js`          | http       | `job_in_run`                | —                          | developer |
@@ -427,6 +434,8 @@ failure (OS reason, `unsupported`, other statuses, a bad URL) carries no `code`.
 | `core/registry.js`              | `moodle_site_not_configured`  | —                        | user  |
 | `moodle/probe.js`, `auth/moodleToken.js`, `core/core.js` | `moodle_site_unsupported` | `site`, `reason`, `function` | user |
 | `moodle/wsClient.js`            | `course_url_no_id`            | `url`                    | user  |
+| `http/server.js` `/list`, `/resolve` | `material_type_unsupported` | `file`, `ext`       | user  |
+| `http/server.js` `/list`, `/resolve` | `material_extension_missing` | `file`, `ext`      | user  |
 | `http/server.js` `/courses/check` | `course_url_not_course_page` | `url`                  | user  |
 | `http/server.js` `/list`, `/courses/check` | `course_not_accessible` | `url`, `detail`       | user  |
 | `core/core.js`                  | `link_not_a_video`            | `source`, `url`, `ext`   | user  |

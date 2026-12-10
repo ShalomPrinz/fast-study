@@ -1,13 +1,27 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { RequestError } from '@/services/http'
 
-const { importVideo, uploadVideoWithProgress, reportVideoArrived, bridge } = vi.hoisted(() => ({
+const {
+  importVideo,
+  importMaterial,
+  uploadMaterial,
+  uploadVideoWithProgress,
+  reportVideoArrived,
+  bridge,
+} = vi.hoisted(() => ({
   importVideo: vi.fn(),
+  importMaterial: vi.fn(),
+  uploadMaterial: vi.fn(),
   uploadVideoWithProgress: vi.fn(),
   reportVideoArrived: vi.fn(),
   bridge: { current: undefined as { pathForFile?: (f: File) => string } | undefined },
 }))
-vi.mock('@/services/database', () => ({ importVideo, uploadVideoWithProgress }))
+vi.mock('@/services/database', () => ({
+  importVideo,
+  importMaterial,
+  uploadMaterial,
+  uploadVideoWithProgress,
+}))
 vi.mock('@/services/backend', () => ({ reportVideoArrived }))
 vi.mock('@/services/runtime', async (orig) => ({
   ...(await orig<typeof import('@/services/runtime')>()),
@@ -71,6 +85,37 @@ describe('the import store', () => {
       expect.anything(),
     )
     expect(entry(key)).toMatchObject({ status: 'done', originalKept: true })
+  })
+
+  it('keeps the original-kept flag of a material moved by path', async () => {
+    bridge.current = { pathForFile: () => '/tmp/notes.pdf' }
+    importMaterial.mockResolvedValue({ name: 'material.pdf', originalKept: true })
+    const key = startImport({ ...request, file: new File(['x'], 'notes.pdf'), mode: 'move' })
+    await settle()
+    expect(entry(key)).toMatchObject({ status: 'done', originalKept: true })
+  })
+
+  it('imports a material by path or by upload, and never reports a video arrival', async () => {
+    const pdf = new File(['x'], 'notes.pdf')
+    bridge.current = { pathForFile: () => '/tmp/notes.pdf' }
+    importMaterial.mockResolvedValue({ name: 'material.pdf', originalKept: false })
+    const byPath = startImport({ ...request, file: pdf, mode: 'move' })
+    await settle()
+    expect(importMaterial).toHaveBeenCalledWith(
+      'Algo',
+      'L1',
+      { path: '/tmp/notes.pdf', mode: 'move' },
+      'lecture',
+    )
+    expect(entry(byPath).status).toBe('done')
+    bridge.current = undefined
+    uploadMaterial.mockResolvedValue(undefined)
+    const byUpload = startImport({ ...request, file: pdf })
+    await settle()
+    expect(uploadMaterial).toHaveBeenCalledWith('Algo', 'L1', pdf, 'lecture')
+    expect(entry(byUpload).status).toBe('done')
+    expect(reportVideoArrived).not.toHaveBeenCalled()
+    expect(importVideo).not.toHaveBeenCalled()
   })
 
   it('still ends done when reporting the arrival fails', async () => {

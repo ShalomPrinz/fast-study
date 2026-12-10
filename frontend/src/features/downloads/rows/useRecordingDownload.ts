@@ -112,7 +112,12 @@ export function useRecordingDownload({
         setPasscodePrompt(true)
       } else {
         // A 422 is the probe's verdict on this file, so it resolves the row as surely as a success.
-        if (isUnsupportedError(err)) resolveMedia(args.ref, 'unsupported')
+        if (isUnsupportedError(err))
+          resolveMedia(
+            args.ref,
+            'unsupported',
+            err.code ? { code: err.code, params: err.params ?? {} } : undefined,
+          )
         setResult('fail')
         toastDownloadError(name, err)
       }

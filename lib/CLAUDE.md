@@ -9,6 +9,7 @@ half is in `py/` and JS half in `js/`, sharing one `CLAUDE.md` at the package ro
 | [`tools/`](tools/CLAUDE.md)     | External-binary resolution (`FASTSTUDY_BIN_DIR`) and the boot-time version probe. | py: `backend/` · js: both `downloader/`                |
 | [`logging/`](logging/CLAUDE.md) | `setup_logging()` — the stderr `[api] POST /path → 200` access log. Python only.  | `backend/`, `database/`                                |
 | [`sentry/`](sentry/CLAUDE.md)   | Sentry policy, no SDK: the reports on/off transport gate, the scrubber, tags, init options.            | py: `backend/`, `database/` · js: both `downloader/`, `electron/`, `frontend/` |
+| [`materials/`](materials/CLAUDE.md) | The lecture-material file types (extension → mime), one JSON both halves read. | py: `backend/`, `database/` · js: both `downloader/` (`server`, `auto`); the extension keeps a drift-tested copy |
 
 ## Admission rule
 
@@ -16,10 +17,10 @@ A module belongs here when **a second service needs it** _and_ **divergence betw
 a defect** — both, not one. A helper with a single consumer stays in its service, and so does one
 where two services legitimately want different behavior.
 
-All four qualify because they are contracts, two of them boundaries: a service whose secret check or
+All five qualify because they are contracts, two of them boundaries: a service whose secret check or
 `/health` exemption drifts from its peers' is unreachable by the launcher or quietly less protected,
 one whose scrubber drifts leaks course names or keys to Sentry, and one that reads
-`FASTSTUDY_BIN_DIR` differently cannot spawn its own tools.
+`FASTSTUDY_BIN_DIR` differently cannot spawn its own tools; four services hold the material list, and a drifted copy means one accepts a type another refuses.
 Duplicating a helper is cheap; duplicating a contract is not.
 
 ## Rules across packages

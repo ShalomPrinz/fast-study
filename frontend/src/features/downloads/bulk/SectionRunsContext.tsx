@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { ReactNode } from 'react'
-import type { SectionRun } from '@/services/downloadServer'
+import type { RunTarget, SectionRun } from '@/services/downloadServer'
 import { fetchRuns, subscribeRuns } from '@/services/downloadServer'
 import { runSectionKey } from '@/features/downloads/recordings/sections'
 import { useCourseJobActive } from '@/shared/contexts/DownloadJobsContext'
@@ -23,6 +23,8 @@ let playlistRunsBySection: ReadonlyMap<string, readonly SectionRun[]> = new Map(
 const NO_RUNS: readonly SectionRun[] = Object.freeze([])
 let pausedRuns: readonly SectionRun[] = []
 let activeCourses: ReadonlySet<string> = new Set()
+// The unsupported targets of every run, by course then ref, for the row that has no run of its own to read.
+let unsupportedTargets: ReadonlyMap<string, RunTarget> = new Map()
 let engagedByCourse: ReadonlyMap<string, ReadonlySet<string>> = new Map()
 const NO_REFS: ReadonlySet<string> = new Set()
 // Paused run ids whose passcode prompt the user closed without cancelling; the banner reopens it.
@@ -63,6 +65,7 @@ function publish(snapshot: SectionRun[]) {
   playlistRunsBySection = nestedRuns(snapshot)
   activeCourses = coursesWithActiveRuns(snapshot)
   engagedByCourse = engagedRefs(snapshot)
+  unsupportedTargets = unsupportedTargetsOf(snapshot)
   const paused = snapshot.filter((run) => run.status === 'paused')
   // Same parked ids keep the previous array, or every ping would re-render the banner. Keyed by id
   // alone: a consumer reading a mutable field must widen this comparison first.
@@ -72,6 +75,17 @@ function publish(snapshot: SectionRun[]) {
   if ([...dismissedRuns].some((id) => !paused.some((run) => run.id === id)))
     dismissedRuns = new Set([...dismissedRuns].filter((id) => paused.some((run) => run.id === id)))
   notify()
+}
+
+// Every target a run recorded unsupported, keyed `course\0ref`.
+export function unsupportedTargetsOf(
+  snapshot: readonly SectionRun[],
+): ReadonlyMap<string, RunTarget> {
+  const out = new Map<string, RunTarget>()
+  for (const run of snapshot)
+    for (const t of run.targets)
+      if (t.disposition === 'unsupported') out.set(`${run.course}\0${t.ref}`, t)
+  return out
 }
 
 // Groups the playlist runs by the section key they sit under; a section's own run is not nested.
@@ -156,6 +170,17 @@ export function useEngagedRefs(course: string): ReadonlySet<string> {
   return useSyncExternalStore(
     subscribe,
     useCallback(() => engagedByCourse.get(course) ?? NO_REFS, [course]),
+  )
+}
+
+// The code and params a run recorded for this row when it found it unsupported; null when no run did.
+// A target keeps its object identity until its snapshot is replaced, so a ping re-renders only such rows.
+export function useUnsupportedTarget(course: string, ref: string): RunTarget | null {
+  if (!useContext(SectionRunsContext))
+    throw new Error('useUnsupportedTarget must be used inside <SectionRunsProvider>')
+  return useSyncExternalStore(
+    subscribe,
+    useCallback(() => unsupportedTargets.get(`${course}\0${ref}`) ?? null, [course, ref]),
   )
 }
 

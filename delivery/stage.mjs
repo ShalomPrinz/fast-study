@@ -85,7 +85,7 @@ function main([dir, extensionVersion]) {
 
   // A symlinked `@faststudy/*` would be a dangling link the moment the tree is copied into the
   // installer, so downloader/.npmrc sets `install-links` and this is the check that it held.
-  for (const name of ['runtime', 'tools', 'sentry']) {
+  for (const name of ['runtime', 'tools', 'sentry', 'materials']) {
     const dep = path.join(stage, 'downloader', 'node_modules', '@faststudy', name);
     if (fs.lstatSync(dep).isSymbolicLink()) {
       throw new Error(`@faststudy/${name} is a symlink — install with install-links`);

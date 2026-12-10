@@ -268,7 +268,8 @@ rules are [`delivery/CLAUDE.md`](../CLAUDE.md#the-frozen-bundles-invariants); th
   PyInstaller's own hook collects them a second time, and the build fails if the one is missing:
   otherwise it surfaces only as a failed upload on a user's machine.
 - **`lib/` source dirs on `pathex`.** Consumers install them editable, and PyInstaller never runs the
-  `.pth` hook, so `runtime`, `logging_setup`, `tools` and `sentry_policy` are otherwise unresolvable.
+  `.pth` hook, so `runtime`, `logging_setup`, `tools`, `sentry_policy` and `materials` are otherwise unresolvable.
+  `lib/materials/js/materials.json` ships at the bundle root, where `materials.py` reads it off `sys._MEIPASS`.
 - **No Sentry hidden imports.** `sentry_sdk` loads its integrations by import string, but
   pyinstaller-hooks-contrib's `hook-sentry_sdk` collects the default and auto-enabling ones
   (`fastapi`, `starlette`, `logging` among them).

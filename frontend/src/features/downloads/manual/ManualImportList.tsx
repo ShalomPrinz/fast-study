@@ -10,7 +10,7 @@ import {
   useImportEntries,
   type ImportEntry,
 } from './ManualImportsContext'
-import { canCancelImport, formatBytes, percentOf } from './fileImport'
+import { canCancelImport, formatBytes, isMp4, percentOf } from './fileImport'
 import '@/styles/pipeline-card.css'
 import '@/styles/button.css'
 import '@/styles/chip.css'
@@ -65,7 +65,9 @@ function ImportRow({ entry }: { entry: ImportEntry }) {
   const { status: runner } = useRunnerStatus()
   const [cancelling, setCancelling] = useState(false)
   const { lecture, course, kind, mode, status, file } = entry
-  const busy = isLectureRenameLocked(runner, course, lecture, kind)
+  // A material is small and replaces nothing: no bar, no Cancel, and the pipeline's lock doesn't hold it back.
+  const video = isMp4(file)
+  const busy = video && isLectureRenameLocked(runner, course, lecture, kind)
   return (
     <div
       data-testid="manual-import"
@@ -97,26 +99,28 @@ function ImportRow({ entry }: { entry: ImportEntry }) {
             <span className="chip chip--accent">
               {mode === 'move' ? <Trans>Moving</Trans> : <Trans>Copying</Trans>}
             </span>
-            <Tooltip
-              content={
-                cancelling
-                  ? t`Cancelling...`
-                  : entry.lateCancel
-                    ? t`Too late to cancel: the file is already copied, finishing up`
-                    : undefined
-              }
-            >
-              <button
-                className="btn btn--ghost"
-                disabled={cancelling || entry.lateCancel}
-                onClick={() => {
-                  if (canCancelImport(entry.copied, entry.total)) setCancelling(true)
-                  cancelImport(entry.key)
-                }}
+            {video && (
+              <Tooltip
+                content={
+                  cancelling
+                    ? t`Cancelling...`
+                    : entry.lateCancel
+                      ? t`Too late to cancel: the file is already copied, finishing up`
+                      : undefined
+                }
               >
-                <Trans>Cancel</Trans>
-              </button>
-            </Tooltip>
+                <button
+                  className="btn btn--ghost"
+                  disabled={cancelling || entry.lateCancel}
+                  onClick={() => {
+                    if (canCancelImport(entry.copied, entry.total)) setCancelling(true)
+                    cancelImport(entry.key)
+                  }}
+                >
+                  <Trans>Cancel</Trans>
+                </button>
+              </Tooltip>
+            )}
           </>
         )}
         {status === 'done' && (
@@ -153,7 +157,9 @@ function ImportRow({ entry }: { entry: ImportEntry }) {
       <div className="manual-download-url-line" dir="auto">
         {file.name}
       </div>
-      {status === 'running' && <ImportProgress copied={entry.copied} total={entry.total} />}
+      {status === 'running' && video && (
+        <ImportProgress copied={entry.copied} total={entry.total} />
+      )}
       {status === 'running' && entry.lateCancel && (
         <div className="manual-download-note">
           <Trans>Too late to cancel, finishing…</Trans>

@@ -283,12 +283,17 @@ describe('useRecordingDownload', () => {
   })
 
   it('resolves an unsupported file and marks the row failed', async () => {
-    downloadItem.mockRejectedValueOnce(new UnsupportedError('zip'))
+    downloadItem.mockRejectedValueOnce(
+      new UnsupportedError('zip', 'material_extension_missing', { file: 'a', ext: 'zip' }),
+    )
     const { result } = render()
 
     await act(() => result.current.download())
 
-    expect(resolveMedia).toHaveBeenCalledWith('row-ref', 'unsupported')
+    expect(resolveMedia).toHaveBeenCalledWith('row-ref', 'unsupported', {
+      code: 'material_extension_missing',
+      params: { file: 'a', ext: 'zip' },
+    })
     expect(result.current.failed).toBe(true)
     expect(toastDownloadError).toHaveBeenCalledTimes(1)
     // Nothing was accepted, so the row keeps following the suggestion.

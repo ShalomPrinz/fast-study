@@ -7,15 +7,25 @@ import { renderHook, act } from '@testing-library/react'
 import type { Item } from '@/services/autoDownloader'
 import { useBulkRun } from './useBulkRun'
 
-const { updateSkipped, toastFailure, startSectionRun, tree, hasResource, isRowStarting } =
-  vi.hoisted(() => ({
-    isRowStarting: vi.fn(),
-    updateSkipped: vi.fn(),
-    toastFailure: vi.fn(),
-    startSectionRun: vi.fn(),
-    tree: { courses: [] as unknown[] },
-    hasResource: vi.fn(),
-  }))
+const {
+  updateSkipped,
+  toastFailure,
+  startSectionRun,
+  tree,
+  hasResource,
+  isRowStarting,
+  resolveMedia,
+  runState,
+} = vi.hoisted(() => ({
+  resolveMedia: vi.fn(),
+  runState: { current: null as unknown },
+  isRowStarting: vi.fn(),
+  updateSkipped: vi.fn(),
+  toastFailure: vi.fn(),
+  startSectionRun: vi.fn(),
+  tree: { courses: [] as unknown[] },
+  hasResource: vi.fn(),
+}))
 vi.mock('@/services/database', () => ({ updateSkipped }))
 vi.mock('@/shared/utils/failure', () => ({ toastFailure }))
 vi.mock('@/services/toaster', () => ({ toast: vi.fn() }))
@@ -39,13 +49,13 @@ vi.mock('@/shared/contexts/DownloadJobsContext', () => ({
   jobsForTarget: () => [],
 }))
 vi.mock('./SectionRunsContext', () => ({
-  useSectionRun: () => null,
+  useSectionRun: () => runState.current,
 }))
 vi.mock('@/features/downloads/moodle-lock/MoodleLockContext', () => ({
   useWithMoodleLock: () => (f: () => Promise<unknown>) => f(),
 }))
 vi.mock('@/features/downloads/session/ResolvedMediaContext', () => ({
-  useResolveMedia: () => vi.fn(),
+  useResolveMedia: () => resolveMedia,
 }))
 vi.mock('@/features/downloads/session/RowEditsContext', () => ({
   useRowEditsDispatch: () => ({
@@ -65,6 +75,7 @@ const item = (ref: string) => ({ ref, title: ref, media: 'video' }) as unknown a
 
 beforeEach(() => {
   vi.clearAllMocks()
+  runState.current = null
   startSectionRun.mockResolvedValue([])
   isRowStarting.mockReturnValue(false)
   hasResource.mockImplementation((i: Item) => i.ref === 'done')
@@ -111,5 +122,27 @@ describe('useBulkRun rows whose own download was just started', () => {
       ['x', 'skipped'],
       ['y', 'pending'],
     ])
+  })
+})
+
+describe('useBulkRun run verdicts', () => {
+  it("stamps a refused target's code and params onto its row", () => {
+    runState.current = {
+      status: 'running',
+      targets: [
+        {
+          ref: 'm',
+          media: 'unsupported',
+          disposition: 'unsupported',
+          code: 'material_extension_missing',
+          params: { file: 'a', ext: 'zip' },
+        },
+      ],
+    }
+    renderHook(() => useBulkRun('sec', 'Algebra', 'Section'), { wrapper })
+    expect(resolveMedia).toHaveBeenCalledExactlyOnceWith('m', 'unsupported', {
+      code: 'material_extension_missing',
+      params: { file: 'a', ext: 'zip' },
+    })
   })
 })

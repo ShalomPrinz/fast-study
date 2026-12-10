@@ -1,7 +1,8 @@
-// Downloads → Manual → "File from computer" in a plain browser: a chosen .mp4 is Copied by an upload
-// into a new lecture (Move needs the desktop app), and a dropped non-.mp4 is refused with a toast.
+// Downloads → Manual → "File from computer" in a plain browser: one .mp4 plus material files are Copied
+// by upload (Move needs the desktop app); a second .mp4 or an unsupported type is refused with a toast.
 import fs from 'node:fs';
-import { lectureFile, saveSettings } from '../lib/api.mjs';
+import os from 'node:os';
+import { call, DATABASE, lectureFile, saveSettings } from '../lib/api.mjs';
 import { test, expect, dropFile, harness, reseed, reset } from './fixtures.mjs';
 
 const VIDEO = `${harness.fixtures}/video.mp4`;
@@ -27,8 +28,8 @@ test('a chosen .mp4 is copied by upload; Move is off without the desktop app', a
   const line = page.locator('.manual-download-file');
   await expect(line.locator('.manual-download-file-name')).toHaveText('video.mp4');
   await expect(line.locator('.manual-download-file-size')).toContainText('KB');
-  await expect(line.getByRole('button', { name: 'Change' })).toBeVisible();
-  await expect(line.getByRole('button', { name: 'Remove file' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add more files' })).toBeVisible();
+  await expect(line.getByRole('button', { name: 'Remove video.mp4' })).toBeVisible();
 
   const move = page.getByRole('button', { name: 'Move', exact: true });
   await expect(move).toBeDisabled();
@@ -51,19 +52,55 @@ test('a chosen .mp4 is copied by upload; Move is off without the desktop app', a
   expect(Buffer.from(await response.arrayBuffer()).equals(fs.readFileSync(VIDEO))).toBe(true);
 });
 
-test('a dropped non-.mp4 toasts and chooses nothing', async ({ page }) => {
-  await dropFile(
-    page.locator('.manual-download'),
-    `${harness.fixtures}/handout.pdf`,
-    'application/pdf',
-  );
+test('an unsupported type and a second .mp4 are refused; a pdf is taken as a material', async ({
+  page,
+}) => {
+  const zone = page.locator('.manual-download');
+  // Until the supported-types read answers, every type is accepted; `accept` is set once it has.
+  await expect(page.getByTestId('manual-file-input')).toHaveAttribute('accept', /\.pdf/);
+  const odd = `${os.tmpdir()}/odd.xyz`;
+  fs.writeFileSync(odd, 'x');
+  await dropFile(zone, odd, 'application/octet-stream');
   await expect(
-    page.locator('.Toastify__toast--error', { hasText: 'Only .mp4 files are allowed' }),
+    page.locator('.Toastify__toast--error', { hasText: "This file type isn't supported: odd.xyz" }),
   ).toBeVisible();
   await expect(page.locator('.manual-download-file')).toHaveCount(0);
-  await expect(page.getByText('Drop an .mp4 here')).toBeVisible();
+  await expect(page.getByText('Drop the lecture video and its material files here')).toBeVisible();
 
-  // The same drop with an .mp4 is taken.
-  await dropFile(page.locator('.manual-download'), VIDEO, 'video/mp4');
+  await dropFile(zone, `${harness.fixtures}/handout.pdf`, 'application/pdf');
+  await expect(page.locator('.manual-download-file-name')).toHaveText('handout.pdf');
+
+  await dropFile(zone, VIDEO, 'video/mp4');
+  await expect(page.locator('.manual-download-file-name')).toHaveText(['handout.pdf', 'video.mp4']);
+
+  const second = `${os.tmpdir()}/second.mp4`;
+  fs.copyFileSync(VIDEO, second);
+  await dropFile(zone, second, 'video/mp4');
+  await expect(
+    page.locator('.Toastify__toast--error', {
+      hasText: 'Only one .mp4 video can be added at a time',
+    }),
+  ).toBeVisible();
+  await expect(page.locator('.manual-download-file')).toHaveCount(2);
+
+  await page.getByRole('button', { name: 'Remove handout.pdf' }).click();
   await expect(page.locator('.manual-download-file-name')).toHaveText('video.mp4');
+});
+
+test('one .mp4 and one pdf are copied together into the lecture', async ({ page }) => {
+  await page.locator('input[type=file]').setInputFiles([VIDEO, `${harness.fixtures}/handout.pdf`]);
+  await expect(page.locator('.manual-download-file')).toHaveCount(2);
+  await page.locator('.manual-download-course input').click();
+  await page.getByRole('option', { name: COURSE, exact: true }).click();
+  await page.locator('.manual-download-name input').fill(LECTURE);
+
+  await page.getByRole('button', { name: 'Copy', exact: true }).click();
+  const card = page.locator('.recording-card').filter({ hasText: LECTURE });
+  await expect(card.locator('.chip--ok')).toHaveText(['Copied ✓', 'Copied ✓'], { timeout: 30_000 });
+
+  expect((await fetch(lectureFile(COURSE, LECTURE, 'video.mp4'))).status).toBe(200);
+  const { body } = await call(
+    `${DATABASE}/courses/${encodeURIComponent(COURSE)}/lectures/${encodeURIComponent(LECTURE)}/materials?kind=lecture`,
+  );
+  expect(body.materials.map((m) => m.name)).toEqual(['material.pdf']); // materials are renamed at upload
 });

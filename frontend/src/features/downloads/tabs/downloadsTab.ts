@@ -11,3 +11,12 @@ export function defaultTab(stored: string | null, connected: boolean | null): Do
   if (connected === null) return null
   return connected ? 'university' : 'extension'
 }
+
+// Remembers the open tab; storage blocked, the switch itself still works.
+export function storeTab(tab: DownloadsTab): void {
+  try {
+    localStorage.setItem(TAB_STORAGE_KEY, tab)
+  } catch {
+    // Not remembered this time.
+  }
+}

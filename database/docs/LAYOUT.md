@@ -105,7 +105,7 @@ Allocation happens here, at write time, because a client that picked its own nam
 another uploader. It needs no lock: `write_material` scans the dir and writes with no `await`
 in between, and the single async writer makes that pair atomic. Adding an `await` inside it,
 serving `POST /…/materials` from a plain `def` (threadpool) route, or running a second uvicorn
-worker each invalidate that and would put two uploads on one name.
+worker each invalidate that and would put two uploads on one name. An import spans awaits, so it reserves its index in memory first and `_next_index` skips reserved ones.
 
 A fresh `video.mp4` never touches materials: they are attached, not derived from the video, and a
 handout routinely arrives before its recording.

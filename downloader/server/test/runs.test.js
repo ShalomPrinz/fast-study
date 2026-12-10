@@ -411,3 +411,39 @@ test('a failed skip write is logged and the run carries on', async () => {
   );
   assert.equal(run.status, 'done');
 });
+
+test('a target carrying `unsupported` is recorded unsent with its code and params', async () => {
+  const unsupported = { code: 'material_type_unsupported', params: { file: 'a.zip', ext: 'zip' } };
+  const run = createRun({
+    sectionId: 'c:material:unsup',
+    course: 'c',
+    targets: [{ ...target('a'), media: 'material', unsupported }, target('b')],
+  });
+  const sent = [];
+  await drive(run, 0, async ({ name }) => {
+    sent.push(name);
+    return { status: 200, body: { media: 'video', jobIds: [] } };
+  });
+  assert.deepEqual(sent, ['b']);
+  assert.deepEqual(
+    {
+      d: run.targets[0].disposition,
+      ...unsupported,
+      ...{ code: run.targets[0].code, params: run.targets[0].params },
+    },
+    { d: 'unsupported', ...unsupported },
+  );
+});
+
+test("a 422 from resolve records auto's code and params on the row", async () => {
+  const run = createRun({ sectionId: 'c:material:r422', course: 'c', targets: [target('a')] });
+  const params = { file: 'a.zip', ext: 'zip' };
+  await drive(run, 0, async () => ({
+    status: 422,
+    body: { status: 'unsupported', code: 'material_type_unsupported', params },
+  }));
+  assert.deepEqual(
+    [run.targets[0].disposition, run.targets[0].code, run.targets[0].params],
+    ['unsupported', 'material_type_unsupported', params],
+  );
+});

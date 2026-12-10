@@ -559,7 +559,14 @@ async function loadSource() {
     return statusError({ headline, detail: hls.failed[0].detail });
   }
 
-  if (isPdfUrl(pageUrl)) {
+  // The `.pdf` pathname is the cheap test; else the worker's record of this URL's application/pdf response.
+  let known = null;
+  if (!isPdfUrl(pageUrl)) {
+    const { pdfPages = [] } = await chrome.storage.local.get('pdfPages');
+    known = pdfPages.find((e) => e.url === pageUrl.split('#')[0]);
+  }
+  if (known || isPdfUrl(pageUrl)) {
+    if (known?.name) tabTitle = known.name;
     pdfUrl = pageUrl;
     $('pdfUrl').value = pageUrl;
     $('pdfField').hidden = false;

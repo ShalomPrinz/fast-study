@@ -1,13 +1,18 @@
 import { useSyncExternalStore } from 'react'
 import type { Kind } from '@/types'
-import { importVideo, uploadVideoWithProgress } from '@/services/database'
+import {
+  importMaterial,
+  importVideo,
+  uploadMaterial,
+  uploadVideoWithProgress,
+} from '@/services/database'
 import { reportVideoArrived } from '@/services/backend'
 import { runtimeBridge } from '@/services/runtime'
 import { failureOf } from '@/shared/utils/failure'
 import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
-import { canCancelImport, importRoute, pathOf, type ImportMode } from './fileImport'
+import { canCancelImport, importRoute, isMp4, pathOf, type ImportMode } from './fileImport'
 
-// One local-file import this session. `key` is stable across retries; `file` stays for Retry.
+// One local-file import this session: the lecture's video (.mp4) or one material. `key` is stable across retries; `file` stays for Retry.
 export interface ImportEntry {
   key: number
   file: File
@@ -21,7 +26,7 @@ export interface ImportEntry {
   originalKept: boolean
   // Cancel clicked after the copy finished: the import runs on and ends on its real outcome.
   lateCancel: boolean
-  // When the import finished, for `importsInto`'s "not in the tree yet" window; null until then.
+  // When it finished, for `importsInto`'s "not in the tree yet" window; null until then.
   doneAt: number | null
   failure: ServiceFailure | null
 }
@@ -72,16 +77,23 @@ async function run(key: number) {
   try {
     const path = pathOf(file, runtimeBridge())
     let originalKept = false
-    if (importRoute(mode, path) === 'path') {
+    if (!isMp4(file)) {
+      // A material is small: no progress, no cancel, and the database announces the tree change.
+      if (importRoute(mode, path) === 'path')
+        originalKept = (await importMaterial(course, lecture, { path, mode }, kind)).originalKept
+      else await uploadMaterial(course, lecture, file, kind)
+    } else if (importRoute(mode, path) === 'path') {
       originalKept = (await importVideo(course, lecture, { path, mode }, kind, opts)).originalKept
     } else {
       await uploadVideoWithProgress(course, lecture, file, kind, opts)
     }
     // The bytes are stored, so a failed report leaves the user to run by hand, as `uploadVideo` does.
-    try {
-      await reportVideoArrived(course, lecture, kind)
-    } catch (err) {
-      console.error('failed to report video arrival', err)
+    if (isMp4(file)) {
+      try {
+        await reportVideoArrived(course, lecture, kind)
+      } catch (err) {
+        console.error('failed to report video arrival', err)
+      }
     }
     patch(key, {
       status: 'done',

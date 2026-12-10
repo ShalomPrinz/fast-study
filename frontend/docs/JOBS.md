@@ -109,7 +109,7 @@ first refetch, or done once its video is in the tree — a `done` job is evicted
 `download_auth_failed` reads "this link needs a login" instead of "reconnect the account"
 (`manualFailureHeadline`, through `ServiceError`'s `headline`), in the card and the toast alike.
 
-A local-file import is not a job: `ManualImportsContext` is a module store of this session's imports (`running`,
+A local-file import is one entry per file, a video (`.mp4`, progress bar and Cancel) or a material (`importMaterial` by path, `uploadMaterial` in a plain browser; no bar, no Cancel, just Copying/Moving then Copied/Moved or the coded failure). A local-file import is not a job: `ManualImportsContext` is a module store of this session's imports (`running`,
 `done`, `error`, `cancelled`), so one runs on while the user is on other pages, and `ManualImportList` renders them
 newest first beside the download cards. A running card shows `<name> · <course>`, the Copying/Moving chip, the file
 name, a determinate bar with "45% · 540 MB of 1.2 GB" and a ghost Cancel (aborts the request while bytes are still moving; once copied == total it stays enabled but a click only sets `lateCancel`: no abort, a "Too late to cancel, finishing…" note, button disabled with a tooltip, and the card ends on the real Copied / Moved / error outcome); done is the

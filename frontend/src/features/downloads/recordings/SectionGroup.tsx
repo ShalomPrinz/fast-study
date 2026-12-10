@@ -80,8 +80,11 @@ export default function SectionGroup({ section, collapseKey, items, course, onRe
   })
 
   // A playlist contributes its children, never its own ref — the backend rejects that.
+  // A row auto declared unsupported is never selected into a run.
   const queue = () =>
-    items.flatMap((item) => (item.expandable ? (childrenOf(item.ref) ?? []) : [item]))
+    items
+      .flatMap((item) => (item.expandable ? (childrenOf(item.ref) ?? []) : [item]))
+      .filter((item) => !item.unsupported)
 
   return (
     <div className="recordings-section">

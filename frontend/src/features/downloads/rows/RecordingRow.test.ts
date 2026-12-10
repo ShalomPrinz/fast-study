@@ -28,6 +28,10 @@ vi.mock('./useRecordingDownload', () => ({
     passcode: hook.passcode,
   }),
 }))
+const runTarget = vi.hoisted(() => ({ current: null as unknown }))
+vi.mock('@/features/downloads/bulk/SectionRunsContext', () => ({
+  useUnsupportedTarget: () => runTarget.current,
+}))
 vi.mock('@/shared/contexts/CourseTreeContext', () => ({
   useCourseTreeContext: () => ({ courses: [] }),
 }))
@@ -172,6 +176,79 @@ describe('RecordingRow unknown rows', () => {
     expect(document.querySelector('.chip--neutral')?.textContent).toBe('Unsupported')
     expect(document.body.textContent).not.toContain('Material')
     expect(button('.recording-download-btn').disabled).toBe(true)
+  })
+})
+
+describe('RecordingRow unsupported material', () => {
+  const mount = (item: Item) =>
+    render(
+      createElement(I18nProvider, {
+        i18n,
+        children: createElement(MoodleLockProvider, {
+          frame: { moodleBusy: false },
+          children: createElement(RecordingRow, {
+            item,
+            edit: undefined,
+            lock: undefined,
+            course: 'Algebra',
+            onReconnect: vi.fn(),
+          }),
+        }),
+      }),
+    )
+  afterEach(() => {
+    runTarget.current = null
+  })
+
+  it('greys a material row a 422 resolved unsupported, with the reason', () => {
+    mount({
+      ...ITEM,
+      media: 'material',
+      resolvedMedia: 'unsupported',
+      unsupported: { code: 'material_extension_missing', params: { file: 'a', ext: 'zip' } },
+    } as Item)
+    expect(button('.recording-download-btn').disabled).toBe(true)
+    expect(document.querySelector('.recording-done-note')?.textContent).toBeTruthy()
+  })
+
+  it("shows a run target's recorded reason on its row", () => {
+    runTarget.current = {
+      disposition: 'unsupported',
+      code: 'material_extension_missing',
+      params: { file: 'a', ext: 'zip' },
+    }
+    mount({ ...ITEM, media: 'material' } as Item)
+    expect(button('.recording-download-btn').disabled).toBe(true)
+    expect(document.querySelector('.recording-done-note')?.textContent).toBeTruthy()
+  })
+})
+
+describe('RecordingRow video rows', () => {
+  it('is not greyed or noted by an unsupported verdict or run target', () => {
+    runTarget.current = {
+      disposition: 'unsupported',
+      code: 'material_extension_missing',
+      params: {},
+    }
+    render(
+      createElement(I18nProvider, {
+        i18n,
+        children: createElement(MoodleLockProvider, {
+          frame: { moodleBusy: false },
+          children: createElement(RecordingRow, {
+            item: { ...ITEM, media: 'video', resolvedMedia: 'unsupported' } as Item,
+            edit: undefined,
+            lock: undefined,
+            course: 'Algebra',
+            onReconnect: vi.fn(),
+          }),
+        }),
+      }),
+    )
+    runTarget.current = null
+    expect(document.querySelector('.recording-card--unsupported')).toBeNull()
+    expect(document.querySelector('.recording-done-note')).toBeNull()
+    expect(button('.pipeline-icon-btn').disabled).toBe(false)
   })
 })
 

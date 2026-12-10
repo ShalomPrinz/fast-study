@@ -593,3 +593,15 @@ describe('targetDisposition', () => {
     expect(targetDisposition({ unsupported: false, skip: false })).toBe('pending')
   })
 })
+
+describe('declared-unsupported items', () => {
+  it('rides on the target and is recorded unsupported even in a course run', () => {
+    const unsupported = { code: 'material_type_unsupported', params: { file: 'a.xyz', ext: 'xyz' } }
+    const item = { ref: 'r', title: 't', kind: 'lecture', media: 'material', unsupported } as never
+    expect(targetOf(item, 'n', 'lecture').unsupported).toEqual(unsupported)
+    expect(
+      targetDisposition({ scope: 'course', unsupported: true, declared: true, skip: false }),
+    ).toBe('unsupported')
+    expect(targetDisposition({ scope: 'course', unsupported: true, skip: false })).toBe('pending')
+  })
+})

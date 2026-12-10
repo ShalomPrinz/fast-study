@@ -29,6 +29,9 @@ datas.append((str(_credentials), "."))
 datas += collect_data_files("certifi")
 datas += collect_data_files("googleapiclient")
 
+# lib/materials reads this at sys._MEIPASS/materials.json when frozen — the bundle root, so dest ".".
+datas.append((str(_REPO / "lib" / "materials" / "js" / "materials.json"), "."))
+
 # uvicorn picks its protocol, lifespan and loop implementations by string at runtime, so the module
 # graph never sees them. Each one fails only at startup, on a clean machine.
 hiddenimports = [
@@ -66,11 +69,11 @@ EXCLUDES = [
 a = Analysis(  # noqa: F821
     [str(Path(SPECPATH) / "entry.py")],  # noqa: F821
     # lib/'s source dirs, explicitly: PyInstaller never runs an editable install's .pth hook, so
-    # `runtime`, `logging_setup`, `tools` and `sentry_policy` are otherwise unresolvable.
+    # `runtime`, `logging_setup`, `tools`, `sentry_policy` and `materials` are otherwise unresolvable.
     pathex=[
         str(_BACKEND),
         str(_DATABASE),
-        *(str(_REPO / "lib" / name / "py") for name in ("runtime", "logging", "tools", "sentry")),
+        *(str(_REPO / "lib" / name / "py") for name in ("runtime", "logging", "tools", "sentry", "materials")),
     ],
     datas=datas,
     hiddenimports=hiddenimports,

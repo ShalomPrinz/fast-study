@@ -25,11 +25,18 @@ export function outcomeFor(status) {
   return { disposition: 'queue-failed' };
 }
 
+function unsupportedVerdict({ code, params }) {
+  return { code, params: params ?? {} };
+}
+
 // The caller owns the skip rule (it reads the live course tree), so `skipped`/`unsupported` arrive
 // already decided; anything else is undecided until the queue reaches it.
-function toTarget({ ref, name, kind, media, disposition, moodle }) {
+function toTarget({ ref, name, kind, media, disposition, moodle, unsupported }) {
   const decided = disposition === 'skipped' || disposition === 'unsupported';
   const target = { ref, name, kind, media, disposition: decided ? disposition : 'pending' };
+  // A row auto flagged `unsupported` is never sent: it is recorded with auto's code and params.
+  if (unsupported)
+    Object.assign(target, { disposition: 'unsupported', ...unsupportedVerdict(unsupported) });
   return moodle === true ? { ...target, moodle } : target;
 }
 
@@ -219,7 +226,10 @@ export async function drive(run, from, trigger = downloadItem, skip = addSkipped
       // On this row alone: its own zoom capture waited for the user to solve a captcha on screen.
       if (outcome.disposition === 'queued' && body?.captchaSolved === true)
         target.captchaSolved = true;
-      if (outcome.disposition === 'unsupported') target.media = 'unsupported';
+      if (outcome.disposition === 'unsupported') {
+        target.media = 'unsupported';
+        if (typeof body?.code === 'string') Object.assign(target, unsupportedVerdict(body));
+      }
       broadcastRuns();
       if (
         run.scope === 'course' &&

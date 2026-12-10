@@ -1,24 +1,10 @@
 """Which lecture-material file types reach Gemini, as what, and which are selected for a summary."""
 
+from materials import MATERIAL_MIME
+
 MAX_GEMINI_FILE_BYTES = 10 * 1024 * 1024
 
-# Copied as FILE_TYPES in downloader/extension/background.js and downloader/server/src/routes/pdf.js; change all three together.
-# Extension → mime sent to Gemini; the docx/pptx/xlsx text is extracted first, then sent as text/plain.
-_MIME = {
-    "pdf": "application/pdf",
-    "png": "image/png",
-    "jpg": "image/jpeg",
-    "jpeg": "image/jpeg",
-    "webp": "image/webp",
-    "heic": "image/heic",
-    "heif": "image/heif",
-    "txt": "text/plain",
-    "md": "text/plain",
-    "csv": "text/plain",
-    "docx": "text/plain",
-    "pptx": "text/plain",
-    "xlsx": "text/plain",
-}
+# MATERIAL_MIME maps extension → mime sent to Gemini; these types are extracted to text first, then sent as text/plain.
 _EXTRACTED = {"docx", "pptx", "xlsx"}
 
 
@@ -33,13 +19,13 @@ def file_ext(name: str) -> str:
 
 
 def supported_extensions() -> list[str]:
-    return list(_MIME)
+    return list(MATERIAL_MIME)
 
 
 def gemini_mime(name: str) -> str | None:
     """The mime type Gemini receives this file as, or None for an unsupported type."""
 
-    return _MIME.get(_ext(name))
+    return MATERIAL_MIME.get(_ext(name))
 
 
 def needs_extraction(name: str) -> bool:

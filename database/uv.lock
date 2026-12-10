@@ -70,6 +70,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "faststudy-logging" },
+    { name = "faststudy-materials" },
     { name = "faststudy-runtime" },
     { name = "faststudy-sentry" },
     { name = "python-dotenv" },
@@ -87,6 +88,7 @@ test = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.111" },
     { name = "faststudy-logging", editable = "../lib/logging/py" },
+    { name = "faststudy-materials", editable = "../lib/materials/py" },
     { name = "faststudy-runtime", editable = "../lib/runtime/py" },
     { name = "faststudy-sentry", editable = "../lib/sentry/py" },
     { name = "httpx", marker = "extra == 'test'", specifier = ">=0.27" },
@@ -117,6 +119,15 @@ wheels = [
 name = "faststudy-logging"
 version = "0.1.0"
 source = { editable = "../lib/logging/py" }
+
+[package.metadata]
+requires-dist = [{ name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" }]
+provides-extras = ["test"]
+
+[[package]]
+name = "faststudy-materials"
+version = "0.1.0"
+source = { editable = "../lib/materials/py" }
 
 [package.metadata]
 requires-dist = [{ name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" }]
