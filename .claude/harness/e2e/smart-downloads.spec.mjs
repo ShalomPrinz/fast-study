@@ -1,4 +1,5 @@
-// Downloads → University's New view on a course nothing is filed from: the first-load checked rows,
+// Downloads → University's New view on a course nothing is filed from: the first-load checked rows
+// (a row of an unsupported material type is disabled and unchecked),
 // marking a row irrelevant ("Skip selected") and restoring it from All, then "Download N" on a
 // subset where the dead link is auto-skipped.
 import { pickCourse, recordingCard, showRecording } from '../lib/downloads.mjs';
@@ -37,9 +38,9 @@ async function loadNew(page) {
   await expect(page.locator('.new-view')).toBeVisible();
 }
 
-/** Tick exactly the rows titled `titles`; every other row of the New view is unticked. */
+/** Tick exactly the rows titled `titles`; every other enabled row of the New view is unticked. */
 async function selectOnly(page, titles) {
-  for (const box of await page.locator('.new-row-check').all()) {
+  for (const box of await page.locator('.new-row-check:not([disabled])').all()) {
     const label = (await box.getAttribute('aria-label')) ?? '';
     await box.setChecked(titles.some((t) => label.includes(t)));
   }
@@ -50,9 +51,13 @@ test('mark a row irrelevant, restore it, then download a subset with the dead li
 }) => {
   await loadNew(page);
 
-  // First load: every row starts checked.
+  // First load: every enabled row starts checked; the unsupported material's box is disabled and unchecked.
   await expect(page.locator('.new-bar')).toBeVisible();
-  const boxes = page.locator('.new-row-check');
+  const unsupported = page.locator('.new-row-check[disabled]');
+  await expect(unsupported).toHaveCount(1);
+  await expect(unsupported).not.toBeChecked();
+  await expect(newRow(page, 'דוגמאות קוד').locator('.new-row-check')).toBeDisabled();
+  const boxes = page.locator('.new-row-check:not([disabled])');
   const total = await boxes.count();
   expect(total).toBeGreaterThan(0);
   for (const box of await boxes.all()) await expect(box).toBeChecked();

@@ -1,5 +1,6 @@
-// Lecture materials of any file type: listed, shown by original name, sent to Gemini only when attached
-// and supported, and an attached file over 10 MB fails Summarize. Runs stop at Summarize (empty Gemini answer).
+// Lecture materials of the supported types: shown by original name, sent to Gemini only when attached,
+// an unsupported type's Downloads row is disabled, and an attached file over 10 MB fails Summarize.
+// Runs stop at Summarize (empty Gemini answer).
 import fs from 'node:fs';
 import { BACKEND, DATABASE, call, saveSettings } from '../lib/api.mjs';
 import { loadRecordings, openEditor, recordingCard } from '../lib/downloads.mjs';
@@ -13,7 +14,6 @@ import {
   reseed,
   reset,
   step,
-  treeLecture,
 } from './fixtures.mjs';
 
 const COURSE = 'hb-dl';
@@ -74,30 +74,26 @@ const toggle = (view, file) => chip(view, file).getByRole('switch');
 const flip = (view, file) => chip(view, file).locator('.material-switch').click();
 const summarize = (view) => view.locator('.page-header-actions .btn--primary');
 
-test('materials of three types show their original names, and Summarize sends only the attached supported ones', async ({
+test('materials show their original names, and Summarize sends only the attached ones', async ({
   page,
 }) => {
   test.setTimeout(60_000);
   const LECTURE = 'שיעור 8';
 
-  await attach(page, LECTURE, [PPTX, PNG, ZIP]);
+  await attach(page, LECTURE, [PPTX, PNG]);
   expect((await materials(LECTURE)).map((m) => m.name)).toEqual([
     'material.pptx',
     'material.2.png',
-    'material.3.zip',
   ]);
 
-  await expectOwnBytes(LECTURE, [PPTX, PNG, ZIP]);
+  await expectOwnBytes(LECTURE, [PPTX, PNG]);
 
   await page.goto(lecturePath(LECTURE));
   const view = page.getByTestId('lecture-view');
   await expect(view).toHaveAttribute('data-lecture', LECTURE);
-  await expect(view.locator('.material-chip-name')).toHaveText([PPTX.file, PNG.file, ZIP.file]);
+  await expect(view.locator('.material-chip-name')).toHaveText([PPTX.file, PNG.file]);
   await expect(toggle(view, PPTX.file)).toBeChecked();
   await expect(toggle(view, PNG.file)).toBeChecked();
-  // Gemini cannot read a zip: its switch is off and cannot be turned on.
-  await expect(toggle(view, ZIP.file)).not.toBeChecked();
-  await expect(toggle(view, ZIP.file)).toBeDisabled();
 
   // Not attached means not sent: the png is switched off before the run.
   await flip(view, PNG.file);
@@ -134,22 +130,18 @@ test('a material held by one lecture reads "Also in" it for another, and downloa
   await expectOwnBytes(B, [PPTX]);
 });
 
-test('a lecture whose only material is unsupported is not materials-only and cannot be summarised', async ({
+test('a material of an unsupported type has a disabled Download button that says why', async ({
   page,
 }) => {
-  const LECTURE = 'שיעור 9';
-
-  await attach(page, LECTURE, [ZIP]);
-  await page.goto(lecturePath(LECTURE));
-  const view = page.getByTestId('lecture-view');
-  await expect(view).toHaveAttribute('data-lecture', LECTURE);
-  await expect(chip(view, ZIP.file)).toBeVisible();
-
-  // Nothing is sent, so the stages are not skipped as in a materials-only lecture, and no run is offered.
-  await expect(view.locator('.pipeline-skipped')).toHaveCount(0);
-  await expect(step(view, 'summarize')).not.toHaveAttribute('data-status', 'done');
-  await expect(summarize(view)).toHaveCount(0);
-  expect((await treeLecture(COURSE, LECTURE)).files['video.mp4'].exists).toBe(false);
+  await loadRecordings(page, COURSE);
+  const card = recordingCard(page, ZIP.title);
+  await openEditor(card);
+  const download = card.locator('.recording-download-btn');
+  await expect(download).toBeDisabled();
+  await download.hover({ force: true });
+  await expect(
+    page.getByRole('tooltip').filter({ hasText: "files aren't supported as materials" }),
+  ).toBeVisible();
 });
 
 test('an attached material over 10 MB fails Summarize until it is switched off', async ({
