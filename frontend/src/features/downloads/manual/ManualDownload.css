@@ -79,6 +79,12 @@
   text-align: center;
 }
 
+/* A full row like the hint, so its long text never widens the kind column it would otherwise land in. */
+.manual-download-data-folder {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 .manual-download-reason {
   margin: 0;
 }

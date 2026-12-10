@@ -435,7 +435,10 @@ function ManualForm() {
             )}
           </div>
           {inDataFolder && (
-            <p className="manual-download-note" data-testid="manual-data-folder-note">
+            <p
+              className="manual-download-note manual-download-data-folder"
+              data-testid="manual-data-folder-note"
+            >
               <Trans>
                 Some of these files are already in the app's data folder. Moving or copying files
                 between lectures by hand isn't recommended.
