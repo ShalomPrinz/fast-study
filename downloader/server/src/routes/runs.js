@@ -14,10 +14,12 @@ function targetError(target) {
   if (target.moodle !== undefined && typeof target.moodle !== 'boolean')
     return invalidRequest('moodle', 'moodle must be a boolean');
   const { unsupported } = target;
+  const params = unsupported?.params;
   if (
     unsupported !== undefined &&
     (typeof unsupported?.code !== 'string' ||
-      (unsupported.params !== undefined && typeof unsupported.params !== 'object'))
+      (params !== undefined &&
+        (params === null || typeof params !== 'object' || Array.isArray(params))))
   )
     return invalidRequest('unsupported', 'unsupported must be {code, params}');
   return validateKind(target.kind);
