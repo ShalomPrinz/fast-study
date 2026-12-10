@@ -82,9 +82,11 @@ loads, and for a type Gemini can't read. "Open with…" shows only where `canOpe
 .docx/.pptx/.xlsx: the backend caps their extracted text, unknowable here, and fails with `material_too_large`.
 
 **Support set.** `GET /materials/supported` is read once after load (`app/supportedMaterials.ts`, beside the
-tool probe) into `SupportedMaterialsContext`. Before it answers every material counts as supported; if the
-read fails only `pdf` does. `materialAttached(m, supported)` = supported and `m.attach ?? true`; the lectures'
-rules below take `attachedMaterials(...)`, never the raw list.
+tool probe) into `SupportedMaterialsContext`. Before it answers every material counts as supported, except
+Run Remaining, which counts none until it is known (a video still enables it); if the read fails only `pdf` does.
+`materialAttached(m, supported)` = supported and `m.attach ?? true`; the lectures' rules below take
+`attachedMaterials(...)`, never the raw list, except `canRunRemaining`, which takes the raw list plus `supported`
+and filters itself.
 
 `materialIndicator` drives the Summary row's chip over the attached set: before a summary, `no material found`,
 `no material will be sent` (materials, none attached), `summary with <name>` or `summary with # materials`.

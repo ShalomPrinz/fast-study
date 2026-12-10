@@ -187,7 +187,7 @@ export default function MainView() {
   const pdfExists = files['summary.pdf'].exists
   const pdfUploaded = files['drive_url.txt'].exists
   const summaryExists = files['summary.md'].exists
-  const hasActions = canRunRemaining(files, attached, driveEnabled)
+  const hasActions = canRunRemaining(files, materials, driveEnabled, supported)
   const complete = filesComplete(files, driveEnabled)
   // An outside rotate drops `complete`; close the modal so it never reopens by itself.
   if (!complete && stepsOpen) setStepsOpen(false)
