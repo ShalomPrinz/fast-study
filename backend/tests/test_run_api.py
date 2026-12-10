@@ -587,3 +587,38 @@ class TestTranscribeAssignmentFile:
             response = client.post(self.URL)
         assert response.status_code == 404
         assert response.json()["code"] == "file_not_found"
+
+
+class TestRunPipeline:
+    def _post(self, empty: bool):
+        with (
+            patch.object(
+                backend_main.runner,
+                "_nothing_to_run",
+                new=lambda _entry: _done((empty, {})),
+            ),
+            patch.object(
+                backend_main.runner, "try_run_pipeline", return_value="started"
+            ) as run,
+        ):
+            return client.post("/courses/C/lectures/L/pipeline"), run
+
+    def test_a_lecture_with_nothing_to_run_is_a_409(self):
+        response, run = self._post(True)
+        assert response.status_code == 409
+        assert response.json() == {
+            "error": "video.mp4 is required — run download first",
+            "code": "missing_prerequisite",
+            "params": {"file": "video.mp4", "step": "download"},
+        }
+        run.assert_not_called()
+
+    def test_a_lecture_with_something_to_run_starts(self):
+        response, run = self._post(False)
+        assert response.status_code == 200
+        assert response.json() == {"status": "started"}
+        run.assert_called_once_with("C", "L", "lecture")
+
+
+async def _done(value):
+    return value

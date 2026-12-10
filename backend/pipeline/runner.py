@@ -1926,6 +1926,18 @@ async def _nothing_to_run(entry: QueueEntry) -> tuple[bool, dict]:
     return not is_materials_only(files, materials), files
 
 
+async def pipeline_refusal(course: str, lecture: str, kind: str) -> dict | None:
+    """The `missing_prerequisite` failure body when a full run has nothing to start from (the
+    `_nothing_to_run` test), else None."""
+
+    empty, _ = await _nothing_to_run(QueueEntry(course, lecture, kind, "full"))
+    if not empty:
+        return None
+    return _missing_prerequisite(
+        "video.mp4 is required — run download first", "video.mp4", "download"
+    )
+
+
 async def _run_entry(entry: QueueEntry) -> bool:
     """Run one queue entry as far as its depth allows; True iff a full run stopped early on the
     run-scoped block. An entry with nothing to run is skipped, as is an `audio` one already done."""

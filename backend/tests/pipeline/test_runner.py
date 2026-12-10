@@ -3101,3 +3101,29 @@ def test_exec_pdf_with_no_figures_creates_no_folder(no_figures):
 
     _run_exec_pdf(convert)
     assert seen == {"folder": False}
+
+
+def test_pipeline_refusal_covers_no_input_but_not_materials_or_removed_video(
+    clean_queue,
+):
+    def refusal(removed, materials, disk=()):
+        tree = [
+            {
+                "name": "C1",
+                "lectures": [{"name": "L1", "files": {}, "removed": removed}],
+                "recitations": [],
+            }
+        ]
+        with (
+            patch.object(runner.db_client, "file_exists", _disk(*disk)),
+            patch.object(runner.db_client, "get_tree", return_value=tree),
+            patch.object(runner.db_client, "list_materials", return_value=materials),
+        ):
+            return asyncio.run(runner.pipeline_refusal("C1", "L1", "lecture"))
+
+    body = refusal([], [])
+    assert body["code"] == "missing_prerequisite"
+    assert body["params"] == {"file": "video.mp4", "step": "download"}
+    assert refusal([], [{"name": "notes.pdf"}]) is None
+    assert refusal(["video.mp4"], []) is None
+    assert refusal([], [], disk=("video.mp4",)) is None

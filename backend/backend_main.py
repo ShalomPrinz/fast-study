@@ -372,6 +372,11 @@ async def merged_summary_retry_now(course: str, name: str):
 
 @app.post("/courses/{course}/lectures/{lecture}/pipeline")
 async def run_pipeline(course: str, lecture: str, kind: Kind = Query("lecture")):
+    refusal = await runner.pipeline_refusal(course, lecture, kind)
+    if refusal:
+        return _error(
+            failure(refusal["message"], refusal["code"], **refusal["params"]), 409
+        )
     return {"status": runner.try_run_pipeline(course, lecture, kind)}
 
 

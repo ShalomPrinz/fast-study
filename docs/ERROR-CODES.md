@@ -101,6 +101,7 @@ bug in one of our own callers can, and it renders through the generic fallback u
 | `backend_main.py` run/{step}      | `unknown_step`             | `step`             | dev   |
 | `backend_main.py` run/{step}      | `step_disabled`            | `step`             | user  |
 | `backend_main.py` run/{step}      | `missing_prerequisite`     | `file`, `step`     | user  |
+| `backend_main.py` pipeline        | `missing_prerequisite`     | `file`, `step`     | user  |
 | `course/runner.py` resolve        | `unknown_phase`            | `phase`            | dev   |
 | `course/runner.py` resolve        | `unknown_extractors`       | `slugs`            | dev   |
 | `backend_main.py` overview        | `course_not_found`         | `course`           | user  |
