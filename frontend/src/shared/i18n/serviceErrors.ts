@@ -347,6 +347,9 @@ const MESSAGES: Record<string, MessageDescriptor> = {
   }),
   import_source_not_a_file: msg({ message: '\u201c{file}\u201d is not a file.' }),
   import_source_not_mp4: msg({ message: '\u201c{file}\u201d is not an .mp4 file.' }),
+  import_source_is_link: msg({
+    message: '“{file}” is a shortcut, so it can’t be moved. Use Copy instead.',
+  }),
   import_source_unreadable: msg({ message: "The file \u201c{file}\u201d couldn't be read." }),
   import_source_is_target: msg({ message: "\u201c{file}\u201d is already this lecture's video." }),
   // `kept` is where the original now lives in the lecture folder: the visible material.N.ext for a
