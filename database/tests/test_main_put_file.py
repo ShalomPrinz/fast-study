@@ -85,3 +85,77 @@ def test_unsafe_name_rejected(client, data_root):
     r = client.put("/courses/Algo/lectures/L1/files/..\\x.exe", content=b"x")
     assert r.status_code == 400
     assert list((data_root / "Algo" / "L1").iterdir()) == []
+
+
+def _fail_second_write(monkeypatch):
+    """Make the second temp write raise ENOSPC and record how much of the body the route read."""
+
+    import errno
+
+    from starlette.requests import Request
+
+    consumed = []
+
+    async def body(_self):
+        for i in range(5):
+            consumed.append(i)
+            yield b"chunk"
+
+    class Failing:
+        """Temp-file wrapper whose second write fails."""
+
+        def __init__(self, f):
+            self.f = f
+            self.n = 0
+            self.name = f.name
+
+        def write(self, b):
+            self.n += 1
+            if self.n == 2:
+                raise OSError(errno.ENOSPC, "No space left on device")
+            return self.f.write(b)
+
+        def close(self):
+            self.f.close()
+
+    import fs.crud as crud
+
+    real = crud.stage_file_for_write
+    monkeypatch.setattr(Request, "stream", body)
+    monkeypatch.setattr(
+        crud, "stage_file_for_write", lambda *a, **k: Failing(real(*a, **k))
+    )
+    return consumed
+
+
+def test_write_failure_mid_body_drains_and_answers_coded_400(
+    client, data_root, monkeypatch
+):
+    """A write that fails mid-body drains the rest of the body, names the file, and leaves no temp."""
+
+    consumed = _fail_second_write(monkeypatch)
+    r = client.put(URL, content=b"ignored")
+    assert (r.status_code, r.json()["code"]) == (400, "file_write_failed")
+    assert r.json()["params"]["file"] == "audio.mp3"
+    assert "space" in r.json()["params"]["detail"].lower()
+    assert consumed == [0, 1, 2, 3, 4]
+    assert list((data_root / "Algo" / "L1").iterdir()) == []
+
+
+def test_disconnect_mid_body_is_not_drained(client, data_root, monkeypatch):
+    """A client disconnect ends the request without a second read of the dead stream."""
+
+    from starlette.requests import ClientDisconnect, Request
+
+    reads = []
+
+    async def body(_self):
+        reads.append(1)
+        yield b"partial"
+        raise ClientDisconnect()
+
+    monkeypatch.setattr(Request, "stream", body)
+    r = client.put(URL, content=b"x")
+    assert r.json()["code"] == "file_write_failed"
+    assert reads == [1]
+    assert list((data_root / "Algo" / "L1").iterdir()) == []
