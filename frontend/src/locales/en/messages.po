@@ -42,8 +42,8 @@ msgid "“{file}” has no file extension, so it can't be added as a material."
 msgstr "“{file}” has no file extension, so it can't be added as a material."
 
 #: src/shared/i18n/serviceErrors.ts:350
-msgid "“{file}” is a shortcut, so it can’t be moved. Use Copy instead."
-msgstr "“{file}” is a shortcut, so it can’t be moved. Use Copy instead."
+msgid "“{file}” is a link, so it can’t be moved. Use Copy instead."
+msgstr "“{file}” is a link, so it can’t be moved. Use Copy instead."
 
 #: src/shared/i18n/serviceErrors.ts:354
 msgid "“{file}” is already this lecture's video."

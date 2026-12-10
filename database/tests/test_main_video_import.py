@@ -428,6 +428,28 @@ def test_symlink_named_mp4_to_another_file_is_refused(client, lecture, tmp_path)
     assert post(client, link).json()["code"] == "import_source_not_mp4"
 
 
+def test_move_of_symlink_is_refused_and_nothing_moved(client, lecture, src, tmp_path):
+    link = tmp_path / "link.mp4"
+    link.symlink_to(src)
+
+    r = post(client, link, "move")
+
+    assert r.status_code == 400
+    assert r.json()["code"] == "import_source_is_link"
+    assert r.json()["params"] == {"file": "link.mp4"}
+    assert src.read_bytes() == b"new video bytes" and link.is_symlink()
+    assert (lecture / "video.mp4").read_bytes() == b"old"
+
+
+def test_copy_of_symlink_imports_the_target(client, lecture, src, tmp_path):
+    link = tmp_path / "link.mp4"
+    link.symlink_to(src)
+
+    assert lines(post(client, link))[-1] == {"done": True, "originalKept": False}
+    assert_imported(lecture)
+    assert src.exists() and link.is_symlink()
+
+
 def test_relative_path_is_refused(client, lecture):
     r = client.post(URL, json={"path": "video.mp4", "mode": "copy"})
 

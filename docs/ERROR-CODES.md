@@ -285,7 +285,7 @@ for the code whichever view chooses to show it.
 | `fs/video_import.py`  | `import_source_not_mp4` | `file` | user |
 | `fs/video_import.py`  | `import_source_unreadable` | `file` | user |
 | `fs/video_import.py`  | `import_source_is_target` | `file` | user |
-| `fs/material_import.py` | `import_source_is_link` | `file` | user |
+| `fs/video_import.py`  | `import_source_is_link` | `file` | user |
 | `fs/video_import.py`  | `import_mode_unknown` | `mode` | dev |
 | `fs/video_import.py`, `fs/material_import.py`  | `import_source_stranded` | `kept` | user |
 | `fs/materials.py`, `fs/material_import.py` | `material_type_unsupported` | `file`, `ext`     | user      |

@@ -42,7 +42,14 @@ def check_path(raw, mode, ext: str | None = None) -> Path:
         raise CodedValueError(
             f"{name} does not exist", "import_source_missing", file=name
         )
-    # Resolved so a symlink named x.mp4 cannot smuggle in another file, and a move acts on the real file.
+    # A moved link would take the user's real file from wherever it points and leave the link dangling.
+    if mode == "move" and os.path.islink(raw):
+        raise CodedValueError(
+            f"{name} is a link and can only be copied",
+            "import_source_is_link",
+            file=name,
+        )
+    # Resolved so a symlink named x.mp4 cannot smuggle in another file.
     src = Path(os.path.realpath(raw))
     if not src.is_file():
         raise CodedValueError(

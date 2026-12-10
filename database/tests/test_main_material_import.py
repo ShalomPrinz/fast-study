@@ -298,6 +298,12 @@ def test_move_of_symlink_refused_and_nothing_moved(client, lecture, src, link):
     assert list(lecture.iterdir()) == []
 
 
+def test_relative_move_naming_a_symlink_is_missing(client, lecture, link, monkeypatch):
+    monkeypatch.chdir(link.parent)
+    r = client.post(URL, json={"path": link.name, "mode": "move"})
+    assert r.json()["code"] == "import_source_missing"
+
+
 def test_copy_of_symlink_copies_target_bytes(client, lecture, src, link):
     r = client.post(URL, json={"path": str(link), "mode": "copy"})
     assert r.status_code == 200

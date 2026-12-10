@@ -28,14 +28,6 @@ class Prepared(NamedTuple):
 def prepare(course: str, lecture: str, kind: str, raw, mode) -> Prepared:
     """Validate the request and make the lecture dir; run off the loop, touching no file."""
 
-    # A moved link would take the user's real file from wherever it points and leave the link dangling.
-    if mode == "move" and isinstance(raw, str) and os.path.islink(raw):
-        name = os.path.basename(raw)
-        raise CodedValueError(
-            f"{name} is a link and can only be copied",
-            "import_source_is_link",
-            file=name,
-        )
     src = check_path(raw, mode)
     filename = os.path.basename(raw)
     materials.check_material_type(filename)
