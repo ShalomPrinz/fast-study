@@ -83,6 +83,7 @@
 .manual-download-data-folder {
   grid-column: 1 / -1;
   margin: 0;
+  text-align: center;
 }
 
 .manual-download-reason {
