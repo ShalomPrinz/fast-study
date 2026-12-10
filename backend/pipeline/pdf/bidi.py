@@ -18,8 +18,8 @@ _INLINE_CODE_RE = re.compile(
 _POSSESSIVE = r"(?<=[sxzSXZ])['’](?=[ \t]+[" + _LATIN + r"])"
 # A `#` glued after a letter stays in the token (PKCS#5, C#); a lone or heading `#` never matches.
 _HASH = r"(?<=[" + _LATIN + r"])#(?![#])"
-# A markdown-escaped `\*` or `\_` glued to a token (`A\*`, `WA\*`, `a\*b`, `foo\_`) is part of it; a bare `*` is emphasis.
-_ESC_STAR = r"(?:\\[*_])*"
+# A markdown-escaped `\*` or `\_` glued (`\< \^ \~ \|` only between word chars, `\>` also trailing, for `List<int>`) to a token (`A\*`, `WA\*`, `a\*b`, `foo\_`) is part of it; a bare `*` is emphasis.
+_ESC_STAR = r"(?:\\[*_>])*"
 # One Latin token: optional numeric prefix / leading slash glued to a letter, then word chars
 # with separators only when more follow. Why each piece is shaped so: docs/BIDI.md.
 _WORD = (
@@ -29,7 +29,7 @@ _WORD = (
     + _LATIN
     + r"0-9_]|[\-/.'’](?=["
     + _LATIN
-    + r"0-9])|(?:\\[*_])+(?=["
+    + r"0-9])|(?:\\[*_<>^~|])+(?=["
     + _LATIN
     + r"0-9])|"
     + _POSSESSIVE
@@ -158,6 +158,14 @@ _LEADING_PUNCT_RE = re.compile(r"^([.,;:!?]+)")
 _DIGIT_PAREN_END_RE = re.compile(r"[0-9]\)$")
 
 
+_ESCAPED_RE = re.compile(r"\\([*_<>^~|])")
+
+
+def _unescape(m: re.Match) -> str:
+    # `*` is shielded from _latex_escape (it stays a literal `*` in the run).
+    return "\x01" if m.group(1) == "*" else m.group(1)
+
+
 def wrap_english_phrases(text: str) -> str:
     """Wrap Latin runs in \\LR{} so they don't reorder inside the RTL paragraph."""
 
@@ -166,9 +174,7 @@ def wrap_english_phrases(text: str) -> str:
 
     def emit(phrase: str, punct: str) -> str:
         # Latin tokens carry LaTeX-special chars (the _ in x86_64 enters math mode unescaped).
-        body = _latex_escape(phrase.replace("\\*", "\x01").replace("\\_", "_")).replace(
-            "\x01", "*"
-        )
+        body = _latex_escape(_ESCAPED_RE.sub(_unescape, phrase)).replace("\x01", "*")
         # The language switch turns mirroring off, which \LR alone cannot do.
         if _DIGIT_PAREN_END_RE.search(phrase):
             result = r"\LR{\textenglish{" + body + "}}"
@@ -250,9 +256,8 @@ _DOLLAR_RE = re.compile(r"\\[\s\S]|(\$)")
 _LITERAL_RE = re.compile(
     r"\\[!-/:-@\[-`{-~]|([*<>~^|]|(?<![^\W_])_|_(?![^\W_])|\](?=[({]))"
 )
-# A `[label]:` at line start would open a reference definition; a Latin label is left as is, since the run keeps `[` apart.
+# A `[label]:` at line start would open a reference definition; only a wholly Latin label is left as is, since its Latin run takes the `[…]` group.
 _REF_DEF_RE = re.compile(r"\[[^\]\n]*\](?=:)")
-_LATIN_RE = re.compile("[" + _LATIN + "]")
 _LINE_PREFIX_RE = re.compile(r" {0,3}(?:> ?)*")
 _BLOCK_START_RE = re.compile(r"(?:[#>]|[-*+](?= )|\d+(?=[.)] ))")
 
@@ -291,7 +296,10 @@ def unwrap_hebrew_code(text: str) -> str:
                     k = m2.end() if raw[0].isdigit() else 0
                     raw = raw[:k] + "\\" + raw[k:]
                 m3 = _REF_DEF_RE.match(raw)
-                if m3 and not _LATIN_RE.search(m3.group()):
+                if m3 and (
+                    _HEBREW_RE.search(m3.group())
+                    or not re.search("[" + _LATIN + "]", m3.group())
+                ):
                     raw = raw[: m3.end() - 1] + "\\" + raw[m3.end() - 1 :]
             parts[i] = raw
     return "".join(parts)

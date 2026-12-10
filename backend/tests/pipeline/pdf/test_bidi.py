@@ -1200,6 +1200,18 @@ class TestUnwrapHebrewCode:
         assert unwrap_hebrew_code("`[label]: טקסט`") == "[label]: טקסט"
         assert preprocess_markdown("`[label]: טקסט`") == "\\LR{[label]}\\RL{:} טקסט"
 
+    def test_mixed_label_ref_def_is_escaped_and_kept(self):
+        assert unwrap_hebrew_code("`[a הערה]: טקסט`") == "[a הערה\\]: טקסט"
+        tex = self._pandoc("`[a הערה]: טקסט`\n")
+        assert "{[}" in tex and "טקסט" in tex
+
+    def test_label_without_latin_ref_def_is_escaped_and_kept(self):
+        assert unwrap_hebrew_code("`[1]: טקסט`") == "[1\\]: טקסט"
+        assert unwrap_hebrew_code("`[*]: הערה`") == "[\\*\\]: הערה"
+        for src, word in (("`[1]: טקסט`\n", "טקסט"), ("`[*]: הערה`\n", "הערה")):
+            tex = self._pandoc(src)
+            assert "{[}" in tex and word in tex
+
     def test_authored_escape_pair_and_lone_backslash_untouched(self):
         assert (
             unwrap_hebrew_code("`הערה \\* ו-\\\\ ו-C:\\dir`")
@@ -1218,7 +1230,7 @@ class TestUnwrapHebrewCode:
         assert "\\emph" not in tex
         assert "\\LR{a*b*c}" in tex
         tex = self._pandoc("טקסט `שים לב <b>x</b> כאן` סוף")
-        assert "\\textless{}" in tex and "\\textgreater{}" in tex
+        assert "\\textless{}" in tex and "\\LR{b>x}" in tex
         tex = self._pandoc("טקסט `הערה ~~x~~ כאן` סוף")
         assert "\\st{" not in tex
         tex = self._pandoc("טקסט `ראו [a](b) כאן` סוף")
@@ -1244,6 +1256,9 @@ class TestUnwrapHebrewCode:
             ("arr[0]", "\\LR{arr[0]}"),
             ("dict[str, int]", "\\LR{dict[str, int]}"),
             ("a*b*c", "\\LR{a*b*c}"),
+            ("List<int>", "\\LR{List<int>}"),
+            ("x^2", "\\LR{x\\textasciicircum{}2}"),
+            ("a~b|c", "\\LR{a\\textasciitilde{}b|c}"),
         ):
             tex = self._pandoc(f"טקסט `הערה: {body}` סוף")
             assert run in tex, (body, tex)
