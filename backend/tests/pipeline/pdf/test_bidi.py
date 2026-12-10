@@ -503,6 +503,25 @@ class TestWrapEnglishPhrases:
         result = wrap_english_phrases("ראה *https://x/a* כאן")
         assert result == r"ראה *\LR{https://x/a}* כאן"
 
+    @pytest.mark.parametrize(
+        "md, expected",
+        [
+            (
+                r"## השוואה אמפירית ו-Weighted A\*",
+                r"## השוואה אמפירית ו-\LR{Weighted A*}",
+            ),
+            (r"בגרסת Weighted A\* מגדירים", r"בגרסת \LR{Weighted A*} מגדירים"),
+            (r"ש-WA\* מבטיח", r"ש-\LR{WA*} מבטיח"),
+            (r"ראה **Weighted A** כאן", r"ראה **\LR{Weighted A}** כאן"),
+            (r"ראה **Weighted A\*** כאן", r"ראה **\LR{Weighted A*}** כאן"),
+            (r"ראה *x* כאן", r"ראה *\LR{x}* כאן"),
+            (r"ראה *WA\** כאן", r"ראה *\LR{WA*}* כאן"),
+            (r"ראה *https://x/a* ו-A\* כאן", r"ראה *\LR{https://x/a}* ו-\LR{A*} כאן"),
+        ],
+    )
+    def test_escaped_star_glued_to_token_stays_inside_island(self, md, expected):
+        assert wrap_english_phrases(md) == expected
+
     def test_underscore_bold_url_markers_stay_outside(self):
         result = wrap_english_phrases("ראה __https://x/a__ כאן")
         assert result == r"ראה __\LR{https://x/a}__ כאן"

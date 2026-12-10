@@ -18,6 +18,8 @@ _INLINE_CODE_RE = re.compile(
 _POSSESSIVE = r"(?<=[sxzSXZ])['’](?=[ \t]+[" + _LATIN + r"])"
 # A `#` glued after a letter stays in the token (PKCS#5, C#); a lone or heading `#` never matches.
 _HASH = r"(?<=[" + _LATIN + r"])#(?![#])"
+# A markdown-escaped `\*` glued to a token (`A\*`, `WA\*`) is part of it; a bare `*` is emphasis.
+_ESC_STAR = r"(?:\\\*)*"
 # One Latin token: optional numeric prefix / leading slash glued to a letter, then word chars
 # with separators only when more follow. Why each piece is shaped so: docs/BIDI.md.
 _WORD = (
@@ -32,6 +34,7 @@ _WORD = (
     + r"|"
     + _HASH
     + r")*"
+    + _ESC_STAR
 )
 # A bare URL is one token, so its `:`/`?`/`=`/`&` stay in the LTR run; it never takes `*` or ends on
 # `_`/punctuation, so emphasis markers stay outside. A balanced `(…)` joins it (Foo_(bar)).
@@ -149,7 +152,7 @@ def wrap_english_phrases(text: str) -> str:
 
     def emit(phrase: str, punct: str) -> str:
         # Latin tokens carry LaTeX-special chars (the _ in x86_64 enters math mode unescaped).
-        body = _latex_escape(phrase)
+        body = _latex_escape(phrase.replace("\\*", "\x01")).replace("\x01", "*")
         # The language switch turns mirroring off, which \LR alone cannot do.
         if _DIGIT_PAREN_END_RE.search(phrase):
             result = r"\LR{\textenglish{" + body + "}}"
