@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { openLecture } from '../lib/lecture.js';
 import { services, session } from '../lib/session.js';
@@ -50,7 +51,41 @@ export async function lockedPdf() {
   });
 }
 
+const HELD_LECTURE = 'Held Video Lecture';
+const sha = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
+
+// After a streamed video PUT's body lands, the wipe's r+b lock probe meets the share-mode lock and refuses before any unlink.
+export async function lockedVideo() {
+  const { db } = services;
+  await test.step('a video.mp4 held exclusively refuses a replacing PUT as file_locked and survives intact', async () => {
+    const original = crypto.randomBytes(300_000);
+    const replacement = crypto.randomBytes(400_000);
+    await db.putVideo(COURSE, HELD_LECTURE, original);
+    const file = await db.path(COURSE, HELD_LECTURE, 'video.mp4');
+    const lock = await holdExclusive(file);
+    try {
+      const refused = await db.putVideo(COURSE, HELD_LECTURE, replacement, { accept: [423] });
+      const body = await refused.json();
+      expect(body.code, body.error).toBe('file_locked');
+      expect(body.params?.file).toBe('video.mp4');
+    } finally {
+      await lock.release();
+    }
+    const kept = await db.bytes(COURSE, HELD_LECTURE, 'video.mp4');
+    expect(kept.length, 'the refused PUT left a partial or swapped video.mp4').toBe(
+      original.length,
+    );
+    expect(sha(kept), 'the refused PUT changed the held video.mp4').toBe(sha(original));
+    await db.putVideo(COURSE, HELD_LECTURE, replacement);
+    const replaced = await db.bytes(COURSE, HELD_LECTURE, 'video.mp4');
+    expect(sha(replaced), 'the PUT retried after the release did not land the new bytes').toBe(
+      sha(replacement),
+    );
+  });
+}
+
 export default async function openingPdf() {
   await clickOpenPdf();
   await lockedPdf();
+  await lockedVideo();
 }

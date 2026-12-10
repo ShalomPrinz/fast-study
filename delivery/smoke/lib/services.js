@@ -56,7 +56,8 @@ export function database({ urls, secret }) {
     createCourse: (course) => at('POST', '/courses', { json: { name: course } }),
     createLecture: (course, name) =>
       at('POST', `/courses/${q(course)}/lectures`, { json: { name } }),
-    putVideo: (course, name, bytes) => at('PUT', `${lecture(course, name)}/video`, { bytes }),
+    putVideo: (course, name, bytes, options) =>
+      at('PUT', `${lecture(course, name)}/video`, { bytes, ...options }),
     putFile: (course, name, file, bytes) =>
       at('PUT', `${lecture(course, name)}/files/${q(file)}`, { bytes }),
     putFigure: (course, name, figure, bytes) =>
