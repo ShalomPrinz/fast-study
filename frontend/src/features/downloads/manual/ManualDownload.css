@@ -172,6 +172,12 @@
   color: var(--text-3);
 }
 
+/* The ghost hover's --accent-soft is the drop zone's own fill, so the ✕ takes a deeper tint; nested to outrank it. */
+.manual-download-file .manual-download-file-remove:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+}
+
 /* Shown while a file is dragged over the tab; pointer-events off so it never steals the drop. */
 .manual-download-dropveil {
   position: absolute;
