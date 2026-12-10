@@ -116,6 +116,8 @@ The whole draft (link, course, kind, name) is a module store, so it survives lea
 The course field is the shared `Combobox`, an in-app ARIA combobox rather than a `<datalist>`, whose Chromium popup
 can't be styled or made to list everything: unedited since it opened it lists every course, after an edit
 only those containing the text (`filterOptions`); arrows move, Enter or a click picks, Escape closes.
+The name field is the same `Combobox` over the course's existing items of the chosen kind (both kinds in a lectures-only
+course), so an existing one can be picked or any new name typed; a new course has none.
 The form is a two-column grid in reading order: link and course a full row each, kind beside name, then
 the wide Download button centred; its text and controls are one type step above the page's other forms.
 
