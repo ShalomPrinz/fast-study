@@ -421,3 +421,86 @@ def test_put_video_lock_cleared_during_body_succeeds(client, data_root, monkeypa
     assert (
         client.put("/courses/Algo/lectures/L1/video", content=b"v").status_code == 204
     )
+
+
+def test_put_video_write_failure_mid_body_drains_and_answers_coded_400(
+    client, data_root, monkeypatch
+):
+    import builtins
+    import errno
+
+    from starlette.requests import Request
+
+    (data_root / "Algo").mkdir()
+    consumed = []
+
+    async def body(_self):
+        for i in range(5):
+            consumed.append(i)
+            yield b"chunk"
+
+    class Failing:
+        """Temp-file wrapper whose second write fails."""
+
+        def __init__(self, f):
+            self.f = f
+            self.n = 0
+
+        def write(self, b):
+            self.n += 1
+            if self.n == 2:
+                raise OSError(errno.ENOSPC, "No space left on device")
+            return self.f.write(b)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            self.f.close()
+
+    real_open = builtins.open
+
+    def spy_open(file, mode="r", *a, **k):
+        f = real_open(file, mode, *a, **k)
+        return Failing(f) if str(file).endswith(".tmp") and "w" in mode else f
+
+    monkeypatch.setattr(Request, "stream", body)
+    monkeypatch.setattr("database_main.open", spy_open, raising=False)
+    r = client.put("/courses/Algo/lectures/New/video", content=b"x")
+    assert (r.status_code, r.json()["code"]) == (400, "file_write_failed")
+    assert r.json()["params"]["file"] == "video.mp4"
+    assert "space" in r.json()["params"]["detail"].lower()
+    assert consumed == [0, 1, 2, 3, 4]
+    assert not list(data_root.glob(".video.*.tmp"))
+    assert list((data_root / "Algo").iterdir()) == []
+
+
+@pytest.mark.parametrize("fail", ["new_video_tmp", "open"])
+def test_put_video_staging_failure_drains_and_keeps_the_coded_reply(
+    client, data_root, monkeypatch, fail
+):
+    import fs.paths as paths
+
+    (data_root / "Algo").mkdir()
+    drained = []
+
+    async def stream(self):
+        for c in _chunks(4, 1024):
+            yield c
+            drained.append(len(c))
+
+    monkeypatch.setattr("starlette.requests.Request.stream", stream)
+
+    def denied(*a, **k):
+        raise PermissionError(errno.EACCES, "denied")
+
+    if fail == "new_video_tmp":
+        monkeypatch.setattr(paths, "new_video_tmp", denied)
+    else:
+        monkeypatch.setattr("database_main.open", denied, raising=False)
+
+    r = client.put("/courses/Algo/lectures/L1/video", content=b"x" * 4096)
+    assert r.status_code == 400
+    assert r.json()["code"] == "file_write_failed"
+    assert drained == [1024] * 4
+    assert not list(data_root.glob(".video.*.tmp"))

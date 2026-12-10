@@ -1164,3 +1164,101 @@ class TestUnwrapHebrewCode:
         assert unwrap_hebrew_code("  `# כותרת` ב") == "  \\# כותרת ב"
         assert unwrap_hebrew_code("> `# כותרת` ב") == "> \\# כותרת ב"
         assert "section" not in self._pandoc("  `# כותרת` ב")
+
+    def test_markdown_active_chars_escaped_outside_math(self):
+        assert (
+            unwrap_hebrew_code("טקסט `הערה: a*b*c` סוף") == "טקסט הערה: a\\*b\\*c סוף"
+        )
+        assert (
+            unwrap_hebrew_code("`שים לב <b>x</b> כאן`") == "שים לב \\<b\\>x\\</b\\> כאן"
+        )
+        assert unwrap_hebrew_code("`ראו [a](b) כאן`") == "ראו [a\\](b) כאן"
+        assert unwrap_hebrew_code("`הערה ~~x~~ ו-x^2`") == "הערה \\~\\~x\\~\\~ ו-x\\^2"
+
+    def test_math_keeps_its_characters(self):
+        assert (
+            unwrap_hebrew_code("`הערה $a*b_c^2$ ו-*x*`") == "הערה $a*b_c^2$ ו-\\*x\\*"
+        )
+
+    def test_underscore_escaped_only_when_not_intraword(self):
+        out = unwrap_hebrew_code("`הערה snake_case ו-_x_`")
+        assert out == "הערה snake_case ו-\\_x\\_"
+
+    def test_trailing_underscore_stays_in_the_latin_run(self):
+        from to_pdf import preprocess_markdown
+
+        assert preprocess_markdown("א `הערה foo_ ב` ג") == "א הערה \\LR{foo\\_} ב ג"
+        assert (
+            preprocess_markdown("א `הערה __init__ ב` ג")
+            == "א הערה \\_\\_\\LR{init\\_\\_} ב ג"
+        )
+
+    def test_ref_def_escape_only_for_hebrew_label(self):
+        from to_pdf import preprocess_markdown
+
+        assert unwrap_hebrew_code("`[הערה]: טקסט`") == "[הערה\\]: טקסט"
+        assert unwrap_hebrew_code("`[label]: טקסט`") == "[label]: טקסט"
+        assert preprocess_markdown("`[label]: טקסט`") == "\\LR{[label]}\\RL{:} טקסט"
+
+    def test_mixed_label_ref_def_is_escaped_and_kept(self):
+        assert unwrap_hebrew_code("`[a הערה]: טקסט`") == "[a הערה\\]: טקסט"
+        tex = self._pandoc("`[a הערה]: טקסט`\n")
+        assert "{[}" in tex and "טקסט" in tex
+
+    def test_label_without_latin_ref_def_is_escaped_and_kept(self):
+        assert unwrap_hebrew_code("`[1]: טקסט`") == "[1\\]: טקסט"
+        assert unwrap_hebrew_code("`[*]: הערה`") == "[\\*\\]: הערה"
+        for src, word in (("`[1]: טקסט`\n", "טקסט"), ("`[*]: הערה`\n", "הערה")):
+            tex = self._pandoc(src)
+            assert "{[}" in tex and word in tex
+
+    def test_authored_escape_pair_and_lone_backslash_untouched(self):
+        assert (
+            unwrap_hebrew_code("`הערה \\* ו-\\\\ ו-C:\\dir`")
+            == "הערה \\* ו-\\\\ ו-C:\\dir"
+        )
+
+    def test_leading_marker_is_escaped_once(self):
+        assert unwrap_hebrew_code("`* הערה` ב") == "\\* הערה ב"
+        assert unwrap_hebrew_code("`> הערה` ב") == "\\> הערה ב"
+
+    def test_pipe_and_active_chars_together_escape_once(self):
+        assert unwrap_hebrew_code("`ערך |a*b|`") == "ערך \\|a\\*b\\|"
+
+    def test_active_chars_render_literally_through_the_chain(self):
+        tex = self._pandoc("טקסט `הערה: a*b*c` סוף")
+        assert "\\emph" not in tex
+        assert "\\LR{a*b*c}" in tex
+        tex = self._pandoc("טקסט `שים לב <b>x</b> כאן` סוף")
+        assert "\\textless{}" in tex and "\\LR{b>x}" in tex
+        tex = self._pandoc("טקסט `הערה ~~x~~ כאן` סוף")
+        assert "\\st{" not in tex
+        tex = self._pandoc("טקסט `ראו [a](b) כאן` סוף")
+        assert "\\href" not in tex
+
+    def test_brackets_stay_bare_unless_they_would_form_syntax(self):
+        assert unwrap_hebrew_code("`הערה arr[0] ו-m[i][j]`") == "הערה arr[0] ו-m[i][j]"
+        assert unwrap_hebrew_code("`הערה [a]{.x} ו-[b](c)`") == (
+            "הערה [a\\]{.x} ו-[b\\](c)"
+        )
+        assert unwrap_hebrew_code("`[a]: x הערה` ב") == "[a]: x הערה ב"
+        assert unwrap_hebrew_code("`[א]: x הערה` ב") == "[א\\]: x הערה ב"
+        assert unwrap_hebrew_code("ב `הערה arr[0]: x`") == "ב הערה arr[0]: x"
+
+    def test_bracket_syntax_stays_literal_through_the_chain(self):
+        for md in ("טקסט `ראו [a]{.x} כאן` סוף", "`[a]: http://x הערה`\n"):
+            tex = self._pandoc(md)
+            assert "\\href" not in tex and "\\textbf" not in tex
+            assert "\\texttt" not in tex
+
+    def test_latin_runs_with_brackets_and_stars_stay_one_run(self):
+        for body, run in (
+            ("arr[0]", "\\LR{arr[0]}"),
+            ("dict[str, int]", "\\LR{dict[str, int]}"),
+            ("a*b*c", "\\LR{a*b*c}"),
+            ("List<int>", "\\LR{List<int>}"),
+            ("x^2", "\\LR{x\\textasciicircum{}2}"),
+            ("a~b|c", "\\LR{a\\textasciitilde{}b|c}"),
+        ):
+            tex = self._pandoc(f"טקסט `הערה: {body}` סוף")
+            assert run in tex, (body, tex)

@@ -54,6 +54,7 @@ from fs.paths import (
 from logging_setup import setup_logging
 from sentry_sdk.transport import HttpTransport
 from starlette.concurrency import run_in_threadpool
+from starlette.requests import ClientDisconnect
 
 setup_logging()
 log = logging.getLogger("db")
@@ -312,6 +313,16 @@ async def delete_lecture_done(course: str, lecture: str, kind: str = Query("lect
         return _failure(e, 400, "file_delete_failed", {"file": DONE_MARKER})
 
 
+async def _discard_body(stream) -> None:
+    """Read and drop what is left of a request body, ignoring a disconnect or any stream error."""
+
+    try:
+        async for _ in stream:
+            pass
+    except Exception:  # best effort: the coded failure is already decided
+        pass
+
+
 @app.put("/courses/{course}/lectures/{lecture}/video")
 async def put_video(
     course: str,
@@ -333,11 +344,25 @@ async def put_video(
                 pass
             return _failure(refusal, 400, "file_write_failed", {"file": "video.mp4"})
         # Staged in DATA_ROOT, not the course, so a course rename mid-stream cannot strand it, and no lecture dir exists to clean up.
-        tmp = paths.new_video_tmp(paths.data_root())
-        with open(tmp, "wb") as out:
-            async for chunk in request.stream():
-                # Off the loop per chunk, so a multi-GB body never stalls other requests.
-                await run_in_threadpool(out.write, chunk)
+        stream = request.stream()
+        try:
+            tmp = paths.new_video_tmp(paths.data_root())
+            out = open(tmp, "wb")
+        except Exception:
+            # Staging failed before any body byte was read; discard it so the coded reply survives.
+            await _discard_body(stream)
+            raise
+        with out:
+            try:
+                async for chunk in stream:
+                    # Off the loop per chunk, so a multi-GB body never stalls other requests.
+                    await run_in_threadpool(out.write, chunk)
+            except ClientDisconnect:
+                raise
+            except Exception:
+                # A failed write leaves the body unread; discard it so the coded reply survives.
+                await _discard_body(stream)
+                raise
         d = await run_in_threadpool(crud.prepare_video_dir, course, lecture, kind)
         await run_in_threadpool(crud.place_video, d, tmp)
         if source:
@@ -650,10 +675,17 @@ async def put_file(
         return _failure(refusal, 400, "file_write_failed", {"file": name})
     tmp = Path(out.name)
     try:
+        stream = request.stream()
         try:
-            async for chunk in request.stream():
+            async for chunk in stream:
                 # Off the loop per chunk, so a 100 MB body never sits whole in memory or stalls other requests.
                 await run_in_threadpool(out.write, chunk)
+        except ClientDisconnect:
+            raise
+        except Exception:
+            # A failed write leaves the body unread; discard it so the coded reply survives.
+            await _discard_body(stream)
+            raise
         finally:
             out.close()
         await run_in_threadpool(crud.commit_staged_file, tmp, tmp.parent / name)

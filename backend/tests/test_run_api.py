@@ -619,6 +619,32 @@ class TestRunPipeline:
         assert response.json() == {"status": "started"}
         run.assert_called_once_with("C", "L", "lecture")
 
+    def test_an_unconfigured_data_root_is_a_409_naming_the_refusal(self):
+        with patch.object(
+            backend_main.runner.db_client,
+            "file_exists",
+            side_effect=DbClientError(
+                "No data folder is configured", "data_root_not_configured"
+            ),
+        ):
+            response = client.post("/courses/C/lectures/L/pipeline")
+        assert response.status_code == 409
+        assert response.json()["code"] == "data_root_not_configured"
+
+    def test_an_unreachable_database_is_the_coded_500_backstop(self):
+        with patch.object(
+            backend_main.runner.db_client,
+            "file_exists",
+            side_effect=DbClientError("connection refused", "storage_error"),
+        ):
+            response = client.post("/courses/C/lectures/L/pipeline")
+        assert response.status_code == 500
+        assert response.json() == {
+            "error": "connection refused",
+            "code": "storage_unavailable",
+            "params": {"detail": "connection refused"},
+        }
+
 
 async def _done(value):
     return value

@@ -111,7 +111,7 @@ bug in one of our own callers can, and it renders through the generic fallback u
 | `course/merged.py` validate       | `merged_part_missing`      | `name`, `kind`, `file` | user  |
 | `course/merged_summary.py` validate | `merged_not_found`       | `name`             | user  |
 | `course/merged_summary.py` validate | `merged_snapshot_missing`| `title`            | user  |
-| `backend_main.py` overview, run-all| `data_root_not_configured`| —                  | user  |
+| `backend_main.py` routes reading `db_client`| `data_root_not_configured`| —                  | user  |
 | `timing/__init__.py` record       | `timing_operation_required`| —                  | dev   |
 | `timing/__init__.py` record       | `unknown_timing_operation` | `operation`        | dev   |
 | `timing/__init__.py` record       | `invalid_timing_sample`    | `field`, `value`   | dev   |
@@ -285,6 +285,7 @@ for the code whichever view chooses to show it.
 | `fs/video_import.py`  | `import_source_not_mp4` | `file` | user |
 | `fs/video_import.py`  | `import_source_unreadable` | `file` | user |
 | `fs/video_import.py`  | `import_source_is_target` | `file` | user |
+| `fs/video_import.py`  | `import_source_is_link` | `file` | user |
 | `fs/video_import.py`  | `import_mode_unknown` | `mode` | dev |
 | `fs/video_import.py`, `fs/material_import.py`  | `import_source_stranded` | `kept` | user |
 | `fs/materials.py`, `fs/material_import.py` | `material_type_unsupported` | `file`, `ext`     | user      |

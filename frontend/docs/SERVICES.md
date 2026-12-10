@@ -59,6 +59,11 @@ the bytes would lose it; a failed report is logged, never rethrown, since the by
 stream's final line with `{originalKept}` and reporting progress from the lines before it (`shared/utils/videoImportStream.ts`);
 `uploadVideoWithProgress` is `uploadVideo` over XHR, since `fetch` has no upload progress, mapping errors as the client does.
 Neither reports the arrival: the import store does.
+
+`uploadVideoWithProgress` awaits `GET …/video/check` first, so a refused target (locked lecture, bad target) rejects with the coded error before any byte is sent; the PUT checks locks only after reading the body.
+
+When a `PUT …/video` write fails mid-body (disk full), the database drains the rest of the body before answering the coded 400 `file_write_failed`, so on a large upload the progress bar still runs to 100% before the error shows. Accepted: answering with the body unread resets the connection and loses the coded reply (`database/docs/API.md`, Write semantics).
+
 `setLectureDone` is one call for both directions: `PUT` marks a lecture studied, `DELETE` reverts it. `setAssignmentDone` does the same for an assignment (`…/assignments/{a}/done`).
 
 **Known gap: multiple windows.** Multi-window use is not supported. Two raw database routes send no notify, so a second

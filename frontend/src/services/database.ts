@@ -235,18 +235,20 @@ export async function uploadMaterial(
   await database.post('/notify', { json: { topics: ['tree'] } }).catch(() => {})
 }
 
-/** `uploadVideo` over XHR for real upload progress (fetch has none), mapping errors as the http
- *  client does. The caller reports the video's arrival. */
-export function uploadVideoWithProgress(
+/** `uploadVideo` over XHR for real upload progress; a preflight refuses a locked target before any byte
+ *  is sent, since the PUT checks locks only after the whole body. The caller reports the arrival. */
+export async function uploadVideoWithProgress(
   course: string,
   lecture: string,
   file: File,
   kind: Kind,
   opts: { signal: AbortSignal; onProgress: (loaded: number, total: number) => void },
 ): Promise<void> {
+  const video = `${lectureBase(course, lecture)}/video`
+  await database.get(`${video}/check${kindQuery(kind)}`, { signal: opts.signal })
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('PUT', database.url(`${lectureBase(course, lecture)}/video${kindQuery(kind)}`))
+    xhr.open('PUT', database.url(`${video}${kindQuery(kind)}`))
     xhr.setRequestHeader('Content-Type', 'video/mp4')
     for (const [name, value] of Object.entries(secretHeaders())) xhr.setRequestHeader(name, value)
     xhr.upload.onprogress = (e) => {

@@ -37,7 +37,7 @@ def prepare(course: str, lecture: str, kind: str, raw, mode) -> Prepared:
             f"{filename} is not a supported material type",
             "material_type_unsupported",
             file=filename,
-            ext=Path(raw).suffix.lower().lstrip("."),
+            ext=src.suffix.lower().lstrip("."),
         )
     check_not_reserved(lecture)
     # The course is never created here, as in write_material: an import landing after a rename must not make a ghost course.

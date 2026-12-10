@@ -274,3 +274,52 @@ def test_upload_without_filename_is_pdf(client, lecture):
     r = client.post(UPLOAD, content=b"x")
     assert r.status_code == 200
     assert r.json() == {"name": "material.pdf"}
+
+
+@pytest.fixture
+def link(src, tmp_path):
+    """A symlink to the source pdf, or skip where symlinks cannot be made."""
+
+    p = tmp_path / "link.pdf"
+    try:
+        p.symlink_to(src)
+    except OSError:
+        pytest.skip("symlinks unavailable")
+    return p
+
+
+def test_move_of_symlink_refused_and_nothing_moved(client, lecture, src, link):
+    r = client.post(URL, json={"path": str(link), "mode": "move"})
+    assert r.status_code == 400
+    assert r.json()["code"] == "import_source_is_link"
+    assert r.json()["params"] == {"file": "link.pdf"}
+    assert src.read_bytes() == b"%PDF-bytes"
+    assert link.is_symlink()
+    assert list(lecture.iterdir()) == []
+
+
+def test_relative_move_naming_a_symlink_is_missing(client, lecture, link, monkeypatch):
+    monkeypatch.chdir(link.parent)
+    r = client.post(URL, json={"path": link.name, "mode": "move"})
+    assert r.json()["code"] == "import_source_missing"
+
+
+def test_copy_of_symlink_copies_target_bytes(client, lecture, src, link):
+    r = client.post(URL, json={"path": str(link), "mode": "copy"})
+    assert r.status_code == 200
+    assert (lecture / "material.pdf").read_bytes() == b"%PDF-bytes"
+    assert src.exists() and link.is_symlink()
+
+
+def test_type_refusal_reports_resolved_suffix(client, lecture, tmp_path):
+    target = tmp_path / "tool.exe"
+    target.write_bytes(b"x")
+    p = tmp_path / "alias.pdf"
+    try:
+        p.symlink_to(target)
+    except OSError:
+        pytest.skip("symlinks unavailable")
+    r = client.post(URL, json={"path": str(p), "mode": "copy"})
+    assert r.status_code == 400
+    assert r.json()["code"] == "material_type_unsupported"
+    assert r.json()["params"]["ext"] == "exe"
