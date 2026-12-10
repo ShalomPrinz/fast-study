@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import {
   importVideo,
   uploadVideo,
+  uploadVideoWithProgress,
   deleteFile,
   deleteMaterial,
   renameCourse,
@@ -95,6 +96,56 @@ describe('uploadVideo', () => {
 
     expect(calls).toEqual([PUT_VIDEO, POST_ARRIVED])
     expect(error).toHaveBeenCalled()
+  })
+})
+
+describe('uploadVideoWithProgress', () => {
+  const CHECK_VIDEO = 'GET http://localhost:8001/courses/C/lectures/L/video/check'
+  const opts = () => ({ signal: new AbortController().signal, onProgress: () => {} })
+
+  // Counts XHRs opened; the preflight must refuse before the first.
+  function stubXhr() {
+    const opened: string[] = []
+    class FakeXhr {
+      upload = {}
+      status = 204
+      statusText = 'No Content'
+      responseText = ''
+      onload: (() => void) | null = null
+      onerror: (() => void) | null = null
+      onabort: (() => void) | null = null
+      open(method: string, url: string) {
+        opened.push(`${method} ${url}`)
+      }
+      setRequestHeader() {}
+      send() {
+        this.onload?.()
+      }
+      abort() {}
+    }
+    vi.stubGlobal('XMLHttpRequest', FakeXhr)
+    return opened
+  }
+
+  it('refuses with the coded error and opens no upload when the preflight is refused', async () => {
+    const calls = stubFetch(() => locked())
+    const opened = stubXhr()
+
+    const err = await uploadVideoWithProgress('C', 'L', VIDEO, 'lecture', opts()).catch((e) => e)
+
+    expect((err as RequestError).code).toBe('file_locked')
+    expect(calls).toEqual([CHECK_VIDEO])
+    expect(opened).toEqual([])
+  })
+
+  it('sends the PUT once the preflight answers 204', async () => {
+    const calls = stubFetch(() => noContent())
+    const opened = stubXhr()
+
+    await uploadVideoWithProgress('C', 'L', VIDEO, 'recitation', opts())
+
+    expect(calls).toEqual([`${CHECK_VIDEO}?kind=recitation`])
+    expect(opened).toEqual(['PUT http://localhost:8001/courses/C/lectures/L/video?kind=recitation'])
   })
 })
 
