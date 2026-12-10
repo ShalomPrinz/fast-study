@@ -111,7 +111,7 @@ bug in one of our own callers can, and it renders through the generic fallback u
 | `course/merged.py` validate       | `merged_part_missing`      | `name`, `kind`, `file` | user  |
 | `course/merged_summary.py` validate | `merged_not_found`       | `name`             | user  |
 | `course/merged_summary.py` validate | `merged_snapshot_missing`| `title`            | user  |
-| `backend_main.py` overview, run-all| `data_root_not_configured`| —                  | user  |
+| `backend_main.py` routes reading `db_client`| `data_root_not_configured`| —                  | user  |
 | `timing/__init__.py` record       | `timing_operation_required`| —                  | dev   |
 | `timing/__init__.py` record       | `unknown_timing_operation` | `operation`        | dev   |
 | `timing/__init__.py` record       | `invalid_timing_sample`    | `field`, `value`   | dev   |
