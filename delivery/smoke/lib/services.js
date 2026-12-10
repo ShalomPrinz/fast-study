@@ -141,6 +141,13 @@ export function downloader({ urls, secret }) {
       ).json();
       return jobId;
     },
+    /** Start a curl download of `url` into a lecture, as the extension's capture does; answers the job id. */
+    async downloadCurl(course, lecture, url) {
+      const { jobId } = await (
+        await at('POST', '/download', { json: { url, headers: [], course, lecture } })
+      ).json();
+      return jobId;
+    },
     /** Follow `/events` until job `id` is `done` or `error`, re-reading `/jobs` on each frame, since
      *  a frame carries no content. Answers the job's last snapshot. */
     async waitForJob(id, { timeoutMs }) {

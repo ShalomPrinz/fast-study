@@ -1,14 +1,16 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { expect } from '@playwright/test';
 import { readLaunchLog } from '../lib/app.js';
 import { serveFiles } from '../lib/fileServer.js';
-import { dashFixture, streamKinds } from '../lib/media.js';
+import { dashFixture, streamKinds, tone } from '../lib/media.js';
 import * as paths from '../lib/paths.js';
 import { services } from '../lib/session.js';
 import { COURSE } from '../lib/suite.js';
 import { waitFor } from '../lib/wait.js';
 
 const DOWNLOADED_LECTURE = 'Downloaded Lecture';
+const CURL_LECTURE = 'Curl Lecture';
 
 export default async function ytdlpDownload() {
   const { db, api, dl } = services;
@@ -52,4 +54,34 @@ export default async function ytdlpDownload() {
     timeoutMs: 30_000,
     message: `no "${arrived}" in launch.log: the downloader never reported the video to the backend (/video-arrived)`,
   });
+
+  await curlDownload();
+}
+
+// The extension's route (POST /download) runs the OS's real curl off PATH, its stdout
+// streaming into the frozen database's chunked video PUT; its own lecture leaves the yt-dlp one alone.
+async function curlDownload() {
+  const { db, dl } = services;
+  const bytes = await tone();
+  const sha = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
+  const served = await serveFiles(paths.workDir());
+  try {
+    const id = await dl.downloadCurl(COURSE, CURL_LECTURE, `${served.url}tone.mp4`);
+    const job = await dl.waitForJob(id, { timeoutMs: 2 * 60_000 });
+    expect(
+      job.status,
+      `the curl download failed with ${job.code}: ${job.message}\n` +
+        `the loopback fixture saw: ${served.requests.join(', ') || 'nothing'}`,
+    ).toBe('done');
+    expect(job.tool, 'the job did not run curl, so no curl.exe streamed this file').toBe('curl');
+  } finally {
+    await served.close();
+  }
+  expect(
+    served.requests.some((r) => r === 'GET tone.mp4'),
+    `curl never fetched the fixture: ${served.requests.join(', ') || 'nothing'}`,
+  ).toBe(true);
+  const landed = await db.bytes(COURSE, CURL_LECTURE, 'video.mp4');
+  expect(landed.length, 'the streamed video.mp4 is not the whole source').toBe(bytes.length);
+  expect(sha(landed), 'the streamed video.mp4 differs from the source').toBe(sha(bytes));
 }
