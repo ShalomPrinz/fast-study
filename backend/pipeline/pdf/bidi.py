@@ -100,6 +100,18 @@ _GROUP_BODY = r"['’\"]?" + _WORD + r"['’\"]?(?:" + _SEP + _QUOTED + r")*"
 # A balanced (…) or […] group joins the run whole, so its neutral delimiters can't
 # reorder. Requiring the matching closer keeps a lone one on the Hebrew side out.
 _GROUP = r"(?:\(" + _GROUP_BODY + r"\)|\[" + _GROUP_BODY + r"\])"
+# Glued to a word, a group may also hold just a number (W[1], arr[0], f(2)); alone, `(1)` stays out.
+_GLUED_GROUP = (
+    r"(?:\((?:"
+    + _GROUP_BODY
+    + r"|"
+    + _NUM
+    + r")\)|\[(?:"
+    + _GROUP_BODY
+    + r"|"
+    + _NUM
+    + r")\])"
+)
 # A group directly after a word belongs to it — console.log('hi'), arr[i], grep [pattern].
 # A raw LaTeX command (`\newpage`, `\end{document}`) is one token, so its backslash is escaped
 # to a literal inside the \LR run and pandoc never sees a `\command` to treat as raw TeX.
@@ -112,7 +124,7 @@ _ITEM = (
     + r"|"
     + _WORD
     + r"(?:"
-    + _GROUP
+    + _GLUED_GROUP
     + r")*|"
     + _GROUP
     + r")"

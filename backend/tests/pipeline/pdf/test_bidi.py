@@ -986,3 +986,31 @@ class TestSoftBreakLatinRun:
         assert "foo\n" not in tex("# Title `x` foo\nbar").split("\n\n")[0]
         assert "baz" in tex("foo | bar\n--- | ---\nbaz | qux\n")
         assert "baz} | " not in tex("a | b\n--- | ---\nbaz | qux\n")
+
+
+class TestNumericGlueGroup:
+    def test_heading_bracket_number_stays_in_island(self):
+        out = wrap_english_phrases("## בעיית Partial Vertex Cover וקושיות W[1]")
+        assert r"\LR{W[1]}" in out
+
+    def test_index_bracket(self):
+        assert r"\LR{arr[0]}" in wrap_english_phrases("המערך arr[0] ריק")
+
+    def test_call_paren_ends_digit_paren_uses_textenglish(self):
+        assert r"\LR{\textenglish{f(2)}}" in wrap_english_phrases("הקריאה f(2) חוזרת")
+
+    def test_big_o_keeps_textenglish(self):
+        assert r"\LR{\textenglish{O(1)}}" in wrap_english_phrases("סיבוכיות O(1) בלבד")
+
+    def test_lone_number_untouched(self):
+        assert wrap_english_phrases("עלות 5 שקלים") == "עלות 5 שקלים"
+
+    def test_unglued_citation_untouched(self):
+        assert wrap_english_phrases("כפי שנאמר [1] שם") == "כפי שנאמר [1] שם"
+
+    def test_unglued_paren_number_after_hebrew_untouched(self):
+        assert wrap_english_phrases("סעיף (1) קובע") == "סעיף (1) קובע"
+
+    def test_markdown_link_survives(self):
+        out = wrap_english_phrases("ראו [Docs](https://x.com/a) כאן")
+        assert "](https://x.com/a)" in out
