@@ -473,3 +473,34 @@ def test_put_video_write_failure_mid_body_drains_and_answers_coded_400(
     assert consumed == [0, 1, 2, 3, 4]
     assert not list(data_root.glob(".video.*.tmp"))
     assert list((data_root / "Algo").iterdir()) == []
+
+
+@pytest.mark.parametrize("fail", ["new_video_tmp", "open"])
+def test_put_video_staging_failure_drains_and_keeps_the_coded_reply(
+    client, data_root, monkeypatch, fail
+):
+    import fs.paths as paths
+
+    (data_root / "Algo").mkdir()
+    drained = []
+
+    async def stream(self):
+        for c in _chunks(4, 1024):
+            yield c
+            drained.append(len(c))
+
+    monkeypatch.setattr("starlette.requests.Request.stream", stream)
+
+    def denied(*a, **k):
+        raise PermissionError(errno.EACCES, "denied")
+
+    if fail == "new_video_tmp":
+        monkeypatch.setattr(paths, "new_video_tmp", denied)
+    else:
+        monkeypatch.setattr("database_main.open", denied, raising=False)
+
+    r = client.put("/courses/Algo/lectures/L1/video", content=b"x" * 4096)
+    assert r.status_code == 400
+    assert r.json()["code"] == "file_write_failed"
+    assert drained == [1024] * 4
+    assert not list(data_root.glob(".video.*.tmp"))

@@ -344,9 +344,15 @@ async def put_video(
                 pass
             return _failure(refusal, 400, "file_write_failed", {"file": "video.mp4"})
         # Staged in DATA_ROOT, not the course, so a course rename mid-stream cannot strand it, and no lecture dir exists to clean up.
-        tmp = paths.new_video_tmp(paths.data_root())
         stream = request.stream()
-        with open(tmp, "wb") as out:
+        try:
+            tmp = paths.new_video_tmp(paths.data_root())
+            out = open(tmp, "wb")
+        except Exception:
+            # Staging failed before any body byte was read; discard it so the coded reply survives.
+            await _discard_body(stream)
+            raise
+        with out:
             try:
                 async for chunk in stream:
                     # Off the loop per chunk, so a multi-GB body never stalls other requests.
