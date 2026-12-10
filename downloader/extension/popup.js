@@ -732,13 +732,19 @@ function renderReceived(entry) {
   }
 }
 
+// A received file belongs to the tab it was clicked in, on that page (hash ignored).
+const receivedInScope = (entry, tab) =>
+  !!tab && entry.tabId === tab.id && entry.pageUrl === (tab.url ?? '').split('#')[0];
+
 const isActiveState = (s) => s === 'resolving' || s === 'downloading' || s === 'uploading';
 
 // Follows the worker's writes to the entry; listen first so a write in the gap is not missed.
-async function trackReceived(initial) {
+async function trackReceived(initial, tab) {
   let changed = false;
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'session' || !(RECEIVED_KEY in changes)) return;
+    const next = changes[RECEIVED_KEY].newValue;
+    if (next && !receivedInScope(next, tab)) return;
     changed = true;
     renderReceived(changes[RECEIVED_KEY].newValue);
   });
@@ -855,15 +861,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   // A right-click file arriving while this tab view is open: reopen on the received view. Registered
   // before any await and gated on viewKnown so it holds when the app is closed and never loops.
   let viewKnown = false;
+  let activeTab;
   chrome.storage.onChanged.addListener((changes, area) => {
     if (
       viewKnown &&
       !received &&
       area === 'session' &&
-      changes[RECEIVED_KEY]?.newValue?.state === 'resolving'
+      changes[RECEIVED_KEY]?.newValue?.state === 'resolving' &&
+      receivedInScope(changes[RECEIVED_KEY].newValue, activeTab)
     )
       location.reload();
   });
+  [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const { popupMode } = await chrome.storage.local.get('popupMode');
   applyMode(popupMode === 'general' ? 'general' : 'app');
   server = await discoverServer();
@@ -871,18 +880,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     viewKnown = true;
     return setStatus(msg('statusAppClosed'), true);
   }
-  // A received file replaces the tab's own source; one whose outcome was already seen is dropped.
+  // A received file replaces the source only on its own tab and page; one whose outcome was already
+  // seen is dropped, and so is a settled one whose tab left its page. An in-flight one is never dropped.
   let entry = (await chrome.storage.session.get(RECEIVED_KEY))[RECEIVED_KEY];
-  if (entry?.seen && !isActiveState(entry.state) && entry.state !== 'ready') {
-    chrome.storage.session.remove(RECEIVED_KEY).catch(() => {});
-    entry = null;
+  if (entry && !isActiveState(entry.state)) {
+    const seen = entry.seen && entry.state !== 'ready';
+    const origin = seen ? null : await chrome.tabs.get(entry.tabId).catch(() => null);
+    if (seen || !origin || !receivedInScope(entry, origin)) {
+      chrome.storage.session.remove(RECEIVED_KEY).catch(() => {});
+      entry = null;
+    }
   }
+  if (entry && !receivedInScope(entry, activeTab)) entry = null;
   received = !!entry;
   viewKnown = true;
   if (received) {
     applyMode(mode);
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (tab?.id != null) chrome.action.setBadgeText({ tabId: tab.id, text: '' }).catch(() => {});
+    if (activeTab?.id != null)
+      chrome.action.setBadgeText({ tabId: activeTab.id, text: '' }).catch(() => {});
   }
   const [online, status] = await Promise.all([
     loadCourses(),
@@ -917,6 +932,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   for (const el of document.querySelectorAll('input[name="kind"], input[name="mode"]')) {
     el.addEventListener('change', hideOverwrite);
   }
-  if (received) trackReceived(entry);
+  if (received) trackReceived(entry, activeTab);
   else if (pdfUrl && !capture && !youtubeUrl) trackPdf();
 });

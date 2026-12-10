@@ -424,6 +424,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       url: info.linkUrl,
       fetchUrl,
       tabId: tab?.id ?? null,
+      pageUrl: tab?.url ? noHash(tab.url) : null,
       state: 'resolving',
       name: '',
       type: '',
