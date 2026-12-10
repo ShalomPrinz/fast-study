@@ -98,13 +98,20 @@ def _read_lecture(lecture_path: Path, name: str) -> dict:
     files = {}
     for f in PREDEFINED_FILES:
         p = lecture_path / f
-        exists = p.exists()
-        stat = p.stat() if exists else None
+        # One stat, not exists()+stat(): a file deleted in between must read as absent, not fail the tree.
+        try:
+            stat = p.stat()
+        except OSError:  # Windows raises PermissionError for a delete-pending file
+            stat = None
+        exists = stat is not None
         size = stat.st_size if stat else None
         mtime = stat.st_mtime if stat else None
         url = None
         if f == "drive_url.txt" and exists:
-            url = p.read_text(encoding="utf-8").strip()
+            try:
+                url = p.read_text(encoding="utf-8").strip()
+            except OSError:
+                exists, size, mtime = False, None, None
         entry = {"exists": exists, "size": size, "mtime": mtime}
         if url is not None:
             entry["url"] = url
@@ -163,9 +170,10 @@ def _read_source_url(course_path: Path) -> Optional[str]:
     """Return the course's source URL, or None when unset (backwards-compatible for pre-existing courses)."""
 
     p = course_path / SOURCE_URL_MARKER
-    if not p.exists():
+    try:
+        return p.read_text(encoding="utf-8").strip() or None
+    except OSError:  # absent, or vanished mid-read
         return None
-    return p.read_text(encoding="utf-8").strip() or None
 
 
 def _drop_archived_marker(course_path: Path) -> None:
