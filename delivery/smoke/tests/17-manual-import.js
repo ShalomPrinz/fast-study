@@ -256,6 +256,19 @@ export async function manualImport({ guard } = {}) {
     });
     notes.push(describe(leg));
     await expectImported(leg, source, hebrewLecture, { sameVolume: false });
+
+    // ffmpeg reads video.mp4 in place from its real DATA_ROOT path, so the Hebrew lecture name reaches its argv.
+    await test.step('audio extraction reads the Hebrew-path video in place', async () => {
+      const failure = await services.api.runStep(IMPORT_COURSE, hebrewLecture, 'audio');
+      expect(
+        failure,
+        `the audio step failed: code ${failure?.code}, detail ${failure?.params?.detail ?? failure?.message}`,
+      ).toBeNull();
+      expect(await services.db.exists(IMPORT_COURSE, hebrewLecture, 'audio.mp3')).toBe(true);
+      const mp3 = await services.db.path(IMPORT_COURSE, hebrewLecture, 'audio.mp3');
+      expect(fs.statSync(mp3).size, 'audio.mp3 is empty').toBeGreaterThan(0);
+      notes.push(`audio: ${mp3}`);
+    });
   } finally {
     evidence('manual import by path', notes.join('\n'));
     await releaseOtherVolume();
