@@ -6,6 +6,7 @@ from pipeline.pdf.bidi import (
     unwrap_hebrew_code,
     wrap_english_phrases,
 )
+from to_pdf import LATEX_HEADER
 
 # ---------------------------------------------------------------------------
 # wrap_english_phrases
@@ -556,40 +557,40 @@ class TestWrapEnglishPhrases:
 
 
 class TestForceLtrInlineCode:
-    def test_two_word_code_wrapped_in_lr_texttt(self):
+    def test_two_word_code_wrapped_in_lr_codespan(self):
         # The bug: "void execute" rendered as "execute void" in RTL paragraphs.
         result = force_ltr_inline_code("הפקודה `void execute` מבצעת")
-        assert r"\LR{\textenglish{\texttt{void execute}}}" in result
+        assert r"\LR{\textenglish{\codespan{void execute}}}" in result
         assert "`void execute`" not in result
 
     def test_single_word_code_wrapped(self):
         result = force_ltr_inline_code("פקודה `push` כאן")
-        assert r"\LR{\textenglish{\texttt{push}}}" in result
+        assert r"\LR{\textenglish{\codespan{push}}}" in result
 
     def test_multiple_code_spans_each_wrapped(self):
         result = force_ltr_inline_code("`git push` ואז `git pull`")
-        assert r"\LR{\textenglish{\texttt{git push}}}" in result
-        assert r"\LR{\textenglish{\texttt{git pull}}}" in result
+        assert r"\LR{\textenglish{\codespan{git push}}}" in result
+        assert r"\LR{\textenglish{\codespan{git pull}}}" in result
 
     def test_latex_special_underscore_escaped(self):
         result = force_ltr_inline_code("`my_var`")
-        assert r"\LR{\textenglish{\texttt{my\_var}}}" in result
+        assert r"\LR{\textenglish{\codespan{my\_var}}}" in result
 
     def test_latex_special_hash_escaped(self):
         result = force_ltr_inline_code("`#include`")
-        assert r"\LR{\textenglish{\texttt{\#include}}}" in result
+        assert r"\LR{\textenglish{\codespan{\#include}}}" in result
 
     def test_latex_special_dollar_escaped(self):
         result = force_ltr_inline_code("`$var`")
-        assert r"\LR{\textenglish{\texttt{\$var}}}" in result
+        assert r"\LR{\textenglish{\codespan{\$var}}}" in result
 
     def test_latex_special_backslash_escaped(self):
         result = force_ltr_inline_code("`a\\b`")
-        assert r"\LR{\textenglish{\texttt{a\textbackslash{}b}}}" in result
+        assert r"\LR{\textenglish{\codespan{a\textbackslash{}b}}}" in result
 
     def test_latex_special_braces_escaped(self):
         result = force_ltr_inline_code("`{x}`")
-        assert r"\LR{\textenglish{\texttt{\{x\}}}}" in result
+        assert r"\LR{\textenglish{\codespan{\{x\}}}}" in result
 
     def test_latex_special_caret_and_tilde_escaped(self):
         result = force_ltr_inline_code("`a^b~c`")
@@ -614,40 +615,40 @@ class TestForceLtrInlineCode:
         # If escape order is wrong, `\\` -> `\textbackslash{}` -> the `_`
         # inside that replacement gets escaped again. Guard against that.
         result = force_ltr_inline_code("`\\`")
-        assert result == r"\LR{\textenglish{\texttt{\textbackslash{}}}}"
+        assert result == r"\LR{\textenglish{\codespan{\textbackslash{}}}}"
 
     def test_number_list_kept_in_source_order_by_language_switch(self):
         # Digits are bidi European Numbers and the comma between them is a neutral, so
         # only the \textenglish{} base direction keeps "98, 183, 37" in order.
         result = force_ltr_inline_code("בטראק `98, 183, 37`")
-        assert r"\LR{\textenglish{\texttt{98, 183, 37}}}" in result
+        assert r"\LR{\textenglish{\codespan{98, 183, 37}}}" in result
 
     def test_comma_directly_before_digit_left_untouched(self):
         result = force_ltr_inline_code("`1,2,3`")
-        assert r"\LR{\textenglish{\texttt{1,2,3}}}" in result
+        assert r"\LR{\textenglish{\codespan{1,2,3}}}" in result
 
     def test_letter_list_comma_left_untouched(self):
         result = force_ltr_inline_code("`foo, bar`")
-        assert r"\LR{\textenglish{\texttt{foo, bar}}}" in result
+        assert r"\LR{\textenglish{\codespan{foo, bar}}}" in result
 
     def test_trailing_comma_left_untouched(self):
         result = force_ltr_inline_code("`a,`")
-        assert r"\LR{\textenglish{\texttt{a,}}}" in result
+        assert r"\LR{\textenglish{\codespan{a,}}}" in result
 
     def test_stray_backtick_in_display_math_does_not_eat_the_closer(self):
         # An odd backtick inside $$…$$ used to pair with the next prose one, swallowing
-        # the closing $$ into a \texttt{} (escaped to \$\$) and leaking math mode.
+        # the closing $$ into a \codespan{} (escaped to \$\$) and leaking math mode.
         text = "a $$ x = y` z $$ b and `code` end"
         result = force_ltr_inline_code(text)
         assert "$$ x = y` z $$" in result
         assert r"\$\$" not in result
-        assert r"\LR{\textenglish{\texttt{code}}}" in result
+        assert r"\LR{\textenglish{\codespan{code}}}" in result
 
     def test_math_inside_a_code_span_does_not_split_it(self):
         # The mirror of the case above: a `$…$` pair living inside a code span. Splitting
         # on math alone cut the span in two and left the wrap off entirely.
         assert force_ltr_inline_code("awk: `awk '{print $1, $2}'` here").endswith(
-            r"\LR{\textenglish{\texttt{awk '\{print \$1, \$2\}'}}} here"
+            r"\LR{\textenglish{\codespan{awk '\{print \$1, \$2\}'}}} here"
         )
 
     def test_two_code_spans_holding_math_keep_their_own_delimiters(self):
@@ -656,7 +657,7 @@ class TestForceLtrInlineCode:
         result = force_ltr_inline_code("`a $x$` and `b $y$`")
         assert (
             result
-            == r"\LR{\textenglish{\texttt{a \$x\$}}} and \LR{\textenglish{\texttt{b \$y\$}}}"
+            == r"\LR{\textenglish{\codespan{a \$x\$}}} and \LR{\textenglish{\codespan{b \$y\$}}}"
         )
 
     def test_inline_math_is_left_alone(self):
@@ -666,7 +667,7 @@ class TestForceLtrInlineCode:
     def test_code_span_beside_math_still_wrapped(self):
         # Protecting math must not cost the helper its actual subject.
         result = force_ltr_inline_code("$a$ ואז `push` ואז $b$")
-        assert r"\LR{\textenglish{\texttt{push}}}" in result
+        assert r"\LR{\textenglish{\codespan{push}}}" in result
         assert "$a$" in result and "$b$" in result
 
     def test_double_backtick_span_is_code_to_both_helpers(self):
@@ -675,14 +676,35 @@ class TestForceLtrInlineCode:
         result = force_ltr_inline_code(wrap_english_phrases("מלל `` code `` מלל"))
         # Delimiters consumed and padding spaces dropped, as pandoc reads the span; leftover
         # backticks would re-parse as code and print the \LR{} literally.
-        assert result == r"מלל \LR{\textenglish{\texttt{code}}} מלל"
+        assert result == r"מלל \LR{\textenglish{\codespan{code}}} מלל"
         assert r"\textbackslash{}LR" not in result
+
+    def test_span_with_inner_space_goes_through_the_measured_macro(self):
+        # \codespan boxes the span and keeps it on one line when it fits (LATEX_HEADER).
+        result = force_ltr_inline_code('בעזרת הפקודה `;use "filename.sml"`.')
+        assert r'\LR{\textenglish{\codespan{;use "filename.sml"}}}' in result
+
+    def test_verbatim_chars_survive_as_a_macro_argument(self):
+        result = force_ltr_inline_code(r'`a"b\c{d}#e_f%g`')
+        assert (
+            result
+            == r'\LR{\textenglish{\codespan{a"b\textbackslash{}c\{d\}\#e\_f\%g}}}'
+        )
+
+    def test_span_with_no_hebrew_is_still_ltr_wrapped(self):
+        assert (
+            force_ltr_inline_code("`ls -la`") == r"\LR{\textenglish{\codespan{ls -la}}}"
+        )
+
+    def test_codespan_macro_defined_in_header(self):
+        assert r"\DeclareRobustCommand\codespan[1]" in LATEX_HEADER
+        assert r"\emergencystretch" in LATEX_HEADER
 
     def test_double_backtick_span_keeps_an_inner_backtick(self):
         # The whole point of the doubled delimiter: a literal backtick in the body.
         assert (
             force_ltr_inline_code("מלל ``a`b`` מלל")
-            == r"מלל \LR{\textenglish{\texttt{a`b}}} מלל"
+            == r"מלל \LR{\textenglish{\codespan{a`b}}} מלל"
         )
 
 
@@ -1037,7 +1059,7 @@ class TestUnwrapHebrewCode:
         assert force_ltr_inline_code(wrap_english_phrases(out)) == wrap_english_phrases(
             out
         )
-        assert "texttt" not in force_ltr_inline_code(wrap_english_phrases(out))
+        assert "codespan" not in force_ltr_inline_code(wrap_english_phrases(out))
 
     def test_math_survives_to_pandoc(self):
         import shutil
@@ -1055,7 +1077,7 @@ class TestUnwrapHebrewCode:
             capture_output=True,
             text=True,
         ).stdout
-        assert "texttt" not in tex
+        assert "codespan" not in tex
         assert "\\(O(n^2)\\)" in tex
 
     def test_latin_only_span_stays_code(self):

@@ -144,6 +144,10 @@
 \usepackage{hyperref}
 \usepackage[normalem]{ulem}
 \def\st#1{\sout{#1}}
+\emergencystretch=40em
+\newsavebox\codespanbox
+\DeclareRobustCommand\codespan[1]{\sbox\codespanbox{\texttt{#1}}%
+  \ifdim\wd\codespanbox>\dimexpr\linewidth-\parindent-2em\relax\texttt{#1}\else\usebox\codespanbox\fi}
 \usepackage{polyglossia}
 \setmainlanguage{hebrew}
 \setotherlanguage{english}
@@ -190,9 +194,9 @@
 \LR{/index.html} הוא קובץ. גם \textbf{\LR{Bayes' Rule}} מודגש, וגם
 \emph{\LR{Tukey's}} נטוי.
 
-הרשימה \LR{\textenglish{\texttt{98, 183, 37}}} והקוד
-\LR{\textenglish{\texttt{awk '\{print \$1\}'}}} נשארים משמאל לימין, וכך
-גם \LR{\textenglish{\texttt{a ` b}}}\RL{.}
+הרשימה \LR{\textenglish{\codespan{98, 183, 37}}} והקוד
+\LR{\textenglish{\codespan{awk '\{print \$1\}'}}} נשארים משמאל לימין,
+וכך גם \LR{\textenglish{\codespan{a ` b}}}\RL{.}
 
 \subsection{כותרת
 משנה}\label{ux5dbux5d5ux5eaux5e8ux5ea-ux5deux5e9ux5e0ux5d4}
@@ -219,8 +223,9 @@
 מחלקה לא מוכרת נופלת חזרה לטקסט רגיל.
 
 נוסחה בשורה \(e^{i\pi} + 1 = 0\)\RL{,} וגם
-\LR{\textenglish{\texttt{\_exit}}} כמזהה, ו-\(\text{\LR{Hello world}}\)
-עם \(\text{\RL{שלב אחד}}\) ו-\(\text{\RL{\ensuremath{240} תאים}}\) וגם
+\LR{\textenglish{\codespan{\_exit}}} כמזהה,
+ו-\(\text{\LR{Hello world}}\) עם \(\text{\RL{שלב אחד}}\)
+ו-\(\text{\RL{\ensuremath{240} תאים}}\) וגם
 ה-\LR{$init$ \textenglish{(PID 1)}}\RL{.}
 
 נוסחה מוצגת:
@@ -401,7 +406,7 @@ plain fence with no language, so no highlighting macros apply
 
 \end{english}
 
-הפקודה \LR{\textenglish{\texttt{grep -r foo}}} מופיעה כאן, ובאנגלית:
+הפקודה \LR{\textenglish{\codespan{grep -r foo}}} מופיעה כאן, ובאנגלית:
 \LR{Bayes rule}\RL{.}
 
 \subsubsection{\texorpdfstring{אלגוריתם

@@ -49,6 +49,8 @@ BUILD_FONTS_PATH = "./"
 
 # Preamble pandoc injects via --include-in-header. Package order, the callout box design and the
 # final \selectlanguage (polyglossia 1.53 pass-1 font leak) are load-bearing — see docs/BIDI.md.
+# \codespan keeps a span that fits the line (minus indent and trailing punctuation) unbreakable;
+# \emergencystretch keeps the line before it from overflowing.
 LATEX_HEADER = r"""
 \usepackage{fvextra}
 \fvset{breaklines=true, breakanywhere=true, breakautoindent=true, breaksymbolleft={}, breaksymbolright={}, breakanywheresymbolpre={}}
@@ -81,6 +83,10 @@ LATEX_HEADER = r"""
 \usepackage{hyperref}
 \usepackage[normalem]{ulem}
 \def\st#1{\sout{#1}}
+\emergencystretch=40em
+\newsavebox\codespanbox
+\DeclareRobustCommand\codespan[1]{\sbox\codespanbox{\texttt{#1}}%
+  \ifdim\wd\codespanbox>\dimexpr\linewidth-\parindent-2em\relax\texttt{#1}\else\usebox\codespanbox\fi}
 \usepackage{polyglossia}
 \setmainlanguage{hebrew}
 \setotherlanguage{english}

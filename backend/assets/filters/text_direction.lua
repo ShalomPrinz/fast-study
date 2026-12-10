@@ -56,7 +56,7 @@ end
 local function lr_plain(tex)
   local body = tex:match('^\\LR{(.*)}$') or tex:match('^\\RL{(.*)}$')
   if not body then return nil end
-  body = body:gsub('^\\textenglish{\\texttt{(.*)}}$', '%1'):gsub('^\\textenglish{(.*)}$', '%1')
+  body = body:gsub('^\\textenglish{\\codespan{(.*)}}$', '%1'):gsub('^\\textenglish{(.*)}$', '%1')
   body = body:gsub('\\textbackslash{}', '\1'):gsub('\\textasciitilde{}', '\2'):gsub('\\textasciicircum{}', '\3')
   -- Only bidi's own `\{`-style escapes may remain; any other TeX leaves the run alone.
   if body:gsub('\\[_&%%#${}]', ''):find('[\\{}$]') then return nil end

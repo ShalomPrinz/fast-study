@@ -29,11 +29,11 @@ from tools import tool_path
 # spanning both adjacencies: number before/after the \text{}, zero-gap and spaced,
 # \LR{} on either side, and an \LR{} body ending in a digit.
 MERGE_INPUTS = [
-    r"\LR{\textenglish{\texttt{cells}}} $240 \text{\RL{תאים}}$",
-    r"\LR{\textenglish{\texttt{cells}}} $240\text{\RL{תאים}}$",
-    r"\LR{\textenglish{\texttt{cells}}}$240 \text{\RL{תאים}}$",
-    r"\LR{\textenglish{\texttt{cells}}} $\text{\RL{תיוג}}\  1$",
-    r"$\text{\RL{תיוג}}\  1$ \LR{\textenglish{\texttt{cells}}}",
+    r"\LR{\textenglish{\codespan{cells}}} $240 \text{\RL{תאים}}$",
+    r"\LR{\textenglish{\codespan{cells}}} $240\text{\RL{תאים}}$",
+    r"\LR{\textenglish{\codespan{cells}}}$240 \text{\RL{תאים}}$",
+    r"\LR{\textenglish{\codespan{cells}}} $\text{\RL{תיוג}}\  1$",
+    r"$\text{\RL{תיוג}}\  1$ \LR{\textenglish{\codespan{cells}}}",
     r"$240 \text{\RL{תאים}}$ \LR{RDI}",
     r"\LR{v2}$5 \text{\RL{תאים}}$",
     r"\LR{240} $\text{\RL{תאים}}$",
@@ -54,7 +54,7 @@ class TestMergesCommute:
     def test_chain_order_output_is_pinned(self):
         # Both sides being equally broken would satisfy commutativity — pin the value.
         assert merge_ltr_math(merge_rtl_math_number(MERGE_INPUTS[0])) == (
-            r"\LR{\textenglish{\texttt{cells}} $\text{\RL{\ensuremath{240} תאים}}$}"
+            r"\LR{\textenglish{\codespan{cells}} $\text{\RL{\ensuremath{240} תאים}}$}"
         )
 
 
@@ -169,8 +169,8 @@ class TestLuaFilterHeadingBookmark:
         assert r"\texorpdfstring{\LR{a\_b}}{a\_b}" in latex
 
     def test_inline_code_run_keeps_only_its_text(self):
-        latex = _run_pandoc_latex("## רשת \\LR{\\textenglish{\\texttt{x\\_y}}}\n")
-        assert r"\texorpdfstring{\LR{\textenglish{\texttt{x\_y}}}}{x\_y}" in latex
+        latex = _run_pandoc_latex("## רשת \\LR{\\textenglish{\\codespan{x\\_y}}}\n")
+        assert r"\texorpdfstring{\LR{\textenglish{\codespan{x\_y}}}}{x\_y}" in latex
 
     def test_punctuation_run_between_islands_is_kept(self):
         latex = _run_pandoc_latex("## מנגנון \\LR{Ports}\\RL{,} \\LR{MAC}\n")
@@ -184,7 +184,7 @@ class TestLuaFilterHeadingBookmark:
 
     def test_textenglish_without_texttt_and_escaped_braces(self):
         latex = _run_pandoc_latex(
-            "## רשת \\LR{\\textenglish{raise(SIGUSR1)}} \\LR{\\textenglish{\\texttt{f\\{x\\}}}}\n"
+            "## רשת \\LR{\\textenglish{raise(SIGUSR1)}} \\LR{\\textenglish{\\codespan{f\\{x\\}}}}\n"
         )
         assert (
             r"\texorpdfstring{\LR{\textenglish{raise(SIGUSR1)}}}{raise(SIGUSR1)}"
@@ -446,7 +446,7 @@ class TestBidiOrderingRenders:
         assert "https://en.wikipedia.org/wiki/Foo_(bar)" in vis
         assert "textbf" not in vis and "\\" not in vis
 
-    # The inline-code paths below pin what force_ltr_inline_code's \LR{\textenglish{\texttt{}}}
+    # The inline-code paths below pin what force_ltr_inline_code's \LR{\textenglish{\codespan{}}}
     # wrapper buys at render time, so a change to the wrapper is judged here.
 
     def test_code_span_adjacent_to_math_keeps_source_order(self):
@@ -469,7 +469,7 @@ class TestBidiOrderingRenders:
 
     def test_doubled_backtick_span_renders_inner_backtick(self):
         # ``a `b`` is markdown's literal-backtick span: the inner ` is content, and
-        # matching the inner pair instead would print the \LR{\textenglish{\texttt{}}} verbatim.
+        # matching the inner pair instead would print the \LR{\textenglish{\codespan{}}} verbatim.
         vis = self._visual_text("הכתיבה ``a `b`` נפוצה כאן\n")
         assert "a `b" in vis
         assert "texttt" not in vis and "\\LR" not in vis
@@ -1124,3 +1124,61 @@ class TestRawLatexPrintsLiterally:
         assert "\\newpage" in text
         assert "\\end{document}" in text
         assert "x" in text and "משוואה" in text
+
+
+@pytest.mark.skipif(
+    not (_tectonic_available() and _pandoc_available() and _pymupdf_available()),
+    reason="needs tectonic + pandoc + pymupdf to render and inspect a real PDF",
+)
+class TestInlineCodeLineBreaks:
+    # Margins are 70.87pt on a 612pt page; the text block ends at 541.13.
+    RIGHT_MARGIN = 541.2
+
+    def _chars(self, md: str):
+        import fitz
+
+        with tempfile.TemporaryDirectory() as d:
+            md_path = os.path.join(d, "s.md")
+            with open(md_path, "w", encoding="utf-8") as f:
+                f.write(md)
+            pdf_path, _ = convert_to_pdf(md_path)
+            try:
+                page = fitz.open(pdf_path).load_page(0).get_text("rawdict")
+            finally:
+                os.unlink(pdf_path)
+        return [
+            c
+            for b in page["blocks"]
+            for l in b.get("lines", [])
+            for s in l["spans"]
+            for c in s["chars"]
+        ]
+
+    def test_a_span_that_fits_a_line_never_splits(self):
+        # Sweep the prose length so the span lands at every distance from the line end;
+        # unboxed, some of these break at its inner space.
+        for n in range(0, 12):
+            prose = " ".join(["בעזרת"] * (14 + n))
+            chars = self._chars(f'{prose} `;use "filename.sml"`.\n')
+            span = [c for c in chars if c["c"] in "filename.sml"]
+            ys = {round(c["origin"][1]) for c in span}
+            assert len(ys) == 1, f"span split across lines at n={n}: {ys}"
+
+    def test_a_span_wider_than_a_line_still_breaks_and_stays_in_the_margin(self):
+        long_span = "aaaa_bbbb " * 20
+        chars = self._chars(f"מלל `{long_span}` מלל\n")
+        ys = {round(c["origin"][1]) for c in chars}
+        assert len(ys) >= 2
+        assert max(c["bbox"][2] for c in chars) <= self.RIGHT_MARGIN
+
+    def test_a_span_just_under_the_line_width_with_trailing_punctuation_stays_in_the_margin(
+        self,
+    ):
+        # A glued `.` has no break point before it, so the unbreakable box needs slack for it.
+        words = "abcd efg hij klmn opq rst uvw xyz "
+        for n in range(60, 90):
+            span = (words * 4)[:n].rstrip()
+            span = span[:-1] + "x" if not span.endswith("x") else span
+            chars = self._chars(f"`{span}`.\n")
+            right = max(c["bbox"][2] for c in chars)
+            assert right <= self.RIGHT_MARGIN, f"overflow at n={n}: {right}"

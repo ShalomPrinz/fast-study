@@ -284,7 +284,7 @@ def unwrap_hebrew_code(text: str) -> str:
 
 
 def force_ltr_inline_code(text: str) -> str:
-    """Render inline code as \\LR{\\textenglish{\\texttt{...}}} — the language switch makes the
+    """Render inline code as \\LR{\\textenglish{\\codespan{...}}} — the language switch makes the
     local base direction LTR (as text_direction.lua does for blocks), anchoring weak digits/neutrals."""
 
     def repl(m: re.Match) -> str:
@@ -292,7 +292,7 @@ def force_ltr_inline_code(text: str) -> str:
         # Markdown strips one padding space from each end of a span that has both.
         if raw.startswith(" ") and raw.endswith(" ") and raw.strip():
             raw = raw[1:-1]
-        return r"\LR{\textenglish{\texttt{" + _latex_escape(raw) + "}}}"
+        return r"\LR{\textenglish{\codespan{" + _latex_escape(raw) + "}}}"
 
     # The shared splitter, rewriting the protected halves rather than skipping them. Math must
     # still split, else a `$…$` inside a code span cuts it in two.
