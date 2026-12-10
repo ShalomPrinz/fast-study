@@ -239,6 +239,50 @@ def wrap_english_phrases(text: str) -> str:
     return "".join(out)
 
 
+_HEBREW_RE = re.compile("[" + _HEBREW + "]")
+# Escape pairs are consumed first, so a delimiter is one after an even backslash run.
+_DOLLAR_RE = re.compile(r"\\[\s\S]|(\$)")
+_PIPE_RE = re.compile(r"\\[\s\S]|(\|)")
+_LINE_PREFIX_RE = re.compile(r" {0,3}(?:> ?)*")
+_BLOCK_START_RE = re.compile(r"(?:[#>]|[-*+](?= )|\d+(?=[.)] ))")
+
+
+def unwrap_hebrew_code(text: str) -> str:
+    """Drop the backticks of an inline code span whose body has a Hebrew letter, so the text is
+    prose (RTL body font, `$…$` as math) — an LLM's backticked editorial note is not code."""
+
+    parts = split_protected(text)
+    for i in range(1, len(parts), 2):
+        m = _INLINE_CODE_RE.fullmatch(parts[i])
+        if not m:
+            continue
+        raw = m.group(1) if m.group(1) is not None else m.group(2)
+        if _HEBREW_RE.search(raw):
+            if raw.startswith(" ") and raw.endswith(" ") and raw.strip():
+                raw = raw[1:-1]
+            # An odd `$` would pair with later math; `|` would split a table cell.
+            if sum(m.group(1) is not None for m in _DOLLAR_RE.finditer(raw)) % 2:
+                raw = _DOLLAR_RE.sub(lambda m: r"\$" if m.group(1) else m.group(0), raw)
+            # Pipes inside `$…$` math stay as typed.
+            bits = split_protected(raw)
+            for j in range(0, len(bits), 2):
+                bits[j] = _PIPE_RE.sub(
+                    lambda m: r"\|" if m.group(1) else m.group(0), bits[j]
+                )
+            raw = "".join(bits)
+            # At line start (after indent or `>`), block syntax would be read as a heading, quote or list.
+            before = parts[i - 1]
+            if ("\n" in before or i == 1) and _LINE_PREFIX_RE.fullmatch(
+                before[before.rfind("\n") + 1 :]
+            ):
+                m2 = _BLOCK_START_RE.match(raw)
+                if m2:
+                    k = m2.end() if raw[0].isdigit() else 0
+                    raw = raw[:k] + "\\" + raw[k:]
+            parts[i] = raw
+    return "".join(parts)
+
+
 def force_ltr_inline_code(text: str) -> str:
     """Render inline code as \\LR{\\textenglish{\\texttt{...}}} — the language switch makes the
     local base direction LTR (as text_direction.lua does for blocks), anchoring weak digits/neutrals."""

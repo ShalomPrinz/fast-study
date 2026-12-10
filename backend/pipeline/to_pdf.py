@@ -11,7 +11,11 @@ from services.resources import resource_path
 from timing import timed_pipeline
 from tools import tool_path
 
-from pipeline.pdf.bidi import force_ltr_inline_code, wrap_english_phrases
+from pipeline.pdf.bidi import (
+    force_ltr_inline_code,
+    unwrap_hebrew_code,
+    wrap_english_phrases,
+)
 from pipeline.pdf.math_fixes import (
     close_unbalanced_display_math,
     demote_math_identifier,
@@ -236,6 +240,7 @@ def preprocess_markdown(text: str) -> str:
     """The prose fix chain, in order. Runs via `apply_outside_fences`, so it never sees a
     fenced code block or a `::: callout` marker line. Order matters — see docs/BIDI.md."""
 
+    text = unwrap_hebrew_code(text)
     text = close_unbalanced_display_math(text)
     text = normalize_dashes(text)
     text = unwrap_math_code(text)

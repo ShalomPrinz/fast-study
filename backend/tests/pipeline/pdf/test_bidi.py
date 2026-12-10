@@ -1,7 +1,11 @@
 import re
 
 import pytest
-from pipeline.pdf.bidi import force_ltr_inline_code, wrap_english_phrases
+from pipeline.pdf.bidi import (
+    force_ltr_inline_code,
+    unwrap_hebrew_code,
+    wrap_english_phrases,
+)
 
 # ---------------------------------------------------------------------------
 # wrap_english_phrases
@@ -1014,3 +1018,127 @@ class TestNumericGlueGroup:
     def test_markdown_link_survives(self):
         out = wrap_english_phrases("ראו [Docs](https://x.com/a) כאן")
         assert "](https://x.com/a)" in out
+
+
+# ---------------------------------------------------------------------------
+# unwrap_hebrew_code
+# ---------------------------------------------------------------------------
+
+
+class TestUnwrapHebrewCode:
+    def test_hebrew_note_with_math_becomes_prose(self):
+        text = (
+            "ושל $O(\\log \\log n)$ בהתאמה `{הערה: התמלול משובש ("
+            '"לוג לוג") ולכן $O((\\log \\log n)^2)$ לצד $O(\\log n)$}`.'
+        )
+        out = unwrap_hebrew_code(text)
+        assert "`" not in out
+        assert "{הערה: התמלול משובש" in out
+        assert force_ltr_inline_code(wrap_english_phrases(out)) == wrap_english_phrases(
+            out
+        )
+        assert "texttt" not in force_ltr_inline_code(wrap_english_phrases(out))
+
+    def test_math_survives_to_pandoc(self):
+        import shutil
+        import subprocess
+
+        pandoc = shutil.which("pandoc")
+        if not pandoc:
+            pytest.skip("pandoc missing")
+        from to_pdf import preprocess_markdown
+
+        out = preprocess_markdown("שלום `{הערה: ולכן $O(n^2)$ כאן}` סוף")
+        tex = subprocess.run(
+            [pandoc, "-f", "markdown", "-t", "latex"],
+            input=out,
+            capture_output=True,
+            text=True,
+        ).stdout
+        assert "texttt" not in tex
+        assert "\\(O(n^2)\\)" in tex
+
+    def test_latin_only_span_stays_code(self):
+        text = 'השתמש ב-`use "filename.sml"` כאן'
+        assert unwrap_hebrew_code(text) == text
+
+    def test_latin_digits_span_stays_code(self):
+        text = "הערך `x1 = 42` כאן"
+        assert unwrap_hebrew_code(text) == text
+
+    def test_double_backtick_span_unwraps(self):
+        assert unwrap_hebrew_code("א ``הערה `x` זו`` ב") == "א הערה `x` זו ב"
+
+    def test_padding_spaces_stripped(self):
+        assert unwrap_hebrew_code("א `` הערה `` ב") == "א הערה ב"
+
+    def test_fenced_block_untouched_by_chain(self):
+        from pipeline.pdf.text import apply_outside_fences
+        from to_pdf import preprocess_markdown
+
+        text = "```\n`שלום`\n```\n"
+        assert apply_outside_fences(text, preprocess_markdown) == text
+
+    def test_hebrew_span_inside_latin_sentence(self):
+        out = unwrap_hebrew_code("The `מילה` stays here and `code` too")
+        assert out == "The מילה stays here and `code` too"
+
+    def test_math_around_latin_code_not_affected(self):
+        text = "$a$ ואז `push` ואז $b$"
+        assert unwrap_hebrew_code(text) == text
+
+    @staticmethod
+    def _pandoc(md):
+        import shutil
+        import subprocess
+
+        pandoc = shutil.which("pandoc")
+        if not pandoc:
+            pytest.skip("pandoc missing")
+        from to_pdf import preprocess_markdown
+
+        return subprocess.run(
+            [pandoc, "-f", "markdown", "-t", "latex"],
+            input=preprocess_markdown(md),
+            capture_output=True,
+            text=True,
+        ).stdout
+
+    def test_odd_dollar_escaped_and_even_kept(self):
+        assert unwrap_hebrew_code("א `עולה $5 ב` ב") == "א עולה \\$5 ב ב"
+        assert unwrap_hebrew_code("א `עולה \\$5 ו-$6 ב` ב") == "א עולה \\$5 ו-\\$6 ב ב"
+        assert unwrap_hebrew_code("א `ולכן $x$ ב` ב") == "א ולכן $x$ ב ב"
+
+    def test_odd_dollar_does_not_pair_with_later_math(self):
+        tex = self._pandoc("המחיר `עולה $5 לחודש` ואז $x$ ו-$y$ סוף")
+        assert tex.count("\\(") == 2
+        assert "\\$5" in tex
+
+    def test_pipe_escaped_and_cell_stays_whole(self):
+        assert unwrap_hebrew_code("`ערך |x|`") == "ערך \\|x\\|"
+        tex = self._pandoc("| א | ב |\n|---|---|\n| `ערך |x|` | 2 |\n")
+        assert "ערך \\textbar{}\\LR{x}\\textbar{} & 2 \\\\" in tex
+
+    def test_line_start_block_syntax_escaped(self):
+        assert unwrap_hebrew_code("`# כותרת` בשורה") == "\\# כותרת בשורה"
+        assert unwrap_hebrew_code("x\n`> ציטוט` ב") == "x\n\\> ציטוט ב"
+        assert unwrap_hebrew_code("`- פריט` ב") == "\\- פריט ב"
+        assert unwrap_hebrew_code("`1. פריט` ב") == "1\\. פריט ב"
+        assert unwrap_hebrew_code("א `# כותרת` ב") == "א # כותרת ב"
+        tex = self._pandoc("`# כותרת` בשורה")
+        assert "section" not in tex
+        assert "\\begin{enumerate}" not in self._pandoc("`1. פריט` ב")
+
+    def test_pipe_inside_math_kept(self):
+        assert unwrap_hebrew_code("`הערה $|x|$ ו|`") == "הערה $|x|$ ו\\|"
+        assert "\\|" not in self._pandoc("`הערה $|x|$ כאן`")
+
+    def test_double_backslash_dollar_is_a_delimiter(self):
+        out = unwrap_hebrew_code("a `הערה \\\\$ x` b $y$ c")
+        assert out == "a הערה \\\\\\$ x b $y$ c"
+        assert "$y$" in self._pandoc("a `הערה \\\\$ x` b $y$ c")
+
+    def test_indented_or_quoted_line_start_escaped(self):
+        assert unwrap_hebrew_code("  `# כותרת` ב") == "  \\# כותרת ב"
+        assert unwrap_hebrew_code("> `# כותרת` ב") == "> \\# כותרת ב"
+        assert "section" not in self._pandoc("  `# כותרת` ב")
