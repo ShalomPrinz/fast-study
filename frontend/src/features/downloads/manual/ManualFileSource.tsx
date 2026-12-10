@@ -67,7 +67,7 @@ export default function ManualFileSource({ files }: { files: File[] }) {
               </span>
               <Tooltip content={t`Remove ${file.name}`}>
                 <button
-                  className="btn btn--ghost"
+                  className="btn btn--ghost manual-download-file-remove"
                   aria-label={t`Remove ${file.name}`}
                   onClick={() => updateManualDraft({ files: files.filter((f) => f !== file) })}
                 >

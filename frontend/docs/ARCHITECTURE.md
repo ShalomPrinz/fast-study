@@ -258,6 +258,6 @@ inline and the menu is absent; below, `open-pdf` appears only once the ⋮ menu 
 | `manual-file-input` | — | `features/downloads/manual/ManualFileSource.tsx` | the hidden file input (`setInputFiles`), present in File mode while no file is chosen |
 | `manual-course-input` | — | `features/downloads/manual/ManualDownload.tsx` | the course combobox's input; `fill` commits a typed name (a new or existing course), no Enter needed |
 | `manual-kind` | `data-kind`: `lecture` \| `recitation` | `features/downloads/manual/ManualDownload.tsx` | the Type buttons, absent while only lectures are allowed |
-| `manual-name-input` | — | `features/downloads/manual/ManualDownload.tsx` | the lecture name input |
+| `manual-name-input` | — | `features/downloads/manual/ManualDownload.tsx` | the name combobox's input, suggesting the course's items of the chosen kind |
 | `manual-import-start` | `data-mode`: `copy` \| `move` | `features/downloads/manual/ManualDownload.tsx` | the Copy / Move buttons (`disabled` with a tooltip until startable) |
 | `manual-import` | `data-course`, `data-lecture`, `data-mode`; `data-status`: `running` \| `done` \| `error` \| `cancelled`; `data-original-kept`: `true` \| `false`, only when done; `data-code`: the failure's code, only when error | `features/downloads/manual/ManualImportList.tsx` | one local-file import card |

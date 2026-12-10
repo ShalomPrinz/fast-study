@@ -116,6 +116,8 @@ The whole draft (link, course, kind, name) is a module store, so it survives lea
 The course field is the shared `Combobox`, an in-app ARIA combobox rather than a `<datalist>`, whose Chromium popup
 can't be styled or made to list everything: unedited since it opened it lists every course, after an edit
 only those containing the text (`filterOptions`); arrows move, Enter or a click picks, Escape closes.
+The name field is the same `Combobox` over the course's existing items of the chosen kind (both kinds in a lectures-only
+course), so an existing one can be picked or any new name typed; a new course has none.
 The form is a two-column grid in reading order: link and course a full row each, kind beside name, then
 the wide Download button centred; its text and controls are one type step above the page's other forms.
 
@@ -135,7 +137,7 @@ all of them and Download with "An import into this lecture is already running"; 
 the course tree next refreshes (then the tree is the truth), so a video import triggers the overwrite confirm (`importsInto`) and a
 material-only one never does. Course, kind, name and the overwrite confirm are
 the link form's. A disabled Download (or Copy / Move / Move video) also shows its reason as a muted line under the button, beside the tooltip.
-When a chosen file's path (desktop app only; a plain browser has none) is inside the data folder (`settings.dataRoot`; `dataFolder.ts`'s `isInsideDataRoot`: Windows case and separators, trailing separators, a sibling like `D:\Data2` excluded), a note under the buttons says moving or copying between lectures by hand isn't recommended. It is a note, not a block, and covers the .mp4 and Copy and Move alike.
+When a chosen file's path (desktop app only; a plain browser has none) is inside the data folder (`settings.dataRoot`; `dataFolder.ts`'s `isInsideDataRoot`: Windows case and separators, trailing separators, a sibling like `D:\Data2` excluded), a centred note under the buttons says moving or copying between lectures by hand isn't recommended. It is a note, not a block, and covers the .mp4 and Copy and Move alike.
 
 A discovery item may carry `unsupported: {code, params}` (a Moodle material whose type the app can't store). Its row renders greyed with a disabled Download whose tooltip and a note are the catalog sentence for the code; the New view gives it a disabled, unticked box and leaves it out of select-all and the queue, and a section's "Download all" skips it. A target built from one carries `unsupported`, so the server records it `unsupported` without downloading, even in a course run. A 422 on a single download stamps the error's code and params onto the item as `unsupported` (`resolveMedia`'s third argument), so a material row it condemns greys the same way and is never selected or retried; a run target the server recorded `unsupported` stamps the same code and params onto its item mid-run (`useBulkRun` passes them to `resolveMedia`), and its row shows them too (`useUnsupportedTarget` over `SectionRunsContext`, keyed course + ref).
 

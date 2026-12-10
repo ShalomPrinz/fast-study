@@ -79,6 +79,13 @@
   text-align: center;
 }
 
+/* A full row like the hint, so its long text never widens the kind column it would otherwise land in. */
+.manual-download-data-folder {
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+}
+
 .manual-download-reason {
   margin: 0;
 }
@@ -163,6 +170,12 @@
 .manual-download-file-size {
   flex-shrink: 0;
   color: var(--text-3);
+}
+
+/* The ghost hover's --accent-soft is the drop zone's own fill, so the ✕ takes a deeper tint; nested to outrank it. */
+.manual-download-file .manual-download-file-remove:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
 }
 
 /* Shown while a file is dragged over the tab; pointer-events off so it never steals the drop. */

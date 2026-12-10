@@ -154,6 +154,18 @@ function ManualForm() {
   const suggestKind = onlyLectures ? 'lecture' : picked
   const lecture = name ?? (course ? suggestManualName(courses, course, suggestKind, claimed) : '')
   const kind = onlyLectures ? lecturesOnlyKind(courses, course, lecture.trim()) : picked
+  const node = courses.find((c) => c.name === course)
+  // The course's items of the chosen kind; a lectures-only course lists its recitations too.
+  const nameOptions = node
+    ? [
+        ...new Set(
+          [
+            ...(onlyLectures || picked === 'lecture' ? node.lectures : []),
+            ...(onlyLectures || picked === 'recitation' ? node.recitations : []),
+          ].map((l) => l.name),
+        ),
+      ]
+    : []
   const locked = source === 'link' && lockedFor(url)
   const hasVideo = files.some(isMp4)
   // Each File's absolute path through the desktop bridge; '' in a plain browser.
@@ -369,12 +381,14 @@ function ManualForm() {
         <label className="manual-download-label" htmlFor={`${id}-name`}>
           <Trans>Name in the course</Trans>
         </label>
-        <input
+        {/* Free text with the course's items as suggestions: a name none of them has is a new one. */}
+        <Combobox
           id={`${id}-name`}
-          data-testid="manual-name-input"
-          className="source-row-input"
+          testId="manual-name-input"
+          inputClassName="source-row-input"
           value={lecture}
-          onChange={(e) => updateManualDraft({ name: e.target.value })}
+          options={nameOptions}
+          onChange={(name) => updateManualDraft({ name })}
           dir="auto"
         />
       </div>
@@ -435,7 +449,10 @@ function ManualForm() {
             )}
           </div>
           {inDataFolder && (
-            <p className="manual-download-note" data-testid="manual-data-folder-note">
+            <p
+              className="manual-download-note manual-download-data-folder"
+              data-testid="manual-data-folder-note"
+            >
               <Trans>
                 Some of these files are already in the app's data folder. Moving or copying files
                 between lectures by hand isn't recommended.
