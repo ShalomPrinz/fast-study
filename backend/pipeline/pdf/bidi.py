@@ -18,8 +18,8 @@ _INLINE_CODE_RE = re.compile(
 _POSSESSIVE = r"(?<=[sxzSXZ])['’](?=[ \t]+[" + _LATIN + r"])"
 # A `#` glued after a letter stays in the token (PKCS#5, C#); a lone or heading `#` never matches.
 _HASH = r"(?<=[" + _LATIN + r"])#(?![#])"
-# A markdown-escaped `\*` glued to a token (`A\*`, `WA\*`) is part of it; a bare `*` is emphasis.
-_ESC_STAR = r"(?:\\\*)*"
+# A markdown-escaped `\*` or `\_` glued to a token (`A\*`, `WA\*`, `a\*b`, `foo\_`) is part of it; a bare `*` is emphasis.
+_ESC_STAR = r"(?:\\[*_])*"
 # One Latin token: optional numeric prefix / leading slash glued to a letter, then word chars
 # with separators only when more follow. Why each piece is shaped so: docs/BIDI.md.
 _WORD = (
@@ -28,6 +28,8 @@ _WORD = (
     r"(?:["
     + _LATIN
     + r"0-9_]|[\-/.'’](?=["
+    + _LATIN
+    + r"0-9])|(?:\\[*_])+(?=["
     + _LATIN
     + r"0-9])|"
     + _POSSESSIVE
@@ -164,7 +166,9 @@ def wrap_english_phrases(text: str) -> str:
 
     def emit(phrase: str, punct: str) -> str:
         # Latin tokens carry LaTeX-special chars (the _ in x86_64 enters math mode unescaped).
-        body = _latex_escape(phrase.replace("\\*", "\x01")).replace("\x01", "*")
+        body = _latex_escape(phrase.replace("\\*", "\x01").replace("\\_", "_")).replace(
+            "\x01", "*"
+        )
         # The language switch turns mirroring off, which \LR alone cannot do.
         if _DIGIT_PAREN_END_RE.search(phrase):
             result = r"\LR{\textenglish{" + body + "}}"
@@ -242,7 +246,13 @@ def wrap_english_phrases(text: str) -> str:
 _HEBREW_RE = re.compile("[" + _HEBREW + "]")
 # Escape pairs are consumed first, so a delimiter is one after an even backslash run.
 _DOLLAR_RE = re.compile(r"\\[\s\S]|(\$)")
-_PIPE_RE = re.compile(r"\\[\s\S]|(\|)")
+# Markdown-active chars an unwrapped span must keep literal; `\<punct>` pairs pass, and `_` between alphanumerics, `]` outside `](`/`]{` and `[` stay bare so the Latin run stays whole. Why: docs/BIDI.md.
+_LITERAL_RE = re.compile(
+    r"\\[!-/:-@\[-`{-~]|([*<>~^|]|(?<![^\W_])_|_(?![^\W_])|\](?=[({]))"
+)
+# A `[label]:` at line start would open a reference definition; a Latin label is left as is, since the run keeps `[` apart.
+_REF_DEF_RE = re.compile(r"\[[^\]\n]*\](?=:)")
+_LATIN_RE = re.compile("[" + _LATIN + "]")
 _LINE_PREFIX_RE = re.compile(r" {0,3}(?:> ?)*")
 _BLOCK_START_RE = re.compile(r"(?:[#>]|[-*+](?= )|\d+(?=[.)] ))")
 
@@ -260,14 +270,15 @@ def unwrap_hebrew_code(text: str) -> str:
         if _HEBREW_RE.search(raw):
             if raw.startswith(" ") and raw.endswith(" ") and raw.strip():
                 raw = raw[1:-1]
-            # An odd `$` would pair with later math; `|` would split a table cell.
+            # An odd `$` would pair with later math.
             if sum(m.group(1) is not None for m in _DOLLAR_RE.finditer(raw)) % 2:
                 raw = _DOLLAR_RE.sub(lambda m: r"\$" if m.group(1) else m.group(0), raw)
-            # Pipes inside `$…$` math stay as typed.
+            # The span was code: its characters stay literal. Inside `$…$` math they stay as typed.
             bits = split_protected(raw)
             for j in range(0, len(bits), 2):
-                bits[j] = _PIPE_RE.sub(
-                    lambda m: r"\|" if m.group(1) else m.group(0), bits[j]
+                bits[j] = _LITERAL_RE.sub(
+                    lambda m: "\\" + m.group(1) if m.group(1) else m.group(0),
+                    bits[j],
                 )
             raw = "".join(bits)
             # At line start (after indent or `>`), block syntax would be read as a heading, quote or list.
@@ -279,6 +290,9 @@ def unwrap_hebrew_code(text: str) -> str:
                 if m2:
                     k = m2.end() if raw[0].isdigit() else 0
                     raw = raw[:k] + "\\" + raw[k:]
+                m3 = _REF_DEF_RE.match(raw)
+                if m3 and not _LATIN_RE.search(m3.group()):
+                    raw = raw[: m3.end() - 1] + "\\" + raw[m3.end() - 1 :]
             parts[i] = raw
     return "".join(parts)
 
