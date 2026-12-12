@@ -34,7 +34,9 @@ Sentry (issue created, or unresolved as regressed) → Worker: check signature, 
   branch still exists, and a regression's prompt points Claude at the earlier `Fixes` commit. Every job
   checks out the same `main` commit, read when the run starts.
 - **The `fetch` job** reads the issue with `SENTRY_AUTH_TOKEN` and hands it on as an artifact, so that
-  token is never in a job that runs Claude.
+  token is never in a job that runs Claude. It adds the open `sentry-fix/*` PRs (title, description,
+  files), and Claude makes no change when one of them already fixes the same root cause. Two issues
+  whose runs overlap can't see each other's PR, so each still gets one.
 - **The `investigate` job** runs Claude with the Anthropic credential and the job's read-only
   `GITHUB_TOKEN`, no persisted git credential and no dependency caches. Claude can edit the checkout and
   run the repo's tools but not commit or push; the job's only output is a patch and Claude's structured
