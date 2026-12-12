@@ -9,8 +9,9 @@ The Worker exists because Sentry's webhook can't authenticate to GitHub's API by
 of the app: nothing ships it, and no service calls it.
 
 ```
-Sentry (issue.created) → Worker: check signature, keep faststudy → workflow_dispatch on sentry-autofix-runner
-  → sentry-autofix.yml → Claude Code → branch sentry-fix/faststudy-<id> + draft PR
+Sentry (issue.created) → Worker: check signature, keep faststudy
+  → workflow_dispatch on sentry-autofix-runner → sentry-autofix.yml → Claude Code
+  → branch sentry-fix/faststudy-<id> + draft PR
 ```
 
 ## What each piece checks
@@ -19,11 +20,13 @@ Sentry (issue.created) → Worker: check signature, keep faststudy → workflow_
   integration's client secret. It forwards only `issue` / `created` for the `faststudy` project and
   answers everything else `200` without calling GitHub. It replies before the GitHub call, because Sentry
   treats a reply slower than one second as a timeout; a failed dispatch shows in the Worker's logs.
-- **The runner branch.** The run is on `sentry-autofix-runner`, never `main`. A run's cache writes are scoped
-  to its own branch, and `main` can't restore a sibling branch's caches, so nothing the Claude job leaves
-  in the cache can reach the release build. `test.yml` and `e2e.yml` skip pushes to this branch, so no
-  push restores its caches, and `publish.yml` releases only `main`'s builds. The workflow runs only on this branch, and stops when the branch's
-  copy of the workflow differs from `main`'s, which catches a branch left behind after the workflow changed.
+- **The runner branch.** The run is on `sentry-autofix-runner`, never `main`. A run's cache writes are
+  scoped to its own branch, and `main` can't restore a sibling branch's caches, so nothing the Claude job
+  leaves in the cache can reach the release build. `test.yml` and `e2e.yml` still restore this branch's
+  caches, but they hold no secrets and a read-only token, and `publish.yml` releases only `main`'s builds.
+  Never dispatch `build.yml` on this branch: it would restore those caches with its secrets in reach. The
+  workflow runs only on this branch, and stops when the branch's copy of the workflow differs from `main`'s,
+  which catches a branch left behind after the workflow changed.
 - **The workflow** accepts only a short id like `FASTSTUDY-1A` and a numeric issue id, and skips an issue
   whose `sentry-fix/<id>` branch already exists, so a repeated webhook opens no second PR. Every job checks
   out the same `main` commit, read when the run starts.
@@ -42,8 +45,8 @@ Sentry event text (messages, breadcrumbs, request data) can be written by anyone
 inside the app, so treat it as hostile. Code Claude runs can read any secret of its own job, which is why
 each secret has a job of its own. What that code can still reach is the Anthropic credential and the
 runner's network, so use a key or token you can revoke. It can also write caches, but only in the runner
-branch's scope, which no push-triggered workflow reads. The PR's tests run in `test.yml`, so read the diff, test
-files included, before marking it ready.
+branch's scope, which only runs without secrets read on their own. The PR's tests run in `test.yml`, so read
+the diff, test files included, before marking it ready.
 
 ## Setup
 
@@ -73,10 +76,10 @@ Merge first, because the runner branch starts from `main`.
    - `ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`.
    - `SENTRY_AUTH_TOKEN`: a Sentry personal token with `event:read`, `project:read` and `org:read`, which
      `.claude/skills/debug-sentry/sentry.py` reads the issue with.
-   - `AUTOFIX_GITHUB_TOKEN` (optional): the Contents and Pull requests token from step 2. Without it the workflow pushes and opens the PR
-     with `GITHUB_TOKEN`, which needs **Allow GitHub Actions to create and approve pull requests** turned
-     on under Settings > Actions > General, and whose pushes start no other workflow, so `test.yml` won't
-     run on the PR until something else pushes to it.
+   - `AUTOFIX_GITHUB_TOKEN` (optional): the Contents and Pull requests token from step 2. Without it the
+     workflow pushes and opens the PR with `GITHUB_TOKEN`, which needs **Allow GitHub Actions to create and
+     approve pull requests** turned on under Settings > Actions > General, and whose pushes start no other
+     workflow, so `test.yml` won't run on the PR until something else pushes to it.
 
 ## Try it
 

@@ -1,9 +1,11 @@
 name: Test
 
 on:
-  # The Sentry auto-fix runs Claude on sentry-autofix-runner, so that branch's caches are untrusted.
   push:
-    branches-ignore: [sentry-autofix-runner]
+
+# No secrets and a read-only token, so a poisoned cache on the Sentry auto-fix branch has nothing to take.
+permissions:
+  contents: read
 
 jobs:
   backend-tests:
@@ -147,7 +149,7 @@ jobs:
         run: npm test
 
   # The repo's internal tooling: the shared lib packages, which fail as a unit because a break in any
-  # of them is live in four services at once, then the app harness's, the Sentry relay's, the hooks' and the scripts' unit tests.
+  # of them is live in four services at once, then the app harness's, the relay's, the hooks' and the scripts' unit tests.
   internal-tests:
     runs-on: ubuntu-24.04
     env:
@@ -201,7 +203,7 @@ jobs:
       - name: Run harness shim (py) tests
         run: uvx pytest .claude/harness/tests -q
 
-      # The Sentry relay Worker's signature check and dispatch, on Node's own Web Crypto and fetch types.
+      # No install: the relay uses only Node's own Web Crypto and fetch.
       - name: Run Sentry relay tests
         run: node --test 'sentry-relay/test/*.test.mjs'
 
