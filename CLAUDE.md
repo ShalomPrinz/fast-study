@@ -65,6 +65,10 @@ The state root separates read-only installed resources from per-user writable st
 
 The desktop shell that spawns the four services and opens the window; it holds no product logic and never touches `DATA_ROOT`. Read [`electron/CLAUDE.md`](electron/CLAUDE.md) before changing anything there — the names it spells are the launch contract above.
 
+## Sentry auto-fix — `sentry-relay/`
+
+A Cloudflare Worker that relays each new `faststudy` Sentry issue to `.github/workflows/sentry-autofix.yml`, which runs Claude Code on it and opens a draft PR. It is outside the app and the call graph, and no service agent owns it. Setup and trust model: [`sentry-relay/README.md`](sentry-relay/README.md).
+
 ## Shared modules — `lib/`
 
 `lib/<name>/` holds the modules more than one service needs, each subfolder a self-contained package
