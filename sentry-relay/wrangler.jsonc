@@ -6,9 +6,9 @@
   "vars": {
     "GITHUB_REPO": "ShalomPrinz/fast-study",
     "GITHUB_WORKFLOW": "sentry-autofix.yml",
-    // Never the default branch: the run's cache writes land in this branch's scope, not main's.
+    // Never main, so the run's caches stay off main.
     "GITHUB_REF": "sentry-autofix-runner",
     "SENTRY_PROJECT": "faststudy",
   },
-  // Secrets, set with `wrangler secret put`: SENTRY_CLIENT_SECRET and GITHUB_TOKEN (see README.md).
+  // Secrets: SENTRY_CLIENT_SECRET and GITHUB_TOKEN, set with `wrangler secret put`.
 }

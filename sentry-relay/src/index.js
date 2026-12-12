@@ -1,9 +1,8 @@
-// Cloudflare Worker: verifies a Sentry issue webhook and turns `issue.created` into a workflow_dispatch of
-// the auto-fix workflow, because Sentry can't authenticate to GitHub's API by itself.
+// Turns a signed Sentry `issue.created` webhook into a dispatch of the auto-fix workflow.
 
 const encoder = new TextEncoder();
 
-// HMAC-SHA256 of the raw body, hex, as Sentry's `Sentry-Hook-Signature`; subtle.verify compares in constant time.
+// Sentry signs the raw body with HMAC-SHA256; subtle.verify compares in constant time.
 export async function verifySignature(rawBody, signatureHex, secret) {
   if (!signatureHex || !secret || !/^[0-9a-f]{64}$/i.test(signatureHex)) return false;
   const key = await crypto.subtle.importKey(
@@ -17,7 +16,7 @@ export async function verifySignature(rawBody, signatureHex, secret) {
   return crypto.subtle.verify('HMAC', key, signature, encoder.encode(rawBody));
 }
 
-// Runs on GITHUB_REF, never the default branch, so the run's cache writes can't reach main's release builds.
+// GITHUB_REF is the runner branch, never main, so the run's caches can't reach main.
 export function dispatchPayload(issue, ref) {
   return { ref, inputs: { short_id: issue.shortId, issue_id: String(issue.id) } };
 }
@@ -66,7 +65,7 @@ export default {
       issue?.project?.slug === env.SENTRY_PROJECT;
     if (!wanted) return new Response('ignored', { status: 200 });
 
-    // Sentry counts a reply slower than 1s as a timeout, so the GitHub call runs after the reply.
+    // Sentry times out after 1s, so GitHub is called after the reply.
     ctx.waitUntil(dispatch(env, dispatchPayload(issue, env.GITHUB_REF)));
     return new Response('accepted', { status: 202 });
   },

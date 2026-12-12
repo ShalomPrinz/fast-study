@@ -1,9 +1,6 @@
 name: Sentry auto-fix
 
-# Each new Sentry issue in the faststudy project, relayed by sentry-relay/, gets one unattended attempt
-# at a fix, opened as a draft PR. Setup and the trust model are in sentry-relay/README.md.
-# The relay dispatches it on the sentry-autofix-runner branch, never main: a run's cache writes are scoped
-# to its own ref, so whatever the Claude job leaves in the cache can't be restored by main's release build.
+# One unattended fix attempt per new faststudy Sentry issue; why and setup are in sentry-relay/README.md.
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +11,7 @@ on:
         description: Sentry numeric issue id
         required: true
 
-# Sentry can deliver one issue twice; the second run queues behind the first and then sees its branch.
+# A repeated webhook queues here, then finds the first run's branch and skips.
 concurrency:
   group: sentry-autofix-${{ inputs.short_id }}
   cancel-in-progress: false
@@ -29,8 +26,7 @@ env:
   RUNNER_BRANCH: sentry-autofix-runner
 
 jobs:
-  # Sentry event text is attacker-reachable (the DSN ships in the app), and code Claude runs can read every
-  # secret its job references, so each secret lives in a job of its own and the jobs pass artifacts.
+  # Sentry text is attacker-written and Claude's code can read its job's secrets, so one secret per job.
   fetch:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -38,9 +34,7 @@ jobs:
       skip: ${{ steps.guard.outputs.skip }}
       base: ${{ steps.guard.outputs.base }}
     steps:
-      # The inputs come from the relay, so both ids are checked before either reaches a shell or a ref.
-      # Only the runner branch may run this, and only with main's copy of the workflow, which catches a stale branch.
-      # Every job checks out the one main commit read here, so a push to main mid-run can't move the patch's base.
+      # Runner branch only, so caches stay off main; `base` pins one main commit for every job.
       - name: Check the run and the issue, and skip one already handled
         id: guard
         env:
@@ -60,7 +54,7 @@ jobs:
           fi
           echo "base=$base" >> "$GITHUB_OUTPUT"
           if ! [[ "$SHORT_ID" =~ ^FASTSTUDY-[A-Z0-9]+$ && "$ISSUE_ID" =~ ^[0-9]+$ ]]; then
-            echo "::error::unexpected issue ids in the workflow inputs"
+            echo "::error::unexpected issue ids"
             exit 1
           fi
           branch="sentry-fix/${SHORT_ID,,}"
@@ -103,7 +97,7 @@ jobs:
           ref: ${{ needs.fetch.outputs.base }}
           persist-credentials: false
 
-      # No dependency caches: this job runs Claude, so nothing it leaves on disk may be saved for other runs.
+      # No dependency caches: nothing this job leaves on disk may reach another run.
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -112,11 +106,10 @@ jobs:
         with:
           enable-cache: false
 
-      # The root install gives Claude's lint and format hooks their eslint and prettier.
+      # Gives Claude's lint and format hooks their eslint and prettier.
       - name: Install root dependencies
         run: npm ci --ignore-scripts
 
-      # .autofix/ is git-excluded, so the issue files never reach the patch.
       - uses: actions/download-artifact@v7
         with:
           name: sentry
@@ -131,7 +124,7 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # The job's read-only token, so the action fetches no Claude GitHub App token that could push.
+          # Read-only, so the action fetches no app token that could push.
           github_token: ${{ github.token }}
           prompt: |
             # Fix Sentry issue ${{ env.SHORT_ID }}
@@ -179,7 +172,7 @@ jobs:
           path: ${{ runner.temp }}/autofix/
           retention-days: 7
 
-  # Runs no model and no repository code: it vets the patch's paths, then commits, pushes and opens the PR.
+  # Holds the write token, so it runs no model and no repository code.
   open-pr:
     needs: [fetch, investigate]
     runs-on: ubuntu-24.04
@@ -188,7 +181,7 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      # A PAT's push starts test.yml on the PR; a push with GITHUB_TOKEN starts no workflow.
+      # A PAT's push starts CI on the PR; GITHUB_TOKEN's starts none.
       GH_TOKEN: ${{ secrets.AUTOFIX_GITHUB_TOKEN || github.token }}
     steps:
       - uses: actions/checkout@v5
@@ -217,8 +210,7 @@ jobs:
           fi
           git apply --index "$RUNNER_TEMP/autofix/fix.patch"
 
-          # Files that run without a test run asking: workflows, Claude Code hooks and MCP config, editor tasks,
-          # install scripts. Case-insensitive, since .Claude/ is .claude/ on the user's Windows checkout.
+          # Paths that execute unasked (CI, hooks, install scripts); case-insensitive for Windows checkouts.
           refused="$(git diff --cached --name-only --no-renames \
             | grep -iE '^(\.github|\.claude|\.vscode)/|^\.mcp\.json$|(^|/)(package(-lock)?\.json|pyproject\.toml|uv\.lock|\.npmrc)$' || true)"
           if [ -n "$refused" ]; then

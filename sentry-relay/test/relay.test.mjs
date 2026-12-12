@@ -40,7 +40,7 @@ function request(body, { signature = sign(body), resource = 'issue', method = 'P
   });
 }
 
-// Runs the handler and waits for whatever it handed to waitUntil, as the Workers runtime would.
+// Waits for waitUntil work, as the Workers runtime would.
 async function run(req) {
   const pending = [];
   const res = await worker.fetch(req, env, { waitUntil: (p) => pending.push(p) });
