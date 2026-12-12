@@ -145,7 +145,7 @@ jobs:
         run: npm test
 
   # The repo's internal tooling: the shared lib packages, which fail as a unit because a break in any
-  # of them is live in four services at once, then the app harness's, the hooks' and the scripts' unit tests.
+  # of them is live in four services at once, then the app harness's, the Sentry relay's, the hooks' and the scripts' unit tests.
   internal-tests:
     runs-on: ubuntu-24.04
     env:
@@ -198,6 +198,10 @@ jobs:
 
       - name: Run harness shim (py) tests
         run: uvx pytest .claude/harness/tests -q
+
+      # The Sentry relay Worker's signature check and dispatch, on Node's own Web Crypto and fetch types.
+      - name: Run Sentry relay tests
+        run: node --test 'sentry-relay/test/*.test.mjs'
 
       # The Claude Code hooks and the reviewer's preview script, each run as a subprocess on a throwaway git repo.
       - name: Run Claude hook and script tests
