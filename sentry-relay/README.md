@@ -1,6 +1,6 @@
 # Sentry relay
 
-A Cloudflare Worker that turns each new Sentry issue in the `faststudy` project into a run of
+A Cloudflare Worker that turns each new or regressed Sentry issue in the `faststudy` project into a run of
 [`sentry-autofix.yml`](../.github/workflows/sentry-autofix.yml) on the `sentry-autofix-runner` branch.
 That workflow runs Claude Code on the issue and opens a draft PR with the fix, or writes why it made
 none to the run's summary.
@@ -9,16 +9,17 @@ The Worker exists because Sentry's webhook can't authenticate to GitHub's API by
 of the app: nothing ships it, and no service calls it.
 
 ```
-Sentry (issue.created) → Worker: check signature, keep faststudy
+Sentry (issue created, or unresolved as regressed) → Worker: check signature, keep faststudy
   → workflow_dispatch on sentry-autofix-runner → sentry-autofix.yml → Claude Code
-  → branch sentry-fix/faststudy-<id> + draft PR
+  → branch sentry-fix/faststudy-<id>[-<n>] + draft PR
 ```
 
 ## What each piece checks
 
 - **The Worker** answers `401` unless `Sentry-Hook-Signature` is the HMAC-SHA256 of the raw body with the
-  integration's client secret. It forwards only `issue` / `created` for the `faststudy` project and
-  answers everything else `200` without calling GitHub. It replies before the GitHub call, because Sentry
+  integration's client secret. It forwards only `issue` / `created`, and `issue` / `unresolved` with
+  substatus `regressed`, for the `faststudy` project, and answers everything else (a manual unresolve
+  included) `200` without calling GitHub. It replies before the GitHub call, because Sentry
   treats a reply slower than one second as a timeout; a failed dispatch shows in the Worker's logs.
 - **The runner branch.** The run is on `sentry-autofix-runner`, never `main`. A run's cache writes are
   scoped to its own branch, and `main` can't restore a sibling branch's caches, so nothing the Claude job
@@ -27,9 +28,11 @@ Sentry (issue.created) → Worker: check signature, keep faststudy
   Never dispatch `build.yml` on this branch: it would restore those caches with its secrets in reach. The
   workflow runs only on this branch, and stops when the branch's copy of the workflow differs from `main`'s,
   which catches a branch left behind after the workflow changed.
-- **The workflow** accepts only a short id like `FASTSTUDY-1A` and a numeric issue id, and skips an issue
-  whose `sentry-fix/<id>` branch already exists, so a repeated webhook opens no second PR. Every job checks
-  out the same `main` commit, read when the run starts.
+- **The workflow** accepts only a short id like `FASTSTUDY-1A`, a numeric issue id and a trigger
+  (`created` or `regressed`), and skips an issue that already has an open fix PR, so a repeated webhook
+  opens no second PR while the first is open. The fix branch is `sentry-fix/<id>`, or `sentry-fix/<id>-<n>` when an earlier fix's
+  branch still exists, and a regression's prompt points Claude at the earlier `Fixes` commit. Every job
+  checks out the same `main` commit, read when the run starts.
 - **The `fetch` job** reads the issue with `SENTRY_AUTH_TOKEN` and hands it on as an artifact, so that
   token is never in a job that runs Claude.
 - **The `investigate` job** runs Claude with the Anthropic credential and the job's read-only
@@ -86,7 +89,7 @@ Merge first, because the runner branch starts from `main`.
 Replay an existing issue without Sentry (`issue_id` is the number in the issue's Sentry URL):
 
 ```
-gh workflow run sentry-autofix.yml --ref sentry-autofix-runner -f short_id=FASTSTUDY-1A -f issue_id=1234567890
+gh workflow run sentry-autofix.yml --ref sentry-autofix-runner -f short_id=FASTSTUDY-1A -f issue_id=1234567890 -f trigger=created
 ```
 
 Then watch the run under Actions > Sentry auto-fix. The Worker's own logs are in the Cloudflare

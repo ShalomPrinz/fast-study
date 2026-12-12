@@ -1,6 +1,6 @@
 name: Sentry auto-fix
 
-# One unattended fix attempt per new faststudy Sentry issue; why and setup are in sentry-relay/README.md.
+# One unattended fix attempt per new or regressed faststudy Sentry issue; why and setup are in sentry-relay/README.md.
 on:
   workflow_dispatch:
     inputs:
@@ -10,8 +10,13 @@ on:
       issue_id:
         description: Sentry numeric issue id
         required: true
+      trigger:
+        description: Why the issue needs a fix
+        type: choice
+        options: [created, regressed]
+        default: created
 
-# A repeated webhook queues here, then finds the first run's branch and skips.
+# A repeated webhook queues here, then skips while the first run's PR is open.
 concurrency:
   group: sentry-autofix-${{ inputs.short_id }}
   cancel-in-progress: false
@@ -22,6 +27,7 @@ permissions:
 env:
   SHORT_ID: ${{ inputs.short_id }}
   ISSUE_ID: ${{ inputs.issue_id }}
+  TRIGGER: ${{ inputs.trigger }}
   DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
   RUNNER_BRANCH: sentry-autofix-runner
 
@@ -30,9 +36,13 @@ jobs:
   fetch:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       skip: ${{ steps.guard.outputs.skip }}
       base: ${{ steps.guard.outputs.base }}
+      branch: ${{ steps.guard.outputs.branch }}
     steps:
       # Runner branch only, so caches stay off main; `base` pins one main commit for every job.
       - name: Check the run and the issue, and skip one already handled
@@ -53,15 +63,26 @@ jobs:
             exit 1
           fi
           echo "base=$base" >> "$GITHUB_OUTPUT"
-          if ! [[ "$SHORT_ID" =~ ^FASTSTUDY-[A-Z0-9]+$ && "$ISSUE_ID" =~ ^[0-9]+$ ]]; then
+          if ! [[ "$SHORT_ID" =~ ^FASTSTUDY-[A-Z0-9]+$ && "$ISSUE_ID" =~ ^[0-9]+$ && "$TRIGGER" =~ ^(created|regressed)$ ]]; then
             echo "::error::unexpected issue ids"
             exit 1
           fi
           branch="sentry-fix/${SHORT_ID,,}"
-          if gh api "repos/$GITHUB_REPOSITORY/branches/$branch" --silent 2>/dev/null; then
+          open="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.repo.full_name == env.GITHUB_REPOSITORY) | .head.ref')"
+          if grep -qxE "$branch(-[0-9]+)?" <<< "$open"; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "$SHORT_ID already has the branch $branch; skipping." >> "$GITHUB_STEP_SUMMARY"
+            echo "$SHORT_ID already has an open fix PR; skipping." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          # A regression gets the next free branch, so the earlier fix's branch is kept.
+          next="$branch"
+          n=1
+          while gh api "repos/$GITHUB_REPOSITORY/branches/$next" --silent 2>/dev/null; do
+            n=$((n + 1))
+            next="$branch-$n"
+          done
+          echo "branch=$next" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
         if: steps.guard.outputs.skip != 'true'
@@ -95,6 +116,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ needs.fetch.outputs.base }}
+          # Full history, so a regression's earlier `Fixes` commit can be found.
+          fetch-depth: 0
           persist-credentials: false
 
       # No dependency caches: nothing this job leaves on disk may reach another run.
@@ -128,6 +151,7 @@ jobs:
           github_token: ${{ github.token }}
           prompt: |
             # Fix Sentry issue ${{ env.SHORT_ID }}
+            ${{ inputs.trigger == 'regressed' && format('This issue regressed: it was resolved, then happened again. `git log --grep "^Fixes {0}$"` shows any earlier fix; find why it did not hold.', inputs.short_id) || '' }}
 
             You run unattended in GitHub Actions and nobody can answer a question, so treat this as a
             detailed task: decide every choice yourself and name it in the summary.
@@ -183,6 +207,7 @@ jobs:
     env:
       # A PAT's push starts CI on the PR; GITHUB_TOKEN's starts none.
       GH_TOKEN: ${{ secrets.AUTOFIX_GITHUB_TOKEN || github.token }}
+      BRANCH: ${{ needs.fetch.outputs.branch }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -197,7 +222,8 @@ jobs:
       - name: Commit, push and open the draft PR
         run: |
           [[ "$SHORT_ID" =~ ^FASTSTUDY-[A-Z0-9]+$ && "$ISSUE_ID" =~ ^[0-9]+$ ]] || exit 1
-          branch="sentry-fix/${SHORT_ID,,}"
+          [[ "$BRANCH" =~ ^sentry-fix/${SHORT_ID,,}(-[0-9]+)?$ ]] || exit 1
+          branch="$BRANCH"
           result="$RUNNER_TEMP/autofix/result.json"
           if [ "$(jq -r '.fixed // false' "$result")" != true ]; then
             reason="$(jq -r '.reason // "Claude returned no result."' "$result")"
@@ -223,7 +249,7 @@ jobs:
           subject="$(jq -r '.commit_subject // empty' "$result" | head -n 1)"
           [ -n "$subject" ] || subject="fix: $SHORT_ID"
           jq -r '.summary // empty' "$result" > "$RUNNER_TEMP/pr-body.md"
-          printf '\nSentry issue: [%s](https://prinz.sentry.io/issues/%s/)\n' "$SHORT_ID" "$ISSUE_ID" >> "$RUNNER_TEMP/pr-body.md"
+          printf '\nSentry issue (%s): [%s](https://prinz.sentry.io/issues/%s/)\n' "$TRIGGER" "$SHORT_ID" "$ISSUE_ID" >> "$RUNNER_TEMP/pr-body.md"
 
           git switch -c "$branch"
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \

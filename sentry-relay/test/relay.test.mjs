@@ -16,13 +16,14 @@ const env = {
 
 const sign = (body, secret = SECRET) => createHmac('sha256', secret).update(body).digest('hex');
 
-const issueBody = (slug = 'faststudy', action = 'created') =>
+const issueBody = (slug = 'faststudy', action = 'created', substatus = 'new') =>
   JSON.stringify({
     action,
     data: {
       issue: {
         id: '1234567890',
         shortId: 'FASTSTUDY-1A',
+        substatus,
         title: "TypeError: Cannot read properties of undefined (reading 'x')",
         culprit: 'frontend/src/app.tsx in render',
         level: 'error',
@@ -103,8 +104,15 @@ describe('fetch handler', () => {
     assert.equal(calls[0].init.headers.Authorization, 'Bearer gh-token');
     assert.deepEqual(JSON.parse(calls[0].init.body), {
       ref: 'sentry-autofix-runner',
-      inputs: { short_id: 'FASTSTUDY-1A', issue_id: '1234567890' },
+      inputs: { short_id: 'FASTSTUDY-1A', issue_id: '1234567890', trigger: 'created' },
     });
+  });
+
+  it('dispatches a regressed faststudy issue as a regression', async () => {
+    const res = await run(request(issueBody('faststudy', 'unresolved', 'regressed')));
+    assert.equal(res.status, 202);
+    assert.equal(calls.length, 1);
+    assert.equal(JSON.parse(calls[0].init.body).inputs.trigger, 'regressed');
   });
 
   it('refuses a bad signature without calling GitHub', async () => {
@@ -113,10 +121,11 @@ describe('fetch handler', () => {
     assert.equal(calls.length, 0);
   });
 
-  it('ignores another project, another action and another resource', async () => {
+  it('ignores another project, another action, a manual unresolve and another resource', async () => {
     for (const req of [
       request(issueBody('other-project')),
       request(issueBody('faststudy', 'resolved')),
+      request(issueBody('faststudy', 'unresolved', 'ongoing')),
       request(issueBody(), { resource: 'installation' }),
     ]) {
       assert.equal((await run(req)).status, 200);

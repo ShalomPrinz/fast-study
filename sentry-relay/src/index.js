@@ -1,4 +1,4 @@
-// Turns a signed Sentry `issue.created` webhook into a dispatch of the auto-fix workflow.
+// Turns a signed Sentry webhook for a new or regressed issue into a dispatch of the auto-fix workflow.
 
 const encoder = new TextEncoder();
 
@@ -17,8 +17,15 @@ export async function verifySignature(rawBody, signatureHex, secret) {
 }
 
 // GITHUB_REF is the runner branch, never main, so the run's caches can't reach main.
-export function dispatchPayload(issue, ref) {
-  return { ref, inputs: { short_id: issue.shortId, issue_id: String(issue.id) } };
+export function dispatchPayload(issue, ref, trigger) {
+  return { ref, inputs: { short_id: issue.shortId, issue_id: String(issue.id), trigger } };
+}
+
+// A regression arrives as `unresolved` with substatus `regressed`; a manual unresolve starts nothing.
+export function triggerOf(action, issue) {
+  if (action === 'created') return 'created';
+  if (action === 'unresolved' && issue?.substatus === 'regressed') return 'regressed';
+  return null;
 }
 
 async function dispatch(env, payload) {
@@ -59,14 +66,15 @@ export default {
     }
 
     const issue = body?.data?.issue;
+    const trigger = triggerOf(body?.action, issue);
     const wanted =
       request.headers.get('sentry-hook-resource') === 'issue' &&
-      body.action === 'created' &&
+      trigger !== null &&
       issue?.project?.slug === env.SENTRY_PROJECT;
     if (!wanted) return new Response('ignored', { status: 200 });
 
     // Sentry times out after 1s, so GitHub is called after the reply.
-    ctx.waitUntil(dispatch(env, dispatchPayload(issue, env.GITHUB_REF)));
+    ctx.waitUntil(dispatch(env, dispatchPayload(issue, env.GITHUB_REF, trigger)));
     return new Response('accepted', { status: 202 });
   },
 };

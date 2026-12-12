@@ -67,7 +67,7 @@ The desktop shell that spawns the four services and opens the window; it holds n
 
 ## Sentry auto-fix — `sentry-relay/`
 
-A Cloudflare Worker that relays each new `faststudy` Sentry issue to `.github/workflows/sentry-autofix.yml`, which runs Claude Code on it and opens a draft PR. It is outside the app and the call graph, and no service agent owns it. Setup and trust model: [`sentry-relay/README.md`](sentry-relay/README.md).
+A Cloudflare Worker that relays each new or regressed `faststudy` Sentry issue to `.github/workflows/sentry-autofix.yml`, which runs Claude Code on it and opens a draft PR. It is outside the app and the call graph, and no service agent owns it. Setup and trust model: [`sentry-relay/README.md`](sentry-relay/README.md).
 
 ## Shared modules — `lib/`
 
