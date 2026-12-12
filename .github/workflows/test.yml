@@ -1,7 +1,9 @@
 name: Test
 
 on:
+  # The Sentry auto-fix runs Claude on sentry-autofix-runner, so that branch's caches are untrusted.
   push:
+    branches-ignore: [sentry-autofix-runner]
 
 jobs:
   backend-tests:

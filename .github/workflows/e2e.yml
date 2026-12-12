@@ -1,7 +1,9 @@
 name: E2E
 
 on:
+  # The Sentry auto-fix runs Claude on sentry-autofix-runner, so that branch's caches are untrusted.
   push:
+    branches-ignore: [sentry-autofix-runner]
 
 jobs:
   # The app-harness Playwright specs against one live offline stack: real ffmpeg, pandoc and

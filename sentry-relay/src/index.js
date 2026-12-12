@@ -1,5 +1,5 @@
-// Cloudflare Worker: verifies a Sentry issue webhook and turns `issue.created` into a GitHub
-// repository_dispatch, because Sentry can't sign a request the way GitHub's API wants it authenticated.
+// Cloudflare Worker: verifies a Sentry issue webhook and turns `issue.created` into a workflow_dispatch of
+// the auto-fix workflow, because Sentry can't authenticate to GitHub's API by itself.
 
 const encoder = new TextEncoder();
 
@@ -17,23 +17,14 @@ export async function verifySignature(rawBody, signatureHex, secret) {
   return crypto.subtle.verify('HMAC', key, signature, encoder.encode(rawBody));
 }
 
-// The issue fields the auto-fix workflow reads; repository_dispatch caps client_payload at 10 keys.
-export function dispatchPayload(issue) {
-  return {
-    event_type: 'sentry-issue-created',
-    client_payload: {
-      short_id: issue.shortId,
-      issue_id: issue.id,
-      title: issue.title,
-      culprit: issue.culprit,
-      level: issue.level,
-      url: issue.web_url || issue.permalink,
-    },
-  };
+// Runs on GITHUB_REF, never the default branch, so the run's cache writes can't reach main's release builds.
+export function dispatchPayload(issue, ref) {
+  return { ref, inputs: { short_id: issue.shortId, issue_id: String(issue.id) } };
 }
 
 async function dispatch(env, payload) {
-  const res = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/dispatches`, {
+  const url = `https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/${env.GITHUB_WORKFLOW}/dispatches`;
+  const res = await fetch(url, {
     method: 'POST',
     headers: {
       Accept: 'application/vnd.github+json',
@@ -45,9 +36,9 @@ async function dispatch(env, payload) {
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
-    console.error(`repository_dispatch failed: ${res.status} ${await res.text()}`);
+    console.error(`workflow_dispatch failed: ${res.status} ${await res.text()}`);
   } else {
-    console.log(`dispatched ${payload.client_payload.short_id}`);
+    console.log(`dispatched ${payload.inputs.short_id}`);
   }
 }
 
@@ -76,7 +67,7 @@ export default {
     if (!wanted) return new Response('ignored', { status: 200 });
 
     // Sentry counts a reply slower than 1s as a timeout, so the GitHub call runs after the reply.
-    ctx.waitUntil(dispatch(env, dispatchPayload(issue)));
+    ctx.waitUntil(dispatch(env, dispatchPayload(issue, env.GITHUB_REF)));
     return new Response('accepted', { status: 202 });
   },
 };

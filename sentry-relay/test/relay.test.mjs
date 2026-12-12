@@ -9,6 +9,8 @@ const env = {
   SENTRY_CLIENT_SECRET: SECRET,
   GITHUB_TOKEN: 'gh-token',
   GITHUB_REPO: 'ShalomPrinz/fast-study',
+  GITHUB_WORKFLOW: 'sentry-autofix.yml',
+  GITHUB_REF: 'sentry-autofix-runner',
   SENTRY_PROJECT: 'faststudy',
 };
 
@@ -90,22 +92,18 @@ describe('fetch handler', () => {
     globalThis.fetch = realFetch;
   });
 
-  it('dispatches a new faststudy issue to GitHub', async () => {
+  it('dispatches the auto-fix workflow on the runner branch for a new faststudy issue', async () => {
     const res = await run(request(issueBody()));
     assert.equal(res.status, 202);
     assert.equal(calls.length, 1);
-    assert.equal(calls[0].url, 'https://api.github.com/repos/ShalomPrinz/fast-study/dispatches');
+    assert.equal(
+      calls[0].url,
+      'https://api.github.com/repos/ShalomPrinz/fast-study/actions/workflows/sentry-autofix.yml/dispatches',
+    );
     assert.equal(calls[0].init.headers.Authorization, 'Bearer gh-token');
     assert.deepEqual(JSON.parse(calls[0].init.body), {
-      event_type: 'sentry-issue-created',
-      client_payload: {
-        short_id: 'FASTSTUDY-1A',
-        issue_id: '1234567890',
-        title: "TypeError: Cannot read properties of undefined (reading 'x')",
-        culprit: 'frontend/src/app.tsx in render',
-        level: 'error',
-        url: 'https://prinz.sentry.io/issues/1234567890/',
-      },
+      ref: 'sentry-autofix-runner',
+      inputs: { short_id: 'FASTSTUDY-1A', issue_id: '1234567890' },
     });
   });
 

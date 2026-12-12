@@ -2,21 +2,31 @@ name: Sentry auto-fix
 
 # Each new Sentry issue in the faststudy project, relayed by sentry-relay/, gets one unattended attempt
 # at a fix, opened as a draft PR. Setup and the trust model are in sentry-relay/README.md.
+# The relay dispatches it on the sentry-autofix-runner branch, never main: a run's cache writes are scoped
+# to its own ref, so whatever the Claude job leaves in the cache can't be restored by main's release build.
 on:
-  repository_dispatch:
-    types: [sentry-issue-created]
+  workflow_dispatch:
+    inputs:
+      short_id:
+        description: Sentry short id, like FASTSTUDY-1A
+        required: true
+      issue_id:
+        description: Sentry numeric issue id
+        required: true
 
 # Sentry can deliver one issue twice; the second run queues behind the first and then sees its branch.
 concurrency:
-  group: sentry-autofix-${{ github.event.client_payload.short_id }}
+  group: sentry-autofix-${{ inputs.short_id }}
   cancel-in-progress: false
 
 permissions:
   contents: read
 
 env:
-  SHORT_ID: ${{ github.event.client_payload.short_id }}
-  ISSUE_ID: ${{ github.event.client_payload.issue_id }}
+  SHORT_ID: ${{ inputs.short_id }}
+  ISSUE_ID: ${{ inputs.issue_id }}
+  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+  RUNNER_BRANCH: sentry-autofix-runner
 
 jobs:
   # Sentry event text is attacker-reachable (the DSN ships in the app), and code Claude runs can read every
@@ -26,15 +36,31 @@ jobs:
     timeout-minutes: 5
     outputs:
       skip: ${{ steps.guard.outputs.skip }}
+      base: ${{ steps.guard.outputs.base }}
     steps:
-      # The payload comes from the relay, so both ids are checked before either reaches a shell or a ref.
-      - name: Check the issue and skip one already handled
+      # The inputs come from the relay, so both ids are checked before either reaches a shell or a ref.
+      # Only the runner branch may run this, and only with main's copy of the workflow, which catches a stale branch.
+      # Every job checks out the one main commit read here, so a push to main mid-run can't move the patch's base.
+      - name: Check the run and the issue, and skip one already handled
         id: guard
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ -z "$DEFAULT_BRANCH" ] || [ "$GITHUB_REF" != "refs/heads/$RUNNER_BRANCH" ]; then
+            echo "::error::dispatch this on the $RUNNER_BRANCH branch only"
+            exit 1
+          fi
+          base="$(gh api "repos/$GITHUB_REPOSITORY/commits/$DEFAULT_BRANCH" --jq .sha)"
+          file=.github/workflows/sentry-autofix.yml
+          here="$(gh api "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" --jq .sha)"
+          main="$(gh api "repos/$GITHUB_REPOSITORY/contents/$file?ref=$base" --jq .sha)"
+          if [ -z "$here" ] || [ "$here" != "$main" ]; then
+            echo "::error::$RUNNER_BRANCH's $file differs from $DEFAULT_BRANCH's; reset the branch to $DEFAULT_BRANCH"
+            exit 1
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
           if ! [[ "$SHORT_ID" =~ ^FASTSTUDY-[A-Z0-9]+$ && "$ISSUE_ID" =~ ^[0-9]+$ ]]; then
-            echo "::error::unexpected issue ids in the dispatch payload"
+            echo "::error::unexpected issue ids in the workflow inputs"
             exit 1
           fi
           branch="sentry-fix/${SHORT_ID,,}"
@@ -46,6 +72,7 @@ jobs:
       - uses: actions/checkout@v5
         if: steps.guard.outputs.skip != 'true'
         with:
+          ref: ${{ steps.guard.outputs.base }}
           persist-credentials: false
           sparse-checkout: .claude/skills/debug-sentry
 
@@ -73,6 +100,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ needs.fetch.outputs.base }}
           persist-credentials: false
 
       # No dependency caches: this job runs Claude, so nothing it leaves on disk may be saved for other runs.
@@ -153,19 +181,19 @@ jobs:
 
   # Runs no model and no repository code: it vets the patch's paths, then commits, pushes and opens the PR.
   open-pr:
-    needs: investigate
+    needs: [fetch, investigate]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: write
     env:
-      BASE: ${{ github.event.repository.default_branch }}
       # A PAT's push starts test.yml on the PR; a push with GITHUB_TOKEN starts no workflow.
       GH_TOKEN: ${{ secrets.AUTOFIX_GITHUB_TOKEN || github.token }}
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ needs.fetch.outputs.base }}
           token: ${{ secrets.AUTOFIX_GITHUB_TOKEN || github.token }}
 
       - uses: actions/download-artifact@v7
@@ -209,4 +237,4 @@ jobs:
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m "$subject" -m "Fixes $SHORT_ID" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
           git push origin "$branch"
-          gh pr create --draft --base "$BASE" --head "$branch" --title "$subject" --body-file "$RUNNER_TEMP/pr-body.md"
+          gh pr create --draft --base "$DEFAULT_BRANCH" --head "$branch" --title "$subject" --body-file "$RUNNER_TEMP/pr-body.md"
