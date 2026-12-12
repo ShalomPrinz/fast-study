@@ -26,8 +26,10 @@ Sentry (issue created, or unresolved as regressed) → Worker: check signature, 
   leaves in the cache can reach the release build. `test.yml` and `e2e.yml` still restore this branch's
   caches, but they hold no secrets and a read-only token, and `publish.yml` releases only `main`'s builds.
   Never dispatch `build.yml` on this branch: it would restore those caches with its secrets in reach. The
-  workflow runs only on this branch, and stops when the branch's copy of the workflow differs from `main`'s,
-  which catches a branch left behind after the workflow changed.
+  branch holds no code of its own: every job checks out `main`, and the branch only supplies the workflow
+  file. `sentry-autofix-sync.yml` points it at `main` whenever `sentry-autofix.yml` changes there, and the
+  workflow runs only on this branch and stops when the branch's copy of it differs from `main`'s, so a
+  run that lands before the sync, or after a failed one, stops with a message and must be replayed.
 - **The workflow** accepts only a short id like `FASTSTUDY-1A`, a numeric issue id and a trigger
   (`created` or `regressed`), and skips an issue that already has an open fix PR, so a repeated webhook
   opens no second PR while the first is open. The fix branch is `sentry-fix/<id>`, or `sentry-fix/<id>-<n>` when an earlier fix's
@@ -55,13 +57,16 @@ the diff, test files included, before marking it ready.
 
 ## Setup
 
-Merge first, because the runner branch starts from `main`.
+Steps 1 and 2 go before merging, so the merge itself creates the runner branch.
 
-1. **Runner branch.** `git push origin origin/main:refs/heads/sentry-autofix-runner`. Repeat it whenever
-   `sentry-autofix.yml` changes on `main`; until then, runs stop with a message saying so.
-2. **GitHub tokens.** Create two fine-grained personal access tokens for `ShalomPrinz/fast-study` only:
-   one with **Actions: read and write** for the Worker (what `workflow_dispatch` needs), and one with
-   **Contents** and **Pull requests: read and write** for `AUTOFIX_GITHUB_TOKEN` in step 6.
+1. **GitHub tokens.** Create three fine-grained personal access tokens for `ShalomPrinz/fast-study` only:
+   one with **Actions: read and write** for the Worker (what `workflow_dispatch` needs), one with
+   **Contents** and **Pull requests: read and write** for `AUTOFIX_GITHUB_TOKEN`, and one with
+   **Contents** and **Workflows: read and write** for `AUTOFIX_RUNNER_TOKEN`.
+2. **Runner branch token.** Add `AUTOFIX_RUNNER_TOKEN` as a repository secret. On merge,
+   `sentry-autofix-sync.yml` creates `sentry-autofix-runner` from `main`, and it moves the branch again
+   whenever `sentry-autofix.yml` changes. Without the secret, that run fails and asks for it; then add it
+   and run the workflow by hand, or run `git push origin origin/main:refs/heads/sentry-autofix-runner`.
 3. **Deploy the Worker.**
    ```
    cd sentry-relay
@@ -75,13 +80,14 @@ Merge first, because the runner branch starts from `main`.
 5. **Worker secrets.**
    ```
    npx wrangler@4 secret put SENTRY_CLIENT_SECRET   # the integration's client secret
-   npx wrangler@4 secret put GITHUB_TOKEN           # the Actions token from step 2
+   npx wrangler@4 secret put GITHUB_TOKEN           # the Actions token from step 1
    ```
-6. **GitHub repository secrets** (Settings > Secrets and variables > Actions):
+6. **GitHub repository secrets** (Settings > Secrets and variables > Actions), beside
+   `AUTOFIX_RUNNER_TOKEN` from step 2:
    - `ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`.
    - `SENTRY_AUTH_TOKEN`: a Sentry personal token with `event:read`, `project:read` and `org:read`, which
      `.claude/skills/debug-sentry/sentry.py` reads the issue with.
-   - `AUTOFIX_GITHUB_TOKEN` (optional): the Contents and Pull requests token from step 2. Without it the
+   - `AUTOFIX_GITHUB_TOKEN` (optional): the Contents and Pull requests token from step 1. Without it the
      workflow pushes and opens the PR with `GITHUB_TOKEN`, which needs **Allow GitHub Actions to create and
      approve pull requests** turned on under Settings > Actions > General, and whose pushes start no other
      workflow, so `test.yml` won't run on the PR until something else pushes to it.
