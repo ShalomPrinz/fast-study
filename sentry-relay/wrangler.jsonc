@@ -1,0 +1,14 @@
+{
+  "name": "fast-study-sentry-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "vars": {
+    "GITHUB_REPO": "ShalomPrinz/fast-study",
+    "GITHUB_WORKFLOW": "sentry-autofix.yml",
+    // Never main, so the run's caches stay off main.
+    "GITHUB_REF": "sentry-autofix-runner",
+    "SENTRY_PROJECT": "faststudy",
+  },
+  // Secrets: SENTRY_CLIENT_SECRET and GITHUB_TOKEN, set with `wrangler secret put`.
+}

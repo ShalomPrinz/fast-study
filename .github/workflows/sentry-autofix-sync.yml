@@ -1,0 +1,38 @@
+name: Sentry auto-fix runner sync
+
+# Points sentry-autofix-runner at main whenever the auto-fix workflow changes there; why is in sentry-relay/README.md.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/sentry-autofix.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sentry-autofix-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      # GITHUB_TOKEN can't move a branch across a workflow file change, so this token has Workflows write.
+      GH_TOKEN: ${{ secrets.AUTOFIX_RUNNER_TOKEN }}
+      RUNNER_BRANCH: sentry-autofix-runner
+    steps:
+      - name: Point the runner branch at main
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::set AUTOFIX_RUNNER_TOKEN, or reset $RUNNER_BRANCH to main by hand"
+            exit 1
+          fi
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if gh api "repos/$GITHUB_REPOSITORY/branches/$RUNNER_BRANCH" --silent 2>/dev/null; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/$RUNNER_BRANCH" -f sha="$sha" -F force=true --silent
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$RUNNER_BRANCH" -f sha="$sha" --silent
+          fi
+          echo "$RUNNER_BRANCH now points at main ($sha)." >> "$GITHUB_STEP_SUMMARY"

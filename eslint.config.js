@@ -30,12 +30,13 @@ const baseline = {
 export default [
   { ignores: ['**/node_modules/**', '**/dist/**', 'downloader/**/downloads/**'] },
 
-  // Node packages: downloader server + auto-downloader, both ESM.
+  // Node packages (downloader server + auto-downloader) and the Sentry relay Worker, all ESM.
   {
     files: [
       'downloader/server/**/*.js',
       'downloader/auto/**/*.js',
       'lib/**/*.js',
+      'sentry-relay/**/*.{js,mjs}',
       'eslint.config.js',
     ],
     languageOptions: {
