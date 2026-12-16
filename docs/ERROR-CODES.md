@@ -421,6 +421,21 @@ failure (OS reason, `unsupported`, other statuses, a bad URL) carries no `code`.
 | --------------------------- | ---------------- | ------ | ----- |
 | `open.*` on a database 404  | `file_not_found` | none   | user  |
 
+### `electron/` — phone gateway
+
+The gateway answers paired phones, never the desktop SPA, so these codes have no catalog row here; the phone app renders them from its own catalog ([`electron/docs/GATEWAY.md`](../electron/docs/GATEWAY.md)). Forwarded answers keep the peer's own codes.
+
+| origin | code | params | reach |
+| ------ | ---- | ------ | ----- |
+| `gateway/index.js` 401: no or unknown device token | `gateway_unauthorized` | none | dev |
+| `gateway/index.js` 404: route not on the allow-list | `gateway_route_refused` | none | dev |
+| `gateway/index.js` 403: no pairing open, expired, or attempts used up | `gateway_pairing_closed` | none | dev |
+| `gateway/index.js` 403: wrong pairing code | `gateway_pairing_code_invalid` | none | dev |
+| `gateway/index.js` 413 | `gateway_body_too_large` | none | dev |
+| `gateway/index.js` 400: `/pair` body not `{code, name}` | `gateway_bad_request` | none | dev |
+| `gateway/index.js` 503: the peer is not running | `gateway_service_unavailable` | `service` | dev |
+| `gateway/index.js` 502: the peer did not answer | `gateway_upstream_failed` | `service` | dev |
+
 ### `downloader/auto/`
 
 | origin                          | code                          | params                   | reach |

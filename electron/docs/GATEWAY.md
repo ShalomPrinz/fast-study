@@ -1,0 +1,81 @@
+# The phone gateway
+
+A LAN HTTPS listener in the main process (`gateway/`) that paired phones use to reach a small
+allow-list of the services' routes. It is the launcher's one HTTP surface: nothing but a phone calls
+it, and it calls `database`, `backend` and `server` with the launch secret, never the other way round,
+so the service call graph stays acyclic. It is off until a phone is paired.
+
+## Lifecycle
+
+- Main creates it once the app is ready (`createGateway`, state in `<state root>/gateway`) and calls
+  `start()`, which listens only if a device is already paired. A failure is logged, never fails boot.
+- `openPairing()` issues the certificate if missing, starts the listener and returns
+  `{ code, expiresAt, port, fingerprint, addresses }` for the QR. A new call replaces an open pairing.
+- The listener runs while a pairing is open or a device is paired. When the last device is revoked
+  and no pairing is open (expired, used, or closed by wrong codes) it closes, destroying its sockets.
+- `stop()` is synchronous and runs on `will-quit` and `process.on('exit')`, which the signal and
+  uncaught-exception paths reach through `process.exit`.
+- Binds `0.0.0.0`. The first listen takes an ephemeral port and saves it; later listens reuse it. If
+  the saved port is busy, it takes a new one and saves that, and phones pair again.
+
+## Pairing and auth
+
+- Code: 32 random bytes, base64url, valid 5 minutes, one use. Five wrong codes close the pairing.
+- `POST /pair` `{ code, name }` (≤ 1 KiB JSON; `name` trimmed, ≤ 60 chars, default `Phone`) →
+  `200 { deviceId, token }`. The token is 32 random bytes hex, stored only as its sha256.
+- Every other route needs `Authorization: Bearer <token>`. Codes and hashes compare in constant time.
+- `GET /gateway/hello` → `{ version }`.
+- Nothing logs the secret, a token or a code.
+
+## Certificate
+
+Self-signed EC P-256, `CN=FastStudy`, valid from a day ago for ten years, hand-built as DER in
+`cert.js` (Node signs but cannot issue a certificate, and the gateway takes no dependency). No SAN:
+the phone reaches it by IP and pins the SHA-256 fingerprint from the QR instead of a hostname.
+
+## Routes
+
+A gateway path is a service prefix plus the service's own path; anything not listed is refused.
+
+| Prefix        | Allowed                                                                              |
+| ------------- | ------------------------------------------------------------------------------------ |
+| `/database`   | `GET /health`, `GET /tree`, `GET /events` (SSE), `GET /courses/{c}/lectures/{l}/summary`, `…/figures`, `…/figures/{name}` |
+| `/backend`    | `GET /status`, `POST /courses/{c}/lectures/{l}/pipeline`                             |
+| `/downloader` | `POST /download-url` (body ≤ 16 KiB), `GET /events` (SSE) — forwarded to `server`    |
+
+- Lecture routes take no query or exactly `kind=recitation`; the rest take none (so `?picker=1` is refused).
+- `{c}`, `{l}`, `{name}` are refused when they hold a raw character outside RFC 3986's path set
+  (a raw `#` would cut the path the service routes on), fail to decode, or decode to empty, `.`, `..`, or
+  anything holding `/`, `\` or NUL — the services decode `%2F` before routing. `{name}` must match
+  `^fig\d+\.(pdf|png|jpe?g|gif)$`. The original encoded path is what is forwarded.
+- Request headers forwarded: `content-type`, `accept`, `last-event-id`, plus `X-FastStudy-Secret`;
+  never `Authorization`. Response: status, `content-type`, `content-length`, `cache-control`.
+- Bodies stream, so SSE flows; a phone that hangs up aborts the upstream call.
+
+## Revoke and `lastSeen`
+
+`revoke(id)` removes the device and destroys its in-flight calls and open streams. `lastSeen`
+updates in memory on every request and is written only when the stored value is ≥ 60 s old.
+
+## State files (`<state root>/gateway/`)
+
+| File           | Holds                                                                          |
+| -------------- | ------------------------------------------------------------------------------ |
+| `devices.json` | `{ port, devices: [{ id, name, tokenHash, pairedAt, lastSeen }] }`, temp + rename |
+| `key.pem`      | The private key, mode `0600`                                                   |
+| `cert.pem`     | The certificate                                                                |
+
+## Failures
+
+`{ error, code, params }`, `params` `{}` unless noted.
+
+| Status | `code`                         | When                                                       |
+| ------ | ------------------------------ | ---------------------------------------------------------- |
+| 400    | `gateway_bad_request`          | `/pair` body not JSON `{code, name}`, or the name too long |
+| 401    | `gateway_unauthorized`         | Missing or unknown token                                   |
+| 403    | `gateway_pairing_closed`       | No pairing open: none, expired, used, or attempts used up  |
+| 403    | `gateway_pairing_code_invalid` | Wrong code                                                 |
+| 404    | `gateway_route_refused`        | Not on the allow-list                                      |
+| 413    | `gateway_body_too_large`       | Body over its limit                                        |
+| 502    | `gateway_upstream_failed`      | The service did not answer; `{service}`                    |
+| 503    | `gateway_service_unavailable`  | The service is not running; `{service}`                    |

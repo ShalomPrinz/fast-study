@@ -28,6 +28,7 @@ const {
   restartToUpdate,
 } = require('./updater');
 const { exitKind, reapChildren, signalChildren } = require('./teardown');
+const { createGateway } = require('./gateway');
 const windowState = require('./windowState');
 const { bundlePath } = require('./macUpdate');
 const { offerMove } = require('./macMove');
@@ -110,6 +111,8 @@ let failBoot = null;
 // The children that died on their own since the last successful boot, for a page that loads after it.
 const stopped = new Set();
 let serviceUrls = {};
+// The phones' LAN gateway (docs/GATEWAY.md); created once the app is ready, listening only once paired.
+let gateway = null;
 // The main-process SDK, loaded only when a DSN is set; null otherwise, and everything here no-ops.
 let sentry = null;
 
@@ -913,6 +916,7 @@ if (!app.requestSingleInstanceLock()) {
   // Synchronous on Windows (`taskkill /F`), so `quit` — and a pending update install — still follows
   // the kill (docs/UPDATES.md); POSIX holds the quit until the reap is done, then quits again.
   app.on('will-quit', (event) => {
+    gateway?.stop();
     const done = stopChildren();
     if (!reaping.size) return;
     event.preventDefault();
@@ -920,6 +924,7 @@ if (!app.requestSingleInstanceLock()) {
   });
   // The paths that skip `will-quit`; an orphaned service would keep writing DATA_ROOT (docs/BOOT.md).
   process.on('exit', killChildren);
+  process.on('exit', () => gateway?.stop());
   // A signal or a crash exits without `close`, so the size is saved from the last snapshot here too.
   process.on('exit', () => lastWindowState && windowState.save(lastWindowState));
   for (const signal of ['SIGINT', 'SIGTERM']) {
@@ -948,6 +953,14 @@ if (!app.requestSingleInstanceLock()) {
     log('main', `startup checks in ${took.toFixed(2)}ms — ${JSON.stringify(checks)}`);
     log('main', `error reports ${reportsOn() ? 'on' : 'off'} at launch`);
     prepareExtension();
+    gateway = createGateway({
+      dir: path.join(STATE_DIR, 'gateway'),
+      secret: SECRET,
+      urls: () => serviceUrls,
+      version: app.getVersion(),
+      log: (line) => log('gateway', line),
+    });
+    gateway.start();
     createWindow(checks);
     // The frontend loads only once all four are healthy: it builds its service clients at module
     // scope, against URLs that do not exist until then.

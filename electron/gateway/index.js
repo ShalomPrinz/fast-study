@@ -1,0 +1,255 @@
+const crypto = require('node:crypto');
+const http = require('node:http');
+const https = require('node:https');
+const os = require('node:os');
+const { ensureCert, fingerprint } = require('./cert');
+const { openDevices } = require('./devices');
+const { matchRoute } = require('./routes');
+
+// The LAN gateway paired phones reach the services through (docs/GATEWAY.md). Listening only while
+// a pairing is open or a device is paired; it never logs a secret, token or code.
+const PAIRING_MS = 5 * 60_000;
+const PAIRING_ATTEMPTS = 5;
+const PAIR_BODY_LIMIT = 1024;
+const PROXY_BODY_LIMIT = 16 * 1024;
+const NAME_LIMIT = 60;
+const REQUEST_HEADERS = ['content-type', 'accept', 'last-event-id'];
+const RESPONSE_HEADERS = ['content-type', 'content-length', 'cache-control'];
+
+function send(res, status, body) {
+  const text = JSON.stringify(body);
+  res.writeHead(status, { 'content-type': 'application/json', 'content-length': Buffer.byteLength(text) });
+  res.end(text);
+}
+
+/** The request body, or null once it passes `limit` (the request is then left unread). */
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    if (Number(req.headers['content-length']) > limit) return resolve(null);
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        req.removeAllListeners('data');
+        resolve(null);
+      } else chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+function tooLarge(res) {
+  res.setHeader('connection', 'close');
+  send(res, 413, { error: 'request body too large', code: 'gateway_body_too_large', params: {} });
+}
+
+const addresses = () =>
+  Object.values(os.networkInterfaces())
+    .flat()
+    .filter((a) => (a.family === 'IPv4' || a.family === 4) && !a.internal)
+    .map((a) => a.address);
+
+function createGateway({ dir, secret, urls, version, log }) {
+  const devices = openDevices(dir, log);
+  let server = null;
+  let listening = null;
+  let certPem = null;
+  let pairing = null; // { code: Buffer, expiresAt, attempts, timer }
+  // Per device, the responses still open — revoking a device ends its in-flight calls and streams.
+  const live = new Map();
+
+  function closePairing() {
+    if (pairing) clearTimeout(pairing.timer);
+    pairing = null;
+  }
+
+  /** Listen if anything needs the gateway and nothing listens yet; resolves to the port. */
+  function listen() {
+    listening ??= new Promise((resolve, reject) => {
+      const { key, cert } = ensureCert(dir, log);
+      certPem = cert;
+      const candidate = https.createServer({ key, cert }, (req, res) =>
+        handle(req, res).catch((error) => {
+          log(`request failed: ${error.message}`);
+          res.destroy();
+        }),
+      );
+      const bind = (port) => {
+        candidate.once('error', (error) => {
+          if (error.code === 'EADDRINUSE' && port !== 0) {
+            log(`port ${port} busy, taking a new one; phones must pair again`);
+            return bind(0);
+          }
+          reject(error);
+        });
+        candidate.listen(port, '0.0.0.0', () => {
+          server = candidate;
+          candidate.removeAllListeners('error');
+          candidate.on('error', (error) => log(`listener error: ${error.message}`));
+          const actual = candidate.address().port;
+          if (actual !== devices.port) devices.setPort(actual);
+          log(`listening on port ${actual}`);
+          resolve(actual);
+        });
+      };
+      bind(devices.port ?? 0);
+    }).catch((error) => {
+      listening = null; // a failed listen (or certificate write) may be retried
+      throw error;
+    });
+    return listening;
+  }
+
+  /** Close the listener, every open connection with it, once no pairing and no device remain. */
+  function closeIfUnused() {
+    if (pairing || devices.count() || !server) return;
+    server.close();
+    server.closeAllConnections();
+    server = null;
+    listening = null;
+    log('stopped: no pairing open and no device paired');
+  }
+
+  async function pair(req, res) {
+    const body = await readBody(req, PAIR_BODY_LIMIT);
+    if (body === null) return tooLarge(res);
+    let input;
+    try {
+      input = JSON.parse(body.toString('utf8'));
+    } catch {
+      input = null;
+    }
+    const name = typeof input?.name === 'string' ? input.name.trim() : input?.name === undefined ? '' : null;
+    if (typeof input?.code !== 'string' || name === null || name.length > NAME_LIMIT) {
+      return send(res, 400, { error: 'body must be JSON {code, name}', code: 'gateway_bad_request', params: {} });
+    }
+    if (!pairing || Date.now() >= pairing.expiresAt) {
+      closePairing();
+      res.once('finish', closeIfUnused);
+      return send(res, 403, { error: 'no pairing is open', code: 'gateway_pairing_closed', params: {} });
+    }
+    const given = Buffer.from(input.code);
+    if (given.length !== pairing.code.length || !crypto.timingSafeEqual(given, pairing.code)) {
+      if (++pairing.attempts >= PAIRING_ATTEMPTS) {
+        log('pairing closed after too many wrong codes');
+        closePairing();
+        res.once('finish', closeIfUnused);
+      }
+      return send(res, 403, { error: 'wrong pairing code', code: 'gateway_pairing_code_invalid', params: {} });
+    }
+    closePairing();
+    const paired = devices.add(name || 'Phone');
+    log(`paired device ${paired.deviceId}`);
+    send(res, 200, paired);
+  }
+
+  function proxy(req, res, route) {
+    const base = urls()[route.key];
+    if (!base) {
+      return send(res, 503, { error: `${route.key} is not running`, code: 'gateway_service_unavailable', params: { service: route.key } });
+    }
+    const headers = { 'x-faststudy-secret': secret };
+    for (const name of REQUEST_HEADERS) if (req.headers[name] !== undefined) headers[name] = req.headers[name];
+    const forward = (body) => {
+      if (body) headers['content-length'] = body.length;
+      const target = new URL(base);
+      const upstream = http.request(
+        // Unpooled: a revoked or hung-up phone destroys this socket, never one another call reuses.
+        { hostname: target.hostname, port: target.port, method: req.method, path: route.path, headers, agent: false },
+        (answer) => {
+          const copied = {};
+          for (const name of RESPONSE_HEADERS) if (answer.headers[name] !== undefined) copied[name] = answer.headers[name];
+          res.writeHead(answer.statusCode, copied);
+          res.flushHeaders(); // an SSE stream's headers must reach the phone before its first event
+          answer.pipe(res);
+          // A peer that dies mid-stream never ends the pipe; close the phone's side so its SSE reconnects.
+          answer.on('close', () => answer.complete || res.destroy());
+        },
+      );
+      upstream.on('error', (error) => {
+        if (res.destroyed) return;
+        if (res.headersSent) return res.destroy();
+        log(`${route.key} ${req.method} failed: ${error.message}`);
+        send(res, 502, { error: `${route.key} did not answer`, code: 'gateway_upstream_failed', params: { service: route.key } });
+      });
+      // The phone hung up, or was revoked: stop the upstream call or SSE stream with it.
+      res.on('close', () => upstream.destroy());
+      upstream.end(body);
+    };
+    if (req.method !== 'POST') return forward(null);
+    return readBody(req, PROXY_BODY_LIMIT).then((body) => (body === null ? tooLarge(res) : forward(body)));
+  }
+
+  async function handle(req, res) {
+    if (req.method === 'POST' && req.url === '/pair') return pair(req, res);
+    const auth = req.headers.authorization ?? '';
+    const device = auth.startsWith('Bearer ') ? devices.authenticate(auth.slice(7)) : null;
+    if (!device) return send(res, 401, { error: 'missing or unknown token', code: 'gateway_unauthorized', params: {} });
+    devices.touch(device);
+    if (!live.has(device.id)) live.set(device.id, new Set());
+    live.get(device.id).add(res);
+    res.on('close', () => live.get(device.id)?.delete(res));
+    if (req.method === 'GET' && req.url === '/gateway/hello') return send(res, 200, { version });
+    const route = matchRoute(req.method, req.url);
+    if (!route) return send(res, 404, { error: 'route not allowed', code: 'gateway_route_refused', params: {} });
+    return proxy(req, res, route);
+  }
+
+  return {
+    /** Listen when a device is already paired; a failure is logged, never thrown into boot. */
+    async start() {
+      if (!devices.count()) return;
+      try {
+        await listen();
+      } catch (error) {
+        log(`could not start: ${error.message}`);
+      }
+    },
+
+    /** Open a pairing, replacing any open one, and listen for it. */
+    async openPairing() {
+      closePairing();
+      const code = crypto.randomBytes(32).toString('base64url');
+      const expiresAt = Date.now() + PAIRING_MS;
+      const timer = setTimeout(() => {
+        closePairing();
+        closeIfUnused();
+      }, PAIRING_MS).unref();
+      pairing = { code: Buffer.from(code), expiresAt, attempts: 0, timer };
+      try {
+        const port = await listen();
+        log('pairing opened');
+        return { code, expiresAt, port, fingerprint: fingerprint(certPem), addresses: addresses() };
+      } catch (error) {
+        closePairing();
+        throw error;
+      }
+    },
+
+    devices: () => devices.list(),
+
+    /** Forget a device and end its open calls; true when it was paired. */
+    revoke(id) {
+      if (!devices.remove(id)) return false;
+      for (const res of live.get(id) ?? []) res.destroy();
+      live.delete(id);
+      log(`revoked device ${id}`);
+      closeIfUnused();
+      return true;
+    },
+
+    /** Close the listener and every connection; synchronous, so every quit path can call it. */
+    stop() {
+      closePairing();
+      if (!server) return;
+      server.close();
+      server.closeAllConnections();
+      server = null;
+      listening = null;
+    },
+  };
+}
+
+module.exports = { createGateway };

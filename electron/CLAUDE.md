@@ -4,9 +4,9 @@
 
 The desktop shell: one Electron main process that opens a window on its launch screen, starts the
 four services, waits for them to be healthy, and navigates that window to the built frontend. It
-holds no product logic — no pipeline, no paths, no HTTP surface of its own. What it owns is the launch: the per-launch secret, the spawn
-order, the port handshake, the settings store the children's environment comes from, and killing
-everything on quit.
+holds no product logic — no pipeline, no paths, and no HTTP surface of its own but the phone gateway.
+What it owns is the launch: the per-launch secret, the spawn order, the port handshake, the settings
+store the children's environment comes from, and killing everything on quit.
 
 | File          | Owns                                                                            |
 | ------------- | ------------------------------------------------------------------------------- |
@@ -27,6 +27,10 @@ everything on quit.
 | `windowState.js` | The window's size and maximized flag across launches — `window-state.json` under `userData` |
 | `dataFiles.js` | Resolving a data-file target to its path through `database/`, Windows' Open with, and reveal in the file manager |
 | `checks.js`   | The startup checks — the machine-level facts the app degrades on                |
+| `gateway/index.js` | The phone gateway — pairing, auth, the listener's lifecycle, the proxy     |
+| `gateway/routes.js` | The gateway's allow-list and path-segment checks (pure, tested)           |
+| `gateway/devices.js` | `devices.json` — the saved port, paired devices, token hashes             |
+| `gateway/cert.js` | The gateway's self-signed certificate, hand-built as DER                     |
 | `preload.js`  | `window.faststudy` — URLs, secret, settings backing, checks, default data root, error reports, packaged, platform, updates, services (stopped, restart), open, folder picker, file path, extension |
 | `boot.html`   | The launch screen — what is on screen while the four children start             |
 | `boot.js`     | Its renderer: the snapshot, the pushes, Try again and Quit                      |
@@ -37,6 +41,7 @@ everything on quit.
 | [RENDERER.md](docs/RENDERER.md)    | `app://bundle`, `window.faststudy`, open, folder picker, file path, Sentry, checks, settings store |
 | [UPDATES.md](docs/UPDATES.md)      | How a packaged app updates itself                                        |
 | [EXTENSION.md](docs/EXTENSION.md)  | The extension copy, `bridge.json`, the `com.faststudy.bridge` host and its registration |
+| [GATEWAY.md](docs/GATEWAY.md)      | The phone gateway: pairing, auth, certificate, allow-list, lifecycle, state, codes |
 
 ## Run
 
@@ -82,7 +87,7 @@ failure.
 **The pure logic has a test suite** — `npm --prefix electron test`, `node --test` with no dependency,
 covering `resolveWithin`'s path containment, the store's tables and refusal rules, the error-reports
 switch's env and its push to each service's `/config` (against local HTTP stubs), the window size's clamp and fallback, and the teardown's
-SIGTERM→SIGKILL escalation against real `sh` process groups and its expected-exit rule, and the native host driven over framed stdin/stdout with its registration and the extension copy, and the macOS update's sha512 check and its swap helper run under real `sh`, and the pending update's launch decision and tree digest, and the key handoff's framing, pipe and delete loop, and the macOS move's decisions behind faked dialog, copy and folders. It runs under plain `node` with no display: `tests/stubElectron.js` puts a fake
+SIGTERM→SIGKILL escalation against real `sh` process groups and its expected-exit rule, and the native host driven over framed stdin/stdout with its registration and the extension copy, and the macOS update's sha512 check and its swap helper run under real `sh`, and the pending update's launch decision and tree digest, and the key handoff's framing, pipe and delete loop, and the macOS move's decisions behind faked dialog, copy and folders, and the phone gateway over real HTTPS against local stub services (pairing, auth, allow-list, SSE, revoke, the hand-built certificate). It runs under plain `node` with no display: `tests/stubElectron.js` puts a fake
 `electron` in the module cache before the module under test is required, which is also how the
 unavailable-keystore and failed-decrypt paths are reached. Nothing that spawns a service is in it.
 
@@ -99,6 +104,9 @@ Electron's own default. `eslint.config.js` gives `electron/**/*.js` its own
 
 - **No product logic.** A rule about courses, lectures, paths or the pipeline belongs in the service
   that owns it. Main is a launcher and a window.
+- **No HTTP surface but the phone gateway.** `gateway/` is the one listener, off until a phone is
+  paired, and only phones call it; it forwards an allow-list to the services and adds no route of its
+  own beyond pairing ([`docs/GATEWAY.md`](docs/GATEWAY.md)).
 - **No second writer of the on-disk layout.** Main never touches `DATA_ROOT`; the services reach
   disk through `database/`, and main only passes the root down as an env var.
 - **No spelling of its own for the launch contract.** `FASTSTUDY_PORT`, `FASTSTUDY_SECRET`, `FASTSTUDY_LIFELINE` (POSIX only: Windows' kill-on-close job already reaps children),
@@ -143,10 +151,10 @@ the `build` block in `package.json`.
   binaries and the LaTeX cache ship as `extraResources` from `delivery/stage/`
   ([`RELEASE.md`](../delivery/docs/RELEASE.md#staging)), in exactly the tree
   [`docs/BOOT.md`](docs/BOOT.md#dev-and-packaged-spawns) lists, under `process.resourcesPath`.
-- **`files` is globbed — `*.js`, `*.html`, `package.json` — never a hand-listed set.** A source file
+- **`files` is globbed — `*.js`, `gateway/*.js`, `*.html`, `package.json` — never a hand-listed set.** A source file
   missing from that list is simply absent from the asar, and the only symptom is `Cannot find
   module` on the first launch of a packaged build: dev and lint both stay green, and WSL cannot
-  produce the failure. The globs match every top-level source file and nothing else — `node_modules`
+  produce the failure. `*.js` matches top-level files only, so a source folder needs its own glob, as `gateway/` has. The globs match every top-level source file, `gateway/`'s, and nothing else — `node_modules`
   electron-builder force-excludes and collects separately from `dependencies`, `dist/` is the
   output directory, and `assets/`, `docs/`, `tests/` and `package-lock.json` match neither. The trade
   is that a top-level `.js` added here that is _not_ meant to ship would ship. The `file:` dep
