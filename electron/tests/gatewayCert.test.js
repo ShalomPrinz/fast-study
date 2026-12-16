@@ -20,7 +20,10 @@ test('the hand-built certificate parses, is self-signed and spans ten years', ()
     assert.ok(x509.checkPrivateKey(crypto.createPrivateKey(key)));
     assert.ok(new Date(x509.validFrom) < new Date());
     assert.ok(new Date(x509.validTo).getUTCFullYear() >= new Date().getUTCFullYear() + 10);
-    assert.deepEqual(ensureCert(dir, () => {}), { key, cert }); // kept, not reissued
+    assert.deepEqual(
+      ensureCert(dir, () => {}),
+      { key, cert },
+    ); // kept, not reissued
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -39,10 +42,15 @@ test('a TLS handshake pinned to the pairing fingerprint succeeds', async () => {
         port: pairing.port,
         ca: cert,
         checkServerIdentity: (_host, presented) =>
-          presented.fingerprint256 === pairing.fingerprint ? undefined : new Error('fingerprint mismatch'),
+          presented.fingerprint256 === pairing.fingerprint
+            ? undefined
+            : new Error('fingerprint mismatch'),
       });
       socket.on('secureConnect', () => {
-        resolve({ authorized: socket.authorized, fingerprint: socket.getPeerCertificate().fingerprint256 });
+        resolve({
+          authorized: socket.authorized,
+          fingerprint: socket.getPeerCertificate().fingerprint256,
+        });
         socket.destroy();
       });
       socket.on('error', reject);

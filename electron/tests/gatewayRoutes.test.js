@@ -8,7 +8,10 @@ const LECTURE = '/courses/Calc%201/lectures/L1';
 test('allowed routes map to their service and keep the encoded path', () => {
   assert.deepEqual(matchRoute('GET', '/database/health'), { key: 'database', path: '/health' });
   assert.deepEqual(matchRoute('GET', '/database/tree'), { key: 'database', path: '/tree' });
-  assert.deepEqual(matchRoute('GET', `/database${LECTURE}/summary`), { key: 'database', path: `${LECTURE}/summary` });
+  assert.deepEqual(matchRoute('GET', `/database${LECTURE}/summary`), {
+    key: 'database',
+    path: `${LECTURE}/summary`,
+  });
   assert.deepEqual(matchRoute('GET', `/database${LECTURE}/figures?kind=recitation`), {
     key: 'database',
     path: `${LECTURE}/figures?kind=recitation`,
@@ -19,8 +22,14 @@ test('allowed routes map to their service and keep the encoded path', () => {
   assert.ok(matchRoute('GET', '/database/events'));
   assert.deepEqual(matchRoute('GET', '/backend/status'), { key: 'backend', path: '/status' });
   assert.ok(matchRoute('POST', `/backend${LECTURE}/pipeline`));
-  assert.deepEqual(matchRoute('POST', '/downloader/download-url'), { key: 'downloadServer', path: '/download-url' });
-  assert.deepEqual(matchRoute('GET', '/downloader/events'), { key: 'downloadServer', path: '/events' });
+  assert.deepEqual(matchRoute('POST', '/downloader/download-url'), {
+    key: 'downloadServer',
+    path: '/download-url',
+  });
+  assert.deepEqual(matchRoute('GET', '/downloader/events'), {
+    key: 'downloadServer',
+    path: '/events',
+  });
 });
 
 test('a listed path under the wrong method is refused', () => {
@@ -47,7 +56,19 @@ test('unlisted paths and prefixes are refused', () => {
 });
 
 test('segments that decode to a separator, a dot segment or nothing are refused', () => {
-  for (const c of ['a%2Fb', 'a%5Cb', '..', '%2e%2e', '.', '%00', '%E0%A4%A', '', 'C#x', 'a"b', 'א']) {
+  for (const c of [
+    'a%2Fb',
+    'a%5Cb',
+    '..',
+    '%2e%2e',
+    '.',
+    '%00',
+    '%E0%A4%A',
+    '',
+    'C#x',
+    'a"b',
+    'א',
+  ]) {
     assert.equal(matchRoute('GET', `/database/courses/${c}/lectures/L1/summary`), null, c);
   }
 });

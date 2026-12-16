@@ -30,7 +30,13 @@ afterEach(async () => {
 });
 
 function gateway(urls = {}) {
-  const gw = createGateway({ dir, secret: SECRET, urls: () => urls, version: '9.9.9', log: (l) => lines.push(l) });
+  const gw = createGateway({
+    dir,
+    secret: SECRET,
+    urls: () => urls,
+    version: '9.9.9',
+    log: (l) => lines.push(l),
+  });
   gateways.push(gw);
   return gw;
 }
@@ -47,7 +53,11 @@ async function upstream(handler) {
     req.on('end', () => {
       entry.body = body;
       if (handler) return handler(req, res);
-      res.writeHead(200, { 'content-type': 'application/json', 'x-extra': '1', 'set-cookie': 'a=b' });
+      res.writeHead(200, {
+        'content-type': 'application/json',
+        'x-extra': '1',
+        'set-cookie': 'a=b',
+      });
       res.end('{"ok":true}');
     });
   });
@@ -59,16 +69,18 @@ async function upstream(handler) {
 const certPem = () => fs.readFileSync(path.join(dir, 'cert.pem'), 'utf8');
 
 function open(port, { method = 'GET', url, token, body, headers = {} }) {
-  return https.request({
-    host: '127.0.0.1',
-    port,
-    method,
-    path: url,
-    agent: false,
-    ca: certPem(),
-    checkServerIdentity: () => undefined, // the phone pins the fingerprint; there is no host name
-    headers: { ...headers, ...(token && { authorization: `Bearer ${token}` }) },
-  }).end(body);
+  return https
+    .request({
+      host: '127.0.0.1',
+      port,
+      method,
+      path: url,
+      agent: false,
+      ca: certPem(),
+      checkServerIdentity: () => undefined, // the phone pins the fingerprint; there is no host name
+      headers: { ...headers, ...(token && { authorization: `Bearer ${token}` }) },
+    })
+    .end(body);
 }
 
 function call(port, options) {
@@ -91,17 +103,26 @@ function call(port, options) {
   });
 }
 
-const json = (value) => ({ body: JSON.stringify(value), headers: { 'content-type': 'application/json' } });
+const json = (value) => ({
+  body: JSON.stringify(value),
+  headers: { 'content-type': 'application/json' },
+});
 
 async function pair(gw, name = 'Pixel') {
   const pairing = await gw.openPairing();
-  const res = await call(pairing.port, { method: 'POST', url: '/pair', ...json({ code: pairing.code, name }) });
+  const res = await call(pairing.port, {
+    method: 'POST',
+    url: '/pair',
+    ...json({ code: pairing.code, name }),
+  });
   assert.equal(res.status, 200);
   return { port: pairing.port, pairing, ...res.json };
 }
 
 const refused = (port) =>
-  assert.rejects(call(port, { url: '/gateway/hello' }), (e) => ['ECONNREFUSED', 'ECONNRESET'].includes(e.code));
+  assert.rejects(call(port, { url: '/gateway/hello' }), (e) =>
+    ['ECONNREFUSED', 'ECONNRESET'].includes(e.code),
+  );
 
 test('nothing listens until a pairing is opened', async () => {
   const gw = gateway();
@@ -129,7 +150,8 @@ test('pairing trades the code once for a token, stored only as a hash', async ()
   assert.ok(!saved.includes(token));
   assert.ok(saved.includes(crypto.createHash('sha256').update(token).digest('hex')));
   assert.equal(JSON.parse(saved).port, port);
-  for (const l of lines) for (const secret of [SECRET, token, pairing.code]) assert.ok(!l.includes(secret), l);
+  for (const l of lines)
+    for (const secret of [SECRET, token, pairing.code]) assert.ok(!l.includes(secret), l);
 });
 
 test('a name defaults to Phone; a bad body or name is refused before the code is tried', async () => {
@@ -137,7 +159,10 @@ test('a name defaults to Phone; a bad body or name is refused before the code is
   const pairing = await gw.openPairing();
   const post = (options) => call(pairing.port, { method: 'POST', url: '/pair', ...options });
   assert.equal((await post({ body: '{nope' })).json.code, 'gateway_bad_request');
-  assert.equal((await post(json({ code: pairing.code, name: 'x'.repeat(61) }))).json.code, 'gateway_bad_request');
+  assert.equal(
+    (await post(json({ code: pairing.code, name: 'x'.repeat(61) }))).json.code,
+    'gateway_bad_request',
+  );
   assert.equal((await post(json({ code: pairing.code, name: 7 }))).status, 400);
   assert.equal((await post(json({ code: pairing.code, name: 'x'.repeat(2000) }))).status, 413);
   const ok = await post(json({ code: pairing.code }));
@@ -160,7 +185,11 @@ test('five wrong codes close the pairing, and with no device the listener', asyn
   await refused(port);
   pairing = await gw.openPairing();
   for (let i = 0; i < 5; i++) {
-    await call(pairing.port, { method: 'POST', url: '/pair', ...json({ code: pairing.code.slice(1) + 'x' }) });
+    await call(pairing.port, {
+      method: 'POST',
+      url: '/pair',
+      ...json({ code: pairing.code.slice(1) + 'x' }),
+    });
   }
   await refused(pairing.port);
 });
@@ -182,9 +211,16 @@ test('every route but /pair needs a paired device token', async () => {
   for (const t of [undefined, 'f'.repeat(64), `${token}0`]) {
     const res = await call(port, { url: '/gateway/hello', token: t });
     assert.equal(res.status, 401);
-    assert.deepEqual(res.json, { error: 'missing or unknown token', code: 'gateway_unauthorized', params: {} });
+    assert.deepEqual(res.json, {
+      error: 'missing or unknown token',
+      code: 'gateway_unauthorized',
+      params: {},
+    });
   }
-  assert.equal((await call(port, { url: '/database/tree', headers: { authorization: token } })).status, 401);
+  assert.equal(
+    (await call(port, { url: '/database/tree', headers: { authorization: token } })).status,
+    401,
+  );
   const hello = await call(port, { url: '/gateway/hello', token });
   assert.deepEqual([hello.status, hello.json], [200, { version: '9.9.9' }]);
 });
@@ -195,7 +231,11 @@ test('allowed routes reach the service with the secret; the rest are refused', a
   const gw = gateway({ database: db.url, downloadServer: dl.url });
   const { port, token } = await pair(gw);
 
-  const tree = await call(port, { url: '/database/tree', token, headers: { accept: 'application/json', cookie: 'x' } });
+  const tree = await call(port, {
+    url: '/database/tree',
+    token,
+    headers: { accept: 'application/json', cookie: 'x' },
+  });
   assert.deepEqual([tree.status, tree.json], [200, { ok: true }]);
   assert.equal(tree.headers['x-extra'], undefined);
   assert.equal(tree.headers['set-cookie'], undefined);
@@ -210,10 +250,23 @@ test('allowed routes reach the service with the secret; the rest are refused', a
   assert.equal((await call(port, { url: `/database${summary}`, token })).status, 200);
   assert.equal(db.seen[1].url, summary);
 
-  const sent = await call(port, { method: 'POST', url: '/downloader/download-url', token, ...json({ url: 'https://x' }) });
+  const sent = await call(port, {
+    method: 'POST',
+    url: '/downloader/download-url',
+    token,
+    ...json({ url: 'https://x' }),
+  });
   assert.equal(sent.status, 200);
-  assert.deepEqual([dl.seen[0].body, dl.seen[0].headers['content-type']], ['{"url":"https://x"}', 'application/json']);
-  const big = await call(port, { method: 'POST', url: '/downloader/download-url', token, body: 'x'.repeat(17_000) });
+  assert.deepEqual(
+    [dl.seen[0].body, dl.seen[0].headers['content-type']],
+    ['{"url":"https://x"}', 'application/json'],
+  );
+  const big = await call(port, {
+    method: 'POST',
+    url: '/downloader/download-url',
+    token,
+    body: 'x'.repeat(17_000),
+  });
   assert.equal(big.json.code, 'gateway_body_too_large');
 
   for (const [method, url] of [
@@ -230,7 +283,10 @@ test('allowed routes reach the service with the secret; the rest are refused', a
   assert.equal(dl.seen.length, 1);
 
   const down = await call(port, { url: '/backend/status', token });
-  assert.deepEqual([down.status, down.json.code, down.json.params], [503, 'gateway_service_unavailable', { service: 'backend' }]);
+  assert.deepEqual(
+    [down.status, down.json.code, down.json.params],
+    [503, 'gateway_service_unavailable', { service: 'backend' }],
+  );
 });
 
 test('an unreachable service answers 502', async () => {
@@ -253,7 +309,11 @@ const sse = () =>
 
 function stream(port, token, url) {
   return new Promise((resolve, reject) => {
-    const req = open(port, { url, token, headers: { accept: 'text/event-stream', 'last-event-id': '4' } });
+    const req = open(port, {
+      url,
+      token,
+      headers: { accept: 'text/event-stream', 'last-event-id': '4' },
+    });
     req.on('error', reject);
     req.on('response', (res) => {
       res.once('data', (chunk) => resolve({ req, res, first: String(chunk) }));
@@ -280,7 +340,7 @@ test('SSE flows through, and a phone hanging up ends the upstream stream', async
   await until(() => db.seen[0].closed);
 });
 
-test('a peer dying mid-stream closes the phone\'s stream', { timeout: 5000 }, async () => {
+test("a peer dying mid-stream closes the phone's stream", { timeout: 5000 }, async () => {
   let held;
   const db = await upstream((req, res) => {
     res.writeHead(200, { 'content-type': 'text/event-stream' });
@@ -295,7 +355,7 @@ test('a peer dying mid-stream closes the phone\'s stream', { timeout: 5000 }, as
   await ended;
 });
 
-test('revoking ends the device\'s streams and token; the last revoke stops the listener', async () => {
+test("revoking ends the device's streams and token; the last revoke stops the listener", async () => {
   const db = await sse();
   const gw = gateway({ database: db.url });
   const a = await pair(gw, 'A');
@@ -341,7 +401,8 @@ test('a restart reuses the saved port, and takes a new one when it is busy', asy
 test('lastSeen is kept in memory and written at most once a minute', async () => {
   const gw = gateway();
   const { port, token, deviceId } = await pair(gw);
-  const stored = () => JSON.parse(fs.readFileSync(path.join(dir, 'devices.json'), 'utf8')).devices[0].lastSeen;
+  const stored = () =>
+    JSON.parse(fs.readFileSync(path.join(dir, 'devices.json'), 'utf8')).devices[0].lastSeen;
   const before = stored();
   mock.timers.enable({ apis: ['Date'], now: Date.now() + 1000 });
   await call(port, { url: '/gateway/hello', token });

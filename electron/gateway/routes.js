@@ -10,7 +10,12 @@ const ROUTES = [
   { method: 'GET', service: 'database', segments: ['tree'] },
   { method: 'GET', service: 'database', segments: [...LECTURE, 'summary'], lecture: true },
   { method: 'GET', service: 'database', segments: [...LECTURE, 'figures'], lecture: true },
-  { method: 'GET', service: 'database', segments: [...LECTURE, 'figures', '{name}'], lecture: true },
+  {
+    method: 'GET',
+    service: 'database',
+    segments: [...LECTURE, 'figures', '{name}'],
+    lecture: true,
+  },
   { method: 'GET', service: 'database', segments: ['events'] },
   { method: 'GET', service: 'backend', segments: ['status'] },
   { method: 'POST', service: 'backend', segments: [...LECTURE, 'pipeline'], lecture: true },

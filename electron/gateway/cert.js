@@ -12,7 +12,11 @@ function tlv(tag, ...parts) {
   const body = Buffer.concat(parts);
   const n = body.length;
   const len =
-    n < 0x80 ? Buffer.from([n]) : n < 0x100 ? Buffer.from([0x81, n]) : Buffer.from([0x82, n >> 8, n & 0xff]);
+    n < 0x80
+      ? Buffer.from([n])
+      : n < 0x100
+        ? Buffer.from([0x81, n])
+        : Buffer.from([0x82, n >> 8, n & 0xff]);
   return Buffer.concat([Buffer.from([tag]), len, body]);
 }
 
@@ -22,7 +26,14 @@ const oid = (hex) => tlv(0x06, Buffer.from(hex, 'hex'));
 /** UTCTime, `YYMMDDHHMMSSZ` — valid through 2049, past any validity this issues. */
 function utcTime(date) {
   const iso = date.toISOString(); // 2026-12-16T10:20:30.000Z
-  const text = iso.slice(2, 4) + iso.slice(5, 7) + iso.slice(8, 10) + iso.slice(11, 13) + iso.slice(14, 16) + iso.slice(17, 19) + 'Z';
+  const text =
+    iso.slice(2, 4) +
+    iso.slice(5, 7) +
+    iso.slice(8, 10) +
+    iso.slice(11, 13) +
+    iso.slice(14, 16) +
+    iso.slice(17, 19) +
+    'Z';
   return tlv(0x17, Buffer.from(text, 'ascii'));
 }
 
@@ -47,7 +58,10 @@ function issue() {
   );
   const signature = crypto.sign('sha256', tbs, privateKey);
   const der = seq(tbs, algorithm, tlv(0x03, Buffer.from([0]), signature));
-  const certPem = `-----BEGIN CERTIFICATE-----\n${der.toString('base64').match(/.{1,64}/g).join('\n')}\n-----END CERTIFICATE-----\n`;
+  const certPem = `-----BEGIN CERTIFICATE-----\n${der
+    .toString('base64')
+    .match(/.{1,64}/g)
+    .join('\n')}\n-----END CERTIFICATE-----\n`;
   return { keyPem: privateKey.export({ type: 'pkcs8', format: 'pem' }), certPem };
 }
 

@@ -18,7 +18,10 @@ const RESPONSE_HEADERS = ['content-type', 'content-length', 'cache-control'];
 
 function send(res, status, body) {
   const text = JSON.stringify(body);
-  res.writeHead(status, { 'content-type': 'application/json', 'content-length': Buffer.byteLength(text) });
+  res.writeHead(status, {
+    'content-type': 'application/json',
+    'content-length': Buffer.byteLength(text),
+  });
   res.end(text);
 }
 
@@ -121,14 +124,23 @@ function createGateway({ dir, secret, urls, version, log }) {
     } catch {
       input = null;
     }
-    const name = typeof input?.name === 'string' ? input.name.trim() : input?.name === undefined ? '' : null;
+    const name =
+      typeof input?.name === 'string' ? input.name.trim() : input?.name === undefined ? '' : null;
     if (typeof input?.code !== 'string' || name === null || name.length > NAME_LIMIT) {
-      return send(res, 400, { error: 'body must be JSON {code, name}', code: 'gateway_bad_request', params: {} });
+      return send(res, 400, {
+        error: 'body must be JSON {code, name}',
+        code: 'gateway_bad_request',
+        params: {},
+      });
     }
     if (!pairing || Date.now() >= pairing.expiresAt) {
       closePairing();
       res.once('finish', closeIfUnused);
-      return send(res, 403, { error: 'no pairing is open', code: 'gateway_pairing_closed', params: {} });
+      return send(res, 403, {
+        error: 'no pairing is open',
+        code: 'gateway_pairing_closed',
+        params: {},
+      });
     }
     const given = Buffer.from(input.code);
     if (given.length !== pairing.code.length || !crypto.timingSafeEqual(given, pairing.code)) {
@@ -137,7 +149,11 @@ function createGateway({ dir, secret, urls, version, log }) {
         closePairing();
         res.once('finish', closeIfUnused);
       }
-      return send(res, 403, { error: 'wrong pairing code', code: 'gateway_pairing_code_invalid', params: {} });
+      return send(res, 403, {
+        error: 'wrong pairing code',
+        code: 'gateway_pairing_code_invalid',
+        params: {},
+      });
     }
     closePairing();
     const paired = devices.add(name || 'Phone');
@@ -148,19 +164,32 @@ function createGateway({ dir, secret, urls, version, log }) {
   function proxy(req, res, route) {
     const base = urls()[route.key];
     if (!base) {
-      return send(res, 503, { error: `${route.key} is not running`, code: 'gateway_service_unavailable', params: { service: route.key } });
+      return send(res, 503, {
+        error: `${route.key} is not running`,
+        code: 'gateway_service_unavailable',
+        params: { service: route.key },
+      });
     }
     const headers = { 'x-faststudy-secret': secret };
-    for (const name of REQUEST_HEADERS) if (req.headers[name] !== undefined) headers[name] = req.headers[name];
+    for (const name of REQUEST_HEADERS)
+      if (req.headers[name] !== undefined) headers[name] = req.headers[name];
     const forward = (body) => {
       if (body) headers['content-length'] = body.length;
       const target = new URL(base);
       const upstream = http.request(
         // Unpooled: a revoked or hung-up phone destroys this socket, never one another call reuses.
-        { hostname: target.hostname, port: target.port, method: req.method, path: route.path, headers, agent: false },
+        {
+          hostname: target.hostname,
+          port: target.port,
+          method: req.method,
+          path: route.path,
+          headers,
+          agent: false,
+        },
         (answer) => {
           const copied = {};
-          for (const name of RESPONSE_HEADERS) if (answer.headers[name] !== undefined) copied[name] = answer.headers[name];
+          for (const name of RESPONSE_HEADERS)
+            if (answer.headers[name] !== undefined) copied[name] = answer.headers[name];
           res.writeHead(answer.statusCode, copied);
           res.flushHeaders(); // an SSE stream's headers must reach the phone before its first event
           answer.pipe(res);
@@ -172,28 +201,44 @@ function createGateway({ dir, secret, urls, version, log }) {
         if (res.destroyed) return;
         if (res.headersSent) return res.destroy();
         log(`${route.key} ${req.method} failed: ${error.message}`);
-        send(res, 502, { error: `${route.key} did not answer`, code: 'gateway_upstream_failed', params: { service: route.key } });
+        send(res, 502, {
+          error: `${route.key} did not answer`,
+          code: 'gateway_upstream_failed',
+          params: { service: route.key },
+        });
       });
       // The phone hung up, or was revoked: stop the upstream call or SSE stream with it.
       res.on('close', () => upstream.destroy());
       upstream.end(body);
     };
     if (req.method !== 'POST') return forward(null);
-    return readBody(req, PROXY_BODY_LIMIT).then((body) => (body === null ? tooLarge(res) : forward(body)));
+    return readBody(req, PROXY_BODY_LIMIT).then((body) =>
+      body === null ? tooLarge(res) : forward(body),
+    );
   }
 
   async function handle(req, res) {
     if (req.method === 'POST' && req.url === '/pair') return pair(req, res);
     const auth = req.headers.authorization ?? '';
     const device = auth.startsWith('Bearer ') ? devices.authenticate(auth.slice(7)) : null;
-    if (!device) return send(res, 401, { error: 'missing or unknown token', code: 'gateway_unauthorized', params: {} });
+    if (!device)
+      return send(res, 401, {
+        error: 'missing or unknown token',
+        code: 'gateway_unauthorized',
+        params: {},
+      });
     devices.touch(device);
     if (!live.has(device.id)) live.set(device.id, new Set());
     live.get(device.id).add(res);
     res.on('close', () => live.get(device.id)?.delete(res));
     if (req.method === 'GET' && req.url === '/gateway/hello') return send(res, 200, { version });
     const route = matchRoute(req.method, req.url);
-    if (!route) return send(res, 404, { error: 'route not allowed', code: 'gateway_route_refused', params: {} });
+    if (!route)
+      return send(res, 404, {
+        error: 'route not allowed',
+        code: 'gateway_route_refused',
+        params: {},
+      });
     return proxy(req, res, route);
   }
 

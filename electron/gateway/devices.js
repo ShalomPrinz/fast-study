@@ -16,7 +16,8 @@ function openDevices(dir, log) {
     if (Array.isArray(read?.devices)) state = read;
     else log('devices.json malformed, starting with none');
   } catch (error) {
-    if (error.code !== 'ENOENT') log(`devices.json unreadable, starting with none: ${error.message}`);
+    if (error.code !== 'ENOENT')
+      log(`devices.json unreadable, starting with none: ${error.message}`);
   }
   const saved = new Map(state.devices.map((d) => [d.id, d.lastSeen]));
 
@@ -37,13 +38,20 @@ function openDevices(dir, log) {
       save();
     },
     count: () => state.devices.length,
-    list: () => state.devices.map(({ id, name, pairedAt, lastSeen }) => ({ id, name, pairedAt, lastSeen })),
+    list: () =>
+      state.devices.map(({ id, name, pairedAt, lastSeen }) => ({ id, name, pairedAt, lastSeen })),
 
     /** A new device and its token; the token is returned once and never stored. */
     add(name) {
       const token = crypto.randomBytes(32).toString('hex');
       const now = Date.now();
-      const device = { id: crypto.randomUUID(), name, tokenHash: hashToken(token).toString('hex'), pairedAt: now, lastSeen: now };
+      const device = {
+        id: crypto.randomUUID(),
+        name,
+        tokenHash: hashToken(token).toString('hex'),
+        pairedAt: now,
+        lastSeen: now,
+      };
       state.devices.push(device);
       save();
       return { deviceId: device.id, token };
@@ -61,7 +69,10 @@ function openDevices(dir, log) {
     /** The device a bearer token belongs to, or null; every hash is compared in constant time. */
     authenticate(token) {
       const given = hashToken(token);
-      return state.devices.find((d) => crypto.timingSafeEqual(given, Buffer.from(d.tokenHash, 'hex'))) ?? null;
+      return (
+        state.devices.find((d) => crypto.timingSafeEqual(given, Buffer.from(d.tokenHash, 'hex'))) ??
+        null
+      );
     },
 
     touch(device) {
