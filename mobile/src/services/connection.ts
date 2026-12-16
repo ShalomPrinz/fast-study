@@ -1,0 +1,312 @@
+import { useSyncExternalStore } from 'react'
+import {
+  createGateway,
+  GATEWAY_CERT_CHANGED,
+  GATEWAY_OFFLINE,
+  GATEWAY_UNAUTHORIZED,
+  GatewayError,
+  type Gateway,
+} from './gateway'
+import {
+  baseUrlOf,
+  forgetPairing,
+  loadPairing,
+  savePairing,
+  type FetchFor,
+  type Pairing,
+} from './pairing'
+
+// The phone's link to the paired desktop: which screen shows, and the backend status while online.
+// Status is fetched on connect, on each database notify that touches the runner, and on each resubscribe.
+
+export const STATUS_PATH = '/backend/status'
+export const EVENTS_PATH = '/database/events'
+
+// Waits before each resubscribe after the events stream ends with the desktop still up; a backoff.
+export const RESUBSCRIBE_DELAYS_MS = [1000, 3000, 10000]
+export const STABLE_STREAM_MS = 60_000
+
+// The fields of the backend's `GET /status` the app reads, as they arrive (snake_case).
+export interface WireInFlight {
+  course: string
+  lecture: string
+  kind: string
+  step: string
+  started_at: string
+  // `assignment_file` entries only: the file, beside its assignment in `lecture`.
+  file?: string
+}
+
+export interface WireStatus {
+  runner: { running: boolean; total: number; done: number }
+  in_flight: WireInFlight[]
+  queue: unknown[]
+}
+
+export type RepairReason = 'revoked' | 'cert_changed'
+
+export type ConnectionState =
+  | { kind: 'loading' }
+  | { kind: 'unpaired' }
+  | { kind: 'repair'; reason: RepairReason }
+  | { kind: 'connecting' }
+  // `status` is null while the gateway answers but the backend does not (e.g. 503).
+  | { kind: 'online'; status: WireStatus | null }
+  | { kind: 'offline' }
+
+export interface Connection {
+  getState(): ConnectionState
+  subscribe(listener: () => void): () => void
+  // Loads the saved pairing and connects, or shows the Pair screen.
+  start(): Promise<void>
+  connect(): Promise<void>
+  // A fresh pairing from the Pair screen.
+  paired(pairing: Pairing): Promise<void>
+  // Back to the Pair screen, keeping the saved pairing until a new one replaces it.
+  pairAgain(): void
+  unpair(): Promise<void>
+  // One reconnect when the app returns to the foreground; only from offline.
+  resume(): void
+  stop(): void
+}
+
+// The database's notify topics (database/docs/EVENTS.md); none, or one this list lacks, means everything.
+const KNOWN_TOPICS = ['runner', 'tree', 'settings', 'drive']
+
+export function touchesRunner(data: string): boolean {
+  let topics: unknown
+  try {
+    topics = (JSON.parse(data) as { topics?: unknown } | null)?.topics
+  } catch {
+    return true
+  }
+  if (!Array.isArray(topics) || topics.length === 0) return true
+  return topics.some((topic) => topic === 'runner' || !KNOWN_TOPICS.includes(topic))
+}
+
+// Failures that end the session; other `/backend/status` failures are the backend's, shown inline.
+const SESSION_ENDING: string[] = [GATEWAY_OFFLINE, GATEWAY_UNAUTHORIZED, GATEWAY_CERT_CHANGED]
+
+function endsSession(err: unknown): boolean {
+  return !(err instanceof GatewayError) || SESSION_ENDING.includes(err.code)
+}
+
+export function createConnection(
+  fetchFor: FetchFor,
+  resubscribeDelays: number[] = RESUBSCRIBE_DELAYS_MS,
+): Connection {
+  let state: ConnectionState = { kind: 'loading' }
+  const listeners = new Set<() => void>()
+  let pairing: Pairing | null = null
+  // Bumped whenever the current attempt ends, so a late answer from an older one is dropped.
+  let session = 0
+  let stream: AbortController | null = null
+  let resubscribe: ReturnType<typeof setTimeout> | undefined
+
+  function set(next: ConnectionState) {
+    state = next
+    for (const listener of listeners) listener()
+  }
+
+  function end() {
+    session++
+    stream?.abort()
+    stream = null
+    clearTimeout(resubscribe)
+  }
+
+  function gatewayAt(saved: Pairing, address: string): Gateway {
+    return createGateway({
+      baseUrl: baseUrlOf(address, saved.port),
+      token: saved.token,
+      fetch: fetchFor(saved.fingerprint),
+    })
+  }
+
+  async function repair(reason: RepairReason) {
+    end()
+    pairing = null
+    set({ kind: 'repair', reason })
+    await forgetPairing().catch(() => {})
+  }
+
+  // A revoked token ends the pairing. One address serving another cert proves nothing, so a changed
+  // certificate retries every address (connect); anything else is offline.
+  async function fail(err: unknown, id: number) {
+    if (id !== session) return
+    const code = err instanceof GatewayError ? err.code : null
+    if (code === GATEWAY_UNAUTHORIZED) return repair('revoked')
+    if (code === GATEWAY_CERT_CHANGED) return connection.connect()
+    end()
+    set({ kind: 'offline' })
+  }
+
+  // Subscribes before the first fetch so no change between the two is missed.
+  function online(gateway: Gateway, id: number) {
+    let fetching = false
+    let again = false
+    // Resubscribes since a stream last stayed open STABLE_STREAM_MS, so one that drops at once can't loop.
+    let tries = 0
+    let openedAt = 0
+
+    async function refresh() {
+      if (fetching) {
+        again = true
+        return
+      }
+      fetching = true
+      try {
+        do {
+          again = false
+          let status: WireStatus | null
+          try {
+            status = await gateway.get<WireStatus>(STATUS_PATH)
+          } catch (err) {
+            if (endsSession(err)) return await fail(err, id)
+            status = null
+          }
+          if (id !== session) return
+          set({ kind: 'online', status })
+        } while (again)
+      } finally {
+        fetching = false
+      }
+    }
+
+    function subscribe() {
+      const controller = new AbortController()
+      stream = controller
+      void gateway
+        .events(
+          EVENTS_PATH,
+          (event) => {
+            if (event.event === 'notify' && touchesRunner(event.data)) void refresh()
+          },
+          controller.signal,
+          () => {
+            openedAt = Date.now()
+          },
+        )
+        .then(ended, (err: unknown) =>
+          err instanceof GatewayError &&
+          (err.code === GATEWAY_UNAUTHORIZED || err.code === GATEWAY_CERT_CHANGED)
+            ? fail(err, id)
+            : ended(),
+        )
+    }
+
+    // A stream that ends or breaks says nothing of why. A hello tells a revoked phone or closed app
+    // from a restarted database, which gets a few resubscribes before the offline screen.
+    async function ended() {
+      if (id !== session) return
+      try {
+        await gateway.health()
+      } catch (err) {
+        return fail(err, id)
+      }
+      if (id !== session) return
+      if (openedAt && Date.now() - openedAt >= STABLE_STREAM_MS) tries = 0
+      openedAt = 0
+      if (tries >= resubscribeDelays.length) {
+        end()
+        return set({ kind: 'offline' })
+      }
+      resubscribe = setTimeout(() => {
+        if (id !== session) return
+        subscribe()
+        void refresh()
+      }, resubscribeDelays[tries++])
+    }
+
+    subscribe()
+    void refresh()
+  }
+
+  const connection: Connection = {
+    getState: () => state,
+
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+
+    async start() {
+      end()
+      const id = session
+      let saved: Pairing | null = null
+      try {
+        saved = await loadPairing()
+      } catch {
+        // no native storage (a browser): nothing is paired
+      }
+      if (id !== session) return
+      pairing = saved
+      await connection.connect()
+    },
+
+    // Tries the last address that answered first, then the rest. The cert changed only when none
+    // answered and one served another cert; an unreachable one may just be off this network.
+    async connect() {
+      end()
+      const saved = pairing
+      if (!saved) return set({ kind: 'unpaired' })
+      const id = session
+      set({ kind: 'connecting' })
+      let certChanged = false
+      for (const address of saved.addresses) {
+        const gateway = gatewayAt(saved, address)
+        try {
+          await gateway.health()
+        } catch (err) {
+          if (id !== session) return
+          const code = err instanceof GatewayError ? err.code : null
+          if (code === GATEWAY_OFFLINE || code === GATEWAY_CERT_CHANGED) {
+            certChanged ||= code === GATEWAY_CERT_CHANGED
+            continue
+          }
+          return fail(err, id)
+        }
+        if (id !== session) return
+        if (address !== saved.addresses[0]) {
+          pairing = {
+            ...saved,
+            addresses: [address, ...saved.addresses.filter((a) => a !== address)],
+          }
+          void savePairing(pairing).catch(() => {})
+        }
+        return online(gateway, id)
+      }
+      if (certChanged) return repair('cert_changed')
+      end()
+      set({ kind: 'offline' })
+    },
+
+    async paired(next) {
+      pairing = next
+      await connection.connect()
+    },
+
+    pairAgain() {
+      end()
+      set({ kind: 'unpaired' })
+    },
+
+    async unpair() {
+      end()
+      pairing = null
+      set({ kind: 'unpaired' })
+      await forgetPairing().catch(() => {})
+    },
+
+    resume() {
+      if (state.kind === 'offline') void connection.connect()
+    },
+
+    stop: end,
+  }
+  return connection
+}
+
+export function useConnectionState(connection: Connection): ConnectionState {
+  return useSyncExternalStore(connection.subscribe, connection.getState)
+}

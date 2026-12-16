@@ -20,13 +20,16 @@ The APK build needs the Android SDK and Java 21 ([docs/BUILD.md](docs/BUILD.md))
 
 | Doc                             | Covers                                                                  |
 | ------------------------------- | ----------------------------------------------------------------------- |
-| [GATEWAY.md](docs/GATEWAY.md)   | the client contract: HTTPS/CORS, auth, errors and their codes, SSE, the fake |
+| [GATEWAY.md](docs/GATEWAY.md)   | the client contract: pinned native transport, auth, errors, SSE, pairing, connection, the fake |
 | [BUILD.md](docs/BUILD.md)       | the Android project, version stamping, signing, `mobile.yml`            |
 
 ## Rules
 
 - `src/services/gateway.ts` is the only door to the desktop: no raw `fetch` or `EventSource` at a call
-  site. Routes are the gateway's, consumed as they are.
+  site. Routes are the gateway's, consumed as they are. Its transport is the pinned native `fetch`
+  (`src/services/pinnedFetch.ts`); the WebView's own `fetch` cannot reach the gateway.
+- Native code is one local Capacitor plugin, `Companion` (`android/…/CompanionPlugin.java`, typed in
+  `src/services/native.ts`), registered in `MainActivity`.
 - From `frontend/` take only types, through `src/types.ts`'s `import type` re-exports; never runtime
   code. `tsconfig.json` maps `react` to this package's `@types/react`, so the typecheck holds with no
   `frontend/node_modules` (CI installs only `mobile/`).

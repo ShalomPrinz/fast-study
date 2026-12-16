@@ -1,0 +1,261 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createConnection, touchesRunner, type WireStatus } from './connection'
+import { createFakeGateway, failure, json, type FakeRoute } from './fakeGateway'
+import { PIN_MISMATCH } from './gateway'
+import type { Pairing } from './pairing'
+
+const store = vi.hoisted(() => new Map<string, string>())
+vi.mock('./native', () => ({
+  Companion: {
+    secureGet: async ({ key }: { key: string }) => ({ value: store.get(key) ?? null }),
+    secureSet: async ({ key, value }: { key: string; value: string }) => void store.set(key, value),
+    secureRemove: async ({ key }: { key: string }) => void store.delete(key),
+  },
+}))
+
+const TOKEN = 'device-token'
+const PAIRING: Pairing = {
+  port: 48211,
+  addresses: ['10.0.0.1', '10.0.0.2'],
+  fingerprint: 'AB:CD',
+  token: TOKEN,
+  deviceId: 'dev-1',
+}
+
+function statusOf(done: number): WireStatus {
+  return { runner: { running: true, total: 3, done }, in_flight: [], queue: [] }
+}
+
+// An open SSE body the test writes to; it breaks when the request aborts, as a real one does.
+interface LiveStream {
+  send(text: string): void
+  end(): void
+}
+
+function setup(
+  options: { down?: string[]; mismatch?: string[]; routes?: Record<string, FakeRoute> } = {},
+) {
+  const streams: LiveStream[] = []
+  let done = 0
+  const fake = createFakeGateway({
+    token: TOKEN,
+    routes: {
+      'GET /gateway/hello': () => json({ version: '1.0.0' }),
+      'GET /backend/status': () => json(statusOf(done++)),
+      'GET /database/events': (request) => {
+        const encoder = new TextEncoder()
+        let controller!: ReadableStreamDefaultController<Uint8Array>
+        const body = new ReadableStream<Uint8Array>({
+          start(c) {
+            controller = c
+          },
+        })
+        request.signal.addEventListener('abort', () => {
+          try {
+            controller.error(request.signal.reason)
+          } catch {
+            // already closed
+          }
+        })
+        streams.push({
+          send: (text) => controller.enqueue(encoder.encode(text)),
+          end: () => controller.close(),
+        })
+        return new Response(body, { headers: { 'Content-Type': 'text/event-stream' } })
+      },
+      ...options.routes,
+    },
+  })
+  const down = options.down ?? []
+  const mismatch = options.mismatch ?? []
+  const fetchFor =
+    (_pin: string): typeof fetch =>
+    async (input, init) => {
+      const host = new URL(new Request(input, init).url).hostname
+      if (down.includes(host)) throw new TypeError('Failed to fetch')
+      if (mismatch.includes(host)) throw Object.assign(new TypeError('pin'), { code: PIN_MISMATCH })
+      return fake.fetch(input, init)
+    }
+  const connection = createConnection(fetchFor, [0, 0, 0])
+  const requestsTo = (path: string) =>
+    fake.requests.filter((r) => new URL(r.url).pathname === path).length
+  const statusRequests = () => requestsTo('/backend/status')
+  return { fake, connection, streams, statusRequests, requestsTo }
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
+
+beforeEach(() => {
+  store.clear()
+  store.set('pairing', JSON.stringify(PAIRING))
+})
+
+describe('touchesRunner', () => {
+  it.each([
+    ['{"topics":["runner"]}', true],
+    ['{"topics":["tree","runner"]}', true],
+    ['{}', true],
+    ['{"topics":[]}', true],
+    ['{"topics":["somethingnew"]}', true],
+    ['not json', true],
+    ['{"topics":["tree"]}', false],
+    ['{"topics":["tree","settings","drive"]}', false],
+  ])('%s → %s', (data, expected) => {
+    expect(touchesRunner(data)).toBe(expected)
+  })
+})
+
+describe('connection', () => {
+  it('shows the Pair screen with nothing saved', async () => {
+    store.clear()
+    const { connection } = setup()
+    await connection.start()
+    expect(connection.getState()).toEqual({ kind: 'unpaired' })
+  })
+
+  it('goes online with the status and refetches it on a runner notify', async () => {
+    const { connection, streams, statusRequests } = setup()
+    await connection.start()
+    await vi.waitFor(() =>
+      expect(connection.getState()).toEqual({ kind: 'online', status: statusOf(0) }),
+    )
+    await vi.waitFor(() => expect(streams).toHaveLength(1))
+
+    streams[0].send('event: notify\ndata: {"topics":["runner"]}\n\n')
+    await vi.waitFor(() =>
+      expect(connection.getState()).toEqual({ kind: 'online', status: statusOf(1) }),
+    )
+    expect(statusRequests()).toBe(2)
+    connection.stop()
+  })
+
+  it('ignores a notify for another topic', async () => {
+    const { connection, streams, statusRequests } = setup()
+    await connection.start()
+    await vi.waitFor(() => expect(streams).toHaveLength(1))
+    await vi.waitFor(() => expect(statusRequests()).toBe(1))
+
+    streams[0].send('event: notify\ndata: {"topics":["tree"]}\n\n')
+    streams[0].send('event: notify\ndata: {"topics":["runner"]}\n\n')
+    await vi.waitFor(() => expect(statusRequests()).toBe(2))
+    await settle()
+    expect(statusRequests()).toBe(2)
+    connection.stop()
+  })
+
+  it('tries the next address and keeps the one that answered first', async () => {
+    const { connection } = setup({ down: ['10.0.0.1'] })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+    await vi.waitFor(() =>
+      expect(JSON.parse(store.get('pairing')!).addresses).toEqual(['10.0.0.2', '10.0.0.1']),
+    )
+    connection.stop()
+  })
+
+  it('is offline when no address answers', async () => {
+    const { connection } = setup({ down: PAIRING.addresses })
+    await connection.start()
+    expect(connection.getState()).toEqual({ kind: 'offline' })
+    expect(store.has('pairing')).toBe(true)
+  })
+
+  it('forgets a revoked pairing', async () => {
+    const { connection } = setup({
+      routes: { 'GET /gateway/hello': () => failure(401, 'gateway_unauthorized') },
+    })
+    await connection.start()
+    expect(connection.getState()).toEqual({ kind: 'repair', reason: 'revoked' })
+    expect(store.has('pairing')).toBe(false)
+  })
+
+  it('forgets the pairing when the certificate changed', async () => {
+    const connection = createConnection(() => async () => {
+      throw Object.assign(new TypeError('pin'), { code: PIN_MISMATCH })
+    })
+    await connection.start()
+    expect(connection.getState()).toEqual({ kind: 'repair', reason: 'cert_changed' })
+    expect(store.has('pairing')).toBe(false)
+  })
+
+  it('tries the next address after a pin mismatch and keeps the pairing', async () => {
+    const { connection } = setup({ mismatch: ['10.0.0.1'] })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+    await vi.waitFor(() =>
+      expect(JSON.parse(store.get('pairing')!).addresses).toEqual(['10.0.0.2', '10.0.0.1']),
+    )
+    connection.stop()
+  })
+
+  it('asks for a new pairing when no address answers and one served another cert', async () => {
+    const { connection } = setup({ mismatch: ['10.0.0.1'], down: ['10.0.0.2'] })
+    await connection.start()
+    expect(connection.getState()).toEqual({ kind: 'repair', reason: 'cert_changed' })
+    await vi.waitFor(() => expect(store.has('pairing')).toBe(false))
+  })
+
+  it('shows the status as unavailable when the backend does not answer', async () => {
+    const { connection, streams } = setup({
+      routes: { 'GET /backend/status': () => failure(503, 'gateway_service_unavailable') },
+    })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState()).toEqual({ kind: 'online', status: null }))
+    expect(streams).toHaveLength(1)
+    connection.stop()
+  })
+
+  it('resubscribes and refetches when the stream ends but the desktop answers', async () => {
+    const { connection, streams, statusRequests } = setup()
+    await connection.start()
+    await vi.waitFor(() => expect(streams).toHaveLength(1))
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+
+    streams[0].end()
+    await vi.waitFor(() => expect(streams).toHaveLength(2))
+    await vi.waitFor(() => expect(statusRequests()).toBe(2))
+    expect(connection.getState().kind).toBe('online')
+    connection.stop()
+  })
+
+  it('goes offline once the resubscribes run out', async () => {
+    const { connection, requestsTo } = setup({
+      routes: { 'GET /database/events': () => failure(503, 'gateway_service_unavailable') },
+    })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState()).toEqual({ kind: 'offline' }))
+    expect(requestsTo('/database/events')).toBe(4)
+    expect(store.has('pairing')).toBe(true)
+  })
+
+  it('goes offline when the stream ends and the desktop is gone', async () => {
+    const { fake, connection, streams } = setup()
+    await connection.start()
+    await vi.waitFor(() => expect(streams).toHaveLength(1))
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+
+    fake.offline = true
+    streams[0].end()
+    await vi.waitFor(() => expect(connection.getState()).toEqual({ kind: 'offline' }))
+    expect(store.has('pairing')).toBe(true)
+  })
+
+  it('asks for a new pairing when the stream ends because the phone was removed', async () => {
+    let revoked = false
+    const { connection, streams } = setup({
+      routes: {
+        'GET /gateway/hello': () =>
+          revoked ? failure(401, 'gateway_unauthorized') : json({ version: '1.0.0' }),
+      },
+    })
+    await connection.start()
+    await vi.waitFor(() => expect(streams).toHaveLength(1))
+
+    revoked = true
+    streams[0].end()
+    await vi.waitFor(() =>
+      expect(connection.getState()).toEqual({ kind: 'repair', reason: 'revoked' }),
+    )
+    await vi.waitFor(() => expect(store.has('pairing')).toBe(false))
+  })
+})

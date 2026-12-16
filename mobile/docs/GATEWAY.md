@@ -7,7 +7,8 @@ is a gateway change, not a client one.
 ## Contract
 
 - `createGateway({ baseUrl, token, fetch? })` returns `get<T>(path)`, `post<T>(path, body)`,
-  `events(path, onEvent, signal)` and `health()` (`GET /health`, resolves on 2xx).
+  `events(path, onEvent, signal, onOpen)` (`onOpen` runs once a 2xx head is in) and `health()`
+  (`GET /gateway/hello`, resolves on 2xx).
 - Every request carries the per-device token as `Authorization: Bearer <token>` (`AUTH_HEADER`).
 - A 2xx body is parsed as JSON; an empty one (204) resolves `undefined`.
 - No retries and no caching: a caller decides what a failure means.
@@ -23,25 +24,66 @@ Every failure throws a `GatewayError` with `code` and `params`, rendered by code
 | `gateway_unauthorized`     | any 401: the token is unknown or revoked                                |
 | `gateway_offline`          | the request or a stream failed in transit; `params.detail` holds why    |
 | `gateway_bad_response`     | a non-2xx without a code, or a 2xx body that is not JSON; `params.status` |
+| `gateway_cert_changed`     | the transport rejected with `code: 'pin_mismatch'`: the cert is not the paired one |
 
 An abort of `events`' signal, whatever its reason (`abort(reason)`, `AbortSignal.timeout()`), ends it
 quietly, never as `gateway_offline`.
 
 ## Transport
 
-- The WebView's origin is `https://localhost` (Capacitor's default `androidScheme`), so the gateway must
-  be HTTPS (plain `http` is blocked as mixed content) and answer the CORS preflight that the
-  `Authorization` header triggers.
-- The WebView's own `fetch` rejects a self-signed certificate, so trusting the desktop's pinned cert
-  needs a native HTTP path; the pairing work adds it.
+The app passes `createGateway` the `fetch` from `src/services/pinnedFetch.ts`, which runs every request
+natively through the `Companion` plugin (`android/…/CompanionPlugin.java`), never the WebView's `fetch`:
+
+- The gateway's cert is self-signed with no SAN, so the plugin trusts a server only when the SHA-256 of
+  its leaf cert equals the paired fingerprint, and skips the hostname check; anything else is rejected,
+  a mismatch with code `pin_mismatch`, any other failure with `offline`. Only `https` URLs.
+- A native request has no origin, so the gateway needs no CORS.
+- A request with `Accept: text/event-stream` opens a native stream: the plugin resolves on the head and
+  emits `streamData` (UTF-8 text) and one `streamEnd` per stream id; the `Response` body is fed from them
+  and the stream is closed natively when the signal aborts or the reader cancels. A non-2xx stream
+  resolves with its whole body instead.
+- Stream ids are `crypto.randomUUID()`. The plugin registers a stream before its io thread connects, so a
+  close that lands first still stops it, and a closed stream emits nothing more. Native streams outlive
+  a WebView reload, so each page calls `closeAllStreams` once before its first stream.
+- Timeouts: connect 5 s, read 15 s; a stream has no read timeout.
 
 ## Events
 
 `EventSource` cannot send the auth header, so `events` reads the SSE stream from a `fetch` body and
 parses it itself (WHATWG framing, any line ending, events split across chunks). Each event reaches
 `onEvent` as `{ event, data, id }` with `data` raw; the payload format is the route's. It resolves when
-the stream ends or the signal aborts, and an unfinished trailing event is dropped. This needs the
-WebView's own `fetch`, so Capacitor's `CapacitorHttp` patch stays off: it cannot stream a body.
+the stream ends or the signal aborts, and an unfinished trailing event is dropped. Capacitor's
+`CapacitorHttp` patch stays off: it cannot stream a body, and the pinned `fetch` streams natively.
+
+## Pairing
+
+The desktop shows a QR whose text is JSON `{v: 1, code, port, fingerprint, addresses}`: `code`
+base64url, `fingerprint` the cert's SHA-256 as colon-separated upper-case hex, `addresses` the
+desktop's LAN IPv4s. Extra fields are ignored; anything else is not a FastStudy code
+(`parsePairingQr` in `src/services/pairing.ts`). The phone scans it with Google's code scanner (Play services; no
+camera permission) and `POST /pair`s `{code, name}` to each `https://<address>:<port>` in order: the
+first that answers is kept; an address that fails in transit or serves another cert moves on, any
+other error stops there, and none answering is `gateway_offline`.
+
+The pairing `{port, addresses, fingerprint, token, deviceId}` is one JSON value under the key
+`pairing` in the plugin's secure storage: AES-256-GCM under an Android Keystore key, so a value whose
+key is gone (a restored backup) reads as unpaired.
+
+## Connection
+
+`src/services/connection.ts` drives the screens. Connecting tries `GET /gateway/hello` at each saved
+address, the last one that answered first; then it subscribes to `/database/events` and fetches
+`/backend/status`, refetching on a `notify` whose topics include `runner`, are empty, or hold one it
+does not know. No polling: when the stream ends or breaks, one hello tells a revoked phone
+(`gateway_unauthorized`) or an unreachable desktop from a restarted database; while the hello answers,
+the app resubscribes (and refetches) after 1 s, 3 s and 10 s, a stream that stays open 60 s
+resetting the count, then shows the offline screen. A `/backend/status` failure other than offline,
+401 or a cert change (e.g. a 503) keeps the Status screen with an inline "status unavailable".
+
+A 401 anywhere forgets the pairing and asks for a new one. A cert mismatch at one address proves
+nothing: connecting moves on to the next, and asks for a new pairing (cert changed) only when none
+answered and one served another cert; mid-session a mismatch reruns that search. Any other failure
+shows the offline screen, left by Try again or by the app returning to the foreground.
 
 ## The fake
 

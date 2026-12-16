@@ -7,6 +7,156 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: src/App.tsx:12
-msgid "Follow your lectures from your phone while FastStudy runs on your computer."
-msgstr "Follow your lectures from your phone while FastStudy runs on your computer."
+#: src/screens/StatusScreen.tsx:52
+msgid "{done} of {total} done"
+msgstr "{done} of {total} done"
+
+#: src/screens/StatusScreen.tsx:127
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/screens/StatusScreen.tsx:103
+msgid "Computer online"
+msgstr "Computer online"
+
+#: src/App.tsx:40
+msgid "Connecting to your computer…"
+msgstr "Connecting to your computer…"
+
+#: src/screens/stepLabels.ts:11
+msgid "Cropping the images…"
+msgstr "Cropping the images…"
+
+#: src/screens/OfflineScreen.tsx:21
+msgid "Did the computer's network change?"
+msgstr "Did the computer's network change?"
+
+#: src/screens/stepLabels.ts:9
+#: src/screens/stepLabels.ts:15
+#: src/screens/stepLabels.ts:16
+msgid "Exporting PDF"
+msgstr "Exporting PDF"
+
+#: src/screens/stepLabels.ts:6
+msgid "Extracting audio"
+msgstr "Extracting audio"
+
+#: src/screens/stepLabels.ts:14
+msgid "Full Solution"
+msgstr "Full Solution"
+
+#: src/screens/stepLabels.ts:13
+msgid "Intuition Guide"
+msgstr "Intuition Guide"
+
+#: src/screens/stepLabels.ts:12
+msgid "Merging PDFs"
+msgstr "Merging PDFs"
+
+#: src/screens/StatusScreen.tsx:81
+msgid "No lectures in progress"
+msgstr "No lectures in progress"
+
+#: src/screens/PairScreen.tsx:77
+msgid "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
+msgstr "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
+
+#: src/screens/OfflineScreen.tsx:12
+msgid "Open FastStudy on your computer"
+msgstr "Open FastStudy on your computer"
+
+#: src/screens/OfflineScreen.tsx:24
+msgid "Pair again"
+msgstr "Pair again"
+
+#: src/screens/PairScreen.tsx:74
+msgid "Pair this phone"
+msgstr "Pair this phone"
+
+#: src/screens/PairScreen.tsx:60
+msgid "Pairing failed. Try again."
+msgstr "Pairing failed. Try again."
+
+#: src/screens/PairScreen.tsx:86
+msgid "Pairing is in progress"
+msgstr "Pairing is in progress"
+
+#: src/screens/PairScreen.tsx:88
+msgid "Pairing…"
+msgstr "Pairing…"
+
+#: src/screens/StatusScreen.tsx:87
+msgid "Queued: {queued}"
+msgstr "Queued: {queued}"
+
+#: src/screens/StatusScreen.tsx:59
+msgid "Run progress"
+msgstr "Run progress"
+
+#: src/screens/PairScreen.tsx:88
+msgid "Scan pairing code"
+msgstr "Scan pairing code"
+
+#: src/screens/StatusScreen.tsx:110
+msgid "Status unavailable right now"
+msgstr "Status unavailable right now"
+
+#: src/screens/stepLabels.ts:8
+msgid "Summarizing"
+msgstr "Summarizing"
+
+#: src/screens/PairScreen.tsx:70
+msgid "The computer's security key changed. Pair again."
+msgstr "The computer's security key changed. Pair again."
+
+#: src/screens/PairScreen.tsx:56
+msgid "The pairing code was not accepted. Open a new pairing code on the computer and scan it again."
+msgstr "The pairing code was not accepted. Open a new pairing code on the computer and scan it again."
+
+#: src/screens/OfflineScreen.tsx:15
+msgid "The phone and the computer need to be on the same Wi-Fi."
+msgstr "The phone and the computer need to be on the same Wi-Fi."
+
+#: src/screens/PairScreen.tsx:50
+msgid "This is not a FastStudy pairing code."
+msgstr "This is not a FastStudy pairing code."
+
+#: src/screens/PairScreen.tsx:54
+msgid "This pairing code expired or was already used. Open a new pairing code on the computer."
+msgstr "This pairing code expired or was already used. Open a new pairing code on the computer."
+
+#: src/screens/PairScreen.tsx:69
+msgid "This phone was removed on the computer. Pair it again."
+msgstr "This phone was removed on the computer. Pair it again."
+
+#: src/screens/stepLabels.ts:7
+msgid "Transcribing"
+msgstr "Transcribing"
+
+#: src/screens/OfflineScreen.tsx:18
+msgid "Try again"
+msgstr "Try again"
+
+#: src/screens/StatusScreen.tsx:124
+msgid "Unpair"
+msgstr "Unpair"
+
+#: src/screens/StatusScreen.tsx:133
+msgid "Unpair this phone"
+msgstr "Unpair this phone"
+
+#: src/screens/StatusScreen.tsx:118
+msgid "Unpair this phone? To connect again you will need to scan a new pairing code."
+msgstr "Unpair this phone? To connect again you will need to scan a new pairing code."
+
+#: src/screens/stepLabels.ts:10
+msgid "Uploading to Drive"
+msgstr "Uploading to Drive"
+
+#: src/screens/PairScreen.tsx:52
+msgid "We couldn't open the code scanner."
+msgstr "We couldn't open the code scanner."
+
+#: src/screens/PairScreen.tsx:58
+msgid "We couldn't reach the computer. Make sure the phone and the computer are on the same Wi-Fi and FastStudy is open."
+msgstr "We couldn't reach the computer. Make sure the phone and the computer are on the same Wi-Fi and FastStudy is open."

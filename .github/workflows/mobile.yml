@@ -24,6 +24,8 @@ permissions:
 
 jobs:
   build:
+    # A PR from this repo's claude/* branch skips: that branch's push run already builds the commit.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'claude/') || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:

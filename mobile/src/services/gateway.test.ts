@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   createGateway,
   GATEWAY_BAD_RESPONSE,
@@ -77,12 +77,12 @@ describe('gateway requests', () => {
   })
 
   it('maps a 401 to gateway_unauthorized', async () => {
-    const { gateway } = setup({ 'GET /health': () => json({ ok: true }) }, 'stale-token')
+    const { gateway } = setup({ 'GET /gateway/hello': () => json({ ok: true }) }, 'stale-token')
     expect((await caught(gateway.health())).code).toBe(GATEWAY_UNAUTHORIZED)
   })
 
   it('maps an unreachable desktop to gateway_offline', async () => {
-    const { fake, gateway } = setup({ 'GET /health': () => json({ ok: true }) })
+    const { fake, gateway } = setup({ 'GET /gateway/hello': () => json({ ok: true }) })
     fake.offline = true
     expect((await caught(gateway.health())).code).toBe(GATEWAY_OFFLINE)
     fake.offline = false
@@ -117,6 +117,23 @@ describe('gateway events', () => {
     const events: GatewayEvent[] = []
     await gateway.events('/events', (e) => events.push(e))
     expect(events.map((e) => e.data)).toEqual(['whole'])
+  })
+
+  it('calls onOpen once the head is in, and not for a refused stream', async () => {
+    const { gateway } = setup({ 'GET /events': () => sse(['data: a\n\n']) })
+    const order: string[] = []
+    await gateway.events(
+      '/events',
+      () => order.push('event'),
+      undefined,
+      () => order.push('open'),
+    )
+    expect(order).toEqual(['open', 'event'])
+
+    const refused = setup({ 'GET /events': () => sse([]) }, 'stale-token').gateway
+    const onOpen = vi.fn()
+    await caught(refused.events('/events', () => {}, undefined, onOpen))
+    expect(onOpen).not.toHaveBeenCalled()
   })
 
   it('rejects with the same mapping as a request', async () => {

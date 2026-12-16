@@ -24,6 +24,7 @@ key held as a repository secret.
 On a pull request or a push to `claude/**` touching `mobile/` or the workflow, it runs `npm ci`,
 `npm run build`, `npx cap sync android` and `./gradlew assembleDebug`, and uploads the APK as artifact
 `mobile-apk` (`FastStudy-Companion.apk`). Tests are `test.yml`'s.
+A PR from this repo's `claude/*` branch is built by its push runs only, so a push touching no `mobile/` file builds nothing (the app is unchanged).
 
 `workflow_dispatch` with a `tag` builds that tag, stamps its version, and a second job, the only one
 with `contents: write`, attaches `FastStudy-Companion.apk` to that Release (`--clobber`). Dispatching it

@@ -5,12 +5,17 @@ import type { ErrorParams } from '@/types'
 
 // The per-device token rides in this header as `Bearer <token>`; kept in step with the gateway.
 export const AUTH_HEADER = 'Authorization'
-export const HEALTH_PATH = '/health'
+// The gateway's own route, behind no service: answers while the desktop is up and the token good.
+export const HEALTH_PATH = '/gateway/hello'
 
 // Client-side codes, beside whatever `code` the gateway reports in a failure body.
 export const GATEWAY_OFFLINE = 'gateway_offline'
 export const GATEWAY_UNAUTHORIZED = 'gateway_unauthorized'
 export const GATEWAY_BAD_RESPONSE = 'gateway_bad_response'
+export const GATEWAY_CERT_CHANGED = 'gateway_cert_changed'
+
+// The `code` a pinned transport puts on its rejection when the server's cert is not the paired one.
+export const PIN_MISMATCH = 'pin_mismatch'
 
 export class GatewayError extends Error {
   readonly code: string
@@ -40,8 +45,14 @@ export interface GatewayOptions {
 export interface Gateway {
   get<T>(path: string): Promise<T>
   post<T>(path: string, body?: unknown): Promise<T>
-  // Resolves when the stream ends or `signal` aborts; EventSource cannot send the auth header.
-  events(path: string, onEvent: (event: GatewayEvent) => void, signal?: AbortSignal): Promise<void>
+  // Resolves when the stream ends or `signal` aborts; `onOpen` runs once a 2xx head is in.
+  // EventSource cannot send the auth header.
+  events(
+    path: string,
+    onEvent: (event: GatewayEvent) => void,
+    signal?: AbortSignal,
+    onOpen?: () => void,
+  ): Promise<void>
   health(): Promise<void>
 }
 
@@ -137,6 +148,9 @@ export function createGateway({ baseUrl, token, fetch: fetchImpl }: GatewayOptio
       res = await doFetch(`${root}${path}`, { ...init, headers })
     } catch (err) {
       if (init.signal?.aborted) throw err
+      if ((err as { code?: unknown } | null)?.code === PIN_MISMATCH) {
+        throw new GatewayError('Gateway certificate is not the paired one', GATEWAY_CERT_CHANGED)
+      }
       throw new GatewayError('Gateway unreachable', GATEWAY_OFFLINE, { detail: String(err) })
     }
     if (!res.ok) throw await failureOf(res)
@@ -157,10 +171,11 @@ export function createGateway({ baseUrl, token, fetch: fetchImpl }: GatewayOptio
       return jsonOf<T>(res)
     },
 
-    async events(path, onEvent, signal) {
+    async events(path, onEvent, signal, onOpen) {
       const feed = sseParser(onEvent)
       try {
         const res = await request(path, { headers: { Accept: 'text/event-stream' }, signal })
+        onOpen?.()
         if (!res.body) return
         const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
         for (;;) {
