@@ -34,10 +34,31 @@ def test_skips_when_no_frontend_typescript_changed(repo, typecheck):
 
 
 def test_checks_a_frontend_change_then_skips_the_same_inputs(repo, typecheck):
-    (repo / "frontend").mkdir()
+    (repo / "frontend" / "node_modules").mkdir(parents=True)
     (repo / "frontend" / "a.ts").write_text("export const a = 1\n")
     assert typecheck() == (0, "typecheck ✓")
     assert typecheck() == (0, "typecheck ✓ (unchanged)")
     (repo / "frontend" / "a.ts").write_text("export const a = 2\n")
     code, out = typecheck(npx_exit=1)
     assert code == 2 and "stub-tsc-output" in out
+
+
+def test_checks_mobile_and_reruns_it_when_the_shared_frontend_types_change(
+    repo, typecheck
+):
+    (repo / "mobile" / "node_modules").mkdir(parents=True)
+    (repo / "mobile" / "a.ts").write_text("export const a = 1\n")
+    assert typecheck() == (0, "typecheck ✓")
+    assert typecheck() == (0, "typecheck ✓ (unchanged)")
+    # mobile/ imports frontend/src/types.ts type-only, so a change there reaches its tsc.
+    (repo / "frontend" / "src").mkdir(parents=True)
+    (repo / "frontend" / "node_modules").mkdir()
+    (repo / "frontend" / "src" / "types.ts").write_text("export type T = 1\n")
+    code, out = typecheck(npx_exit=1)
+    assert code == 2 and "[frontend]" in out and "[mobile]" in out
+
+
+def test_skips_a_package_with_no_install(repo, typecheck):
+    (repo / "mobile").mkdir()
+    (repo / "mobile" / "a.ts").write_text("export const a = 1\n")
+    assert typecheck(npx_exit=1) == (0, "typecheck - (skipped mobile: no node_modules)")

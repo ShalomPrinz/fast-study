@@ -1,0 +1,182 @@
+import type { ErrorParams } from '@/types'
+
+// The single boundary to the desktop's gateway: every request and stream the app makes goes through
+// here. Routes follow electron/gateway/ — see docs/GATEWAY.md.
+
+// The per-device token rides in this header as `Bearer <token>`; kept in step with the gateway.
+export const AUTH_HEADER = 'Authorization'
+export const HEALTH_PATH = '/health'
+
+// Client-side codes, beside whatever `code` the gateway reports in a failure body.
+export const GATEWAY_OFFLINE = 'gateway_offline'
+export const GATEWAY_UNAUTHORIZED = 'gateway_unauthorized'
+export const GATEWAY_BAD_RESPONSE = 'gateway_bad_response'
+
+export class GatewayError extends Error {
+  readonly code: string
+  readonly params: ErrorParams
+
+  constructor(message: string, code: string, params: ErrorParams = {}) {
+    super(message)
+    this.name = 'GatewayError'
+    this.code = code
+    this.params = params
+  }
+}
+
+// One server-sent event; `data` is the raw payload, multi-line data joined with `\n`.
+export interface GatewayEvent {
+  event: string
+  data: string
+  id?: string
+}
+
+export interface GatewayOptions {
+  baseUrl: string
+  token: string
+  fetch?: typeof fetch
+}
+
+export interface Gateway {
+  get<T>(path: string): Promise<T>
+  post<T>(path: string, body?: unknown): Promise<T>
+  // Resolves when the stream ends or `signal` aborts; EventSource cannot send the auth header.
+  events(path: string, onEvent: (event: GatewayEvent) => void, signal?: AbortSignal): Promise<void>
+  health(): Promise<void>
+}
+
+// A non-2xx body as every service sends it (docs/ERROR-CODES.md, "The wire"): `error` is the prose.
+interface FailureBody {
+  error?: unknown
+  code?: unknown
+  params?: unknown
+}
+
+// A failure body as the services report it; anything else falls back to the status.
+async function failureOf(res: Response): Promise<GatewayError> {
+  if (res.status === 401) {
+    return new GatewayError('Gateway rejected the device token', GATEWAY_UNAUTHORIZED)
+  }
+  let body: FailureBody | null = null
+  try {
+    body = (await res.json()) as FailureBody
+  } catch {
+    // not JSON: falls through to the status
+  }
+  if (body && typeof body.code === 'string') {
+    const message = typeof body.error === 'string' && body.error ? body.error : `HTTP ${res.status}`
+    const params =
+      body.params && typeof body.params === 'object' ? (body.params as ErrorParams) : {}
+    return new GatewayError(message, body.code, params)
+  }
+  return new GatewayError(`HTTP ${res.status}`, GATEWAY_BAD_RESPONSE, { status: res.status })
+}
+
+// A 2xx body: JSON, or `undefined` when empty (a 204).
+async function jsonOf<T>(res: Response): Promise<T> {
+  const text = await res.text()
+  if (!text) return undefined as T
+  try {
+    return JSON.parse(text) as T
+  } catch {
+    throw new GatewayError('Gateway sent a body that is not JSON', GATEWAY_BAD_RESPONSE, {
+      status: res.status,
+    })
+  }
+}
+
+// Feeds decoded text into SSE lines and dispatches each event at its blank line (the WHATWG rules,
+// minus `retry`). A trailing `\r` waits for the next chunk, since it may be half of `\r\n`.
+function sseParser(onEvent: (event: GatewayEvent) => void) {
+  let buffer = ''
+  let data: string[] = []
+  let event = ''
+  let id: string | undefined
+
+  function line(text: string) {
+    if (text === '') {
+      if (data.length) onEvent({ event: event || 'message', data: data.join('\n'), id })
+      data = []
+      event = ''
+      return
+    }
+    if (text.startsWith(':')) return
+    const colon = text.indexOf(':')
+    const field = colon === -1 ? text : text.slice(0, colon)
+    let value = colon === -1 ? '' : text.slice(colon + 1)
+    if (value.startsWith(' ')) value = value.slice(1)
+    if (field === 'data') data.push(value)
+    else if (field === 'event') event = value
+    else if (field === 'id') id = value
+  }
+
+  return (chunk: string) => {
+    buffer += chunk
+    for (;;) {
+      const end = buffer.search(/\r\n|\r|\n/)
+      if (end === -1) return
+      if (buffer[end] === '\r' && end === buffer.length - 1) return
+      const width = buffer.startsWith('\r\n', end) ? 2 : 1
+      line(buffer.slice(0, end))
+      buffer = buffer.slice(end + width)
+    }
+  }
+}
+
+export function createGateway({ baseUrl, token, fetch: fetchImpl }: GatewayOptions): Gateway {
+  const root = baseUrl.replace(/\/+$/, '')
+  // Called through a wrapper so a browser's fetch keeps its `this`.
+  const doFetch = fetchImpl ?? ((input, init) => fetch(input, init))
+
+  // Any abort, whatever its reason (`abort(reason)`, `AbortSignal.timeout()`), is the caller's own.
+  async function request(path: string, init: RequestInit = {}): Promise<Response> {
+    const headers = new Headers(init.headers)
+    headers.set(AUTH_HEADER, `Bearer ${token}`)
+    let res: Response
+    try {
+      res = await doFetch(`${root}${path}`, { ...init, headers })
+    } catch (err) {
+      if (init.signal?.aborted) throw err
+      throw new GatewayError('Gateway unreachable', GATEWAY_OFFLINE, { detail: String(err) })
+    }
+    if (!res.ok) throw await failureOf(res)
+    return res
+  }
+
+  return {
+    async get<T>(path: string) {
+      return jsonOf<T>(await request(path, { headers: { Accept: 'application/json' } }))
+    },
+
+    async post<T>(path: string, body?: unknown) {
+      const res = await request(path, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      })
+      return jsonOf<T>(res)
+    },
+
+    async events(path, onEvent, signal) {
+      const feed = sseParser(onEvent)
+      try {
+        const res = await request(path, { headers: { Accept: 'text/event-stream' }, signal })
+        if (!res.body) return
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+        for (;;) {
+          const { done, value } = await reader.read()
+          if (done) return
+          feed(value)
+        }
+      } catch (err) {
+        if (signal?.aborted) return
+        if (err instanceof GatewayError) throw err
+        throw new GatewayError('Gateway stream broke', GATEWAY_OFFLINE, { detail: String(err) })
+      }
+    },
+
+    async health() {
+      await request(HEALTH_PATH)
+    },
+  }
+}

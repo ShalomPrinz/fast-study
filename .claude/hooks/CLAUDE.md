@@ -10,7 +10,7 @@ translations", "only the main session commits" — true without anyone rememberi
 | ------ | ----- | ---- | ------ |
 | `format.sh` | `Stop`, `SubagentStop` | `ruff format` + import sort on Python, prettier on every other file it parses, in place | never |
 | `lint.sh` | `Stop`, `SubagentStop` | `ruff check` + `eslint` at bug-catching level (no style), plus the frontend CSS layout rules and cross-file selector ties | the turn |
-| `typecheck.sh` | `Stop`, `SubagentStop` | `tsc --noEmit` over `frontend/` | the turn |
+| `typecheck.sh` | `Stop`, `SubagentStop` | `tsc --noEmit` over `frontend/` and `mobile/` | the turn |
 | `extract.sh` | `SubagentStop`, `frontend-dev` only | `npm run extract` in `frontend/`, then lists `he/messages.po` entries with an empty `msgstr` | the turn |
 | `checkpoint.py` | `PostToolUse`, `*-dev` only | past 140K context asks a subagent whether to hand back; past 180K tells it to | never |
 | `owners.py` | `PostToolUse` on file edits, subagents only | notes a write outside the agent's `.claude/ownership.json` paths | never |
