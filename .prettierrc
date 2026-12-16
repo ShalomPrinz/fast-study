@@ -4,7 +4,7 @@
   "semi": true,
   "overrides": [
     {
-      "files": "frontend/**",
+      "files": ["frontend/**", "mobile/**"],
       "options": { "semi": false }
     }
   ]

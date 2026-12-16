@@ -1,4 +1,5 @@
 import json
+import os
 
 from conftest import run_hook
 
@@ -10,6 +11,18 @@ def lint(repo, env):
 def test_reports_nothing_to_do_on_a_clean_tree(repo, tmpdir_env):
     p = lint(repo, tmpdir_env)
     assert (p.returncode, json.loads(p.stdout)["systemMessage"]) == (0, "lint -")
+
+
+def test_lints_mobile_typescript_with_eslint(repo, tmpdir_env, tmp_path):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "npx").write_text('#!/bin/sh\necho "stub-eslint $*"\nexit 1\n')
+    (bin_dir / "npx").chmod(0o755)
+    (repo / "mobile" / "src").mkdir(parents=True)
+    (repo / "mobile" / "src" / "a.tsx").write_text("export const a = 1\n")
+    env = {**tmpdir_env, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+    p = lint(repo, env)
+    assert p.returncode == 2 and "stub-eslint eslint mobile/src/a.tsx" in p.stderr
 
 
 def test_blocks_once_then_downgrades_an_unchanged_failure(repo, tmpdir_env):

@@ -93,6 +93,30 @@ jobs:
       - name: Run tests
         run: npm test
 
+  # Its tsc also reads frontend/src/types.ts, so it runs on every push, not only on mobile/ changes.
+  mobile-tests:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Run tests
+        run: npm test
+
   downloader-tests:
     runs-on: ubuntu-24.04
     env:
