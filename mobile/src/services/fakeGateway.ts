@@ -5,7 +5,7 @@ import { AUTH_HEADER } from './gateway'
 export type FakeRoute = (request: Request) => Response | Promise<Response>
 
 export interface FakeGatewayOptions {
-  // Keyed `METHOD /path`, e.g. `GET /health`.
+  // Keyed `METHOD /path`, e.g. `GET /gateway/hello`.
   routes: Record<string, FakeRoute>
   // A request without `Bearer <token>` gets a 401; unset accepts any.
   token?: string
