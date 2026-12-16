@@ -26,6 +26,7 @@
     ],
     "site-dev": ["site/", ".github/workflows/pages.yml"],
     "harness-dev": [".claude/harness/", ".claude/skills/app-harness/", ".github/workflows/e2e.yml"],
+    "mobile-dev": ["mobile/", ".github/workflows/mobile.yml"],
     "reviewer": []
   },
   "packages": [
@@ -35,6 +36,7 @@
     "downloader/",
     "lib/",
     "electron/",
+    "mobile/",
     "delivery/",
     "site/"
   ]

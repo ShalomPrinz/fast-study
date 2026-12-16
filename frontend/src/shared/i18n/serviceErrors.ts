@@ -2,19 +2,10 @@ import { msg } from '@lingui/core/macro'
 import { i18n } from '@lingui/core'
 import type { MessageDescriptor } from '@lingui/core'
 import { modelDisplayName } from '@/services/settings'
+import type { ErrorParams, ServiceFailure } from '@/types'
 
-// A flat bag of named values; the protocol allows no nesting and no prose (docs/ERROR-CODES.md).
-export type ErrorParams = Record<string, string | number | boolean | null>
-
-// A failure exactly as any of the services reports it: English prose plus the machine code and
-// params the protocol carries beside it.
-export interface ServiceFailure {
-  message: string
-  code?: string | null
-  params?: ErrorParams | null
-  // Set while an automatic retry waits (`RunError`, `CourseExtractorState`); a `RetryLine` shows beside it.
-  retry?: unknown
-}
+// Defined in `@/types` so `mobile/` can import them without Lingui; re-exported for existing importers.
+export type { ErrorParams, ServiceFailure } from '@/types'
 
 // What a failure reads as: one translated sentence, and third-party text to print verbatim under
 // it. `detail` is never translated and is rendered direction-isolated (`ServiceError`).

@@ -28,7 +28,14 @@ const baseline = {
 };
 
 export default [
-  { ignores: ['**/node_modules/**', '**/dist/**', 'downloader/**/downloads/**'] },
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      'downloader/**/downloads/**',
+      'mobile/android/**',
+    ],
+  },
 
   // Node packages (downloader server + auto-downloader) and the Sentry relay Worker, all ESM.
   {
@@ -158,6 +165,23 @@ export default [
           message: 'Use <Tooltip>, not a DOM title',
         },
       ],
+    },
+  },
+  // The mobile companion: the same TypeScript baseline as frontend/.
+  ...tseslint.configs.recommended.map((c) => ({
+    ...c,
+    files: ['mobile/**/*.ts', 'mobile/**/*.tsx'],
+  })),
+  {
+    files: ['mobile/**/*.ts', 'mobile/**/*.tsx'],
+    languageOptions: {
+      globals: globals.browser,
+    },
+    rules: {
+      'no-undef': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', unusedVars],
+      'no-unused-private-class-members': 'error',
+      'no-useless-assignment': 'error',
     },
   },
   // Layering: shared/ and services/ sit below every feature — see frontend/docs/ARCHITECTURE.md.

@@ -44,7 +44,7 @@ Three settings prepare a container; none of them acts locally. Separately, the c
 - **Network access**: Custom, with the defaults kept, plus `relay.fullyjustified.net` and
   `data1b.fullyjustified.net`, which serve tectonic's bundle. Without them every PDF step fails.
 - **SessionStart hook**: [`.claude/hooks/cloud-install.sh`](../.claude/hooks/cloud-install.sh) runs
-  `npm ci` at the root, in `frontend/` and in `downloader/`, and `uv sync` in `backend/` and
+  `npm ci` at the root, in `frontend/`, `downloader/` and `mobile/`, and `uv sync` in `backend/` and
   `database/`. It skips an `npm ci` whose lockfile is unchanged. A failed install is named in the
   session's first context; it does not stop the session.
 

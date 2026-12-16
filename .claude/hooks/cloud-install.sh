@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SessionStart hook: in a cloud session only, installs the root, frontend/ and downloader/ npm deps and
+# SessionStart hook: in a cloud session only, installs the root, frontend/, downloader/ and mobile/ npm deps and
 # syncs backend/ and database/, so lint, format, tests and the harness's package deps are ready from the first turn.
 set -uo pipefail
 [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0
@@ -25,6 +25,7 @@ npm_install() {   # $1 = package dir
 npm_install .
 npm_install frontend
 npm_install downloader
+npm_install mobile
 # uv sync is already a no-op when the venv matches the lock.
 for dir in backend database; do
   (cd "$dir" && uv sync --quiet >/dev/null 2>&1) || failed+=("uv sync in $dir")

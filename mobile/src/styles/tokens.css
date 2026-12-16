@@ -1,0 +1,60 @@
+/* The desktop's palette (frontend/src/styles/tokens.css), at phone sizes: blue accent, white and tints. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #fbfbfd;
+  --surface: #ffffff;
+  --surface-sunken: #f7f8ff;
+
+  --text: #17171f;
+  --text-2: #55596b;
+  --text-3: #8b8f9f;
+
+  --line: #e8e9ef;
+
+  --accent: #4f5bd5;
+  --accent-hover: #4049b8;
+  --accent-soft: #eef1fd;
+  --accent-ink: #4453c4;
+  --accent-line: #d5daf7;
+
+  --ok: #2f7d54;
+  --ok-soft: #e7f4ec;
+  --danger: #c0392f;
+  --danger-soft: #fdf1ef;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --r: 10px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+  /* The smallest comfortable touch target. */
+  --tap: 44px;
+
+  --font-ui: 'Heebo', 'Noto Sans Hebrew', system-ui, sans-serif;
+  --fs-title: 28px;
+  --fs-section: 19px;
+  --fs-body: 16px;
+  --fs-meta: 14px;
+
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: var(--bg);
+}
+
+html,
+body,
+#root {
+  block-size: 100%;
+}

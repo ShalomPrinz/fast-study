@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stop/SubagentStop hook: lints changed files — ruff for backend/ + database/ + lib/,
-# eslint for frontend/ + downloader/ + lib/ + site/. Blocks the turn on failure. See docs/END-OF-TURN.md.
+# eslint for frontend/ + mobile/ + downloader/ + lib/ + site/. Blocks the turn on failure. See docs/END-OF-TURN.md.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -30,7 +30,7 @@ for f in "${changed[@]}"; do
   [ -f "$f" ] || continue
   case "$f" in
     backend/*.py|database/*.py|lib/*.py)                          py+=("$f") ;;
-    frontend/*.ts|frontend/*.tsx|downloader/*.js|lib/*.js|site/*.js|site/*.mjs) jsts+=("$f") ;;
+    frontend/*.ts|frontend/*.tsx|mobile/*.ts|mobile/*.tsx|downloader/*.js|lib/*.js|site/*.js|site/*.mjs) jsts+=("$f") ;;
   esac
 done
 

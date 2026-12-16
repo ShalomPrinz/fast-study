@@ -1,0 +1,162 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-16 06:29+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: he\n"
+
+#: src/screens/StatusScreen.tsx:52
+msgid "{done} of {total} done"
+msgstr "{done} מתוך {total} הושלמו"
+
+#: src/screens/StatusScreen.tsx:127
+msgid "Cancel"
+msgstr "ביטול"
+
+#: src/screens/StatusScreen.tsx:103
+msgid "Computer online"
+msgstr "המחשב מחובר"
+
+#: src/App.tsx:40
+msgid "Connecting to your computer…"
+msgstr "מתחברים למחשב…"
+
+#: src/screens/stepLabels.ts:11
+msgid "Cropping the images…"
+msgstr "חיתוך התמונות מתבצע…"
+
+#: src/screens/OfflineScreen.tsx:21
+msgid "Did the computer's network change?"
+msgstr "הרשת של המחשב השתנתה?"
+
+#: src/screens/stepLabels.ts:9
+#: src/screens/stepLabels.ts:15
+#: src/screens/stepLabels.ts:16
+msgid "Exporting PDF"
+msgstr "מייצא PDF"
+
+#: src/screens/stepLabels.ts:6
+msgid "Extracting audio"
+msgstr "מחלץ שמע"
+
+#: src/screens/stepLabels.ts:14
+msgid "Full Solution"
+msgstr "פתרון מלא"
+
+#: src/screens/stepLabels.ts:13
+msgid "Intuition Guide"
+msgstr "מדריך לאינטואיציה"
+
+#: src/screens/stepLabels.ts:12
+msgid "Merging PDFs"
+msgstr "ממזג קובצי PDF"
+
+#: src/screens/StatusScreen.tsx:81
+msgid "No lectures in progress"
+msgstr "אין הרצאות בעיבוד"
+
+#: src/screens/PairScreen.tsx:77
+msgid "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
+msgstr "במחשב, פתח את FastStudy ← הגדרות ← טלפונים ← צימוד טלפון, ואז סרוק את הקוד."
+
+#: src/screens/OfflineScreen.tsx:12
+msgid "Open FastStudy on your computer"
+msgstr "פתח את FastStudy במחשב"
+
+#: src/screens/OfflineScreen.tsx:24
+msgid "Pair again"
+msgstr "צימוד מחדש"
+
+#: src/screens/PairScreen.tsx:74
+msgid "Pair this phone"
+msgstr "צימוד הטלפון"
+
+#: src/screens/PairScreen.tsx:60
+msgid "Pairing failed. Try again."
+msgstr "הצימוד נכשל. נסה שוב."
+
+#: src/screens/PairScreen.tsx:86
+msgid "Pairing is in progress"
+msgstr "הצימוד מתבצע"
+
+#: src/screens/PairScreen.tsx:88
+msgid "Pairing…"
+msgstr "מתבצע צימוד…"
+
+#: src/screens/StatusScreen.tsx:87
+msgid "Queued: {queued}"
+msgstr "בתור: {queued}"
+
+#: src/screens/StatusScreen.tsx:59
+msgid "Run progress"
+msgstr "התקדמות ההרצה"
+
+#: src/screens/PairScreen.tsx:88
+msgid "Scan pairing code"
+msgstr "סריקת קוד צימוד"
+
+#: src/screens/StatusScreen.tsx:110
+msgid "Status unavailable right now"
+msgstr "מצב העיבוד לא זמין כרגע"
+
+#: src/screens/stepLabels.ts:8
+msgid "Summarizing"
+msgstr "מסכם"
+
+#: src/screens/PairScreen.tsx:70
+msgid "The computer's security key changed. Pair again."
+msgstr "מפתח האבטחה של המחשב השתנה. צמד את הטלפון מחדש."
+
+#: src/screens/PairScreen.tsx:56
+msgid "The pairing code was not accepted. Open a new pairing code on the computer and scan it again."
+msgstr "קוד הצימוד לא התקבל. פתח קוד צימוד חדש במחשב וסרוק אותו שוב."
+
+#: src/screens/OfflineScreen.tsx:15
+msgid "The phone and the computer need to be on the same Wi-Fi."
+msgstr "הטלפון והמחשב צריכים להיות מחוברים לאותה רשת Wi-Fi."
+
+#: src/screens/PairScreen.tsx:50
+msgid "This is not a FastStudy pairing code."
+msgstr "זה לא קוד צימוד של FastStudy."
+
+#: src/screens/PairScreen.tsx:54
+msgid "This pairing code expired or was already used. Open a new pairing code on the computer."
+msgstr "תוקף קוד הצימוד הזה פג, או שכבר השתמשו בו. פתח קוד צימוד חדש במחשב."
+
+#: src/screens/PairScreen.tsx:69
+msgid "This phone was removed on the computer. Pair it again."
+msgstr "הטלפון הזה הוסר במחשב. צמד אותו מחדש."
+
+#: src/screens/stepLabels.ts:7
+msgid "Transcribing"
+msgstr "מתמלל"
+
+#: src/screens/OfflineScreen.tsx:18
+msgid "Try again"
+msgstr "לנסות שוב"
+
+#: src/screens/StatusScreen.tsx:124
+msgid "Unpair"
+msgstr "ביטול צימוד"
+
+#: src/screens/StatusScreen.tsx:133
+msgid "Unpair this phone"
+msgstr "ביטול הצימוד של הטלפון"
+
+#: src/screens/StatusScreen.tsx:118
+msgid "Unpair this phone? To connect again you will need to scan a new pairing code."
+msgstr "לבטל את הצימוד של הטלפון? כדי להתחבר שוב תצטרך לסרוק קוד צימוד חדש."
+
+#: src/screens/stepLabels.ts:10
+msgid "Uploading to Drive"
+msgstr "מעלה ל-Drive"
+
+#: src/screens/PairScreen.tsx:52
+msgid "We couldn't open the code scanner."
+msgstr "לא הצלחנו לפתוח את סורק הקודים."
+
+#: src/screens/PairScreen.tsx:58
+msgid "We couldn't reach the computer. Make sure the phone and the computer are on the same Wi-Fi and FastStudy is open."
+msgstr "לא הצלחנו להתחבר למחשב. ודא שהטלפון והמחשב מחוברים לאותה רשת Wi-Fi וש-FastStudy פתוחה."

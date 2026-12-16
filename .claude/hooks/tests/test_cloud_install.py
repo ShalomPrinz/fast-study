@@ -11,7 +11,7 @@ def test_does_nothing_outside_a_cloud_session(repo):
 def test_skips_a_matching_lockfile_and_names_a_failed_install(repo):
     # Each npm package carries a stamp of its lockfile, so npm ci is skipped; backend/ and
     # database/ hold no uv project, so their sync fails and the hook names it without failing.
-    for d in (repo, repo / "frontend", repo / "downloader"):
+    for d in (repo, repo / "frontend", repo / "downloader", repo / "mobile"):
         (d / "node_modules").mkdir(parents=True)
         (d / "package-lock.json").write_text("{}\n")
         stamp = hashlib.sha256(b"{}\n").hexdigest()
