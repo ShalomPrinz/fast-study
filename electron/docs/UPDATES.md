@@ -197,9 +197,10 @@ relaunch has already truncated it.
 The Keychain files an item made by non-Apple-signed code under the partition `cdhash:<build>`, so
 every ad-hoc build is a stranger to the "FastStudy Safe Storage" item the previous one made, and its
 first `safeStorage` call would stop on a system prompt. A self-signed certificate lands in the same
-partition. So every install carries every `safeStorage` field — the two API keys and `token_key`,
-without which `auto`'s Moodle token would be orphaned — from the old build to the new one in
-memory, and the new build starts a Safe Storage item of its own:
+partition. So every install carries every `safeStorage` field — the two API keys, `token_key`,
+without which `auto`'s Moodle token would be orphaned, and `gateway_key`, without which every paired
+phone would pair again — from the old build to the new one in memory, and the new build starts a
+Safe Storage item of its own:
 
 1. **The old build** decrypts them as it starts the helper (`store.secrets()`) and writes one JSON
    object, `{"secrets": {…}}`, to the helper's stdin. Nothing stored is an empty object. A stored
@@ -235,8 +236,8 @@ heredoc, which `sh` backs with a temp file, and the only variable is the fd numb
   not known to leave the Keychain alone on macOS. So if encrypting or saving fails after the old item
   is deleted, the plaintext is dropped and the stored keys cannot be read, and `auto`'s Moodle token is
   orphaned. Main then shows a one-button alert (awaited: the boot waits for OK, so the alert never
-  sits behind the window) asking the user to re-enter the Gemini and Groq keys and sign in to Moodle
-  again.
+  sits behind the window) asking the user to re-enter the Gemini and Groq keys, sign in to Moodle
+  again and pair any phone again (a lost `gateway_key` reissues the gateway's certificate).
 - **Every handoff failure reaches Sentry** (`receive`, `check`, `delete`, `adopt`): tags
   `handoff_step` and `handoff_keys_lost`, context `handoff` `{step, error, lost, fields}` where `fields`
   are the key names only. `adoptHandoff` returns that outcome; `main.js` does the alert and the report.
@@ -250,9 +251,9 @@ heredoc, which `sh` backs with a temp file, and the only variable is the fd numb
   keys — which is why macOS [defers a plain quit's install](#installing-at-the-next-launch).
 
 `launch.log` of the relaunched build reads `handoff: deleted <n> "FastStudy Safe Storage" Keychain
-item(s)` then `handoff: re-encrypted gemini_api_key, groq_api_key, token_key` (or `nothing — no key
-was stored`). A blocked delete reads `…then the delete failed: timed out — a Keychain prompt is the
-likely cause`, followed by `handoff not adopted: an old Keychain item may remain, the stored keys
+item(s)` then `handoff: re-encrypted gemini_api_key, groq_api_key, token_key` (plus `gateway_key`
+once a pairing was opened, or `nothing — no key was stored`). A blocked delete reads `…then the delete
+failed: timed out — a Keychain prompt is the likely cause`, followed by `handoff not adopted: an old Keychain item may remain, the stored keys
 are left as they were`; a bad pipe reads `handoff unreadable, the stored keys are left as they were: …`.
 
 ## The installer replaces `resources/` wholesale

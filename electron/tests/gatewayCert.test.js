@@ -9,10 +9,19 @@ const { test } = require('node:test');
 const { ensureCert, fingerprint } = require('../gateway/cert');
 const { createGateway } = require('../gateway');
 
+/** An in-memory stand-in for the settings store's `gateway_key`. */
+function memoryKeyStore() {
+  const keyStore = { pem: null, get: () => keyStore.pem, set: (pem) => (keyStore.pem = pem) };
+  return keyStore;
+}
+
+const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'gateway-cert-'));
+
 test('the hand-built certificate parses, is self-signed and spans ten years', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gateway-cert-'));
+  const dir = tempDir();
+  const keyStore = memoryKeyStore();
   try {
-    const { key, cert } = ensureCert(dir, () => {});
+    const { key, cert } = ensureCert(dir, keyStore, () => {});
     const x509 = new crypto.X509Certificate(cert);
     assert.equal(x509.subject, 'CN=FastStudy');
     assert.equal(x509.issuer, 'CN=FastStudy');
@@ -21,17 +30,80 @@ test('the hand-built certificate parses, is self-signed and spans ten years', ()
     assert.ok(new Date(x509.validFrom) < new Date());
     assert.ok(new Date(x509.validTo).getUTCFullYear() >= new Date().getUTCFullYear() + 10);
     assert.deepEqual(
-      ensureCert(dir, () => {}),
+      ensureCert(dir, keyStore, () => {}),
       { key, cert },
     ); // kept, not reissued
+    // The key lives only in the key store; the folder holds the public certificate alone.
+    assert.equal(keyStore.pem, key);
+    assert.deepEqual(fs.readdirSync(dir), ['cert.pem']);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
+test('a key that will not decrypt, a missing cert.pem or a mismatch reissues the pair', () => {
+  const dir = tempDir();
+  const keyStore = memoryKeyStore();
+  const lines = [];
+  const log = (line) => lines.push(line);
+  try {
+    const first = ensureCert(dir, keyStore, log);
+    // The settings store answers null for a key that will not decrypt.
+    keyStore.pem = null;
+    const second = ensureCert(dir, keyStore, log);
+    assert.notEqual(fingerprint(second.cert), fingerprint(first.cert));
+    assert.equal(keyStore.pem, second.key);
+    assert.equal(fs.readFileSync(path.join(dir, 'cert.pem'), 'utf8'), second.cert);
+
+    fs.rmSync(path.join(dir, 'cert.pem'));
+    const third = ensureCert(dir, keyStore, log);
+    assert.notEqual(third.key, second.key);
+
+    keyStore.pem = first.key; // a key that does not match cert.pem
+    const fourth = ensureCert(dir, keyStore, log);
+    assert.notEqual(fourth.key, first.key);
+    assert.equal(lines.filter((l) => l.startsWith('issued a new certificate')).length, 4);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('with no key store the gateway writes nothing and neither starts nor opens a pairing', async () => {
+  const dir = tempDir();
+  const keyStore = {
+    get: () => null,
+    set: () => {
+      throw new Error('secure storage is unavailable on this machine');
+    },
+  };
+  const gw = createGateway({
+    dir,
+    keyStore,
+    secret: 's',
+    urls: () => ({}),
+    version: '1',
+    log: () => {},
+  });
+  try {
+    assert.throws(() => ensureCert(dir, keyStore, () => {}), /secure storage is unavailable/);
+    await assert.rejects(gw.openPairing(), /secure storage is unavailable/);
+    assert.deepEqual(fs.readdirSync(dir), []);
+  } finally {
+    gw.stop();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('a TLS handshake pinned to the pairing fingerprint succeeds', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gateway-cert-'));
-  const gw = createGateway({ dir, secret: 's', urls: () => ({}), version: '1', log: () => {} });
+  const dir = tempDir();
+  const gw = createGateway({
+    dir,
+    keyStore: memoryKeyStore(),
+    secret: 's',
+    urls: () => ({}),
+    version: '1',
+    log: () => {},
+  });
   try {
     const pairing = await gw.openPairing();
     const cert = fs.readFileSync(path.join(dir, 'cert.pem'), 'utf8');

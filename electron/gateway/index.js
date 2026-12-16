@@ -54,7 +54,8 @@ const addresses = () =>
     .filter((a) => (a.family === 'IPv4' || a.family === 4) && !a.internal)
     .map((a) => a.address);
 
-function createGateway({ dir, secret, urls, version, log }) {
+/** `keyStore` holds the TLS private key (`get()` → PEM or null, `set(pem)` throws when it cannot keep it). */
+function createGateway({ dir, keyStore, secret, urls, version, log }) {
   const devices = openDevices(dir, log);
   let server = null;
   let listening = null;
@@ -71,7 +72,7 @@ function createGateway({ dir, secret, urls, version, log }) {
   /** Listen if anything needs the gateway and nothing listens yet; resolves to the port. */
   function listen() {
     listening ??= new Promise((resolve, reject) => {
-      const { key, cert } = ensureCert(dir, log);
+      const { key, cert } = ensureCert(dir, keyStore, log);
       certPem = cert;
       const candidate = https.createServer({ key, cert }, (req, res) =>
         handle(req, res).catch((error) => {
@@ -99,7 +100,7 @@ function createGateway({ dir, secret, urls, version, log }) {
       };
       bind(devices.port ?? 0);
     }).catch((error) => {
-      listening = null; // a failed listen (or certificate write) may be retried
+      listening = null; // a failed listen (or key or certificate save) may be retried
       throw error;
     });
     return listening;

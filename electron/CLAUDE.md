@@ -12,7 +12,7 @@ store the children's environment comes from, and killing everything on quit.
 | ------------- | ------------------------------------------------------------------------------- |
 | `main.js`     | The launch: secret, child specs, ports, health, window, teardown, log, Sentry  |
 | `protocol.js` | The `app://bundle` scheme and serving `frontend/dist` over it                   |
-| `store.js`    | The settings store — JSON under `userData`, API keys through `safeStorage`      |
+| `store.js`    | The settings store — JSON under `userData`, API keys and the gateway key through `safeStorage` |
 | `reports.js`  | The error-reports switch — the child env, the settings write that applies it live |
 | `teardown.js` | Stopping the children — SIGTERM, then SIGKILL after the grace (POSIX)           |
 | `updater.js`  | The update check — electron-updater against GitHub Releases; the app's update state and Restart now |
@@ -30,7 +30,7 @@ store the children's environment comes from, and killing everything on quit.
 | `gateway/index.js` | The phone gateway — pairing, auth, the listener's lifecycle, the proxy     |
 | `gateway/routes.js` | The gateway's allow-list and path-segment checks (pure, tested)           |
 | `gateway/devices.js` | `devices.json` — the saved port, paired devices, token hashes             |
-| `gateway/cert.js` | The gateway's self-signed certificate, hand-built as DER                     |
+| `gateway/cert.js` | The gateway's self-signed certificate, hand-built as DER; its key kept through an injected `keyStore` |
 | `preload.js`  | `window.faststudy` — URLs, secret, settings backing, checks, default data root, error reports, packaged, platform, updates, services (stopped, restart), open, folder picker, file path, extension |
 | `boot.html`   | The launch screen — what is on screen while the four children start             |
 | `boot.js`     | Its renderer: the snapshot, the pushes, Try again and Quit                      |

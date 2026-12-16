@@ -605,7 +605,7 @@ async function tellKeysLost() {
       type: 'warning',
       message: 'FastStudy could not keep your saved keys',
       detail:
-        'The update could not carry over your saved keys. Enter your Gemini and Groq API keys again in Settings, and sign in to Moodle again.',
+        'The update could not carry over your saved keys. Enter your Gemini and Groq API keys again in Settings, sign in to Moodle again, and pair any phone again.',
       buttons: ['OK'],
     })
     .catch((error) => log('main', `keys-lost dialog failed: ${error.message}`));
@@ -955,6 +955,7 @@ if (!app.requestSingleInstanceLock()) {
     prepareExtension();
     gateway = createGateway({
       dir: path.join(STATE_DIR, 'gateway'),
+      keyStore: { get: store.gatewayKey, set: store.saveGatewayKey },
       secret: SECRET,
       urls: () => serviceUrls,
       version: app.getVersion(),

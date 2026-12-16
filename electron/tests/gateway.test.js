@@ -12,12 +12,15 @@ const { createGateway } = require('../gateway');
 
 const SECRET = 'launch-secret-value';
 let dir;
+let keyStore;
 let gateways;
 let lines;
 let stubs;
 
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gateway-'));
+  // In-memory `gateway_key`, shared by every gateway a test restarts.
+  keyStore = { pem: null, get: () => keyStore.pem, set: (pem) => (keyStore.pem = pem) };
   gateways = [];
   lines = [];
   stubs = [];
@@ -32,6 +35,7 @@ afterEach(async () => {
 function gateway(urls = {}) {
   const gw = createGateway({
     dir,
+    keyStore,
     secret: SECRET,
     urls: () => urls,
     version: '9.9.9',
@@ -132,7 +136,8 @@ test('nothing listens until a pairing is opened', async () => {
   assert.match(pairing.code, /^[A-Za-z0-9_-]{43}$/);
   assert.ok(pairing.expiresAt > Date.now() && pairing.port > 0);
   assert.ok(Array.isArray(pairing.addresses));
-  assert.equal(fs.statSync(path.join(dir, 'key.pem')).mode & 0o777, 0o600);
+  assert.match(keyStore.pem, /BEGIN PRIVATE KEY/);
+  assert.equal(fs.existsSync(path.join(dir, 'key.pem')), false);
 });
 
 test('pairing trades the code once for a token, stored only as a hash', async () => {
@@ -376,12 +381,14 @@ test("revoking ends the device's streams and token; the last revoke stops the li
 test('a restart reuses the saved port, and takes a new one when it is busy', async () => {
   const first = gateway();
   const { port, token } = await pair(first);
+  const cert = certPem();
   first.stop();
   await refused(port);
 
   const second = gateway();
   await second.start();
   assert.equal((await call(port, { url: '/gateway/hello', token })).status, 200);
+  assert.equal(certPem(), cert); // the stored key and cert.pem are reused, so the pin holds
   second.stop();
 
   const squatter = net.createServer().listen(port, '0.0.0.0');

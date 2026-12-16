@@ -65,19 +65,31 @@ function issue() {
   return { keyPem: privateKey.export({ type: 'pkcs8', format: 'pem' }), certPem };
 }
 
-/** The gateway's key and certificate under `dir`, issued and saved when either file is missing. */
-function ensureCert(dir, log) {
-  const keyFile = path.join(dir, 'key.pem');
-  const certFile = path.join(dir, 'cert.pem');
-  if (fs.existsSync(keyFile) && fs.existsSync(certFile)) {
-    return { key: fs.readFileSync(keyFile, 'utf8'), cert: fs.readFileSync(certFile, 'utf8') };
+/** The stored key and `cert` when they form a pair, else null: a key that is missing or will not
+ *  decrypt, a missing or corrupt cert.pem, or a mismatch. */
+function stored(key, certFile) {
+  if (!key || !fs.existsSync(certFile)) return null;
+  try {
+    const cert = fs.readFileSync(certFile, 'utf8');
+    return new crypto.X509Certificate(cert).checkPrivateKey(crypto.createPrivateKey(key))
+      ? { key, cert }
+      : null;
+  } catch {
+    return null;
   }
+}
+
+/** The gateway's key (through `keyStore`, never a plaintext file) and certificate (`dir/cert.pem`),
+ *  issued and saved as a new pair unless both are present and match. Throws if the key cannot be saved. */
+function ensureCert(dir, keyStore, log) {
+  const certFile = path.join(dir, 'cert.pem');
+  const kept = stored(keyStore.get(), certFile);
+  if (kept) return kept;
   const { keyPem, certPem } = issue();
+  keyStore.set(keyPem); // first: with no key store this throws and nothing is written
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(keyFile, keyPem, { mode: 0o600 });
-  fs.chmodSync(keyFile, 0o600); // `mode` applies only when the file is created
   fs.writeFileSync(certFile, certPem);
-  log('issued a new certificate');
+  log('issued a new certificate; any paired phone must pair again');
   return { key: keyPem, cert: certPem };
 }
 

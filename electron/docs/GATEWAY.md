@@ -7,10 +7,11 @@ so the service call graph stays acyclic. It is off until a phone is paired.
 
 ## Lifecycle
 
-- Main creates it once the app is ready (`createGateway`, state in `<state root>/gateway`) and calls
-  `start()`, which listens only if a device is already paired. A failure is logged, never fails boot.
-- `openPairing()` issues the certificate if missing, starts the listener and returns
-  `{ code, expiresAt, port, fingerprint, addresses }` for the QR. A new call replaces an open pairing.
+- Main creates it once the app is ready, after `adoptHandoff()` since its key is `safeStorage`
+  ciphertext (`createGateway`, state in `<state root>/gateway`), and calls `start()`, which listens
+  only if a device is already paired. A failure is logged, never fails boot.
+- `openPairing()` issues the certificate if needed ([Certificate](#certificate)), starts the
+  listener and returns `{ code, expiresAt, port, fingerprint, addresses }` for the QR. A new call replaces an open pairing.
 - The listener runs while a pairing is open or a device is paired. When the last device is revoked
   and no pairing is open (expired, used, or closed by wrong codes) it closes, destroying its sockets.
 - `stop()` is synchronous and runs on `will-quit` and `process.on('exit')`, which the signal and
@@ -32,6 +33,16 @@ so the service call graph stays acyclic. It is off until a phone is paired.
 Self-signed EC P-256, `CN=FastStudy`, valid from a day ago for ten years, hand-built as DER in
 `cert.js` (Node signs but cannot issue a certificate, and the gateway takes no dependency). No SAN:
 the phone reaches it by IP and pins the SHA-256 fingerprint from the QR instead of a hostname.
+
+- The private key is `safeStorage` ciphertext in the settings store's `gateway_key`, never a file:
+  main passes `createGateway` a `keyStore` (`store.gatewayKey` / `store.saveGatewayKey`), so
+  `gateway/` never requires `electron`. A macOS update carries it ([`UPDATES.md`](UPDATES.md#carrying-the-keys-across)).
+- A stored key that decrypts and a `cert.pem` that matches it are reused. A missing or undecryptable
+  key, or a missing, corrupt or mismatched `cert.pem`, issues and saves a new pair, logged; every
+  paired phone then pairs again.
+- With no key store (`isEncryptionAvailable()` false, as on WSL) the key cannot be saved, so nothing
+  is written: `openPairing()` throws `secure storage is unavailable …`, and `start()` with a device
+  paired logs it as `could not start: …`.
 
 ## Routes
 
@@ -62,7 +73,6 @@ updates in memory on every request and is written only when the stored value is 
 | File           | Holds                                                                          |
 | -------------- | ------------------------------------------------------------------------------ |
 | `devices.json` | `{ port, devices: [{ id, name, tokenHash, pairedAt, lastSeen }] }`, temp + rename |
-| `key.pem`      | The private key, mode `0600`                                                   |
 | `cert.pem`     | The certificate                                                                |
 
 ## Failures

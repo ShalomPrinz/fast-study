@@ -5,7 +5,7 @@ const { spawnSync } = require('node:child_process');
 const FD_ENV = 'FASTSTUDY_HANDOFF_FD';
 // The fd the helper maps the pipe to: the first one past stdio.
 const HANDOFF_FD = 3;
-// Three short secrets are a few hundred bytes; anything near this is not a handoff.
+// The stored secrets are well under a kilobyte; anything near this is not a handoff.
 const MAX_BYTES = 64 * 1024;
 // `security`'s exit status for "the specified item could not be found in the keychain".
 const NOT_FOUND = 44;
