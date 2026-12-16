@@ -470,14 +470,42 @@ test('the token key is not a settings env var', () => {
   assert.equal('FASTSTUDY_TOKEN_KEY' in store.serviceEnv(), false);
 });
 
+test('the gateway key is stored encrypted, read back, and never reaches read() or the env', () => {
+  assert.equal(store.gatewayKey(), null);
+  store.saveGatewayKey('-----BEGIN PRIVATE KEY-----\nabc\n');
+  store.write({ dataRoot: '/data/root' });
+  assert.equal(store.gatewayKey(), '-----BEGIN PRIVATE KEY-----\nabc\n');
+  const file = fs.readFileSync(store.file(), 'utf8');
+  assert.equal(file.includes('PRIVATE KEY'), false);
+  assert.equal(JSON.stringify(store.read()).includes('PRIVATE KEY'), false);
+  assert.equal(JSON.stringify(store.serviceEnv()).includes('PRIVATE KEY'), false);
+});
+
+test('a gateway key that will not decrypt reads as null', () => {
+  store.saveGatewayKey('pem');
+  stub.safeStorage.decryptString = () => {
+    throw new Error('denied');
+  };
+  assert.equal(store.gatewayKey(), null);
+});
+
+test('with no key store the gateway key reads null and its save throws, writing nothing', () => {
+  stub.safeStorage.isEncryptionAvailable = () => false;
+  assert.equal(store.gatewayKey(), null);
+  assert.throws(() => store.saveGatewayKey('pem'), /phone gateway key cannot be saved/);
+  assert.equal(fs.existsSync(store.file()), false);
+});
+
 test('secrets() answers every stored key in plaintext, and adopt() re-encrypts them under a new key store', () => {
   store.write({ geminiApiKey: 'gemini-secret', groqApiKey: 'groq-secret', dataRoot: '/data/root' });
   const { key } = store.tokenKey();
+  store.saveGatewayKey('gateway-pem');
   const plain = store.secrets();
   assert.deepEqual(plain, {
     gemini_api_key: 'gemini-secret',
     groq_api_key: 'groq-secret',
     token_key: key,
+    gateway_key: 'gateway-pem',
   });
 
   // The new build's key store: it cannot read what the old one wrote.
@@ -488,9 +516,15 @@ test('secrets() answers every stored key in plaintext, and adopt() re-encrypts t
     return text.slice(4);
   };
   assert.throws(() => store.secrets(), /will not decrypt/);
-  assert.deepEqual(store.adopt(plain), ['gemini_api_key', 'groq_api_key', 'token_key']);
+  assert.deepEqual(store.adopt(plain), [
+    'gemini_api_key',
+    'groq_api_key',
+    'token_key',
+    'gateway_key',
+  ]);
   assert.deepEqual(store.secrets(), plain);
   assert.deepEqual(store.tokenKey(), { key, regenerated: false });
+  assert.equal(store.gatewayKey(), 'gateway-pem');
   assert.equal(store.read().dataRoot, '/data/root');
   assert.equal(fs.readFileSync(store.file(), 'utf8').includes('gemini-secret'), false);
 });

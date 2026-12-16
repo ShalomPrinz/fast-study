@@ -28,6 +28,7 @@
     },
     "files": [
       "*.js",
+      "gateway/*.js",
       "*.html",
       "package.json",
       "!**/*.map",

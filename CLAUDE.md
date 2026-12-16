@@ -63,7 +63,7 @@ The state root separates read-only installed resources from per-user writable st
 
 ## The launcher — `electron/`
 
-The desktop shell that spawns the four services and opens the window; it holds no product logic and never touches `DATA_ROOT`. Read [`electron/CLAUDE.md`](electron/CLAUDE.md) before changing anything there — the names it spells are the launch contract above.
+The desktop shell that spawns the four services and opens the window; it holds no product logic and never touches `DATA_ROOT`. Its one HTTP surface is the phone gateway (`electron/gateway/`): off until a phone is paired, it forwards an allow-list of routes to `database/`, `backend/` and `downloader/server`, and no service calls it, so the call graph stays acyclic. Read [`electron/CLAUDE.md`](electron/CLAUDE.md) before changing anything there — the names it spells are the launch contract above.
 
 ## Sentry auto-fix — `sentry-relay/`
 
