@@ -33,6 +33,7 @@ export type IconName =
   | 'graduation-cap'
   | 'browser'
   | 'link'
+  | 'phone'
 
 const ExternalLinkIcon = () => (
   <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -479,6 +480,21 @@ const LinkIcon = () => (
   </svg>
 )
 
+const PhoneIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect
+      x="4.2"
+      y="1.7"
+      width="7.6"
+      height="12.6"
+      rx="1.6"
+      stroke="currentColor"
+      strokeWidth="1.4"
+    />
+    <path d="M7 11.9h2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+)
+
 const icons: Record<IconName, () => JSX.Element> = {
   'external-link': ExternalLinkIcon,
   edit: EditIcon,
@@ -514,6 +530,7 @@ const icons: Record<IconName, () => JSX.Element> = {
   'graduation-cap': GraduationCapIcon,
   browser: BrowserIcon,
   link: LinkIcon,
+  phone: PhoneIcon,
 }
 
 export default function Icon({ icon }: { icon: IconName }) {

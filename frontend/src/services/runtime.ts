@@ -15,6 +15,14 @@ export type UpdateState = 'downloading' | 'downloaded' | null
 
 export type PowerState = 'suspend' | 'resume'
 
+/** A phone paired with the gateway; both times are ms epochs. */
+export interface PairedPhone {
+  id: string
+  name: string
+  pairedAt: number
+  lastSeen: number
+}
+
 /** How long after a resume connection errors stay unreported, while sockets Chromium killed recover. */
 export const RESUME_QUIET_MS = 5000
 
@@ -92,6 +100,16 @@ declare global {
       }
       // `process.platform`; absent in browser dev and on an older launcher.
       platform?: string
+      // Settings' Phones section over the LAN gateway; read only through `services/phones.ts`. Absent in
+      // browser dev and on older launchers. `pair`, `cancelPairing` and `revoke` reject with an `Error` carrying `code`.
+      phones?: {
+        list: () => Promise<PairedPhone[]>
+        pair: () => Promise<{ qr: string; expiresAt: number }>
+        cancelPairing: () => Promise<void>
+        revoke: (id: string) => Promise<void>
+        subscribe: (callback: (devices: PairedPhone[]) => void) => () => void
+        setLanguage: (lang: 'he' | 'en') => void
+      }
     }
   }
 }

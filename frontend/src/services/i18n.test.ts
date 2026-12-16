@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The only test in the suite needing a DOM: `activateLocale` writes to <html>, and the direction
 // flip is the single point where a wrong locale breaks the whole layout rather than one string.
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { activateLocale, chooseLocale, initialLocale, resolveLocale } from './i18n'
 
 beforeEach(() => {
@@ -68,5 +68,25 @@ describe('the OS locale off the bridge', () => {
     await chooseLocale('en')
 
     expect(initialLocale()).toBe('en')
+  })
+})
+
+// Paired phones read the desktop's language from the gateway, so every activation, the boot one
+// included, reaches it; without the bridge (browser dev) activating still works.
+describe('the phone gateway language', () => {
+  afterEach(() => {
+    delete window.faststudy
+  })
+
+  it('is sent on every activation', async () => {
+    const setLanguage = vi.fn()
+    window.faststudy = { phones: { setLanguage } } as unknown as Window['faststudy']
+    await activateLocale('he')
+    await chooseLocale('en')
+    expect(setLanguage.mock.calls).toEqual([['he'], ['en']])
+  })
+
+  it('is skipped without the gateway', async () => {
+    await expect(activateLocale('en')).resolves.toBeUndefined()
   })
 })

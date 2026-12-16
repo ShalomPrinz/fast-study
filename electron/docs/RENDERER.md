@@ -29,7 +29,7 @@ to `app://bundle/assets/...` from any route depth.
 
 ## `window.faststudy`
 
-The preload script exposes exactly `{ urls, secret, settings, checks, version, locale, defaultDataRoot, errorReports, packaged, platform, updates, power, services, open, pickFolder, pathForFile, extension, boot }` through `contextBridge.executeInMainWorld`, in a sandboxed, context-isolated renderer.
+The preload script exposes exactly `{ urls, secret, settings, checks, version, locale, defaultDataRoot, errorReports, packaged, platform, updates, power, services, open, pickFolder, pathForFile, extension, phones, boot }` through `contextBridge.executeInMainWorld`, in a sandboxed, context-isolated renderer.
 `frontend/src/services/runtime.ts` is the consumer and fixes the shape; `urls` is
 `{ backend, database, downloadServer, autoDownloader }`.
 
@@ -60,6 +60,13 @@ not lost; a name both carry is reported once. `restart()` reboots all four behin
 `extension` is `{ path, reveal() }`: the folder Chrome loads the extension unpacked from (the
 state-root copy packaged, the repo's `downloader/extension` in dev) and opening it in the file manager
 ([`EXTENSION.md`](EXTENSION.md)).
+
+`phones` is Settings' Phones section over the gateway ([`GATEWAY.md`](GATEWAY.md)):
+- `list()` resolves `[{ id, name, pairedAt, lastSeen }]` (ms timestamps), `[]` when the gateway is not running.
+- `pair()` opens a pairing and resolves `{ qr, expiresAt }`; `qr` is the exact string to render as the QR. A failure rejects with `code` `gateway_pair_failed` and the gateway's message.
+- `cancelPairing()` closes the open pairing; `revoke(id)` forgets a device and ends its calls; an unknown id resolves, a non-string rejects `invalid device id`.
+- `subscribe(callback)` gets the new list after every pair and revoke (`faststudy:phones`) and returns its unsubscribe.
+- `setLanguage(lang)` sends the window's language, `'he'` or `'en'`, for phones to read from `/gateway/hello`; fire-and-forget.
 
 `boot` belongs to the launch screen alone, which loads in the same window and so through the same
 preload. The frontend ignores it, and the launch screen ignores everything else — while it renders
@@ -112,8 +119,8 @@ failure with a `code`, `file_not_found` (the database's own); every other failur
 **The rejection is built in the page's world.** The context bridge copies only `message` and `stack`
 of an `Error` thrown across it, so a `code` set in the preload would vanish. The preload hands its
 API to `contextBridge.executeInMainWorld`, whose serialised function defines the frozen
-`window.faststudy` and wraps `open.*` and `updates.restart` to turn `{ error, code? }` into
-`Object.assign(new Error(error), { code })`. That function closes over nothing.
+`window.faststudy` and wraps `open.*`, `updates.restart` and `phones.pair`/`cancelPairing`/`revoke` to turn `{ error, code? }` into
+`Object.assign(new Error(error), { code })`; any other reply resolves as is. That function closes over nothing.
 
 **`pickFolder(defaultPath?)`** opens the OS folder dialog — for the data-folder field and for the general
 downloads folder the extension asks for — and resolves to the chosen absolute path, or `null` on cancel.

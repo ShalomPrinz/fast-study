@@ -1,0 +1,78 @@
+/* The install QR beside its line and link; stacks when the column is narrow. Doubled to beat
+   `.settings-field`'s column by specificity. */
+.settings-field.phones-install {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.phones-install-text {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Always white, whatever the surface around it: a phone camera reads dark modules on a light field.
+   The image carries the four-module quiet zone itself. */
+.phones-qr {
+  flex-shrink: 0;
+  width: calc(var(--space-8) * 4);
+  height: calc(var(--space-8) * 4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+.phones-qr-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.phones-pairing {
+  align-items: flex-start;
+}
+
+.phones-pairing-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.phones-countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+.phones-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.phones-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.phones-row-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.phones-row-name {
+  overflow-wrap: anywhere;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text);
+}
