@@ -227,7 +227,78 @@ test('every route but /pair needs a paired device token', async () => {
     401,
   );
   const hello = await call(port, { url: '/gateway/hello', token });
-  assert.deepEqual([hello.status, hello.json], [200, { version: '9.9.9' }]);
+  assert.deepEqual([hello.status, hello.json], [200, { version: '9.9.9', language: null }]);
+});
+
+test('cancelPairing refuses the code, and closes the listener when nothing is paired', async () => {
+  const gw = gateway();
+  const { port } = await pair(gw);
+  const pairing = await gw.openPairing();
+  gw.cancelPairing();
+  const res = await call(port, { method: 'POST', url: '/pair', ...json({ code: pairing.code }) });
+  assert.equal(res.json.code, 'gateway_pairing_closed');
+  assert.equal(gw.devices().length, 1);
+
+  gw.revoke(gw.devices()[0].id);
+  const next = await gw.openPairing();
+  gw.cancelPairing();
+  await refused(next.port);
+  gw.cancelPairing(); // nothing open: a no-op
+});
+
+test('a cancel during the first listen rejects the pairing and leaves nothing listening', async () => {
+  const gw = gateway();
+  const opening = gw.openPairing();
+  gw.cancelPairing();
+  await assert.rejects(opening, /pairing cancelled/);
+  const again = await gw.openPairing(); // a newer pairing survives an older one's failure
+  gw.cancelPairing();
+  await refused(again.port);
+});
+
+test('onChange fires with the device list after a pair and a revoke', async () => {
+  const gw = gateway();
+  const seen = [];
+  const unsubscribe = gw.onChange((list) => seen.push(list.map((d) => d.name)));
+  const a = await pair(gw, 'A');
+  await pair(gw, 'B');
+  assert.equal(gw.revoke('unknown'), false);
+  gw.revoke(a.deviceId);
+  assert.deepEqual(seen, [['A'], ['A', 'B'], ['B']]);
+  unsubscribe();
+  gw.revoke(gw.devices()[0].id);
+  assert.equal(seen.length, 3);
+});
+
+test('the pairing QR payload is compact JSON matching the returned fields', async () => {
+  const gw = gateway();
+  const pairing = await gw.openPairing();
+  const payload = JSON.parse(pairing.qr);
+  assert.deepEqual(payload, {
+    v: 1,
+    addresses: pairing.addresses,
+    port: pairing.port,
+    code: pairing.code,
+    fingerprint: pairing.fingerprint,
+  });
+  assert.equal(pairing.qr, JSON.stringify(payload));
+  assert.deepEqual(Object.keys(payload), ['v', 'addresses', 'port', 'code', 'fingerprint']);
+  assert.equal(payload.fingerprint, new crypto.X509Certificate(certPem()).fingerprint256);
+});
+
+test('hello reports the language once set; anything but he or en is ignored', async () => {
+  const gw = gateway();
+  const { port, token } = await pair(gw);
+  const language = async () => (await call(port, { url: '/gateway/hello', token })).json.language;
+  assert.equal(await language(), null);
+  gw.setLanguage('fr');
+  assert.equal(await language(), null);
+  gw.setLanguage('he');
+  assert.equal(await language(), 'he');
+  for (const bad of ['EN', 'he-IL', null, 7]) gw.setLanguage(bad);
+  assert.equal(await language(), 'he');
+  gw.setLanguage('en');
+  assert.equal(await language(), 'en');
 });
 
 test('allowed routes reach the service with the secret; the rest are refused', async () => {

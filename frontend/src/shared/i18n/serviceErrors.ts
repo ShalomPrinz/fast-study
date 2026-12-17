@@ -404,6 +404,9 @@ const MESSAGES: Record<string, MessageDescriptor> = {
   setting_out_of_range: msg({
     message: 'The setting "{field}" must be between {min} and {max}.',
   }),
+
+  // electron/ phones IPC; `services/phones.ts` hands the gateway's own reason over as `detail`.
+  gateway_pair_failed: msg({ message: "Couldn't start pairing a phone." }),
 }
 
 // The transient Gemini rows without their "try again" advice, for a failure whose `RetryLine` is

@@ -758,6 +758,18 @@ function logTail() {
   }
 }
 
+/** Open a phone pairing for Settings: `{ qr, expiresAt }`, or `{ error, code }` — never a throw. */
+async function pairPhone() {
+  try {
+    if (!gateway) throw new Error('the phone gateway is not running');
+    const { qr, expiresAt } = await gateway.openPairing();
+    return { qr, expiresAt };
+  } catch (error) {
+    log('gateway', `pairing failed: ${error.message}`);
+    return { error: error.message, code: 'gateway_pair_failed' };
+  }
+}
+
 /** The OS folder dialog for any folder the frontend asks for: the chosen absolute path, or `null` if
  *  canceled. Creates and validates nothing — the caller and its owning service guard the path. */
 async function pickFolder(sender, defaultPath) {
@@ -878,6 +890,17 @@ function createWindow(checks) {
   for (const event of ['suspend', 'resume']) {
     powerMonitor.on(event, () => mainWindow?.webContents.send('faststudy:power', event));
   }
+  // Remote control page (docs/GATEWAY.md): the same action shape as `open`, never a throw.
+  ipcMain.handle('faststudy:phones-list', () => gateway?.devices() ?? []);
+  ipcMain.handle('faststudy:phones-pair', () => pairPhone());
+  ipcMain.handle('faststudy:phones-cancel', () => {
+    gateway?.cancelPairing();
+  });
+  ipcMain.handle('faststudy:phones-revoke', (event, id) => {
+    if (typeof id !== 'string') return { error: 'invalid device id' };
+    gateway?.revoke(id); // an unknown id is already gone, not a failure
+  });
+  ipcMain.on('faststudy:phones-language', (event, lang) => gateway?.setLanguage(lang));
   ipcMain.on('faststudy:boot-retry', () => runBoot());
   ipcMain.on('faststudy:services-restart', () => restartServices());
   ipcMain.on('faststudy:boot-quit', () => app.quit());
@@ -961,6 +984,7 @@ if (!app.requestSingleInstanceLock()) {
       version: app.getVersion(),
       log: (line) => log('gateway', line),
     });
+    gateway.onChange((devices) => mainWindow?.webContents.send('faststudy:phones', devices));
     gateway.start();
     createWindow(checks);
     // The frontend loads only once all four are healthy: it builds its service clients at module

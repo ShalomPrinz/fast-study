@@ -421,6 +421,13 @@ failure (OS reason, `unsupported`, other statuses, a bad URL) carries no `code`.
 | --------------------------- | ---------------- | ------ | ----- |
 | `open.*` on a database 404  | `file_not_found` | none   | user  |
 
+`phones.pair` rejects with `code` `gateway_pair_failed` and the thrown reason (a listen or certificate
+failure, verbatim) as `message`; Settings renders a translated headline over that text.
+
+| origin                                  | code                  | params | reach |
+| --------------------------------------- | --------------------- | ------ | ----- |
+| `phones.pair`: the gateway cannot open a pairing | `gateway_pair_failed` | none   | user  |
+
 ### `electron/` — phone gateway
 
 The gateway answers paired phones, never the desktop SPA, so these codes have no catalog row here; the phone app renders them from its own catalog ([`electron/docs/GATEWAY.md`](../electron/docs/GATEWAY.md)). Forwarded answers keep the peer's own codes.

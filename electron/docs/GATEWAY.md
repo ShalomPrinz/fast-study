@@ -11,7 +11,10 @@ so the service call graph stays acyclic. It is off until a phone is paired.
   ciphertext (`createGateway`, state in `<state root>/gateway`), and calls `start()`, which listens
   only if a device is already paired. A failure is logged, never fails boot.
 - `openPairing()` issues the certificate if needed ([Certificate](#certificate)), starts the
-  listener and returns `{ code, expiresAt, port, fingerprint, addresses }` for the QR. A new call replaces an open pairing.
+  listener and returns `{ code, expiresAt, port, fingerprint, addresses, qr }` ([QR payload](#qr-payload)). A new call replaces an open pairing.
+- `cancelPairing()` closes an open pairing, and the listener with it when no device is paired.
+- `onChange(listener)` calls `listener(devices)` after every pair and revoke and returns its unsubscribe; main pushes the list to the window on `faststudy:phones`.
+- The desktop window reaches it only over preload IPC, `window.faststudy.phones` ([`RENDERER.md`](RENDERER.md#windowfaststudy)) — no local HTTP route.
 - The listener runs while a pairing is open or a device is paired. When the last device is revoked
   and no pairing is open (expired, used, or closed by wrong codes) it closes, destroying its sockets.
 - `stop()` is synchronous and runs on `will-quit` and `process.on('exit')`, which the signal and
@@ -25,8 +28,20 @@ so the service call graph stays acyclic. It is off until a phone is paired.
 - `POST /pair` `{ code, name }` (≤ 1 KiB JSON; `name` trimmed, ≤ 60 chars, default `Phone`) →
   `200 { deviceId, token }`. The token is 32 random bytes hex, stored only as its sha256.
 - Every other route needs `Authorization: Bearer <token>`. Codes and hashes compare in constant time.
-- `GET /gateway/hello` → `{ version }`.
+- `GET /gateway/hello` → `{ version, language }`. `language` is `'he'`, `'en'` or `null`: the desktop window's, set by `phones.setLanguage` (`setLanguage(lang)` ignores anything else), held in memory only.
+- The phone app reads its language from `hello`.
 - Nothing logs the secret, a token or a code.
+
+## QR payload
+
+The pairing QR encodes `qr`, compact JSON in this key order — the contract the phone app reads:
+
+```json
+{"v":1,"addresses":["192.168.1.20"],"port":51234,"code":"<code>","fingerprint":"AB:CD:…"}
+```
+
+- `v` is the payload version, `1`; `addresses` the non-internal IPv4 addresses, `port` the listener's.
+- `fingerprint` is the certificate's `fingerprint256` as Node prints it: uppercase hex pairs joined by `:`.
 
 ## Certificate
 

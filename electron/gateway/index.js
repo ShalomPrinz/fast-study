@@ -63,6 +63,20 @@ function createGateway({ dir, keyStore, secret, urls, version, log }) {
   let pairing = null; // { code: Buffer, expiresAt, attempts, timer }
   // Per device, the responses still open — revoking a device ends its in-flight calls and streams.
   const live = new Map();
+  // The desktop window's language, told to phones by `/gateway/hello`; null until the window sets it.
+  let language = null;
+  // Called with the device list after a pair or a revoke, so main can push it to the window.
+  const listeners = new Set();
+  const changed = () => {
+    const list = devices.list();
+    for (const listener of listeners) {
+      try {
+        listener(list);
+      } catch (error) {
+        log(`change listener failed: ${error.message}`);
+      }
+    }
+  };
 
   function closePairing() {
     if (pairing) clearTimeout(pairing.timer);
@@ -160,6 +174,7 @@ function createGateway({ dir, keyStore, secret, urls, version, log }) {
     const paired = devices.add(name || 'Phone');
     log(`paired device ${paired.deviceId}`);
     send(res, 200, paired);
+    changed();
   }
 
   function proxy(req, res, route) {
@@ -232,7 +247,8 @@ function createGateway({ dir, keyStore, secret, urls, version, log }) {
     if (!live.has(device.id)) live.set(device.id, new Set());
     live.get(device.id).add(res);
     res.on('close', () => live.get(device.id)?.delete(res));
-    if (req.method === 'GET' && req.url === '/gateway/hello') return send(res, 200, { version });
+    if (req.method === 'GET' && req.url === '/gateway/hello')
+      return send(res, 200, { version, language });
     const route = matchRoute(req.method, req.url);
     if (!route)
       return send(res, 404, {
@@ -266,15 +282,42 @@ function createGateway({ dir, keyStore, secret, urls, version, log }) {
       pairing = { code: Buffer.from(code), expiresAt, attempts: 0, timer };
       try {
         const port = await listen();
+        // Cancelled while the listener started: close it again and report no pairing.
+        if (pairing?.code.toString() !== code) {
+          closeIfUnused();
+          throw new Error('pairing cancelled');
+        }
         log('pairing opened');
-        return { code, expiresAt, port, fingerprint: fingerprint(certPem), addresses: addresses() };
+        const fp = fingerprint(certPem);
+        const lan = addresses();
+        // The exact string the pairing QR encodes, the phone app's contract (docs/GATEWAY.md).
+        const qr = JSON.stringify({ v: 1, addresses: lan, port, code, fingerprint: fp });
+        return { code, expiresAt, port, fingerprint: fp, addresses: lan, qr };
       } catch (error) {
-        closePairing();
+        if (pairing?.code.toString() === code) closePairing(); // never a newer pairing's
         throw error;
       }
     },
 
+    /** Close an open pairing, and the listener with it when no device is paired. */
+    cancelPairing() {
+      if (pairing) log('pairing cancelled');
+      closePairing();
+      closeIfUnused(); // also when a cancel raced the listen and found no pairing left
+    },
+
     devices: () => devices.list(),
+
+    /** Call `listener(devices)` after every pair and revoke; returns its unsubscribe. */
+    onChange(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+
+    /** The language `/gateway/hello` reports: 'he' or 'en'; anything else is ignored. */
+    setLanguage(lang) {
+      if (lang === 'he' || lang === 'en') language = lang;
+    },
 
     /** Forget a device and end its open calls; true when it was paired. */
     revoke(id) {
@@ -283,6 +326,7 @@ function createGateway({ dir, keyStore, secret, urls, version, log }) {
       live.delete(id);
       log(`revoked device ${id}`);
       closeIfUnused();
+      changed();
       return true;
     },
 

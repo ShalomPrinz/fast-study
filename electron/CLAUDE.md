@@ -31,7 +31,7 @@ store the children's environment comes from, and killing everything on quit.
 | `gateway/routes.js` | The gateway's allow-list and path-segment checks (pure, tested)           |
 | `gateway/devices.js` | `devices.json` — the saved port, paired devices, token hashes             |
 | `gateway/cert.js` | The gateway's self-signed certificate, hand-built as DER; its key kept through an injected `keyStore` |
-| `preload.js`  | `window.faststudy` — URLs, secret, settings backing, checks, default data root, error reports, packaged, platform, updates, services (stopped, restart), open, folder picker, file path, extension |
+| `preload.js`  | `window.faststudy` — URLs, secret, settings backing, checks, default data root, error reports, packaged, platform, updates, services (stopped, restart), open, folder picker, file path, extension, phones (list, pair, cancel, revoke, subscribe, language) |
 | `boot.html`   | The launch screen — what is on screen while the four children start             |
 | `boot.js`     | Its renderer: the snapshot, the pushes, Try again and Quit                      |
 
