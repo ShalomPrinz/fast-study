@@ -44,9 +44,13 @@
 .phones-pair-row {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
-  margin-top: var(--space-5);
+  margin-top: var(--space-7);
+}
+
+.phones-pair-row .phones-pair-error {
+  text-align: center;
 }
 
 /* The compact empty card is tight for a page-level list; more air above and below its content. */

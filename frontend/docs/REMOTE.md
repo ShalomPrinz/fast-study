@@ -13,4 +13,4 @@ A refusal renders through `ServiceError`: the `gateway_pair_failed` row over the
 Revoke (`--danger`) asks a `ConfirmModal` with a red (`danger`) confirm first; the row leaves on the push, not on the click.
 Hebrew avoids the "pairing" noun: access wording (`חיבור טלפון`, `ביטול גישה`).
 The empty-list card gets extra block padding from `RemoteView.css` only; the shared `EmptyCard` is untouched.
-Selectors: `#phones`, `.phones-layout`, `.phones-qr-column`, `.phones-install`, `.phones-install-link`, `.phones-qr`, `.phones-pair-row`, `.phones-pair`, `.phones-pairing`, `.phones-countdown`, `.phones-pair-cancel`, `.phones-pair-error`, `.phones-row[data-phone-id]` with `.phones-revoke`.
+Selectors: `#phones`, `.phones-layout`, `.phones-qr-column`, `.phones-install`, `.phones-install-link`, `.phones-qr`, `.phones-pair-row` (button and error centered in the list column), `.phones-pair`, `.phones-pairing`, `.phones-countdown`, `.phones-pair-cancel`, `.phones-pair-error`, `.phones-row[data-phone-id]` with `.phones-revoke`.
