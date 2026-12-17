@@ -71,6 +71,31 @@ describe('createPinnedFetch', () => {
     })
   })
 
+  it('asks the plugin for an image as base64 and hands back its bytes', async () => {
+    plugin.request.mockResolvedValue({
+      status: 200,
+      headers: { 'content-type': 'image/png' },
+      body: btoa(String.fromCharCode(137, 80, 78, 71, 255)),
+    })
+    const res = await createPinnedFetch(PIN)('https://10.0.0.1:1/fig1.png', {
+      headers: { Accept: 'image/*' },
+    })
+    expect([...new Uint8Array(await res.arrayBuffer())]).toEqual([137, 80, 78, 71, 255])
+    expect(plugin.request).toHaveBeenCalledWith(expect.objectContaining({ binary: true }))
+  })
+
+  it('reads a failed image request as text', async () => {
+    plugin.request.mockResolvedValue({
+      status: 404,
+      headers: { 'content-type': 'application/json' },
+      body: '{"code":"file_not_found"}',
+    })
+    const res = await createPinnedFetch(PIN)('https://10.0.0.1:1/fig1.png', {
+      headers: { Accept: 'image/*' },
+    })
+    expect(await res.json()).toEqual({ code: 'file_not_found' })
+  })
+
   it('turns a pin mismatch into gateway_cert_changed', async () => {
     plugin.request.mockRejectedValue(Object.assign(new Error('mismatch'), { code: PIN_MISMATCH }))
     const gateway = createGateway({

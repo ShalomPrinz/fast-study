@@ -26,6 +26,21 @@ export const EVENTS_PATH = '/database/events'
 export const RESUBSCRIBE_DELAYS_MS = [1000, 3000, 10000]
 export const STABLE_STREAM_MS = 60_000
 
+// The gateway sends this named event every 15 s on each stream. Once one arrives, a silence of two
+// beats means the desktop is gone (asleep, off the network): a "Reconnecting" banner first, then the
+// offline screen if no stream opens again within the grace. Hellos retry on `retryMs` meanwhile.
+export const HEARTBEAT_EVENT = 'heartbeat'
+export interface HeartbeatTiming {
+  silenceMs: number
+  graceMs: number
+  retryMs: number
+}
+export const HEARTBEAT_TIMING: HeartbeatTiming = {
+  silenceMs: 30_000,
+  graceMs: 60_000,
+  retryMs: 5_000,
+}
+
 // The fields of the backend's `GET /status` the app reads, as they arrive (snake_case).
 export interface WireInFlight {
   course: string
@@ -50,8 +65,9 @@ export type ConnectionState =
   | { kind: 'unpaired' }
   | { kind: 'repair'; reason: RepairReason }
   | { kind: 'connecting' }
-  // `status` is null while the gateway answers but the backend does not (e.g. 503).
-  | { kind: 'online'; status: WireStatus | null }
+  // `status` is null while the gateway answers but the backend does not (e.g. 503); `reconnecting`
+  // while the heartbeat is missed and the grace has not run out.
+  | { kind: 'online'; status: WireStatus | null; reconnecting?: true }
   | { kind: 'offline' }
 
 export interface Connection {
@@ -68,12 +84,16 @@ export interface Connection {
   // One reconnect when the app returns to the foreground; only from offline.
   resume(): void
   stop(): void
+  // The gateway while online, else null; for screens that read beyond the status.
+  gateway(): Gateway | null
+  // Each database `notify` event's raw data while online.
+  onNotify(listener: (data: string) => void): () => void
 }
 
 // The database's notify topics (database/docs/EVENTS.md); none, or one this list lacks, means everything.
 const KNOWN_TOPICS = ['runner', 'tree', 'settings', 'drive']
 
-export function touchesRunner(data: string): boolean {
+export function touches(data: string, wanted: string): boolean {
   let topics: unknown
   try {
     topics = (JSON.parse(data) as { topics?: unknown } | null)?.topics
@@ -81,8 +101,10 @@ export function touchesRunner(data: string): boolean {
     return true
   }
   if (!Array.isArray(topics) || topics.length === 0) return true
-  return topics.some((topic) => topic === 'runner' || !KNOWN_TOPICS.includes(topic))
+  return topics.some((topic) => topic === wanted || !KNOWN_TOPICS.includes(topic))
 }
+
+export const touchesRunner = (data: string) => touches(data, 'runner')
 
 // Failures that end the session; other `/backend/status` failures are the backend's, shown inline.
 const SESSION_ENDING: string[] = [GATEWAY_OFFLINE, GATEWAY_UNAUTHORIZED, GATEWAY_CERT_CHANGED]
@@ -94,14 +116,19 @@ function endsSession(err: unknown): boolean {
 export function createConnection(
   fetchFor: FetchFor,
   resubscribeDelays: number[] = RESUBSCRIBE_DELAYS_MS,
+  heartbeat: HeartbeatTiming = HEARTBEAT_TIMING,
 ): Connection {
   let state: ConnectionState = { kind: 'loading' }
   const listeners = new Set<() => void>()
+  const notifyListeners = new Set<(data: string) => void>()
   let pairing: Pairing | null = null
   // Bumped whenever the current attempt ends, so a late answer from an older one is dropped.
   let session = 0
   let stream: AbortController | null = null
+  let current: Gateway | null = null
   let resubscribe: ReturnType<typeof setTimeout> | undefined
+  let silence: ReturnType<typeof setTimeout> | undefined
+  let grace: ReturnType<typeof setTimeout> | undefined
 
   function set(next: ConnectionState) {
     state = next
@@ -112,7 +139,10 @@ export function createConnection(
     session++
     stream?.abort()
     stream = null
+    current = null
     clearTimeout(resubscribe)
+    clearTimeout(silence)
+    clearTimeout(grace)
   }
 
   function gatewayAt(saved: Pairing, address: string): Gateway {
@@ -143,11 +173,58 @@ export function createConnection(
 
   // Subscribes before the first fetch so no change between the two is missed.
   function online(gateway: Gateway, id: number) {
+    current = gateway
     let fetching = false
     let again = false
     // Resubscribes since a stream last stayed open STABLE_STREAM_MS, so one that drops at once can't loop.
     let tries = 0
     let openedAt = 0
+    // A desktop without heartbeats (an older gateway) is never timed out: silence counts once one came.
+    let beating = false
+    let reconnecting = false
+    let status: WireStatus | null = null
+
+    function show() {
+      if (id !== session) return
+      set(
+        reconnecting ? { kind: 'online', status, reconnecting: true } : { kind: 'online', status },
+      )
+    }
+
+    function heard() {
+      clearTimeout(silence)
+      if (beating) silence = setTimeout(missed, heartbeat.silenceMs)
+    }
+
+    // The stream went quiet: drop it and look again; ended() retries until the grace runs out.
+    function missed() {
+      if (id !== session) return
+      if (!reconnecting) {
+        reconnecting = true
+        show()
+        grace = setTimeout(() => {
+          if (id !== session) return
+          end()
+          set({ kind: 'offline' })
+        }, heartbeat.graceMs)
+      }
+      stream?.abort()
+    }
+
+    // The desktop is back once a reopened stream carries an event, not when it merely opens.
+    function recovered() {
+      if (!reconnecting) return
+      reconnecting = false
+      clearTimeout(grace)
+      show()
+      void refresh()
+      caughtUp()
+    }
+
+    // A notify sent while no stream was open is lost: every topic may have changed.
+    function caughtUp() {
+      for (const listener of notifyListeners) listener('{}')
+    }
 
     async function refresh() {
       if (fetching) {
@@ -158,15 +235,18 @@ export function createConnection(
       try {
         do {
           again = false
-          let status: WireStatus | null
+          let next: WireStatus | null
           try {
-            status = await gateway.get<WireStatus>(STATUS_PATH)
+            next = await gateway.get<WireStatus>(STATUS_PATH)
           } catch (err) {
+            // While reconnecting, an unreachable desktop is the grace's to judge.
+            if (reconnecting && err instanceof GatewayError && err.code === GATEWAY_OFFLINE) return
             if (endsSession(err)) return await fail(err, id)
-            status = null
+            next = null
           }
           if (id !== session) return
-          set({ kind: 'online', status })
+          status = next
+          show()
         } while (again)
       } finally {
         fetching = false
@@ -180,11 +260,17 @@ export function createConnection(
         .events(
           EVENTS_PATH,
           (event) => {
-            if (event.event === 'notify' && touchesRunner(event.data)) void refresh()
+            if (event.event === HEARTBEAT_EVENT) beating = true
+            heard()
+            recovered()
+            if (event.event !== 'notify') return
+            for (const listener of notifyListeners) listener(event.data)
+            if (touchesRunner(event.data)) void refresh()
           },
           controller.signal,
           () => {
             openedAt = Date.now()
+            heard()
           },
         )
         .then(ended, (err: unknown) =>
@@ -199,12 +285,24 @@ export function createConnection(
     // from a restarted database, which gets a few resubscribes before the offline screen.
     async function ended() {
       if (id !== session) return
+      clearTimeout(silence)
       try {
         await gateway.health()
       } catch (err) {
+        if (id !== session) return
+        if (reconnecting && err instanceof GatewayError && err.code === GATEWAY_OFFLINE) {
+          resubscribe = setTimeout(() => void ended(), heartbeat.retryMs)
+          return
+        }
         return fail(err, id)
       }
       if (id !== session) return
+      if (reconnecting) {
+        resubscribe = setTimeout(() => {
+          if (id === session) subscribe()
+        }, heartbeat.retryMs)
+        return
+      }
       if (openedAt && Date.now() - openedAt >= STABLE_STREAM_MS) tries = 0
       openedAt = 0
       if (tries >= resubscribeDelays.length) {
@@ -215,6 +313,7 @@ export function createConnection(
         if (id !== session) return
         subscribe()
         void refresh()
+        caughtUp()
       }, resubscribeDelays[tries++])
     }
 
@@ -303,6 +402,13 @@ export function createConnection(
     },
 
     stop: end,
+
+    gateway: () => current,
+
+    onNotify(listener) {
+      notifyListeners.add(listener)
+      return () => notifyListeners.delete(listener)
+    },
   }
   return connection
 }

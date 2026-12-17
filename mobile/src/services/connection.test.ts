@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createConnection, touchesRunner, type WireStatus } from './connection'
-import { createFakeGateway, failure, json, type FakeRoute } from './fakeGateway'
+import {
+  createConnection,
+  touches,
+  touchesRunner,
+  type HeartbeatTiming,
+  type WireStatus,
+} from './connection'
+import { createFakeGateway, failure, HEARTBEAT_FRAME, json, type FakeRoute } from './fakeGateway'
 import { PIN_MISMATCH } from './gateway'
 import type { Pairing } from './pairing'
 
@@ -33,9 +39,17 @@ interface LiveStream {
 }
 
 function setup(
-  options: { down?: string[]; mismatch?: string[]; routes?: Record<string, FakeRoute> } = {},
+  options: {
+    down?: string[]
+    mismatch?: string[]
+    routes?: Record<string, FakeRoute>
+    // Each stream sends a heartbeat this often while `desktop.asleep` is false.
+    beatMs?: number
+    heartbeat?: HeartbeatTiming
+  } = {},
 ) {
   const streams: LiveStream[] = []
+  const desktop = { asleep: false }
   let done = 0
   const fake = createFakeGateway({
     token: TOKEN,
@@ -50,7 +64,19 @@ function setup(
             controller = c
           },
         })
+        const beats =
+          options.beatMs === undefined
+            ? undefined
+            : setInterval(() => {
+                if (desktop.asleep) return
+                try {
+                  controller.enqueue(new TextEncoder().encode(HEARTBEAT_FRAME))
+                } catch {
+                  clearInterval(beats)
+                }
+              }, options.beatMs)
         request.signal.addEventListener('abort', () => {
+          clearInterval(beats)
           try {
             controller.error(request.signal.reason)
           } catch {
@@ -76,11 +102,11 @@ function setup(
       if (mismatch.includes(host)) throw Object.assign(new TypeError('pin'), { code: PIN_MISMATCH })
       return fake.fetch(input, init)
     }
-  const connection = createConnection(fetchFor, [0, 0, 0])
+  const connection = createConnection(fetchFor, [0, 0, 0], options.heartbeat)
   const requestsTo = (path: string) =>
     fake.requests.filter((r) => new URL(r.url).pathname === path).length
   const statusRequests = () => requestsTo('/backend/status')
-  return { fake, connection, streams, statusRequests, requestsTo }
+  return { fake, connection, streams, statusRequests, requestsTo, desktop }
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
@@ -105,7 +131,100 @@ describe('touchesRunner', () => {
   })
 })
 
+describe('touches', () => {
+  it.each([
+    ['{"topics":["tree"]}', true],
+    ['{"topics":["runner"]}', false],
+    ['{"topics":[]}', true],
+    ['{"topics":["somethingnew"]}', true],
+  ])('%s touches tree → %s', (data, expected) => {
+    expect(touches(data, 'tree')).toBe(expected)
+  })
+})
+
+const QUICK: HeartbeatTiming = { silenceMs: 80, graceMs: 2000, retryMs: 20 }
+
+describe('heartbeat', () => {
+  it('shows Reconnecting when heartbeats stop and clears it once a stream opens again', async () => {
+    const { fake, connection, streams, desktop } = setup({ beatMs: 20, heartbeat: QUICK })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+    await settle()
+
+    desktop.asleep = true
+    fake.offline = true
+    await vi.waitFor(() =>
+      expect(connection.getState()).toMatchObject({ kind: 'online', reconnecting: true }),
+    )
+    expect(connection.getState()).toMatchObject({ status: statusOf(0) })
+
+    desktop.asleep = false
+    fake.offline = false
+    await vi.waitFor(() => expect(streams.length).toBeGreaterThan(1))
+    await vi.waitFor(() =>
+      expect(connection.getState()).toEqual({ kind: 'online', status: statusOf(1) }),
+    )
+    connection.stop()
+  })
+
+  it('shows the offline screen when the desktop is not back within the grace', async () => {
+    const { fake, connection, desktop } = setup({
+      beatMs: 20,
+      heartbeat: { ...QUICK, graceMs: 200 },
+    })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+    await settle()
+
+    desktop.asleep = true
+    fake.offline = true
+    await vi.waitFor(() => expect(connection.getState()).toMatchObject({ reconnecting: true }))
+    await vi.waitFor(() => expect(connection.getState()).toEqual({ kind: 'offline' }))
+    expect(store.has('pairing')).toBe(true)
+  })
+
+  it('reconnects when the stream went quiet but the desktop still answers', async () => {
+    const { connection, streams, desktop } = setup({ beatMs: 20, heartbeat: QUICK })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+    await settle()
+
+    desktop.asleep = true
+    await vi.waitFor(() => expect(connection.getState()).toMatchObject({ reconnecting: true }))
+    desktop.asleep = false
+    await vi.waitFor(() => expect(streams.length).toBeGreaterThan(1))
+    await vi.waitFor(() =>
+      expect(connection.getState()).toEqual({ kind: 'online', status: statusOf(1) }),
+    )
+    connection.stop()
+  })
+
+  it('never times out a desktop that sends no heartbeat', async () => {
+    const { connection, streams } = setup({ heartbeat: QUICK })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+    await new Promise((resolve) => setTimeout(resolve, QUICK.silenceMs * 2))
+    expect(connection.getState()).toEqual({ kind: 'online', status: statusOf(0) })
+    expect(streams).toHaveLength(1)
+    connection.stop()
+  })
+})
+
 describe('connection', () => {
+  it('passes notify events on and offers the gateway only while online', async () => {
+    const { connection, streams } = setup()
+    const seen: string[] = []
+    connection.onNotify((data) => seen.push(data))
+    await connection.start()
+    await vi.waitFor(() => expect(streams).toHaveLength(1))
+    expect(connection.gateway()).not.toBeNull()
+
+    streams[0].send('event: notify\ndata: {"topics":["tree"]}\n\n')
+    await vi.waitFor(() => expect(seen).toEqual(['{"topics":["tree"]}']))
+    connection.stop()
+    expect(connection.gateway()).toBeNull()
+  })
+
   it('shows the Pair screen with nothing saved', async () => {
     store.clear()
     const { connection } = setup()
@@ -207,6 +326,8 @@ describe('connection', () => {
 
   it('resubscribes and refetches when the stream ends but the desktop answers', async () => {
     const { connection, streams, statusRequests } = setup()
+    const seen: string[] = []
+    connection.onNotify((data) => seen.push(data))
     await connection.start()
     await vi.waitFor(() => expect(streams).toHaveLength(1))
     await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
@@ -214,6 +335,8 @@ describe('connection', () => {
     streams[0].end()
     await vi.waitFor(() => expect(streams).toHaveLength(2))
     await vi.waitFor(() => expect(statusRequests()).toBe(2))
+    // A notify missed while the stream was down: screens refetch everything.
+    expect(seen).toEqual(['{}'])
     expect(connection.getState().kind).toBe('online')
     connection.stop()
   })

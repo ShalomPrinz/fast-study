@@ -176,7 +176,13 @@ public class CompanionPlugin extends Plugin {
                 }
                 int status = conn.getResponseCode();
                 JSObject ret = head(conn, status);
-                ret.put("body", readAll(status >= 400 ? conn.getErrorStream() : conn.getInputStream()));
+                InputStream in = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
+                // `binary`: a 2xx body as base64, since a UTF-8 string would corrupt image bytes.
+                if (call.getBoolean("binary", false) && status >= 200 && status < 300) {
+                    ret.put("body", Base64.encodeToString(readBytes(in), Base64.NO_WRAP));
+                } else {
+                    ret.put("body", readAll(in));
+                }
                 call.resolve(ret);
             } catch (Exception e) {
                 fail(call, e, mismatch);
@@ -354,13 +360,17 @@ public class CompanionPlugin extends Plugin {
     }
 
     private static String readAll(InputStream in) throws IOException {
-        if (in == null) return "";
+        return new String(readBytes(in), StandardCharsets.UTF_8);
+    }
+
+    private static byte[] readBytes(InputStream in) throws IOException {
+        if (in == null) return new byte[0];
         try (InputStream stream = in) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
             int n;
             while ((n = stream.read(buf)) != -1) out.write(buf, 0, n);
-            return out.toString("UTF-8");
+            return out.toByteArray();
         }
     }
 

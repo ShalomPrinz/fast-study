@@ -23,6 +23,18 @@ function responseOf({ status, headers, body }: Omit<NativeResponse, 'body'> & { 
   return new Response(empty ? null : (body ?? ''), { status, headers })
 }
 
+function bytesOf(base64: string): Uint8Array<ArrayBuffer> {
+  const text = atob(base64)
+  const bytes = new Uint8Array(text.length)
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i)
+  return bytes
+}
+
+// An `Accept: image/*` request asks the plugin for its body as base64, decoded here to bytes.
+function isBinary(request: Request): boolean {
+  return request.headers.get('Accept')?.startsWith('image/') ?? false
+}
+
 export function createPinnedFetch(pin: string): typeof fetch {
   return async (input, init) => {
     const request = new Request(input, init)
@@ -33,13 +45,24 @@ export function createPinnedFetch(pin: string): typeof fetch {
     }
     const body =
       request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.text()
+    const binary = isBinary(request)
+    let res: NativeResponse
     try {
-      return responseOf(
-        await Companion.request({ url: request.url, method: request.method, headers, body, pin }),
-      )
+      res = await Companion.request({
+        url: request.url,
+        method: request.method,
+        headers,
+        body,
+        pin,
+        ...(binary && { binary }),
+      })
     } catch (err) {
       throw transportError(err)
     }
+    if (binary && res.status >= 200 && res.status < 300) {
+      return new Response(bytesOf(res.body), { status: res.status, headers: res.headers })
+    }
+    return responseOf(res)
   }
 }
 

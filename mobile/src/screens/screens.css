@@ -171,3 +171,178 @@
   display: flex;
   gap: var(--space-3);
 }
+
+.banner {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--r);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: var(--fs-meta);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--r);
+  background: var(--surface-sunken);
+}
+
+.tabs__tab {
+  flex: 1;
+  min-block-size: var(--tap);
+  border: none;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.tabs__tab[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--accent-ink);
+}
+
+.course {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.course__name {
+  min-block-size: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.course > .screen__hint,
+.course__group {
+  padding-inline: var(--space-4);
+  padding-block-end: var(--space-2);
+}
+
+.course__group {
+  color: var(--text-3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+
+.lectures {
+  list-style: none;
+}
+
+.lecture {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  padding-inline: var(--space-4);
+  border: none;
+  border-block-start: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: start;
+}
+
+.lecture:disabled .lecture__name {
+  color: var(--text-3);
+}
+
+.lecture__meta {
+  color: var(--text-3);
+  font-size: var(--fs-meta);
+}
+
+.summary-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.button--back {
+  padding-inline: var(--space-4);
+}
+
+.summary-pdf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.summary h1,
+.summary h2,
+.summary h3,
+.summary h4 {
+  font-size: var(--fs-section);
+  font-weight: 600;
+}
+
+.summary ul,
+.summary ol {
+  padding-inline-start: var(--space-5);
+}
+
+.summary pre,
+.summary .katex-display {
+  overflow-x: auto;
+}
+
+.summary pre {
+  padding: var(--space-3);
+  border-radius: var(--r);
+  background: var(--surface-sunken);
+  font-size: var(--fs-meta);
+}
+
+.summary table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.summary th,
+.summary td {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+}
+
+.summary blockquote {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--accent-line);
+  color: var(--text-2);
+}
+
+/* Math reads left to right inside a Hebrew line. */
+.summary .katex {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.summary__figure {
+  display: block;
+  max-inline-size: 100%;
+  margin-inline: auto;
+}
+
+.summary__figure-note {
+  display: block;
+  color: var(--text-3);
+  font-size: var(--fs-meta);
+}

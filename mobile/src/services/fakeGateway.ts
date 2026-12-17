@@ -31,6 +31,9 @@ export function failure(status: number, code: string, params = {}, error = code)
   return json({ error, code, params }, status)
 }
 
+// The gateway's `heartbeat` event as it sends one on every phone stream, every 15 s.
+export const HEARTBEAT_FRAME = 'event: heartbeat\ndata: {}\n\n'
+
 // An SSE response that sends each chunk as its own read, so tests can split events anywhere. With
 // `openUntil` the stream stays open and breaks the way a real one does when that signal aborts.
 export function sse(chunks: string[], openUntil?: AbortSignal): Response {
