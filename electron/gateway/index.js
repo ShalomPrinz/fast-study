@@ -15,6 +15,9 @@ const PROXY_BODY_LIMIT = 16 * 1024;
 const NAME_LIMIT = 60;
 const REQUEST_HEADERS = ['content-type', 'accept', 'last-event-id'];
 const RESPONSE_HEADERS = ['content-type', 'content-length', 'cache-control'];
+// A named event, not an SSE comment, so the phone's client sees it and reads silence as a sleeping PC.
+const HEARTBEAT_MS = 15_000;
+const HEARTBEAT = 'event: heartbeat\ndata: {}\n\n';
 
 function send(res, status, body) {
   const text = JSON.stringify(body);
@@ -41,6 +44,26 @@ function readBody(req, limit) {
     req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
+}
+
+/** A heartbeat on `res` every HEARTBEAT_MS until it closes, held back while `answer` is mid-event. */
+function heartbeat(answer, res) {
+  let tail = '\n\n'; // the stream's last bytes; it starts on an event boundary
+  let owed = false;
+  const atBoundary = () => /(\r?\n){2}$/.test(tail);
+  const beat = () => {
+    if (!res.writableEnded && !res.destroyed) res.write(HEARTBEAT);
+  };
+  // Runs after the pipe's own listener, so `tail` is what the phone has already been sent.
+  answer.on('data', (chunk) => {
+    tail = (tail + chunk.toString('latin1')).slice(-4);
+    if (owed && atBoundary()) {
+      owed = false;
+      beat();
+    }
+  });
+  const timer = setInterval(() => (atBoundary() ? beat() : (owed = true)), HEARTBEAT_MS);
+  res.on('close', () => clearInterval(timer));
 }
 
 function tooLarge(res) {
@@ -209,6 +232,8 @@ function createGateway({ dir, keyStore, secret, urls, version, log }) {
           res.writeHead(answer.statusCode, copied);
           res.flushHeaders(); // an SSE stream's headers must reach the phone before its first event
           answer.pipe(res);
+          if (/^text\/event-stream\b/.test(answer.headers['content-type'] ?? ''))
+            heartbeat(answer, res);
           // A peer that dies mid-stream never ends the pipe; close the phone's side so its SSE reconnects.
           answer.on('close', () => answer.complete || res.destroy());
         },
