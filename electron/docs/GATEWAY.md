@@ -77,6 +77,9 @@ A gateway path is a service prefix plus the service's own path; anything not lis
 - Request headers forwarded: `content-type`, `accept`, `last-event-id`, plus `X-FastStudy-Secret`;
   never `Authorization`. Response: status, `content-type`, `content-length`, `cache-control`.
 - Bodies stream, so SSE flows; a phone that hangs up aborts the upstream call.
+- Every `text/event-stream` response gets `event: heartbeat` / `data: {}` every 15 s, a named event the
+  phone's client sees, so a silent stream means a sleeping or gone PC; it waits for an event boundary and
+  stops when the stream closes. No sleep blocking.
 
 ## Revoke and `lastSeen`
 
