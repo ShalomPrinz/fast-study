@@ -88,19 +88,17 @@ export default function PairPhone({ devices }: { devices: PairedPhone[] | null }
   if (state.kind === 'open') {
     const time = countdownText(left ?? 0)
     return (
-      <div className="settings-field phones-pairing">
+      <div className="phones-qr-column phones-pairing">
         <QrCode value={state.qr} label={t`Pairing QR code`} />
         <p className="settings-hint">
           <Trans>Scan this from inside the FastStudy app</Trans>
         </p>
-        <div className="phones-pairing-row">
-          <span className="settings-status phones-countdown" role="timer">
-            {t`Expires in ${time}`}
-          </span>
-          <button className="btn btn--ghost phones-pair-cancel" onClick={cancel}>
-            <Trans>Cancel</Trans>
-          </button>
-        </div>
+        <span className="settings-status phones-countdown" role="timer">
+          {t`Expires in ${time}`}
+        </span>
+        <button className="btn btn--ghost phones-pair-cancel" onClick={cancel}>
+          <Trans>Cancel</Trans>
+        </button>
       </div>
     )
   }
@@ -112,37 +110,31 @@ export default function PairPhone({ devices }: { devices: PairedPhone[] | null }
       : undefined
 
   return (
-    <div className="settings-field">
-      <div className="settings-field phones-install">
-        <QrCode value={url} label={t`QR code to download the FastStudy app`} />
-        <div className="phones-install-text">
-          <p className="settings-hint">
-            <Trans>Scan with your Android phone to download the FastStudy app</Trans>
-          </p>
-          <a
-            className="settings-link phones-install-link"
-            href={url}
-            onClick={(e) => {
-              e.preventDefault()
-              void openExternalUrl(url)
-            }}
-          >
-            <Trans>Download link</Trans>
-            <Icon icon="external-link" />
-          </a>
-        </div>
-      </div>
-      <div>
-        <Tooltip content={blocked}>
-          <button
-            className="btn btn--primary phones-pair"
-            disabled={!!blocked}
-            onClick={() => void start()}
-          >
-            <Trans>Pair a phone</Trans>
-          </button>
-        </Tooltip>
-      </div>
+    <div className="phones-qr-column phones-install">
+      <QrCode value={url} label={t`QR code to download the FastStudy app`} />
+      <p className="settings-hint">
+        <Trans>Scan with your Android phone to download the FastStudy app</Trans>
+      </p>
+      <a
+        className="settings-link phones-install-link"
+        href={url}
+        onClick={(e) => {
+          e.preventDefault()
+          void openExternalUrl(url)
+        }}
+      >
+        <Trans>Download link</Trans>
+        <Icon icon="external-link" />
+      </a>
+      <Tooltip content={blocked}>
+        <button
+          className="btn btn--primary phones-pair"
+          disabled={!!blocked}
+          onClick={() => void start()}
+        >
+          <Trans>Pair a phone</Trans>
+        </button>
+      </Tooltip>
       {state.kind === 'failed' && (
         <div className="settings-status settings-status--danger phones-pair-error">
           <ServiceError failure={failureOf(state.error)} />

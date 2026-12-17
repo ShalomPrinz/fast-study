@@ -1,16 +1,20 @@
-/* The install QR beside its line and link; stacks when the column is narrow. Doubled to beat
-   `.settings-field`'s column by specificity. */
-.settings-field.phones-install {
-  flex-direction: row;
+/* The phones list takes the flexible inline-start column, the QR slot a fixed one beside it; the QR
+   column wraps below the list when the page is too narrow for both. */
+.phones-layout {
+  display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-6);
-  margin-bottom: var(--space-4);
 }
 
-.phones-install-text {
+.phones-main {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.phones-qr-column {
   display: flex;
-  flex: 1 1 12rem;
+  flex: 0 0 15rem;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
@@ -31,16 +35,6 @@
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.phones-pairing {
-  align-items: flex-start;
-}
-
-.phones-pairing-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
 }
 
 .phones-countdown {

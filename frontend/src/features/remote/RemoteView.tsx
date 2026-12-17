@@ -35,8 +35,10 @@ function Remote() {
             </Trans>
           </p>
           <section className="settings-section" id="phones">
-            <PairPhone devices={devices} />
-            {devices && <PhoneList devices={devices} />}
+            <div className="phones-layout">
+              <div className="phones-main">{devices && <PhoneList devices={devices} />}</div>
+              <PairPhone devices={devices} />
+            </div>
           </section>
         </div>
       </div>
