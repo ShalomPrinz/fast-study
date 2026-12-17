@@ -45,6 +45,8 @@ export interface GatewayOptions {
 export interface Gateway {
   get<T>(path: string): Promise<T>
   post<T>(path: string, body?: unknown): Promise<T>
+  // A 2xx body as bytes, e.g. a summary figure.
+  blob(path: string): Promise<Blob>
   // Resolves when the stream ends or `signal` aborts; `onOpen` runs once a 2xx head is in.
   // EventSource cannot send the auth header.
   events(
@@ -169,6 +171,10 @@ export function createGateway({ baseUrl, token, fetch: fetchImpl }: GatewayOptio
         body: body === undefined ? undefined : JSON.stringify(body),
       })
       return jsonOf<T>(res)
+    },
+
+    async blob(path: string) {
+      return (await request(path, { headers: { Accept: 'image/*' } })).blob()
     },
 
     async events(path, onEvent, signal, onOpen) {

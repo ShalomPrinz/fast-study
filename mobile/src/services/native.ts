@@ -20,6 +20,8 @@ export interface NativeRequest {
   body?: string
   // The certificate's SHA-256, hex with or without colons, any case.
   pin: string
+  // A 2xx body comes back base64, for bytes such as an image; any other status stays text.
+  binary?: boolean
 }
 
 export interface StreamData {
