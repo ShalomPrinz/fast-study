@@ -979,7 +979,7 @@ msgstr "אי אפשר להחליף את הווידאו בזמן עיבוד או 
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:215
 #: src/features/merged-pdfs/create/MergedNewView.tsx:179
 #: src/features/merged-pdfs/create/OutdatedChip.tsx:60
-#: src/features/remote/PairPhone.tsx:101
+#: src/features/remote/PairPhone.tsx:100
 msgid "Cancel"
 msgstr "ביטול"
 
@@ -1719,7 +1719,7 @@ msgstr "הורדת הכול ({leaves})"
 msgid "Download any open video, or add one from your computer."
 msgstr "הורד כל וידאו פתוח, או הוסף וידאו מהמחשב."
 
-#: src/features/remote/PairPhone.tsx:130
+#: src/features/remote/PairPhone.tsx:126
 msgid "Download link"
 msgstr "קישור להורדה"
 
@@ -1942,7 +1942,7 @@ msgstr "טען קודם כל פלייליסט ביחידה הזו"
 msgid "Expand this playlist first"
 msgstr "טען קודם את הפלייליסט"
 
-#: src/features/remote/PairPhone.tsx:98
+#: src/features/remote/PairPhone.tsx:97
 msgid "Expires in {time}"
 msgstr "התוקף יפוג בעוד {time}"
 
@@ -3101,7 +3101,7 @@ msgstr "סקירה"
 msgid "Overview is already running for this course"
 msgstr "יצירת הסקירה כבר מתבצעת בקורס הזה"
 
-#: src/features/remote/PairPhone.tsx:142
+#: src/features/remote/PairPhone.tsx:135
 msgid "Pair a phone"
 msgstr "חיבור טלפון"
 
@@ -3210,7 +3210,7 @@ msgstr "ההתאמה הקודמת"
 msgid "Privacy policy"
 msgstr "מדיניות פרטיות"
 
-#: src/features/remote/PairPhone.tsx:117
+#: src/features/remote/PairPhone.tsx:114
 msgid "QR code to download the FastStudy app"
 msgstr "קוד QR להורדת אפליקציית FastStudy"
 
@@ -3597,7 +3597,7 @@ msgstr "שומר…"
 msgid "Scan this from inside the FastStudy app"
 msgstr "סרוק את הקוד הזה מתוך אפליקציית FastStudy"
 
-#: src/features/remote/PairPhone.tsx:120
+#: src/features/remote/PairPhone.tsx:116
 msgid "Scan with your Android phone to download the FastStudy app"
 msgstr "סרוק עם טלפון האנדרואיד שלך כדי להוריד את אפליקציית FastStudy"
 
@@ -3800,7 +3800,7 @@ msgstr "מתחיל את ההורדה..."
 msgid "Starting the download…"
 msgstr "מתחיל את ההורדה…"
 
-#: src/features/remote/PairPhone.tsx:111
+#: src/features/remote/PairPhone.tsx:109
 msgid "Starting the pairing…"
 msgstr "מתחילים את החיבור…"
 
@@ -4358,7 +4358,7 @@ msgstr "זה חל רק על עבודה שמתחילה מעצמה: וידאו ש�
 msgid "This cannot be undone."
 msgstr "לא ניתן לבטל את הפעולה."
 
-#: src/features/remote/PairPhone.tsx:109
+#: src/features/remote/PairPhone.tsx:107
 msgid "This computer can't keep a phone's pairing safely, so phones can't be paired here."
 msgstr "המחשב הזה לא יכול לשמור את הגישה של טלפון בבטחה, ולכן אי אפשר לחבר כאן טלפונים."
 
