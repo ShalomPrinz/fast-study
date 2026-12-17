@@ -41,6 +41,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+.phones-pair-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* The compact empty card is tight for a page-level list; more air above and below its content. */
+.phones-main .empty-state.empty-state--compact {
+  padding-block: var(--space-7);
+}
+
 .phones-list {
   display: flex;
   flex-direction: column;

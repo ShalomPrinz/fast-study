@@ -979,7 +979,7 @@ msgstr "Can't replace the video while it's being processed or waiting in line"
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:215
 #: src/features/merged-pdfs/create/MergedNewView.tsx:179
 #: src/features/merged-pdfs/create/OutdatedChip.tsx:60
-#: src/features/remote/PairPhone.tsx:100
+#: src/features/remote/PairPhone.tsx:34
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -1719,7 +1719,7 @@ msgstr "Download all {leaves}"
 msgid "Download any open video, or add one from your computer."
 msgstr "Download any open video, or add one from your computer."
 
-#: src/features/remote/PairPhone.tsx:126
+#: src/features/remote/PairPhone.tsx:54
 msgid "Download link"
 msgstr "Download link"
 
@@ -1942,7 +1942,7 @@ msgstr "Expand every playlist in this section first"
 msgid "Expand this playlist first"
 msgstr "Expand this playlist first"
 
-#: src/features/remote/PairPhone.tsx:97
+#: src/features/remote/PairPhone.tsx:31
 msgid "Expires in {time}"
 msgstr "Expires in {time}"
 
@@ -3101,7 +3101,7 @@ msgstr "Overview"
 msgid "Overview is already running for this course"
 msgstr "Overview is already running for this course"
 
-#: src/features/remote/PairPhone.tsx:135
+#: src/features/remote/PairPhone.tsx:73
 msgid "Pair a phone"
 msgstr "Pair a phone"
 
@@ -3109,7 +3109,7 @@ msgstr "Pair a phone"
 msgid "Paired phones"
 msgstr "Paired phones"
 
-#: src/features/remote/PairPhone.tsx:92
+#: src/features/remote/PairPhone.tsx:26
 msgid "Pairing QR code"
 msgstr "Pairing QR code"
 
@@ -3210,7 +3210,7 @@ msgstr "Previous match"
 msgid "Privacy policy"
 msgstr "Privacy policy"
 
-#: src/features/remote/PairPhone.tsx:114
+#: src/features/remote/PairPhone.tsx:42
 msgid "QR code to download the FastStudy app"
 msgstr "QR code to download the FastStudy app"
 
@@ -3368,7 +3368,7 @@ msgstr "Regenerate {doc}?"
 msgid "Reload"
 msgstr "Reload"
 
-#: src/features/remote/RemoteView.tsx:26
+#: src/features/remote/RemoteView.tsx:27
 #: src/shared/sidebar/Sidebar.tsx:97
 msgid "Remote control"
 msgstr "Remote control"
@@ -3593,11 +3593,11 @@ msgstr "Saving your settings…"
 msgid "Saving…"
 msgstr "Saving…"
 
-#: src/features/remote/PairPhone.tsx:94
+#: src/features/remote/PairPhone.tsx:28
 msgid "Scan this from inside the FastStudy app"
 msgstr "Scan this from inside the FastStudy app"
 
-#: src/features/remote/PairPhone.tsx:116
+#: src/features/remote/PairPhone.tsx:44
 msgid "Scan with your Android phone to download the FastStudy app"
 msgstr "Scan with your Android phone to download the FastStudy app"
 
@@ -3800,7 +3800,7 @@ msgstr "Starting the download..."
 msgid "Starting the download…"
 msgstr "Starting the download…"
 
-#: src/features/remote/PairPhone.tsx:109
+#: src/features/remote/usePairing.ts:76
 msgid "Starting the pairing…"
 msgstr "Starting the pairing…"
 
@@ -4358,7 +4358,7 @@ msgstr "This applies only to work that starts on its own: a video you drop in or
 msgid "This cannot be undone."
 msgstr "This cannot be undone."
 
-#: src/features/remote/PairPhone.tsx:107
+#: src/features/remote/usePairing.ts:74
 msgid "This computer can't keep a phone's pairing safely, so phones can't be paired here."
 msgstr "This computer can't keep a phone's pairing safely, so phones can't be paired here."
 
@@ -4615,7 +4615,7 @@ msgstr "Uploading to Google Drive failed."
 msgid "Uploading video…"
 msgstr "Uploading video…"
 
-#: src/features/remote/RemoteView.tsx:30
+#: src/features/remote/RemoteView.tsx:31
 msgid "Use FastStudy from your Android phone over your home network: browse your lectures and read their summaries, follow what is running, start a pipeline or send a video link to download, without going back to this computer. The computer must be on and on the same network."
 msgstr "Use FastStudy from your Android phone over your home network: browse your lectures and read their summaries, follow what is running, start a pipeline or send a video link to download, without going back to this computer. The computer must be on and on the same network."
 

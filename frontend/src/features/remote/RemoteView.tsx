@@ -2,16 +2,16 @@ import { Navigate } from 'react-router-dom'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { phonesAvailable } from '@/services/phones'
 import PageHeader from '@/shared/components/PageHeader'
-import PairPhone from './PairPhone'
+import PairPhone, { PairButton } from './PairPhone'
 import PhoneList from './PhoneList'
+import { usePairing } from './usePairing'
 import { usePhones } from './usePhones'
 import '@/styles/panel.css'
 import '@/styles/settings-form.css'
 import './RemoteView.css'
 
-// The Remote control page for the Android companion app: what it does, one QR slot (download the app
-// or pair), and the phones with access. Without the launcher's gateway (browser dev, an older
-// launcher) there is nothing to show, so the route goes home.
+// The Remote control page for the Android companion app: what it does, one QR slot (install or pair), the phones
+// with access and the Pair button. Without the launcher's gateway (browser dev, older launcher) the route goes home.
 export default function RemoteView() {
   if (!phonesAvailable()) return <Navigate to="/" replace />
   return <Remote />
@@ -20,6 +20,7 @@ export default function RemoteView() {
 function Remote() {
   const { t } = useLingui()
   const devices = usePhones()
+  const pairing = usePairing(devices)
 
   return (
     <main className="main-view main-view--page">
@@ -36,8 +37,11 @@ function Remote() {
           </p>
           <section className="settings-section" id="phones">
             <div className="phones-layout">
-              <div className="phones-main">{devices && <PhoneList devices={devices} />}</div>
-              <PairPhone devices={devices} />
+              <div className="phones-main">
+                {devices && <PhoneList devices={devices} />}
+                <PairButton pairing={pairing} />
+              </div>
+              <PairPhone pairing={pairing} />
             </div>
           </section>
         </div>

@@ -1,88 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
-import {
-  canPairPhones,
-  cancelPairing,
-  installUrl,
-  pairPhone,
-  type PairedPhone,
-} from '@/services/phones'
+import { installUrl } from '@/services/phones'
 import { openExternalUrl } from '@/services/open'
 import Icon from '@/shared/components/Icon'
 import { failureOf } from '@/shared/utils/failure'
 import ServiceError from '@/shared/components/ServiceError'
 import Tooltip from '@/shared/components/Tooltip'
 import QrCode from './QrCode'
-import { countdownText, hasNewPhone, secondsLeft } from './pairing'
+import { countdownText } from './pairing'
+import type { Pairing } from './usePairing'
 import '@/styles/button.css'
 import '@/styles/settings-form.css'
 import './RemoteView.css'
 
-type PairState =
-  | { kind: 'idle' }
-  | { kind: 'starting' }
-  // `known` is the phones paired when it opened (null before the first list), so a push with any other id means the scan landed.
-  | { kind: 'open'; qr: string; expiresAt: number; known: string[] | null }
-  | { kind: 'failed'; error: unknown }
-
-// The page's one QR slot: the download-app QR by default, the pairing QR (live countdown) once "Pair a
-// phone" opens one, until a new phone appears in `devices`, the code expires, Cancel, or unmount.
-export default function PairPhone({ devices }: { devices: PairedPhone[] | null }) {
+// The page's one QR slot: the download-app QR by default, the pairing QR (live countdown) while a
+// pairing is open.
+export default function PairPhone({ pairing }: { pairing: Pairing }) {
   const { t } = useLingui()
-  const [state, setState] = useState<PairState>({ kind: 'idle' })
-  const [now, setNow] = useState(() => Date.now())
-  const mounted = useRef(true)
-  const open = useRef(false)
-  open.current = state.kind === 'open'
-  const allowed = canPairPhones()
-
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-      if (open.current) void cancelPairing()
-    }
-  }, [])
-
-  // The pushed list, not the countdown, says the phone made it; the gateway closed the pairing itself.
-  useEffect(() => {
-    if (state.kind !== 'open' || !devices) return
-    if (state.known === null) setState({ ...state, known: devices.map((d) => d.id) })
-    else if (hasNewPhone(state.known, devices)) setState({ kind: 'idle' })
-  }, [devices, state])
-
-  useEffect(() => {
-    if (state.kind !== 'open') return
-    const id = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(id)
-  }, [state.kind])
-
-  const left = state.kind === 'open' ? secondsLeft(state.expiresAt, now) : null
-  useEffect(() => {
-    if (left !== 0) return
-    setState({ kind: 'idle' })
-    void cancelPairing()
-  }, [left])
-
-  async function start() {
-    const known = devices ? devices.map((d) => d.id) : null
-    setState({ kind: 'starting' })
-    try {
-      const pairing = await pairPhone()
-      // Unmounted mid-call: nobody will scan it, so close it at once.
-      if (!mounted.current) return void cancelPairing()
-      setNow(Date.now())
-      setState({ kind: 'open', qr: pairing.qr, expiresAt: pairing.expiresAt, known })
-    } catch (error) {
-      if (mounted.current) setState({ kind: 'failed', error })
-    }
-  }
-
-  function cancel() {
-    setState({ kind: 'idle' })
-    void cancelPairing()
-  }
-
+  const { state, left, cancel } = pairing
   const url = installUrl()
 
   if (state.kind === 'open') {
@@ -103,12 +37,6 @@ export default function PairPhone({ devices }: { devices: PairedPhone[] | null }
     )
   }
 
-  const blocked = !allowed
-    ? t`This computer can't keep a phone's pairing safely, so phones can't be paired here.`
-    : state.kind === 'starting'
-      ? t`Starting the pairing…`
-      : undefined
-
   return (
     <div className="phones-qr-column phones-install">
       <QrCode value={url} label={t`QR code to download the FastStudy app`} />
@@ -126,6 +54,16 @@ export default function PairPhone({ devices }: { devices: PairedPhone[] | null }
         <Trans>Download link</Trans>
         <Icon icon="external-link" />
       </a>
+    </div>
+  )
+}
+
+// Pair a phone, under the phones list; hidden while a pairing is open (the QR slot has Cancel).
+export function PairButton({ pairing }: { pairing: Pairing }) {
+  const { state, blocked, start } = pairing
+  if (state.kind === 'open') return null
+  return (
+    <div className="phones-pair-row">
       <Tooltip content={blocked}>
         <button
           className="btn btn--primary phones-pair"
