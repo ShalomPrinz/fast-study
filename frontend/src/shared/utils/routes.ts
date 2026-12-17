@@ -13,6 +13,7 @@ export const ROUTES = {
   editSource: '/downloads/edit-source/:course',
   search: '/search',
   running: '/running',
+  remote: '/remote',
   settings: '/settings',
 } as const
 

@@ -8,7 +8,7 @@ import EmptyCard from '@/shared/components/EmptyCard'
 import { sortPhones } from './pairing'
 import '@/styles/button.css'
 import '@/styles/settings-form.css'
-import './PhonesSection.css'
+import './RemoteView.css'
 
 // The paired phones, newest first, each with Revoke behind a confirm; the list follows the gateway's
 // push, so a revoke shows by the row leaving, not by anything set here.
@@ -66,6 +66,7 @@ export default function PhoneList({ devices }: { devices: PairedPhone[] }) {
           message={t`Revoke ${revokeName}?`}
           warning={t`The phone stops reaching FastStudy at once. To use it again, pair it again.`}
           confirmLabel={t`Revoke`}
+          danger
           onConfirm={() => void confirmRevoke(toRevoke)}
           onCancel={() => setToRevoke(null)}
         />

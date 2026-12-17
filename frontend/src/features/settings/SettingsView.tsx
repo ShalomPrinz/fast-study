@@ -41,7 +41,6 @@ import CourseStructureField from '@/features/settings/course-structure/CourseStr
 import AutoRetryField from '@/features/settings/auto-retry/AutoRetryField'
 import AutoRemoveSummary from '@/features/settings/auto-remove/AutoRemoveSummary'
 import SecureStorageNotice from './SecureStorageNotice'
-import PhonesSection from '@/features/settings/phones/PhonesSection'
 import SettingsSearchBar from '@/features/settings/search/SettingsSearchBar'
 import ApproveRow from '@/features/settings/autosave/ApproveRow'
 import SaveStatus from '@/features/settings/autosave/SaveStatus'
@@ -503,8 +502,6 @@ export default function SettingsView() {
                 />
               </ApproveRow>
             </section>
-
-            <PhonesSection />
           </div>
 
           <div className="settings-column">

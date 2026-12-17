@@ -18,6 +18,8 @@ interface Props {
   // Replace the default Yes / No where the action has a name of its own.
   confirmLabel?: string
   cancelLabel?: string
+  // The confirm button is red, for an action that takes something away.
+  danger?: boolean
 }
 
 export default function ConfirmModal({
@@ -30,6 +32,7 @@ export default function ConfirmModal({
   confirmLocked,
   confirmLabel,
   cancelLabel,
+  danger,
 }: Props) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -48,7 +51,11 @@ export default function ConfirmModal({
         {postMessage && <p className="modal-message modal-note">{postMessage}</p>}
         <div className="modal-actions">
           <Tooltip content={confirmLocked}>
-            <button className="btn btn--primary" onClick={onConfirm} disabled={!!confirmLocked}>
+            <button
+              className={`btn ${danger ? 'btn--danger' : 'btn--primary'}`}
+              onClick={onConfirm}
+              disabled={!!confirmLocked}
+            >
               {confirmLabel ?? <Trans>Yes</Trans>}
             </button>
           </Tooltip>

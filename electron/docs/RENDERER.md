@@ -61,7 +61,7 @@ not lost; a name both carry is reported once. `restart()` reboots all four behin
 state-root copy packaged, the repo's `downloader/extension` in dev) and opening it in the file manager
 ([`EXTENSION.md`](EXTENSION.md)).
 
-`phones` is Settings' Phones section over the gateway ([`GATEWAY.md`](GATEWAY.md)):
+`phones` backs the Remote control page (`/remote`, `frontend/docs/REMOTE.md`) over the gateway ([`GATEWAY.md`](GATEWAY.md)):
 - `list()` resolves `[{ id, name, pairedAt, lastSeen }]` (ms timestamps), `[]` when the gateway is not running.
 - `pair()` opens a pairing and resolves `{ qr, expiresAt }`; `qr` is the exact string to render as the QR. A failure rejects with `code` `gateway_pair_failed` and the gateway's message.
 - `cancelPairing()` closes the open pairing; `revoke(id)` forgets a device and ends its calls; an unknown id resolves, a non-string rejects `invalid device id`.

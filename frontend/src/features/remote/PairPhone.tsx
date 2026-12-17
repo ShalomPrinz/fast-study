@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { canPairPhones, cancelPairing, pairPhone, type PairedPhone } from '@/services/phones'
+import {
+  canPairPhones,
+  cancelPairing,
+  installUrl,
+  pairPhone,
+  type PairedPhone,
+} from '@/services/phones'
+import { openExternalUrl } from '@/services/open'
+import Icon from '@/shared/components/Icon'
 import { failureOf } from '@/shared/utils/failure'
 import ServiceError from '@/shared/components/ServiceError'
 import Tooltip from '@/shared/components/Tooltip'
@@ -8,7 +16,7 @@ import QrCode from './QrCode'
 import { countdownText, hasNewPhone, secondsLeft } from './pairing'
 import '@/styles/button.css'
 import '@/styles/settings-form.css'
-import './PhonesSection.css'
+import './RemoteView.css'
 
 type PairState =
   | { kind: 'idle' }
@@ -17,8 +25,8 @@ type PairState =
   | { kind: 'open'; qr: string; expiresAt: number; known: string[] | null }
   | { kind: 'failed'; error: unknown }
 
-// "Pair a phone": opens a pairing on the gateway and shows its QR with a live countdown, until a new
-// phone appears in `devices`, the code expires, Cancel, or the section unmounts (the last three close it).
+// The page's one QR slot: the download-app QR by default, the pairing QR (live countdown) once "Pair a
+// phone" opens one, until a new phone appears in `devices`, the code expires, Cancel, or unmount.
 export default function PairPhone({ devices }: { devices: PairedPhone[] | null }) {
   const { t } = useLingui()
   const [state, setState] = useState<PairState>({ kind: 'idle' })
@@ -75,6 +83,8 @@ export default function PairPhone({ devices }: { devices: PairedPhone[] | null }
     void cancelPairing()
   }
 
+  const url = installUrl()
+
   if (state.kind === 'open') {
     const time = countdownText(left ?? 0)
     return (
@@ -103,6 +113,25 @@ export default function PairPhone({ devices }: { devices: PairedPhone[] | null }
 
   return (
     <div className="settings-field">
+      <div className="settings-field phones-install">
+        <QrCode value={url} label={t`QR code to download the FastStudy app`} />
+        <div className="phones-install-text">
+          <p className="settings-hint">
+            <Trans>Scan with your Android phone to download the FastStudy app</Trans>
+          </p>
+          <a
+            className="settings-link phones-install-link"
+            href={url}
+            onClick={(e) => {
+              e.preventDefault()
+              void openExternalUrl(url)
+            }}
+          >
+            <Trans>Download link</Trans>
+            <Icon icon="external-link" />
+          </a>
+        </div>
+      </div>
       <div>
         <Tooltip content={blocked}>
           <button

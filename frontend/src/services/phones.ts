@@ -1,7 +1,7 @@
 import { runtimeBridge, type PairedPhone } from './runtime'
 
 // The one boundary over `window.faststudy.phones`, the launcher's LAN gateway for the Android companion
-// app (electron/docs/GATEWAY.md), and over where that app is downloaded from — see docs/SETTINGS.md §Phones.
+// app (electron/docs/GATEWAY.md), and over where that app is downloaded from — see docs/REMOTE.md.
 
 export type { PairedPhone }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { toString as qrSvg } from 'qrcode'
-import './PhonesSection.css'
+import './RemoteView.css'
 
 // A QR code drawn on white with the standard four-module quiet zone, the margin a phone camera
 // needs to find it on a dark page or theme. `value` is encoded exactly as given.

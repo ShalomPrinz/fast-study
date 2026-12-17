@@ -91,6 +91,7 @@ clock on mount; `.progress-fill`'s `1s linear` width transition matches the tick
 | `/downloads/add-course`, `/downloads/edit-source/:course` | `DownloadsView`, nested: its panel pages |
 | `/search`                  | `SearchView`      |
 | `/running`                 | `RunnerView`      |
+| `/remote`                  | `RemoteView`      |
 | `/settings`                | `SettingsView`    |
 | `/:course/:lecture`        | `MainView`        |
 | `/:course/:lecture/edit`   | `EditSummaryView` |

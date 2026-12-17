@@ -4,9 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { resolveServiceError } from '@/shared/i18n/serviceErrors'
 import type { PairedPhone } from '@/services/phones'
-import PhonesSection from './PhonesSection'
+import RemoteView from './RemoteView'
 
 const qrSvg = vi.hoisted(() =>
   vi.fn<(value: string, options?: object) => Promise<string>>(
@@ -58,7 +59,19 @@ function bridge({
 }
 
 async function mount() {
-  const view = render(createElement(I18nProvider, { i18n }, createElement(PhonesSection)))
+  const page = createElement(
+    Routes,
+    null,
+    createElement(Route, { path: '/remote', element: createElement(RemoteView) }),
+    createElement(Route, { path: '/', element: createElement('p', { id: 'home' }) }),
+  )
+  const view = render(
+    createElement(
+      I18nProvider,
+      { i18n },
+      createElement(MemoryRouter, { initialEntries: ['/remote'] }, page),
+    ),
+  )
   await act(async () => {}) // the mount's list() answer
   return view
 }
@@ -79,10 +92,25 @@ afterEach(() => {
   delete window.faststudy
 })
 
-describe('PhonesSection', () => {
-  it('renders nothing without the gateway bridge', async () => {
-    const { container } = await mount()
-    expect(container.innerHTML).toBe('')
+describe('RemoteView', () => {
+  it('goes home without the gateway bridge', async () => {
+    await mount()
+    expect(document.querySelector('#home')).not.toBeNull()
+    expect(document.querySelector('.phones-pair')).toBeNull()
+  })
+
+  it('never shows two QR codes: the install one, then only the pairing one, then the install one', async () => {
+    bridge()
+    await mount()
+    const qrs = () => document.querySelectorAll('.phones-qr').length
+    expect(qrs()).toBe(1)
+    expect(document.querySelector('.phones-install')).not.toBeNull()
+    await startPairing()
+    expect(qrs()).toBe(1)
+    expect(document.querySelector('.phones-install')).toBeNull()
+    fireEvent.click(document.querySelector('.phones-pair-cancel')!)
+    expect(qrs()).toBe(1)
+    expect(document.querySelector('.phones-install')).not.toBeNull()
   })
 
   it('shows the install QR for this release and opens its link outside the app', async () => {
@@ -176,7 +204,7 @@ describe('PhonesSection', () => {
 
     fireEvent.click(revokeOf('b'))
     await act(async () => {
-      fireEvent.click(document.querySelector('.modal .btn--primary')!)
+      fireEvent.click(document.querySelector('.modal .btn--danger')!)
     })
     expect(phones.revoke).toHaveBeenCalledExactlyOnceWith('b')
   })

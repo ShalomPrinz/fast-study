@@ -617,7 +617,7 @@ msgstr "A font the PDF needs is missing."
 msgid "A key is saved — type to replace it"
 msgstr "A key is saved — type to replace it"
 
-#: src/features/settings/SettingsView.tsx:686
+#: src/features/settings/SettingsView.tsx:683
 msgid "A lecture running now would save some files in the old folder and the rest in the new one."
 msgstr "A lecture running now would save some files in the old folder and the rest in the new one."
 
@@ -665,7 +665,7 @@ msgstr "A summary or assignment step that fails on a temporary Gemini problem ru
 msgid "A window opened on the university site. Solve the captcha there, and the connection finishes by itself."
 msgstr "A window opened on the university site. Solve the captcha there, and the connection finishes by itself."
 
-#: src/App.tsx:40
+#: src/App.tsx:41
 msgid "Add a course from Downloads or New course to get started"
 msgstr "Add a course from Downloads or New course to get started"
 
@@ -678,7 +678,7 @@ msgstr "Add a course to search its summaries."
 msgid "Add a lecture or recitation"
 msgstr "Add a lecture or recitation"
 
-#: src/features/settings/SettingsView.tsx:448
+#: src/features/settings/SettingsView.tsx:447
 msgid "Add figures to the summary"
 msgstr "Add figures to the summary"
 
@@ -708,7 +708,7 @@ msgstr "After the PDF is created"
 msgid "After the PDF is uploaded to Drive"
 msgstr "After the PDF is uploaded to Drive"
 
-#: src/features/settings/SettingsView.tsx:611
+#: src/features/settings/SettingsView.tsx:608
 msgid "AI chat provider"
 msgstr "AI chat provider"
 
@@ -786,11 +786,11 @@ msgstr "Analyzing the collected passages failed."
 msgid "Another Download all is downloading these recordings"
 msgstr "Another Download all is downloading these recordings"
 
-#: src/features/settings/SettingsView.tsx:385
+#: src/features/settings/SettingsView.tsx:384
 msgid "API keys"
 msgstr "API keys"
 
-#: src/features/settings/SettingsView.tsx:570
+#: src/features/settings/SettingsView.tsx:567
 msgid "Appearance and behaviour"
 msgstr "Appearance and behaviour"
 
@@ -871,7 +871,7 @@ msgstr "Auto-run: off"
 msgid "Auto-run: the whole pipeline"
 msgstr "Auto-run: the whole pipeline"
 
-#: src/features/settings/SettingsView.tsx:549
+#: src/features/settings/SettingsView.tsx:546
 msgid "Automatic retry"
 msgstr "Automatic retry"
 
@@ -979,7 +979,7 @@ msgstr "Can't replace the video while it's being processed or waiting in line"
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:215
 #: src/features/merged-pdfs/create/MergedNewView.tsx:179
 #: src/features/merged-pdfs/create/OutdatedChip.tsx:60
-#: src/features/settings/phones/PairPhone.tsx:90
+#: src/features/remote/PairPhone.tsx:101
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -1022,7 +1022,7 @@ msgstr "Caught the Zoom video. The download is in progress."
 msgid "Change in Settings"
 msgstr "Change in Settings"
 
-#: src/features/settings/SettingsView.tsx:685
+#: src/features/settings/SettingsView.tsx:682
 msgid "Change the data folder while lectures are being processed?"
 msgstr "Change the data folder while lectures are being processed?"
 
@@ -1087,7 +1087,7 @@ msgstr "Choose a course…"
 msgid "Choose a data folder."
 msgstr "Choose a data folder."
 
-#: src/features/settings/SettingsView.tsx:521
+#: src/features/settings/SettingsView.tsx:518
 msgid "Choose a different university site first"
 msgstr "Choose a different university site first"
 
@@ -1459,7 +1459,7 @@ msgstr "Couldn't load summaries for {course}."
 msgid "Couldn't load the summary"
 msgstr "Couldn't load the summary"
 
-#: src/features/settings/SettingsView.tsx:256
+#: src/features/settings/SettingsView.tsx:255
 msgid "Couldn't load your settings. Part of FastStudy isn't responding."
 msgstr "Couldn't load your settings. Part of FastStudy isn't responding."
 
@@ -1483,7 +1483,7 @@ msgstr "Couldn't read this file. Retrying shortly; Extract reads it now. It is l
 msgid "Couldn't remove the original file. It's still in its folder."
 msgstr "Couldn't remove the original file. It's still in its folder."
 
-#: src/features/settings/SettingsView.tsx:155
+#: src/features/settings/SettingsView.tsx:154
 msgid "Couldn't save all settings. Restart the app and try again."
 msgstr "Couldn't save all settings. Restart the app and try again."
 
@@ -1530,7 +1530,7 @@ msgstr "Course structure"
 msgid "Course URL"
 msgstr "Course URL"
 
-#: src/features/settings/SettingsView.tsx:538
+#: src/features/settings/SettingsView.tsx:535
 msgid "Courses"
 msgstr "Courses"
 
@@ -1538,7 +1538,7 @@ msgstr "Courses"
 msgid "Courses and lectures"
 msgstr "Courses and lectures"
 
-#: src/App.tsx:42
+#: src/App.tsx:43
 #: src/features/downloads/DownloadsView.tsx:291
 #: src/features/lectures/sidebar/LecturesTreePane.tsx:134
 #: src/features/search/SearchView.tsx:221
@@ -1595,7 +1595,7 @@ msgstr "Creating…"
 msgid "Cropping the images…"
 msgstr "Cropping the images…"
 
-#: src/features/settings/SettingsView.tsx:453
+#: src/features/settings/SettingsView.tsx:452
 msgid "Crops the graphs from the slide PDFs and PPTXs attached to a lecture. Graphs drawn with PowerPoint shapes need the deck saved as PDF."
 msgstr "Crops the graphs from the slide PDFs and PPTXs attached to a lecture. Graphs drawn with PowerPoint shapes need the deck saved as PDF."
 
@@ -1655,7 +1655,7 @@ msgstr "Disconnecting the account…"
 msgid "disconnecting…"
 msgstr "disconnecting…"
 
-#: src/features/settings/SettingsView.tsx:631
+#: src/features/settings/SettingsView.tsx:628
 msgid "Disk space"
 msgstr "Disk space"
 
@@ -1663,7 +1663,7 @@ msgstr "Disk space"
 msgid "Dismiss"
 msgstr "Dismiss"
 
-#: src/features/settings/SettingsView.tsx:598
+#: src/features/settings/SettingsView.tsx:595
 msgid "Do nothing — I'll start runs myself"
 msgstr "Do nothing — I'll start runs myself"
 
@@ -1719,7 +1719,7 @@ msgstr "Download all {leaves}"
 msgid "Download any open video, or add one from your computer."
 msgstr "Download any open video, or add one from your computer."
 
-#: src/features/settings/phones/PhonesSection.tsx:43
+#: src/features/remote/PairPhone.tsx:130
 msgid "Download link"
 msgstr "Download link"
 
@@ -1774,7 +1774,7 @@ msgid "Downloading {active} more…"
 msgstr "Downloading {active} more…"
 
 #: src/features/settings/InitWall.tsx:321
-#: src/features/settings/SettingsView.tsx:513
+#: src/features/settings/SettingsView.tsx:510
 msgid "Downloading recordings"
 msgstr "Downloading recordings"
 
@@ -1788,7 +1788,7 @@ msgid "Downloading…"
 msgstr "Downloading…"
 
 #: src/features/downloads/DownloadsView.tsx:181
-#: src/shared/sidebar/Sidebar.tsx:87
+#: src/shared/sidebar/Sidebar.tsx:90
 msgid "Downloads"
 msgstr "Downloads"
 
@@ -1846,11 +1846,11 @@ msgstr "Edit summary"
 msgid "Enter a course name first"
 msgstr "Enter a course name first"
 
-#: src/features/settings/SettingsView.tsx:471
+#: src/features/settings/SettingsView.tsx:470
 msgid "Enter a data folder first"
 msgstr "Enter a data folder first"
 
-#: src/features/settings/SettingsView.tsx:489
+#: src/features/settings/SettingsView.tsx:488
 msgid "Enter a Drive folder first"
 msgstr "Enter a Drive folder first"
 
@@ -1871,11 +1871,11 @@ msgstr "Enter a title to create the merged summary."
 msgid "Enter or F2 to rename, or Shift+click"
 msgstr "Enter or F2 to rename, or Shift+click"
 
-#: src/features/settings/SettingsView.tsx:405
+#: src/features/settings/SettingsView.tsx:404
 msgid "Enter the Gemini API key first"
 msgstr "Enter the Gemini API key first"
 
-#: src/features/settings/SettingsView.tsx:421
+#: src/features/settings/SettingsView.tsx:420
 msgid "Enter the Groq API key first"
 msgstr "Enter the Groq API key first"
 
@@ -1887,21 +1887,21 @@ msgstr "Enter the passcode first"
 msgid "Enter the zoom passcode for this recording"
 msgstr "Enter the zoom passcode for this recording"
 
-#: src/features/settings/SettingsView.tsx:555
+#: src/features/settings/SettingsView.tsx:552
 msgid "Enter whole numbers within the allowed range first"
 msgstr "Enter whole numbers within the allowed range first"
 
 #: src/features/settings/InitWall.tsx:298
 #: src/features/settings/privacy/PrivacyPolicyModal.tsx:171
-#: src/features/settings/SettingsView.tsx:649
+#: src/features/settings/SettingsView.tsx:646
 msgid "Error reports"
 msgstr "Error reports"
 
-#: src/features/settings/SettingsView.tsx:668
+#: src/features/settings/SettingsView.tsx:665
 msgid "Error reports are now off. Some parts of FastStudy will stop sending them only after you restart the app."
 msgstr "Error reports are now off. Some parts of FastStudy will stop sending them only after you restart the app."
 
-#: src/features/settings/SettingsView.tsx:663
+#: src/features/settings/SettingsView.tsx:660
 msgid "Error reports are now on. Some parts of FastStudy will start sending them only after you restart the app."
 msgstr "Error reports are now on. Some parts of FastStudy will start sending them only after you restart the app."
 
@@ -1942,7 +1942,7 @@ msgstr "Expand every playlist in this section first"
 msgid "Expand this playlist first"
 msgstr "Expand this playlist first"
 
-#: src/features/settings/phones/PairPhone.tsx:87
+#: src/features/remote/PairPhone.tsx:98
 msgid "Expires in {time}"
 msgstr "Expires in {time}"
 
@@ -1972,7 +1972,7 @@ msgstr "Extract"
 msgid "Extract Audio"
 msgstr "Extract Audio"
 
-#: src/features/settings/SettingsView.tsx:597
+#: src/features/settings/SettingsView.tsx:594
 msgid "Extract the audio only"
 msgstr "Extract the audio only"
 
@@ -2120,7 +2120,7 @@ msgstr "Found your university's Moodle: <0>{0}</0>"
 msgid "Frees up disk space once a lecture is finished. The transcript, the summary and the PDF are always kept."
 msgstr "Frees up disk space once a lecture is finished. The transcript, the summary and the PDF are always kept."
 
-#: src/features/settings/SettingsView.tsx:707
+#: src/features/settings/SettingsView.tsx:704
 msgid "From now on, each lecture's files are removed the same way once it reaches that point."
 msgstr "From now on, each lecture's files are removed the same way once it reaches that point."
 
@@ -2216,7 +2216,7 @@ msgid "Google account"
 msgstr "Google account"
 
 #: src/features/settings/InitWall.tsx:284
-#: src/features/settings/SettingsView.tsx:483
+#: src/features/settings/SettingsView.tsx:482
 msgid "Google Drive"
 msgstr "Google Drive"
 
@@ -2409,7 +2409,7 @@ msgstr "Last error:"
 msgid "Last modified on Moodle"
 msgstr "Last modified on Moodle"
 
-#: src/features/settings/phones/PhoneList.tsx:51
+#: src/features/remote/PhoneList.tsx:51
 msgid "Last seen {seen}"
 msgstr "Last seen {seen}"
 
@@ -2460,7 +2460,7 @@ msgstr "Lecture recordings — downloading one starts nothing else"
 
 #: src/features/merged-pdfs/create/MergedPicker.tsx:138
 #: src/features/search/SearchView.tsx:189
-#: src/shared/sidebar/Sidebar.tsx:81
+#: src/shared/sidebar/Sidebar.tsx:84
 msgid "Lectures"
 msgstr "Lectures"
 
@@ -2682,7 +2682,7 @@ msgstr "Next"
 msgid "Next match"
 msgstr "Next match"
 
-#: src/shared/components/ConfirmModal.tsx:56
+#: src/shared/components/ConfirmModal.tsx:63
 msgid "No"
 msgstr "No"
 
@@ -2782,7 +2782,7 @@ msgstr "No PDF for this lecture"
 msgid "No PDF yet."
 msgstr "No PDF yet."
 
-#: src/features/settings/phones/PhoneList.tsx:39
+#: src/features/remote/PhoneList.tsx:39
 msgid "No phone is paired yet."
 msgstr "No phone is paired yet."
 
@@ -3101,15 +3101,15 @@ msgstr "Overview"
 msgid "Overview is already running for this course"
 msgstr "Overview is already running for this course"
 
-#: src/features/settings/phones/PairPhone.tsx:112
+#: src/features/remote/PairPhone.tsx:142
 msgid "Pair a phone"
 msgstr "Pair a phone"
 
-#: src/features/settings/phones/PhoneList.tsx:34
+#: src/features/remote/PhoneList.tsx:34
 msgid "Paired phones"
 msgstr "Paired phones"
 
-#: src/features/settings/phones/PairPhone.tsx:81
+#: src/features/remote/PairPhone.tsx:92
 msgid "Pairing QR code"
 msgstr "Pairing QR code"
 
@@ -3173,10 +3173,6 @@ msgstr "PDF is older than this summary"
 msgid "PDF rendered with warnings"
 msgstr "PDF rendered with warnings"
 
-#: src/features/settings/phones/PhonesSection.tsx:27
-msgid "Phones"
-msgstr "Phones"
-
 #: src/features/downloads/course-home/CourseHome.tsx:56
 msgid "Pick a course to see its recordings"
 msgstr "Pick a course to see its recordings"
@@ -3214,7 +3210,7 @@ msgstr "Previous match"
 msgid "Privacy policy"
 msgstr "Privacy policy"
 
-#: src/features/settings/phones/PhonesSection.tsx:30
+#: src/features/remote/PairPhone.tsx:117
 msgid "QR code to download the FastStudy app"
 msgstr "QR code to download the FastStudy app"
 
@@ -3372,6 +3368,11 @@ msgstr "Regenerate {doc}?"
 msgid "Reload"
 msgstr "Reload"
 
+#: src/features/remote/RemoteView.tsx:26
+#: src/shared/sidebar/Sidebar.tsx:97
+msgid "Remote control"
+msgstr "Remote control"
+
 #. placeholder {0}: file.name
 #: src/features/downloads/manual/ManualFileSource.tsx:68
 #: src/features/downloads/manual/ManualFileSource.tsx:71
@@ -3382,7 +3383,7 @@ msgstr "Remove {0}"
 msgid "Remove {name}"
 msgstr "Remove {name}"
 
-#: src/features/settings/SettingsView.tsx:705
+#: src/features/settings/SettingsView.tsx:702
 msgid "Remove files from every existing lecture?"
 msgstr "Remove files from every existing lecture?"
 
@@ -3425,7 +3426,7 @@ msgstr "Replace"
 msgid "Replace the existing video in \"{0}\"?"
 msgstr "Replace the existing video in \"{0}\"?"
 
-#: src/features/settings/SettingsView.tsx:581
+#: src/features/settings/SettingsView.tsx:578
 msgid "Replay tutorial"
 msgstr "Replay tutorial"
 
@@ -3479,7 +3480,7 @@ msgstr "Results"
 
 #: src/features/lectures/editor/DocEditor.tsx:421
 #: src/features/lectures/pdf/FiguresWarning.tsx:60
-#: src/features/settings/SettingsView.tsx:259
+#: src/features/settings/SettingsView.tsx:258
 msgid "Retry"
 msgstr "Retry"
 
@@ -3502,12 +3503,12 @@ msgstr "Retrying in {time} (attempt {attempt}/{of})"
 msgid "Retrying the download..."
 msgstr "Retrying the download..."
 
-#: src/features/settings/phones/PhoneList.tsx:54
-#: src/features/settings/phones/PhoneList.tsx:65
+#: src/features/remote/PhoneList.tsx:57
+#: src/features/remote/PhoneList.tsx:68
 msgid "Revoke"
 msgstr "Revoke"
 
-#: src/features/settings/phones/PhoneList.tsx:63
+#: src/features/remote/PhoneList.tsx:66
 msgid "Revoke {revokeName}?"
 msgstr "Revoke {revokeName}?"
 
@@ -3524,7 +3525,7 @@ msgstr "Run now"
 msgid "Run Remaining"
 msgstr "Run Remaining"
 
-#: src/features/settings/SettingsView.tsx:596
+#: src/features/settings/SettingsView.tsx:593
 msgid "Run the whole pipeline"
 msgstr "Run the whole pipeline"
 
@@ -3539,7 +3540,7 @@ msgid "Running · lecture {0} of {1}"
 msgstr "Running · lecture {0} of {1}"
 
 #: src/features/runner/RunnerView.tsx:331
-#: src/shared/sidebar/Sidebar.tsx:84
+#: src/shared/sidebar/Sidebar.tsx:87
 msgid "Running pipelines"
 msgstr "Running pipelines"
 
@@ -3592,11 +3593,11 @@ msgstr "Saving your settings…"
 msgid "Saving…"
 msgstr "Saving…"
 
-#: src/features/settings/phones/PairPhone.tsx:83
+#: src/features/remote/PairPhone.tsx:94
 msgid "Scan this from inside the FastStudy app"
 msgstr "Scan this from inside the FastStudy app"
 
-#: src/features/settings/phones/PhonesSection.tsx:33
+#: src/features/remote/PairPhone.tsx:120
 msgid "Scan with your Android phone to download the FastStudy app"
 msgstr "Scan with your Android phone to download the FastStudy app"
 
@@ -3616,7 +3617,7 @@ msgstr "Scroll to the end of the policy first"
 msgid "Scroll to the end to confirm."
 msgstr "Scroll to the end to confirm."
 
-#: src/shared/sidebar/Sidebar.tsx:90
+#: src/shared/sidebar/Sidebar.tsx:93
 msgid "Search"
 msgstr "Search"
 
@@ -3647,7 +3648,7 @@ msgstr "Section {0} is waiting for a passcode"
 msgid "Select {0}"
 msgstr "Select {0}"
 
-#: src/App.tsx:44
+#: src/App.tsx:45
 msgid "Select a lecture to get started"
 msgstr "Select a lecture to get started"
 
@@ -3697,9 +3698,9 @@ msgstr "Set source →"
 msgid "Set up"
 msgstr "Set up"
 
-#: src/features/settings/SettingsView.tsx:250
-#: src/features/settings/SettingsView.tsx:372
-#: src/shared/sidebar/Sidebar.tsx:93
+#: src/features/settings/SettingsView.tsx:249
+#: src/features/settings/SettingsView.tsx:371
+#: src/shared/sidebar/Sidebar.tsx:101
 msgid "Settings"
 msgstr "Settings"
 
@@ -3799,7 +3800,7 @@ msgstr "Starting the download..."
 msgid "Starting the download…"
 msgstr "Starting the download…"
 
-#: src/features/settings/phones/PairPhone.tsx:100
+#: src/features/remote/PairPhone.tsx:111
 msgid "Starting the pairing…"
 msgstr "Starting the pairing…"
 
@@ -3834,7 +3835,7 @@ msgstr "Step {0} of {1}"
 msgid "Step already running"
 msgstr "Step already running"
 
-#: src/features/settings/SettingsView.tsx:465
+#: src/features/settings/SettingsView.tsx:464
 msgid "Storage"
 msgstr "Storage"
 
@@ -4001,7 +4002,7 @@ msgstr "That step is turned off in settings."
 msgid "That's probably because Windows quarantined the app — restart the app and follow the instructions."
 msgstr "That's probably because Windows quarantined the app — restart the app and follow the instructions."
 
-#: src/features/settings/SettingsView.tsx:392
+#: src/features/settings/SettingsView.tsx:391
 msgid "The API keys and the summary model aren't available right now. They'll come back here on their own."
 msgstr "The API keys and the summary model aren't available right now. They'll come back here on their own."
 
@@ -4081,7 +4082,7 @@ msgstr "The file “{file}” couldn't be read."
 msgid "The file \"{file}\" has no text that can be read."
 msgstr "The file \"{file}\" has no text that can be read."
 
-#: src/features/settings/SettingsView.tsx:297
+#: src/features/settings/SettingsView.tsx:296
 msgid "The files weren't removed. Press Apply under “Disk space” to try again."
 msgstr "The files weren't removed. Press Apply under “Disk space” to try again."
 
@@ -4162,7 +4163,7 @@ msgstr "The PDF is older than the summary. Re-generate it."
 msgid "The PDFs could not be merged."
 msgstr "The PDFs could not be merged."
 
-#: src/features/settings/phones/PhoneList.tsx:64
+#: src/features/remote/PhoneList.tsx:67
 msgid "The phone stops reaching FastStudy at once. To use it again, pair it again."
 msgstr "The phone stops reaching FastStudy at once. To use it again, pair it again."
 
@@ -4288,11 +4289,11 @@ msgstr "The university site is refusing requests right now. Wait a few minutes, 
 msgid "The university site wants you to solve a captcha. Solve it in the window that opened. You can still save the site."
 msgstr "The university site wants you to solve a captcha. Solve it in the window that opened. You can still save the site."
 
-#: src/features/settings/SettingsView.tsx:103
+#: src/features/settings/SettingsView.tsx:102
 msgid "The video and audio of every lecture already uploaded to Drive will be deleted from this computer. They cannot be recovered."
 msgstr "The video and audio of every lecture already uploaded to Drive will be deleted from this computer. They cannot be recovered."
 
-#: src/features/settings/SettingsView.tsx:102
+#: src/features/settings/SettingsView.tsx:101
 msgid "The video and audio of every lecture that already has a PDF will be deleted from this computer. They cannot be recovered."
 msgstr "The video and audio of every lecture that already has a PDF will be deleted from this computer. They cannot be recovered."
 
@@ -4300,11 +4301,11 @@ msgstr "The video and audio of every lecture that already has a PDF will be dele
 msgid "The video downloaded, but it couldn't be saved into {folder}."
 msgstr "The video downloaded, but it couldn't be saved into {folder}."
 
-#: src/features/settings/SettingsView.tsx:99
+#: src/features/settings/SettingsView.tsx:98
 msgid "The video of every lecture already uploaded to Drive will be deleted from this computer. It cannot be recovered."
 msgstr "The video of every lecture already uploaded to Drive will be deleted from this computer. It cannot be recovered."
 
-#: src/features/settings/SettingsView.tsx:98
+#: src/features/settings/SettingsView.tsx:97
 msgid "The video of every lecture that already has a PDF will be deleted from this computer. It cannot be recovered."
 msgstr "The video of every lecture that already has a PDF will be deleted from this computer. It cannot be recovered."
 
@@ -4349,7 +4350,7 @@ msgstr "They'll no longer show under New, but stay listed under All."
 msgid "Third-party services"
 msgstr "Third-party services"
 
-#: src/features/settings/SettingsView.tsx:602
+#: src/features/settings/SettingsView.tsx:599
 msgid "This applies only to work that starts on its own: a video you drop in or a video that finishes downloading. Runs you start yourself are not affected."
 msgstr "This applies only to work that starts on its own: a video you drop in or a video that finishes downloading. Runs you start yourself are not affected."
 
@@ -4357,7 +4358,7 @@ msgstr "This applies only to work that starts on its own: a video you drop in or
 msgid "This cannot be undone."
 msgstr "This cannot be undone."
 
-#: src/features/settings/phones/PairPhone.tsx:98
+#: src/features/remote/PairPhone.tsx:109
 msgid "This computer can't keep a phone's pairing safely, so phones can't be paired here."
 msgstr "This computer can't keep a phone's pairing safely, so phones can't be paired here."
 
@@ -4524,7 +4525,7 @@ msgstr "Turn on Developer mode"
 msgid "Turn on the Google Drive upload above to choose this."
 msgstr "Turn on the Google Drive upload above to choose this."
 
-#: src/features/settings/SettingsView.tsx:576
+#: src/features/settings/SettingsView.tsx:573
 msgid "Tutorial"
 msgstr "Tutorial"
 
@@ -4613,6 +4614,10 @@ msgstr "Uploading to Google Drive failed."
 #: src/features/lectures/sidebar/PendingUploadModal.tsx:42
 msgid "Uploading video…"
 msgstr "Uploading video…"
+
+#: src/features/remote/RemoteView.tsx:30
+msgid "Use FastStudy from your Android phone over your home network: browse your lectures and read their summaries, follow what is running, start a pipeline or send a video link to download, without going back to this computer. The computer must be on and on the same network."
+msgstr "Use FastStudy from your Android phone over your home network: browse your lectures and read their summaries, follow what is running, start a pipeline or send a video link to download, without going back to this computer. The computer must be on and on the same network."
 
 #: src/features/downloads/account/AccountStatus.tsx:365
 msgid "Use the window that opened on the university site, or open the site in your browser, and solve the captcha there. Then press “I confirmed, try again”."
@@ -4705,7 +4710,7 @@ msgstr "We couldn't check this site right now. You can still save it."
 msgid "What to remove"
 msgstr "What to remove"
 
-#: src/features/settings/SettingsView.tsx:588
+#: src/features/settings/SettingsView.tsx:585
 msgid "When a new video arrives"
 msgstr "When a new video arrives"
 
@@ -4717,7 +4722,7 @@ msgstr "When something fails, FastStudy sends a report to Sentry. It contains th
 msgid "When to remove"
 msgstr "When to remove"
 
-#: src/features/settings/SettingsView.tsx:624
+#: src/features/settings/SettingsView.tsx:621
 msgid "Where \"Study with AI\" opens a lecture's summary."
 msgstr "Where \"Study with AI\" opens a lecture's summary."
 
@@ -4749,7 +4754,7 @@ msgstr "Work in progress will stop. Restart anyway?"
 msgid "Works only for video links, and only if they open without signing in."
 msgstr "Works only for video links, and only if they open without signing in."
 
-#: src/shared/components/ConfirmModal.tsx:52
+#: src/shared/components/ConfirmModal.tsx:59
 msgid "Yes"
 msgstr "Yes"
 

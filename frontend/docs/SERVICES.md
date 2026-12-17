@@ -112,7 +112,7 @@ app window, where the preload is still exposed. Without the bridge (browser dev)
 
 The one boundary over `window.faststudy.phones` and the companion APK's address (`installUrl`). Without the bridge every gateway call is a no-op (`listPhones` resolves `[]`) except `pairPhone`, which throws.
 `pairPhone` rethrows a refusal with its `code` and its message as the `detail` param; `cancelPairing` never rejects; `sendPhonesLanguage` runs from `i18n.ts`'s `activateLocale`, at boot and on every switch.
-Used by Settings' Phones section ([SETTINGS.md](SETTINGS.md) §Phones).
+Used by the Remote control page ([REMOTE.md](REMOTE.md)).
 
 ## `settings.ts`, `drive.ts`
 

@@ -890,7 +890,7 @@ function createWindow(checks) {
   for (const event of ['suspend', 'resume']) {
     powerMonitor.on(event, () => mainWindow?.webContents.send('faststudy:power', event));
   }
-  // Settings' Phones section (docs/GATEWAY.md): the same action shape as `open`, never a throw.
+  // Remote control page (docs/GATEWAY.md): the same action shape as `open`, never a throw.
   ipcMain.handle('faststudy:phones-list', () => gateway?.devices() ?? []);
   ipcMain.handle('faststudy:phones-pair', () => pairPhone());
   ipcMain.handle('faststudy:phones-cancel', () => {

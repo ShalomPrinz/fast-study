@@ -153,7 +153,7 @@ The page header shows one save status (`SaveStatus`, `role="status"`, `data-save
 A failure after the store write leaves the service behind until a retry, so the toast asks for one.
 
 **Layout and search.** Sections sit in two fixed columns (`.settings-column` inside `.settings-page`, wider than the
-shared 880px measure): left is API keys, Storage, Google Drive, Phones; right is Downloading recordings, Courses, Automatic retry,
+shared 880px measure): left is API keys, Storage, Google Drive; right is Downloading recordings, Courses, Automatic retry,
 Appearance and behaviour, Disk space, Error reports. Each column stacks independently, so a section never changes column when
 another grows; below two 440px columns the grid collapses to one, left above right. DOM order is left then right, so match order
 reads column 1 then column 2. A search bar pinned between the header and the
@@ -174,19 +174,6 @@ clear the stored key. The language applies the moment it is picked and reaches n
 `data-root/dataRootGuard.ts` reads the SSE-fed `RunnerStatusContext` and raises a `ConfirmModal` naming runs in flight, since a mid-run change splits a lecture across two roots.
 Advisory only; the route also warns that a change re-points and never moves data. A key or a model cannot
 corrupt anything, so nothing else is checked.
-
-## Phones — `phones/PhonesSection.tsx`
-
-The Android companion app, over `services/phones.ts` (the gateway: [../../electron/docs/GATEWAY.md](../../electron/docs/GATEWAY.md)). Not a setting: nothing is stored or saved.
-Rendered only with the bridge's `phones` (`phonesAvailable`); browser dev and older launchers show no section.
-**Install**: a QR of `installUrl()` (this release's APK packaged, the latest release's unpackaged) on white with a 4-module quiet zone (`QrCode`, `qrcode`'s SVG), its line, and the link through `openExternalUrl`.
-**Pair a phone** (`PairPhone`) shows `pair()`'s `qr` verbatim with an `m:ss` countdown to `expiresAt` and Cancel; logic in `phones/pairing.ts`.
-It closes on a push holding a phone id not paired when it opened (`hasNewPhone`), and closes and calls `cancelPairing` on expiry, Cancel or unmount.
-Disabled with a `Tooltip` while `checks.secureStorage` is false (`canPairPhones`), since the gateway's key needs the OS keystore.
-A refusal renders through `ServiceError`: the `gateway_pair_failed` row over the gateway's reason, which `pairPhone` hands over as `detail`.
-**Paired phones** (`PhoneList`, `usePhones`): `list()` on mount, then every `subscribe` push; newest pairing first, last seen via `formatDateTime`, `EmptyCard` when none.
-Revoke (`--danger`) asks a `ConfirmModal` first; the row leaves on the push, not on the click.
-Selectors: `#phones`, `.phones-pair`, `.phones-pairing`, `.phones-countdown`, `.phones-pair-cancel`, `.phones-pair-error`, `.phones-row[data-phone-id]` with `.phones-revoke`, `.phones-install-link`.
 
 ## The first-run wall
 

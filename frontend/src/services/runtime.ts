@@ -100,7 +100,7 @@ declare global {
       }
       // `process.platform`; absent in browser dev and on an older launcher.
       platform?: string
-      // Settings' Phones section over the LAN gateway; read only through `services/phones.ts`. Absent in
+      // The Remote control page over the LAN gateway; read only through `services/phones.ts`. Absent in
       // browser dev and on older launchers. `pair`, `cancelPairing` and `revoke` reject with an `Error` carrying `code`.
       phones?: {
         list: () => Promise<PairedPhone[]>

@@ -5,6 +5,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-6);
+  margin-bottom: var(--space-4);
 }
 
 .phones-install-text {
@@ -75,4 +76,11 @@
   font-size: var(--fs-body);
   font-weight: 600;
   color: var(--text);
+}
+
+.remote-intro {
+  margin-bottom: var(--space-6);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--text-2);
 }
