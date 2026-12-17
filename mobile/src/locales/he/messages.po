@@ -11,6 +11,10 @@ msgstr ""
 msgid "{done} of {total} done"
 msgstr "{done} מתוך {total} הושלמו"
 
+#: src/screens/SummaryScreen.tsx:44
+msgid "Back"
+msgstr "חזרה"
+
 #: src/screens/StatusScreen.tsx:127
 msgid "Cancel"
 msgstr "ביטול"
@@ -19,7 +23,7 @@ msgstr "ביטול"
 msgid "Computer online"
 msgstr "המחשב מחובר"
 
-#: src/App.tsx:40
+#: src/App.tsx:48
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
 
@@ -41,6 +45,10 @@ msgstr "מייצא PDF"
 msgid "Extracting audio"
 msgstr "מחלץ שמע"
 
+#: src/screens/SummaryMarkdown.tsx:61
+msgid "Figure in the PDF"
+msgstr "איור ב-PDF"
+
 #: src/screens/stepLabels.ts:14
 msgid "Full Solution"
 msgstr "פתרון מלא"
@@ -49,13 +57,42 @@ msgstr "פתרון מלא"
 msgid "Intuition Guide"
 msgstr "מדריך לאינטואיציה"
 
+#: src/App.tsx:127
+msgid "Lectures"
+msgstr "הרצאות"
+
+#: src/screens/LecturesScreen.tsx:105
+msgid "Lectures unavailable right now"
+msgstr "ההרצאות לא זמינות כרגע"
+
+#: src/screens/LecturesScreen.tsx:97
+msgid "Loading lectures…"
+msgstr "ההרצאות נטענות…"
+
+#: src/screens/SummaryScreen.tsx:36
+msgid "Loading the summary…"
+msgstr "הסיכום נטען…"
+
 #: src/screens/stepLabels.ts:12
 msgid "Merging PDFs"
 msgstr "ממזג קובצי PDF"
 
+#: src/screens/LecturesScreen.tsx:117
+msgid "No courses on the computer yet"
+msgstr "עדיין אין קורסים במחשב"
+
 #: src/screens/StatusScreen.tsx:81
 msgid "No lectures in progress"
 msgstr "אין הרצאות בעיבוד"
+
+#: src/screens/LecturesScreen.tsx:58
+msgid "No lectures yet"
+msgstr "עדיין אין הרצאות"
+
+#: src/screens/LecturesScreen.tsx:27
+#: src/screens/SummaryScreen.tsx:61
+msgid "No summary yet"
+msgstr "עדיין אין סיכום"
 
 #: src/screens/PairScreen.tsx:77
 msgid "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
@@ -64,6 +101,10 @@ msgstr "במחשב, פתח את FastStudy ← הגדרות ← טלפונים �
 #: src/screens/OfflineScreen.tsx:12
 msgid "Open FastStudy on your computer"
 msgstr "פתח את FastStudy במחשב"
+
+#: src/screens/SummaryScreen.tsx:54
+msgid "Open the PDF in Drive"
+msgstr "פתיחת ה-PDF ב-Drive"
 
 #: src/screens/OfflineScreen.tsx:24
 msgid "Pair again"
@@ -89,6 +130,14 @@ msgstr "מתבצע צימוד…"
 msgid "Queued: {queued}"
 msgstr "בתור: {queued}"
 
+#: src/screens/LecturesScreen.tsx:65
+msgid "Recitations"
+msgstr "תרגולים"
+
+#: src/App.tsx:105
+msgid "Reconnecting to your computer…"
+msgstr "מתחברים מחדש למחשב…"
+
 #: src/screens/StatusScreen.tsx:59
 msgid "Run progress"
 msgstr "התקדמות ההרצה"
@@ -97,6 +146,10 @@ msgstr "התקדמות ההרצה"
 msgid "Scan pairing code"
 msgstr "סריקת קוד צימוד"
 
+#: src/App.tsx:119
+msgid "Status"
+msgstr "מצב"
+
 #: src/screens/StatusScreen.tsx:110
 msgid "Status unavailable right now"
 msgstr "מצב העיבוד לא זמין כרגע"
@@ -104,6 +157,10 @@ msgstr "מצב העיבוד לא זמין כרגע"
 #: src/screens/stepLabels.ts:8
 msgid "Summarizing"
 msgstr "מסכם"
+
+#: src/screens/SummaryScreen.tsx:67
+msgid "Summary unavailable right now"
+msgstr "הסיכום לא זמין כרגע"
 
 #: src/screens/PairScreen.tsx:70
 msgid "The computer's security key changed. Pair again."
@@ -133,7 +190,9 @@ msgstr "הטלפון הזה הוסר במחשב. צמד אותו מחדש."
 msgid "Transcribing"
 msgstr "מתמלל"
 
+#: src/screens/LecturesScreen.tsx:108
 #: src/screens/OfflineScreen.tsx:18
+#: src/screens/SummaryScreen.tsx:70
 msgid "Try again"
 msgstr "לנסות שוב"
 
@@ -141,7 +200,7 @@ msgstr "לנסות שוב"
 msgid "Unpair"
 msgstr "ביטול צימוד"
 
-#: src/screens/StatusScreen.tsx:133
+#: src/screens/StatusScreen.tsx:137
 msgid "Unpair this phone"
 msgstr "ביטול הצימוד של הטלפון"
 
