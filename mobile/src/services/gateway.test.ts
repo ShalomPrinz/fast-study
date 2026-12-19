@@ -95,7 +95,7 @@ describe('gateway requests', () => {
     fake.offline = true
     expect((await caught(gateway.health())).code).toBe(GATEWAY_OFFLINE)
     fake.offline = false
-    await expect(gateway.health()).resolves.toBeUndefined()
+    await expect(gateway.health()).resolves.toEqual({ ok: true })
   })
 })
 

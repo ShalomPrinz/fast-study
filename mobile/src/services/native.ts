@@ -1,7 +1,7 @@
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 
 // The app's own Android plugin (android/…/CompanionPlugin.java): QR scan, Keystore-backed storage,
-// and HTTPS pinned to the desktop's certificate. Rejections carry a `code`.
+// HTTPS pinned to the desktop's certificate, and installing the desktop's APK. Rejections carry a `code`.
 
 // `scanQr`'s rejection when the user backs out of the scanner.
 export const SCAN_CANCELLED = 'cancelled'
@@ -50,6 +50,17 @@ export interface CompanionPlugin {
   // Closes every open stream, a reloaded page's leftovers included.
   closeAllStreams(): Promise<void>
   deviceName(): Promise<{ name: string }>
+  // The installed app's versionName, e.g. `1.4.2`; a dev build is `0.0.0`.
+  appVersion(): Promise<{ version: string }>
+  // Downloads the APK over the same pinned TLS as `request` into the cache and opens Android's
+  // installer. Without the "install unknown apps" grant it opens that setting instead and resolves
+  // `permission_needed`. A non-2xx resolves its status and text body, installing nothing.
+  installApk(options: Omit<NativeRequest, 'body' | 'method' | 'binary'>): Promise<{
+    status: number
+    headers: Record<string, string>
+    body?: string
+    outcome?: 'installing' | 'permission_needed'
+  }>
   addListener(
     event: 'streamData',
     listener: (data: StreamData) => void,

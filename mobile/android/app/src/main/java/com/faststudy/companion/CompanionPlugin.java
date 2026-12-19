@@ -1,11 +1,16 @@
 package com.faststudy.companion;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -16,6 +21,8 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -46,7 +53,8 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 import org.json.JSONObject;
 
-// The app's native side: the QR scanner, Keystore-backed storage, and HTTPS pinned to the desktop's cert.
+// The app's native side: the QR scanner, Keystore-backed storage, HTTPS pinned to the desktop's cert,
+// and installing the desktop's APK.
 @CapacitorPlugin(name = "Companion")
 public class CompanionPlugin extends Plugin {
 
@@ -54,6 +62,9 @@ public class CompanionPlugin extends Plugin {
     private static final String PREFS = "faststudy_secure";
     private static final int CONNECT_TIMEOUT_MS = 5_000;
     private static final int READ_TIMEOUT_MS = 15_000;
+    // Downloaded APKs, under the cache dir file_paths.xml exposes to the installer.
+    private static final String UPDATES_DIR = "updates";
+    private static final String APK_TYPE = "application/vnd.android.package-archive";
 
     private final ExecutorService io = Executors.newCachedThreadPool();
     private final Map<String, Stream> streams = new ConcurrentHashMap<>();
@@ -62,6 +73,12 @@ public class CompanionPlugin extends Plugin {
     private static final class Stream {
         volatile HttpsURLConnection conn;
         volatile boolean cancelled;
+    }
+
+    // A launch after an update (or a cancelled one) no longer needs the APK.
+    @Override
+    public void load() {
+        io.execute(this::clearUpdates);
     }
 
     @Override
@@ -383,6 +400,97 @@ public class CompanionPlugin extends Plugin {
         StringBuilder out = new StringBuilder(bytes.length * 2);
         for (byte b : bytes) out.append(String.format("%02X", b));
         return out.toString();
+    }
+
+    @PluginMethod
+    public void appVersion(PluginCall call) {
+        try {
+            PackageInfo info = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            JSObject ret = new JSObject();
+            ret.put("version", info.versionName == null ? "0.0.0" : info.versionName);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject(String.valueOf(e.getMessage()), "version_unknown");
+        }
+    }
+
+    // Downloads the APK like `request` (same pin, same headers) into cache/updates, then opens the
+    // installer. Without the grant to install apps it opens that setting and resolves
+    // `permission_needed` instead. A non-2xx resolves with its text body.
+    @PluginMethod
+    public void installApk(PluginCall call) {
+        io.execute(() -> {
+            AtomicBoolean mismatch = new AtomicBoolean(false);
+            HttpsURLConnection conn = null;
+            try {
+                conn = open(call, mismatch);
+                conn.setReadTimeout(READ_TIMEOUT_MS);
+                int status = conn.getResponseCode();
+                JSObject ret = head(conn, status);
+                if (status < 200 || status >= 300) {
+                    ret.put("body", readAll(conn.getErrorStream()));
+                    call.resolve(ret);
+                    return;
+                }
+                File apk = download(conn);
+                if (!getContext().getPackageManager().canRequestPackageInstalls()) {
+                    Intent settings = new Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getContext().getPackageName())
+                    );
+                    startOnUi(settings);
+                    ret.put("outcome", "permission_needed");
+                    call.resolve(ret);
+                    return;
+                }
+                Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
+                Intent install = new Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, APK_TYPE)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startOnUi(install);
+                ret.put("outcome", "installing");
+                call.resolve(ret);
+            } catch (Exception e) {
+                fail(call, e, mismatch);
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        });
+    }
+
+    // Replaces any earlier download; a body shorter than its Content-Length is a broken transfer.
+    private File download(HttpsURLConnection conn) throws IOException {
+        clearUpdates();
+        File dir = new File(getContext().getCacheDir(), UPDATES_DIR);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create " + dir);
+        File part = new File(dir, "FastStudy-Companion.apk.part");
+        File apk = new File(dir, "FastStudy-Companion.apk");
+        long expected = conn.getContentLengthLong();
+        long written = 0;
+        try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(part)) {
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                out.write(buf, 0, n);
+                written += n;
+            }
+        }
+        if (expected >= 0 && written != expected) {
+            part.delete();
+            throw new IOException("APK download ended early");
+        }
+        if (!part.renameTo(apk)) throw new IOException("Cannot save the APK");
+        return apk;
+    }
+
+    private void startOnUi(Intent intent) {
+        getActivity().runOnUiThread(() -> getActivity().startActivity(intent));
+    }
+
+    private void clearUpdates() {
+        File[] files = new File(getContext().getCacheDir(), UPDATES_DIR).listFiles();
+        if (files == null) return;
+        for (File file : files) file.delete();
     }
 
     @PluginMethod

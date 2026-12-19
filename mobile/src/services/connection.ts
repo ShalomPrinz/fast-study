@@ -6,6 +6,8 @@ import {
   GATEWAY_UNAUTHORIZED,
   GatewayError,
   type Gateway,
+  type Hello,
+  type Installer,
 } from './gateway'
 import {
   baseUrlOf,
@@ -86,6 +88,8 @@ export interface Connection {
   stop(): void
   // The gateway while online, else null; for screens that read beyond the status.
   gateway(): Gateway | null
+  // The hello that opened this online session, else null.
+  hello(): Hello | null
   // Each database `notify` event's raw data while online.
   onNotify(listener: (data: string) => void): () => void
 }
@@ -117,6 +121,8 @@ export function createConnection(
   fetchFor: FetchFor,
   resubscribeDelays: number[] = RESUBSCRIBE_DELAYS_MS,
   heartbeat: HeartbeatTiming = HEARTBEAT_TIMING,
+  // The APK installer for one pinned cert; none leaves `installApp` unavailable (a browser, tests).
+  installerFor?: (fingerprint: string) => Installer,
 ): Connection {
   let state: ConnectionState = { kind: 'loading' }
   const listeners = new Set<() => void>()
@@ -126,6 +132,7 @@ export function createConnection(
   let session = 0
   let stream: AbortController | null = null
   let current: Gateway | null = null
+  let currentHello: Hello | null = null
   let resubscribe: ReturnType<typeof setTimeout> | undefined
   let silence: ReturnType<typeof setTimeout> | undefined
   let grace: ReturnType<typeof setTimeout> | undefined
@@ -140,6 +147,7 @@ export function createConnection(
     stream?.abort()
     stream = null
     current = null
+    currentHello = null
     clearTimeout(resubscribe)
     clearTimeout(silence)
     clearTimeout(grace)
@@ -150,6 +158,7 @@ export function createConnection(
       baseUrl: baseUrlOf(address, saved.port),
       token: saved.token,
       fetch: fetchFor(saved.fingerprint),
+      install: installerFor?.(saved.fingerprint),
     })
   }
 
@@ -172,8 +181,9 @@ export function createConnection(
   }
 
   // Subscribes before the first fetch so no change between the two is missed.
-  function online(gateway: Gateway, id: number) {
+  function online(gateway: Gateway, hello: Hello, id: number) {
     current = gateway
+    currentHello = hello
     let fetching = false
     let again = false
     // Resubscribes since a stream last stayed open STABLE_STREAM_MS, so one that drops at once can't loop.
@@ -354,8 +364,9 @@ export function createConnection(
       let certChanged = false
       for (const address of saved.addresses) {
         const gateway = gatewayAt(saved, address)
+        let hello: Hello
         try {
-          await gateway.health()
+          hello = await gateway.health()
         } catch (err) {
           if (id !== session) return
           const code = err instanceof GatewayError ? err.code : null
@@ -373,7 +384,7 @@ export function createConnection(
           }
           void savePairing(pairing).catch(() => {})
         }
-        return online(gateway, id)
+        return online(gateway, hello, id)
       }
       if (certChanged) return repair('cert_changed')
       end()
@@ -404,6 +415,8 @@ export function createConnection(
     stop: end,
 
     gateway: () => current,
+
+    hello: () => currentHello,
 
     onNotify(listener) {
       notifyListeners.add(listener)

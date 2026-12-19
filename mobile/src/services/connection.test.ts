@@ -211,18 +211,20 @@ describe('heartbeat', () => {
 })
 
 describe('connection', () => {
-  it('passes notify events on and offers the gateway only while online', async () => {
+  it('passes notify events on and offers the gateway and hello only while online', async () => {
     const { connection, streams } = setup()
     const seen: string[] = []
     connection.onNotify((data) => seen.push(data))
     await connection.start()
     await vi.waitFor(() => expect(streams).toHaveLength(1))
     expect(connection.gateway()).not.toBeNull()
+    expect(connection.hello()).toEqual({ version: '1.0.0' })
 
     streams[0].send('event: notify\ndata: {"topics":["tree"]}\n\n')
     await vi.waitFor(() => expect(seen).toEqual(['{"topics":["tree"]}']))
     connection.stop()
     expect(connection.gateway()).toBeNull()
+    expect(connection.hello()).toBeNull()
   })
 
   it('shows the Pair screen with nothing saved', async () => {

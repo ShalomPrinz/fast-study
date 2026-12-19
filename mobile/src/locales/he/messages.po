@@ -11,6 +11,10 @@ msgstr ""
 msgid "{done} of {total} done"
 msgstr "{done} מתוך {total} הושלמו"
 
+#: src/screens/UpdateNotice.tsx:50
+msgid "Allow FastStudy to install apps, then come back to update it."
+msgstr "אשר ל-FastStudy להתקין אפליקציות, ואז חזור לכאן כדי לעדכן אותה."
+
 #: src/screens/SummaryScreen.tsx:53
 msgid "Back"
 msgstr "חזרה"
@@ -23,9 +27,13 @@ msgstr "ביטול"
 msgid "Computer online"
 msgstr "המחשב מחובר"
 
-#: src/App.tsx:48
+#: src/App.tsx:59
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
+
+#: src/screens/UpdateNotice.tsx:43
+msgid "Couldn't update the app. Open it again to retry."
+msgstr "לא הצלחנו לעדכן את האפליקציה. פתח אותה שוב כדי לנסות שוב."
 
 #: src/screens/stepLabels.ts:11
 msgid "Cropping the images…"
@@ -34,6 +42,10 @@ msgstr "חיתוך התמונות מתבצע…"
 #: src/screens/OfflineScreen.tsx:21
 msgid "Did the computer's network change?"
 msgstr "הרשת של המחשב השתנתה?"
+
+#: src/screens/UpdateNotice.tsx:36
+msgid "Downloading the app update from your computer…"
+msgstr "מורידים את עדכון האפליקציה מהמחשב…"
 
 #: src/screens/stepLabels.ts:9
 #: src/screens/stepLabels.ts:15
@@ -53,7 +65,7 @@ msgstr "פתרון מלא"
 msgid "Intuition Guide"
 msgstr "מדריך לאינטואיציה"
 
-#: src/App.tsx:134
+#: src/App.tsx:145
 msgid "Lectures"
 msgstr "הרצאות"
 
@@ -134,7 +146,7 @@ msgstr "בתור: {queued}"
 msgid "Recitations"
 msgstr "תרגולים"
 
-#: src/App.tsx:112
+#: src/App.tsx:123
 msgid "Reconnecting to your computer…"
 msgstr "מתחברים מחדש למחשב…"
 
@@ -146,7 +158,7 @@ msgstr "התקדמות ההרצה"
 msgid "Scan pairing code"
 msgstr "סריקת קוד צימוד"
 
-#: src/App.tsx:126
+#: src/App.tsx:137
 msgid "Status"
 msgstr "מצב"
 

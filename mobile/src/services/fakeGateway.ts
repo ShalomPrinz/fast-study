@@ -1,6 +1,6 @@
 // An in-memory stand-in for the desktop's gateway: a `fetch` served from a route table, for tests
 // and for running the UI with no desktop. Never imported by the shipped app.
-import { AUTH_HEADER } from './gateway'
+import { APK_TYPE, AUTH_HEADER, type Installer, type InstallOutcome } from './gateway'
 
 export type FakeRoute = (request: Request) => Response | Promise<Response>
 
@@ -29,6 +29,13 @@ export function json(body: unknown, status = 200): Response {
 // A failure body exactly as the services report one: `{ error, code, params }`, `error` the prose.
 export function failure(status: number, code: string, params = {}, error = code): Response {
   return json({ error, code, params }, status)
+}
+
+// `GET /gateway/app.apk` as the gateway answers it: the bytes, typed, with their length.
+export function apk(bytes: Uint8Array<ArrayBuffer> = new Uint8Array([0x50, 0x4b, 3, 4])): Response {
+  return new Response(bytes, {
+    headers: { 'Content-Type': APK_TYPE, 'Content-Length': String(bytes.byteLength) },
+  })
 }
 
 // The gateway's `heartbeat` event as it sends one on every phone stream, every 15 s.
@@ -65,4 +72,18 @@ export function createFakeGateway({ routes, token }: FakeGatewayOptions): FakeGa
     },
   }
   return fake
+}
+
+// An Installer served by the fake's route table, as the plugin's would be: a 2xx resolves `outcome`
+// (nothing is installed), any other status its text body; offline rejects like a transport failure.
+export function fakeInstaller(
+  fake: FakeGateway,
+  outcome: InstallOutcome = 'installing',
+): Installer {
+  return async (url, headers) => {
+    const res = await fake.fetch(url, { headers })
+    const body = await res.text()
+    if (!res.ok) return { status: res.status, headers: Object.fromEntries(res.headers), body }
+    return { status: res.status, outcome }
+  }
 }

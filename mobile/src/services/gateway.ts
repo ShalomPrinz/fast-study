@@ -7,6 +7,10 @@ import type { ErrorParams } from '@/types'
 export const AUTH_HEADER = 'Authorization'
 // The gateway's own route, behind no service: answers while the desktop is up and the token good.
 export const HEALTH_PATH = '/gateway/hello'
+// The APK the desktop bundles, at its own version; 404 `gateway_app_unavailable` when it has none.
+export const APP_APK_PATH = '/gateway/app.apk'
+export const APK_TYPE = 'application/vnd.android.package-archive'
+export const GATEWAY_APP_UNAVAILABLE = 'gateway_app_unavailable'
 
 // Client-side codes, beside whatever `code` the gateway reports in a failure body.
 export const GATEWAY_OFFLINE = 'gateway_offline'
@@ -36,10 +40,32 @@ export interface GatewayEvent {
   id?: string
 }
 
+// `GET /gateway/hello`'s body: the desktop's version and window language ('he', 'en' or null).
+export interface Hello {
+  version?: unknown
+  language?: unknown
+}
+
+// `installing`: Android's install screen is up; `permission_needed`: the app was sent to the
+// "install unknown apps" setting first, so nothing was installed yet.
+export type InstallOutcome = 'installing' | 'permission_needed'
+
+// A non-2xx comes back as its status and text body, like any request; a 2xx carries `outcome`.
+export interface InstallResponse {
+  status: number
+  headers?: Record<string, string>
+  body?: string
+  outcome?: InstallOutcome
+}
+
+// Downloads an APK and hands it to Android's installer; the app's is createPinnedInstaller.
+export type Installer = (url: string, headers: Record<string, string>) => Promise<InstallResponse>
+
 export interface GatewayOptions {
   baseUrl: string
   token: string
   fetch?: typeof fetch
+  install?: Installer
 }
 
 export interface Gateway {
@@ -55,7 +81,10 @@ export interface Gateway {
     signal?: AbortSignal,
     onOpen?: () => void,
   ): Promise<void>
-  health(): Promise<void>
+  // Resolves on any 2xx with the hello body (`{}` when it is not a JSON object).
+  health(): Promise<Hello>
+  // Downloads `/gateway/app.apk` and opens the installer; no installer is GATEWAY_APP_UNAVAILABLE.
+  installApp(): Promise<InstallOutcome>
 }
 
 // A non-2xx body as every service sends it (docs/ERROR-CODES.md, "The wire"): `error` is the prose.
@@ -136,7 +165,20 @@ function sseParser(onEvent: (event: GatewayEvent) => void) {
   }
 }
 
-export function createGateway({ baseUrl, token, fetch: fetchImpl }: GatewayOptions): Gateway {
+// A transport rejection: a pin mismatch is a changed cert, anything else unreachable.
+function transportFailure(err: unknown): GatewayError {
+  if ((err as { code?: unknown } | null)?.code === PIN_MISMATCH) {
+    return new GatewayError('Gateway certificate is not the paired one', GATEWAY_CERT_CHANGED)
+  }
+  return new GatewayError('Gateway unreachable', GATEWAY_OFFLINE, { detail: String(err) })
+}
+
+export function createGateway({
+  baseUrl,
+  token,
+  fetch: fetchImpl,
+  install,
+}: GatewayOptions): Gateway {
   const root = baseUrl.replace(/\/+$/, '')
   // Called through a wrapper so a browser's fetch keeps its `this`.
   const doFetch = fetchImpl ?? ((input, init) => fetch(input, init))
@@ -150,10 +192,7 @@ export function createGateway({ baseUrl, token, fetch: fetchImpl }: GatewayOptio
       res = await doFetch(`${root}${path}`, { ...init, headers })
     } catch (err) {
       if (init.signal?.aborted) throw err
-      if ((err as { code?: unknown } | null)?.code === PIN_MISMATCH) {
-        throw new GatewayError('Gateway certificate is not the paired one', GATEWAY_CERT_CHANGED)
-      }
-      throw new GatewayError('Gateway unreachable', GATEWAY_OFFLINE, { detail: String(err) })
+      throw transportFailure(err)
     }
     if (!res.ok) throw await failureOf(res)
     return res
@@ -196,8 +235,36 @@ export function createGateway({ baseUrl, token, fetch: fetchImpl }: GatewayOptio
       }
     },
 
+    // Any 2xx is up; a body that is not a JSON object reads as an empty hello.
     async health() {
-      await request(HEALTH_PATH)
+      const res = await request(HEALTH_PATH)
+      try {
+        const body: unknown = JSON.parse(await res.text())
+        return body && typeof body === 'object' ? (body as Hello) : {}
+      } catch {
+        return {}
+      }
+    },
+
+    async installApp() {
+      if (!install) {
+        throw new GatewayError('No installer on this platform', GATEWAY_APP_UNAVAILABLE)
+      }
+      let res: InstallResponse
+      try {
+        res = await install(`${root}${APP_APK_PATH}`, {
+          [AUTH_HEADER]: `Bearer ${token}`,
+          Accept: APK_TYPE,
+        })
+      } catch (err) {
+        throw transportFailure(err)
+      }
+      if (res.status < 200 || res.status >= 300) {
+        throw await failureOf(
+          new Response(res.body ?? '', { status: res.status, headers: res.headers }),
+        )
+      }
+      return res.outcome ?? 'installing'
     },
   }
 }
