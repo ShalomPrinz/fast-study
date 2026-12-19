@@ -7,6 +7,7 @@ is a gateway change, not a client one.
 ## Contract
 
 - `createGateway({ baseUrl, token, fetch? })` returns `get<T>(path)`, `post<T>(path, body)`,
+  `blob(path, type)` (a 2xx body as bytes, sent with `Accept: <type>`),
   `events(path, onEvent, signal, onOpen)` (`onOpen` runs once a 2xx head is in) and `health()`
   (`GET /gateway/hello`, resolves on 2xx).
 - Every request carries the per-device token as `Authorization: Bearer <token>` (`AUTH_HEADER`).
@@ -45,6 +46,8 @@ natively through the `Companion` plugin (`android/…/CompanionPlugin.java`), ne
 - Stream ids are `crypto.randomUUID()`. The plugin registers a stream before its io thread connects, so a
   close that lands first still stops it, and a closed stream emits nothing more. Native streams outlive
   a WebView reload, so each page calls `closeAllStreams` once before its first stream.
+- A request with `Accept: image/*` or `application/pdf` asks the plugin for a 2xx body as base64 (`binary: true`), decoded
+  back to bytes; any other body is UTF-8 text.
 - Timeouts: connect 5 s, read 15 s; a stream has no read timeout.
 
 ## Events
@@ -80,14 +83,38 @@ the app resubscribes (and refetches) after 1 s, 3 s and 10 s, a stream that stay
 resetting the count, then shows the offline screen. A `/backend/status` failure other than offline,
 401 or a cert change (e.g. a 503) keeps the Status screen with an inline "status unavailable".
 
+Heartbeat: the gateway sends a named `heartbeat` event every 15 s on each stream (it needs a `data:`
+line, or SSE drops it). Once one has arrived, 30 s with no event shows a "Reconnecting" banner over the
+current screen and drops the stream; hellos and resubscribes then retry every 5 s, and the first event
+on a reopened stream clears the banner. Not back within 1 minute is the offline screen. A desktop that
+never sent a heartbeat (a gateway before G3) is never timed out.
+
+While online, `connection.gateway()` serves the screens' other reads, and `onNotify` hands them each
+`notify`'s data; the Lectures screen refetches `/database/tree` on one that `touches` `tree`.
+
 A 401 anywhere forgets the pairing and asks for a new one. A cert mismatch at one address proves
 nothing: connecting moves on to the next, and asks for a new pairing (cert changed) only when none
 answered and one served another cert; mid-session a mismatch reruns that search. Any other failure
 shows the offline screen, left by Try again or by the app returning to the foreground.
 
+## Lectures and summaries
+
+`src/services/library.ts` turns `/database/tree` into courses by name, each with its lectures newest
+first (a descending natural sort of the names, which carry their number) and its recitations apart,
+or joined in for a lectures-only course. A lecture opens only once the tree lists its `summary.pdf`.
+The summary is that PDF, `GET …/files/summary.pdf` (`?kind=recitation` for a recitation; gateway
+route from #101), drawn by pdf.js (`src/screens/PdfView.tsx`, loaded with the first summary): only
+pages on or near the screen hold a canvas, and a two-finger pinch on the pages (the WebView's own
+zoom is off) widens them up to 3x and redraws them once the fingers lift.
+`src/services/pdfCache.ts` keeps one copy per lecture in the WebView's Cache Storage, keyed by the
+tree's `size` and `mtime` for the file, 100 at most, the least recently opened dropped first. Only
+opening a lecture compares its copy with the latest tree, so a PDF is fetched once per version and a
+newer one replaces it. The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
+
 ## The fake
 
 `src/services/fakeGateway.ts` is an in-memory `fetch` built from a `METHOD /path` route table, with
 `json`, `failure` and `sse` response helpers. It answers 401 to a wrong token, 404 to an unknown route,
-fails like an unreachable host while `offline` is set, and records every request. The shipped app never
+fails like an unreachable host while `offline` is set, and records every request. `HEARTBEAT_FRAME`
+is the gateway's heartbeat event, for streams in tests. The shipped app never
 imports it.

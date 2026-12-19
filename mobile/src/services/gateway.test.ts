@@ -38,6 +38,15 @@ describe('gateway requests', () => {
     expect(fake.requests[0].url).toBe('https://desktop.local:8443/courses')
   })
 
+  it('reads a figure as bytes, asking for an image', async () => {
+    const { fake, gateway } = setup({
+      'GET /fig': () => new Response(new Uint8Array([137, 80, 78, 71]), { status: 200 }),
+    })
+    const blob = await gateway.blob('/fig', 'image/*')
+    expect([...new Uint8Array(await blob.arrayBuffer())]).toEqual([137, 80, 78, 71])
+    expect(fake.requests[0].headers.get('Accept')).toBe('image/*')
+  })
+
   it('posts a JSON body and reads an empty reply as undefined', async () => {
     const { fake, gateway } = setup({ 'POST /run': () => new Response(null, { status: 204 }) })
     await expect(gateway.post('/run', { lecture: 'L1' })).resolves.toBeUndefined()

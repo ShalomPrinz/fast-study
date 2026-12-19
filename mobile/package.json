@@ -16,6 +16,7 @@
     "@capacitor/core": "^9.2.0",
     "@lingui/core": "^6.6.0",
     "@lingui/react": "^6.6.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

@@ -1,10 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Trans } from '@lingui/react/macro'
-import { createConnection, useConnectionState } from '@/services/connection'
+import {
+  createConnection,
+  useConnectionState,
+  type Connection,
+  type WireStatus,
+} from '@/services/connection'
+import type { LibraryLecture } from '@/services/library'
 import { createPinnedFetch } from '@/services/pinnedFetch'
+import LecturesScreen from '@/screens/LecturesScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
 import StatusScreen from '@/screens/StatusScreen'
+import SummaryScreen from '@/screens/SummaryScreen'
 import './App.css'
 import '@/screens/screens.css'
 
@@ -47,8 +55,92 @@ export default function App() {
         />
       )}
       {state.kind === 'online' && (
-        <StatusScreen status={state.status} onUnpair={() => void connection.unpair()} />
+        <Online
+          connection={connection}
+          status={state.status}
+          reconnecting={state.reconnecting ?? false}
+        />
       )}
     </main>
+  )
+}
+
+type Tab = 'status' | 'lectures'
+
+// The open summary is a history entry, so Android's back button closes it.
+function useOpenSummary() {
+  const [open, setOpen] = useState<LibraryLecture | null>(null)
+  const isOpen = useRef(false)
+  isOpen.current = open !== null
+  useEffect(() => {
+    const onPop = () => setOpen(null)
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      // Leaving the online screens with a summary open drops its entry, so back is not spent on it.
+      if (isOpen.current) window.history.back()
+    }
+  }, [])
+  return {
+    open,
+    show(lecture: LibraryLecture) {
+      if (isOpen.current) return
+      window.history.pushState({ summary: true }, '')
+      setOpen(lecture)
+    },
+    close: () => window.history.back(),
+  }
+}
+
+function Online({
+  connection,
+  status,
+  reconnecting,
+}: {
+  connection: Connection
+  status: WireStatus | null
+  reconnecting: boolean
+}) {
+  const [tab, setTab] = useState<Tab>('status')
+  const summary = useOpenSummary()
+  const gateway = connection.gateway()
+
+  return (
+    <>
+      {reconnecting && (
+        <p className="banner" role="status">
+          <Trans>Reconnecting to your computer…</Trans>
+        </p>
+      )}
+      {summary.open && gateway ? (
+        <SummaryScreen gateway={gateway} lecture={summary.open} onBack={summary.close} />
+      ) : (
+        <>
+          <nav className="tabs">
+            <button
+              type="button"
+              className="tabs__tab"
+              aria-pressed={tab === 'status'}
+              onClick={() => setTab('status')}
+            >
+              <Trans>Status</Trans>
+            </button>
+            <button
+              type="button"
+              className="tabs__tab"
+              aria-pressed={tab === 'lectures'}
+              onClick={() => setTab('lectures')}
+            >
+              <Trans>Lectures</Trans>
+            </button>
+          </nav>
+          {tab === 'status' ? (
+            <StatusScreen status={status} onUnpair={() => void connection.unpair()} />
+          ) : (
+            <LecturesScreen connection={connection} onOpen={summary.show} />
+          )}
+        </>
+      )}
+    </>
   )
 }
