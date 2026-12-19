@@ -14,6 +14,8 @@ const PAIR_BODY_LIMIT = 1024;
 const PROXY_BODY_LIMIT = 16 * 1024;
 const NAME_LIMIT = 60;
 const REQUEST_HEADERS = ['content-type', 'accept', 'last-event-id'];
+// An upload streams its body as it comes, so its length is the phone's to state.
+const STREAM_HEADERS = ['content-length', 'transfer-encoding'];
 const RESPONSE_HEADERS = ['content-type', 'content-length', 'cache-control'];
 // A named event, not an SSE comment, so the phone's client sees it and reads silence as a sleeping PC.
 const HEARTBEAT_MS = 15_000;
@@ -66,6 +68,9 @@ function heartbeat(answer, res) {
   res.on('close', () => clearInterval(timer));
 }
 
+// forward()'s marker for a body piped through as it arrives.
+const STREAM = Symbol('stream');
+
 function tooLarge(res) {
   res.setHeader('connection', 'close');
   send(res, 413, { error: 'request body too large', code: 'gateway_body_too_large', params: {} });
@@ -111,11 +116,14 @@ function createGateway({ dir, keyStore, secret, urls, version, log }) {
     listening ??= new Promise((resolve, reject) => {
       const { key, cert } = ensureCert(dir, keyStore, log);
       certPem = cert;
-      const candidate = https.createServer({ key, cert }, (req, res) =>
-        handle(req, res).catch((error) => {
-          log(`request failed: ${error.message}`);
-          res.destroy();
-        }),
+      const candidate = https.createServer(
+        // No whole-request deadline (Node's default is 5 min): a phone's video upload can run longer.
+        { key, cert, requestTimeout: 0, headersTimeout: 60_000 },
+        (req, res) =>
+          handle(req, res).catch((error) => {
+            log(`request failed: ${error.message}`);
+            res.destroy();
+          }),
       );
       const bind = (port) => {
         candidate.once('error', (error) => {
@@ -212,8 +220,11 @@ function createGateway({ dir, keyStore, secret, urls, version, log }) {
     const headers = { 'x-faststudy-secret': secret };
     for (const name of REQUEST_HEADERS)
       if (req.headers[name] !== undefined) headers[name] = req.headers[name];
+    if (route.stream)
+      for (const name of STREAM_HEADERS)
+        if (req.headers[name] !== undefined) headers[name] = req.headers[name];
     const forward = (body) => {
-      if (body) headers['content-length'] = body.length;
+      if (Buffer.isBuffer(body)) headers['content-length'] = body.length;
       const target = new URL(base);
       const upstream = http.request(
         // Unpooled: a revoked or hung-up phone destroys this socket, never one another call reuses.
@@ -250,8 +261,10 @@ function createGateway({ dir, keyStore, secret, urls, version, log }) {
       });
       // The phone hung up, or was revoked: stop the upstream call or SSE stream with it.
       res.on('close', () => upstream.destroy());
+      if (body === STREAM) return req.pipe(upstream);
       upstream.end(body);
     };
+    if (route.stream) return forward(STREAM);
     if (req.method !== 'POST') return forward(null);
     return readBody(req, PROXY_BODY_LIMIT).then((body) =>
       body === null ? tooLarge(res) : forward(body),
