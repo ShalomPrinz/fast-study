@@ -19,6 +19,10 @@ test('allowed routes map to their service and keep the encoded path', () => {
   for (const name of ['fig1.pdf', 'fig12.png', 'fig3.jpg', 'fig4.jpeg', 'fig5.gif']) {
     assert.ok(matchRoute('GET', `/database${LECTURE}/figures/${name}`), name);
   }
+  assert.deepEqual(matchRoute('GET', `/database${LECTURE}/files/summary.pdf?kind=recitation`), {
+    key: 'database',
+    path: `${LECTURE}/files/summary.pdf?kind=recitation`,
+  });
   assert.ok(matchRoute('GET', '/database/events'));
   assert.deepEqual(matchRoute('GET', '/backend/status'), { key: 'backend', path: '/status' });
   assert.ok(matchRoute('POST', `/backend${LECTURE}/pipeline`));
@@ -49,6 +53,9 @@ test('unlisted paths and prefixes are refused', () => {
     '/constructor/x',
     'http://x/database/tree',
     `/database${LECTURE}/figures/notes.txt`,
+    `/database${LECTURE}/files/summary.md`,
+    `/database${LECTURE}/files/video.mp4`,
+    `/database${LECTURE}/files/summary.pdf/path`,
     `/database${LECTURE}/figures/fig1.pdf.exe`,
   ]) {
     assert.equal(matchRoute('GET', url), null, url);

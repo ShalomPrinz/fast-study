@@ -65,7 +65,7 @@ A gateway path is a service prefix plus the service's own path; anything not lis
 
 | Prefix        | Allowed                                                                              |
 | ------------- | ------------------------------------------------------------------------------------ |
-| `/database`   | `GET /health`, `GET /tree`, `GET /events` (SSE), `GET /courses/{c}/lectures/{l}/summary`, `…/figures`, `…/figures/{name}` |
+| `/database`   | `GET /health`, `GET /tree`, `GET /events` (SSE), `GET /courses/{c}/lectures/{l}/summary`, `…/figures`, `…/figures/{name}`, `…/files/summary.pdf` |
 | `/backend`    | `GET /status`, `POST /courses/{c}/lectures/{l}/pipeline`                             |
 | `/downloader` | `POST /download-url` (body ≤ 16 KiB), `GET /events` (SSE) — forwarded to `server`    |
 
