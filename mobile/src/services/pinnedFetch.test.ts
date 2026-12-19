@@ -7,7 +7,7 @@ import {
   type GatewayEvent,
 } from './gateway'
 import type { StreamData, StreamEnd } from './native'
-import { createPinnedFetch } from './pinnedFetch'
+import { createPinnedFetch, createPinnedUpload } from './pinnedFetch'
 
 type Listener = (data: StreamData & StreamEnd) => void
 
@@ -17,6 +17,8 @@ const plugin = vi.hoisted(() => ({
   openStream: vi.fn(),
   closeStream: vi.fn(async (_options: { id: string }) => {}),
   closeAllStreams: vi.fn(async () => {}),
+  upload: vi.fn(),
+  cancelUpload: vi.fn(async (_options: { id: string }) => {}),
 }))
 
 vi.mock('./native', () => ({
@@ -25,6 +27,8 @@ vi.mock('./native', () => ({
     openStream: plugin.openStream,
     closeStream: plugin.closeStream,
     closeAllStreams: plugin.closeAllStreams,
+    upload: plugin.upload,
+    cancelUpload: plugin.cancelUpload,
     addListener: async (event: string, listener: (data: never) => void) => {
       const entry = { event, listener, removed: false }
       plugin.listeners.push(entry)
@@ -47,6 +51,8 @@ beforeEach(() => {
   plugin.request.mockReset()
   plugin.openStream.mockReset()
   plugin.closeStream.mockClear()
+  plugin.upload.mockReset()
+  plugin.cancelUpload.mockClear()
 })
 
 describe('createPinnedFetch', () => {
@@ -193,5 +199,57 @@ describe('createPinnedFetch', () => {
     )
     const [first, second] = plugin.openStream.mock.calls.map((c) => (c[0] as { id: string }).id)
     expect(first).not.toBe(second)
+  })
+})
+
+describe('createPinnedUpload', () => {
+  const FILE = { id: 'f1', size: 42 }
+
+  it("sends the file by id with its size and reports only its own upload's progress", async () => {
+    plugin.upload.mockImplementation(async ({ id }: { id: string }) => {
+      for (const entry of plugin.listeners)
+        if (entry.event === 'uploadProgress') {
+          ;(entry.listener as (d: unknown) => void)({ id: 'other', sent: 1 })
+          ;(entry.listener as (d: unknown) => void)({ id, sent: 42 })
+        }
+      return { status: 200, headers: { 'content-type': 'application/json' }, body: '{"name":"m"}' }
+    })
+    const seen: number[] = []
+    const res = await createPinnedUpload(PIN)({
+      url: 'https://pc/x',
+      method: 'POST',
+      headers: { A: 'b' },
+      file: FILE,
+      onProgress: (n) => seen.push(n),
+    })
+    expect(await res.json()).toEqual({ name: 'm' })
+    expect(seen).toEqual([42])
+    expect(plugin.upload.mock.calls[0][0]).toMatchObject({
+      fileId: 'f1',
+      pin: PIN,
+      method: 'POST',
+      headers: { A: 'b' },
+    })
+    expect(plugin.listeners.every((l) => l.removed)).toBe(true)
+  })
+
+  it('cancels natively on abort and rejects with the reason', async () => {
+    let cancel = () => {}
+    plugin.upload.mockImplementation(
+      () => new Promise((_, reject) => (cancel = () => reject({ code: 'cancelled' }))),
+    )
+    plugin.cancelUpload.mockImplementation(async () => cancel())
+    const controller = new AbortController()
+    const sending = createPinnedUpload(PIN)({
+      url: 'https://pc/x',
+      method: 'PUT',
+      headers: {},
+      file: { id: 'f1', size: null },
+      signal: controller.signal,
+    })
+    await vi.waitFor(() => expect(plugin.upload).toHaveBeenCalled())
+    controller.abort('stop')
+    await expect(sending).rejects.toBe('stop')
+    expect(plugin.cancelUpload).toHaveBeenCalledWith({ id: plugin.upload.mock.calls[0][0].id })
   })
 })

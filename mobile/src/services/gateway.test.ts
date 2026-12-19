@@ -184,3 +184,32 @@ describe('gateway events', () => {
     await expect(gateway.events('/events', () => {}, controller.signal)).resolves.toBeUndefined()
   })
 })
+
+describe('upload', () => {
+  it('sends the token and type through the file transport and reads a coded refusal', async () => {
+    const seen: string[] = []
+    const gateway = createGateway({
+      baseUrl: 'https://pc:1',
+      token: 'tok',
+      upload: async ({ headers }) => {
+        seen.push(headers.Authorization, headers['Content-Type'])
+        return new Response(JSON.stringify({ error: 'x', code: 'name_reserved', params: {} }), {
+          status: 409,
+        })
+      },
+    })
+    const err = await gateway
+      .upload('PUT', '/v', { id: 'f', size: 1 }, 'video/mp4')
+      .catch((e: unknown) => e)
+    expect(seen).toEqual(['Bearer tok', 'video/mp4'])
+    expect((err as GatewayError).code).toBe('name_reserved')
+  })
+
+  it('fails as offline with no file transport', async () => {
+    const gateway = createGateway({ baseUrl: 'https://pc:1', token: 't' })
+    const err = await gateway
+      .upload('PUT', '/v', { id: 'f', size: 1 }, 'video/mp4')
+      .catch((e: unknown) => e)
+    expect((err as GatewayError).code).toBe(GATEWAY_OFFLINE)
+  })
+})

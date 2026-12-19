@@ -1,10 +1,24 @@
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 
 // The app's own Android plugin (android/…/CompanionPlugin.java): QR scan, Keystore-backed storage,
-// HTTPS pinned to the desktop's certificate, and the text shared into the app. Rejections carry a `code`.
+// HTTPS pinned to the desktop's certificate, and what is shared into the app. Rejections carry a `code`.
 
-// `scanQr`'s rejection when the user backs out of the scanner.
+// `scanQr`'s and `pickFiles`' rejection when the user backs out, and `upload`'s once cancelled.
 export const SCAN_CANCELLED = 'cancelled'
+
+// A file the user shared or picked; the page holds only its id, which `upload` sends by.
+export interface PhoneFile {
+  id: string
+  name: string | null
+  // Bytes, and the provider's mime type; null when the provider does not say.
+  size: number | null
+  type: string | null
+}
+
+export interface UploadProgress {
+  id: string
+  sent: number
+}
 
 export interface NativeResponse {
   status: number
@@ -50,9 +64,20 @@ export interface CompanionPlugin {
   // Closes every open stream, a reloaded page's leftovers included.
   closeAllStreams(): Promise<void>
   deviceName(): Promise<{ name: string }>
-  // The text last shared into the app, once: taking it clears it. A `shared` event says one arrived.
-  takeShared(): Promise<{ text?: string | null }>
+  // The last share, once: a text or files; taking it clears it. A `shared` event says one arrived.
+  takeShared(): Promise<{ text?: string | null; files?: PhoneFile[] | null }>
   addListener(event: 'shared', listener: () => void): Promise<PluginListenerHandle>
+  // Android's file picker, several files allowed.
+  pickFiles(): Promise<{ files: PhoneFile[] }>
+  // Streams the file as the request's chunked body; resolves like `request`.
+  upload(
+    options: Omit<NativeRequest, 'body' | 'binary'> & { id: string; fileId: string },
+  ): Promise<NativeResponse>
+  cancelUpload(options: { id: string }): Promise<void>
+  addListener(
+    event: 'uploadProgress',
+    listener: (data: UploadProgress) => void,
+  ): Promise<PluginListenerHandle>
   addListener(
     event: 'streamData',
     listener: (data: StreamData) => void,

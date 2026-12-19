@@ -1,9 +1,14 @@
-import type { Course } from '@/types'
+import type { Course, Kind } from '@/types'
 import type { Gateway } from './gateway'
-import { Companion } from './native'
+import { Companion, SCAN_CANCELLED, type PhoneFile } from './native'
 
-// Share to run: a link shared into the app becomes a download into a course, which the desktop's
-// auto-run setting then decides whether to run (downloader/server/docs/DOWNLOAD.md).
+// Share to run: a link shared into the app becomes a download into a course, and shared or picked
+// files an upload (upload.ts); the desktop's auto-run setting then decides whether the pipeline runs
+// (downloader/server/docs/DOWNLOAD.md).
+
+// What waits for the send form; `id` tells one share from the next, even of the same text.
+export type Share =
+  { id: string; kind: 'text'; text: string } | { id: string; kind: 'files'; files: PhoneFile[] }
 
 export const DOWNLOAD_PATH = '/downloader/download-url'
 export const LAST_COURSE_KEY = 'share.lastCourse'
@@ -14,14 +19,17 @@ export function linkIn(text: string | null | undefined): string | null {
   return match ? match[0].replace(/[).,;!?'\]]+$/, '') : null
 }
 
-// Shared texts as they arrive: the one that opened the app, then each one shared while it runs.
-// Nothing happens in a browser, which has no plugin.
-export function onShared(listener: (text: string) => void): () => void {
+// Shares as they arrive: the one that opened the app, then each one made while it runs. Nothing
+// happens in a browser, which has no plugin.
+export function onShared(listener: (share: Share) => void): () => void {
   let stopped = false
   const take = () =>
     Companion.takeShared()
-      .then(({ text }) => {
-        if (!stopped && text) listener(text)
+      .then(({ text, files }) => {
+        if (stopped) return
+        const id = crypto.randomUUID()
+        if (files?.length) listener({ id, kind: 'files', files })
+        else if (text) listener({ id, kind: 'text', text })
       })
       .catch(() => {})
   const handle = Companion.addListener('shared', () => void take()).catch(() => null)
@@ -29,6 +37,17 @@ export function onShared(listener: (text: string) => void): () => void {
   return () => {
     stopped = true
     void handle.then((h) => h?.remove())
+  }
+}
+
+// Files chosen in Android's picker, or null when the user backed out.
+export async function pickFiles(): Promise<Share | null> {
+  try {
+    const { files } = await Companion.pickFiles()
+    return files.length ? { id: crypto.randomUUID(), kind: 'files', files } : null
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code === SCAN_CANCELLED) return null
+    throw err
   }
 }
 
@@ -59,13 +78,14 @@ function numbered(name: string): [string, number] | null {
   return match ? [match[1], parseInt(match[2], 10)] : null
 }
 
-// The next lecture name in the course's own naming: its highest-numbered lecture plus one (in a
-// lectures-only course, recitations count too), else `${fallback} 1`.
-export function nextLectureName(course: Course | undefined, fallback: string): string {
-  const names = [
-    ...(course?.lectures ?? []),
-    ...(course?.lectures_only ? (course.recitations ?? []) : []),
-  ].map((lecture) => lecture.name)
+// The next name in the course's own naming for the kind: its highest number plus one, else
+// `${fallback} 1`. A lectures-only course lists its recitations among its lectures, so both count.
+export function nextName(course: Course | undefined, kind: Kind, fallback: string): string {
+  const items =
+    kind === 'recitation'
+      ? (course?.recitations ?? [])
+      : [...(course?.lectures ?? []), ...(course?.lectures_only ? (course.recitations ?? []) : [])]
+  const names = items.map((lecture) => lecture.name)
   const latest = names
     .map(numbered)
     .filter((x): x is [string, number] => x !== null)
@@ -73,10 +93,11 @@ export function nextLectureName(course: Course | undefined, fallback: string): s
   return latest ? `${latest[0]} ${latest[1] + 1}` : `${fallback} 1`
 }
 
-// Whether the course already holds a lecture of this name, whose video a download replaces.
-export function lectureExists(course: Course | undefined, name: string): boolean {
+// Whether the course already holds one of this kind and name, whose video a new one replaces.
+export function lectureExists(course: Course | undefined, kind: Kind, name: string): boolean {
   const wanted = name.trim().toLocaleLowerCase()
-  return (course?.lectures ?? []).some((l) => l.name.trim().toLocaleLowerCase() === wanted)
+  const items = kind === 'recitation' ? (course?.recitations ?? []) : (course?.lectures ?? [])
+  return items.some((l) => l.name.trim().toLocaleLowerCase() === wanted)
 }
 
 export interface StartedDownload {
@@ -87,7 +108,7 @@ export interface StartedDownload {
 
 export function startDownload(
   gateway: Gateway,
-  args: { url: string; course: string; lecture: string },
+  args: { url: string; course: string; lecture: string; kind: Kind },
 ): Promise<StartedDownload> {
-  return gateway.post<StartedDownload>(DOWNLOAD_PATH, { ...args, kind: 'lecture' })
+  return gateway.post<StartedDownload>(DOWNLOAD_PATH, args)
 }

@@ -9,8 +9,9 @@ import {
 import type { LibraryLecture } from '@/services/library'
 import { visibleJobs, watchDownloads, type WireJob } from '@/services/downloads'
 import type { Gateway } from '@/services/gateway'
-import { createPinnedFetch } from '@/services/pinnedFetch'
-import { onShared } from '@/services/share'
+import { createPinnedFetch, createPinnedUpload } from '@/services/pinnedFetch'
+import { onShared, pickFiles, type Share } from '@/services/share'
+import { createUploads, useUploads, type Uploads } from '@/services/upload'
 import LecturesScreen from '@/screens/LecturesScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
@@ -24,10 +25,13 @@ import '@/screens/screens.css'
 const APP_NAME = 'FastStudy'
 
 export default function App() {
-  const [connection] = useState(() => createConnection(createPinnedFetch))
+  const [connection] = useState(() =>
+    createConnection(createPinnedFetch, undefined, undefined, createPinnedUpload),
+  )
   const state = useConnectionState(connection)
-  // The newest shared text waiting for its download form; it waits through pairing and offline too.
-  const [shared, setShared] = useState<string | null>(null)
+  // The newest share waiting for its send form; it waits through pairing and offline too.
+  const [shared, setShared] = useState<Share | null>(null)
+  const [uploads] = useState(createUploads)
   // Downloads this phone started, listed on Status whatever became of them; for this run of the app.
   const [mine, setMine] = useState<ReadonlySet<string>>(() => new Set())
 
@@ -71,9 +75,11 @@ export default function App() {
           reconnecting={state.reconnecting ?? false}
           shared={shared}
           mine={mine}
-          onShareDone={(text, jobId) => {
+          uploads={uploads}
+          onShare={setShared}
+          onShareDone={(id, jobId) => {
             // A newer share that arrived meanwhile keeps its form.
-            setShared((current) => (current === text ? null : current))
+            setShared((current) => (current?.id === id ? null : current))
             if (jobId) setMine((prev) => new Set(prev).add(jobId))
           }}
         />
@@ -127,20 +133,26 @@ function Online({
   reconnecting,
   shared,
   mine,
+  uploads,
+  onShare,
   onShareDone,
 }: {
   connection: Connection
   status: WireStatus | null
   reconnecting: boolean
-  shared: string | null
+  shared: Share | null
   mine: ReadonlySet<string>
-  // The share's text and its started download's job id, or null when the form was closed.
-  onShareDone(text: string, jobId: string | null): void
+  uploads: Uploads
+  // Files picked in the app, for the same form as a share.
+  onShare(share: Share): void
+  // The share's id and its started download's job id, or null when none started.
+  onShareDone(id: string, jobId: string | null): void
 }) {
   const [tab, setTab] = useState<Tab>('status')
   const summary = useOpenSummary()
   const gateway = connection.gateway()
   const downloads = visibleJobs(useDownloads(gateway), mine)
+  const sending = useUploads(uploads)
 
   return (
     <>
@@ -151,14 +163,21 @@ function Online({
       )}
       {shared !== null ? (
         <ShareScreen
-          key={shared}
+          key={shared.id}
           connection={connection}
-          text={shared}
-          onStarted={(jobId) => {
-            onShareDone(shared, jobId)
+          share={shared}
+          onDownload={(jobId) => {
+            onShareDone(shared.id, jobId)
             setTab('status')
           }}
-          onClose={() => onShareDone(shared, null)}
+          onUpload={(target, plan) => {
+            // Offline in between: the form stays, and Upload works again once the desktop is back.
+            if (!gateway) return
+            uploads.start(gateway, target, plan)
+            onShareDone(shared.id, null)
+            setTab('status')
+          }}
+          onClose={() => onShareDone(shared.id, null)}
         />
       ) : summary.open && gateway ? (
         <SummaryScreen gateway={gateway} lecture={summary.open} onBack={summary.close} />
@@ -186,6 +205,14 @@ function Online({
             <StatusScreen
               status={status}
               downloads={downloads}
+              uploads={sending}
+              onCancelUpload={(id) => uploads.cancel(id)}
+              onPickFiles={() =>
+                void pickFiles().then(
+                  (share) => share && onShare(share),
+                  () => {},
+                )
+              }
               onUnpair={() => void connection.unpair()}
             />
           ) : (

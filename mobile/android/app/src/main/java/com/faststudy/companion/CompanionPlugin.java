@@ -1,16 +1,25 @@
 package com.faststudy.companion;
 
 import android.content.Context;
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ContentResolver;
 import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.OpenableColumns;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
@@ -29,10 +38,12 @@ import java.security.KeyStore;
 import java.security.MessageDigest;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -47,7 +58,8 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 import org.json.JSONObject;
 
-// The app's native side: the QR scanner, Keystore-backed storage, and HTTPS pinned to the desktop's cert.
+// The app's native side: the QR scanner, Keystore-backed storage, HTTPS pinned to the desktop's cert,
+// and what is shared into the app: a text, or files the page uploads by id.
 @CapacitorPlugin(name = "Companion")
 public class CompanionPlugin extends Plugin {
 
@@ -58,8 +70,15 @@ public class CompanionPlugin extends Plugin {
 
     private final ExecutorService io = Executors.newCachedThreadPool();
     private final Map<String, Stream> streams = new ConcurrentHashMap<>();
-    // The last shared text not yet taken by the page; guarded by `this`.
+    // The last share not yet taken by the page: a text or files; guarded by `this`.
     private String sharedText;
+    private JSArray sharedFiles;
+    // Files the user shared or picked, by the id the page knows them by; only these can be uploaded.
+    private final Map<String, Uri> files = new ConcurrentHashMap<>();
+    private final Map<String, Stream> uploads = new ConcurrentHashMap<>();
+    private static final int PROGRESS_STEP = 256 * 1024;
+    // The desktop answers only once the whole body is stored, which for a large video takes a while.
+    private static final int UPLOAD_READ_TIMEOUT_MS = 120_000;
 
     // An open stream; `cancelled` stops its io thread even when a close lands before it connects.
     private static final class Stream {
@@ -72,6 +91,8 @@ public class CompanionPlugin extends Plugin {
         // Disconnects run on io (a TLS close may hit the network); shutdown() still runs the queued ones.
         for (Stream stream : streams.values()) cancel(stream);
         streams.clear();
+        for (Stream upload : uploads.values()) cancel(upload);
+        uploads.clear();
         io.shutdown();
     }
 
@@ -396,23 +417,175 @@ public class CompanionPlugin extends Plugin {
     }
 
     private synchronized boolean keepShared(Intent intent) {
-        if (!Intent.ACTION_SEND.equals(intent.getAction())) return false;
+        String action = intent.getAction();
+        if (!Intent.ACTION_SEND.equals(action) && !Intent.ACTION_SEND_MULTIPLE.equals(action)) return false;
+        List<Uri> uris = streamsOf(intent);
+        if (!uris.isEmpty()) {
+            sharedFiles = describe(uris);
+            sharedText = null;
+            return true;
+        }
         String text = intent.getStringExtra(Intent.EXTRA_TEXT);
         if (text == null) return false;
         sharedText = text;
+        sharedFiles = null;
         return true;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static List<Uri> streamsOf(Intent intent) {
+        List<Uri> uris = new ArrayList<>();
+        if (Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())) {
+            ArrayList<Uri> many = Build.VERSION.SDK_INT >= 33
+                ? intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri.class)
+                : intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (many != null) for (Uri uri : many) if (uri != null) uris.add(uri);
+        } else {
+            Uri one = Build.VERSION.SDK_INT >= 33
+                ? intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class)
+                : intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (one != null) uris.add(one);
+        }
+        return uris;
+    }
+
+    // Each file as {id, name, size, type}; `size` and `type` are null when the provider does not say.
+    private JSArray describe(List<Uri> uris) {
+        ContentResolver resolver = getContext().getContentResolver();
+        JSArray out = new JSArray();
+        for (Uri uri : uris) {
+            String id = UUID.randomUUID().toString();
+            files.put(id, uri);
+            JSObject file = new JSObject();
+            file.put("id", id);
+            Object name = JSONObject.NULL;
+            Object size = JSONObject.NULL;
+            try (Cursor cursor = resolver.query(uri, null, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int n = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    int z = cursor.getColumnIndex(OpenableColumns.SIZE);
+                    if (n >= 0 && !cursor.isNull(n)) name = cursor.getString(n);
+                    if (z >= 0 && !cursor.isNull(z)) size = cursor.getLong(z);
+                }
+            } catch (Exception e) {
+                // an unreadable provider still lists the file by its path; its upload then fails
+            }
+            if (name == JSONObject.NULL && uri.getLastPathSegment() != null) name = uri.getLastPathSegment();
+            String type = resolver.getType(uri);
+            file.put("name", name);
+            file.put("size", size);
+            file.put("type", type == null ? JSONObject.NULL : type);
+            out.put(file);
+        }
+        return out;
     }
 
     @PluginMethod
     public void takeShared(PluginCall call) {
         String text;
+        JSArray shared;
         synchronized (this) {
             text = sharedText;
+            shared = sharedFiles;
             sharedText = null;
+            sharedFiles = null;
         }
         JSObject ret = new JSObject();
         ret.put("text", text == null ? JSONObject.NULL : text);
+        ret.put("files", shared == null ? JSONObject.NULL : shared);
         call.resolve(ret);
+    }
+
+    // Android's own picker: the app gets read access to the chosen files only, and no storage permission.
+    @PluginMethod
+    public void pickFiles(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        startActivityForResult(call, intent, "picked");
+    }
+
+    @ActivityCallback
+    private void picked(PluginCall call, ActivityResult result) {
+        Intent data = result.getData();
+        if (result.getResultCode() != Activity.RESULT_OK || data == null) {
+            call.reject("Pick cancelled", "cancelled");
+            return;
+        }
+        List<Uri> uris = new ArrayList<>();
+        ClipData clip = data.getClipData();
+        if (clip != null) for (int i = 0; i < clip.getItemCount(); i++) uris.add(clip.getItemAt(i).getUri());
+        else if (data.getData() != null) uris.add(data.getData());
+        JSObject ret = new JSObject();
+        ret.put("files", describe(uris));
+        call.resolve(ret);
+    }
+
+    // Streams a shared or picked file as the body of a pinned request, emitting uploadProgress
+    // {id, sent} every PROGRESS_STEP bytes; resolves with the answer like `request`.
+    @PluginMethod
+    public void upload(PluginCall call) {
+        String id = call.getString("id", "");
+        Uri uri = files.get(call.getString("fileId", ""));
+        if (uri == null) {
+            call.reject("Unknown file", "file_unknown");
+            return;
+        }
+        Stream upload = new Stream();
+        Stream previous = uploads.put(id, upload);
+        if (previous != null) cancel(previous);
+        io.execute(() -> {
+            AtomicBoolean mismatch = new AtomicBoolean(false);
+            HttpsURLConnection conn = null;
+            try {
+                conn = open(call, mismatch);
+                upload.conn = conn;
+                conn.setReadTimeout(UPLOAD_READ_TIMEOUT_MS);
+                conn.setDoOutput(true);
+                // Chunked, never the provider's size: a stale one fails a fixed-length write partway.
+                conn.setChunkedStreamingMode(64 * 1024);
+                try (
+                    InputStream in = getContext().getContentResolver().openInputStream(uri);
+                    OutputStream out = conn.getOutputStream()
+                ) {
+                    if (in == null) throw new IOException("File cannot be opened");
+                    byte[] buf = new byte[64 * 1024];
+                    long sent = 0;
+                    long reported = 0;
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        if (upload.cancelled) throw new IOException("Upload cancelled");
+                        out.write(buf, 0, n);
+                        sent += n;
+                        if (sent - reported >= PROGRESS_STEP) {
+                            reported = sent;
+                            JSObject progress = new JSObject();
+                            progress.put("id", id);
+                            progress.put("sent", sent);
+                            notifyListeners("uploadProgress", progress);
+                        }
+                    }
+                }
+                int status = conn.getResponseCode();
+                JSObject ret = head(conn, status);
+                ret.put("body", readAll(status >= 400 ? conn.getErrorStream() : conn.getInputStream()));
+                call.resolve(ret);
+            } catch (Exception e) {
+                if (upload.cancelled) call.reject("Upload cancelled", "cancelled");
+                else fail(call, e, mismatch);
+            } finally {
+                uploads.remove(id, upload);
+                if (conn != null) conn.disconnect();
+            }
+        });
+    }
+
+    @PluginMethod
+    public void cancelUpload(PluginCall call) {
+        Stream upload = uploads.remove(call.getString("id", ""));
+        if (upload != null) cancel(upload);
+        call.resolve();
     }
 
     @PluginMethod

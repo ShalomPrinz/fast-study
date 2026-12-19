@@ -7,20 +7,22 @@ import {
   lastCourse,
   lectureExists,
   linkIn,
-  nextLectureName,
+  nextName,
   onShared,
   preselect,
   rememberCourse,
   startDownload,
+  type Share,
 } from './share'
 
 const native = vi.hoisted(() => ({
-  queue: [] as (string | null)[],
+  queue: [] as { text?: string | null; files?: unknown[] | null }[],
   listener: null as null | (() => void),
 }))
 vi.mock('./native', () => ({
+  SCAN_CANCELLED: 'cancelled',
   Companion: {
-    takeShared: async () => ({ text: native.queue.shift() ?? null }),
+    takeShared: async () => native.queue.shift() ?? { text: null, files: null },
     addListener: async (_event: string, listener: () => void) => {
       native.listener = listener
       return { remove: async () => void (native.listener = null) }
@@ -58,28 +60,38 @@ describe('linkIn', () => {
   })
 })
 
-describe('nextLectureName', () => {
+describe('nextName', () => {
   it("continues the course's own naming past its highest number", () => {
-    expect(nextLectureName(course(['הרצאה 2', 'הרצאה 10', 'הרצאה 9']), 'Lecture')).toBe('הרצאה 11')
+    expect(nextName(course(['הרצאה 2', 'הרצאה 10', 'הרצאה 9']), 'lecture', 'Lecture')).toBe(
+      'הרצאה 11',
+    )
   })
 
-  it('counts recitations only in a lectures-only course', () => {
-    expect(nextLectureName(course(['Lecture 3'], ['Recitation 5']), 'Lecture')).toBe('Lecture 4')
-    expect(nextLectureName(course(['Lecture 3'], ['Recitation 5'], true), 'Lecture')).toBe(
+  it('counts recitations among lectures only in a lectures-only course', () => {
+    expect(nextName(course(['Lecture 3'], ['Recitation 5']), 'lecture', 'Lecture')).toBe(
+      'Lecture 4',
+    )
+    expect(nextName(course(['Lecture 3'], ['Recitation 5'], true), 'lecture', 'Lecture')).toBe(
       'Recitation 6',
     )
   })
 
+  it('numbers a recitation from the recitations', () => {
+    expect(nextName(course(['Lecture 7'], ['תרגול 2']), 'recitation', 'Recitation')).toBe('תרגול 3')
+    expect(nextName(course(['Lecture 7']), 'recitation', 'תרגול')).toBe('תרגול 1')
+  })
+
   it('falls back to the given prefix when nothing is numbered', () => {
-    expect(nextLectureName(course(['Intro']), 'הרצאה')).toBe('הרצאה 1')
-    expect(nextLectureName(undefined, 'Lecture')).toBe('Lecture 1')
+    expect(nextName(course(['Intro']), 'lecture', 'הרצאה')).toBe('הרצאה 1')
+    expect(nextName(undefined, 'lecture', 'Lecture')).toBe('Lecture 1')
   })
 })
 
 describe('lectureExists', () => {
-  it('matches a name trimmed and case-folded', () => {
-    expect(lectureExists(course(['Lecture 1']), ' lecture 1 ')).toBe(true)
-    expect(lectureExists(course(['Lecture 1']), 'Lecture 2')).toBe(false)
+  it('matches a name of the kind, trimmed and case-folded', () => {
+    expect(lectureExists(course(['Lecture 1']), 'lecture', ' lecture 1 ')).toBe(true)
+    expect(lectureExists(course(['Lecture 1']), 'lecture', 'Lecture 2')).toBe(false)
+    expect(lectureExists(course(['Lecture 1']), 'recitation', 'Lecture 1')).toBe(false)
   })
 })
 
@@ -107,13 +119,16 @@ describe('the last used course', () => {
 
 describe('onShared', () => {
   it('hands over the launch share, then each share that arrives while open', async () => {
-    native.queue = ['https://a']
-    const got: string[] = []
-    const stop = onShared((text) => got.push(text))
-    await vi.waitFor(() => expect(got).toEqual(['https://a']))
-    native.queue.push('https://b')
+    native.queue = [{ text: 'https://a' }]
+    const got: Share[] = []
+    const stop = onShared((share) => got.push(share))
+    await vi.waitFor(() => expect(got.map((s) => s.kind)).toEqual(['text']))
+    const file = { id: 'f1', name: 'a.mp4', size: 3, type: 'video/mp4' }
+    native.queue.push({ text: null, files: [file] })
     native.listener?.()
-    await vi.waitFor(() => expect(got).toEqual(['https://a', 'https://b']))
+    await vi.waitFor(() => expect(got[1]).toMatchObject({ kind: 'files', files: [file] }))
+    expect(got[0]).toMatchObject({ kind: 'text', text: 'https://a' })
+    expect(got[0].id).not.toBe(got[1].id)
     stop()
     await vi.waitFor(() => expect(native.listener).toBeNull())
   })
@@ -126,7 +141,12 @@ describe('startDownload', () => {
     })
     const gateway = createGateway({ baseUrl: 'https://pc:1', token: 't', fetch: fake.fetch })
     await expect(
-      startDownload(gateway, { url: 'https://y', course: 'C', lecture: 'Lecture 4' }),
+      startDownload(gateway, {
+        url: 'https://y',
+        course: 'C',
+        lecture: 'Lecture 4',
+        kind: 'lecture',
+      }),
     ).resolves.toEqual({ jobId: 'j1', target: 'C/Lecture 4' })
     expect(await fake.requests[0].json()).toEqual({
       url: 'https://y',
@@ -141,9 +161,12 @@ describe('startDownload', () => {
       routes: { [`POST ${DOWNLOAD_PATH}`]: () => failure(429, 'moodle_busy') },
     })
     const gateway = createGateway({ baseUrl: 'https://pc:1', token: 't', fetch: fake.fetch })
-    const err = await startDownload(gateway, { url: 'https://y', course: 'C', lecture: 'L' }).catch(
-      (e: unknown) => e,
-    )
+    const err = await startDownload(gateway, {
+      url: 'https://y',
+      course: 'C',
+      lecture: 'L',
+      kind: 'recitation',
+    }).catch((e: unknown) => e)
     expect(err).toBeInstanceOf(GatewayError)
     expect((err as GatewayError).code).toBe('moodle_busy')
   })

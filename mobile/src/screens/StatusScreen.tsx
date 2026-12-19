@@ -1,15 +1,31 @@
 import { useEffect, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
 import type { WireInFlight, WireStatus } from '@/services/connection'
 import type { WireJob } from '@/services/downloads'
-import { formatElapsed, stepLabel } from './stepLabels'
+import type { UploadEntry } from '@/services/upload'
+import { formatBytes, formatElapsed, stepLabel } from './stepLabels'
 
 interface Props {
   // Null while the gateway answers but the backend's status does not.
   status: WireStatus | null
   // Lecture downloads to list, from `visibleJobs`.
   downloads: WireJob[]
+  // This phone's uploads, newest first.
+  uploads: UploadEntry[]
+  onCancelUpload(id: string): void
+  onPickFiles(): void
   onUnpair(): void
+}
+
+// The upload refusals worth their own sentence (docs/ERROR-CODES.md); anything else reads generic.
+const UPLOAD_FAILURES: Record<string, MessageDescriptor> = {
+  file_locked: msg`A file of this lecture is open on the computer. Close it and send again.`,
+  name_reserved: msg`This name is reserved on the computer. Send it under another name.`,
+  course_not_found: msg`The course is gone from the computer.`,
+  material_type_unsupported: msg`FastStudy doesn't take one of these file types.`,
+  gateway_offline: msg`The computer stopped answering.`,
 }
 
 // The phone's own clock, ticking each second while something runs: rendering, not a request.
@@ -79,6 +95,70 @@ function DownloadRow({ job, now }: { job: WireJob; now: number }) {
   )
 }
 
+function UploadRow({ entry, onCancel }: { entry: UploadEntry; onCancel(): void }) {
+  const { t } = useLingui()
+  const { course, lecture } = entry.target
+  const share = entry.total ? Math.min(1, entry.sent / entry.total) : null
+  const percent = share === null ? 0 : Math.floor(share * 100)
+  return (
+    <li className="job">
+      <span className="job__course">{course}</span>
+      <span className="job__lecture">{lecture}</span>
+      <span className="job__meta">
+        {entry.status === 'uploading' && (
+          <span className="chip">
+            {share === null ? <Trans>Uploading</Trans> : <Trans>Uploading {percent}%</Trans>}
+          </span>
+        )}
+        {entry.status === 'uploading' && share === null && entry.sent > 0 && (
+          <span className="job__elapsed">{formatBytes(entry.sent)}</span>
+        )}
+        {entry.status === 'done' && (
+          <span className="chip chip--ok">
+            <Trans>Uploaded</Trans>
+          </span>
+        )}
+        {entry.status === 'failed' && (
+          <span className="chip chip--danger">
+            <Trans>Upload failed</Trans>
+          </span>
+        )}
+        {entry.status === 'cancelled' && (
+          <span className="chip">
+            <Trans>Upload cancelled</Trans>
+          </span>
+        )}
+      </span>
+      {entry.status === 'uploading' && share !== null && (
+        <div
+          className="progress__track"
+          role="progressbar"
+          aria-label={t`Upload progress`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+        >
+          <div className="progress__fill" style={{ inlineSize: `${share * 100}%` }} />
+        </div>
+      )}
+      {entry.status === 'failed' && (
+        <span className="screen__hint">
+          {t(
+            entry.code && Object.hasOwn(UPLOAD_FAILURES, entry.code)
+              ? UPLOAD_FAILURES[entry.code]
+              : msg`The upload didn't finish. Send the files again.`,
+          )}
+        </span>
+      )}
+      {entry.status === 'uploading' && (
+        <button type="button" className="button button--quiet" onClick={onCancel}>
+          <Trans>Cancel upload</Trans>
+        </button>
+      )}
+    </li>
+  )
+}
+
 function RunStatus({ status, now }: { status: WireStatus; now: number }) {
   const { t } = useLingui()
   const { running, done, total } = status.runner
@@ -131,7 +211,14 @@ function RunStatus({ status, now }: { status: WireStatus; now: number }) {
   )
 }
 
-export default function StatusScreen({ status, downloads, onUnpair }: Props) {
+export default function StatusScreen({
+  status,
+  downloads,
+  uploads,
+  onCancelUpload,
+  onPickFiles,
+  onUnpair,
+}: Props) {
   const { t } = useLingui()
   const [confirming, setConfirming] = useState(false)
   const inFlight = status?.in_flight ?? []
@@ -143,6 +230,18 @@ export default function StatusScreen({ status, downloads, onUnpair }: Props) {
         <span className="status-online__dot" aria-hidden="true" />
         <Trans>Computer online</Trans>
       </h2>
+
+      <button type="button" className="button" onClick={onPickFiles}>
+        <Trans>Send files to the computer</Trans>
+      </button>
+
+      {uploads.length > 0 && (
+        <ul className="jobs" aria-label={t`Uploads`}>
+          {uploads.map((entry) => (
+            <UploadRow key={entry.id} entry={entry} onCancel={() => onCancelUpload(entry.id)} />
+          ))}
+        </ul>
+      )}
 
       {downloads.length > 0 && (
         <ul className="jobs" aria-label={t`Downloads`}>
