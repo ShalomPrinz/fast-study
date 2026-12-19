@@ -26,6 +26,7 @@ const ROUTES = [
   { method: 'GET', service: 'backend', segments: ['status'] },
   { method: 'POST', service: 'backend', segments: [...LECTURE, 'pipeline'], lecture: true },
   { method: 'POST', service: 'downloader', segments: ['download-url'] },
+  { method: 'GET', service: 'downloader', segments: ['jobs'] },
   { method: 'GET', service: 'downloader', segments: ['events'] },
 ];
 

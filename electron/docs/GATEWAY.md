@@ -67,8 +67,9 @@ A gateway path is a service prefix plus the service's own path; anything not lis
 | ------------- | ------------------------------------------------------------------------------------ |
 | `/database`   | `GET /health`, `GET /tree`, `GET /events` (SSE), `GET /courses/{c}/lectures/{l}/summary`, `…/figures`, `…/figures/{name}`, `…/files/summary.pdf` |
 | `/backend`    | `GET /status`, `POST /courses/{c}/lectures/{l}/pipeline`                             |
-| `/downloader` | `POST /download-url` (body ≤ 16 KiB), `GET /events` (SSE) — forwarded to `server`    |
+| `/downloader` | `POST /download-url` (body ≤ 16 KiB), `GET /jobs`, `GET /events` (SSE) — forwarded to `server` |
 
+- `/downloader/jobs` passes whole, folder downloads' paths and source links included: a paired phone is the user's own, and its Status lists the jobs.
 - Lecture routes take no query or exactly `kind=recitation`; the rest take none (so `?picker=1` is refused).
 - `{c}`, `{l}`, `{name}` are refused when they hold a raw character outside RFC 3986's path set
   (a raw `#` would cut the path the service routes on), fail to decode, or decode to empty, `.`, `..`, or
