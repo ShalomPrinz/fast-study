@@ -28,6 +28,8 @@ beforeEach(() => {
 afterEach(async () => {
   mock.timers.reset();
   for (const gw of gateways) gw.stop();
+  // Let stopped streams close and clear their heartbeat timers before a test mocks setInterval.
+  await new Promise((r) => setImmediate(r));
   await Promise.all(stubs.map((s) => new Promise((r) => (s.closeAllConnections(), s.close(r)))));
   fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -429,6 +431,69 @@ test("a peer dying mid-stream closes the phone's stream", { timeout: 5000 }, asy
   const ended = new Promise((r) => res.on('close', r));
   held.socket.destroy();
   await ended;
+});
+
+const HEARTBEAT = 'event: heartbeat\ndata: {}\n\n';
+const settle = () => new Promise((r) => setTimeout(r, 50));
+const timers = () => process.getActiveResourcesInfo().filter((t) => t === 'Timeout').length;
+
+test('an SSE stream gets a heartbeat every 15 s, never inside an event', async () => {
+  mock.timers.enable({ apis: ['setInterval'] });
+  let held;
+  const db = await upstream((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    res.write('data: one\n\n');
+    held = res;
+  });
+  const gw = gateway({ database: db.url });
+  const { port, token } = await pair(gw);
+  const { res } = await stream(port, token, '/database/events');
+  let text = '';
+  res.on('data', (c) => (text += c));
+  mock.timers.tick(14_999);
+  await settle();
+  assert.equal(text, '');
+  mock.timers.tick(1);
+  await until(() => text === HEARTBEAT);
+  held.write('data: tw');
+  await until(() => text.endsWith('data: tw'));
+  mock.timers.tick(15_000);
+  await settle();
+  assert.equal(text, `${HEARTBEAT}data: tw`);
+  held.write('o\n\n');
+  await until(() => text === `${HEARTBEAT}data: two\n\n${HEARTBEAT}`);
+});
+
+test('a heartbeat timer stops when the phone hangs up or the stream ends', async () => {
+  let held;
+  const db = await upstream((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    res.write('data: one\n\n');
+    held = res;
+  });
+  const gw = gateway({ database: db.url });
+  const { port, token } = await pair(gw);
+  const before = timers();
+  const first = await stream(port, token, '/database/events');
+  assert.equal(timers(), before + 1);
+  first.req.destroy();
+  await until(() => timers() === before);
+  const second = await stream(port, token, '/database/events');
+  assert.equal(timers(), before + 1);
+  held.end();
+  await new Promise((r) => second.res.on('end', r));
+  await until(() => timers() === before);
+});
+
+test('a JSON route gets no heartbeat timer', async () => {
+  const backend = await upstream();
+  const gw = gateway({ backend: backend.url });
+  const { port, token } = await pair(gw);
+  const before = timers();
+  const req = open(port, { url: '/backend/status', token });
+  const res = await new Promise((r) => req.on('response', r));
+  assert.equal(timers(), before);
+  res.resume();
 });
 
 test("revoking ends the device's streams and token; the last revoke stops the listener", async () => {
