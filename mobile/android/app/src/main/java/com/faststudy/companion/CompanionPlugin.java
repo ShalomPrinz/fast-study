@@ -1,6 +1,7 @@
 package com.faststudy.companion;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.security.keystore.KeyGenParameterSpec;
@@ -57,6 +58,8 @@ public class CompanionPlugin extends Plugin {
 
     private final ExecutorService io = Executors.newCachedThreadPool();
     private final Map<String, Stream> streams = new ConcurrentHashMap<>();
+    // The last shared text not yet taken by the page; guarded by `this`.
+    private String sharedText;
 
     // An open stream; `cancelled` stops its io thread even when a close lands before it connects.
     private static final class Stream {
@@ -383,6 +386,33 @@ public class CompanionPlugin extends Plugin {
         StringBuilder out = new StringBuilder(bytes.length * 2);
         for (byte b : bytes) out.append(String.format("%02X", b));
         return out.toString();
+    }
+
+    // BridgeActivity hands the launch intent here too; one reopened from recents is an old share, not a new one.
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        if (keepShared(intent)) notifyListeners("shared", new JSObject());
+    }
+
+    private synchronized boolean keepShared(Intent intent) {
+        if (!Intent.ACTION_SEND.equals(intent.getAction())) return false;
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        if (text == null) return false;
+        sharedText = text;
+        return true;
+    }
+
+    @PluginMethod
+    public void takeShared(PluginCall call) {
+        String text;
+        synchronized (this) {
+            text = sharedText;
+            sharedText = null;
+        }
+        JSObject ret = new JSObject();
+        ret.put("text", text == null ? JSONObject.NULL : text);
+        call.resolve(ret);
     }
 
     @PluginMethod

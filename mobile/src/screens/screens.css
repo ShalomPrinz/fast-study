@@ -301,3 +301,46 @@
   inline-size: 100%;
   block-size: 100%;
 }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field__label {
+  color: var(--text-2);
+  font-size: var(--fs-meta);
+}
+
+.field__input {
+  min-block-size: var(--tap);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+}
+
+.field__input:focus {
+  border-color: var(--accent);
+}
+
+.share__link {
+  color: var(--text-3);
+  font-size: var(--fs-meta);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.chip--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.chip--ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}

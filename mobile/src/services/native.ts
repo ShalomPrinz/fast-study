@@ -1,7 +1,7 @@
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 
 // The app's own Android plugin (android/…/CompanionPlugin.java): QR scan, Keystore-backed storage,
-// and HTTPS pinned to the desktop's certificate. Rejections carry a `code`.
+// HTTPS pinned to the desktop's certificate, and the text shared into the app. Rejections carry a `code`.
 
 // `scanQr`'s rejection when the user backs out of the scanner.
 export const SCAN_CANCELLED = 'cancelled'
@@ -50,6 +50,9 @@ export interface CompanionPlugin {
   // Closes every open stream, a reloaded page's leftovers included.
   closeAllStreams(): Promise<void>
   deviceName(): Promise<{ name: string }>
+  // The text last shared into the app, once: taking it clears it. A `shared` event says one arrived.
+  takeShared(): Promise<{ text?: string | null }>
+  addListener(event: 'shared', listener: () => void): Promise<PluginListenerHandle>
   addListener(
     event: 'streamData',
     listener: (data: StreamData) => void,

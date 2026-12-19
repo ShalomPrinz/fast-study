@@ -7,10 +7,14 @@ import {
   type WireStatus,
 } from '@/services/connection'
 import type { LibraryLecture } from '@/services/library'
+import { visibleJobs, watchDownloads, type WireJob } from '@/services/downloads'
+import type { Gateway } from '@/services/gateway'
 import { createPinnedFetch } from '@/services/pinnedFetch'
+import { onShared } from '@/services/share'
 import LecturesScreen from '@/screens/LecturesScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
+import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
 import SummaryScreen from '@/screens/SummaryScreen'
 import './App.css'
@@ -22,6 +26,12 @@ const APP_NAME = 'FastStudy'
 export default function App() {
   const [connection] = useState(() => createConnection(createPinnedFetch))
   const state = useConnectionState(connection)
+  // The newest shared text waiting for its download form; it waits through pairing and offline too.
+  const [shared, setShared] = useState<string | null>(null)
+  // Downloads this phone started, listed on Status whatever became of them; for this run of the app.
+  const [mine, setMine] = useState<ReadonlySet<string>>(() => new Set())
+
+  useEffect(() => onShared(setShared), [])
 
   useEffect(() => {
     void connection.start()
@@ -59,6 +69,13 @@ export default function App() {
           connection={connection}
           status={state.status}
           reconnecting={state.reconnecting ?? false}
+          shared={shared}
+          mine={mine}
+          onShareDone={(text, jobId) => {
+            // A newer share that arrived meanwhile keeps its form.
+            setShared((current) => (current === text ? null : current))
+            if (jobId) setMine((prev) => new Set(prev).add(jobId))
+          }}
         />
       )}
     </main>
@@ -92,18 +109,38 @@ function useOpenSummary() {
   }
 }
 
+// The desktop's download jobs while online, re-read on every change it pushes.
+function useDownloads(gateway: Gateway | null): WireJob[] {
+  const [jobs, setJobs] = useState<WireJob[]>([])
+  useEffect(() => {
+    if (!gateway) return
+    const controller = new AbortController()
+    watchDownloads(gateway, setJobs, controller.signal)
+    return () => controller.abort()
+  }, [gateway])
+  return jobs
+}
+
 function Online({
   connection,
   status,
   reconnecting,
+  shared,
+  mine,
+  onShareDone,
 }: {
   connection: Connection
   status: WireStatus | null
   reconnecting: boolean
+  shared: string | null
+  mine: ReadonlySet<string>
+  // The share's text and its started download's job id, or null when the form was closed.
+  onShareDone(text: string, jobId: string | null): void
 }) {
   const [tab, setTab] = useState<Tab>('status')
   const summary = useOpenSummary()
   const gateway = connection.gateway()
+  const downloads = visibleJobs(useDownloads(gateway), mine)
 
   return (
     <>
@@ -112,7 +149,18 @@ function Online({
           <Trans>Reconnecting to your computer…</Trans>
         </p>
       )}
-      {summary.open && gateway ? (
+      {shared !== null ? (
+        <ShareScreen
+          key={shared}
+          connection={connection}
+          text={shared}
+          onStarted={(jobId) => {
+            onShareDone(shared, jobId)
+            setTab('status')
+          }}
+          onClose={() => onShareDone(shared, null)}
+        />
+      ) : summary.open && gateway ? (
         <SummaryScreen gateway={gateway} lecture={summary.open} onBack={summary.close} />
       ) : (
         <>
@@ -135,7 +183,11 @@ function Online({
             </button>
           </nav>
           {tab === 'status' ? (
-            <StatusScreen status={status} onUnpair={() => void connection.unpair()} />
+            <StatusScreen
+              status={status}
+              downloads={downloads}
+              onUnpair={() => void connection.unpair()}
+            />
           ) : (
             <LecturesScreen connection={connection} onOpen={summary.show} />
           )}

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { WireInFlight, WireStatus } from '@/services/connection'
+import type { WireJob } from '@/services/downloads'
 import { formatElapsed, stepLabel } from './stepLabels'
 
 interface Props {
   // Null while the gateway answers but the backend's status does not.
   status: WireStatus | null
+  // Lecture downloads to list, from `visibleJobs`.
+  downloads: WireJob[]
   onUnpair(): void
 }
 
@@ -33,6 +36,43 @@ function InFlightRow({ entry, now }: { entry: WireInFlight; now: number }) {
         <span className="chip">{label ? t(label) : entry.step}</span>
         {Number.isFinite(started) && (
           <span className="job__elapsed">{formatElapsed(now - started)}</span>
+        )}
+      </span>
+    </li>
+  )
+}
+
+function DownloadRow({ job, now }: { job: WireJob; now: number }) {
+  const chip =
+    job.status === 'queued' ? (
+      <span className="chip">
+        <Trans>Waiting to download</Trans>
+      </span>
+    ) : job.status === 'running' ? (
+      <span className="chip">
+        {job.stalled ? <Trans>Download stalled</Trans> : <Trans>Downloading</Trans>}
+      </span>
+    ) : job.status === 'done' ? (
+      <span className="chip chip--ok">
+        <Trans>Downloaded</Trans>
+      </span>
+    ) : job.status === 'error' ? (
+      <span className="chip chip--danger">
+        <Trans>Download failed</Trans>
+      </span>
+    ) : (
+      <span className="chip">
+        <Trans>Download cancelled</Trans>
+      </span>
+    )
+  return (
+    <li className="job">
+      <span className="job__course">{job.course}</span>
+      <span className="job__lecture">{job.lecture}</span>
+      <span className="job__meta">
+        {chip}
+        {job.status === 'running' && job.startedAt !== null && (
+          <span className="job__elapsed">{formatElapsed(now - job.startedAt)}</span>
         )}
       </span>
     </li>
@@ -91,10 +131,11 @@ function RunStatus({ status, now }: { status: WireStatus; now: number }) {
   )
 }
 
-export default function StatusScreen({ status, onUnpair }: Props) {
+export default function StatusScreen({ status, downloads, onUnpair }: Props) {
+  const { t } = useLingui()
   const [confirming, setConfirming] = useState(false)
   const inFlight = status?.in_flight ?? []
-  const now = useNow(inFlight.length > 0)
+  const now = useNow(inFlight.length > 0 || downloads.some((job) => job.status === 'running'))
 
   return (
     <section className="screen">
@@ -102,6 +143,14 @@ export default function StatusScreen({ status, onUnpair }: Props) {
         <span className="status-online__dot" aria-hidden="true" />
         <Trans>Computer online</Trans>
       </h2>
+
+      {downloads.length > 0 && (
+        <ul className="jobs" aria-label={t`Downloads`}>
+          {downloads.map((job) => (
+            <DownloadRow key={job.id} job={job} now={now} />
+          ))}
+        </ul>
+      )}
 
       {status ? (
         <RunStatus status={status} now={now} />

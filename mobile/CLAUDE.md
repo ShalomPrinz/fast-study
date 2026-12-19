@@ -20,7 +20,7 @@ The APK build needs the Android SDK and Java 21 ([docs/BUILD.md](docs/BUILD.md))
 
 | Doc                             | Covers                                                                  |
 | ------------------------------- | ----------------------------------------------------------------------- |
-| [GATEWAY.md](docs/GATEWAY.md)   | the client contract: pinned native transport, auth, errors, SSE, pairing, connection, the fake |
+| [GATEWAY.md](docs/GATEWAY.md)   | the client contract: pinned native transport, auth, errors, SSE, pairing, connection, share to run, downloads, the fake |
 | [BUILD.md](docs/BUILD.md)       | the Android project, version stamping, signing, `mobile.yml`            |
 
 ## Rules

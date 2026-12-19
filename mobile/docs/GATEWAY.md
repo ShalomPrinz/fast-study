@@ -111,6 +111,25 @@ tree's `size` and `mtime` for the file, 100 at most, the least recently opened d
 opening a lecture compares its copy with the latest tree, so a PDF is fetched once per version and a
 newer one replaces it. The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
 
+## Share to run
+
+The app is an Android share target for `text/plain`. `CompanionPlugin` keeps the last shared
+`EXTRA_TEXT` (the launch intent's too, which BridgeActivity hands it; one reopened from recents is
+ignored), emits `shared`, and `takeShared` returns and clears it, so a share that lands before the
+page loads is not lost. `src/services/share.ts` downloads the text's first http(s) link: the form
+picks a course from `/database/tree` (the last used one, kept in `localStorage`, preselected) and
+suggests the next lecture name in the course's own numbering, editable. Download posts
+`/downloader/download-url` `{url, course, lecture, kind: 'lecture'}`; the desktop's auto-run setting
+alone decides whether the pipeline then runs. A pending share waits through pairing and offline.
+
+## Downloads
+
+`src/services/downloads.ts` reads `/downloader/jobs` on opening `/downloader/events` and on each
+`job:change`; a stream that ends is reopened after 3 s while online. Status lists every lecture download
+still queued or running, plus those this phone started in this run of the app while the desktop
+lists them (a finished one for a minute, a failed or cancelled one until retried);
+the pipeline that follows shows in `/backend/status` as before.
+
 ## The fake
 
 `src/services/fakeGateway.ts` is an in-memory `fetch` built from a `METHOD /path` route table, with
