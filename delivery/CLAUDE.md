@@ -81,6 +81,6 @@ through `lib/tools/` off `FASTSTUDY_BIN_DIR`, which freezing does not affect.
 
 | Doc                                | Covers                                                                          |
 | ---------------------------------- | ------------------------------------------------------------------------------- |
-| [RELEASE.md](docs/RELEASE.md)      | The installer, the macOS app, both ffmpeg builds, build → test → publish, versions, pins, the frozen bundle, stage |
+| [RELEASE.md](docs/RELEASE.md)      | The installer, the companion APK, the macOS app, both ffmpeg builds, build → test → publish, versions, pins, the frozen bundle, stage |
 | [LATEX.md](docs/LATEX.md)          | Priming the shipped tectonic cache: the sink, the supplement, the baseline      |
 | [SMOKE.md](docs/SMOKE.md)          | The release smoke suite's scope, rules and the macOS suite, what only a runner proves          |
