@@ -24,8 +24,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing from the releaseStoreFile/-StorePassword/-KeyAlias/-KeyPassword properties (mobile.yml
+    // sets them as ORG_GRADLE_PROJECT_* env from the repo's signing secrets); without releaseStoreFile a
+    // release build is unsigned, and the debug build never changes.
+    def releaseStore = project.findProperty('releaseStoreFile')
+    signingConfigs {
+        if (releaseStore) {
+            release {
+                storeFile = file(releaseStore)
+                storePassword = (project.findProperty('releaseStorePassword') ?: '') as String
+                keyAlias = (project.findProperty('releaseKeyAlias') ?: '') as String
+                keyPassword = (project.findProperty('releaseKeyPassword') ?: '') as String
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseStore) signingConfig = signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

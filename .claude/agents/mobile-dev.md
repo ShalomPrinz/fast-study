@@ -11,7 +11,7 @@ You work on `mobile/`, the Android companion app: a Capacitor shell around a Vit
 
 - Write paths: your list in [.claude/ownership.json](../ownership.json).
 - Docs you own: `mobile/CLAUDE.md` and `mobile/docs/`. When a change makes them outdated, update them in the same change. Keep docs concise; one short line is the default.
-- The gateway routes are owned by `electron/gateway/`; consume them as they are. A route the app needs that the gateway lacks is a follow-up for `electron-dev`: name it and stop. The same goes for a type `frontend/src/types.ts` lacks (`frontend-dev`), for the release's dispatch of `mobile.yml` (`delivery-dev`), and for the `mobile-tests` job in `.github/workflows/test.yml` (the main session).
+- The gateway routes are owned by `electron/gateway/`; consume them as they are. A route the app needs that the gateway lacks is a follow-up for `electron-dev`: name it and stop. The same goes for a type `frontend/src/types.ts` lacks (`frontend-dev`), for the release's `workflow_call` of `mobile.yml` (`delivery-dev`), and for the `mobile-tests` job in `.github/workflows/test.yml` (the main session).
 
 ## Before you start
 

@@ -129,7 +129,7 @@ A service agent reports in 300 words or fewer: files changed, docs updated and w
 
 `site-dev` owns `site/` and `.github/workflows/pages.yml` under the same rule: the page describes what `electron/`, `delivery/` and the services own, so a claim or a name that needs changing there is reported, not edited.
 
-`mobile-dev` owns `mobile/` and `.github/workflows/mobile.yml`, which builds its APK; the gateway routes it calls are `electron-dev`'s and the release's dispatch of that workflow is `delivery-dev`'s, so either change is reported, not edited.
+`mobile-dev` owns `mobile/` and `.github/workflows/mobile.yml`, which builds its APK; the gateway routes it calls are `electron-dev`'s and the release's `workflow_call` of that workflow is `delivery-dev`'s, so either change is reported, not edited.
 
 `harness-dev` owns `.claude/harness/`, the `app-harness` skill and `.github/workflows/e2e.yml` under the same rule: it develops the harness and its e2e suite, and a spec that fails on service behaviour is reported to that service's subagent, not patched around. Using the harness is not its job — every agent runs it through the `app-harness` skill to build and verify its own features and fixes.
 

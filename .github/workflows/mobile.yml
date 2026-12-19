@@ -1,41 +1,53 @@
 name: mobile
 
-# Builds the companion app's debug-signed APK; its tests run in test.yml. A release dispatches this
-# with its tag, which stamps the version and attaches the APK to that Release.
+# Builds the companion app's APK; its tests run in test.yml. Signed with the repo's release key when
+# its secrets are there (so each APK installs over the last), else debug-signed with a warning. The
+# desktop release calls this with its version and bundles the `mobile-apk` artifact.
 on:
   pull_request:
     paths:
       - 'mobile/**'
       - '.github/workflows/mobile.yml'
-  push:
-    branches: ['claude/**']
-    paths:
-      - 'mobile/**'
-      - '.github/workflows/mobile.yml'
+  # A rebuild of the chosen ref at the dev version.
   workflow_dispatch:
+  workflow_call:
     inputs:
-      tag:
-        description: Release tag to build from and attach the APK to, e.g. v0.4.12
+      version:
+        description: Version to stamp, MAJOR.MINOR.PATCH (a leading v is dropped), e.g. 0.4.12
         required: true
         type: string
+      require-signing:
+        description: Fail instead of falling back to a debug-signed APK when the key is missing
+        required: false
+        type: boolean
+        default: false
+    # The caller passes them with `secrets: inherit`.
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
 
 permissions:
   contents: read
 
 jobs:
   build:
-    # A PR from this repo's claude/* branch skips: that branch's push run already builds the commit.
-    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'claude/') || github.event.pull_request.head.repo.full_name != github.repository
+    # A PR from this repo's claude/* branch skips: build.yml's push run already builds the commit through workflow_call.
+    # A call (inputs.version set) always builds, whatever event started its caller.
+    if: inputs.version || github.event_name != 'pull_request' || !startsWith(github.head_ref, 'claude/') || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
       run:
         working-directory: mobile
     steps:
-      # The tag's tree on dispatch; empty keeps the triggering ref otherwise.
+      # A call builds its caller's ref, the release commit.
       - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || '' }}
 
       # 24, not the repo's 22: the Capacitor CLI refuses anything older.
       - uses: actions/setup-node@v5
@@ -53,13 +65,13 @@ jobs:
 
       # versionCode packs major.minor.patch; MINOR and PATCH stay under 1000 so codes never collide.
       - name: Stamp the release version
-        if: github.event_name == 'workflow_dispatch'
+        if: inputs.version
         env:
-          TAG: ${{ inputs.tag }}
+          VERSION: ${{ inputs.version }}
         run: |
-          version=${TAG#v}
+          version=${VERSION#v}
           if ! [[ $version =~ ^([0-9]+)\.([0-9]{1,3})\.([0-9]{1,3})$ ]]; then
-            echo "tag $TAG is not vMAJOR.MINOR.PATCH (MINOR, PATCH: 1-3 digits)" >&2
+            echo "version $VERSION is not MAJOR.MINOR.PATCH (MINOR, PATCH: 1-3 digits)" >&2
             exit 1
           fi
           code=$((10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 1000 + 10#${BASH_REMATCH[3]}))
@@ -75,38 +87,62 @@ jobs:
       - name: Sync the Android project
         run: npx cap sync android
 
+      # The key goes to a temp file; Gradle reads it and the passwords from ORG_GRADLE_PROJECT_* env,
+      # never the command line. Secrets are empty on a fork's PR.
+      - name: Decode the signing key
+        id: signing
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          REQUIRE: ${{ inputs.require-signing && 'true' || 'false' }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            if [ "$REQUIRE" = true ]; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 is not set; a release APK must be release-signed."
+              exit 1
+            fi
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: debug-signed APK, which won't install over a release-signed one."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          store="$RUNNER_TEMP/release.jks"
+          printf '%s' "$KEYSTORE" | base64 -d > "$store"
+          echo "ORG_GRADLE_PROJECT_releaseStoreFile=$store" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
       # Unset version properties leave the dev 0.0.0 in app/build.gradle.
       - name: Build the APK
         working-directory: mobile/android
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
+          ORG_GRADLE_PROJECT_releaseStorePassword: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_releaseKeyAlias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_releaseKeyPassword: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           args=()
           if [ -n "${APP_VERSION_NAME:-}" ]; then
             args+=("-PappVersionName=$APP_VERSION_NAME" "-PappVersionCode=$APP_VERSION_CODE")
           fi
-          ./gradlew assembleDebug --no-daemon "${args[@]}"
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/FastStudy-Companion.apk"
+          if [ "$SIGNED" = true ]; then
+            ./gradlew assembleRelease --no-daemon "${args[@]}"
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/FastStudy-Companion.apk"
+          else
+            ./gradlew assembleDebug --no-daemon "${args[@]}"
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/FastStudy-Companion.apk"
+          fi
+
+      # The signer's digest in the log: every signed APK must show the same one.
+      - name: Check the signature
+        if: steps.signing.outputs.signed == 'true'
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner
+          "$apksigner" verify --print-certs "$GITHUB_WORKSPACE/FastStudy-Companion.apk" | grep SHA-256
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
 
       - uses: actions/upload-artifact@v6
         with:
           name: mobile-apk
           path: FastStudy-Companion.apk
           if-no-files-found: error
-
-  # Its own job so the write token exists only on a dispatch, never on a PR or push build.
-  release:
-    needs: build
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: mobile-apk
-
-      - name: Attach the APK to the Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ inputs.tag }}
-        run: gh release upload "$TAG" FastStudy-Companion.apk --clobber
