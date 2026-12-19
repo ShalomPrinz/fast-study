@@ -277,72 +277,27 @@
   text-decoration: none;
 }
 
-.summary {
+.pdf {
+  overflow-x: auto;
+  touch-action: pan-x pan-y;
+}
+
+.pdf__sheet {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  font-size: var(--fs-body);
-  line-height: 1.6;
-  overflow-wrap: anywhere;
 }
 
-.summary h1,
-.summary h2,
-.summary h3,
-.summary h4 {
-  font-size: var(--fs-section);
-  font-weight: 600;
-}
-
-.summary ul,
-.summary ol {
-  padding-inline-start: var(--space-5);
-}
-
-.summary pre,
-.summary .katex-display {
-  overflow-x: auto;
-}
-
-.summary pre {
-  padding: var(--space-3);
-  border-radius: var(--r);
-  background: var(--surface-sunken);
-  font-size: var(--fs-meta);
-}
-
-.summary table {
-  display: block;
-  overflow-x: auto;
-  border-collapse: collapse;
-}
-
-.summary th,
-.summary td {
-  padding: var(--space-1) var(--space-2);
+.pdf__page {
+  inline-size: 100%;
+  background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
 }
 
-.summary blockquote {
-  padding-inline-start: var(--space-3);
-  border-inline-start: 3px solid var(--accent-line);
-  color: var(--text-2);
-}
-
-/* Math reads left to right inside a Hebrew line. */
-.summary .katex {
-  direction: ltr;
-  unicode-bidi: isolate;
-}
-
-.summary__figure {
+.pdf__page canvas {
   display: block;
-  max-inline-size: 100%;
-  margin-inline: auto;
-}
-
-.summary__figure-note {
-  display: block;
-  color: var(--text-3);
-  font-size: var(--fs-meta);
+  inline-size: 100%;
+  block-size: 100%;
 }

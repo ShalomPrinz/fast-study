@@ -30,9 +30,10 @@ function bytesOf(base64: string): Uint8Array<ArrayBuffer> {
   return bytes
 }
 
-// An `Accept: image/*` request asks the plugin for its body as base64, decoded here to bytes.
+// An `Accept: image/*` or `application/pdf` request asks the plugin for its body as base64, decoded
+// here to bytes.
 function isBinary(request: Request): boolean {
-  return request.headers.get('Accept')?.startsWith('image/') ?? false
+  return /^(image\/|application\/pdf)/.test(request.headers.get('Accept') ?? '')
 }
 
 export function createPinnedFetch(pin: string): typeof fetch {

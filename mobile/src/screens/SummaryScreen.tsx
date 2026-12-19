@@ -1,10 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Trans } from '@lingui/react/macro'
 import { GatewayError, type Gateway } from '@/services/gateway'
-import { lecturePath, type LibraryLecture, type SummaryBody } from '@/services/library'
+import { pdfPath, type LibraryLecture } from '@/services/library'
+import { cacheStorageStore, createPdfCache } from '@/services/pdfCache'
 
-// Markdown and math load with the first summary opened, not at app start.
-const SummaryMarkdown = lazy(() => import('./SummaryMarkdown'))
+// pdf.js loads with the first summary opened, not at app start.
+const PdfView = lazy(() => import('./PdfView'))
+
+const pdfs = createPdfCache(cacheStorageStore())
 
 interface Props {
   gateway: Gateway
@@ -12,16 +15,20 @@ interface Props {
   onBack(): void
 }
 
-type Summary = { content: string } | 'loading' | 'missing' | 'failed'
+type Summary = { blob: Blob } | 'loading' | 'missing' | 'failed'
 
 export default function SummaryScreen({ gateway, lecture, onBack }: Props) {
   const [summary, setSummary] = useState<Summary>('loading')
 
   const load = useCallback(async () => {
+    const { pdf } = lecture
+    if (!pdf) return setSummary('missing')
     setSummary('loading')
     try {
-      const body = await gateway.get<SummaryBody>(lecturePath(lecture, 'summary'))
-      setSummary(body?.content ? { content: body.content } : 'missing')
+      const blob = await pdfs.get({ ...lecture, pdf }, () =>
+        gateway.blob(pdfPath(lecture), 'application/pdf'),
+      )
+      setSummary({ blob })
     } catch (err) {
       setSummary(
         err instanceof GatewayError && err.code === 'file_not_found' ? 'missing' : 'failed',
@@ -60,7 +67,7 @@ export default function SummaryScreen({ gateway, lecture, onBack }: Props) {
       {summary === 'loading' && loading}
       {summary === 'missing' && (
         <p className="screen__lead">
-          <Trans>No summary yet</Trans>
+          <Trans>No PDF yet</Trans>
         </p>
       )}
       {summary === 'failed' && (
@@ -75,7 +82,7 @@ export default function SummaryScreen({ gateway, lecture, onBack }: Props) {
       )}
       {typeof summary === 'object' && (
         <Suspense fallback={loading}>
-          <SummaryMarkdown gateway={gateway} lecture={lecture} content={summary.content} />
+          <PdfView blob={summary.blob} onError={() => setSummary('failed')} />
         </Suspense>
       )}
     </section>

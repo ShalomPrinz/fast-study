@@ -11,7 +11,7 @@ msgstr ""
 msgid "{done} of {total} done"
 msgstr "{done} of {total} done"
 
-#: src/screens/SummaryScreen.tsx:44
+#: src/screens/SummaryScreen.tsx:53
 msgid "Back"
 msgstr "Back"
 
@@ -45,10 +45,6 @@ msgstr "Exporting PDF"
 msgid "Extracting audio"
 msgstr "Extracting audio"
 
-#: src/screens/SummaryMarkdown.tsx:61
-msgid "Figure in the PDF"
-msgstr "Figure in the PDF"
-
 #: src/screens/stepLabels.ts:14
 msgid "Full Solution"
 msgstr "Full Solution"
@@ -57,19 +53,19 @@ msgstr "Full Solution"
 msgid "Intuition Guide"
 msgstr "Intuition Guide"
 
-#: src/App.tsx:127
+#: src/App.tsx:134
 msgid "Lectures"
 msgstr "Lectures"
 
-#: src/screens/LecturesScreen.tsx:105
+#: src/screens/LecturesScreen.tsx:104
 msgid "Lectures unavailable right now"
 msgstr "Lectures unavailable right now"
 
-#: src/screens/LecturesScreen.tsx:97
+#: src/screens/LecturesScreen.tsx:96
 msgid "Loading lectures…"
 msgstr "Loading lectures…"
 
-#: src/screens/SummaryScreen.tsx:36
+#: src/screens/SummaryScreen.tsx:45
 msgid "Loading the summary…"
 msgstr "Loading the summary…"
 
@@ -77,7 +73,7 @@ msgstr "Loading the summary…"
 msgid "Merging PDFs"
 msgstr "Merging PDFs"
 
-#: src/screens/LecturesScreen.tsx:117
+#: src/screens/LecturesScreen.tsx:116
 msgid "No courses on the computer yet"
 msgstr "No courses on the computer yet"
 
@@ -85,12 +81,16 @@ msgstr "No courses on the computer yet"
 msgid "No lectures in progress"
 msgstr "No lectures in progress"
 
-#: src/screens/LecturesScreen.tsx:58
+#: src/screens/LecturesScreen.tsx:53
 msgid "No lectures yet"
 msgstr "No lectures yet"
 
-#: src/screens/LecturesScreen.tsx:27
-#: src/screens/SummaryScreen.tsx:61
+#: src/screens/LecturesScreen.tsx:22
+#: src/screens/SummaryScreen.tsx:70
+msgid "No PDF yet"
+msgstr "No PDF yet"
+
+#: src/screens/LecturesScreen.tsx:22
 msgid "No summary yet"
 msgstr "No summary yet"
 
@@ -102,7 +102,7 @@ msgstr "On your computer, open FastStudy → Settings → Phones → Pair a phon
 msgid "Open FastStudy on your computer"
 msgstr "Open FastStudy on your computer"
 
-#: src/screens/SummaryScreen.tsx:54
+#: src/screens/SummaryScreen.tsx:63
 msgid "Open the PDF in Drive"
 msgstr "Open the PDF in Drive"
 
@@ -130,11 +130,11 @@ msgstr "Pairing…"
 msgid "Queued: {queued}"
 msgstr "Queued: {queued}"
 
-#: src/screens/LecturesScreen.tsx:65
+#: src/screens/LecturesScreen.tsx:60
 msgid "Recitations"
 msgstr "Recitations"
 
-#: src/App.tsx:105
+#: src/App.tsx:112
 msgid "Reconnecting to your computer…"
 msgstr "Reconnecting to your computer…"
 
@@ -146,7 +146,7 @@ msgstr "Run progress"
 msgid "Scan pairing code"
 msgstr "Scan pairing code"
 
-#: src/App.tsx:119
+#: src/App.tsx:126
 msgid "Status"
 msgstr "Status"
 
@@ -158,7 +158,7 @@ msgstr "Status unavailable right now"
 msgid "Summarizing"
 msgstr "Summarizing"
 
-#: src/screens/SummaryScreen.tsx:67
+#: src/screens/SummaryScreen.tsx:76
 msgid "Summary unavailable right now"
 msgstr "Summary unavailable right now"
 
@@ -190,9 +190,9 @@ msgstr "This phone was removed on the computer. Pair it again."
 msgid "Transcribing"
 msgstr "Transcribing"
 
-#: src/screens/LecturesScreen.tsx:108
+#: src/screens/LecturesScreen.tsx:107
 #: src/screens/OfflineScreen.tsx:18
-#: src/screens/SummaryScreen.tsx:70
+#: src/screens/SummaryScreen.tsx:79
 msgid "Try again"
 msgstr "Try again"
 

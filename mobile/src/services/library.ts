@@ -5,11 +5,18 @@ import type { Course, Kind, Lecture } from '@/types'
 
 export const TREE_PATH = '/database/tree'
 
+export interface PdfVersion {
+  size: number
+  mtime: number
+}
+
 export interface LibraryLecture {
   course: string
   name: string
   kind: Kind
   hasSummary: boolean
+  // The summary PDF's size and modification time, which key its copy on the phone; null while none.
+  pdf: PdfVersion | null
   // The Drive copy of the summary PDF, when one was uploaded and its link is https.
   driveUrl: string | null
 }
@@ -28,12 +35,20 @@ function driveUrlOf(lecture: Lecture): string | null {
   return url && url.startsWith('https://') ? url : null
 }
 
+function pdfOf(lecture: Lecture): PdfVersion | null {
+  const file = lecture.files['summary.pdf']
+  return file?.exists && file.size !== null && file.mtime !== null
+    ? { size: file.size, mtime: file.mtime }
+    : null
+}
+
 function toLecture(course: string, kind: Kind) {
   return (lecture: Lecture): LibraryLecture => ({
     course,
     name: lecture.name,
     kind,
     hasSummary: lecture.files['summary.md']?.exists ?? false,
+    pdf: pdfOf(lecture),
     driveUrl: driveUrlOf(lecture),
   })
 }
@@ -67,21 +82,5 @@ export function lecturePath(lecture: LibraryLecture, suffix: string): string {
   return lecture.kind === 'recitation' ? `${base}?kind=recitation` : base
 }
 
-export interface SummaryBody {
-  content: string
-  hasOriginal: boolean
-}
-
-// A figure link the phone can show: `figures/figN.<image>`, angle brackets and `./` aside. A PDF
-// figure is vector and shows only in the PDF; any other target is dropped, as the PDF render does.
-const FIGURE = /^figures\/(fig\d+\.(png|jpe?g|gif|pdf))$/
-
-export type FigureTarget = { name: string; pdf: boolean } | null
-
-export function figureOf(src: string): FigureTarget {
-  let target = src.startsWith('<') && src.endsWith('>') ? src.slice(1, -1) : src
-  while (target.startsWith('./')) target = target.slice(2)
-  const match = FIGURE.exec(target)
-  if (!match) return null
-  return { name: match[1], pdf: match[2] === 'pdf' }
-}
+// The summary PDF, which the gateway serves by this one file name.
+export const pdfPath = (lecture: LibraryLecture) => lecturePath(lecture, 'files/summary.pdf')

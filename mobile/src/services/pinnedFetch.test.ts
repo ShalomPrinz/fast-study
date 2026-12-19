@@ -84,6 +84,19 @@ describe('createPinnedFetch', () => {
     expect(plugin.request).toHaveBeenCalledWith(expect.objectContaining({ binary: true }))
   })
 
+  it('asks the plugin for a PDF as base64', async () => {
+    plugin.request.mockResolvedValue({
+      status: 200,
+      headers: { 'content-type': 'application/pdf' },
+      body: btoa('%PDF'),
+    })
+    const res = await createPinnedFetch(PIN)('https://10.0.0.1:1/summary.pdf', {
+      headers: { Accept: 'application/pdf' },
+    })
+    expect(await res.text()).toBe('%PDF')
+    expect(plugin.request).toHaveBeenCalledWith(expect.objectContaining({ binary: true }))
+  })
+
   it('reads a failed image request as text', async () => {
     plugin.request.mockResolvedValue({
       status: 404,

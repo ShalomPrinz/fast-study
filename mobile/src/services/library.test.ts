@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Course, Lecture } from '@/types'
-import { figureOf, lecturePath, libraryOf, type LibraryLecture } from './library'
+import { lecturePath, libraryOf, pdfPath, type LibraryLecture } from './library'
 
 function lecture(name: string, files: Partial<Record<string, object>> = {}): Lecture {
   return {
@@ -63,6 +63,17 @@ describe('libraryOf', () => {
     expect(lectures[1]).toMatchObject({ hasSummary: true, driveUrl: 'https://drive.google.com/x' })
     expect(lectures[0]).toMatchObject({ hasSummary: false, driveUrl: null })
   })
+
+  it('reads the summary PDF’s size and mtime, null while it is missing', () => {
+    const [{ lectures }] = libraryOf([
+      course('C', [
+        lecture('Lecture 1', { 'summary.pdf': { exists: true, size: 2048, mtime: 7 } }),
+        lecture('Lecture 2', { 'summary.pdf': { exists: false, size: null, mtime: null } }),
+        lecture('Lecture 3'),
+      ]),
+    ])
+    expect(lectures.map((l) => l.pdf)).toEqual([null, null, { size: 2048, mtime: 7 }])
+  })
 })
 
 describe('lecturePath', () => {
@@ -71,6 +82,7 @@ describe('lecturePath', () => {
     name: 'הרצאה 3',
     kind: 'lecture',
     hasSummary: true,
+    pdf: null,
     driveUrl: null,
   }
 
@@ -78,22 +90,8 @@ describe('lecturePath', () => {
     expect(lecturePath({ ...base, name: 'a/b' }, 'summary')).toBe(
       `/database/courses/${encodeURIComponent('מבני נתונים')}/lectures/a%2Fb/summary`,
     )
-    expect(lecturePath({ ...base, kind: 'recitation' }, 'figures/fig1.png')).toMatch(
-      /\/figures\/fig1\.png\?kind=recitation$/,
+    expect(pdfPath({ ...base, kind: 'recitation' })).toMatch(
+      /\/files\/summary\.pdf\?kind=recitation$/,
     )
-  })
-})
-
-describe('figureOf', () => {
-  it.each([
-    ['figures/fig1.png', { name: 'fig1.png', pdf: false }],
-    ['./figures/fig12.jpeg', { name: 'fig12.jpeg', pdf: false }],
-    ['<figures/fig2.pdf>', { name: 'fig2.pdf', pdf: true }],
-    ['slides.pdf#page=3', null],
-    ['https://example.com/fig1.png', null],
-    ['figures/../secret.png', null],
-    ['figures/fig1.PNG', null],
-  ])('%s', (src, expected) => {
-    expect(figureOf(src)).toEqual(expected)
   })
 })

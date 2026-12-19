@@ -7,7 +7,7 @@ is a gateway change, not a client one.
 ## Contract
 
 - `createGateway({ baseUrl, token, fetch? })` returns `get<T>(path)`, `post<T>(path, body)`,
-  `blob(path)` (a 2xx body as bytes, sent with `Accept: image/*`),
+  `blob(path, type)` (a 2xx body as bytes, sent with `Accept: <type>`),
   `events(path, onEvent, signal, onOpen)` (`onOpen` runs once a 2xx head is in) and `health()`
   (`GET /gateway/hello`, resolves on 2xx).
 - Every request carries the per-device token as `Authorization: Bearer <token>` (`AUTH_HEADER`).
@@ -46,7 +46,7 @@ natively through the `Companion` plugin (`android/…/CompanionPlugin.java`), ne
 - Stream ids are `crypto.randomUUID()`. The plugin registers a stream before its io thread connects, so a
   close that lands first still stops it, and a closed stream emits nothing more. Native streams outlive
   a WebView reload, so each page calls `closeAllStreams` once before its first stream.
-- A request with `Accept: image/*` asks the plugin for a 2xx body as base64 (`binary: true`), decoded
+- A request with `Accept: image/*` or `application/pdf` asks the plugin for a 2xx body as base64 (`binary: true`), decoded
   back to bytes; any other body is UTF-8 text.
 - Timeouts: connect 5 s, read 15 s; a stream has no read timeout.
 
@@ -101,11 +101,14 @@ shows the offline screen, left by Try again or by the app returning to the foreg
 
 `src/services/library.ts` turns `/database/tree` into courses by name, each with its lectures newest
 first (a descending natural sort of the names, which carry their number) and its recitations apart,
-or joined in for a lectures-only course. A summary is `GET …/summary` (`?kind=recitation` for a
-recitation), rendered from Markdown to elements (GFM, KaTeX math, no raw HTML), each block `dir="auto"`.
-An image link `figures/figN.<png|jpg|jpeg|gif>` loads through `blob`; a `figN.pdf` figure shows as a
-note, and any other image target is dropped, as the PDF render does. The Drive link is the tree's
-`drive_url.txt` `url`, kept only when it is `https`.
+or joined in for a lectures-only course. A lecture opens only once the tree lists its `summary.pdf`.
+The summary is that PDF, `GET …/files/summary.pdf` (`?kind=recitation` for a recitation; gateway
+route from #101), drawn by pdf.js (`src/screens/PdfView.tsx`, loaded with the first summary): only
+pages on or near the screen hold a canvas, and a two-finger pinch on the pages (the WebView's own
+zoom is off) widens them up to 3x and redraws them once the fingers lift.
+`src/services/pdfCache.ts` keeps one copy per lecture (30 at most) in the WebView's Cache Storage, keyed by the
+tree's `size` and `mtime` for the file, so a PDF is fetched once per version and a newer one replaces
+it. The Drive link is the tree's `drive_url.txt` `url`, kept only when it is `https`.
 
 ## The fake
 

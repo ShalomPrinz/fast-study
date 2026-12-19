@@ -42,7 +42,7 @@ describe('gateway requests', () => {
     const { fake, gateway } = setup({
       'GET /fig': () => new Response(new Uint8Array([137, 80, 78, 71]), { status: 200 }),
     })
-    const blob = await gateway.blob('/fig')
+    const blob = await gateway.blob('/fig', 'image/*')
     expect([...new Uint8Array(await blob.arrayBuffer())]).toEqual([137, 80, 78, 71])
     expect(fake.requests[0].headers.get('Accept')).toBe('image/*')
   })

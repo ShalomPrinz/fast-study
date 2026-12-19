@@ -15,11 +15,11 @@ type Tree = LibraryCourse[] | null | 'failed'
 function LectureRow({ lecture, onOpen }: { lecture: LibraryLecture; onOpen(): void }) {
   return (
     <li>
-      <button type="button" className="lecture" disabled={!lecture.hasSummary} onClick={onOpen}>
+      <button type="button" className="lecture" disabled={!lecture.pdf} onClick={onOpen}>
         <span className="lecture__name">{lecture.name}</span>
-        {!lecture.hasSummary && (
+        {!lecture.pdf && (
           <span className="lecture__meta">
-            <Trans>No summary yet</Trans>
+            {lecture.hasSummary ? <Trans>No PDF yet</Trans> : <Trans>No summary yet</Trans>}
           </span>
         )}
       </button>
