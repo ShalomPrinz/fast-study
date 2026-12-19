@@ -30,6 +30,10 @@ test('allowed routes map to their service and keep the encoded path', () => {
     key: 'downloadServer',
     path: '/download-url',
   });
+  assert.deepEqual(matchRoute('GET', '/downloader/jobs'), {
+    key: 'downloadServer',
+    path: '/jobs',
+  });
   assert.deepEqual(matchRoute('GET', '/downloader/events'), {
     key: 'downloadServer',
     path: '/events',
