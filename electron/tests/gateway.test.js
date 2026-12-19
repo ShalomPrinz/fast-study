@@ -580,9 +580,10 @@ test('with no APK path, or the file missing, the download is 404 gateway_app_una
   }
 });
 
-test('revoking a device ends its APK download', async () => {
+test('revoking a device ends its APK download', { timeout: 10_000 }, async () => {
   const apk = path.join(dir, 'app.apk');
-  fs.writeFileSync(apk, Buffer.alloc(32 * 1024 * 1024));
+  fs.writeFileSync(apk, '');
+  fs.truncateSync(apk, 512 * 1024 * 1024); // sparse, and far past what socket buffers can hold
   const gw = gateway({}, { apkPath: apk });
   const { port, token, deviceId } = await pair(gw);
   const other = await pair(gw, 'B'); // keeps the listener up, so only per-device tracking ends it
@@ -594,9 +595,11 @@ test('revoking a device ends its APK download', async () => {
   res.pause(); // keep the download in flight
   const ended = new Promise((r) => res.on('close', r));
   gw.revoke(deviceId);
+  res.resume();
   await ended;
   assert.equal(res.complete, false);
   assert.equal((await call(port, { url: '/gateway/hello', token: other.token })).status, 200);
+  gw.stop();
 });
 
 test('lastSeen is kept in memory and written at most once a minute', async () => {
