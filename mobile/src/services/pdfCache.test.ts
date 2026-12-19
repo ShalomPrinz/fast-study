@@ -50,14 +50,19 @@ describe('createPdfCache', () => {
     ])
   })
 
-  it('keeps at most KEEP copies, dropping the earliest fetched', async () => {
+  it('keeps at most KEEP copies, dropping the least recently opened', async () => {
     const store = memoryStore()
     const cache = createPdfCache(store)
-    for (let i = 0; i <= KEEP; i++) await cache.get(lecture(`L${i}`, 1), async () => pdf(`${i}`))
-    const keys = [...store.map.keys()]
-    expect(keys).toHaveLength(KEEP)
-    expect(keys.some((k) => k.includes('/lectures/L0/'))).toBe(false)
-    expect(keys.at(-1)).toContain(`/lectures/L${KEEP}/`)
+    for (let i = 0; i < KEEP; i++) await cache.get(lecture(`L${i}`, 1), async () => pdf(`${i}`))
+    // Opening L0 again, from the phone, makes L1 the least recently opened.
+    const fetch = vi.fn(async () => pdf('again'))
+    await cache.get(lecture('L0', 1), fetch)
+    await cache.get(lecture(`L${KEEP}`, 1), async () => pdf('new'))
+    const has = (name: string) =>
+      [...store.map.keys()].some((k) => k.includes(`/lectures/${name}/`))
+    expect(fetch).not.toHaveBeenCalled()
+    expect(store.map.size).toBe(KEEP)
+    expect([has('L0'), has('L1'), has(`L${KEEP}`)]).toEqual([true, false, true])
   })
 
   it('still answers when the store fails', async () => {

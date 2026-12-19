@@ -106,9 +106,10 @@ The summary is that PDF, `GET …/files/summary.pdf` (`?kind=recitation` for a r
 route from #101), drawn by pdf.js (`src/screens/PdfView.tsx`, loaded with the first summary): only
 pages on or near the screen hold a canvas, and a two-finger pinch on the pages (the WebView's own
 zoom is off) widens them up to 3x and redraws them once the fingers lift.
-`src/services/pdfCache.ts` keeps one copy per lecture (30 at most) in the WebView's Cache Storage, keyed by the
-tree's `size` and `mtime` for the file, so a PDF is fetched once per version and a newer one replaces
-it. The Drive link is the tree's `drive_url.txt` `url`, kept only when it is `https`.
+`src/services/pdfCache.ts` keeps one copy per lecture in the WebView's Cache Storage, keyed by the
+tree's `size` and `mtime` for the file, 100 at most, the least recently opened dropped first. Only
+opening a lecture compares its copy with the latest tree, so a PDF is fetched once per version and a
+newer one replaces it. The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
 
 ## The fake
 

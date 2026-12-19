@@ -1,8 +1,9 @@
 import { pdfPath, type LibraryLecture, type PdfVersion } from './library'
 
 // Summary PDFs kept on the phone, one copy per lecture, keyed by the tree's size and mtime of the
-// PC's file: a changed PDF has a new key, so it is fetched once and the older copy is dropped. At
-// most KEEP copies stay, the earliest fetched going first, so renamed or deleted lectures fall out.
+// PC's file. Only opening a lecture checks its copy against the tree: a changed PDF has a new key, so
+// it is fetched once and the older copy is dropped. At most KEEP copies stay, the least recently
+// opened going first, so renamed or deleted lectures fall out.
 
 export interface PdfStore {
   match(key: string): Promise<Blob | null>
@@ -12,7 +13,7 @@ export interface PdfStore {
 }
 
 const VERSION = 'v='
-export const KEEP = 30
+export const KEEP = 100
 
 function keyOf(path: string, version: PdfVersion): string {
   return `${path}${path.includes('?') ? '&' : '?'}${VERSION}${version.size}-${version.mtime}`
@@ -35,20 +36,21 @@ export function createPdfCache(store: PdfStore): PdfCache {
       const path = pdfPath(lecture)
       const key = keyOf(path, lecture.pdf)
       const kept = await store.match(key).catch(() => null)
-      if (kept) return kept
-      const blob = await fetch()
+      const blob = kept ?? (await fetch())
       // A full disk or a closed store only costs the next open a fetch.
       try {
+        // Cache Storage lists keys in the order they were put, so putting this one again, last,
+        // marks it the most recently opened.
         const others = (await store.keys()).filter((old) => old !== key)
         const stale = others.filter((old) => pathOf(old) === path)
-        // Cache Storage lists keys in the order they were put.
-        const kept = others.filter((old) => pathOf(old) !== path)
-        for (const old of [...stale, ...kept.slice(0, Math.max(kept.length - (KEEP - 1), 0))]) {
+        const rest = others.filter((old) => pathOf(old) !== path)
+        for (const old of [...stale, ...rest.slice(0, Math.max(rest.length - (KEEP - 1), 0))]) {
           await store.delete(old)
         }
+        if (kept) await store.delete(key)
         await store.put(key, blob)
       } catch {
-        // Kept nothing; the PDF still shows.
+        // Kept nothing more; the PDF still shows.
       }
       return blob
     },
