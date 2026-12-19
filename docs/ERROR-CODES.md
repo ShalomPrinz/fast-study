@@ -440,6 +440,7 @@ The gateway answers paired phones, never the desktop SPA, so these codes have no
 | `gateway/index.js` 403: wrong pairing code | `gateway_pairing_code_invalid` | none | dev |
 | `gateway/index.js` 413 | `gateway_body_too_large` | none | dev |
 | `gateway/index.js` 400: `/pair` body not `{code, name}` | `gateway_bad_request` | none | dev |
+| `gateway/index.js` 404: `/gateway/app.apk` with no bundled APK (a dev run) | `gateway_app_unavailable` | none | dev |
 | `gateway/index.js` 503: the peer is not running | `gateway_service_unavailable` | `service` | dev |
 | `gateway/index.js` 502: the peer did not answer | `gateway_upstream_failed` | `service` | dev |
 

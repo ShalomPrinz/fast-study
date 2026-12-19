@@ -34,7 +34,7 @@ afterEach(async () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-function gateway(urls = {}) {
+function gateway(urls = {}, options = {}) {
   const gw = createGateway({
     dir,
     keyStore,
@@ -42,6 +42,7 @@ function gateway(urls = {}) {
     urls: () => urls,
     version: '9.9.9',
     log: (l) => lines.push(l),
+    ...options,
   });
   gateways.push(gw);
   return gw;
@@ -539,6 +540,63 @@ test('a restart reuses the saved port, and takes a new one when it is busy', asy
   } finally {
     squatter.close();
   }
+});
+
+test('a paired device downloads the bundled APK; no token gets 401', async () => {
+  const apk = path.join(dir, 'app.apk');
+  const bytes = crypto.randomBytes(70_000);
+  fs.writeFileSync(apk, bytes);
+  const gw = gateway({}, { apkPath: apk });
+  const { port, token } = await pair(gw);
+  assert.equal((await call(port, { url: '/gateway/app.apk' })).status, 401);
+  const got = await new Promise((resolve, reject) => {
+    const req = open(port, { url: '/gateway/app.apk', token });
+    req.on('error', reject);
+    req.on('response', (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve({ res, body: Buffer.concat(chunks) }));
+    });
+  });
+  assert.equal(got.res.statusCode, 200);
+  assert.equal(got.res.headers['content-type'], 'application/vnd.android.package-archive');
+  assert.equal(got.res.headers['content-length'], String(bytes.length));
+  assert.ok(got.body.equals(bytes));
+  assert.equal((await call(port, { url: '/gateway/app.apk?x=1', token })).status, 404);
+});
+
+test('with no APK path, or the file missing, the download is 404 gateway_app_unavailable', async () => {
+  const unavailable = {
+    error: 'no companion app is bundled',
+    code: 'gateway_app_unavailable',
+    params: {},
+  };
+  for (const options of [{}, { apkPath: path.join(dir, 'missing.apk') }, { apkPath: dir }]) {
+    const gw = gateway({}, options);
+    const { port, token } = await pair(gw);
+    const res = await call(port, { url: '/gateway/app.apk', token });
+    assert.deepEqual([res.status, res.json], [404, unavailable]);
+    gw.stop();
+  }
+});
+
+test('revoking a device ends its APK download', async () => {
+  const apk = path.join(dir, 'app.apk');
+  fs.writeFileSync(apk, Buffer.alloc(32 * 1024 * 1024));
+  const gw = gateway({}, { apkPath: apk });
+  const { port, token, deviceId } = await pair(gw);
+  const other = await pair(gw, 'B'); // keeps the listener up, so only per-device tracking ends it
+  const res = await new Promise((resolve, reject) => {
+    const req = open(port, { url: '/gateway/app.apk', token });
+    req.on('error', reject);
+    req.on('response', resolve);
+  });
+  res.pause(); // keep the download in flight
+  const ended = new Promise((r) => res.on('close', r));
+  gw.revoke(deviceId);
+  await ended;
+  assert.equal(res.complete, false);
+  assert.equal((await call(port, { url: '/gateway/hello', token: other.token })).status, 200);
 });
 
 test('lastSeen is kept in memory and written at most once a minute', async () => {

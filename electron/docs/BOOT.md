@@ -219,6 +219,7 @@ resources/bin/                      ffmpeg, pandoc, tectonic, yt-dlp → FASTSTU
 resources/latex/                    the primed tectonic cache → TECTONIC_CACHE_DIR
 resources/extension/                the Chrome extension, copied to <state root>/extension
 resources/bridge/host.js            the native host script, run on Electron-as-node by a generated .bat (Windows) or .sh (macOS)
+resources/mobile/FastStudy-Companion.apk  the companion app, served to paired phones at /gateway/app.apk
 ```
 
 The bundle is never named `services.exe`: that is the image name of Windows' Service Control Manager,
