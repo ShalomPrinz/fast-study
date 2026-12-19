@@ -16,6 +16,12 @@ const ROUTES = [
     segments: [...LECTURE, 'figures', '{name}'],
     lecture: true,
   },
+  {
+    method: 'GET',
+    service: 'database',
+    segments: [...LECTURE, 'files', 'summary.pdf'],
+    lecture: true,
+  },
   { method: 'GET', service: 'database', segments: ['events'] },
   { method: 'GET', service: 'backend', segments: ['status'] },
   { method: 'POST', service: 'backend', segments: [...LECTURE, 'pipeline'], lecture: true },
