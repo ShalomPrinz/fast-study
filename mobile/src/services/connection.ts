@@ -8,6 +8,7 @@ import {
   type Gateway,
   type Hello,
   type Installer,
+  type UploadTransport,
 } from './gateway'
 import {
   baseUrlOf,
@@ -121,6 +122,8 @@ export function createConnection(
   fetchFor: FetchFor,
   resubscribeDelays: number[] = RESUBSCRIBE_DELAYS_MS,
   heartbeat: HeartbeatTiming = HEARTBEAT_TIMING,
+  // The file transport for the paired cert; none means uploads fail as offline.
+  uploadFor?: (fingerprint: string) => UploadTransport,
   // The APK installer for one pinned cert; none leaves `installApp` unavailable (a browser, tests).
   installerFor?: (fingerprint: string) => Installer,
 ): Connection {
@@ -159,6 +162,7 @@ export function createConnection(
       token: saved.token,
       fetch: fetchFor(saved.fingerprint),
       install: installerFor?.(saved.fingerprint),
+      upload: uploadFor?.(saved.fingerprint),
     })
   }
 

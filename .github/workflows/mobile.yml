@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - 'mobile/**'
+      - 'lib/materials/js/materials.json'
       - '.github/workflows/mobile.yml'
   # A rebuild of the chosen ref at the dev version.
   workflow_dispatch:

@@ -126,6 +126,41 @@ FileProvider. Without the "install unknown apps" grant it opens that setting ins
 is tried once per launch; a banner shows while downloading, on failure and while the grant is missing.
 `createGateway`'s `install` option is the transport (`createPinnedInstaller`); without one,
 `installApp()` is `gateway_app_unavailable`.
+## Share to run
+
+The app is an Android share target for `text/plain` and for files (`SEND` and `SEND_MULTIPLE` of
+video, image, application and text types). `CompanionPlugin` keeps the last share (the launch
+intent's too, which BridgeActivity hands it; one reopened from recents is ignored), emits `shared`,
+and `takeShared` returns and clears it, so a share that lands before the page loads is not lost.
+Files reach the page only as `{id, name, size, type}`; `pickFiles` (Android's own picker, no storage
+permission) gives the same. `src/services/share.ts` turns a text into its first http(s) link. One
+form serves both: it picks a course from `/database/tree` (the last used one, kept in `localStorage`,
+preselected), a kind (Lecture or Recitation; none in a lectures-only course) and suggests the next
+name in the course's own numbering for that kind, editable. A link posts
+`/downloader/download-url` `{url, course, lecture, kind}`. Files are listed for review first (video,
+material, or not sent and why) and nothing is sent until Upload. A pending share waits through
+pairing and offline. The desktop's auto-run setting alone decides whether the pipeline then runs.
+
+## Uploads
+
+`src/services/upload.ts` takes one `.mp4` as the video and the materials `lib/materials` lists
+(read at build time). It checks `…/video/check` first, so a locked target refuses before any byte;
+then `POST …/materials?filename=` per material, then `PUT …/video` (materials first, so a run the
+video's arrival starts finds them), `POST /backend/…/video-arrived` (its failure ignored, as the
+desktop's own upload does) and `POST /database/notify` `{topics: ['tree']}` when materials went,
+since a material upload broadcasts nothing. Bodies never pass through the page: `gateway.upload`
+hands the file id to the pinned native transport (`createPinnedUpload`), which streams it from the
+content provider as a chunked body (a provider's size can be stale) and emits `uploadProgress {id, sent}` every
+256 KiB; aborting the signal cancels it natively. Uploads live in the app's memory for its run,
+listed on Status with progress and Cancel.
+
+## Downloads
+
+`src/services/downloads.ts` reads `/downloader/jobs` on opening `/downloader/events` and on each
+`job:change`; a stream that ends is reopened after 3 s while online. Status lists every lecture download
+still queued or running, plus those this phone started in this run of the app while the desktop
+lists them (a finished one for a minute, a failed or cancelled one until retried);
+the pipeline that follows shows in `/backend/status` as before.
 
 ## The fake
 

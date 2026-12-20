@@ -1,5 +1,6 @@
 import type { PluginListenerHandle } from '@capacitor/core'
 import type { Installer } from './gateway'
+import type { UploadTransport } from './gateway'
 import { Companion, type NativeResponse } from './native'
 
 // A `fetch` over the native plugin, trusting only the cert whose SHA-256 is `pin`. A transport
@@ -146,4 +147,36 @@ async function stream(
     return responseOf(head)
   }
   return new Response(body, { status: head.status, headers: head.headers })
+}
+
+// An upload of a shared or picked file over the native plugin, its body streamed natively from the
+// file; `onProgress` gets the bytes sent so far, and an aborted `signal` cancels it.
+export function createPinnedUpload(pin: string): UploadTransport {
+  return async ({ url, method, headers, file, onProgress, signal }) => {
+    signal?.throwIfAborted()
+    const id = crypto.randomUUID()
+    const handle = Companion.addListener('uploadProgress', (data) => {
+      if (data.id === id) onProgress?.(data.sent)
+    })
+    const onAbort = () => void Companion.cancelUpload({ id }).catch(() => {})
+    signal?.addEventListener('abort', onAbort)
+    try {
+      await handle
+      const res = await Companion.upload({
+        id,
+        fileId: file.id,
+        url,
+        method,
+        headers,
+        pin,
+      })
+      return responseOf(res)
+    } catch (err) {
+      if (signal?.aborted) throw signal.reason
+      throw transportError(err)
+    } finally {
+      signal?.removeEventListener('abort', onAbort)
+      void handle.then((h) => h.remove())
+    }
+  }
 }
