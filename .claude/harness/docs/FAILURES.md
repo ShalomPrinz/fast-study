@@ -91,7 +91,7 @@ Section `חומרי עזר` holds `resource` rows of every type, each served by 
 with its real mime type (`lib/course-files.mjs`; setup builds the bytes under `fixtures/`, none committed):
 `סיכום שיעור 1` and `דפי תרגול` (PDFs), `lecture3-slides.pptx` (a minimal valid pptx, via `lib/zip.mjs`),
 `diagram.png`, `code-samples.zip`, `big-appendix.pdf` (11 MB, over Gemini's 10 MB limit, generated at setup)
-and `lecture3-audio.mp3`, which auto does not list (audio is not a material).
+and `lecture3-audio.mp3`, which auto lists under Audio as a lecture source, never as a material.
 
 The harness does not duplicate a file whose owner already has it: `setup.mjs` copies it from the owner into the stack's fixtures (the `econ-slides` decks come from `backend/tests/fixtures/`).
 
