@@ -1,8 +1,19 @@
 // Each screen of the installed debug APK opens and shows its content, in Hebrew and in English,
 // against the fake gateway; a screenshot of each lands in SMOKE_SCREENS. Flows stay in unit tests.
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { join } from 'node:path'
-import { attach, launch, resetApp, screenshot, shareFile, shareText, type Page } from './device'
+import {
+  adb,
+  APP_ID,
+  attach,
+  launch,
+  recentLogcat,
+  resetApp,
+  screenshot,
+  shareFile,
+  shareText,
+  type Page,
+} from './device'
 import { startSmokeGateway, type SmokeGateway } from './fakeServer'
 
 // The emulator's alias for the host, where the fake listens.
@@ -36,8 +47,29 @@ describe.sequential.each([
   })
   afterAll(() => page?.close())
 
+  // A failure reports what the page showed, its console and the device log, beside a screenshot.
+  beforeEach(({ task, onTestFailed }) => {
+    onTestFailed(async () => {
+      const name = task.name.replace(/\W+/g, '-')
+      await shot(`fail-${name}`).catch(() => {})
+      const seen = await page
+        ?.eval<string>(
+          `JSON.stringify({ url: location.href, lang: document.documentElement.lang, language: navigator.language, text: document.body?.innerText.slice(0, 600) })`,
+        )
+        .catch((err: unknown) => `page unreadable: ${String(err)}`)
+      const logcat = await recentLogcat().catch((err: unknown) => String(err))
+      console.log(
+        `--- ${locale} / ${task.name}\npage: ${seen}\nconsole:\n${page?.log.slice(-40).join('\n')}\nlogcat:\n${logcat.split('\n').slice(-80).join('\n')}`,
+      )
+    })
+  })
+
   it('opens on the Pair screen in the app language', async () => {
     await page.waitFor(count('.screen--pair'))
+    console.log(
+      `${locale}: app locales ${await adb('shell', 'cmd', 'locale', 'get-app-locales', APP_ID)}, ` +
+        `navigator ${await page.eval('navigator.language')}, ${await page.eval('navigator.userAgent')}`,
+    )
     expect(await page.eval('document.documentElement.lang')).toBe(locale)
     expect(await page.eval('document.documentElement.dir')).toBe(locale === 'he' ? 'rtl' : 'ltr')
     await shot('1-pair')

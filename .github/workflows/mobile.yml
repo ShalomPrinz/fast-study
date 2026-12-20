@@ -199,12 +199,26 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
+          profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: mobile
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             npm run smoke
+
+      # A cloud session can read a job's log but not the artifact store, so the screenshots ride here too.
+      - name: Print the screenshots
+        if: always()
+        working-directory: .
+        run: |
+          for f in mobile-screens/*.png; do
+            [ -f "$f" ] || continue
+            echo "::group::screenshot $(basename "$f")"
+            base64 -w 0 "$f"
+            echo
+            echo "::endgroup::"
+          done
 
       - uses: actions/upload-artifact@v6
         if: always()

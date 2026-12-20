@@ -68,6 +68,25 @@ export async function shareText(text: string): Promise<void> {
   )
 }
 
+// What the device logged lately, for a failure's report: the app's crashes and the WebView's own lines.
+export async function recentLogcat(): Promise<string> {
+  const lines = await adb(
+    'logcat',
+    '-d',
+    '-t',
+    '300',
+    '-v',
+    'brief',
+    'AndroidRuntime:E',
+    'chromium:*',
+    'Capacitor:*',
+    'Capacitor/Console:*',
+    'ActivityManager:I',
+    '*:S',
+  )
+  return lines
+}
+
 // One file, by a file:// URI the app only names: am has no URI-list extra for SEND_MULTIPLE.
 export async function shareFile(path: string, type: string): Promise<void> {
   await adb(
@@ -97,6 +116,8 @@ export async function screenshot(dir: string, name: string): Promise<void> {
 }
 
 export interface Page {
+  // The page's console and its reloads since attaching, newest last, for a failure's report.
+  log: string[]
   // Evaluates `expression` in the page, awaiting a promise, and returns its JSON value.
   eval<T = unknown>(expression: string): Promise<T>
   // Waits until `expression` is truthy and returns it.
@@ -128,11 +149,22 @@ export async function attach(): Promise<Page> {
   })
   let next = 0
   const pending = new Map<number, { resolve(v: unknown): void; reject(e: Error): void }>()
+  const log: string[] = []
   socket.addEventListener('message', (event) => {
     const msg = JSON.parse(String(event.data)) as {
       id?: number
+      method?: string
+      params?: { type?: string; args?: { value?: unknown; description?: string }[] }
       result?: unknown
       error?: { message: string }
+    }
+    if (msg.method === 'Runtime.consoleAPICalled') {
+      const args = msg.params?.args?.map((a) => a.description ?? JSON.stringify(a.value)) ?? []
+      log.push(`console.${msg.params?.type}: ${args.join(' ')}`)
+    } else if (msg.method === 'Runtime.executionContextCreated') {
+      log.push('page context created')
+    } else if (msg.method === 'Runtime.exceptionThrown') {
+      log.push(`exception: ${JSON.stringify(msg.params).slice(0, 500)}`)
     }
     const waiter = msg.id === undefined ? undefined : pending.get(msg.id)
     if (!waiter) return
@@ -147,7 +179,9 @@ export async function attach(): Promise<Page> {
       socket.send(JSON.stringify({ id, method, params }))
     })
 
+  await send('Runtime.enable', {})
   const page: Page = {
+    log,
     async eval<T>(expression: string) {
       const result = (await send('Runtime.evaluate', {
         expression,
