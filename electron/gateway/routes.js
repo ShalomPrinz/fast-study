@@ -4,6 +4,8 @@ const SERVICES = { database: 'database', backend: 'backend', downloader: 'downlo
 const LECTURE = ['courses', '{c}', 'lectures', '{l}'];
 const FIGURE = /^fig\d+\.(pdf|png|jpe?g|gif)$/;
 const PCHARS = /^(?:[A-Za-z0-9\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})+$/;
+// The audio type list is the database's (it answers `audio_type_unsupported`); here only a bare word passes.
+const EXT = /^[A-Za-z0-9]{1,10}$/;
 
 const ROUTES = [
   { method: 'GET', service: 'database', segments: ['health'] },
@@ -23,12 +25,27 @@ const ROUTES = [
     lecture: true,
   },
   { method: 'GET', service: 'database', segments: [...LECTURE, 'video', 'check'], lecture: true },
+  {
+    method: 'GET',
+    service: 'database',
+    segments: [...LECTURE, 'audio', 'check'],
+    lecture: true,
+    ext: true,
+  },
   // Uploads from the phone: the body streams through unbuffered (a phone video can be GBs).
   {
     method: 'PUT',
     service: 'database',
     segments: [...LECTURE, 'video'],
     lecture: true,
+    stream: true,
+  },
+  {
+    method: 'PUT',
+    service: 'database',
+    segments: [...LECTURE, 'audio'],
+    lecture: true,
+    ext: true,
     stream: true,
   },
   {
@@ -71,8 +88,8 @@ function segmentMatches(pattern, raw) {
   return value !== null && (pattern !== '{name}' || FIGURE.test(value));
 }
 
-/** Whether a query is one the route takes: on a lecture route at most `kind=recitation`, and on a
- *  `filename` route at most one `filename` too, held to the same rule as a path parameter. */
+/** Whether a query is one the route takes: on a lecture route at most `kind=recitation`, on a
+ *  `filename` route one `filename` held to the path-parameter rule, on an `ext` route one bare-word `ext`. */
 function queryAllowed(route, query) {
   if (query === '') return true;
   if (!route.lecture) return false;
@@ -82,6 +99,7 @@ function queryAllowed(route, query) {
     if (extra.length || seen.has(key)) return false;
     seen.add(key);
     if (key === 'kind') return value === 'recitation';
+    if (key === 'ext') return route.ext === true && EXT.test(value ?? '');
     return key === 'filename' && route.filename === true && decodeSegment(value ?? '') !== null;
   });
 }

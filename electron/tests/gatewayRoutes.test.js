@@ -121,3 +121,52 @@ test('only lecture routes take a query, and only kind=recitation', () => {
   assert.equal(matchRoute('GET', `/database${LECTURE}/summary?kind=recitation&secret=x`), null);
   assert.ok(matchRoute('POST', `/backend${LECTURE}/pipeline?kind=recitation`));
 });
+
+test('the audio twins of the video upload routes take the same rules plus one bare-word ext', () => {
+  assert.deepEqual(matchRoute('PUT', `/database${LECTURE}/audio?ext=m4a&kind=recitation`), {
+    key: 'database',
+    path: `${LECTURE}/audio?ext=m4a&kind=recitation`,
+    stream: true,
+  });
+  assert.deepEqual(matchRoute('PUT', `/database${LECTURE}/audio?kind=recitation&ext=MP3`), {
+    key: 'database',
+    path: `${LECTURE}/audio?kind=recitation&ext=MP3`,
+    stream: true,
+  });
+  assert.deepEqual(matchRoute('GET', `/database${LECTURE}/audio/check`), {
+    key: 'database',
+    path: `${LECTURE}/audio/check`,
+  });
+  assert.ok(matchRoute('GET', `/database${LECTURE}/audio/check?ext=weba&kind=recitation`));
+  assert.equal(matchRoute('POST', `/database${LECTURE}/audio?ext=m4a`), null);
+  assert.equal(matchRoute('GET', `/database${LECTURE}/audio?ext=m4a`), null);
+  assert.equal(matchRoute('PUT', `/database${LECTURE}/audio/check`), null);
+  for (const url of [
+    `/database${LECTURE}/audio/import`,
+    `/database${LECTURE}/audio/path`,
+    `/database${LECTURE}/materials/a.m4a/source`,
+  ]) {
+    for (const method of ['GET', 'POST']) assert.equal(matchRoute(method, url), null, url);
+  }
+  for (const bad of [
+    'ext=m4a&source=ref',
+    'ext=m4a&ext=mp3',
+    'ext=.m4a',
+    'ext=m%34a',
+    'ext=..',
+    'ext=a%2Fb',
+    'ext=',
+    'ext',
+    'ext=m4a&filename=a.m4a',
+    'kind=lecture&ext=m4a',
+  ]) {
+    assert.equal(matchRoute('PUT', `/database${LECTURE}/audio?${bad}`), null, bad);
+    assert.equal(matchRoute('GET', `/database${LECTURE}/audio/check?${bad}`), null, bad);
+  }
+  for (const c of ['..', '%2e%2e', 'a%2Fb', '%E0%A4%A', 'C#x']) {
+    assert.equal(matchRoute('PUT', `/database/courses/${c}/lectures/L1/audio?ext=m4a`), null, c);
+    assert.equal(matchRoute('GET', `/database/courses/C/lectures/${c}/audio/check`), null, c);
+  }
+  assert.equal(matchRoute('PUT', `/database${LECTURE}/video?ext=mp4`), null);
+  assert.equal(matchRoute('GET', `/database${LECTURE}/video/check?ext=mp4`), null);
+});
