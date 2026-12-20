@@ -85,6 +85,7 @@ function lecture(name: string, summary: boolean, pdf: boolean) {
   }
 }
 
+// Three courses as a semester looks: summaries done, one waiting for its PDF, one not run yet.
 const TREE = (): Course[] =>
   [
     {
@@ -93,15 +94,22 @@ const TREE = (): Course[] =>
       lectures: [
         lecture('הרצאה 1', true, true),
         lecture('הרצאה 2', true, true),
-        lecture('הרצאה 3', true, false),
-        lecture('הרצאה 4', false, false),
+        lecture('הרצאה 3', true, true),
+        lecture('הרצאה 4', true, false),
+        lecture('הרצאה 5', false, false),
       ],
-      recitations: [lecture('תרגול 1', true, true)],
+      recitations: [lecture('תרגול 1', true, true), lecture('תרגול 2', true, true)],
     },
     {
       name: 'מבני נתונים',
       lectures_only: true,
-      lectures: [lecture('הרצאה 6', true, true)],
+      lectures: [lecture('הרצאה 6', true, true), lecture('הרצאה 7', false, false)],
+      recitations: [lecture('תרגול 3', true, true)],
+    },
+    {
+      name: 'אלגברה לינארית 1',
+      lectures_only: false,
+      lectures: [lecture('הרצאה 1', true, true), lecture('הרצאה 2', true, true)],
       recitations: [],
     },
   ] as unknown as Course[]
@@ -197,10 +205,11 @@ export async function startSmokeGateway(): Promise<SmokeGateway> {
       'GET /database/tree': authed(() => json(TREE())),
       'GET /downloader/jobs': authed(() => json({ jobs: JOBS() })),
       'GET /downloader/events': authed(stream),
+      // Every lecture's summary.pdf answers with the same small PDF.
       ...Object.fromEntries(
-        ['הרצאה 1', 'הרצאה 2', 'הרצאה 6', 'תרגול 1'].flatMap((name) =>
-          ['אלגוריתמים', 'מבני נתונים'].map((course) => [
-            `GET /database/courses/${encodeURIComponent(course)}/lectures/${encodeURIComponent(name)}/files/summary.pdf`,
+        TREE().flatMap((course) =>
+          [...course.lectures, ...course.recitations].map((l) => [
+            `GET /database/courses/${encodeURIComponent(course.name)}/lectures/${encodeURIComponent(l.name)}/files/summary.pdf`,
             authed(
               () =>
                 new Response(SUMMARY_PDF, {

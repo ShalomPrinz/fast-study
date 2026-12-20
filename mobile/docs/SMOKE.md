@@ -16,11 +16,11 @@ It never walks a flow past opening a screen.
 | ------------- | -------------------------------------------------------- | ------------------------------------- |
 | Pair          | a fresh install (`pm clear`)                             | `.screen--pair`, the app's `lang`/`dir` |
 | Status        | the scanner's answer replaced by the pairing QR's text, then a real `POST /pair` | the in-flight run, its progress and a download |
-| Lectures      | the Lectures tab                                         | both courses and their lecture rows   |
+| Lectures      | the Lectures tab                                         | three courses, closed, then open with their lecture rows |
 | Summary       | the first lecture with a PDF                             | a page drawn by pdf.js; skipped, with the reason, when the WebView lacks what pdf.js calls |
 | Share a link  | `am start` `SEND` `text/plain`                           | the link and the course form          |
 | Share a file  | `am start` `SEND` of one `file://` video (am has no URI-list extra) | the file listed for review |
-| Reconnecting  | the fake stops its heartbeats, then resumes them         | `.banner--reconnecting`, then none    |
+| Reconnecting  | the fake stops its heartbeats, then resumes them         | `.topbar--reconnecting`, then none    |
 | Offline       | online again, the fake drops every connection            | `.screen--offline`                    |
 
 The run goes through all of them in Hebrew, then in English, each from a fresh install with its

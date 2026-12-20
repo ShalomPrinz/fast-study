@@ -107,7 +107,7 @@ describe.sequential.each([
       document.querySelector('.screen--pair .button--primary').click()
       return true
     })()`)
-    await page.waitFor(count('.status-online'))
+    await page.waitFor(count('.topbar:not(.topbar--reconnecting)'))
     // The run's in-flight lecture and the desktop's running download, with the run's progress.
     await page.waitFor(`${count('.job')} >= 2 && ${count('.progress [role=progressbar]')} === 1`)
     expect(gateway.served).toContain('POST /pair')
@@ -116,12 +116,13 @@ describe.sequential.each([
 
   it('lists the courses and their lectures', async () => {
     await page.eval(click('.tabs__tab:nth-child(2)'))
-    await page.waitFor(`${count('details.course')} === 2`)
+    await page.waitFor(`${count('details.course')} === 3`)
+    await shot('3a-courses')
     await page.eval(
       `(document.querySelectorAll('details.course').forEach((d) => (d.open = true)), true)`,
     )
-    expect(await page.eval(count('.lecture'))).toBe(6)
-    await shot('3-lectures')
+    expect(await page.eval(count('.lecture'))).toBe(12)
+    await shot('3b-lectures')
   })
 
   it('opens a summary as its PDF', async ({ skip }) => {
@@ -166,11 +167,11 @@ describe.sequential.each([
   it('shows Reconnecting once the heartbeat stops', async () => {
     await page.eval(click('.tabs__tab:nth-child(1)'))
     gateway.beating = false
-    await page.waitFor(count('.banner--reconnecting'), 60_000)
+    await page.waitFor(count('.topbar--reconnecting'), 60_000)
     await shot('7-reconnecting')
     // Beating again, the reopened stream's first event clears the banner.
     gateway.beating = true
-    await page.waitFor(`${count('.banner--reconnecting')} === 0`, 30_000)
+    await page.waitFor(`${count('.topbar--reconnecting')} === 0`, 30_000)
   })
 
   it('shows the offline screen once the desktop drops off', async () => {
