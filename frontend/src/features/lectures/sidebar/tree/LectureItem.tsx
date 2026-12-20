@@ -17,6 +17,7 @@ import { holdsFile } from '@/shared/utils/lectureProgress'
 import { trackProgress } from '@/features/lectures/study/studyProgress'
 import Icon from '@/shared/components/Icon'
 import InlineEditInput from '@/features/lectures/inline-edit/InlineEditInput'
+import { isSourceFile } from '@/shared/utils/sources'
 import { usePendingUpload } from '@/features/lectures/sidebar/PendingUploadModal'
 import { useCourseGroup } from './CourseGroupContext'
 import { useLectureListKind } from './LectureListContext'
@@ -68,16 +69,19 @@ export default function LectureItem({
     if (!file) return
     // Same lock as rename: a run on this lecture would finish from the old video over the new one.
     if (renameLocked) {
-      toast('error', t`Can't replace the video while it's being processed or waiting in line`)
+      toast(
+        'error',
+        t`Can't replace the video or audio while it's being processed or waiting in line`,
+      )
       return
     }
-    if (!file.name.toLowerCase().endsWith('.mp4') && file.type !== 'video/mp4') {
-      toast('error', t`Only .mp4 files are allowed`)
+    if (!isSourceFile(file)) {
+      toast('error', t`Only video (.mp4) and audio files are allowed`)
       return
     }
     const found = findLecture(courses, course.name, lecture.name, kind)
-    // A removed video still confirms: the upload wipes the transcript and summary made from it.
-    if (found && holdsFile(found, 'video.mp4')) {
+    // A removed video, or any original audio, still confirms: the upload wipes the transcript and summary made from it.
+    if (found && (holdsFile(found, 'video.mp4') || found.sourceAudio)) {
       upload.confirm(course.name, lecture.name, file, kind)
     } else {
       upload.trigger(course.name, lecture.name, file, kind)

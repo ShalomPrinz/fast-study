@@ -1,5 +1,5 @@
 import type { FileStatus, MaterialInfo } from '@/types'
-import { PIPELINE } from './pipeline'
+import { visiblePipeline } from './pipeline'
 import { attachedMaterials, type SupportedExtensions } from '@/shared/utils/materials'
 import { filesComplete, skippedStage, stagePrereqMet } from '@/shared/utils/lectureProgress'
 
@@ -10,16 +10,17 @@ export function canRunRemaining(
   allMaterials: MaterialInfo[],
   driveEnabled: boolean,
   supported: SupportedExtensions,
+  hasSourceAudio = false,
 ): boolean {
   // Until the support read answers, no material counts: it may turn out unsupported, and the run would fail.
   const materials = supported === null ? [] : attachedMaterials(allMaterials, supported)
   if (filesComplete(files, driveEnabled)) return false
-  const next = PIPELINE.find(
+  const next = visiblePipeline(true, files, hasSourceAudio).find(
     (p) =>
       p.step &&
       (driveEnabled || p.step !== 'drive') &&
       !files[p.file].exists &&
-      !skippedStage(p.file, files, materials),
+      !skippedStage(p.file, files, materials, hasSourceAudio),
   )
-  return !!next && stagePrereqMet(next, files, materials)
+  return !!next && stagePrereqMet(next, files, materials, hasSourceAudio)
 }

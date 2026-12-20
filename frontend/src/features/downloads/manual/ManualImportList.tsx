@@ -10,7 +10,8 @@ import {
   useImportEntries,
   type ImportEntry,
 } from './ManualImportsContext'
-import { canCancelImport, formatBytes, isMp4, percentOf } from './fileImport'
+import { canCancelImport, formatBytes, percentOf } from './fileImport'
+import { isSourceFile } from '@/shared/utils/sources'
 import '@/styles/pipeline-card.css'
 import '@/styles/button.css'
 import '@/styles/chip.css'
@@ -65,8 +66,8 @@ function ImportRow({ entry }: { entry: ImportEntry }) {
   const { status: runner } = useRunnerStatus()
   const [cancelling, setCancelling] = useState(false)
   const { lecture, course, kind, mode, status, file } = entry
-  // A material is small and replaces nothing: no bar, no Cancel, and the pipeline's lock doesn't hold it back.
-  const video = isMp4(file)
+  // A material is small and replaces nothing; a source is a video or audio: it gets a bar and Cancel, and the pipeline's lock holds it back.
+  const video = isSourceFile(file)
   const busy = video && isLectureRenameLocked(runner, course, lecture, kind)
   return (
     <div
@@ -137,7 +138,7 @@ function ImportRow({ entry }: { entry: ImportEntry }) {
           <Tooltip
             content={
               busy
-                ? t`Can't replace the video while it's being processed or waiting in line`
+                ? t`Can't replace the video or audio while it's being processed or waiting in line`
                 : undefined
             }
           >

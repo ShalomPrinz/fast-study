@@ -15,6 +15,11 @@ export function kindQuery(kind: Kind | undefined): string {
   return kind === 'recitation' ? '?kind=recitation' : ''
 }
 
+// The audio routes' query: the kind plus the file's extension.
+export function audioQuery(kind: Kind | undefined, ext: string): string {
+  return `${kindQuery(kind)}${kind === 'recitation' ? '&' : '?'}ext=${encodeURIComponent(ext)}`
+}
+
 // /run/{step} query: the kind plus `fresh`, which has the backend delete the step's output under the lecture lock.
 export function runStepQuery(kind: Kind | undefined, fresh?: boolean): string {
   const q = kindQuery(kind)

@@ -28,7 +28,9 @@ one-line comment pointing at this file.
 - **Code:** `database/fs/source_migration.py` (`move_material_to_source`, `find_duplicate_materials`,
   `drop_materials`), the `POST …/materials/{name}/source` route and its callers in
   `database/database_main.py` (`_put_source`, `_import_stream`'s `finished`) and
-  `database/fs/video_import.py` (`run_import`'s `duplicates`).
+  `database/fs/video_import.py` (`run_import`'s `duplicates`), and the frontend's "Use as source" menu
+  item (`frontend/src/features/lectures/materials/OpenWithMenu.tsx`, `MaterialChip.tsx`, `useAsSource.ts`,
+  `moveMaterialToSource` in `services/database.ts`).
 - **Old state:** before audio had a source slot, a lecture's audio or video file (e.g.
   `material.mp3`) was saved as a material and stays listed as one.
 - **What it does:** the route moves such a material into the source slot (`video.mp4` or

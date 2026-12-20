@@ -14,29 +14,39 @@ export function useLectureRoute() {
 
   const { courses } = useCourseTreeContext()
 
-  const { files, materials, summaryMaterials, transcribePartial, removed, done, figuresPending } =
-    useMemo(() => {
-      if (!course || !lecture)
-        return {
-          files: null,
-          materials: [],
-          summaryMaterials: null,
-          transcribePartial: null,
-          removed: [],
-          done: false,
-          figuresPending: false,
-        }
-      const found = findLecture(courses, course, lecture, kind)
+  const {
+    files,
+    materials,
+    summaryMaterials,
+    transcribePartial,
+    removed,
+    done,
+    figuresPending,
+    sourceAudio,
+  } = useMemo(() => {
+    if (!course || !lecture)
       return {
-        files: found?.files ?? null,
-        materials: found?.materials ?? [],
-        summaryMaterials: found?.summaryMaterials ?? null,
-        transcribePartial: found?.transcribePartial ?? null,
-        removed: found?.removed ?? [],
-        done: found?.done ?? false,
-        figuresPending: found?.figuresPending ?? false,
+        files: null,
+        materials: [],
+        summaryMaterials: null,
+        transcribePartial: null,
+        removed: [],
+        done: false,
+        figuresPending: false,
+        sourceAudio: null,
       }
-    }, [courses, course, lecture, kind])
+    const found = findLecture(courses, course, lecture, kind)
+    return {
+      files: found?.files ?? null,
+      materials: found?.materials ?? [],
+      summaryMaterials: found?.summaryMaterials ?? null,
+      transcribePartial: found?.transcribePartial ?? null,
+      removed: found?.removed ?? [],
+      done: found?.done ?? false,
+      figuresPending: found?.figuresPending ?? false,
+      sourceAudio: found?.sourceAudio ?? null,
+    }
+  }, [courses, course, lecture, kind])
 
   return {
     course,
@@ -49,5 +59,6 @@ export function useLectureRoute() {
     removed,
     done,
     figuresPending,
+    sourceAudio,
   }
 }

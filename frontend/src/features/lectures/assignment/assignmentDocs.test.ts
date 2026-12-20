@@ -121,6 +121,7 @@ const lecture = (name: string, summary: boolean, size = 0): Lecture => ({
   removed: [],
   done: false,
   figuresPending: false,
+  sourceAudio: null,
 })
 const course = (): Course => ({
   name: 'C',

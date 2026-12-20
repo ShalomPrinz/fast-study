@@ -44,6 +44,7 @@ function node(name: string, video = false, videoSource?: string): Lecture {
     removed: [],
     done: false,
     figuresPending: false,
+    sourceAudio: null,
     ...(videoSource ? { videoSource } : {}),
   }
 }

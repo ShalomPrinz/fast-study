@@ -38,6 +38,7 @@ const lecture = (name: string, present: FileName[]): Lecture => ({
   removed: [],
   done: false,
   figuresPending: false,
+  sourceAudio: null,
 })
 
 const done = (name: string) => lecture(name, ['video.mp4', 'summary.pdf', 'drive_url.txt'])

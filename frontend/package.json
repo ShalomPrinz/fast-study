@@ -24,6 +24,7 @@
     "@dnd-kit/modifiers": "9.0.0",
     "@dnd-kit/sortable": "10.0.0",
     "@dnd-kit/utilities": "3.2.2",
+    "@faststudy/materials": "file:../lib/materials/js",
     "@faststudy/sentry": "file:../lib/sentry/js",
     "@floating-ui/react": "^0.27.20",
     "@fontsource/heebo": "^5.3.0",

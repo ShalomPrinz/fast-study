@@ -51,7 +51,7 @@ UI is in [LECTURES.md](LECTURES.md) §Runner status.
 never caps a run the user starts. An unset value reads as the backend's own fallback (`useAutoRun`), so
 both ends agree on a fresh install.
 
-**Auto-remove deletes a finished lecture's video (and audio) from disk**, and saves differently from
+**Auto-remove deletes a finished lecture's video (and audio, the original audio file included) from disk**, and saves differently from
 the rest of the page. Its section (`AutoRemoveField`, rules in `auto-remove/autoRemove.ts`) has its own Apply,
 enabled once it differs from the store and both values are chosen; checking the box always starts from
 video and no timing, and "after Drive" is disabled while the form's Drive toggle is off. A stored "after

@@ -1,28 +1,37 @@
+import { SOURCE_EXTS } from '@faststudy/materials/sources'
 import { extensionOf, FALLBACK_SUPPORTED, type SupportedExtensions } from '@/shared/utils/materials'
+import { isSourceFile, isVideoFile } from '@/shared/utils/sources'
 
 export type ImportMode = 'copy' | 'move'
 
-// Same rule as the sidebar's drop: the name or the type says .mp4.
-export function isMp4(file: Pick<File, 'name' | 'type'>): boolean {
-  return file.name.toLowerCase().endsWith('.mp4') || file.type === 'video/mp4'
+type Named = Pick<File, 'name' | 'type'>
+
+// The `accept` of the file picker: every source extension, then the supported material ones once read.
+export function acceptExtensions(allowed: ReadonlySet<string> | null): string | undefined {
+  if (!allowed) return undefined
+  return [...new Set([...SOURCE_EXTS, ...allowed])].map((ext) => `.${ext}`).join(',')
 }
 
-// The material extensions a pick may carry: the app's supported set once it is read, else null (anything — the database decides).
+// More than one video or audio in the selection: a lecture has a single source, so the user picks one.
+export function hasManySources(files: readonly Named[]): boolean {
+  return files.filter(isSourceFile).length > 1
+}
+
+// The material extensions a pick may carry: the app's supported set once it is read, else null (anything non-source — the database decides).
 export function pickableExtensions(supported: SupportedExtensions): ReadonlySet<string> | null {
   return supported === null || supported === FALLBACK_SUPPORTED ? null : supported
 }
 
 export interface Selection {
   files: File[]
-  // Names refused for their type, and whether a second .mp4 was refused.
+  // Names refused for their type.
   unsupported: string[]
-  extraVideo: boolean
 }
 
 const sameFile = (a: File, b: File) =>
   a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
 
-// What a pick or drop adds to the chosen files: at most one .mp4 in all, any other file only if its type is allowed; repeats are skipped.
+// What a pick or drop adds to the chosen files: a source (video or audio) always, any other file only if its type is allowed; repeats are skipped.
 export function addToSelection(
   current: readonly File[],
   incoming: readonly File[],
@@ -30,16 +39,13 @@ export function addToSelection(
 ): Selection {
   const files = [...current]
   const unsupported: string[] = []
-  let extraVideo = false
   for (const file of incoming) {
     if (files.some((f) => sameFile(f, file))) continue
-    if (isMp4(file)) {
-      if (files.some(isMp4)) extraVideo = true
-      else files.push(file)
-    } else if (allowed && !allowed.has(extensionOf(file.name))) unsupported.push(file.name)
+    if (!isSourceFile(file) && allowed && !allowed.has(extensionOf(file.name)))
+      unsupported.push(file.name)
     else files.push(file)
   }
-  return { files, unsupported, extraVideo }
+  return { files, unsupported }
 }
 
 // The three buttons: Copy and Move treat every file alike; Move video moves the .mp4 and copies the rest.
@@ -47,12 +53,12 @@ export type ImportAction = 'copy' | 'move' | 'move-video'
 
 export function modeFor(action: ImportAction, file: Pick<File, 'name' | 'type'>): ImportMode {
   if (action === 'copy') return 'copy'
-  return action === 'move' || isMp4(file) ? 'move' : 'copy'
+  return action === 'move' || isVideoFile(file) ? 'move' : 'copy'
 }
 
 // Whether the third button applies: a video chosen together with something to copy beside it.
 export function offersMoveVideo(files: readonly Pick<File, 'name' | 'type'>[]): boolean {
-  return files.some(isMp4) && files.some((f) => !isMp4(f))
+  return files.some(isVideoFile) && files.some((f) => !isVideoFile(f))
 }
 
 // The worst route any file takes under the action: one with no way to move poisons the whole action.
@@ -84,10 +90,10 @@ export function pathOf(
 }
 
 export type ImportBlocker =
-  'no-files' | 'no-course' | 'no-name' | 'busy' | 'importing' | 'desktop-only'
+  'no-files' | 'many-sources' | 'no-course' | 'no-name' | 'busy' | 'importing' | 'desktop-only'
 
 // Whether an import of this status already targets the lecture; names compare casefolded and trimmed.
-// A done import counts only if it was a video that finished after `treeAt`: once the tree has refreshed, the tree is the truth.
+// A done import counts only if it was a source (video or audio) that finished after `treeAt`: once the tree has refreshed, the tree is the truth.
 export function importsInto(
   list: readonly {
     course: string
@@ -105,7 +111,7 @@ export function importsInto(
   return list.some(
     (e) =>
       e.status === status &&
-      (status !== 'done' || (isMp4(e.file) && (e.doneAt ?? 0) > treeAt)) &&
+      (status !== 'done' || (isSourceFile(e.file) && (e.doneAt ?? 0) > treeAt)) &&
       e.kind === target.kind &&
       norm(e.course) === norm(target.course) &&
       norm(e.lecture) === norm(target.lecture),
@@ -115,6 +121,7 @@ export function importsInto(
 // The first reason Copy or Move is disabled, in the order the user can fix them; null when ready.
 export function importBlocker(s: {
   hasFiles: boolean
+  manySources: boolean
   course: string
   name: string
   busy: boolean
@@ -122,6 +129,7 @@ export function importBlocker(s: {
   route: ImportRoute
 }): ImportBlocker | null {
   if (!s.hasFiles) return 'no-files'
+  if (s.manySources) return 'many-sources'
   if (!s.course) return 'no-course'
   if (!s.name.trim()) return 'no-name'
   if (s.busy) return 'busy'

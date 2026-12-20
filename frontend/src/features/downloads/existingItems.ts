@@ -157,6 +157,12 @@ export function holdsVideo(name: string, kind: Kind, courses: Course[], course: 
   return node ? holdsFile(node, 'video.mp4') : false
 }
 
+// Whether the named node holds a source of either kind: a video, or an original audio (a fresh one replaces the other).
+export function holdsSource(name: string, kind: Kind, courses: Course[], course: string): boolean {
+  const node = existingNodes(kind, courses, course).find((l) => l.name === name)
+  return node ? holdsFile(node, 'video.mp4') || !!node.sourceAudio : false
+}
+
 // Whether downloading this row could replace a stored video — the overwrite confirm's and the bulk
 // skip's rule. Unlike `hasResource` an unprobed 'unknown' counts: it may be a video, and a video PUT
 // wipes the lecture's transcript and summary.
@@ -169,7 +175,7 @@ export function overwritesVideo(
 ): boolean {
   const media = item.resolvedMedia ?? item.media
   if (media === 'material' || media === 'assignment' || media === 'unsupported') return false
-  return holdsVideo(name, kind, courses, course)
+  return holdsSource(name, kind, courses, course)
 }
 
 // Whether the row's named lecture holds a video from another source — the "different video" warning.

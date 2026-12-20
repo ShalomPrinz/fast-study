@@ -58,11 +58,36 @@ export const PIPELINE: Array<{
   },
 ]
 
+// An original audio's own step: it fills the `audio` slot (same `audio.mp3`) in place of Extract audio, and it needs no
+// prerequisite row since it is shown only when the audio source exists.
+export const PREPARE_STAGE: (typeof PIPELINE)[number] = {
+  file: 'audio.mp3',
+  stageLabel: msg`Prepare audio`,
+  step: 'prepare',
+  runningLabel: msg`Preparing audio`,
+  actionLabel: msg`Prepare Audio`,
+}
+
+// The stage owning a step, for the steps no lecture shows both of.
+export function stageOf(step: string): (typeof PIPELINE)[number] | undefined {
+  return [...PIPELINE, PREPARE_STAGE].find((p) => p.step === step)
+}
+
 // The stages a lecture shows: Drive is dropped while off, as the backend does, unless the lecture was
-// already uploaded — its link stays reachable.
-export function visiblePipeline(driveEnabled: boolean, files: FileStatus): typeof PIPELINE {
-  if (driveEnabled || files['drive_url.txt'].exists) return PIPELINE
-  return PIPELINE.filter((p) => p.step !== 'drive')
+// already uploaded. A lecture with an original audio shows Prepare audio in place of the Video and
+// Extract audio rows.
+export function visiblePipeline(
+  driveEnabled: boolean,
+  files: FileStatus,
+  hasSourceAudio = false,
+): typeof PIPELINE {
+  const base = hasSourceAudio
+    ? PIPELINE.filter((p) => p.file !== 'video.mp4').map((p) =>
+        p.step === 'audio' ? PREPARE_STAGE : p,
+      )
+    : PIPELINE
+  if (driveEnabled || files['drive_url.txt'].exists) return base
+  return base.filter((p) => p.step !== 'drive')
 }
 
 // The graph-cropping run is no stage, so it has no `PIPELINE` row; this is its running label.
@@ -73,7 +98,7 @@ const STEP_INPUT_FILE_MUT: Partial<Record<Step, FileName>> = {}
 const STEP_LABEL_MUT: Partial<Record<Step, MessageDescriptor>> = {}
 const STEP_SET_MUT = new Set<string>()
 
-for (const p of PIPELINE) {
+for (const p of [...PIPELINE, PREPARE_STAGE]) {
   if (!p.step) continue
   STEP_FILE_MUT[p.step] = p.file
   if (p.prereq) STEP_INPUT_FILE_MUT[p.step] = p.prereq

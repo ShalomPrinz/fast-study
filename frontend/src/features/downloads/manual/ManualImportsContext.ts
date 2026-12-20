@@ -10,9 +10,10 @@ import { reportVideoArrived } from '@/services/backend'
 import { runtimeBridge } from '@/services/runtime'
 import { failureOf } from '@/shared/utils/failure'
 import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
-import { canCancelImport, importRoute, isMp4, pathOf, type ImportMode } from './fileImport'
+import { sourceMedia } from '@/shared/utils/sources'
+import { canCancelImport, importRoute, pathOf, type ImportMode } from './fileImport'
 
-// One local-file import this session: the lecture's video (.mp4) or one material. `key` is stable across retries; `file` stays for Retry.
+// One local-file import this session: the lecture's source (video or audio) or one material. `key` is stable across retries; `file` stays for Retry.
 export interface ImportEntry {
   key: number
   file: File
@@ -76,19 +77,21 @@ async function run(key: number) {
   const opts = { signal: controller.signal, onProgress }
   try {
     const path = pathOf(file, runtimeBridge())
+    const media = sourceMedia(file)
     let originalKept = false
-    if (!isMp4(file)) {
+    if (!media) {
       // A material is small: no progress, no cancel, and the database announces the tree change.
       if (importRoute(mode, path) === 'path')
         originalKept = (await importMaterial(course, lecture, { path, mode }, kind)).originalKept
       else await uploadMaterial(course, lecture, file, kind)
     } else if (importRoute(mode, path) === 'path') {
-      originalKept = (await importVideo(course, lecture, { path, mode }, kind, opts)).originalKept
+      originalKept = (await importVideo(course, lecture, { path, mode }, kind, opts, media))
+        .originalKept
     } else {
       await uploadVideoWithProgress(course, lecture, file, kind, opts)
     }
     // The bytes are stored, so a failed report leaves the user to run by hand, as `uploadVideo` does.
-    if (isMp4(file)) {
+    if (media) {
       try {
         await reportVideoArrived(course, lecture, kind)
       } catch (err) {

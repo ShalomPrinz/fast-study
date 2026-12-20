@@ -23,13 +23,13 @@ interface Props {
   onApply: () => void
 }
 
-// The opt-in that deletes a finished lecture's video (and audio) from disk. It saves through its own
+// The opt-in that deletes a finished lecture's video (and audio, original included) from disk. It saves through its own
 // Apply, never with another change. See docs/SETTINGS.md.
 export default function AutoRemoveField({ value, onChange, driveEnabled, apply, onApply }: Props) {
   const { t } = useLingui()
   const whatOptions: { id: RemoveWhat; label: string }[] = [
     { id: 'video', label: t`Video` },
-    { id: 'audio', label: t`Video and audio` },
+    { id: 'audio', label: t`Video and all audio, including the original audio file` },
   ]
   const afterOptions: { id: AutoRemoveAfter; label: string; disabled: boolean }[] = [
     { id: 'pdf', label: t`After the PDF is created`, disabled: false },

@@ -47,6 +47,7 @@ function node(
     removed: has.removedVideo ? ['video.mp4'] : [],
     done: false,
     figuresPending: false,
+    sourceAudio: null,
     ...(has.source ? { videoSource: has.source } : {}),
   }
 }

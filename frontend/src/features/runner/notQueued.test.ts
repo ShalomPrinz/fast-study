@@ -30,6 +30,7 @@ function lecture(name: string, ...present: string[]): Lecture {
     removed: [],
     done: false,
     figuresPending: false,
+    sourceAudio: null,
   }
 }
 
