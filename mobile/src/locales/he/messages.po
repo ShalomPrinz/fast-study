@@ -7,7 +7,7 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: he\n"
 
-#: src/screens/StatusScreen.tsx:156
+#: src/screens/StatusScreen.tsx:155
 msgid "{done} of {total} done"
 msgstr "{done} מתוך {total} הושלמו"
 
@@ -28,11 +28,11 @@ msgid "Back"
 msgstr "חזרה"
 
 #: src/screens/ShareScreen.tsx:320
-#: src/screens/StatusScreen.tsx:259
+#: src/screens/TopBar.tsx:50
 msgid "Cancel"
 msgstr "ביטול"
 
-#: src/screens/StatusScreen.tsx:139
+#: src/screens/StatusScreen.tsx:138
 msgid "Cancel upload"
 msgstr "ביטול ההעלאה"
 
@@ -40,11 +40,11 @@ msgstr "ביטול ההעלאה"
 msgid "Close"
 msgstr "סגירה"
 
-#: src/screens/StatusScreen.tsx:215
+#: src/screens/TopBar.tsx:25
 msgid "Computer online"
 msgstr "המחשב מחובר"
 
-#: src/App.tsx:76
+#: src/App.tsx:81
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
 
@@ -76,23 +76,23 @@ msgstr "הורדה"
 msgid "Download a lecture"
 msgstr "הורדת הרצאה"
 
-#: src/screens/StatusScreen.tsx:71
+#: src/screens/StatusScreen.tsx:70
 msgid "Download cancelled"
 msgstr "ההורדה בוטלה"
 
-#: src/screens/StatusScreen.tsx:67
+#: src/screens/StatusScreen.tsx:66
 msgid "Download failed"
 msgstr "ההורדה נכשלה"
 
-#: src/screens/StatusScreen.tsx:59
+#: src/screens/StatusScreen.tsx:58
 msgid "Download stalled"
 msgstr "ההורדה נתקעה"
 
-#: src/screens/StatusScreen.tsx:63
+#: src/screens/StatusScreen.tsx:62
 msgid "Downloaded"
 msgstr "ההורדה הושלמה"
 
-#: src/screens/StatusScreen.tsx:59
+#: src/screens/StatusScreen.tsx:58
 msgid "Downloading"
 msgstr "מוריד"
 
@@ -100,7 +100,7 @@ msgstr "מוריד"
 msgid "Downloading the app update from your computer…"
 msgstr "מורידים את עדכון האפליקציה מהמחשב…"
 
-#: src/screens/StatusScreen.tsx:231
+#: src/screens/StatusScreen.tsx:226
 msgid "Downloads"
 msgstr "הורדות"
 
@@ -147,7 +147,7 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "הרצאה"
 
-#: src/App.tsx:215
+#: src/App.tsx:216
 msgid "Lectures"
 msgstr "הרצאות"
 
@@ -187,7 +187,7 @@ msgstr "צריך לתת שם להרצאה"
 msgid "No courses on the computer yet"
 msgstr "עדיין אין קורסים במחשב"
 
-#: src/screens/StatusScreen.tsx:185
+#: src/screens/StatusScreen.tsx:184
 msgid "No lectures in progress"
 msgstr "אין הרצאות בעיבוד"
 
@@ -252,7 +252,7 @@ msgstr "מתבצע צימוד…"
 msgid "Pick a course"
 msgstr "צריך לבחור קורס"
 
-#: src/screens/StatusScreen.tsx:191
+#: src/screens/StatusScreen.tsx:190
 msgid "Queued: {queued}"
 msgstr "בתור: {queued}"
 
@@ -269,11 +269,11 @@ msgstr "תרגול"
 msgid "Recitations"
 msgstr "תרגולים"
 
-#: src/App.tsx:175
+#: src/screens/TopBar.tsx:20
 msgid "Reconnecting to your computer…"
 msgstr "מתחברים מחדש למחשב…"
 
-#: src/screens/StatusScreen.tsx:163
+#: src/screens/StatusScreen.tsx:162
 msgid "Run progress"
 msgstr "התקדמות ההרצה"
 
@@ -282,7 +282,7 @@ msgid "Scan pairing code"
 msgstr "סריקת קוד צימוד"
 
 #: src/screens/ShareScreen.tsx:159
-#: src/screens/StatusScreen.tsx:219
+#: src/screens/StatusScreen.tsx:214
 msgid "Send files to the computer"
 msgstr "שליחת קבצים למחשב"
 
@@ -291,11 +291,11 @@ msgstr "שליחת קבצים למחשב"
 msgid "Starting the download…"
 msgstr "ההורדה מתחילה…"
 
-#: src/App.tsx:207
+#: src/App.tsx:208
 msgid "Status"
 msgstr "מצב"
 
-#: src/screens/StatusScreen.tsx:242
+#: src/screens/StatusScreen.tsx:237
 msgid "Status unavailable right now"
 msgstr "מצב העיבוד לא זמין כרגע"
 
@@ -394,15 +394,12 @@ msgstr "מתמלל"
 msgid "Try again"
 msgstr "לנסות שוב"
 
-#: src/screens/StatusScreen.tsx:256
+#: src/screens/TopBar.tsx:34
+#: src/screens/TopBar.tsx:47
 msgid "Unpair"
 msgstr "ביטול צימוד"
 
-#: src/screens/StatusScreen.tsx:269
-msgid "Unpair this phone"
-msgstr "ביטול הצימוד של הטלפון"
-
-#: src/screens/StatusScreen.tsx:250
+#: src/screens/TopBar.tsx:41
 msgid "Unpair this phone? To connect again you will need to scan a new pairing code."
 msgstr "לבטל את הצימוד של הטלפון? כדי להתחבר שוב תצטרך לסרוק קוד צימוד חדש."
 
@@ -410,27 +407,27 @@ msgstr "לבטל את הצימוד של הטלפון? כדי להתחבר שוב
 msgid "Upload"
 msgstr "העלאה"
 
-#: src/screens/StatusScreen.tsx:118
+#: src/screens/StatusScreen.tsx:117
 msgid "Upload cancelled"
 msgstr "ההעלאה בוטלה"
 
-#: src/screens/StatusScreen.tsx:113
+#: src/screens/StatusScreen.tsx:112
 msgid "Upload failed"
 msgstr "ההעלאה נכשלה"
 
-#: src/screens/StatusScreen.tsx:126
+#: src/screens/StatusScreen.tsx:125
 msgid "Upload progress"
 msgstr "התקדמות ההעלאה"
 
-#: src/screens/StatusScreen.tsx:108
+#: src/screens/StatusScreen.tsx:107
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
-#: src/screens/StatusScreen.tsx:100
+#: src/screens/StatusScreen.tsx:99
 msgid "Uploading"
 msgstr "מעלה"
 
-#: src/screens/StatusScreen.tsx:100
+#: src/screens/StatusScreen.tsx:99
 msgid "Uploading {percent}%"
 msgstr "מעלה {percent}%"
 
@@ -438,7 +435,7 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/screens/StatusScreen.tsx:223
+#: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"
 
@@ -446,7 +443,7 @@ msgstr "העלאות"
 msgid "Video"
 msgstr "סרטון"
 
-#: src/screens/StatusScreen.tsx:55
+#: src/screens/StatusScreen.tsx:54
 msgid "Waiting to download"
 msgstr "ממתין להורדה"
 

@@ -15,7 +15,6 @@ interface Props {
   uploads: UploadEntry[]
   onCancelUpload(id: string): void
   onPickFiles(): void
-  onUnpair(): void
 }
 
 // The phone's own clock, ticking each second while something runs: rendering, not a request.
@@ -201,21 +200,17 @@ export default function StatusScreen({
   uploads,
   onCancelUpload,
   onPickFiles,
-  onUnpair,
 }: Props) {
   const { t } = useLingui()
-  const [confirming, setConfirming] = useState(false)
   const inFlight = status?.in_flight ?? []
   const now = useNow(inFlight.length > 0 || downloads.some((job) => job.status === 'running'))
 
   return (
     <section className="screen">
-      <h2 className="screen__title status-online">
-        <span className="status-online__dot" aria-hidden="true" />
-        <Trans>Computer online</Trans>
-      </h2>
-
-      <button type="button" className="button" onClick={onPickFiles}>
+      <button type="button" className="button button--with-icon" onClick={onPickFiles}>
+        <svg className="button__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 16V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" />
+        </svg>
         <Trans>Send files to the computer</Trans>
       </button>
 
@@ -242,34 +237,6 @@ export default function StatusScreen({
           <Trans>Status unavailable right now</Trans>
         </p>
       )}
-
-      <div className="unpair">
-        {confirming ? (
-          <>
-            <p className="screen__hint">
-              <Trans>
-                Unpair this phone? To connect again you will need to scan a new pairing code.
-              </Trans>
-            </p>
-            <div className="unpair__actions">
-              <button type="button" className="button button--danger" onClick={onUnpair}>
-                <Trans>Unpair</Trans>
-              </button>
-              <button type="button" className="button" onClick={() => setConfirming(false)}>
-                <Trans>Cancel</Trans>
-              </button>
-            </div>
-          </>
-        ) : (
-          <button
-            type="button"
-            className="button button--quiet"
-            onClick={() => setConfirming(true)}
-          >
-            <Trans>Unpair this phone</Trans>
-          </button>
-        )}
-      </div>
     </section>
   )
 }

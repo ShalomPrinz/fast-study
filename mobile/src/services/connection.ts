@@ -30,7 +30,7 @@ export const RESUBSCRIBE_DELAYS_MS = [1000, 3000, 10000]
 export const STABLE_STREAM_MS = 60_000
 
 // The gateway sends this named event every 15 s on each stream. Once one arrives, a silence of two
-// beats means the desktop is gone (asleep, off the network): a "Reconnecting" banner first, then the
+// beats means the desktop is gone (asleep, off the network): "Reconnecting" in the top bar first, then the
 // offline screen if no stream opens again within the grace. Hellos retry on `retryMs` meanwhile.
 export const HEARTBEAT_EVENT = 'heartbeat'
 export interface HeartbeatTiming {

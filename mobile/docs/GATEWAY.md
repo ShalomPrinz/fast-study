@@ -85,9 +85,9 @@ resetting the count, then shows the offline screen. A `/backend/status` failure 
 401 or a cert change (e.g. a 503) keeps the Status screen with an inline "status unavailable".
 
 Heartbeat: the gateway sends a named `heartbeat` event every 15 s on each stream (it needs a `data:`
-line, or SSE drops it). Once one has arrived, 30 s with no event shows a "Reconnecting" banner over the
-current screen and drops the stream; hellos and resubscribes then retry every 5 s, and the first event
-on a reopened stream clears the banner. Not back within 1 minute is the offline screen. A desktop that
+line, or SSE drops it). Once one has arrived, 30 s with no event turns the top bar from "Computer online" to
+"Reconnecting" and drops the stream; hellos and resubscribes then retry every 5 s, and the first event
+on a reopened stream turns it back. Not back within 1 minute is the offline screen. A desktop that
 never sent a heartbeat (a gateway before G3) is never timed out.
 
 While online, `connection.gateway()` serves the screens' other reads, and `onNotify` hands them each
