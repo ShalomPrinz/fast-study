@@ -22,6 +22,10 @@ document.documentElement.lang = msg('@@ui_locale').replace('_', '-');
 
 let courses = [];
 let capture = null;
+// A captured audio file, offered only on a page with no captured video or playlist.
+let audioUrl = null;
+// True when `capture` is the captured audio: the video send path carries it with `media:'audio'`.
+let captureIsAudio = false;
 let youtubeUrl = null;
 let pdfUrl = null;
 let tabTitle = '';
@@ -232,7 +236,7 @@ function refreshLectureSuggestions() {
   $('lecture').placeholder = msg(
     kind === 'recitation' ? 'placeholderRecitation' : 'placeholderLecture',
   );
-  const isPdfMode = received || (!youtubeUrl && !capture && !!pdfUrl);
+  const isPdfMode = received || (!youtubeUrl && !capture && !audioUrl && !!pdfUrl);
   $('lecture').value = suggestName(courseName, kind, isPdfMode ? 'latest' : 'next');
 }
 
@@ -559,6 +563,21 @@ async function loadSource() {
     return statusError({ headline, detail: hls.failed[0].detail });
   }
 
+  // Video wins: any .mp4 or playlist capture on the page (HLS audio renditions ride as hundreds of .aac/.m4a
+  // segments) means no audio is offered.
+  if (!onPage.length) {
+    const { audioRequests = [] } = await chrome.storage.local.get('audioRequests');
+    const audio = audioRequests.find((r) => r.pageUrl === pageUrl);
+    if (audio) {
+      audioUrl = audio.url;
+      capture = audio;
+      captureIsAudio = true;
+      $('audioUrl').value = audio.url;
+      $('audioField').hidden = false;
+      return msg('statusAudio');
+    }
+  }
+
   // The `.pdf` pathname is the cheap test; else the worker's record of this URL's application/pdf response.
   let known = null;
   if (!isPdfUrl(pageUrl)) {
@@ -609,11 +628,20 @@ async function chooseFolder() {
   }
 }
 
+// The server's audio mode is opt-in: the key is sent for audio only, never as null.
+const mediaKey = () => (captureIsAudio ? { media: 'audio' } : {});
+
+// A disabled button always says why (a tooltip); enabled it has none.
+function setSubmitDisabled(disabled, reasonKey) {
+  $('submit').disabled = disabled;
+  $('submit').title = disabled ? msg(reasonKey) : '';
+}
+
 async function startVideo(course, lecture, kind) {
   const endpoint = youtubeUrl ? '/download-youtube' : '/download';
   const payload = youtubeUrl
     ? { url: youtubeUrl, course, lecture, kind }
-    : { url: capture.url, headers: capture.headers, course, lecture, kind };
+    : { url: capture.url, headers: capture.headers, course, lecture, kind, ...mediaKey() };
   const res = await api(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -626,7 +654,9 @@ async function startVideo(course, lecture, kind) {
 
 async function startGeneralVideo(fileName) {
   const endpoint = youtubeUrl ? '/download-youtube' : '/download';
-  const source = youtubeUrl ? { url: youtubeUrl } : { url: capture.url, headers: capture.headers };
+  const source = youtubeUrl
+    ? { url: youtubeUrl }
+    : { url: capture.url, headers: capture.headers, ...mediaKey() };
   const res = await api(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -645,7 +675,7 @@ const sizeText = (bytes) => msg('sizeMb', (bytes / (1024 * 1024)).toFixed(1));
 
 function renderPdf(entry) {
   const active = entry?.state === 'downloading' || entry?.state === 'uploading';
-  $('submit').disabled = active;
+  setSubmitDisabled(active, 'tipSending');
   $('submit').textContent = msg(active ? 'btnDownloading' : 'btnDownload');
   if (!entry) return clearResult();
   if (entry.state === 'downloading') {
@@ -654,8 +684,9 @@ function renderPdf(entry) {
       : sizeText(entry.bytes);
     return showResult(msg('progressPdfDownloading', progress), { neutral: true });
   }
-  if (entry.state === 'uploading')
+  if (entry.state === 'uploading') {
     return showResult(msg('progressPdfUploading'), { neutral: true });
+  }
   showResult(msg(entry.headline, ...(entry.params ?? []).map(isolate)), {
     detail: entry.detail,
     ok: entry.state === 'done',
@@ -688,10 +719,14 @@ function showNotice(headline, { detail = '', ok = false } = {}) {
 
 // The received file's notice (green once resolved, red when unsendable; never the name, the box has it)
 // and the progress and result beneath the button. A settled entry shows until seen once.
+const RECEIVED_TIPS = { rejected: 'tipRejected', done: 'tipAlreadySent', failed: 'tipFailed' };
 function renderReceived(entry) {
   if (!entry) return;
   const active = isActiveState(entry.state);
-  $('submit').disabled = active || entry.state !== 'ready';
+  setSubmitDisabled(
+    active || entry.state !== 'ready',
+    active ? 'tipSending' : (RECEIVED_TIPS[entry.state] ?? 'tipChecking'),
+  );
   $('submit').textContent = msg(
     entry.state === 'downloading' || entry.state === 'uploading' ? 'btnDownloading' : 'btnDownload',
   );
@@ -763,6 +798,12 @@ function hasContent(courseName, kind, lecture) {
   return !!list?.some((name) => folderKey(name) === key);
 }
 
+// A right-click audio file replaces the source like a video; any other received file is a material and never warns.
+async function receivedReplacesSource() {
+  const entry = (await chrome.storage.session.get(RECEIVED_KEY))[RECEIVED_KEY];
+  return !!entry?.audio;
+}
+
 function showOverwrite(lecture) {
   $('overwriteText').textContent = msg('warnOverwrite', isolate(lecture));
   $('overwrite').hidden = false;
@@ -774,7 +815,7 @@ function hideOverwrite() {
 
 async function confirmOverwrite() {
   hideOverwrite();
-  await runVideo($('course').value.trim(), $('lecture').value.trim(), $('fileName').value.trim());
+  await dispatch($('course').value.trim(), $('lecture').value.trim(), $('fileName').value.trim());
 }
 
 function changeLecture() {
@@ -791,50 +832,43 @@ async function submit(event) {
   if (mode === 'app' && (!course || !lecture)) return showResult(msg('errMissingTarget'));
   if (mode === 'general' && !received && !fileName) return showResult(msg('errMissingFileName'));
 
-  if (received) {
-    try {
-      await chrome.runtime.sendMessage({
-        type: 'downloadFile',
-        mode,
-        course,
-        lecture,
-        kind: getKind(),
-      });
-    } catch {
-      showResult(msg('statusOffline'));
-    }
-    return;
-  }
-
-  const video = !!(youtubeUrl || capture);
-  if (!video) {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    try {
-      await chrome.runtime.sendMessage({
-        type: 'downloadPdf',
-        url: pdfUrl,
-        tabId: tab?.id ?? null,
-        mode,
-        course,
-        lecture,
-        kind: getKind(),
-        fileName,
-      });
-    } catch {
-      showResult(msg('statusOffline'));
-    }
-    return;
-  }
-
-  if (mode === 'app') {
+  // An audio or video source replaces the lecture's source, so the target is checked first; materials never warn.
+  const replaces =
+    !!(youtubeUrl || capture || audioUrl) || (received && (await receivedReplacesSource()));
+  if (mode === 'app' && replaces) {
     // Refetch so a long-open popup decides on fresh data; a failure keeps the last list.
     // Disabled across the refetch so a second click or Enter cannot start a second job.
-    $('submit').disabled = true;
+    setSubmitDisabled(true, 'tipSending');
     await loadCourses();
-    if (hasContent(course, getKind(), lecture)) {
-      $('submit').disabled = false;
-      return showOverwrite(lecture);
+    setSubmitDisabled(false);
+    if (hasContent(course, getKind(), lecture)) return showOverwrite(lecture);
+  }
+  await dispatch(course, lecture, fileName);
+}
+
+// Hands the chosen source to the worker (file, PDF) or starts the video job.
+async function dispatch(course, lecture, fileName) {
+  const kind = getKind();
+  if (!youtubeUrl && !capture) {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const message = received
+      ? { type: 'downloadFile', mode, course, lecture, kind }
+      : {
+          type: 'downloadPdf',
+          url: pdfUrl,
+          tabId: tab?.id ?? null,
+          mode,
+          course,
+          lecture,
+          kind,
+          fileName,
+        };
+    try {
+      await chrome.runtime.sendMessage(message);
+    } catch {
+      showResult(msg('statusOffline'));
     }
+    return;
   }
   await runVideo(course, lecture, fileName);
 }
@@ -842,7 +876,7 @@ async function submit(event) {
 // Starts the video job; the one place a video request leaves the popup.
 async function runVideo(course, lecture, fileName) {
   const btn = $('submit');
-  btn.disabled = true;
+  setSubmitDisabled(true, 'tipSending');
   btn.textContent = msg('btnDownloading');
   try {
     if (mode === 'general') await startGeneralVideo(fileName);
@@ -851,7 +885,7 @@ async function runVideo(course, lecture, fileName) {
     // fetch() itself threw: the local server is not answering.
     showResult(msg('statusOffline'));
   } finally {
-    btn.disabled = false;
+    setSubmitDisabled(false);
     btn.textContent = msg('btnDownload');
   }
 }
@@ -905,7 +939,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadFolder(),
     loadCourseStructure(),
   ]);
-  const hasSource = received || !!(youtubeUrl || capture || pdfUrl);
+  const hasSource = received || !!(youtubeUrl || capture || audioUrl || pdfUrl);
   if (!online) setStatus(msg('statusOffline'), true);
   else setStatus(status, !$('statusDetail').hidden);
   $('status').hidden = received && online;
