@@ -30,8 +30,8 @@ export function notQueued(
     ]
     for (const [kind, lectures] of groups) {
       for (const lecture of lectures) {
-        // A removed video still counts, as the backend's `scan_pending` reads it.
-        if (!holdsFile(lecture, 'video.mp4')) continue
+        // A removed video or an original audio still counts, as the backend's `scan_pending` reads it.
+        if (!holdsFile(lecture, 'video.mp4') && !lecture.sourceIsAudio) continue
         if (isLectureComplete(lecture, driveEnabled)) continue
         if (spokenFor.has(inFlightKey(course.name, lecture.name, kind))) continue
         out.push({ course: course.name, lecture: lecture.name, kind })

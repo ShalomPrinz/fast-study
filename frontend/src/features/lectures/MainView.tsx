@@ -126,6 +126,8 @@ export default function MainView() {
     removed,
     done,
     figuresPending,
+    sourceAudio,
+    sourceIsAudio,
   } = useLectureRoute()
   const supported = useSupportedMaterials()
   // Only what Summarize would send counts toward the materials-only rule and the ETA.
@@ -160,6 +162,8 @@ export default function MainView() {
     kind,
     files,
     materials: attached,
+    sourceAudio,
+    sourceIsAudio,
     transcribePartial,
   })
 
@@ -179,15 +183,15 @@ export default function MainView() {
   // The tree has this lecture, so files is set; the guard is for the type only.
   if (!files || !onDisk) return null
 
-  const stages = visiblePipeline(driveEnabled, files)
+  const stages = visiblePipeline(driveEnabled, files, sourceIsAudio)
   // A materials-only lecture's skipped stages are left out of every count and step number.
-  const counted = stages.filter(({ file }) => !skippedStage(file, files, attached))
+  const counted = stages.filter(({ file }) => !skippedStage(file, files, attached, sourceIsAudio))
   const runningFile = remote ? STEP_FILE[remote.step] : null
   const hasAnyStepFile = stages.some(({ file, step }) => step && files[file].exists)
   const pdfExists = files['summary.pdf'].exists
   const pdfUploaded = files['drive_url.txt'].exists
   const summaryExists = files['summary.md'].exists
-  const hasActions = canRunRemaining(files, materials, driveEnabled, supported)
+  const hasActions = canRunRemaining(files, materials, driveEnabled, supported, sourceIsAudio)
   const complete = filesComplete(files, driveEnabled)
   // An outside rotate drops `complete`; close the modal so it never reopens by itself.
   if (!complete && stepsOpen) setStepsOpen(false)
@@ -309,10 +313,10 @@ export default function MainView() {
         const { file, step, stageLabel, runningLabel, actionLabel } = stage
         const exists = files[file].exists
         const isRunning = runningFile === file
-        const skipped = skippedStage(file, files, attached)
+        const skipped = skippedStage(file, files, attached, sourceIsAudio)
         const isRemoved = (removed as FileName[]).includes(file)
         const state = stepState(isRemoved, exists, isRunning, step, lectureError)
-        const prereqMet = stagePrereqMet(stage, files, attached)
+        const prereqMet = stagePrereqMet(stage, files, attached, sourceIsAudio)
         const control = stageControl({
           removed: isRemoved,
           exists,
@@ -369,7 +373,7 @@ export default function MainView() {
                 {file === 'summary.pdf' && <PdfWarningBadge badge={pdfBadge(files)} />}
                 {file === 'drive_url.txt' && <PdfWarningBadge badge={driveBadge(files)} />}
               </div>
-              {file === 'summary.md' && summarizedFromMaterials(files, attached) && (
+              {file === 'summary.md' && summarizedFromMaterials(files, attached, sourceIsAudio) && (
                 <p className="pipeline-materials-note">
                   <Trans>summarized from materials only</Trans>
                 </p>

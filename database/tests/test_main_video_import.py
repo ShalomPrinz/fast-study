@@ -292,7 +292,7 @@ def test_task_cancel_after_placement_still_notifies_tree(lecture, src, monkeypat
     from fs import video_import
 
     entered, release = threading.Event(), threading.Event()
-    real_place = video_import.place_video
+    real_place = video_import.place_source
 
     def gated_place(*a):
         # Held at the point of no return so the cancel always lands after the last cancelled check.
@@ -300,13 +300,13 @@ def test_task_cancel_after_placement_still_notifies_tree(lecture, src, monkeypat
         assert release.wait(10)
         return real_place(*a)
 
-    monkeypatch.setattr(video_import, "place_video", gated_place)
+    monkeypatch.setattr(video_import, "place_source", gated_place)
 
     async def go():
         gen = database_main._import_stream(lecture, src.resolve(), "move")
         consumer = asyncio.ensure_future(gen.__anext__())
-        # The final progress line is queued before place_video is entered, so the consumer has it by now.
-        # Cancelling only once the worker is inside place_video is provably past the last check.
+        # The final progress line is queued before place_source is entered, so the consumer has it by now.
+        # Cancelling only once the worker is inside place_source is provably past the last check.
         assert await asyncio.to_thread(entered.wait, 10)
         consumer.cancel()
         await asyncio.gather(consumer, return_exceptions=True)

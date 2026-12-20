@@ -123,11 +123,12 @@ the wide Download button centred; its text and controls are one type step above 
 
 A light segmented switch above the source row (`Link | File from computer`, `ManualFileSource`) swaps only that
 row; the choice is remembered in `localStorage` (`manualSource.ts`, Link by default) and the link warning shows in
-Link mode only. File mode is a dashed drop zone ("Drop the lecture video and its material files here, or Choose files") that lists each chosen
+Link mode only. File mode is a dashed drop zone ("Drop the lecture video or audio and its material files here, or Choose files") that lists each chosen
 file with its size and a remove ✕, beside "Add more files"; the chosen `File`s (`files`) live in the same draft store as the link.
-The whole tab body is a drop target (accent-dashed veil while dragging). `addToSelection` takes at most one `.mp4` (the
-video) plus any number of other files whose type is in the app's supported-materials set (`pickableExtensions`: the set
-once read, else anything and the database decides); a second `.mp4` or an unsupported type toasts and is skipped. Copy and
+The whole tab body is a drop target (accent-dashed veil while dragging). `addToSelection` takes every source (a video or audio by the shared `lib/materials` list, `shared/utils/sources.ts`; a source is never refused or sent as a material, even before the supported set is read) plus
+any other file whose type is in the app's supported-materials set (`pickableExtensions`: the set once read, else anything and the database decides); an unsupported type toasts and is skipped.
+More than one source in the selection (`hasManySources`) shows a warning box and disables every import button with the reason as tooltip ("Pick only one video or audio file").
+An audio is copied or moved under the same Copy and Move as any file, to the audio routes (`sourceMedia`); only a video moves under **Move video**. Copy and
 Move apply to every file and replace Download in File mode, starting one import per file ([JOBS.md](JOBS.md) §Manual
 jobs), under a muted hint that Copy keeps the originals and Move takes them out of their folders. With a video plus
 at least one other file a third button, **Move video**, moves the video and copies the rest (`ImportAction`, `modeFor`). Each is disabled
@@ -416,7 +417,7 @@ holds `video.mp4` with no recorded `videoSource` (`holdsVideo`, a removed one in
 node) — the same per-target answer as the material row's green, so a lecture typed on a material row that lacks the file is downloaded by a bulk run even when another lecture holds it. The New view alone asks the course-wide `materialSourceHeld`, as a discovery list has no typed target. For an assignment row `name` is the assignment and a file of it with `source === ref` counts the same way. It decides the bulk skip, `targetStatus`'s already-there and `targetLanded`. An unprobed `unknown` or an `unsupported` row
 is always false rather than ever showing a wrong "downloaded". The overwrite guard is the separate
 `overwritesVideo`: any non-material, non-unsupported row — an unprobed `unknown` included, since it may be a
-video and a video PUT wipes the transcript and summary — confirms when its target holds `video.mp4` in the tree — never because of a job;
+video and a video PUT wipes the transcript and summary — confirms when its target holds a source (`holdsSource`: `video.mp4` or an original audio) in the tree — never because of a job;
 `splitSiblings` also catches `${name}.1`/`.2` (a zoom row splits into those) with a "might
 overwrite" confirm. **Material and assignment rows never confirm** — they append, and show the target's material or file
 count instead.

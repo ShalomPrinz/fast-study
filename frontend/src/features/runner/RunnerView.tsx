@@ -10,7 +10,7 @@ import { useAutoRun, useDriveEnabled } from '@/shared/contexts/SettingsContext'
 import { useRemoteInflightState } from '@/features/lectures/pipeline/useRemoteInflightState'
 import {
   FIGURES_RUNNING_LABEL,
-  PIPELINE,
+  stageOf,
   stepPosition,
   visiblePipeline,
 } from '@/features/lectures/pipeline/pipeline'
@@ -170,14 +170,16 @@ function FocusCard({ entry }: { entry: LectureRun }) {
     kind: entry.kind,
     files,
     materials,
+    sourceAudio: node?.sourceAudio ?? null,
+    sourceIsAudio: node?.sourceIsAudio ?? false,
     transcribePartial: node?.transcribePartial ?? null,
   })
 
   // The rail is the steps only — `video.mp4` is the input, not a stage the runner walks — minus
   // those a materials-only lecture skips.
   const steps = files
-    ? visiblePipeline(driveEnabled, files).filter(
-        (p) => p.step && !skippedStage(p.file, files, materials),
+    ? visiblePipeline(driveEnabled, files, !!node?.sourceIsAudio).filter(
+        (p) => p.step && !skippedStage(p.file, files, materials, !!node?.sourceIsAudio),
       )
     : []
   const position = stepPosition(steps, entry.step)
@@ -373,7 +375,7 @@ export default function RunnerView() {
                       {(alsoRunning.length > 0 || assignmentRuns.length > 0) && (
                         <div className="pipeline-card runner-also">
                           {alsoRunning.map((entry) => {
-                            const stage = PIPELINE.find((p) => p.step === entry.step)
+                            const stage = stageOf(entry.step)
                             return (
                               <LectureRow
                                 key={`${entry.course}||${entry.lecture}||${entry.kind}`}

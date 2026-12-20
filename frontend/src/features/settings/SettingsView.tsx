@@ -98,8 +98,8 @@ const REMOVAL_WARNING: Record<RemoveWhat, Record<AutoRemoveAfter, MessageDescrip
     drive: msg`The video of every lecture already uploaded to Drive will be deleted from this computer. It cannot be recovered.`,
   },
   audio: {
-    pdf: msg`The video and audio of every lecture that already has a PDF will be deleted from this computer. They cannot be recovered.`,
-    drive: msg`The video and audio of every lecture already uploaded to Drive will be deleted from this computer. They cannot be recovered.`,
+    pdf: msg`The video and audio of every lecture that already has a PDF, including an original audio file, will be deleted from this computer. They cannot be recovered.`,
+    drive: msg`The video and audio of every lecture already uploaded to Drive, including an original audio file, will be deleted from this computer. They cannot be recovered.`,
   },
 }
 

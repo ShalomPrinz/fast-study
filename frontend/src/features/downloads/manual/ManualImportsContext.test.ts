@@ -83,8 +83,37 @@ describe('the import store', () => {
       { path: '/tmp/lecture.mp4', mode: 'move' },
       'lecture',
       expect.anything(),
+      'video',
     )
     expect(entry(key)).toMatchObject({ status: 'done', originalKept: true })
+  })
+
+  it('sends an audio to the audio route, reports the arrival, and never to the materials route', async () => {
+    bridge.current = { pathForFile: () => '/tmp/lecture.m4a' }
+    importVideo.mockResolvedValue({ originalKept: false })
+    const audio = { name: 'lecture.m4a', type: 'audio/mp4', size: 4 } as File
+    const key = startImport({ ...request, file: audio, mode: 'move' })
+    await settle()
+    expect(importVideo).toHaveBeenCalledWith(
+      'Algo',
+      'L1',
+      { path: '/tmp/lecture.m4a', mode: 'move' },
+      'lecture',
+      expect.anything(),
+      'audio',
+    )
+    expect(importMaterial).not.toHaveBeenCalled()
+    expect(reportVideoArrived).toHaveBeenCalledWith('Algo', 'L1', 'lecture')
+    expect(entry(key).status).toBe('done')
+  })
+
+  it('uploads an audio in a plain browser through the source upload, not as a material', async () => {
+    uploadVideoWithProgress.mockResolvedValue(undefined)
+    const audio = { name: 'lecture.mp3', type: 'audio/mpeg', size: 4 } as File
+    startImport({ ...request, file: audio })
+    await settle()
+    expect(uploadVideoWithProgress).toHaveBeenCalled()
+    expect(uploadMaterial).not.toHaveBeenCalled()
   })
 
   it('keeps the original-kept flag of a material moved by path', async () => {

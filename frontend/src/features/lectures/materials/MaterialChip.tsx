@@ -1,9 +1,15 @@
 import Tooltip from '@/shared/components/Tooltip'
+import { useState } from 'react'
 import { useLingui } from '@lingui/react/macro'
 import type { MaterialInfo, Kind } from '@/types'
 import Icon from '@/shared/components/Icon'
 import { toastFailure } from '@/shared/utils/failure'
-import { setMaterialAttach } from '@/services/database'
+import { moveMaterialToSource, setMaterialAttach } from '@/services/database'
+import ConfirmModal from '@/shared/components/ConfirmModal'
+import { isSourceMaterial } from '@/shared/utils/sources'
+import { needsReplaceConfirm, useAsSourceLocked } from './useAsSource'
+import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
+import { toast } from '@/services/toaster'
 import { canOpenWith, openLectureFile, openLectureFileWith } from '@/services/open'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
 import {
@@ -46,7 +52,7 @@ interface Props {
 }
 
 // One lecture material: its original name (opens it), the "send to Gemini" switch, "Open with…" on
-// Windows packaged, and delete. A material Summarize will not send reads muted.
+// Windows packaged, "Use as source" for audio and video, and delete. A material Summarize will not send reads muted.
 export default function MaterialChip({
   course,
   lecture,
@@ -61,6 +67,19 @@ export default function MaterialChip({
   const canSupport = supported !== null && materialSupported(material, supported)
   const attached = materialAttached(material, supported)
   const tooLarge = materialTooLarge(material, supported)
+
+  const { status } = useRunnerStatus()
+  const sourceLocked = inflight || useAsSourceLocked(status, course, lecture, kind)
+  const [confirmReplace, setConfirmReplace] = useState(false)
+  // Temporary migration UI (docs/MIGRATIONS.md "Source-type materials"): an old audio or video saved as a material.
+  async function useAsSource(replace: boolean) {
+    try {
+      await moveMaterialToSource(course, lecture, material.name, kind, replace)
+    } catch (e) {
+      if (!replace && needsReplaceConfirm(e)) setConfirmReplace(true)
+      else toastFailure(e)
+    }
+  }
 
   async function toggle(next: boolean) {
     try {
@@ -116,9 +135,20 @@ export default function MaterialChip({
           <span className="material-switch-track" />
         </label>
       </Tooltip>
-      {canOpenWith() && (
+      {(canOpenWith() || isSourceMaterial(material)) && (
         <OpenWithMenu
-          onOpenWith={() => openLectureFileWith(course, lecture, material.name, kind)}
+          onOpenWith={
+            canOpenWith()
+              ? () => openLectureFileWith(course, lecture, material.name, kind)
+              : undefined
+          }
+          onUseAsSource={isSourceMaterial(material) ? () => void useAsSource(false) : undefined}
+          sourceDisabled={sourceLocked}
+          sourceHint={
+            sourceLocked
+              ? t`Unavailable while this lecture is being processed or waiting in line`
+              : t`Makes this file the lecture's source, in place of its video or audio`
+          }
         />
       )}
       <Tooltip content={inflight ? runningHint : t`Delete ${name}`}>
@@ -131,6 +161,25 @@ export default function MaterialChip({
           <Icon icon="trash" />
         </button>
       </Tooltip>
+      {confirmReplace && (
+        <ConfirmModal
+          message={t`Replace the existing video or audio in "${lecture}"?`}
+          warning={t`Note: This deletes the lecture's current video or audio, transcript, summary and PDF. Materials are kept.`}
+          onConfirm={() => {
+            setConfirmReplace(false)
+            // A run may have started while the modal was open; replacing would wipe it mid-step.
+            if (useAsSourceLocked(status, course, lecture, kind)) {
+              toast(
+                'error',
+                t`Can't replace the video or audio while it's being processed or waiting in line`,
+              )
+              return
+            }
+            void useAsSource(true)
+          }}
+          onCancel={() => setConfirmReplace(false)}
+        />
+      )}
     </span>
   )
 }

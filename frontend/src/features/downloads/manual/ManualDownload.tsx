@@ -24,13 +24,14 @@ import {
   actionRoute,
   importBlocker,
   importsInto,
-  isMp4,
+  hasManySources,
   modeFor,
   offersMoveVideo,
   pathOf,
   type ImportAction,
   type ImportBlocker,
 } from './fileImport'
+import { isSourceFile } from '@/shared/utils/sources'
 import ManualFileSource, { useAddFiles } from './ManualFileSource'
 import ManualImportList from './ManualImportList'
 import ManualImportAnnouncer from './ManualImportAnnouncer'
@@ -167,7 +168,8 @@ function ManualForm() {
       ]
     : []
   const locked = source === 'link' && lockedFor(url)
-  const hasVideo = files.some(isMp4)
+  const hasSource = files.some(isSourceFile)
+  const manySources = hasManySources(files)
   // Each File's absolute path through the desktop bridge; '' in a plain browser.
   const pathFor = (f: File) => pathOf(f, runtimeBridge())
   // A plain browser has no paths, so the note never shows there.
@@ -184,27 +186,30 @@ function ManualForm() {
   const blockerFor = (action: ImportAction) =>
     importBlocker({
       hasFiles: files.length > 0,
+      manySources,
       course,
       name: lecture,
-      // Only a video replaces anything the pipeline is working on.
-      busy: hasVideo && importBusy,
+      // Only a video or audio source replaces anything the pipeline is working on.
+      busy: hasSource && importBusy,
       importing,
       route: actionRoute(action, files, pathFor),
     })
   const blockerText = (b: ImportBlocker | null) =>
     b === 'no-files'
       ? t`Choose a file first`
-      : b === 'no-course'
-        ? t`Choose a course first`
-        : b === 'no-name'
-          ? t`Enter a name first`
-          : b === 'busy'
-            ? t`Can't replace the video while it's being processed or waiting in line`
-            : b === 'importing'
-              ? t`An import into this lecture is already running`
-              : b === 'desktop-only'
-                ? t`Moving needs the desktop app`
-                : undefined
+      : b === 'many-sources'
+        ? t`Pick only one video or audio file`
+        : b === 'no-course'
+          ? t`Choose a course first`
+          : b === 'no-name'
+            ? t`Enter a name first`
+            : b === 'busy'
+              ? t`Can't replace the video or audio while it's being processed or waiting in line`
+              : b === 'importing'
+                ? t`An import into this lecture is already running`
+                : b === 'desktop-only'
+                  ? t`Moving needs the desktop app`
+                  : undefined
   const ready = !!url.trim() && !!course && !!lecture.trim() && !pending && !locked && !importing
   const downloadBlocker = !url.trim()
     ? t`Paste a video link first`
@@ -265,7 +270,9 @@ function ManualForm() {
       }
     }
     // The video starts last so its row is the newest, on top. Each entry holds its own File for Retry.
-    for (const file of [...files].sort((a, b) => Number(isMp4(a)) - Number(isMp4(b)))) {
+    for (const file of [...files].sort(
+      (a, b) => Number(isSourceFile(a)) - Number(isSourceFile(b)),
+    )) {
       startImport({ file, mode: modeFor(action, file), course, lecture: name, kind })
     }
     // Move spends what it moves; what Copy keeps stays chosen for another copy.
@@ -279,9 +286,9 @@ function ManualForm() {
   function onImport(action: ImportAction) {
     if (pending || blockerFor(action)) return
     const name = lecture.trim()
-    // A finished import counts as holding a video until the tree next refreshes; materials replace nothing.
+    // A finished import counts as holding a source until the tree next refreshes; materials replace nothing.
     const taken =
-      hasVideo &&
+      hasSource &&
       (overwritesVideo({ media: 'video' }, name, kind, courses, course) ||
         importsInto(imports, { course, lecture: name, kind }, 'done', treeAt.current))
     if (taken) {
@@ -459,6 +466,14 @@ function ManualForm() {
               </Trans>
             </p>
           )}
+          {manySources && (
+            <p className="manual-download-warning" data-testid="manual-many-sources">
+              <Trans>
+                You picked more than one video or audio file. A lecture has a single source, so pick
+                only one.
+              </Trans>
+            </p>
+          )}
           {fileReasons.map((r) => (
             <p key={r} className="manual-download-note manual-download-reason">
               {r}
@@ -480,8 +495,8 @@ function ManualForm() {
 
       {importConfirm && (
         <ConfirmModal
-          message={t`Replace the existing video in "${importConfirm.lecture}"?`}
-          warning={t`Note: This deletes the lecture's audio, transcript, summary and PDF. Materials are kept.`}
+          message={t`Replace the existing video or audio in "${importConfirm.lecture}"?`}
+          warning={t`Note: This deletes the lecture's current video or audio, transcript, summary and PDF. Materials are kept.`}
           onConfirm={() => {
             const { action, lecture: name } = importConfirm
             setImportConfirm(null)

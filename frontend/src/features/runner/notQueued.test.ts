@@ -30,6 +30,8 @@ function lecture(name: string, ...present: string[]): Lecture {
     removed: [],
     done: false,
     figuresPending: false,
+    sourceAudio: null,
+    sourceIsAudio: false,
   }
 }
 
@@ -66,6 +68,11 @@ describe('notQueued', () => {
     expect(notQueued(tree, [], [], false)).toEqual([
       { course: 'C1', lecture: 'L1', kind: 'lecture' },
     ])
+  })
+
+  it('keeps an audio-sourced lecture whose audio file was removed', () => {
+    const l = { ...lecture('L1', 'audio.mp3'), sourceIsAudio: true }
+    expect(notQueued([course('C1', [l])], [], [], false)).toHaveLength(1)
   })
 
   it('drops a lecture with no video and one already complete', () => {

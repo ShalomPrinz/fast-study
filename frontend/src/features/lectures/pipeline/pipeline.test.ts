@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { FileName, FileStatus } from '@/types'
-import { PIPELINE, stepPosition, visiblePipeline } from './pipeline'
+import { PIPELINE, STEP_FILE, STEP_SET, stageOf, stepPosition, visiblePipeline } from './pipeline'
 
 const FILES: FileName[] = [
   'video.mp4',
@@ -30,6 +30,24 @@ describe('visiblePipeline', () => {
 
   it('keeps the Drive stage with Drive off once the lecture was uploaded', () => {
     expect(visiblePipeline(false, files(['summary.pdf', 'drive_url.txt']))).toEqual(PIPELINE)
+  })
+})
+
+describe('visiblePipeline with an original audio', () => {
+  it('shows Prepare audio in place of Video and Extract audio, never both', () => {
+    const steps = visiblePipeline(true, files([]), true).map((s) => s.step ?? s.file)
+    expect(steps).toEqual(['prepare', 'transcribe', 'summarize', 'pdf', 'drive'])
+    expect(visiblePipeline(true, files([])).map((s) => s.step)).not.toContain('prepare')
+  })
+
+  it('gives prepare its own step in the lookups, filling the audio slot', () => {
+    expect(STEP_SET.has('prepare')).toBe(true)
+    expect(STEP_FILE.prepare).toBe('audio.mp3')
+    expect(stageOf('prepare')?.step).toBe('prepare')
+    expect(stepPosition(visiblePipeline(true, files([]), true), 'prepare')).toEqual({
+      number: 1,
+      count: 5,
+    })
   })
 })
 

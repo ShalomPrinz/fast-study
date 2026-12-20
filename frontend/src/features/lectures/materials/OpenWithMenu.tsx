@@ -6,9 +6,19 @@ import { isOutsidePress } from '@/shared/utils/tooltip'
 import { shouldOpenUp } from './openWithPlacement'
 import './OpenWithMenu.css'
 
-// A file row's overflow menu holding "Open with…" alone; the caller renders it only where
-// `canOpenWith()` is true (Windows packaged).
-export default function OpenWithMenu({ onOpenWith }: { onOpenWith: () => void }) {
+// A file row's overflow menu: "Open with…" (the caller passes it only where `canOpenWith()` is true,
+// Windows packaged) and, for an audio or video material, "Use as source" (`sourceHint` says why it is disabled).
+export default function OpenWithMenu({
+  onOpenWith,
+  onUseAsSource,
+  sourceDisabled = false,
+  sourceHint,
+}: {
+  onOpenWith?: () => void
+  onUseAsSource?: () => void
+  sourceDisabled?: boolean
+  sourceHint?: string
+}) {
   const { t } = useLingui()
   const [open, setOpen] = useState(false)
   const [up, setUp] = useState(false)
@@ -59,16 +69,33 @@ export default function OpenWithMenu({ onOpenWith }: { onOpenWith: () => void })
       </Tooltip>
       {open && (
         <div className={`open-with-menu-list${up ? ' open-up' : ''}`} role="menu" ref={listRef}>
-          <button
-            className="open-with-menu-item"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false)
-              onOpenWith()
-            }}
-          >
-            {t`Open with…`}
-          </button>
+          {onOpenWith && (
+            <button
+              className="open-with-menu-item"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
+                onOpenWith()
+              }}
+            >
+              {t`Open with…`}
+            </button>
+          )}
+          {onUseAsSource && (
+            <Tooltip content={sourceHint}>
+              <button
+                className="open-with-menu-item"
+                role="menuitem"
+                disabled={sourceDisabled}
+                onClick={() => {
+                  setOpen(false)
+                  onUseAsSource()
+                }}
+              >
+                {t`Use as source`}
+              </button>
+            </Tooltip>
+          )}
         </div>
       )}
     </span>

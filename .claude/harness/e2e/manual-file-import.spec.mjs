@@ -1,5 +1,5 @@
 // Downloads → Manual → "File from computer" in a plain browser: one .mp4 plus material files are Copied
-// by upload (Move needs the desktop app); a second .mp4 or an unsupported type is refused with a toast.
+// by upload (Move needs the desktop app); an unsupported type is refused with a toast; a second video warns and disables Copy/Move.
 import fs from 'node:fs';
 import os from 'node:os';
 import { call, DATABASE, lectureFile, saveSettings } from '../lib/api.mjs';
@@ -52,7 +52,7 @@ test('a chosen .mp4 is copied by upload; Move is off without the desktop app', a
   expect(Buffer.from(await response.arrayBuffer()).equals(fs.readFileSync(VIDEO))).toBe(true);
 });
 
-test('an unsupported type and a second .mp4 are refused; a pdf is taken as a material', async ({
+test('an unsupported type is refused; a second .mp4 warns and disables import until one is removed', async ({
   page,
 }) => {
   const zone = page.locator('.manual-download');
@@ -65,7 +65,9 @@ test('an unsupported type and a second .mp4 are refused; a pdf is taken as a mat
     page.locator('.Toastify__toast--error', { hasText: "This file type isn't supported: odd.xyz" }),
   ).toBeVisible();
   await expect(page.locator('.manual-download-file')).toHaveCount(0);
-  await expect(page.getByText('Drop the lecture video and its material files here')).toBeVisible();
+  await expect(
+    page.getByText('Drop the lecture video or audio and its material files here'),
+  ).toBeVisible();
 
   await dropFile(zone, `${harness.fixtures}/handout.pdf`, 'application/pdf');
   await expect(page.locator('.manual-download-file-name')).toHaveText('handout.pdf');
@@ -76,15 +78,19 @@ test('an unsupported type and a second .mp4 are refused; a pdf is taken as a mat
   const second = `${os.tmpdir()}/second.mp4`;
   fs.copyFileSync(VIDEO, second);
   await dropFile(zone, second, 'video/mp4');
+  await expect(page.locator('.manual-download-file')).toHaveCount(3);
+  await expect(page.getByTestId('manual-many-sources')).toBeVisible();
+  const copy = page.getByRole('button', { name: 'Copy', exact: true });
+  await expect(copy).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Move', exact: true })).toBeDisabled();
+  await copy.hover({ force: true });
   await expect(
-    page.locator('.Toastify__toast--error', {
-      hasText: 'Only one .mp4 video can be added at a time',
-    }),
+    page.getByRole('tooltip').filter({ hasText: 'Pick only one video or audio file' }),
   ).toBeVisible();
-  await expect(page.locator('.manual-download-file')).toHaveCount(2);
 
-  await page.getByRole('button', { name: 'Remove handout.pdf' }).click();
-  await expect(page.locator('.manual-download-file-name')).toHaveText('video.mp4');
+  await page.getByRole('button', { name: 'Remove second.mp4' }).click();
+  await expect(page.getByTestId('manual-many-sources')).toHaveCount(0);
+  await expect(page.locator('.manual-download-file-name')).toHaveText(['handout.pdf', 'video.mp4']);
 });
 
 test('one .mp4 and one pdf are copied together into the lecture', async ({ page }) => {

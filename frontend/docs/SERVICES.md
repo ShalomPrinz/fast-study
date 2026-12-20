@@ -55,9 +55,9 @@ comes from the tree rather than the fixed `FileName` set. `uploadVideo` announce
 backend (`reportVideoArrived`) itself, because auto-run is backend policy and a caller that only stored
 the bytes would lose it; a failed report is logged, never rethrown, since the bytes are stored.
 `deleteMaterial` sends its own `tree` notify after the delete, since a raw file delete broadcasts nothing; a failed notify is swallowed.
-`importVideo` copies or moves a local .mp4 by absolute path (`POST …/video/import`), resolving on the NDJSON
+`importVideo` copies or moves a local video, or with `source` `audio` an original audio, by absolute path (`POST …/video|audio/import`), resolving on the NDJSON
 stream's final line with `{originalKept}` and reporting progress from the lines before it (`shared/utils/videoImportStream.ts`);
-`uploadVideoWithProgress` is `uploadVideo` over XHR, since `fetch` has no upload progress, mapping errors as the client does.
+`uploadVideoWithProgress` is `uploadVideo` over XHR (an audio file goes to `…/audio` after its `…/audio/check?ext=`), since `fetch` has no upload progress, mapping errors as the client does.
 Neither reports the arrival: the import store does.
 
 `uploadVideoWithProgress` awaits `GET …/video/check` first, so a refused target (locked lecture, bad target) rejects with the coded error before any byte is sent; the PUT checks locks only after reading the body.

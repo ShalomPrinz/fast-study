@@ -37,6 +37,16 @@ class TestRunStep:
         }
         run.assert_not_called()
 
+    def test_prepare_without_original_audio_points_at_prepare(self):
+        with patch.object(backend_main.runner, "try_run_step") as run:
+            response = client.post("/courses/C/lectures/L/run/prepare")
+        assert response.status_code == 409
+        body = response.json()
+        assert body["code"] == "missing_prerequisite"
+        assert body["params"] == {"file": "source_audio", "step": "prepare"}
+        assert "audio file" in body["error"]
+        run.assert_not_called()
+
     def test_summarize_is_accepted_for_a_materials_only_lecture(self):
         with (
             patch.object(

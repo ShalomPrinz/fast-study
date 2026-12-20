@@ -31,10 +31,10 @@ export interface ResolvedFailure {
 // The messages are written as raw ICU so the params bind at resolve time, not at module load.
 const MESSAGES: Record<string, MessageDescriptor> = {
   // Shared across services
-  // `download` is the one prerequisite no pipeline step produces: the video comes from a download.
+  // `download` and `prepare` need a file no pipeline step produces: the video comes from a download, the audio from an upload.
   missing_prerequisite: msg({
     message:
-      '{step, select, download {This step needs {file}, which is not there yet. Download the lecture video first.} other {This step needs {file}, which is not there yet. Run the step before it first.}}',
+      '{step, select, download {This step needs {file}, which is not there yet. Download the lecture video first.} prepare {This step needs {file}, which is not there yet. Add the lecture audio file first.} other {This step needs {file}, which is not there yet. Run the step before it first.}}',
   }),
   course_not_found: msg({ message: 'The course "{course}" was not found.' }),
   lecture_not_found: msg({
@@ -337,6 +337,9 @@ const MESSAGES: Record<string, MessageDescriptor> = {
   }),
   playlist_list_failed: msg({ message: 'Could not list the playlist.' }),
   playlist_empty: msg({ message: 'That playlist has no entries.' }),
+  // The original audio's own text (ffmpeg's) rides in `detail`.
+  prepare_audio_failed: msg({ message: 'Could not prepare the audio for transcription.' }),
+  source_has_no_audio: msg({ message: "The lecture's source has no audio track." }),
   videostream_no_mp4: msg({ message: "This lecture's video isn't a downloadable MP4 file." }),
   biu_video_missing: msg({
     message: "This lecture's video is no longer available in BIU's video store.",
@@ -347,6 +350,7 @@ const MESSAGES: Record<string, MessageDescriptor> = {
   }),
   import_source_not_a_file: msg({ message: '\u201c{file}\u201d is not a file.' }),
   import_source_not_mp4: msg({ message: '\u201c{file}\u201d is not an .mp4 file.' }),
+  import_source_not_audio: msg({ message: '\u201c{file}\u201d is not a supported audio file.' }),
   import_source_is_link: msg({
     message: '“{file}” is a link, so it can’t be moved. Use Copy instead.',
   }),
@@ -360,6 +364,13 @@ const MESSAGES: Record<string, MessageDescriptor> = {
   }),
   // The OS's own error text rides in `detail`.
   video_import_failed: msg({ message: "Couldn't import \u201c{file}\u201d." }),
+  audio_import_failed: msg({ message: "Couldn't import the audio file." }),
+  audio_type_unsupported: msg({ message: ".{ext} audio files aren't supported." }),
+  // Moving a material into the source slot (temporary migration, docs/MIGRATIONS.md); `file` is the existing source's name.
+  source_exists: msg({ message: 'This lecture already has a source: {file}.' }),
+  material_not_a_source: msg({
+    message: "\u201c{file}\u201d can't be a source: .{ext} isn't a video or audio type.",
+  }),
   // Importing a local material file into a lecture; `ext` is the refused extension, `detail` the OS's text.
   material_type_unsupported: msg({
     message: "\u201c{file}\u201d can't be added: .{ext} files aren't supported as materials.",

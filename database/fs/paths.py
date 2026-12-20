@@ -6,6 +6,8 @@ import stat
 import sys
 from pathlib import Path
 
+from materials import SOURCE_AUDIO_EXTS
+
 RECITATIONS_DIR = "Recitations"
 # Course-level dir of assignment folders (a third node kind, outside lecture_dir); reserved as a lecture name.
 ASSIGNMENTS_DIR = "Assignments"
@@ -42,6 +44,46 @@ SOURCE_URL_MARKER = ".source_url"
 SKIPPED_MARKER = ".skipped.json"
 # Lecture-dir JSON {"source": ref}: the discovery ref the current video came from; a removed video keeps it.
 VIDEO_SOURCE_MARKER = ".video_source.json"
+# Lecture-dir JSON {"source": ref}: the discovery ref the current original audio came from; same life as VIDEO_SOURCE_MARKER.
+AUDIO_SOURCE_MARKER = ".audio_source.json"
+# Stem of the uploaded original audio (source_audio.<ext>, its own format); never `audio`, which is the backend's prepared audio.mp3.
+SOURCE_AUDIO_STEM = "source_audio"
+
+
+def source_audio_name(ext: str) -> str:
+    """Build the original-audio filename for an ext (dot optional, any case)."""
+
+    return f"{SOURCE_AUDIO_STEM}.{ext.lower().lstrip('.')}"
+
+
+def is_source_audio_name(name: str) -> bool:
+    """Tell whether a bare filename is exactly source_audio.<supported ext> (audio.mp3 is not)."""
+
+    stem, dot, ext = name.partition(".")
+    return bool(dot) and stem == SOURCE_AUDIO_STEM and ext in SOURCE_AUDIO_EXTS
+
+
+def source_audio_files(d: Path) -> list[Path]:
+    """List the lecture's original-audio files (at most one in practice), sorted by name."""
+
+    if not d.is_dir():
+        return []
+    return sorted(
+        p for p in d.iterdir() if is_source_audio_name(p.name) and p.is_file()
+    )
+
+
+def find_source_audio(d: Path) -> Path | None:
+    """Return the lecture's original-audio file, or None."""
+
+    files = source_audio_files(d)
+    return files[0] if files else None
+
+
+def is_removable(name: str) -> bool:
+    """Tell whether the remove route may delete this name: video.mp4, audio.mp3 or the original audio."""
+
+    return name in REMOVABLE_FILES or is_source_audio_name(name)
 
 
 def new_video_tmp(d: Path) -> Path:
@@ -74,7 +116,7 @@ PREDEFINED_FILES = (
 # Lecture-dir subfolder of summary figures (fig<N>.<ext>) the summary links by relative path; a derived artifact.
 FIGURES_DIR = "figures"
 
-# The only files the remove route will delete; when to remove them is the backend's policy.
+# The only files the remove route will delete (plus source_audio.<ext>, see is_removable); when to remove them is the backend's policy.
 REMOVABLE_FILES = ("video.mp4", "audio.mp3")
 
 # Materials of any extension are a numbered family, not a predefined name: material.pdf, material.2.pptx, …
@@ -142,6 +184,12 @@ class NameReserved(CodedError):
     """Raised when a lecture/recitation create or rename targets a folder name the layout reserves."""
 
     code = "name_reserved"
+
+
+class SourceExists(CodedError):
+    """Raised when a material would replace an existing lecture source and the caller did not confirm."""
+
+    code = "source_exists"
 
 
 class LectureNotFound(CodedError):

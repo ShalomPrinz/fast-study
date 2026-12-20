@@ -140,7 +140,7 @@ since a rename moves the containing directory. None of them may ever become a tr
 | `.source_url`            | course dir  | the auto-downloader's lecture-site URL for the course     |
 | `.skipped.json`          | course dir  | `{"refs": [...]}`: discovery refs the user or the downloader skipped; one set per course, recitations included; removed once empty |
 | `.video_source.json`     | lecture dir | `{"source": ref}`: the discovery ref of the current video (`?source=` on `PUT …/video`); a removed video keeps it, a rename moves it, every fresh upload drops the old ref in the wipe and writes the new one best-effort, so a failed write leaves none, never a stale one |
-| `.video.<random>.tmp` | lecture dir (`DATA_ROOT` itself while a `PUT …/video` body streams, so a course rename cannot strand it) | a video being placed by `PUT …/video` or `POST …/video/import` (unique per placement, so concurrent ones never share a file), renamed to `video.mp4` after the wipe; deleted on failure or cancel, never a tree row; a stray one directly in `DATA_ROOT` older than the startup cutoff is swept at database startup (never one in a lecture dir); the one exception is a moved source that could not be put back, which stays as the user's only copy; no import or wipe deletes it, only deleting the lecture does |
+| `.video.<random>.tmp` | lecture dir (`DATA_ROOT` itself while a `PUT …/video` or `PUT …/audio` body streams, so a course rename cannot strand it) | a source being placed by `PUT …/video`, `PUT …/audio` or their `…/import` (video or original audio) (unique per placement, so concurrent ones never share a file), renamed to `video.mp4` or `source_audio.<ext>` after the wipe; deleted on failure or cancel, never a tree row; a stray one directly in `DATA_ROOT` older than the startup cutoff is swept at database startup (never one in a lecture dir); the one exception is a moved source that could not be put back, which stays as the user's only copy; no import or wipe deletes it, only deleting the lecture does |
 | `.upload.<random>.tmp` | lecture or recitation dir | the staging file `PUT …/files/{name}` streams its body into, then `os.replace`s over the target (unique per request); removed on failure, never a tree row; a straggler older than the startup cutoff is swept at database startup by `crud.purge_stale_temps` |
 | `.done`                  | lecture or assignment dir | empty marker; the user studied it — a fresh video upload or an assignment file upload keeps it |
 | `.materials.json`        | lecture dir | `{material name: {source?, filename?, attach?}}` per-material meta |
@@ -156,16 +156,20 @@ since a rename moves the containing directory. None of them may ever become a tr
 Deleting `summary.pdf` drops both of its render markers — each describes that one build and can never outlive it.
 `.summary_materials.json` follows `summary.md` the same way: deleting `summary.md` or a new `video.mp4` removes it; editing or reverting the summary text keeps it, and a fresh (re-summarize) write drops it until the backend records the new run.
 
+## Original audio
+
+A locally uploaded audio file is a lecture source, a peer of `video.mp4`: it is kept in its own format as `source_audio.<ext>` (`ext` one of `lib/materials`' source-audio list), at most one per lecture. The stem `source_audio` is what tells it from the backend's prepared `audio.mp3`, so an uploaded `.mp3` never collides with, or is read as, `audio.mp3`. It is outside `PREDEFINED_FILES` (no `files` entry, no listing) and surfaces as the tree's `sourceAudio`. Video and audio are equal sources: a fresh one of either kind removes the other and does the full wipe below (derived files, `.video_source.json`, `.audio_source.json`, figures; materials and `.done` stay), so a prepared `audio.mp3` always goes. `.audio_source.json` (`{"ext": ext, "source"?: ref}`) is written by every placement of an original audio (upload, import, material move; `source` from `?source=` on `PUT …/audio`) and says the lecture's source is an audio even after `source_audio.<ext>` and `audio.mp3` are removed: kept by a removal, dropped by every fresh source. Audio and video files saved as materials by older versions can be moved into the slot, see `docs/MIGRATIONS.md` in the repo root.
+
 ## Removed intermediates
 
-`REMOVABLE_FILES` (`video.mp4`, `audio.mp3`) are the only files `POST /…/removed` will delete; when to
+`REMOVABLE_FILES` (`video.mp4`, `audio.mp3`) plus `source_audio.<ext>` are the only files `POST /…/removed` will delete; when to
 call it is the backend's policy, not checked here. Summaries, the pdf, `drive_url.txt`, `transcript.txt` (search reads it) and materials never are.
 
 Nothing records a removal: the tree derives it from the files, so a file the user deleted by hand reads
 exactly like one the app removed. Because `transcript.txt` is never removed, a later artifact proves an
 absent intermediate once existed:
 
-- `video.mp4` is removed iff it is absent and `audio.mp3` or `transcript.txt` exists.
+- `video.mp4` is removed iff it is absent, no `source_audio.<ext>` exists, and `audio.mp3` or `transcript.txt` exists (an audio-source lecture never had a video). The layout cannot tell a removed original audio from a removed video, so a removed `source_audio.<ext>` with derived output also reads as `video.mp4` removed (the lecture is not re-queued).
 - `audio.mp3` is removed iff it is absent and `transcript.txt` exists.
 
 A materials-only lecture has neither, so it reports nothing removed.
@@ -182,7 +186,7 @@ Each lecture entry carries `files` (every predefined name → `{exists, size, mt
 `materials` (index-ordered `{name, size, mtime}` plus `source`, `filename` and `attach` when set, always present and `[]` when none — presence
 in the list *is* existence, so entries carry no `exists`), `transcribePartial`, and `removed` (the
 names derived above, in `REMOVABLE_FILES` order; always present, `[]` when none), `summaryMaterials` (`string[]` from `.summary_materials.json`, `null` when absent or unreadable), `done` (`.done`
-exists; always present, `false` when absent), `figuresPending` (`.figures_pending` exists; always present, `false` when absent) and `videoSource` (the ref from `.video_source.json`; omitted when absent, and kept while `files["video.mp4"].exists` is false). Three fields are inlined onto file entries rather than exposed as separate
+exists; always present, `false` when absent), `figuresPending` (`.figures_pending` exists; always present, `false` when absent) `videoSource` (the ref from `.video_source.json`; omitted when absent, and kept while `files["video.mp4"].exists` is false), `sourceAudio` (`{name, ext, size, mtime}` of the original audio; always present, `null` when absent), `sourceIsAudio` (boolean, always present: an original audio is on disk or `.audio_source.json` exists; `removed` never lists `video.mp4` when true) and `audioSource` (the ref from `.audio_source.json`; omitted when absent or ref-less, kept after the audio is removed). Three fields are inlined onto file entries rather than exposed as separate
 endpoints, because the frontend needs them on every render of the tree:
 
 - `drive_url.txt` → `url` on its own entry.

@@ -9,7 +9,7 @@ half is in `py/` and JS half in `js/`, sharing one `CLAUDE.md` at the package ro
 | [`tools/`](tools/CLAUDE.md)     | External-binary resolution (`FASTSTUDY_BIN_DIR`) and the boot-time version probe. | py: `backend/` · js: both `downloader/`                |
 | [`logging/`](logging/CLAUDE.md) | `setup_logging()` — the stderr `[api] POST /path → 200` access log. Python only.  | `backend/`, `database/`                                |
 | [`sentry/`](sentry/CLAUDE.md)   | Sentry policy, no SDK: the reports on/off transport gate, the scrubber, tags, init options.            | py: `backend/`, `database/` · js: both `downloader/`, `electron/`, `frontend/` |
-| [`materials/`](materials/CLAUDE.md) | The lecture-material file types (extension → mime), one JSON both halves read. | py: `backend/`, `database/` · js: both `downloader/` (`server`, `auto`); the extension keeps a drift-tested copy |
+| [`materials/`](materials/CLAUDE.md) | The lecture-material file types and the lecture-source (video/audio) extensions, one JSON each, read by both halves; the JS `sources` export is browser-safe. | py: `backend/`, `database/` · js: both `downloader/` (`server`, `auto`); the extension keeps a drift-tested copy |
 
 ## Admission rule
 

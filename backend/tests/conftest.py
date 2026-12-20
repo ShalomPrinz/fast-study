@@ -48,6 +48,18 @@ def no_figures(monkeypatch):
     return mock
 
 
+# No original audio unless a test says so; the pipeline probes for one wherever it reads a source.
+@pytest.fixture(autouse=True)
+def no_source_audio(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from services import db_client
+
+    mock = MagicMock(return_value=None)
+    monkeypatch.setattr(db_client, "get_source_audio", mock)
+    return mock
+
+
 # An unpatched db_client call would otherwise block on a real connect (minutes where the port is dropped).
 @pytest.fixture(autouse=True)
 def no_real_db_calls(monkeypatch):
