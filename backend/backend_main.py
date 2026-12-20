@@ -152,11 +152,11 @@ def materials_supported():
     return {"extensions": supported_extensions()}
 
 
-# Per step: the file it reads, the step that produces it, and that step's display label. The id
-# is what the wire carries; the label exists only for the English prose.
+# Per step: the file it reads, the step that produces it, and the English prose for the fix (a step
+# label, or for `prepare` the action phrase). The id is what the wire carries.
 _STEP_CONFIG: dict[str, tuple[str, str, str]] = {
     "audio": ("video.mp4", "download", "Download"),
-    "prepare": ("source_audio", "download", "Download"),
+    "prepare": ("source_audio", "prepare", "add the lecture's audio file"),
     "transcribe": ("audio.mp3", "audio", "Extract Audio"),
     "summarize": ("transcript.txt", "transcribe", "Transcribe"),
     "pdf": ("summary.md", "summarize", "Summarize"),
@@ -238,9 +238,10 @@ async def run_step(
             runner.db_client.file_exists, course, lecture, kind, required_file
         )
     if not ready:
+        action = prev_label if step == "prepare" else f"run {prev_label}"
         return _error(
             failure(
-                f"{required_file} is required — run {prev_label} first",
+                f"{required_file} is required — {action} first",
                 "missing_prerequisite",
                 file=required_file,
                 step=prev_step,

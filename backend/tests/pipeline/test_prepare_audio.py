@@ -183,7 +183,7 @@ class TestExecPrepare:
     def test_missing_original_is_a_missing_prerequisite(self):
         r = runner._exec_prepare("C1", "L1", "lecture")
         assert r["code"] == "missing_prerequisite"
-        assert r["params"] == {"file": "source_audio", "step": "download"}
+        assert r["params"] == {"file": "source_audio", "step": "prepare"}
 
     def test_encodes_the_original_in_place_and_uploads_audio_mp3(self, tmp_path):
         src = tmp_path / "source_audio.mp3"

@@ -561,7 +561,9 @@ def _exec_prepare(course: str, lecture: str, kind: str) -> dict:
         source = db_client.get_source_audio(course, lecture, kind)
         if source is None:
             return _missing_prerequisite(
-                "the original audio is required", "source_audio", "download"
+                "source_audio is required — add the lecture's audio file first",
+                "source_audio",
+                "prepare",
             )
         # Read in place like the video: a long recording is never copied through RAM.
         path = source["path"]
