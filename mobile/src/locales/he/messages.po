@@ -218,7 +218,7 @@ msgstr "לא נשלח: סרטון אחד להרצאה"
 
 #: src/screens/PairScreen.tsx:77
 msgid "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
-msgstr "במחשב, פתח את FastStudy ← הגדרות ← טלפונים ← צימוד טלפון, ואז סרוק את הקוד."
+msgstr "במחשב, פתח את FastStudy ← הגדרות ← טלפונים ← חיבור טלפון, ואז סרוק את הקוד."
 
 #: src/screens/OfflineScreen.tsx:12
 msgid "Open FastStudy on your computer"
@@ -230,23 +230,23 @@ msgstr "פתיחת ה-PDF ב-Drive"
 
 #: src/screens/OfflineScreen.tsx:24
 msgid "Pair again"
-msgstr "צימוד מחדש"
+msgstr "חיבור מחדש"
 
 #: src/screens/PairScreen.tsx:74
 msgid "Pair this phone"
-msgstr "צימוד הטלפון"
+msgstr "חיבור הטלפון"
 
 #: src/screens/PairScreen.tsx:60
 msgid "Pairing failed. Try again."
-msgstr "הצימוד נכשל. נסה שוב."
+msgstr "החיבור נכשל. נסה שוב."
 
 #: src/screens/PairScreen.tsx:86
 msgid "Pairing is in progress"
-msgstr "הצימוד מתבצע"
+msgstr "החיבור מתבצע"
 
 #: src/screens/PairScreen.tsx:88
 msgid "Pairing…"
-msgstr "מתבצע צימוד…"
+msgstr "מתחברים…"
 
 #: src/screens/ShareScreen.tsx:185
 msgid "Pick a course"
@@ -279,7 +279,7 @@ msgstr "התקדמות ההרצה"
 
 #: src/screens/PairScreen.tsx:88
 msgid "Scan pairing code"
-msgstr "סריקת קוד צימוד"
+msgstr "סריקת קוד חיבור"
 
 #: src/screens/ShareScreen.tsx:159
 #: src/screens/StatusScreen.tsx:214
@@ -325,7 +325,7 @@ msgstr "המחשב ישמור את הסרטון, ויעבד אותו אם עיב
 
 #: src/screens/PairScreen.tsx:70
 msgid "The computer's security key changed. Pair again."
-msgstr "מפתח האבטחה של המחשב השתנה. צמד את הטלפון מחדש."
+msgstr "מפתח האבטחה של המחשב השתנה. חבר את הטלפון מחדש."
 
 #: src/screens/statusRows.ts:11
 msgid "The course is gone from the computer."
@@ -337,7 +337,7 @@ msgstr "ההורדה לא התחילה. נסה שוב."
 
 #: src/screens/PairScreen.tsx:56
 msgid "The pairing code was not accepted. Open a new pairing code on the computer and scan it again."
-msgstr "קוד הצימוד לא התקבל. פתח קוד צימוד חדש במחשב וסרוק אותו שוב."
+msgstr "קוד החיבור לא התקבל. פתח קוד חיבור חדש במחשב וסרוק אותו שוב."
 
 #: src/screens/OfflineScreen.tsx:15
 msgid "The phone and the computer need to be on the same Wi-Fi."
@@ -349,7 +349,7 @@ msgstr "ההעלאה לא הסתיימה. שלח את הקבצים שוב."
 
 #: src/screens/PairScreen.tsx:50
 msgid "This is not a FastStudy pairing code."
-msgstr "זה לא קוד צימוד של FastStudy."
+msgstr "זה לא קוד חיבור של FastStudy."
 
 #: src/screens/shareForm.ts:14
 msgid "This link doesn't open. Check it and share it again."
@@ -377,11 +377,11 @@ msgstr "זה כבר קיים. הקבצים יתווספו אליו."
 
 #: src/screens/PairScreen.tsx:54
 msgid "This pairing code expired or was already used. Open a new pairing code on the computer."
-msgstr "תוקף קוד הצימוד הזה פג, או שכבר השתמשו בו. פתח קוד צימוד חדש במחשב."
+msgstr "תוקף קוד החיבור הזה פג, או שכבר השתמשו בו. פתח קוד חיבור חדש במחשב."
 
 #: src/screens/PairScreen.tsx:69
 msgid "This phone was removed on the computer. Pair it again."
-msgstr "הטלפון הזה הוסר במחשב. צמד אותו מחדש."
+msgstr "הגישה של הטלפון הזה בוטלה במחשב. חבר אותו מחדש."
 
 #: src/screens/stepLabels.ts:7
 msgid "Transcribing"
@@ -397,11 +397,11 @@ msgstr "לנסות שוב"
 #: src/screens/TopBar.tsx:34
 #: src/screens/TopBar.tsx:47
 msgid "Unpair"
-msgstr "ביטול צימוד"
+msgstr "ביטול גישה"
 
 #: src/screens/TopBar.tsx:41
 msgid "Unpair this phone? To connect again you will need to scan a new pairing code."
-msgstr "לבטל את הצימוד של הטלפון? כדי להתחבר שוב תצטרך לסרוק קוד צימוד חדש."
+msgstr "לבטל את הגישה של הטלפון? כדי להתחבר שוב תצטרך לסרוק קוד חיבור חדש."
 
 #: src/screens/ShareScreen.tsx:308
 msgid "Upload"
