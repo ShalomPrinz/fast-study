@@ -171,7 +171,7 @@ function Online({
   return (
     <>
       {reconnecting && (
-        <p className="banner" role="status">
+        <p className="banner banner--reconnecting" role="status">
           <Trans>Reconnecting to your computer…</Trans>
         </p>
       )}

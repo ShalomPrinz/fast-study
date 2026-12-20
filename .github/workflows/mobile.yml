@@ -1,8 +1,9 @@
 name: mobile
 
-# Builds the companion app's APK; its tests run in test.yml. Signed with the repo's release key when
-# its secrets are there (so each APK installs over the last), else debug-signed with a warning. The
-# desktop release calls this with its version and bundles the `mobile-apk` artifact.
+# Builds the companion app's APK, and on a PR smokes its screens on an emulator; unit tests run in
+# test.yml. Signed with the repo's release key when its secrets are there (so each APK installs over
+# the last), else debug-signed with a warning. The desktop release calls this with its version and
+# bundles the `mobile-apk` artifact.
 on:
   pull_request:
     paths:
@@ -144,3 +145,70 @@ jobs:
           name: mobile-apk
           path: FastStudy-Companion.apk
           if-no-files-found: error
+
+  # The emulator smoke (mobile/docs/SMOKE.md), on PRs only. It builds its own debug APK: `build`'s may
+  # be release-signed, and only a debuggable app opens its WebView to DevTools, which the smoke drives.
+  smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # The emulator needs hardware acceleration, which the runner's KVM gives once the device is open.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the web bundle
+        run: npm run build
+
+      - name: Sync the Android project
+        run: npx cap sync android
+
+      - name: Build the debug APK
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      # API 35 for per-app languages (`cmd locale`) and a WebView recent enough for pdf.js.
+      - name: Run the smoke on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SMOKE_SCREENS: ${{ github.workspace }}/mobile-screens
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: mobile
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            npm run smoke
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: mobile-screens
+          path: mobile-screens
+          if-no-files-found: warn

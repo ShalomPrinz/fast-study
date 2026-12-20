@@ -62,7 +62,7 @@ export default function PairScreen({ notice, onPaired }: Props) {
   }
 
   return (
-    <section className="screen">
+    <section className="screen screen--pair">
       {notice && (
         <p className="notice notice--danger" role="alert">
           {notice === 'revoked'

@@ -7,7 +7,7 @@ interface Props {
 
 export default function OfflineScreen({ onRetry, onPairAgain }: Props) {
   return (
-    <section className="screen">
+    <section className="screen screen--offline">
       <h2 className="screen__title">
         <Trans>Open FastStudy on your computer</Trans>
       </h2>

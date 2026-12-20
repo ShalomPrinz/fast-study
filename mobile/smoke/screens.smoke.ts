@@ -1,0 +1,120 @@
+// Each screen of the installed debug APK opens and shows its content, in Hebrew and in English,
+// against the fake gateway; a screenshot of each lands in SMOKE_SCREENS. Flows stay in unit tests.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { join } from 'node:path'
+import { attach, launch, resetApp, screenshot, shareFile, shareText, type Page } from './device'
+import { startSmokeGateway, type SmokeGateway } from './fakeServer'
+
+// The emulator's alias for the host, where the fake listens.
+const HOST = '10.0.2.2'
+const SHOTS = process.env.SMOKE_SCREENS ?? join(process.cwd(), 'smoke-screens')
+
+let gateway: SmokeGateway
+beforeAll(async () => {
+  gateway = await startSmokeGateway()
+})
+afterAll(async () => {
+  await gateway?.close()
+})
+
+const count = (selector: string) => `document.querySelectorAll(${JSON.stringify(selector)}).length`
+const click = (selector: string) =>
+  `(document.querySelector(${JSON.stringify(selector)}).click(), true)`
+
+describe.sequential.each([
+  { locale: 'he', tag: 'he-IL' },
+  { locale: 'en', tag: 'en-US' },
+])('$locale', ({ locale, tag }) => {
+  let page: Page
+  const shot = (name: string) => screenshot(SHOTS, `${locale}-${name}`)
+
+  beforeAll(async () => {
+    gateway.reset()
+    await resetApp(tag)
+    await launch()
+    page = await attach()
+  })
+  afterAll(() => page?.close())
+
+  it('opens on the Pair screen in the app language', async () => {
+    await page.waitFor(count('.screen--pair'))
+    expect(await page.eval('document.documentElement.lang')).toBe(locale)
+    expect(await page.eval('document.documentElement.dir')).toBe(locale === 'he' ? 'rtl' : 'ltr')
+    await shot('1-pair')
+  })
+
+  it('pairs with a scanned code and shows Status', async () => {
+    // The camera is out of reach, so the scanner's answer is the pairing QR's text.
+    await page.eval(`(() => {
+      const cap = window.Capacitor
+      const native = cap.nativePromise.bind(cap)
+      cap.nativePromise = (plugin, method, options) =>
+        plugin === 'Companion' && method === 'scanQr'
+          ? Promise.resolve({ value: ${JSON.stringify(gateway.qr(HOST))} })
+          : native(plugin, method, options)
+      return true
+    })()`)
+    await page.eval(click('.screen--pair .button--primary'))
+    await page.waitFor(count('.status-online'))
+    // The run's in-flight lecture and the desktop's running download, with the run's progress.
+    await page.waitFor(`${count('.job')} >= 2 && ${count('.progress [role=progressbar]')} === 1`)
+    expect(gateway.served).toContain('POST /pair')
+    await shot('2-status')
+  })
+
+  it('lists the courses and their lectures', async () => {
+    await page.eval(click('.tabs__tab:nth-child(2)'))
+    await page.waitFor(`${count('details.course')} === 2`)
+    await page.eval(
+      `(document.querySelectorAll('details.course').forEach((d) => (d.open = true)), true)`,
+    )
+    expect(await page.eval(count('.lecture'))).toBe(6)
+    await shot('3-lectures')
+  })
+
+  it('opens a summary as its PDF', async () => {
+    await page.eval(click('.lecture:not(:disabled)'))
+    await page.waitFor(count('.pdf__page canvas'), 30_000)
+    await shot('4-summary')
+    await page.eval('(history.back(), true)')
+    await page.waitFor(count('.tabs'))
+  })
+
+  it('opens the download form for a shared link', async () => {
+    await shareText('Lecture video https://youtu.be/dQw4w9WgXcQ')
+    await page.waitFor(
+      `document.querySelector('.share__link')?.textContent === 'https://youtu.be/dQw4w9WgXcQ'`,
+    )
+    // The course list arrives and one is preselected.
+    await page.waitFor(`document.querySelector('select.field__input')?.value`)
+    await shot('5-share-link')
+    await page.eval(`([...document.querySelectorAll('.screen > .button')].at(-1).click(), true)`)
+    await page.waitFor(count('.tabs'))
+  })
+
+  it('lists shared files for review before any upload', async () => {
+    await shareFile('/sdcard/Download/lecture-5.mp4', 'video/mp4')
+    await page.waitFor(
+      `${count('.file')} === 1 && document.querySelector('select.field__input')?.value`,
+    )
+    await shot('6-share-files')
+    await page.eval(`([...document.querySelectorAll('.screen > .button')].at(-1).click(), true)`)
+    await page.waitFor(count('.tabs'))
+  })
+
+  it('shows Reconnecting once the heartbeat stops', async () => {
+    await page.eval(click('.tabs__tab:nth-child(1)'))
+    gateway.beating = false
+    await page.waitFor(count('.banner--reconnecting'), 60_000)
+    await shot('7-reconnecting')
+    // Beating again, the reopened stream's first event clears the banner.
+    gateway.beating = true
+    await page.waitFor(`${count('.banner--reconnecting')} === 0`, 30_000)
+  })
+
+  it('shows the offline screen once the desktop drops off', async () => {
+    gateway.down = true
+    await page.waitFor(count('.screen--offline'), 30_000)
+    await shot('8-offline')
+  })
+})

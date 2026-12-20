@@ -19,5 +19,5 @@
       "react/*": ["./node_modules/@types/react/*"]
     }
   },
-  "include": ["src", "vite.config.ts", "lingui.config.ts", "capacitor.config.ts"]
+  "include": ["src", "smoke", "vite.config.ts", "lingui.config.ts", "capacitor.config.ts"]
 }

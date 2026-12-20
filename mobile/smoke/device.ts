@@ -1,0 +1,173 @@
+// The emulator, driven with adb, and the app's WebView with the Chrome DevTools Protocol, which a
+// debug build exposes. Test-only: the shipped app has no hook for any of this.
+import { execFile } from 'node:child_process'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
+
+export const APP_ID = 'com.faststudy.companion'
+const CDP_PORT = 9222
+
+const run = promisify(execFile)
+const MAX_BUFFER = 64 * 1024 * 1024
+
+// Async, so the fake gateway in this same process keeps answering the app meanwhile.
+export async function adb(...args: string[]): Promise<string> {
+  const { stdout } = await run('adb', args, { encoding: 'utf8', maxBuffer: MAX_BUFFER })
+  return stdout.trim()
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function until<T>(
+  what: string,
+  timeoutMs: number,
+  probe: () => Promise<T | null>,
+): Promise<T> {
+  const deadline = Date.now() + timeoutMs
+  let last: unknown = null
+  while (Date.now() < deadline) {
+    try {
+      const value = await probe()
+      if (value !== null && value !== undefined && value !== false) return value
+    } catch (err) {
+      last = err
+    }
+    await sleep(250)
+  }
+  throw new Error(`Timed out waiting for ${what}${last ? `: ${String(last)}` : ''}`)
+}
+
+// A fresh install's state: no pairing, no last course, the given app language.
+export async function resetApp(locale: string): Promise<void> {
+  await adb('shell', 'am', 'force-stop', APP_ID)
+  await adb('shell', 'pm', 'clear', APP_ID)
+  await adb('shell', 'cmd', 'locale', 'set-app-locales', APP_ID, '--locales', locale)
+}
+
+export async function launch(): Promise<void> {
+  await adb('shell', 'am', 'start', '-W', '-n', `${APP_ID}/.MainActivity`)
+}
+
+// Shares into the app the way another app's share sheet does.
+export async function shareText(text: string): Promise<void> {
+  await adb(
+    'shell',
+    'am',
+    'start',
+    '-W',
+    '-a',
+    'android.intent.action.SEND',
+    '-t',
+    'text/plain',
+    '--es',
+    'android.intent.extra.TEXT',
+    `'${text}'`,
+    '-n',
+    `${APP_ID}/.MainActivity`,
+  )
+}
+
+// One file, by a file:// URI the app only names: am has no URI-list extra for SEND_MULTIPLE.
+export async function shareFile(path: string, type: string): Promise<void> {
+  await adb(
+    'shell',
+    'am',
+    'start',
+    '-W',
+    '-a',
+    'android.intent.action.SEND',
+    '-t',
+    type,
+    '--eu',
+    'android.intent.extra.STREAM',
+    `file://${path}`,
+    '-n',
+    `${APP_ID}/.MainActivity`,
+  )
+}
+
+export async function screenshot(dir: string, name: string): Promise<void> {
+  await mkdir(dir, { recursive: true })
+  const { stdout } = await run('adb', ['exec-out', 'screencap', '-p'], {
+    encoding: 'buffer',
+    maxBuffer: MAX_BUFFER,
+  })
+  await writeFile(join(dir, `${name}.png`), stdout)
+}
+
+export interface Page {
+  // Evaluates `expression` in the page, awaiting a promise, and returns its JSON value.
+  eval<T = unknown>(expression: string): Promise<T>
+  // Waits until `expression` is truthy and returns it.
+  waitFor<T = unknown>(expression: string, timeoutMs?: number): Promise<T>
+  close(): void
+}
+
+// Attaches to the app's WebView page: its devtools socket is per process, so this follows a restart.
+export async function attach(): Promise<Page> {
+  const pid = await until(
+    'the app process',
+    30_000,
+    async () => (await adb('shell', 'pidof', APP_ID)) || null,
+  )
+  await adb('forward', `tcp:${CDP_PORT}`, `localabstract:webview_devtools_remote_${pid}`)
+  const target = await until('the WebView page', 30_000, async () => {
+    const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`)
+    const pages = (await res.json()) as {
+      type: string
+      url: string
+      webSocketDebuggerUrl: string
+    }[]
+    return pages.find((p) => p.type === 'page' && p.url.startsWith('https://localhost')) ?? null
+  })
+  const socket = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((resolve, reject) => {
+    socket.addEventListener('open', resolve, { once: true })
+    socket.addEventListener('error', reject, { once: true })
+  })
+  let next = 0
+  const pending = new Map<number, { resolve(v: unknown): void; reject(e: Error): void }>()
+  socket.addEventListener('message', (event) => {
+    const msg = JSON.parse(String(event.data)) as {
+      id?: number
+      result?: unknown
+      error?: { message: string }
+    }
+    const waiter = msg.id === undefined ? undefined : pending.get(msg.id)
+    if (!waiter) return
+    pending.delete(msg.id!)
+    if (msg.error) waiter.reject(new Error(msg.error.message))
+    else waiter.resolve(msg.result)
+  })
+  const send = (method: string, params: object) =>
+    new Promise<unknown>((resolve, reject) => {
+      const id = ++next
+      pending.set(id, { resolve, reject })
+      socket.send(JSON.stringify({ id, method, params }))
+    })
+
+  const page: Page = {
+    async eval<T>(expression: string) {
+      const result = (await send('Runtime.evaluate', {
+        expression,
+        awaitPromise: true,
+        returnByValue: true,
+      })) as {
+        result: { value?: unknown }
+        exceptionDetails?: { exception?: { description?: string }; text: string }
+      }
+      if (result.exceptionDetails) {
+        throw new Error(
+          result.exceptionDetails.exception?.description ?? result.exceptionDetails.text,
+        )
+      }
+      return result.result.value as T
+    },
+    waitFor<T>(expression: string, timeoutMs = 20_000) {
+      return until(expression, timeoutMs, () => page.eval<T | null>(expression))
+    },
+    close: () => socket.close(),
+  }
+  return page
+}

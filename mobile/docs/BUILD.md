@@ -45,3 +45,6 @@ runs `./gradlew assembleRelease` and logs the signer's SHA-256; without it, `ass
   a leading `v` dropped, stamped as above) and `require-signing` (boolean, default `false`; `true`
   fails the job when the key is missing). It builds the caller's ref; the caller bundles the artifact in
   the installer and attaches it to the Release.
+
+Its `smoke` job, on pull requests only (a `claude/*` head too), builds a debug APK of its own and runs
+the emulator smoke ([SMOKE.md](SMOKE.md)); the screenshots are artifact `mobile-screens`.
