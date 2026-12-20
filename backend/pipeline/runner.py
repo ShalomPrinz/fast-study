@@ -33,7 +33,7 @@ from pipeline.material_types import (
     gemini_mime,
     needs_extraction,
 )
-from pipeline.strip_audio import strip_audio
+from pipeline.strip_audio import prepare_audio, strip_audio
 from pipeline.summarize import (
     generate_assignment_doc,
     summarize,
@@ -60,9 +60,12 @@ log = logging.getLogger("runner")
 RECITATIONS_DIR = "Recitations"
 # The kinds whose summary may carry the slides' graphs; an assignment's documents never do.
 FIGURE_KINDS = ("lecture", "recitation")
+# `audio` is the first slot for a lecture's video; for an uploaded original audio `next_step`
+# puts `prepare` (same output, its own timing key) in that slot, so it is in STEP_OUTPUT only.
 STEP_ORDER = ["audio", "transcribe", "summarize", "pdf", "drive"]
 STEP_OUTPUT = {
     "audio": "audio.mp3",
+    "prepare": "audio.mp3",
     "transcribe": "transcript.txt",
     "summarize": "summary.md",
     "pdf": "summary.pdf",
@@ -467,6 +470,7 @@ def _arm_figures_retry(
 # and raised nothing, so map each file to its likely cause for the error message.
 EMPTY_FILE_ISSUES: dict[str, str] = {
     "video.mp4": "the source video is empty or was not fully uploaded",
+    "source_audio": "the original audio is empty or was not fully uploaded",
     "audio.mp3": "ffmpeg produced no audio — the video may have no audio track or be corrupt",
     "transcript.txt": "Whisper returned no text — the audio may be silent or corrupt",
     "summary.md": "Gemini returned no text",
@@ -545,6 +549,26 @@ def _exec_audio(course: str, lecture: str, kind: str) -> dict:
             _require_nonempty("video.mp4", b"")
         with _db_workspace(course, lecture, kind, upload=["audio.mp3"]) as ws:
             strip_audio(str(video), str(ws["audio.mp3"]))
+        return {"status": "done"}
+    except Exception as e:
+        return _failed(e)
+
+
+def _exec_prepare(course: str, lecture: str, kind: str) -> dict:
+    """Re-encode the original audio → audio.mp3 via ffmpeg. Returns {status: done|error}."""
+
+    try:
+        source = db_client.get_source_audio(course, lecture, kind)
+        if source is None:
+            return _missing_prerequisite(
+                "the original audio is required", "source_audio", "download"
+            )
+        # Read in place like the video: a long recording is never copied through RAM.
+        path = source["path"]
+        if path.is_file() and path.stat().st_size == 0:
+            _require_nonempty("source_audio", b"")
+        with _db_workspace(course, lecture, kind, upload=["audio.mp3"]) as ws:
+            prepare_audio(str(path), str(ws["audio.mp3"]))
         return {"status": "done"}
     except Exception as e:
         return _failed(e)
@@ -747,13 +771,16 @@ def _summarize_from_materials(
 
 def _summarize_source(course: str, lecture: str, kind: str) -> list[dict] | None:
     """The single summarize readiness rule: [] for the transcript path, the attached material
-    listing for a lecture with no video.mp4/audio.mp3, or None when there is no input yet."""
+    listing for a lecture with no video.mp4/original audio/audio.mp3, or None when there is no
+    input yet."""
 
     if db_client.file_exists(course, lecture, kind, "transcript.txt"):
         return []
-    if db_client.file_exists(
-        course, lecture, kind, "video.mp4"
-    ) or db_client.file_exists(course, lecture, kind, "audio.mp3"):
+    if (
+        db_client.file_exists(course, lecture, kind, "video.mp4")
+        or db_client.file_exists(course, lecture, kind, "audio.mp3")
+        or db_client.get_source_audio(course, lecture, kind) is not None
+    ):
         return None
     return attached_materials(db_client.list_materials(course, lecture, kind)) or None
 
@@ -816,14 +843,17 @@ def _exec_summarize(course: str, lecture: str, kind: str) -> dict:
                 course, lecture, kind, entries, figures
             )
             recorded = [e["name"] for e in entries]
-            # A video that landed mid-summarize supersedes the materials: write nothing and fail,
-            # so the run stops and the video path (transcribe) is what runs next.
-            if db_client.file_exists(course, lecture, kind, "video.mp4"):
+            # A video or audio that landed mid-summarize supersedes the materials: write nothing and
+            # fail, so the run stops and the transcribe path is what runs next.
+            if (
+                db_client.file_exists(course, lecture, kind, "video.mp4")
+                or db_client.get_source_audio(course, lecture, kind) is not None
+            ):
                 log.info(
-                    "Summarize: video arrived mid-run — discarding materials summary"
+                    "Summarize: source arrived mid-run — discarding materials summary"
                 )
                 return _missing_prerequisite(
-                    "video.mp4 arrived during summarize — run Transcribe first",
+                    "the source arrived during summarize — run Transcribe first",
                     "transcript.txt",
                     "transcribe",
                 )
@@ -1219,6 +1249,7 @@ _ASSIGNMENT_EXECUTORS = {
 
 _EXECUTORS = {
     "audio": _exec_audio,
+    "prepare": _exec_prepare,
     "transcribe": _exec_transcribe,
     "summarize": _exec_summarize,
     "pdf": _exec_pdf,
@@ -1252,6 +1283,10 @@ def final_output() -> str:
     return STEP_OUTPUT[enabled_steps()[-1]]
 
 
+# The files-map key for the uploaded original audio; its entry's `name` is `source_audio.<ext>`.
+SOURCE_AUDIO = "source_audio"
+
+
 def _has(files: dict, name: str) -> bool:
     entry = files.get(name)
     return bool(entry and entry.get("exists"))
@@ -1273,12 +1308,27 @@ def _mark_removed(files: dict, removed: list[str]) -> dict:
     return marked
 
 
+def _has_source(files: dict) -> bool:
+    """A video or an original audio (on disk, or the video reported removed) to start from."""
+
+    return _present(files, "video.mp4") or _has(files, SOURCE_AUDIO)
+
+
+def _with_source_audio(files: dict, node: dict) -> dict:
+    """A tree node's files map plus its `sourceAudio` under SOURCE_AUDIO, which the tree keeps apart."""
+
+    source = node.get("sourceAudio")
+    if not source:
+        return files
+    return {**files, SOURCE_AUDIO: {"exists": True, "name": source["name"]}}
+
+
 def is_materials_only(files: dict, materials: list) -> bool:
-    """A lecture with attached materials and no video.mp4 or audio.mp3, neither removed —
-    summarized from the materials alone."""
+    """A lecture with attached materials and no video.mp4, original audio or audio.mp3, none
+    removed — summarized from the materials alone."""
 
     return (
-        not _present(files, "video.mp4")
+        not _has_source(files)
         and not _present(files, "audio.mp3")
         and bool(attached_materials(materials))
     )
@@ -1286,7 +1336,8 @@ def is_materials_only(files: dict, materials: list) -> bool:
 
 def next_step(files: dict, materials_only: bool = False) -> Optional[str]:
     """The first enabled step whose output file is missing, or None once the final output
-    exists; a materials-only lecture skips audio and transcribe. A removed output counts."""
+    exists; a materials-only lecture skips audio and transcribe. A removed output counts. The
+    audio slot is `prepare` for an original audio, `audio` for a video (which wins if both)."""
 
     if _has(files, final_output()):
         return None
@@ -1294,6 +1345,12 @@ def next_step(files: dict, materials_only: bool = False) -> Optional[str]:
         if materials_only and step in ("audio", "transcribe"):
             continue
         if not _present(files, STEP_OUTPUT[step]):
+            if (
+                step == "audio"
+                and not _has(files, "video.mp4")
+                and _has(files, SOURCE_AUDIO)
+            ):
+                return "prepare"
             return step
     return None
 
@@ -1305,9 +1362,10 @@ def summarize_ready(course: str, lecture: str, kind: str) -> bool:
 
 
 def _lecture_pending(files: dict) -> bool:
-    """A lecture is pending iff it has video.mp4 (or removed it) but not the final output."""
+    """A lecture is pending iff it has a video or original audio (or removed it) but not the
+    final output."""
 
-    return _present(files, "video.mp4") and not _has(files, final_output())
+    return _has_source(files) and not _has(files, final_output())
 
 
 async def scan_pending() -> list[tuple[str, str, str]]:
@@ -1319,7 +1377,10 @@ async def scan_pending() -> list[tuple[str, str, str]]:
         course_name = course["name"]
         for kind, key in (("lecture", "lectures"), ("recitation", "recitations")):
             for lec in course.get(key) or []:
-                files = _mark_removed(lec.get("files") or {}, lec.get("removed") or [])
+                files = _mark_removed(
+                    _with_source_audio(lec.get("files") or {}, lec),
+                    lec.get("removed") or [],
+                )
                 if _lecture_pending(files):
                     pending.append((course_name, lec["name"], kind))
     return pending
@@ -1374,13 +1435,13 @@ def enqueue(entry: QueueEntry, *, retry: bool = False) -> bool:
 
 
 def enqueue_arrival(course: str, lecture: str, kind: str) -> str:
-    """Act on a video that just landed on disk. AUTO_RUN is the ceiling: `off` drops the arrival,
+    """Act on a source (video or original audio) that just landed on disk. AUTO_RUN is the ceiling: `off` drops the arrival,
     `audio` stops at audio.mp3, `full` runs the whole pipeline."""
 
     depth = settings.auto_run()
     if depth == "off":
         log.info(
-            "video arrived for %s/%s (%s): AUTO_RUN=off, queuing nothing",
+            "source arrived for %s/%s (%s): AUTO_RUN=off, queuing nothing",
             course,
             lecture,
             kind,
@@ -1476,6 +1537,15 @@ async def _fetch_files(course: str, lecture: str, kind: str) -> dict:
     files = {
         name: {"exists": exists} for name, exists in zip(names, results, strict=True)
     }
+    if not results[0]:
+        source = await asyncio.to_thread(
+            db_client.get_source_audio, course, lecture, kind
+        )
+        if source is not None:
+            files[SOURCE_AUDIO] = {
+                "exists": True,
+                "name": f"source_audio.{source['ext']}",
+            }
     if not results[1] and results[2]:
         # The one case where the tree's `removed` is non-empty: audio gone, transcript kept.
         removed = await asyncio.to_thread(_removed_names, course, lecture, kind)
@@ -1666,7 +1736,7 @@ async def _run_pipeline_unlocked(
         while True:
             files = await _fetch_files(course, lecture, kind)
             materials_only = False
-            if not _present(files, "video.mp4") and not _present(files, "audio.mp3"):
+            if not _has_source(files) and not _present(files, "audio.mp3"):
                 materials = await asyncio.to_thread(
                     db_client.list_materials, course, lecture, kind
                 )
@@ -1810,7 +1880,12 @@ def try_run_pipeline(course: str, lecture: str, kind: str) -> str:
 
 # ---- Auto-remove ----
 
-_REMOVE_TARGETS = {"video": ["video.mp4"], "audio": ["video.mp4", "audio.mp3"]}
+# `audio` is the user's "the audio" whether the lecture came from a video or an original audio,
+# so it takes the original audio too (SOURCE_AUDIO resolves to its `source_audio.<ext>` name).
+_REMOVE_TARGETS = {
+    "video": ["video.mp4"],
+    "audio": ["video.mp4", SOURCE_AUDIO, "audio.mp3"],
+}
 _REMOVE_CONDITION = {"pdf": "summary.pdf", "drive": "drive_url.txt"}
 
 
@@ -1836,7 +1911,7 @@ def removal_targets(files: dict) -> list[str]:
     targets, condition = rule
     if not _has(files, condition):
         return []
-    return [name for name in targets if _has(files, name)]
+    return [files[name].get("name", name) for name in targets if _has(files, name)]
 
 
 def auto_remove(course: str, lecture: str, kind: str) -> str:
@@ -1851,7 +1926,15 @@ def auto_remove(course: str, lecture: str, kind: str) -> str:
         files = {
             name: {"exists": db_client.file_exists(course, lecture, kind, name)}
             for name in [condition, *targets]
+            if name != SOURCE_AUDIO
         }
+        if SOURCE_AUDIO in targets:
+            source = db_client.get_source_audio(course, lecture, kind)
+            if source is not None:
+                files[SOURCE_AUDIO] = {
+                    "exists": True,
+                    "name": f"source_audio.{source['ext']}",
+                }
         names = removal_targets(files)
         if not names:
             return "none"
@@ -1882,7 +1965,7 @@ async def apply_auto_remove() -> dict:
     for node in tree:
         for kind, key in (("lecture", "lectures"), ("recitation", "recitations")):
             for lec in node.get(key) or []:
-                if not removal_targets(lec.get("files") or {}):
+                if not removal_targets(_with_source_audio(lec.get("files") or {}, lec)):
                     continue
                 lkey = _lkey(node["name"], lec["name"], kind)
                 lock = _locks.setdefault(lkey, asyncio.Lock())
@@ -1908,17 +1991,17 @@ async def apply_auto_remove() -> dict:
 
 
 async def _nothing_to_run(entry: QueueEntry) -> tuple[bool, dict]:
-    """True when the lecture has no video.mp4, no audio.mp3 (each on disk or removed) and no
-    attached materials; also returns the files map read."""
+    """True when the lecture has no video.mp4, original audio or audio.mp3 (each on disk or
+    removed) and no attached materials; also returns the files map read."""
 
     files = await _fetch_files(entry.course, entry.lecture, entry.kind)
-    if files["video.mp4"]["exists"] or files["audio.mp3"]["exists"]:
+    if _has_source(files) or files["audio.mp3"]["exists"]:
         return False, files
     removed = await asyncio.to_thread(
         _removed_names, entry.course, entry.lecture, entry.kind
     )
     files = _mark_removed(files, removed)
-    if _present(files, "video.mp4") or _present(files, "audio.mp3"):
+    if _has_source(files) or _present(files, "audio.mp3"):
         return False, files
     materials = await asyncio.to_thread(
         db_client.list_materials, entry.course, entry.lecture, entry.kind
@@ -1957,8 +2040,9 @@ async def _run_entry(entry: QueueEntry) -> bool:
         )
         return False
     if entry.depth == "audio":
-        if not _present(files, STEP_OUTPUT["audio"]):
-            await run_step(entry.course, entry.lecture, entry.kind, "audio")
+        step = next_step(files)
+        if step in ("audio", "prepare"):
+            await run_step(entry.course, entry.lecture, entry.kind, step)
         return False
     return await run_pipeline_for(
         entry.course, entry.lecture, entry.kind, honor_block=True, hand_over=True

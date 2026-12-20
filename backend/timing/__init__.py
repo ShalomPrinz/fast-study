@@ -29,10 +29,10 @@ def _allowed_operations() -> frozenset:
     """Valid buckets: the pipeline's own steps, the assignment and merge runs, and the downloader's operations."""
 
     # Importing here to avoid import cycle
-    from pipeline.runner import STEP_ORDER
+    from pipeline.runner import STEP_OUTPUT
 
     return (
-        frozenset(STEP_ORDER)
+        frozenset(STEP_OUTPUT)
         | ASSIGNMENT_OPERATIONS
         | MERGE_OPERATIONS
         | DOWNLOAD_OPERATIONS

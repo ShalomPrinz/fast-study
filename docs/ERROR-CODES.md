@@ -142,6 +142,8 @@ failures it was given, so a refusal the user can act on is caught by the route i
 | `pipeline/runner.py` `_check_sizes`, `_prepare_material`| `material_too_large`        | `files`, `limit_mb`, `size_mb`  | user  |
 | `services/errors.py` `own_fields`       | `app_files_blocked`         | —                               | user  |
 | `pipeline/strip_audio.py`               | `audio_extraction_failed`   | `detail`                        | user  |
+| `pipeline/strip_audio.py` `prepare_audio`| `prepare_audio_failed`     | `detail`                        | user  |
+| `pipeline/strip_audio.py` `prepare_audio`| `source_has_no_audio`      | `detail`                        | user  |
 | `pipeline/transcribe.py`                | `transcription_failed`      | `detail`                        | user  |
 | `pipeline/transcribe.py`                | `unreadable_audio`          | `file`                          | user  |
 | `pipeline/transcribe.py`, `llm_client.py`| `missing_api_key`          | `provider`                      | user  |

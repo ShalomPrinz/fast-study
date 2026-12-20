@@ -156,6 +156,7 @@ def materials_supported():
 # is what the wire carries; the label exists only for the English prose.
 _STEP_CONFIG: dict[str, tuple[str, str, str]] = {
     "audio": ("video.mp4", "download", "Download"),
+    "prepare": ("source_audio", "download", "Download"),
     "transcribe": ("audio.mp3", "audio", "Extract Audio"),
     "summarize": ("transcript.txt", "transcribe", "Transcribe"),
     "pdf": ("summary.md", "summarize", "Summarize"),
@@ -218,7 +219,7 @@ async def run_step(
         return await _run_figures(course, lecture, kind)
     if step not in _STEP_CONFIG:
         return _error(failure(f"Unknown step: {step}", "unknown_step", step=step), 404)
-    if step not in runner.enabled_steps():
+    if (step if step != "prepare" else "audio") not in runner.enabled_steps():
         return _error(
             failure(f"{step} is disabled in settings", "step_disabled", step=step), 409
         )
@@ -228,6 +229,10 @@ async def run_step(
     required_file, prev_step, prev_label = _STEP_CONFIG[step]
     if step == "summarize":
         ready = await asyncio.to_thread(runner.summarize_ready, course, lecture, kind)
+    elif step == "prepare":
+        ready = await asyncio.to_thread(
+            runner.db_client.get_source_audio, course, lecture, kind
+        )
     else:
         ready = await asyncio.to_thread(
             runner.db_client.file_exists, course, lecture, kind, required_file
@@ -392,7 +397,7 @@ async def queue_front(course: str, lecture: str, kind: Kind = Query("lecture")):
 
 @app.post("/courses/{course}/lectures/{lecture}/video-arrived")
 async def video_arrived(course: str, lecture: str, kind: Kind = Query("lecture")):
-    """A new video.mp4 landed on disk. The database reports the fact; AUTO_RUN decides how much
+    """A source (video.mp4 or an original audio) landed on disk. The database reports the fact; AUTO_RUN decides how much
     of the pipeline it starts, and the work is queued rather than run inline."""
 
     return {"status": runner.enqueue_arrival(course, lecture, kind)}
