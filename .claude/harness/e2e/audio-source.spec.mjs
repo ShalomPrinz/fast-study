@@ -1,6 +1,5 @@
-// A local audio file is a lecture's source: imported from Downloads → File from computer it runs
-// Prepare audio → transcribe → summarize → PDF → Drive; and over a lecture holding a video it asks to
-// replace, wiping the video and what derived from it.
+// A local audio file is a lecture's source: imported from Downloads → File from computer it runs the
+// pipeline to Drive, and over a lecture holding a video it asks to replace.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -20,9 +19,11 @@ import {
 const COURSE = 'hb-mgmt';
 
 // A real, tiny audio file: random bytes would fail Prepare audio's ffmpeg decode.
-const audioDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hb-audio-'));
-const AUDIO = path.join(audioDir, 'lecture.m4a');
+let audioDir;
+let AUDIO;
 test.beforeAll(() => {
+  audioDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hb-audio-'));
+  AUDIO = path.join(audioDir, 'lecture.m4a');
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=d=3', AUDIO]);
 });
 test.afterAll(() => fs.rmSync(audioDir, { recursive: true, force: true }));
