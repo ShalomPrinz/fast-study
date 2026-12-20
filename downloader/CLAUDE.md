@@ -9,7 +9,7 @@ Three packages that capture lecture videos and materials and hand them to the da
 - **Generic `.mp4` capture** — sniff the browser's network requests, replay the captured headers via `curl`. This is the only thing that works for streaming sites that gate `.mp4` URLs behind short-lived tokens + Referer/Origin checks.
 - **HLS (`.m3u8`/`.panobf2`)** — Panopto and other HLS players: the extension also captures `.m3u8` and `.panobf2` playlist requests; the server classifies them (`POST /hls-streams`: masters only, audio first) and downloads one with `yt-dlp` replaying the captured headers on every segment ([DOWNLOAD.md](server/docs/DOWNLOAD.md#hls-m3u8-and-panobf2-captures)).
 - **YouTube / Google Drive** — captured `.mp4` URLs are useless because YouTube uses DASH-segmented streams; shell out to `yt-dlp` instead, which handles signed URLs and audio/video muxing. The same path serves public Google Drive file links whose filename says they're video (`auto/`'s `google-drive` strategy, which refuses any other file).
-- **PDF** — not token-gated, so no header replay: the extension's service worker fetches the tab's `.pdf` with the user's cookies and uploads it as one of the lecture's materials, and from its right-click menu sends a linked file of any supported material type through `/upload-file`. App downloads take any non-audio Moodle file, carrying its original `filename` to the database.
+- **PDF** — not token-gated, so no header replay: the extension's service worker fetches the tab's `.pdf` with the user's cookies and uploads it as one of the lecture's materials, and from its right-click menu sends a linked file of any supported material type through `/upload-file`. App downloads take any non-audio Moodle file, carrying its original `filename` to the database; an audio file (a source-audio extension) is the lecture's audio source instead, never a material, from Moodle, a pasted link or the right-click menu.
 
 The popup's "General video" mode sends any of the three to a computer folder instead of the database ([DOWNLOAD.md](server/docs/DOWNLOAD.md)).
 
@@ -36,7 +36,7 @@ The Chrome extension (`extension/`, loaded unpacked) is the capture path for use
 
 The graph is acyclic: `server/` → **auto/** (3053) to resolve a discovery row, or a link pasted
 into the manual form, into download targets (and to re-resolve one whose cached token went
-stale), → **database** (8001) for every file it saves, and → **backend** (8000) both to announce a stored video (`POST /video-arrived`,
+stale), → **database** (8001) for every file it saves, and → **backend** (8000) both to announce a stored video or audio source (`POST /video-arrived`,
 which is where auto-run is decided) and for download duration samples (`POST /timing`, per-tool
 ETA buckets — [JOBS.md](server/docs/JOBS.md)) and to transcribe a stored assignment file (`POST …/assignments/{a}/files/{f}/transcribe`). `server/` also fetches every Moodle-hosted file from
 auto/'s `/moodle/file/:id`, because auto/ alone talks to Moodle, one request at a time

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
+import { SOURCE_AUDIO_EXTS } from '@faststudy/materials/sources';
 import { DATABASE_URL, VIDEO_FILENAME, MATERIAL_TEMP_FILENAME } from '../config.js';
 import { emitLog, emitError } from '../progress.js';
 import { peerHeaders } from '@faststudy/runtime';
@@ -26,10 +27,12 @@ function refused(body, status) {
 
 // /tree returns rich lecture/recitation objects; the popup only wants the names and each course's
 // resolved `lectures_only`.
-// A name holds content when any `/tree` file exists, i.e. something a new video download would wipe or replace.
+// A name holds content when a `/tree` file exists or it has a `sourceAudio` (no `files` entry), i.e. what a new source wipes.
 const withContent = (items) =>
   (items ?? [])
-    .filter((i) => Object.values(i.files ?? {}).some((f) => f?.exists === true))
+    .filter(
+      (i) => i.sourceAudio != null || Object.values(i.files ?? {}).some((f) => f?.exists === true),
+    )
     .map((i) => i.name);
 
 export async function listCourses() {
@@ -81,12 +84,18 @@ export function videoUrl(course, lecture, kind, source = null) {
   return url;
 }
 
-// Asks the database whether a fresh video could be placed now (`GET .../video/check`; creates nothing), so a refused
-// target never costs a download. Null on 204, else the job's failure: its own refusal, or `database_store_failed` when unreachable.
-export async function checkVideo(course, lecture, kind, tool, signal) {
-  const base = videoUrl(course, lecture, kind).replace('/video?', '/video/check?');
+// The audio PUT URL: the lecture's original audio, stored as `source_audio.<ext>`; `ext` (no dot) is required.
+export function audioUrl(course, lecture, kind, ext, source = null) {
+  let url = `${DATABASE_URL}/courses/${encodeURIComponent(course)}/lectures/${encodeURIComponent(lecture)}/audio?ext=${encodeURIComponent(ext)}&kind=${encodeURIComponent(kind)}`;
+  if (source) url += `&source=${encodeURIComponent(source)}`;
+  return url;
+}
+
+// Asks the database whether a source could be placed now (`.../video/check` or `.../audio/check`; creates nothing).
+// Null on 204, else the job's failure: its own refusal, or `database_store_failed` when unreachable.
+async function checkSource(url, tool, signal) {
   try {
-    const res = await fetch(base, { headers: peerHeaders(), signal });
+    const res = await fetch(url, { headers: peerHeaders(), signal });
     if (res.status === 204) return null;
     const failure = refused(await res.json().catch(() => null), res.status);
     emitError(`❌ ${tool} not started, the database refused the target: ${failure.error}`);
@@ -99,17 +108,31 @@ export async function checkVideo(course, lecture, kind, tool, signal) {
   }
 }
 
-// Stream the temp video.mp4 to the database (a PUT that wipes derived artifacts), removing the
-// temp dir either way. Never throws: null on success, else the job's failure.
-export async function uploadVideo(tempDir, course, lecture, kind, tool, source = null) {
-  const file = path.join(tempDir, VIDEO_FILENAME);
+export function checkVideo(course, lecture, kind, tool, signal) {
+  return checkSource(
+    videoUrl(course, lecture, kind).replace('/video?', '/video/check?'),
+    tool,
+    signal,
+  );
+}
+
+export function checkAudio(course, lecture, kind, ext, tool, signal) {
+  return checkSource(
+    audioUrl(course, lecture, kind, ext).replace('/audio?', '/audio/check?'),
+    tool,
+    signal,
+  );
+}
+
+// Streams the temp `file` to a source PUT, removing the temp dir either way; never throws (null, else the failure).
+// Only a source PUT announces itself to the backend's auto-run policy; a material POST starts nothing.
+async function putTempSource(url, file, tempDir, course, lecture, kind, tool, label) {
   try {
-    const url = videoUrl(course, lecture, kind, source);
     // duplex: 'half' is required when a fetch body is a stream (undici).
     const res = await fetch(url, {
       method: 'PUT',
       headers: peerHeaders({ 'Content-Type': 'application/octet-stream' }),
-      body: Readable.toWeb(fs.createReadStream(file)),
+      body: Readable.toWeb(fs.createReadStream(path.join(tempDir, file))),
       duplex: 'half',
     });
     let body = null;
@@ -121,10 +144,8 @@ export async function uploadVideo(tempDir, course, lecture, kind, tool, source =
       emitError(`❌ ${tool} upload to database failed: ${failure.error}`);
       return failure;
     }
-    emitLog(`✅ Uploaded ${VIDEO_FILENAME} to database (${course}/${lecture}, kind=${kind})`);
+    emitLog(`✅ Uploaded ${label} to database (${course}/${lecture}, kind=${kind})`);
     notifyFrontend(['tree']);
-    // Only a video PUT announces itself: it is what the backend's auto-run policy acts on, and a
-    // material POST deliberately starts nothing.
     reportVideoArrived(course, lecture, kind);
     return null;
   } catch (err) {
@@ -139,14 +160,47 @@ export async function uploadVideo(tempDir, course, lecture, kind, tool, source =
   }
 }
 
-// A video PUT whose body is written to `input`: `finish()` ends it (after a clean exit only), `abort()`
+// The temp video.mp4 → the video PUT.
+export function uploadVideo(tempDir, course, lecture, kind, tool, source = null) {
+  const url = videoUrl(course, lecture, kind, source);
+  return putTempSource(url, VIDEO_FILENAME, tempDir, course, lecture, kind, tool, VIDEO_FILENAME);
+}
+
+// The temp `file` (keeps the original extension `ext`) → the audio PUT, which stores `source_audio.<ext>`.
+export function uploadAudio(tempDir, file, course, lecture, kind, ext, tool, source = null) {
+  const url = audioUrl(course, lecture, kind, ext, source);
+  return putTempSource(url, file, tempDir, course, lecture, kind, tool, `source_audio.${ext}`);
+}
+
+// Forward already-fetched audio bytes (`/upload-file`) to the audio PUT. Throws on a network error (route → 500);
+// returns the failure body on a database-level failure (route → 502).
+export async function uploadAudioBytes(buf, course, lecture, kind, ext) {
+  const res = await fetch(audioUrl(course, lecture, kind, ext), {
+    method: 'PUT',
+    headers: peerHeaders({ 'Content-Type': 'application/octet-stream' }),
+    body: buf,
+  });
+  let body = null;
+  try {
+    body = await res.json();
+  } catch {}
+  if (!res.ok) {
+    const failure = refused(body, res.status);
+    emitError(`❌ Audio upload to database failed: ${failure.error}`);
+    return failure;
+  }
+  emitLog(`✅ Uploaded source_audio.${ext} to database (${course}/${lecture}, kind=${kind})`);
+  notifyFrontend(['tree']);
+  reportVideoArrived(course, lecture, kind);
+  return null;
+}
+
+// A source PUT whose body is written to `input`: `finish()` ends it (after a clean exit only), `abort()`
 // drops it so the database discards the partial. `outcome` is null or the job's failure, maybe before the body ends.
-export function openVideoStream(course, lecture, kind, tool, source = null, onBytes = () => {}) {
-  const put = openPutStream(
-    videoUrl(course, lecture, kind, source),
-    peerHeaders({ 'Content-Type': 'application/octet-stream' }),
-    { onBytes },
-  );
+function openSourceStream(url, label, course, lecture, kind, tool, onBytes) {
+  const put = openPutStream(url, peerHeaders({ 'Content-Type': 'application/octet-stream' }), {
+    onBytes,
+  });
   let dropped = false;
   const outcome = put.outcome.then((res) => {
     if (dropped) return storeFailed('upload aborted'); // our own abort: nobody reads it, nothing to log
@@ -159,7 +213,7 @@ export function openVideoStream(course, lecture, kind, tool, source = null, onBy
       emitError(`❌ ${tool} upload to database failed: ${failure.error}`);
       return failure;
     }
-    emitLog(`✅ Uploaded ${VIDEO_FILENAME} to database (${course}/${lecture}, kind=${kind})`);
+    emitLog(`✅ Uploaded ${label} to database (${course}/${lecture}, kind=${kind})`);
     notifyFrontend(['tree']);
     reportVideoArrived(course, lecture, kind);
     return null;
@@ -172,6 +226,38 @@ export function openVideoStream(course, lecture, kind, tool, source = null, onBy
       put.abort();
     },
   };
+}
+
+export function openVideoStream(course, lecture, kind, tool, source = null, onBytes = () => {}) {
+  const url = videoUrl(course, lecture, kind, source);
+  return openSourceStream(url, VIDEO_FILENAME, course, lecture, kind, tool, onBytes);
+}
+
+export function openAudioStream(
+  course,
+  lecture,
+  kind,
+  ext,
+  tool,
+  source = null,
+  onBytes = () => {},
+) {
+  const url = audioUrl(course, lecture, kind, ext, source);
+  return openSourceStream(url, `source_audio.${ext}`, course, lecture, kind, tool, onBytes);
+}
+
+/** The source-audio extension (no dot, lowercase) of a file name or URL path, or null when it is not a listed one. */
+export function audioExtOf(...names) {
+  for (const name of names) {
+    if (typeof name !== 'string' || !name) continue;
+    let pathname = name;
+    try {
+      pathname = new URL(name).pathname;
+    } catch {}
+    const ext = path.extname(pathname).slice(1).toLowerCase();
+    if (SOURCE_AUDIO_EXTS.includes(ext)) return ext;
+  }
+  return null;
 }
 
 // Add refs to a course's skip set (`POST /courses/{c}/skipped`, idempotent). Throws on a network

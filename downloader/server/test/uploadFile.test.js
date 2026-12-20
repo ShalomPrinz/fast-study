@@ -58,6 +58,7 @@ test('parseFilename needs a name with a supported extension, any case', () => {
     filename: 'Week 1.PPTX',
     ext: '.pptx',
     stem: 'Week 1',
+    audio: false,
   });
 });
 

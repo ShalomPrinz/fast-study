@@ -175,3 +175,10 @@ test('folder:pick reaches picker streams only, and only they count', async () =>
   plain.emit('close');
   assert.equal(pickerCount(), 0);
 });
+
+test('an explicit ext renames a captured audio curl wrote as video.mp4', async (t) => {
+  const dir = scratch(t);
+  const src = path.join(dir, 'video.mp4');
+  fs.writeFileSync(src, 'x');
+  assert.deepEqual(await moveIntoFolder(src, dir, 'Talk', '.m4a'), { fileName: 'Talk.m4a' });
+});

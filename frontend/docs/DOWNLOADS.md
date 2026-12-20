@@ -56,7 +56,7 @@ A recording is a one-line (~56 px) card: title with its date right after it (`di
 (`Lecture · <name>`, pencil; the typed name shows) and the action — Download, the primary button, on a row not yet downloaded. Clicking the
 chip unfolds `Save as`, the kind toggle, the name and `Done` as a second line under an accent edge; a lock folds it. States are tints: accent
 while downloading (the title line reads `Downloading · 62% · 1:05 left` from the job's timing stats, with a per-row Cancel; a stalled job's
-note stays beneath), `--ok` once the target is in the course (a green `In course · <lecture>` chip linking to the lecture that holds the video (`videoHolder`, which can differ from the suggested name) — `In <lecture>` on
+note stays beneath), `--ok` once the target is in the course (a green `In course · <lecture>` chip linking to the lecture that holds the video (`sourceHolder`, which can differ from the suggested name) — `In <lecture>` on
 a material row — a pencil to retarget, and an icon-only `Download again`, always visible so it is keyboard- and touch-reachable, routed into
 the overwrite confirm; on a material it just appends), faded for `unsupported`.
 The chip is disabled from Download until the job ends (`pending`, running, or a clip retry in flight), since the kind and name pick the target the bars are scoped to; it shows a not-allowed cursor and a "Can't change while downloading" tooltip; a card only queued by a bulk run stays editable.
@@ -277,7 +277,7 @@ identity.
 `discover` empties the page the moment it starts (the old course's rows, typed names, expansions; a
 failure never brings them back), sets `pending`, and promotes the course to `selected` only once
 `listRecordings` resolves. While `pending`, the body is
-`RecordingsSkeleton`: a `.recordings-panel[aria-busy]` built from the loaded panel's own classes and following the current scope's layout, so the first row lands where the real one does at any width. Both carry the real `PausedRunsBanner` (its runs are in a context, known before the load). New: the filter row (ghost switch, three chip placeholders, name field), then `.new-media` with its `MediaNote ghost` under the heading, `.new-section` and five `.new-row` placeholders. All: the same row, `MediaNote ghost` of the first chosen media (stored under `fastStudyDownloadsMediaFilter`; never Unknown), a `.recordings-section` head with its run-button slot and five `.sk-row` cards. It cannot know the course's content, so it shows only the real banner; it has a visually hidden label and no spinner, and `PageHeader`'s `loading` draws the 3px `.page-header-loadbar` on the header's bottom
+`RecordingsSkeleton`: a `.recordings-panel[aria-busy]` built from the loaded panel's own classes and following the current scope's layout, so the first row lands where the real one does at any width. Both carry the real `PausedRunsBanner` (its runs are in a context, known before the load). New: the filter row (ghost switch, three chip placeholders, name field), then `.new-media` with its `MediaNote ghost` under the heading, `.new-section` and five `.new-row` placeholders. All: the same row, `MediaNote ghost` of the first chosen media (stored under `fastStudyDownloadsMediaHidden`; never Unknown), a `.recordings-section` head with its run-button slot and five `.sk-row` cards. It cannot know the course's content, so it shows only the real banner; it has a visually hidden label and no spinner, and `PageHeader`'s `loading` draws the 3px `.page-header-loadbar` on the header's bottom
 border (University tab only). A failure lands in the session's `failed` (`{ course, detail }`, kept
 across leaving the page) and shows `.recordings-error` in place of the skeleton: the headline naming the
 course, `detail` (the service's reason, only for a coded refusal) and a **Try again** button that goes through `loadCourse`: disabled with `moodleBusyMessage()` while the
@@ -296,7 +296,7 @@ the course in the box with that note; a failed reload leaves the panel closed wi
 ## Discovery
 
 `listRecordings(sourceUrl)` returns a flat `Item[]` in page order. `media` is `'video'` (lands as
-`video.mp4`), `'material'` (a Moodle file of any type, appended as the next `material.N.<ext>`), `'assignment'` (a file of a
+`video.mp4`), `'audio'` (the lecture's source audio, `audio.<ext>`; always a source, never a material), `'material'` (a Moodle file of any type, appended as the next `material.N.<ext>`), `'assignment'` (a file of a
 Moodle assignment, `origin: 'assign'`, carrying `assignment` — its title verbatim — and `filename`) or `'unknown'` (a
 Google Drive row — no filename, so only a download-time probe can tell). The destination is derived
 server-side from the opaque `ref`; the frontend branches its own affordances on `media` and never sends
@@ -342,7 +342,7 @@ end. `RecordingsPanel` owns the state and takes the New counts from `useNewList`
 `NewView` renders from, so the row counts without remounting it). Chip counts follow the scope: New counts rows to approve per
 media, All every discovered item; a chip with none in the scope hides. Each chip has a `Tooltip` with a one-sentence summary
 of that media (the same `mediaNote` kind as `MediaNote`, so the video one follows AUTO_RUN). Chips multi-select (`aria-pressed`), all on by default,
-persisted as a JSON list under `fastStudyDownloadsMediaFilter` (`source/scope.ts`); an empty selection lists nothing and says
+persisted as a JSON list of the *hidden* media under `fastStudyDownloadsMediaHidden` (`source/scope.ts`), so a media added later shows by default; an empty selection lists nothing and says
 so. The name filter is a case-insensitive contains on the title, in both scopes (`recordings/recordingFilter.ts`); sections
 with no match hide, a playlist header stays for a matching child, and nothing matching says so. The filter is not persisted
 and resets per load with the panel. `showAll(media)` (a paused section run's prompt) switches to All, turns that media's chip on and clears the name filter.
@@ -352,12 +352,12 @@ load when a course is picked — on demand, never on launch.
 ## New view
 
 `NewView` (mounted per load, `key={loadKey}` from the session, so checks reset on every
-reload) lists the rows that are neither downloaded nor skipped, grouped by media (Videos, Materials, Assignments, Unknown) and then Moodle
+reload) lists the rows that are neither downloaded nor skipped, grouped by media (Videos, Audio, Materials, Assignments, Unknown; `MEDIA_ORDER` — audio lists after video, nothing hidden, the user skips what they don't want) and then Moodle
 section (each media heading is followed by its `MediaNote`, as in All), each section header with a select-all checkbox; `buildNewView` in `recordings/recordingGroups.ts` holds the rules. Every row keeps its
 editable name, kind and target and starts checked; one sticky bar (white, accent border) acts on exactly the checked rows that the chips and name filter leave listed: a select-all checkbox, "21 selected" over a breakdown by media (`queueBreakdown`, zero parts omitted), **Skip selected**
 (`updateSkipped(course, { add })`) and **Download 21** (one course run — [BULK.md](BULK.md) §Course run).
 
-- A row is done when its ref is held (`recognisedByRef`: video source, material source, assignment-file source) or `hasResource` holds for its
+- A row is done when its ref is held (`recognisedByRef`: video or audio source, material source, assignment-file source) or `hasResource` holds for its
   **suggested** name — never the typed one, so a row does not vanish while the user retypes onto an existing lecture.
 - An **engaged** row — a run walking it, or a download running on it — stays listed, checked and disabled, until it lands. A row of an accepted submit (not a refused one) that the run then releases without landing — `queue-failed`, `unsupported`, `skipped` (also at submit), or a failed job — comes back unchecked (`leftWithoutLanding`) — within one mount of the view, since the submitted set is component state: a reload or a switch to All and back mid-run forgets it; no chip, the box alone. The section select-all reads checked while all its rows are engaged.
 - A playlist renders as `PlaylistGroup expandOnly`: only the expand toggle, no checkbox and no run controls. Its expanded children join the
@@ -374,8 +374,8 @@ Downloading a skipped row un-skips it when the download starts, not on landing, 
 
 ## Unknown rows
 
-An `unknown` row carries a chip — `?`, then `Video` / `Unsupported` — and **never changes
-segment** once resolved. A probe resolves to video only: any other file (a PDF included) is `unsupported`,
+An `unknown` row carries a chip — `?`, then `Video` / `Audio` / `Unsupported` — and **never changes
+segment** once resolved. A probe resolves to video or audio only: any other file (a PDF included) is `unsupported`,
 since the app cannot tell a material from an assignment (those arrive as their own `media`). `resolvedMedia` comes from auto's session probe cache on listing, or from a
 download: `POST /download-item`'s `media` and a 422 `UnsupportedError` are both verdicts, reported
 through the dispatch-only `ResolvedMediaContext` and stamped onto the item. It sits above the segments
@@ -411,12 +411,12 @@ NTFS) and answer `renames`; `applyRenames` writes them back through `setName` wi
 submission. The stored name is then the on-disk one, which is what lets every "already there" check
 match — no client-side sanitizing, which would only hide the desync.
 
-`hasResource(item, name, kind, courses, course)` is the single already-downloaded rule: a lecture whose `videoSource` equals the row's `ref` holds a video, else the named node
-holds `video.mp4` with no recorded `videoSource` (`holdsVideo`, a removed one included; a node whose video came from a different ref reads as not downloaded: the row shows an amber **Not in course** chip (tooltip "This lecture holds a different video", `holdsOtherVideo`, named node only) beside the normal Download, which still confirms; a ref-less caller keeps the plain name rule), or for a material the named node holding a material whose `source` equals the row's `ref`
+`hasResource(item, name, kind, courses, course)` is the single already-downloaded rule: a lecture whose `videoSource` or `audioSource` equals the row's `ref` holds it (a video and an audio row alike), else the named node
+holds a source with no recorded `videoSource`/`audioSource` (`holdsSource`: `video.mp4` or an original audio, a removed one included; a node whose video came from a different ref reads as not downloaded: the row shows an amber **Not in course** chip (tooltip "This lecture holds a different source", `holdsOtherSource`, named node only) beside the normal Download, which still confirms; a ref-less caller keeps the plain name rule), or for a material the named node holding a material whose `source` equals the row's `ref`
 (`materialHeldAt`; equality only, a source-less manual or legacy file matches no row, and several materials share one
 node) — the same per-target answer as the material row's green, so a lecture typed on a material row that lacks the file is downloaded by a bulk run even when another lecture holds it. The New view alone asks the course-wide `materialSourceHeld`, as a discovery list has no typed target. For an assignment row `name` is the assignment and a file of it with `source === ref` counts the same way. It decides the bulk skip, `targetStatus`'s already-there and `targetLanded`. An unprobed `unknown` or an `unsupported` row
 is always false rather than ever showing a wrong "downloaded". The overwrite guard is the separate
-`overwritesVideo`: any non-material, non-unsupported row — an unprobed `unknown` included, since it may be a
+`overwritesSource`: any non-material, non-unsupported row — an unprobed `unknown` included, since it may be a
 video and a video PUT wipes the transcript and summary — confirms when its target holds a source (`holdsSource`: `video.mp4` or an original audio) in the tree — never because of a job;
 `splitSiblings` also catches `${name}.1`/`.2` (a zoom row splits into those) with a "might
 overwrite" confirm. **Material and assignment rows never confirm** — they append, and show the target's material or file

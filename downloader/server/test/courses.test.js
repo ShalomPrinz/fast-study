@@ -112,3 +112,34 @@ test('/course-structure answers 500 when the database refuses', async () => {
   const res = await realFetch(`${base}/course-structure`);
   assert.equal(res.status, 500);
 });
+
+test('/courses counts a lecture holding only a source audio as having content', async () => {
+  const none = { exists: false, size: null, mtime: null };
+  answers['/tree'] = [
+    200,
+    [
+      {
+        name: 'Calc',
+        lectures: [
+          {
+            name: 'A',
+            files: { 'video.mp4': none },
+            sourceAudio: 'source_audio.mp3',
+            materials: [],
+          },
+          {
+            name: 'B',
+            files: { 'video.mp4': none },
+            sourceAudio: null,
+            sourceIsAudio: true,
+            materials: [],
+          },
+        ],
+        recitations: [{ name: 'R', files: {}, sourceAudio: 'source_audio.m4a', materials: [] }],
+      },
+    ],
+  ];
+  const [course] = await (await realFetch(`${base}/courses`)).json();
+  assert.deepEqual(course.lecturesWithContent, ['A']);
+  assert.deepEqual(course.recitationsWithContent, ['R']);
+});

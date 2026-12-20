@@ -351,7 +351,7 @@ export async function runDownloadJob(
       // The backend rejects a zero duration, so a same-millisecond first byte and exit floors at 1 ms.
       if (firstByteAt !== null)
         recordDownloadTiming(
-          downloader.tool,
+          downloader.timingTool ?? downloader.tool,
           finalBytes || bytes,
           Math.max(0.001, (Date.now() - firstByteAt) / 1000),
         );

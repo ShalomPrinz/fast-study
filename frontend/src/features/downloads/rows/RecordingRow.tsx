@@ -23,14 +23,14 @@ import {
   existingAssignmentNames,
   existingNames,
   hasResource,
-  holdsOtherVideo,
+  holdsOtherSource,
   isAssignmentDone,
   materialHeldAt,
   materialHolders,
   materialsOf,
-  overwritesVideo,
+  overwritesSource,
   splitSiblings,
-  videoHolder,
+  sourceHolder,
 } from '@/features/downloads/existingItems'
 import { useRecordingDownload } from './useRecordingDownload'
 import { useCancelJobs } from './useCancelJobs'
@@ -62,6 +62,7 @@ interface Props {
 // The resolved-type chip's copy; an unresolved 'unknown' row shows '?'.
 const RESOLVED_LABEL: Record<ProbedMedia | 'unsupported', MessageDescriptor> = {
   video: msg`Video`,
+  audio: msg`Audio`,
   unsupported: msg`Unsupported`,
 }
 
@@ -97,14 +98,20 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
     : null
   const unsupported =
     verdictRow && (resolved === 'unsupported' || typeReason !== null || runTarget !== null)
-  const verdict = resolved === 'video' || resolved === 'unsupported' ? resolved : undefined
+  const verdict =
+    resolved === 'video' || resolved === 'audio' || resolved === 'unsupported'
+      ? resolved
+      : undefined
   // A material row (declared or probe-resolved) attaches a file to an existing lecture instead of creating one.
   const material = (resolved ?? item.media) === 'material'
   // An assignment row files into a named assignment: no kind, no lecture, so the pipeline never touches it.
   const assignment = item.media === 'assignment'
+  // An audio never splits into parts, so it has no siblings to overwrite.
+  const audio = (resolved ?? item.media) === 'audio'
   // The split siblings on disk a video row could overwrite (a zoom recording lands as `${name}.1`/`.2`),
   // so both the overwrite confirm and the pipeline lock cover them.
-  const siblings = material || assignment ? [] : splitSiblings(effectiveName, kind, courses, course)
+  const siblings =
+    material || assignment || audio ? [] : splitSiblings(effectiveName, kind, courses, course)
   const {
     download,
     retryClip,
@@ -159,7 +166,7 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
   const alsoInNames =
     alsoIn.length > 2 ? `${alsoIn.slice(0, 2).join(', ')} +${alsoIn.length - 2}` : alsoIn.join(', ')
   // The lecture holds a video from another source: warn instead of "In course"; Download still confirms.
-  const otherVideo = holdsOtherVideo(
+  const otherVideo = holdsOtherSource(
     { ref: item.ref, media: item.media, resolvedMedia: resolved },
     effectiveName,
     kind,
@@ -199,7 +206,7 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
     // Re-downloading overwrites an existing video, so confirm first — an unprobed 'unknown' too, since
     // it may be a video. Exact match takes precedence; only otherwise warn if a zoom split
     // ('${name}.1'/'.2') exists — this row might split onto it.
-    const overwrites = overwritesVideo(
+    const overwrites = overwritesSource(
       { media: item.media, resolvedMedia: resolved },
       effectiveName,
       kind,
@@ -239,7 +246,7 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
   // A settled, non-split row's chip is the green link into the lecture it landed in.
   const settled = !split && !downloading && alreadyDownloaded && !failed
   // A video's chip names the lecture that holds it (renamed or custom-named ones differ from the suggestion).
-  const holder = !material && !assignment ? videoHolder(item.ref, courses, course) : undefined
+  const holder = !material && !assignment ? sourceHolder(item.ref, courses, course) : undefined
   const shownName = holder?.name ?? effectiveName
   const targetLink = assignment
     ? assignmentRoute(course, effectiveName)
@@ -376,7 +383,7 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
         ) : (
           <>
             {otherVideo && !failed && status !== 'cancelled' && (
-              <Tooltip content={t`This lecture holds a different video`}>
+              <Tooltip content={t`This lecture holds a different source`}>
                 <span className="chip chip--warn">
                   <Icon icon="warning" />
                   <Trans>Not in course</Trans>

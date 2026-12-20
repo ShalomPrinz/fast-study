@@ -11,7 +11,8 @@ import {
 import { parseZoomSummaries } from '../discovery/zoomSection.js';
 import { classifyKind } from '../discovery/moodleCourse.js';
 import { probeDriveFile } from '../extractors/GoogleDriveExtractor.js';
-import { probeUrl } from '../lib/probeUrl.js';
+import { PASTED_PROBE_TIMEOUT_MS, pathFilename, probeUrl } from '../lib/probeUrl.js';
+import { classifyFilename } from '../lib/fileMedia.js';
 import { CodedError, UnsupportedError, fetchUpstream } from '../lib/errors.js';
 import { splitName } from '../lib/naming.js';
 import { cacheCap, getCap } from './replayCache.js';
@@ -121,6 +122,19 @@ function mapAssignments(sections, assignmentsAnswer, courseId) {
   return activities;
 }
 
+// Each audio row moves to the end of its section's rows (else stays after its original predecessor), so a
+// lecture's video is listed first and the user skips the audio. Nothing is hidden or paired.
+function audioAfterVideo(recordings) {
+  const out = recordings.filter((r) => !r.audio);
+  recordings.forEach((r, i) => {
+    if (!r.audio) return;
+    let at = out.findLastIndex((o) => o.section === r.section);
+    if (at < 0) at = i > 0 ? out.indexOf(recordings[i - 1]) : -1;
+    out.splice(at + 1, 0, r);
+  });
+  return out;
+}
+
 /**
  * LISTING PATH: enumerate a course's recordings from the stateless WS contents — no
  * browser needed. Merges module cards with zoom-share links parsed out of each
@@ -151,7 +165,7 @@ export function listRecordings(sections, courseId, assignmentsAnswer, blockVideo
       recordings.push(recording);
     }
   }
-  return recordings;
+  return audioAfterVideo(recordings);
 }
 
 /**
@@ -216,6 +230,12 @@ function cachedTargets(course, name, kind) {
   return null;
 }
 
+// What a moodle-file row lands as: an assignment file, a lecture's source audio, else a material.
+export function moodleFileMedia(recording) {
+  if (recording.assignment) return 'assignment';
+  return recording.audio ? 'audio' : 'material';
+}
+
 /**
  * RESOLVE PATH (HTTP), no browser: preflight the Moodle file with the WS token, then hand server/
  * a path on auto that streams it (`GET /moodle/file/:id`), never the tokened URL. See docs/GATE.md.
@@ -239,7 +259,7 @@ export async function resolveMoodleFile({
 }) {
   // Several files share one lecture/assignment name, so the fileurl tells them apart in the cache.
   const key = `${name}\u001f${recording.fileurl}`;
-  const media = recording.assignment ? 'assignment' : 'material';
+  const media = moodleFileMedia(recording);
   let cap = forceCapture ? null : getCap(course, key, kind, media)?.cap;
   const fromCache = Boolean(cap);
   if (!cap) {
@@ -398,11 +418,11 @@ export async function resolveYtDlp({ recording, course, name, kind, ref, forceCa
 
 /**
  * RESOLVE PATH (HTTP), no browser: a single Google Drive file, routed by its probed filename
- * (video → yt-dlp, else 422). `forceCapture` also re-probes. See docs/BROWSING.md.
+ * (video → yt-dlp, audio → curl, else 422). `forceCapture` also re-probes. See docs/BROWSING.md.
  * @param {{ recording: import('../extractors/VideoExtractor.js').Recording,
  *           course: string, name: string, kind: string, ref?: string|null,
  *           forceCapture?: boolean }} args
- * @returns {Promise<{ targets: object[], media: 'video' }>} one download target,
+ * @returns {Promise<{ targets: object[], media: 'video'|'audio' }>} one download target,
  *   plus what the file turned out to be.
  */
 export async function resolveDriveFile({
@@ -413,7 +433,7 @@ export async function resolveDriveFile({
   ref,
   forceCapture = false,
 }) {
-  const { filename, media } = await probeDriveFile(recording.pageUrl, {
+  const { filename, media, downloadUrl } = await probeDriveFile(recording.pageUrl, {
     force: forceCapture,
   });
   if (!media) {
@@ -427,10 +447,13 @@ export async function resolveDriveFile({
   let cap = forceCapture ? null : getCap(course, name, kind, media)?.cap;
   const fromCache = Boolean(cap);
   if (!cap) {
-    // yt-dlp resolves the /file/d/ page itself, so the cap keeps the page URL.
-    cap = { url: recording.pageUrl };
+    // yt-dlp resolves the /file/d/ page itself, so a video cap keeps the page URL; audio is a plain
+    // file for curl, `confirm=t` skipping the large-file virus-scan page.
+    cap = media === 'audio' ? { url: `${downloadUrl}&confirm=t` } : { url: recording.pageUrl };
     cacheCap(course, name, kind, media, cap, ref);
   }
+  if (media === 'audio')
+    return { targets: [audioTarget({ name, cap, fromCache, filename })], media };
   const tool = toolFor(recording.strategy);
   return { targets: [toTarget({ name, cap, tool, fromCache })], media };
 }
@@ -467,14 +490,57 @@ function notAVideo(url, filename) {
   );
 }
 
-// A manual-form link → one video target: off the Moodle host yt-dlp with no network call, on it a
-// fresh probe and a proxied curl target. Never the replay cache — nothing stable keys it (GATE.md).
+// An audio file as a target: a plain curl fetch whose `filename` (with its extension) rides to server/,
+// which hands it to the database as the lecture's source audio — an assignment file's shape.
+function audioTarget({ name, cap, fromCache, filename }) {
+  return { ...toTarget({ name, cap, tool: 'curl', fromCache }), filename };
+}
+
+const YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'music.youtube.com',
+  'youtu.be',
+]);
+const isYoutube = (url) => YOUTUBE_HOSTS.has(new URL(url).hostname.toLowerCase());
+
+// A manual-form link → one target. On the Moodle host a fresh probe and a proxied curl target; off it
+// the URL's own extension decides with no network call (audio → curl, video → yt-dlp), and only an
+// extension-less non-YouTube link is probed, briefly, to spot audio — any other answer is yt-dlp as before.
+// → { media, targets }. Never the replay cache — nothing stable keys it (GATE.md).
 export async function resolvePastedLink({ url, name }) {
-  if (!onMoodleHost(url))
-    return [toTarget({ name, cap: { url }, tool: toolFor('direct-url'), fromCache: false })];
-  const { media, filename, size } = await probeLink(url, true);
+  const onSite = onMoodleHost(url);
+  let probed;
+  if (onSite) probed = await probeLink(url, true);
+  else {
+    const filename = pathFilename(url);
+    const byExt = classifyFilename(filename);
+    probed =
+      byExt === 'audio'
+        ? { media: 'audio', filename }
+        : byExt === 'video'
+          ? { media: 'video' }
+          : isYoutube(url)
+            ? {}
+            : await probeUrl(url, { force: true, timeoutMs: PASTED_PROBE_TIMEOUT_MS });
+  }
+  const { media, filename, size, finalUrl } = probed;
+  if (media === 'audio') {
+    const moodle = onSite || (finalUrl && onMoodleHost(finalUrl));
+    const cap = moodle ? proxyCap({ url, size }) : { url };
+    return { media: 'audio', targets: [audioTarget({ name, cap, fromCache: false, filename })] };
+  }
+  if (!onSite)
+    return {
+      media: 'video',
+      targets: [toTarget({ name, cap: { url }, tool: toolFor('direct-url'), fromCache: false })],
+    };
   if (media !== 'video') throw notAVideo(url, filename);
-  return [toTarget({ name, cap: proxyCap({ url, size }), tool: 'curl', fromCache: false })];
+  return {
+    media: 'video',
+    targets: [toTarget({ name, cap: proxyCap({ url, size }), tool: 'curl', fromCache: false })],
+  };
 }
 
 /**
@@ -495,7 +561,7 @@ export async function resolveDirectUrl({
   forceCapture = false,
 }) {
   const url = recording.pageUrl;
-  const { media, size, finalUrl } = await probeLink(url, forceCapture);
+  const { media, filename, size, finalUrl } = await probeLink(url, forceCapture);
   let cap = forceCapture ? null : getCap(course, name, kind, media)?.cap;
   const fromCache = Boolean(cap);
   if (!cap) {
@@ -505,6 +571,8 @@ export async function resolveDirectUrl({
     cap = moodle ? proxyCap({ url, size }) : { url };
     cacheCap(course, name, kind, media, cap, ref);
   }
+  if (media === 'audio')
+    return { targets: [audioTarget({ name, cap, fromCache, filename })], media };
   // A proxied video is one plain file on auto, which curl fetches; yt-dlp has no use for it.
   const tool = cap.proxied ? 'curl' : toolFor(recording.strategy);
   return { targets: [toTarget({ name, cap, tool, fromCache })], media };

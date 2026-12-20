@@ -38,7 +38,7 @@ export function placeholderJobs(
             ? list === 'lecture'
             : j.kind === list
       if (!shown || listed(j).some((l) => l.name === j.lecture)) return false
-      const key = `${j.media ?? j.kind}\0${j.lecture}`
+      const key = `${j.media === 'assignment' ? j.media : j.kind}\0${j.lecture}`
       if (seen.has(key)) return false
       seen.add(key)
       return true

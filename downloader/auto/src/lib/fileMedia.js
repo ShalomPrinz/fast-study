@@ -1,4 +1,5 @@
 import { MATERIAL_EXTS, MATERIAL_MIME } from '@faststudy/materials';
+import { SOURCE_AUDIO_EXTS, SOURCE_AUDIO_MIME } from '@faststudy/materials/sources';
 
 // What a filename says the file is. Shared by every probe that ends up holding a name —
 // one table, so a Drive link and a plain URL can never disagree about what a .mp4 is.
@@ -10,45 +11,53 @@ export const NAMED_FILE = /^(.+)\.([A-Za-z0-9]{1,5})$/;
 // Containers yt-dlp actually produces here; anything else it cannot turn into video.mp4.
 const VIDEO_EXTENSIONS = new Set(['mp4', 'mkv', 'mov', 'webm', 'm4v', 'avi']);
 
-const AUDIO_EXTENSIONS = new Set([
-  'mp3',
-  'm4a',
-  'wav',
-  'aac',
-  'flac',
-  'ogg',
-  'oga',
-  'opus',
-  'wma',
-  'amr',
-]);
+const AUDIO_EXT_SET = new Set(SOURCE_AUDIO_EXTS);
+// mime -> ext, for a file named without one; the shared table's own spelling wins over aliases.
+const AUDIO_EXT_BY_MIME = new Map(Object.entries(SOURCE_AUDIO_MIME).map(([e, m]) => [m, e]));
+
+const extOfName = (filename) => NAMED_FILE.exec(String(filename ?? ''))?.[2]?.toLowerCase();
 
 /**
- * True for an `audio/*` mimetype or an audio extension: audio is never a material.
+ * The audio extension a file lands under, or null when it is no source audio: a listed filename
+ * extension, else a listed `audio/*` type for a name with none. An unlisted audio type (amr) is null.
  * @param {string|null|undefined} mime
  * @param {string|null|undefined} filename
- * @returns {boolean}
+ * @returns {string|null} extension without the dot, from `SOURCE_AUDIO_EXTS`
  */
-export function isAudioFile(mime, filename) {
-  if (
+export function audioExt(mime, filename) {
+  const named = extOfName(filename);
+  if (named && AUDIO_EXT_SET.has(named)) return named;
+  const fromMime = AUDIO_EXT_BY_MIME.get(
     String(mime ?? '')
-      .toLowerCase()
-      .startsWith('audio/')
-  )
-    return true;
-  const ext = NAMED_FILE.exec(String(filename ?? ''))?.[2]?.toLowerCase();
-  return Boolean(ext) && AUDIO_EXTENSIONS.has(ext);
+      .split(';')[0]
+      .trim()
+      .toLowerCase(),
+  );
+  return fromMime && !named ? fromMime : null;
 }
 
 /**
- * 'video' (yt-dlp) for a video filename, else null: a probe can't tell whether any other file is
- * a material, an assignment or something else, so it never claims one.
+ * A filename the server can keep the audio extension from: the name as is when it already carries
+ * one, else `<name>.<ext>`.
+ * @param {string|null|undefined} filename
+ * @param {string} ext
+ * @returns {string}
+ */
+export function withAudioExt(filename, ext) {
+  const name = String(filename ?? '').trim() || 'audio';
+  return extOfName(name) === ext ? name : `${name}.${ext}`;
+}
+
+/**
+ * 'video' (yt-dlp) for a video filename, 'audio' for a source-audio one, else null: a probe can't
+ * tell whether any other file is a material, an assignment or something else, so it never claims one.
  * @param {string|null} filename
- * @returns {'video'|null}
+ * @returns {'video'|'audio'|null}
  */
 export function classifyFilename(filename) {
-  const ext = NAMED_FILE.exec(String(filename ?? ''))?.[2]?.toLowerCase();
+  const ext = extOfName(filename);
   if (!ext) return null;
+  if (AUDIO_EXT_SET.has(ext)) return 'audio';
   return VIDEO_EXTENSIONS.has(ext) ? 'video' : null;
 }
 

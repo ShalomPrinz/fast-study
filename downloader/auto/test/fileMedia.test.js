@@ -18,12 +18,31 @@ test('a malformed RFC 5987 escape falls back to the plain filename', () => {
   assert.equal(filenameFromDisposition(`attachment; filename*=UTF-8''%`), null);
 });
 
-test('audio detection by mimetype or extension', async () => {
-  const { isAudioFile } = await import('../src/lib/fileMedia.js');
-  assert.ok(isAudioFile('audio/mpeg', 'x'));
-  assert.ok(isAudioFile('application/octet-stream', 'rec.M4A'));
-  assert.ok(isAudioFile(undefined, 'a.opus'));
-  assert.equal(isAudioFile('application/pdf', 'a.pdf'), false);
-  assert.equal(isAudioFile('video/mp4', 'a.mp4'), false);
-  assert.equal(isAudioFile(null, null), false);
+test('audio detection: a listed extension, else a listed audio mimetype for a nameless file', async () => {
+  const { audioExt, withAudioExt, classifyFilename } = await import('../src/lib/fileMedia.js');
+  assert.equal(audioExt('audio/mpeg', 'x'), 'mp3', 'a name with no extension takes the mimetype');
+  assert.equal(
+    audioExt('audio/mpeg', 'x.bin'),
+    null,
+    'a named non-audio extension is not overridden',
+  );
+  assert.equal(audioExt('audio/mpeg', null), 'mp3');
+  assert.equal(audioExt('audio/mpeg', ''), 'mp3');
+  assert.equal(audioExt('application/octet-stream', 'rec.M4A'), 'm4a');
+  assert.equal(audioExt(undefined, 'a.opus'), 'opus');
+  assert.equal(audioExt('audio/webm', null), 'weba');
+  for (const ext of ['mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg', 'opus', 'wma', 'weba'])
+    assert.equal(audioExt(null, `a.${ext}`), ext);
+  assert.equal(audioExt('audio/amr', 'a.amr'), null, 'unlisted audio is no source');
+  assert.equal(audioExt(null, 'a.oga'), null);
+  assert.equal(audioExt('application/pdf', 'a.pdf'), null);
+  assert.equal(audioExt('video/mp4', 'a.mp4'), null);
+  assert.equal(audioExt('video/webm', 'a.webm'), null, '.webm is video');
+  assert.equal(audioExt(null, null), null);
+  assert.equal(classifyFilename('a.flac'), 'audio');
+  assert.equal(classifyFilename('a.mp4'), 'video');
+  assert.equal(classifyFilename('a.pdf'), null);
+  assert.equal(withAudioExt('rec', 'mp3'), 'rec.mp3');
+  assert.equal(withAudioExt('rec.mp3', 'mp3'), 'rec.mp3');
+  assert.equal(withAudioExt(null, 'ogg'), 'audio.ogg');
 });

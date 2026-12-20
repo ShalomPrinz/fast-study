@@ -5,15 +5,14 @@ import {
   isAssignmentDone,
   existingNames,
   hasResource,
-  holdsOtherVideo,
+  holdsOtherSource,
   holdsSource,
-  holdsVideo,
   holderSuggestion,
   materialHeldAt,
   materialHolders,
   materialsOf,
-  overwritesVideo,
-  videoHolder,
+  overwritesSource,
+  sourceHolder,
   targetLanded,
 } from './existingItems'
 
@@ -28,7 +27,14 @@ function material(spec: string): MaterialInfo {
 
 function node(
   name: string,
-  has: { materials?: string[]; video?: boolean; removedVideo?: boolean; source?: string } = {},
+  has: {
+    materials?: string[]
+    video?: boolean
+    removedVideo?: boolean
+    source?: string
+    audio?: boolean
+    audioSource?: string
+  } = {},
 ): Lecture {
   const files = {
     'video.mp4': has.video ? PRESENT : EMPTY,
@@ -48,9 +54,10 @@ function node(
     removed: has.removedVideo ? ['video.mp4'] : [],
     done: false,
     figuresPending: false,
-    sourceAudio: null,
-    sourceIsAudio: false,
+    sourceAudio: has.audio ? { name: 'audio.mp3', ext: 'mp3', size: 10, mtime: 1 } : null,
+    sourceIsAudio: !!has.audio,
     ...(has.source ? { videoSource: has.source } : {}),
+    ...(has.audioSource ? { audioSource: has.audioSource } : {}),
   }
 }
 
@@ -194,14 +201,14 @@ describe('hasResource', () => {
   })
 })
 
-describe('overwritesVideo', () => {
+describe('overwritesSource', () => {
   const courses = tree([
     node('Lecture 1', { video: true, materials: ['material.pdf'] }),
     node('Lecture 2', { materials: ['material.pdf'] }),
   ])
   const row = (media: Media, resolvedMedia?: ResolvedMedia) => ({ media, resolvedMedia })
   const overwrites = (r: ReturnType<typeof row>, name: string) =>
-    overwritesVideo(r, name, 'lecture', courses, 'Algebra')
+    overwritesSource(r, name, 'lecture', courses, 'Algebra')
 
   it('is true for an unprobed unknown row whose target holds video.mp4 — it may be a video', () => {
     expect(overwrites(row('unknown'), 'Lecture 1')).toBe(true)
@@ -235,6 +242,12 @@ describe('targetLanded', () => {
     expect(landed('Lecture 1', 'material', courses, 'refB')).toBe(false)
   })
 
+  it('checks only the named node for an audio target, never the split siblings', () => {
+    const sibling = tree([node('Lecture 1.1', { audio: true })])
+    expect(landed('Lecture 1', 'audio', sibling)).toBe(false)
+    expect(landed('Lecture 1', 'audio', tree([node('Lecture 1', { audio: true })]))).toBe(true)
+  })
+
   it('is true when the queued name itself holds the media', () => {
     expect(landed('Lecture 1', 'video', tree([node('Lecture 1', { video: true })]))).toBe(true)
   })
@@ -254,7 +267,7 @@ describe('targetLanded', () => {
   })
 })
 
-describe('holdsVideo', () => {
+describe('a removed video', () => {
   const courses = tree([
     node('On disk', { video: true }),
     node('Removed', { removedVideo: true }),
@@ -262,15 +275,18 @@ describe('holdsVideo', () => {
   ])
 
   it('counts a video on disk or a removed one, so bulk skips and a re-download confirms', () => {
-    expect(holdsVideo('On disk', 'lecture', courses, 'Algebra')).toBe(true)
-    expect(holdsVideo('Removed', 'lecture', courses, 'Algebra')).toBe(true)
+    expect(hasResource({ media: 'video' }, 'On disk', 'lecture', courses, 'Algebra')).toBe(true)
     expect(hasResource({ media: 'video' }, 'Removed', 'lecture', courses, 'Algebra')).toBe(true)
-    expect(overwritesVideo({ media: 'video' }, 'Removed', 'lecture', courses, 'Algebra')).toBe(true)
+    expect(overwritesSource({ media: 'video' }, 'Removed', 'lecture', courses, 'Algebra')).toBe(
+      true,
+    )
   })
 
   it('is false for a lecture with no video and for a missing one', () => {
-    expect(holdsVideo('Never had one', 'lecture', courses, 'Algebra')).toBe(false)
-    expect(holdsVideo('Nowhere', 'lecture', courses, 'Algebra')).toBe(false)
+    expect(hasResource({ media: 'video' }, 'Never had one', 'lecture', courses, 'Algebra')).toBe(
+      false,
+    )
+    expect(hasResource({ media: 'video' }, 'Nowhere', 'lecture', courses, 'Algebra')).toBe(false)
   })
 })
 
@@ -312,7 +328,7 @@ describe('assignment rows', () => {
 
   it('never counts as overwriting a stored video', () => {
     expect(
-      overwritesVideo({ media: 'assignment' }, 'Lecture 1', 'lecture', courses, 'Algebra'),
+      overwritesSource({ media: 'assignment' }, 'Lecture 1', 'lecture', courses, 'Algebra'),
     ).toBe(false)
   })
 })
@@ -375,15 +391,15 @@ describe('hasResource by video source', () => {
   })
 })
 
-describe('holdsOtherVideo', () => {
+describe('holdsOtherSource', () => {
   const courses = tree([
     node('Lecture 1', { video: true, source: 'other' }),
     node('Lecture 2', { video: true }),
     node('Lecture 3', { video: true, source: 'r1' }),
     node('Lecture 4'),
   ])
-  const other = (name: string, row: Parameters<typeof holdsOtherVideo>[0]) =>
-    holdsOtherVideo(row, name, 'lecture', courses, 'Algebra')
+  const other = (name: string, row: Parameters<typeof holdsOtherSource>[0]) =>
+    holdsOtherSource(row, name, 'lecture', courses, 'Algebra')
 
   it('is true only when the named lecture holds a video from another source', () => {
     const row = { ref: 'r1', media: 'video' as const }
@@ -447,18 +463,67 @@ describe('per-target material rule', () => {
   })
 })
 
-describe('videoHolder', () => {
+describe('sourceHolder', () => {
   it('names the node holding the ref, lectures before recitations, whatever it is called', () => {
     const courses = tree(
       [node('Lecture 1'), node('Intro', { video: true, source: 'r1' })],
       [node('Recitation 1', { video: true, source: 'r1' }), node('Recitation 2', { source: 'r2' })],
     )
-    expect(videoHolder('r1', courses, 'Algebra')).toEqual({ name: 'Intro', kind: 'lecture' })
-    expect(videoHolder('r2', courses, 'Algebra')).toEqual({
+    expect(sourceHolder('r1', courses, 'Algebra')).toEqual({ name: 'Intro', kind: 'lecture' })
+    expect(sourceHolder('r2', courses, 'Algebra')).toEqual({
       name: 'Recitation 2',
       kind: 'recitation',
     })
-    expect(videoHolder('r3', courses, 'Algebra')).toBeUndefined()
-    expect(videoHolder('r1', courses, 'Calculus')).toBeUndefined()
+    expect(sourceHolder('r3', courses, 'Algebra')).toBeUndefined()
+    expect(sourceHolder('r1', courses, 'Calculus')).toBeUndefined()
+  })
+})
+
+describe('audio rows', () => {
+  const row = { ref: 'a1', media: 'audio' as const }
+  const held = tree([node('Lecture 1', { audio: true, audioSource: 'a1' })])
+
+  it('is held by the audio source under any name and kind, and when removed', () => {
+    expect(hasResource(row, 'Other', 'recitation', held, 'Algebra')).toBe(true)
+    expect(hasResource({ ...row, ref: 'x' }, 'Other', 'lecture', held, 'Algebra')).toBe(false)
+    expect(sourceHolder('a1', held, 'Algebra')).toEqual({ name: 'Lecture 1', kind: 'lecture' })
+  })
+
+  it('counts a lecture holding audio as a source like one holding video', () => {
+    const courses = tree([node('Lecture 2', { audio: true }), node('Lecture 3', { video: true })])
+    expect(hasResource(row, 'Lecture 2', 'lecture', courses, 'Algebra')).toBe(true)
+    expect(hasResource(row, 'Lecture 3', 'lecture', courses, 'Algebra')).toBe(true)
+    expect(hasResource({ media: 'audio' }, 'Lecture 2', 'lecture', courses, 'Algebra')).toBe(true)
+    expect(hasResource(row, 'Lecture 4', 'lecture', courses, 'Algebra')).toBe(false)
+  })
+
+  it('does not call a lecture with another recorded source the same row', () => {
+    const courses = tree([node('Lecture 1', { audio: true, audioSource: 'other' })])
+    expect(hasResource(row, 'Lecture 1', 'lecture', courses, 'Algebra')).toBe(false)
+  })
+
+  it('treats a video row over a held audio the same way', () => {
+    const courses = tree([node('Lecture 1', { audio: true, audioSource: 'a1' })])
+    const video = { ref: 'v1', media: 'video' as const }
+    expect(hasResource(video, 'Lecture 1', 'lecture', courses, 'Algebra')).toBe(false)
+    expect(holdsOtherSource(video, 'Lecture 1', 'lecture', courses, 'Algebra')).toBe(true)
+  })
+
+  it('asks the replace confirmation over any held source and the other-source warning for a new ref', () => {
+    const audioHeld = tree([
+      node('A', { audio: true, audioSource: 'a1' }),
+      node('V', { video: true }),
+    ])
+    expect(overwritesSource(row, 'A', 'lecture', audioHeld, 'Algebra')).toBe(true)
+    expect(overwritesSource(row, 'V', 'lecture', audioHeld, 'Algebra')).toBe(true)
+    expect(overwritesSource(row, 'New', 'lecture', audioHeld, 'Algebra')).toBe(false)
+    expect(holdsOtherSource({ ...row, ref: 'a9' }, 'A', 'lecture', audioHeld, 'Algebra')).toBe(true)
+    expect(holdsOtherSource(row, 'A', 'lecture', audioHeld, 'Algebra')).toBe(false)
+  })
+
+  it('reads a landed audio target from the tree', () => {
+    const t = { ref: 'a1', name: 'Lecture 1', kind: 'lecture' as const, media: 'audio' as const }
+    expect(targetLanded(t, held, 'Algebra')).toBe(true)
+    expect(targetLanded(t, tree([node('Lecture 1')]), 'Algebra')).toBe(false)
   })
 })

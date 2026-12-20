@@ -34,7 +34,7 @@
     "description": "Popup status on a PDF page."
   },
   "statusNothing": {
-    "message": "No video or PDF on this page. Play the video for a few seconds, then open this again.",
+    "message": "No video, audio or PDF on this page. Play it for a few seconds, then open this again.",
     "description": "Popup status when nothing was captured."
   },
   "statusAppClosed": {
@@ -344,7 +344,7 @@
     "description": "Red notice: the request for the link failed; the reason shows beneath."
   },
   "warnOverwrite": {
-    "message": "$LECTURE$ already has files. Downloading replaces its video and deletes its audio, transcript, summary, PDF and Drive link. Materials stay.",
+    "message": "$LECTURE$ already has files. Downloading replaces its video or audio source and deletes its transcript, summary, PDF and Drive link. Materials stay.",
     "description": "Overwrite warning; $1 is the lecture name.",
     "placeholders": {
       "lecture": {
@@ -360,5 +360,31 @@
   "btnChangeLecture": {
     "message": "Change lecture",
     "description": "Cancel the warning and edit the lecture field."
+  },
+  "labelAudio": {
+    "message": "Audio"
+  },
+  "statusAudio": {
+    "message": "Audio on this page."
+  },
+  "tipSending": {
+    "message": "A download is already in progress.",
+    "description": "Tooltip of the disabled download button while a send is in progress."
+  },
+  "tipRejected": {
+    "message": "This link cannot be sent. Right-click another link.",
+    "description": "Tooltip of the disabled download button when the right-clicked link cannot be sent."
+  },
+  "tipChecking": {
+    "message": "Wait until the link has been checked.",
+    "description": "Tooltip of the disabled download button while the right-clicked link is being checked."
+  },
+  "tipAlreadySent": {
+    "message": "Already sent. Right-click the link again to send it again.",
+    "description": "Tooltip of the disabled download button after the right-clicked link was sent."
+  },
+  "tipFailed": {
+    "message": "The send failed. Right-click the link again to retry.",
+    "description": "Tooltip of the disabled download button after sending the right-clicked link failed."
   }
 }

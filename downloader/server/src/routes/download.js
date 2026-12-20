@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { downloaders, runDownloadJob } from '../downloaders/index.js';
+import { audioCurl } from '../downloaders/audio.js';
 import { isHlsUrl } from '../hlsPlaylist.js';
 import { YTDLP_HOST_RE } from '../downloaders/ytdlp.js';
 import { invalidRequest, storedName, validateKind } from '../validate.js';
 import { createJob } from '../jobs.js';
-import { ensureCourse } from '../services/database.js';
+import { audioExtOf, ensureCourse } from '../services/database.js';
 import { folderSaver, folderTarget } from '../generalFolder.js';
 
 const router = Router();
@@ -22,7 +23,7 @@ const router = Router();
  *   reresolve refreshes a stale cached cap so the SAME job re-runs; null when there is no ref.
  *   ref, a discovery row's, rides to a material upload as its `source`. `moodle`: the job reads `source: 'moodle'` (a
  *   course-list pick, or a pasted link auto proxies from the Moodle site); `inRun`: a section run owns the job.
- *   `via`: `'extension'` for the extension's routes, else null. `media`: `'assignment'` for an assignment fetch, else null; a restart keeps it.
+ *   `via`: `'extension'` for the extension's routes, else null. `media`: `'assignment'` or `'audio'` for those fetches, else null; a restart keeps it.
  */
 export function startJob(
   downloader,
@@ -47,6 +48,7 @@ export function startJob(
       kind,
       media,
       tool: downloader.tool,
+      timingTool: downloader.timingTool,
       ref,
       fromCache,
       source: moodle ? 'moodle' : 'other',
@@ -92,20 +94,25 @@ function destError(dest) {
 
 // A general-mode download: no course, no database, the file moved into the persisted folder
 // (docs/DOWNLOAD.md). `fileName` in the answer is the stem; the job's turns into the saved name.
-function startFolderJob(res, downloader, input, fileName) {
+function startFolderJob(res, downloader, input, fileName, ext) {
   const target = folderTarget(fileName);
   if (target.body) return res.status(target.status).json(target.body);
   const { folder, stem } = target;
   const launch = () => {
     const jobId = createJob({
       tool: downloader.tool,
+      media: ext ? 'audio' : null,
       dest: 'folder',
       folder,
       fileName: stem,
       via: 'extension',
       restart: launch,
     });
-    runDownloadJob(downloader, input, { jobId, save: folderSaver(folder, stem), label: stem });
+    runDownloadJob(downloader, input, {
+      jobId,
+      save: folderSaver(folder, stem, ext && `.${ext}`),
+      label: stem,
+    });
     return jobId;
   };
   const jobId = launch();
@@ -114,8 +121,8 @@ function startFolderJob(res, downloader, input, fileName) {
 
 // The extension reads `status`/`target` verbatim, so the public routes keep answering
 // with them alongside the job id.
-function startAndAnswer(res, downloader, input, { course, lecture, kind, via }) {
-  const jobId = startJob(downloader, input, { course, lecture, kind, via });
+function startAndAnswer(res, downloader, input, { course, lecture, kind, via, media }) {
+  const jobId = startJob(downloader, input, { course, lecture, kind, via, media });
   res.json({ status: 'Downloading in background...', target: `${course}/${lecture}`, jobId });
 }
 
@@ -128,15 +135,26 @@ async function ensureThenStart(res, downloader, input, meta) {
 }
 
 router.post('/download', async (req, res) => {
-  const { url, headers, course, lecture, kind = 'lecture', dest, fileName } = req.body ?? {};
+  const { url, headers, course, lecture, kind = 'lecture', dest, fileName, media } = req.body ?? {};
   if (typeof url !== 'string' || !/^https?:\/\//.test(url)) {
     return res.status(400).json(invalidRequest('url', 'valid url required'));
   }
   const destErr = destError(dest);
   if (destErr) return res.status(400).json(destErr);
+  if (media !== undefined && media !== 'audio') {
+    return res.status(400).json(invalidRequest('media', `invalid media: ${media}`));
+  }
   // An HLS playlist capture (.m3u8, .panobf2) is segmented: yt-dlp replays the headers per segment (docs/DOWNLOAD.md, "HLS").
-  const downloader = isHlsUrl(url) ? downloaders.hls : downloaders.curl;
-  if (dest === 'folder') return startFolderJob(res, downloader, { url, headers }, fileName);
+  const hls = isHlsUrl(url);
+  // A captured audio is the lecture's source audio: curl replays the headers into the audio PUT, its ext from the url path.
+  const ext = media === 'audio' ? audioExtOf(url) : null;
+  if (media === 'audio' && (hls || !ext)) {
+    return res
+      .status(400)
+      .json(invalidRequest('url', 'a source-audio file url (not a playlist) is required'));
+  }
+  const downloader = ext ? audioCurl(ext) : hls ? downloaders.hls : downloaders.curl;
+  if (dest === 'folder') return startFolderJob(res, downloader, { url, headers }, fileName, ext);
   const names = storedNames(course, lecture);
   if (!names) {
     return res.status(400).json(namesError(course, lecture));
@@ -144,7 +162,12 @@ router.post('/download', async (req, res) => {
   const kindErr = validateKind(kind);
   if (kindErr) return res.status(400).json(kindErr);
 
-  await ensureThenStart(res, downloader, { url, headers }, { ...names, kind });
+  await ensureThenStart(
+    res,
+    downloader,
+    { url, headers },
+    { ...names, kind, media: ext ? 'audio' : null },
+  );
 });
 
 router.post('/download-youtube', async (req, res) => {

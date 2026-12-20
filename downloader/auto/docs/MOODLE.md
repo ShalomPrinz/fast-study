@@ -259,7 +259,7 @@ user saved anyway still lists.
 | --------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `videostream`   | `videostream`                                         | `module.url`'s `id` (the cmid) + the course id → the plugin's app handler      |
 | `url`           | `youtube-playlist`, `google-drive` or `direct-url`    | `contents[0].fileurl`, the **external** target — no redirect hop needed        |
-| `resource`      | `moodle-file` (any file but video, audio, HTML)      | each `contents[]` entry with `type:'file'` — one module can hold several       |
+| `resource`      | `moodle-file` (any file but video, HTML; audio as `media:'audio'`) | each `contents[]` entry with `type:'file'` — one module can hold several       |
 | `assign`        | `moodle-file` (any file, as `media:'assignment'`)     | `mod_assign_get_assignments`, not the contents                                 |
 | (section summary) | `zoom`                                              | `rec/share` links in `section.summary` HTML, not modules                        |
 | (BIU video block) | `biu-video`                                         | `get_video_data_biu.php`'s `zoomvideos` + `videos`, not modules ([§](#the-biu-video-block)) |

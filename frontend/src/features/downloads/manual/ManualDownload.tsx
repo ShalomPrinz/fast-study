@@ -35,7 +35,7 @@ import { isSourceFile } from '@/shared/utils/sources'
 import ManualFileSource, { useAddFiles } from './ManualFileSource'
 import ManualImportList from './ManualImportList'
 import ManualImportAnnouncer from './ManualImportAnnouncer'
-import { hasResource, overwritesVideo } from '@/features/downloads/existingItems'
+import { hasResource, overwritesSource } from '@/features/downloads/existingItems'
 import { manualStatus, matchCourse, suggestManualName } from './manualTarget'
 import {
   manualFailureHeadline,
@@ -289,7 +289,7 @@ function ManualForm() {
     // A finished import counts as holding a source until the tree next refreshes; materials replace nothing.
     const taken =
       hasSource &&
-      (overwritesVideo({ media: 'video' }, name, kind, courses, course) ||
+      (overwritesSource({ media: 'video' }, name, kind, courses, course) ||
         importsInto(imports, { course, lecture: name, kind }, 'done', treeAt.current))
     if (taken) {
       setImportConfirm({ action, lecture: name })
@@ -299,7 +299,8 @@ function ManualForm() {
   // A video PUT wipes the lecture's transcript and summary, so replacing one confirms first.
   function onDownload() {
     if (!ready) return
-    if (overwritesVideo({ media: 'video' }, lecture.trim(), kind, courses, course)) setConfirm(true)
+    if (overwritesSource({ media: 'video' }, lecture.trim(), kind, courses, course))
+      setConfirm(true)
     else void submit()
   }
 

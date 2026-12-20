@@ -9,7 +9,13 @@ export function mediaCounts(
   items: readonly Item[],
   newGroups: readonly NewGroup[],
 ): Record<Media, number> {
-  const counts: Record<Media, number> = { video: 0, material: 0, assignment: 0, unknown: 0 }
+  const counts: Record<Media, number> = {
+    video: 0,
+    audio: 0,
+    material: 0,
+    assignment: 0,
+    unknown: 0,
+  }
   if (scope === 'all') {
     for (const item of items) counts[item.media]++
   } else {

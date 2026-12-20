@@ -33,6 +33,7 @@ export default function AllView({
   const { t } = useLingui()
   const labels: Record<Media, string> = {
     video: t`Videos`,
+    audio: t`Audio`,
     material: t`Materials`,
     assignment: t`Assignments`,
     unknown: t`Unknown`,

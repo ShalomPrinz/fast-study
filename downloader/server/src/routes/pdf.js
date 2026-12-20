@@ -1,22 +1,25 @@
 import path from 'node:path';
 import { MATERIAL_MIME_DOTTED } from '@faststudy/materials';
+import { SOURCE_AUDIO_EXTS } from '@faststudy/materials/sources';
 import { Router } from 'express';
 import express from 'express';
-import { ensureCourse, uploadPdf } from '../services/database.js';
+import { ensureCourse, uploadAudioBytes, uploadPdf } from '../services/database.js';
 import { emitLog, formatBytes } from '../progress.js';
 import { invalidRequest, storedName, validateKind } from '../validate.js';
 import { folderTarget, writeIntoFolder } from '../generalFolder.js';
 
 const router = Router();
 
-// `?filename=` of /upload-file → `{filename, ext, stem}` or `{body}` (the 400 to send).
+// `?filename=` of /upload-file → `{filename, ext, stem, audio}` or `{body}` (the 400 to send). A source-audio
+// extension is `audio: true`: in App mode it becomes the lecture's audio source, never a material.
 export function parseFilename(raw) {
   const filename = typeof raw === 'string' ? raw.trim() : '';
   if (!filename) return { body: invalidRequest('filename', 'filename is required') };
   const ext = path.extname(filename).toLowerCase();
-  if (!Object.hasOwn(MATERIAL_MIME_DOTTED, ext))
+  const audio = SOURCE_AUDIO_EXTS.includes(ext.slice(1));
+  if (!audio && !Object.hasOwn(MATERIAL_MIME_DOTTED, ext))
     return { body: invalidRequest('filename', `unsupported file type: ${ext || filename}`) };
-  return { filename, ext, stem: filename.slice(0, -ext.length) };
+  return { filename, ext, stem: filename.slice(0, -ext.length), audio };
 }
 
 // General mode: the bytes go into the persisted folder as `<stem><ext>`, synchronously, never
@@ -33,7 +36,7 @@ function saveToFolder(req, res, stemName, field, ext, status) {
   res.json({ status, folder: target.folder, fileName });
 }
 
-// Shared by /upload-pdf and /upload-file; `file` is `{ext, filename, stem, contentType, label}`, where
+// Shared by /upload-pdf and /upload-file; `file` is `{ext, filename, stem, contentType, label, audio}`, where
 // `filename` (null for a PDF) is forwarded to the database and `stem` (absent for a PDF, which takes
 // `?fileName=`) names the General-mode file.
 async function receive(req, res, file) {
@@ -71,7 +74,9 @@ async function receive(req, res, file) {
   // Network error throws -> 500 (error middleware); database-level failure -> 502.
   const courseError = await ensureCourse(course);
   if (courseError) return res.status(502).json(courseError);
-  const uploadError = await uploadPdf(buf, course, lecture, kind, file.filename, file.contentType);
+  const uploadError = file.audio
+    ? await uploadAudioBytes(buf, course, lecture, kind, file.ext.slice(1))
+    : await uploadPdf(buf, course, lecture, kind, file.filename, file.contentType);
   if (uploadError) return res.status(502).json(uploadError);
   res.json({ status: `${file.label} uploaded`, target: `${course}/${lecture}` });
 }
@@ -88,18 +93,19 @@ const PDF = {
 // the raw bytes here; express.raw collects them into a Buffer.
 router.post('/upload-pdf', rawBody, (req, res) => receive(req, res, PDF));
 
-// Same contract for any supported material type; `filename` is the original name, kept for the
+// Same contract for any supported material type, or a source-audio file (the lecture's audio source); `filename` is the original name, kept for the
 // database and, in General mode, for the saved file (`<name>.<original ext>`).
 router.post('/upload-file', rawBody, (req, res) => {
   const parsed = parseFilename(req.query.filename);
   if (parsed.body) return res.status(400).json(parsed.body);
-  const { filename, ext, stem } = parsed;
+  const { filename, ext, stem, audio } = parsed;
   return receive(req, res, {
     ext,
     filename,
     stem,
     contentType: MATERIAL_MIME_DOTTED[ext],
-    label: 'File',
+    audio,
+    label: audio ? 'Audio' : 'File',
   });
 });
 

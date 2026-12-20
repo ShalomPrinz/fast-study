@@ -92,12 +92,12 @@ function saveFailed(folder, detail) {
   };
 }
 
-// Moves `src` into `folder` under a free name from `stem` + its own extension → `{fileName}` or
+// Moves `src` into `folder` under a free name from `stem` + `ext` (default: its own extension, dotted) → `{fileName}` or
 // `{failure}`; never throws. Async: a cross-drive (EXDEV) copy of a multi-GB video must not block.
-export async function moveIntoFolder(src, folder, stem) {
+export async function moveIntoFolder(src, folder, stem, ext = path.extname(src)) {
   let name = null;
   try {
-    name = claim(folder, stem, path.extname(src));
+    name = claim(folder, stem, ext);
     const dest = path.join(folder, name);
     try {
       await fs.promises.rename(src, dest);
@@ -153,13 +153,13 @@ export function folderTarget(fileName, field = 'fileName') {
 }
 
 // A folder job's last step (the runner's `save`): move the video into `folder`, removing the temp dir
-// either way. Null on success, else the job's failure. Past the cancel signal, like an upload.
-export function folderSaver(folder, stem) {
+// either way. `ext` (dotted) renames a captured audio, which curl wrote as `video.mp4`. Null on success, else the job's failure. Past the cancel signal, like an upload.
+export function folderSaver(folder, stem, ext) {
   return async (tempDir, jobId) => {
     try {
       const src = outputFile(tempDir);
       if (!src) return saveFailed(folder, 'the download left no video file');
-      const { fileName, failure } = await moveIntoFolder(src, folder, stem);
+      const { fileName, failure } = await moveIntoFolder(src, folder, stem, ext);
       if (failure) return failure;
       setJobFileName(jobId, fileName);
       return null;

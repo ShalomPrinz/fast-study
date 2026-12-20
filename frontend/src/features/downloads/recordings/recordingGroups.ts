@@ -1,10 +1,10 @@
 import type { Course } from '@/types'
 import type { Item, Media } from '@/services/autoDownloader'
-import { materialSourceHeld, videoSourceHeld } from '@/features/downloads/existingItems'
+import { materialSourceHeld, sourceHeld } from '@/features/downloads/existingItems'
 import { groupSections } from './sections'
 
 // The New view lists the four media in this order, one big header each.
-export const MEDIA_ORDER: readonly Media[] = ['video', 'material', 'assignment', 'unknown']
+export const MEDIA_ORDER: readonly Media[] = ['video', 'audio', 'material', 'assignment', 'unknown']
 
 // Whether a stored file already came from this discovery row, wherever it is filed — the New view's
 // "downloaded", which must not flip while the user retypes the row's target name.
@@ -20,7 +20,7 @@ export function recognisedByRef(
   if (media === 'material') return materialSourceHeld(ref, courses, course)
   if (media === 'assignment')
     return (node.assignments ?? []).some((a) => a.files.some((f) => f.source === ref))
-  if (media === 'video') return videoSourceHeld(ref, courses, course)
+  if (media === 'video' || media === 'audio') return sourceHeld(ref, courses, course)
   return false
 }
 
