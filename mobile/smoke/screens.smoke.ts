@@ -30,6 +30,13 @@ afterAll(async () => {
   await gateway?.close()
 })
 
+// The newer JavaScript pdf.js's modern build calls, as the WebView has them.
+const PDFJS_NEEDS = `JSON.stringify({
+  promiseTry: typeof Promise.try,
+  sumPrecise: typeof Math.sumPrecise,
+  fromBase64: typeof Uint8Array.fromBase64,
+  toHex: typeof Uint8Array.prototype.toHex,
+})`
 const count = (selector: string) => `document.querySelectorAll(${JSON.stringify(selector)}).length`
 const click = (selector: string) =>
   `(document.querySelector(${JSON.stringify(selector)}).click(), true)`
@@ -71,7 +78,8 @@ describe.sequential.each([
     await page.waitFor(count('.screen--pair'))
     console.log(
       `${locale}: app locales ${await adb('shell', 'cmd', 'locale', 'get-app-locales', APP_ID)}, ` +
-        `navigator ${await page.eval('navigator.language')}, ${await page.eval('navigator.userAgent')}`,
+        `navigator ${await page.eval('navigator.language')}, ${await page.eval('navigator.userAgent')}, ` +
+        `pdf.js needs: ${await page.eval(PDFJS_NEEDS)}`,
     )
     expect(await page.eval('document.documentElement.lang')).toBe(locale)
     expect(await page.eval('document.documentElement.dir')).toBe(locale === 'he' ? 'rtl' : 'ltr')
@@ -110,10 +118,14 @@ describe.sequential.each([
 
   it('opens a summary as its PDF', async () => {
     await page.eval(click('.lecture:not(:disabled)'))
-    await page.waitFor(count('.pdf__page canvas'), 30_000)
-    await shot('4-summary')
-    await page.eval('(history.back(), true)')
-    await page.waitFor(count('.tabs'))
+    try {
+      await page.waitFor(count('.pdf__page canvas'), 30_000)
+      await shot('4-summary')
+    } finally {
+      // Back to the tabs whatever happened, so the next screens start where they expect.
+      await page.eval('(history.back(), true)')
+      await page.waitFor(count('.tabs'))
+    }
   })
 
   it('opens the download form for a shared link', async () => {
