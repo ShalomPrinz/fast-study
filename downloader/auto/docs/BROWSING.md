@@ -50,7 +50,7 @@ grey in place as unsupported.
 
 ## Mimetype gating (`resource` files)
 
-`MoodleFileExtractor` claims every `resource` file by mimetype/name alone, except `video/*` (too large for a material) audio (`audio/*` or an audio extension, `isAudioFile`) and HTML (`text/html`, indistinguishable from a block page at preflight). A mimetype
+`MoodleFileExtractor` claims every `resource` file by mimetype/name alone, except `video/*` (too large for a material) and HTML (`text/html`, indistinguishable from a block page at preflight). A **source-audio** file (a listed extension of `@faststudy/materials/sources`' `SOURCE_AUDIO_EXTS`, else a listed `audio/*` type for a nameless file; `audioExt` in `lib/fileMedia.js`) is claimed as the lecture's audio, never a material: its ref carries `audio:true` and a `filename` that always has the extension. An unlisted audio type (`.amr`) stays a material row refused `material_type_unsupported`. Within a section, `listRecordings` lists audio rows after the others (nothing is hidden or paired; the user skips what they don't want). A mimetype
 is exact, and the errors aren't symmetric: a listed grade sheet costs one ignored row, a missed
 slide deck costs the material.
 
@@ -74,10 +74,10 @@ is handled as the contents call's. Folder modules are out of scope.
 The frontend never sees the mechanism. `/list` and `/list/expand` return
 `Item = { ref, title, kind, media, resolvedMedia?, expandable, section, likelyRecording, moodle, origin?, assignment?, filename?, modifiedAt? }`:
 
-- `media` — which file lands (`'video'` = `video.mp4`, `'material'` = a lecture material of any file type, `'assignment'` = an assignment's attached file), never how it is
-  fetched. `'unknown'` for every `google-drive` and `direct-url` row (which resolve to `'video'` or a 422, never `'material'`): the WS payload names no file
+- `media` — which file lands (`'video'` = `video.mp4`, `'material'` = a lecture material of any file type, `'audio'` = the lecture's source audio, `'assignment'` = an assignment's attached file), never how it is
+  fetched. `'unknown'` for every `google-drive` and `direct-url` row (which resolve to `'video'`, `'audio'` or a 422, never `'material'`): the WS payload names no file
   and `/list` never probes (a round-trip per row). A `material` item is never `expandable`.
-- `resolvedMedia` — what a row was probed as this session (`'video'` or
+- `resolvedMedia` — what a row was probed as this session (`'video'`, `'audio'` or
   `'unsupported'`), read off the probe cache so it survives a re-list; absent when never probed. A
   resolved row keeps its original `media` rather than moving segments.
 - `unsupported` — `{ code, params:{ file, ext } }`, only on a `material` row whose file type cannot land: `material_type_unsupported` (extension not in `MATERIAL_EXTS`) or `material_extension_missing` (`ext:''`). The row is visible but never downloaded; `/resolve` answers the same code as `422 {status:'unsupported'}`.
@@ -140,8 +140,8 @@ distinct from a 500 "try again".
 A Drive item is one file, but nothing in the WS payload says _what_ (a Drive link in a recordings
 section is as easily `L1.zip`). `server/`'s job is fire-and-forget once started, so `/resolve` decides
 here: `probeDriveFile` reads the real filename and routes on its extension via `classifyFilename`
-(`lib/fileMedia.js`) — video → a `ytdlp` target on the Drive link itself, anything else (a PDF included) → `422`
-(`link_not_a_video {source:'drive', url, ext}`) naming the extension. A probe can tell a video for
+(`lib/fileMedia.js`) — video → a `ytdlp` target on the Drive link itself, audio → an audio target (below), anything else (a PDF included) → `422`
+(`link_not_a_video {source:'drive', url, ext}`) naming the extension. A probe can tell a video or an audio for
 sure but not whether another file is a material, an assignment or something else, so it never
 claims one; materials come only from Moodle `resource` rows. The filename is a fact about the file, unlike yt-dlp's stderr wording.
 
@@ -167,7 +167,11 @@ strongest first:
    as the video. The type vetoes the guess, which is why the URL is never read first.
 
 All of it routes through the one table in `lib/fileMedia.js`, so a Drive link and a plain URL can
-never disagree about what a `.mp4` is.
+never disagree about what a `.mp4` is. An audio content type (a listed one) is the verdict when the name says nothing (`download.php`), and a name without an audio extension gets one from the type.
+
+## Audio targets
+
+Every audio resolve answers `media:'audio'` with one target shaped like an assignment file's: `{ name, tool:'fetch'|'curl', url, headers?, fromCache, filename }`. `filename` always carries a `SOURCE_AUDIO_EXTS` extension, which `server/` hands to the database as `?ext=`. A Moodle resource is `tool:'fetch'` on `/moodle/file/:id` (gated, like a material); a pasted, direct-url or Drive link is `tool:'curl'` on the plain URL (Drive: `uc?export=download&id=…&confirm=t`), or on `/moodle/file/:id` when the link lands on the Moodle host. A pasted link off the Moodle host is routed by its path extension first with no network call; only an extension-less one is probed (header-only: HEAD then a ranged GET, 4s each via `PASTED_PROBE_TIMEOUT_MS`, so a hung host costs up to ~8s) to spot audio; YouTube links are never probed, and any other or unreadable verdict stays a `ytdlp` target as before. A link that is neither video nor audio keeps `link_not_a_video`.
 
 A **certain** verdict — usable, a definite no, or a `404`/`410` (`reason:'missing'`: the host says
 nothing is there) — memoizes under the normalized URL and a no answers `422`: `link_dead {url}` for

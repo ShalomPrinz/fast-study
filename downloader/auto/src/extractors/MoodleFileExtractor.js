@@ -1,10 +1,10 @@
 import { VideoExtractor } from './VideoExtractor.js';
-import { isAudioFile } from '../lib/fileMedia.js';
+import { audioExt, withAudioExt } from '../lib/fileMedia.js';
 
 /**
- * Moodle `resource` module file — a course-hosted file of any type but audio or video that lands as one of the lecture's
- * materials — or an `assign` activity's file (any type, audio and video included), which lands under the
- * assignment. No capture phase: the WS token makes `fileurl` a plain URL `server/` fetches.
+ * Moodle `resource` module file — a source-audio file (lands as the lecture's audio), any other type but video
+ * that lands as one of its materials — or an `assign` activity's file (any type, audio and video included),
+ * which lands under the assignment. No capture phase: the WS token makes `fileurl` a plain URL `server/` fetches.
  */
 export class MoodleFileExtractor extends VideoExtractor {
   /** Recording.strategy this extractor produces — used to route echoed-back recordings. */
@@ -13,8 +13,8 @@ export class MoodleFileExtractor extends VideoExtractor {
   }
 
   /**
-   * Claim every assignment file, and every resource except video (too large for a material), audio (not a material) and HTML
-   * (indistinguishable from a block page at preflight).
+   * Claim every assignment file, every source-audio resource, and every other resource except video (too large for a
+   * material) and HTML (indistinguishable from a block page at preflight). An unlisted audio type is a refused material.
    * @param {import('./VideoExtractor.js').Activity} activity
    * @returns {boolean}
    */
@@ -22,8 +22,8 @@ export class MoodleFileExtractor extends VideoExtractor {
     if (activity.modType === 'assign') return Boolean(activity.assignment); // a bare assign module has no file
     if (activity.modType !== 'resource') return false;
     const mime = String(activity.mimetype ?? '').toLowerCase();
-    if (mime.startsWith('video/') || mime === 'text/html') return false;
-    return !isAudioFile(activity.mimetype, activity.filename);
+    if (audioExt(activity.mimetype, activity.filename)) return true;
+    return !(mime.startsWith('video/') || mime === 'text/html');
   }
 
   // A course file: the preflight and every byte come from Moodle.
@@ -38,16 +38,20 @@ export class MoodleFileExtractor extends VideoExtractor {
    * @returns {import('./VideoExtractor.js').Recording[]}
    */
   toRecordings(activity) {
+    // A resource that is source audio: the `audio` flag routes it, and the filename always carries the extension.
+    const ext =
+      activity.modType === 'resource' ? audioExt(activity.mimetype, activity.filename) : null;
     return [
       {
         title: activity.title,
         fileurl: activity.fileurl,
-        filename: activity.filename,
+        filename: ext ? withAudioExt(activity.filename, ext) : activity.filename,
         kind: activity.kind,
         strategy: 'moodle-file',
         section: activity.sectionName,
-        // Only an assignment file: a material's ref stays byte-identical (docs/BROWSING.md).
+        // Only an assignment or audio file: a material's ref stays byte-identical (docs/BROWSING.md).
         ...(activity.assignment ? { assignment: activity.assignment } : {}),
+        ...(ext ? { audio: true } : {}),
       },
     ];
   }

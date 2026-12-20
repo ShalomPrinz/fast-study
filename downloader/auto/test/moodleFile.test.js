@@ -287,7 +287,7 @@ test('a link that redirects onto the Moodle host is gated at that hop, and proxi
   assert.equal(target.tool, 'curl');
 });
 
-test('MoodleFileExtractor claims every resource but video, audio and HTML', async () => {
+test('MoodleFileExtractor claims every resource but video and HTML, audio included', async () => {
   const { MoodleFileExtractor } = await import('../src/extractors/MoodleFileExtractor.js');
   const x = new MoodleFileExtractor();
   const a = (mimetype, filename = 'f', modType = 'resource') => ({ modType, mimetype, filename });
@@ -298,11 +298,45 @@ test('MoodleFileExtractor claims every resource but video, audio and HTML', asyn
     'image/png',
   ])
     assert.ok(x.canHandle(a(m)), m);
-  assert.equal(x.canHandle(a('audio/mpeg')), false);
-  assert.equal(x.canHandle(a('application/octet-stream', 'rec.mp3')), false);
+  assert.ok(x.canHandle(a('audio/mpeg')));
+  assert.ok(x.canHandle(a('application/octet-stream', 'rec.mp3')));
+  assert.ok(
+    x.canHandle(a('audio/amr', 'rec.amr')),
+    'an unlisted audio type is a refused material row',
+  );
   assert.equal(x.canHandle(a('video/mp4')), false);
   assert.equal(x.canHandle(a('text/html')), false);
   assert.equal(x.canHandle(a('application/pdf', 'a.pdf', 'url')), false);
+});
+
+test('an audio resource resolves as media audio with its filename, through the gate', async (t) => {
+  const base = await serve(t);
+  const { asked } = stubMoodle(t, base);
+  const local = realFetch;
+  const ref = encodeRef({
+    strategy: 'moodle-file',
+    fileurl: `${SITE}/webservice/pluginfile.php/9/mod_resource/content/1/rec.mp3`,
+    filename: 'rec.mp3',
+    audio: true,
+    kind: 'lecture',
+  });
+  const resolved = await local(`${base}/resolve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ref, course: 'C', name: 'L1', kind: 'lecture' }),
+  });
+  assert.equal(resolved.status, 200);
+  const { media, targets } = await resolved.json();
+  assert.equal(media, 'audio');
+  assert.equal(targets.length, 1);
+  assert.match(targets[0].url, /^\/moodle\/file\/[0-9a-f-]{36}$/);
+  assert.equal(targets[0].tool, 'fetch');
+  assert.equal(targets[0].filename, 'rec.mp3');
+  assert.equal(JSON.stringify(targets).includes('secret-wstoken'), false);
+  assert.equal(asked.length, 1, 'one preflight, nothing else');
+  const bytes = await local(`${base}${targets[0].url}`);
+  assert.equal(bytes.status, 200);
+  await bytes.arrayBuffer();
 });
 
 test('two materials with different fileurls in one lecture each stream their own bytes', async (t) => {

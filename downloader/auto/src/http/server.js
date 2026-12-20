@@ -33,6 +33,7 @@ import {
   resolveDriveFile,
   resolveDirectUrl,
   resolvePastedLink,
+  moodleFileMedia,
 } from '../core/core.js';
 import { driveFileId } from '../extractors/GoogleDriveExtractor.js';
 import { getProbedMedia } from '../core/probeCache.js';
@@ -74,7 +75,7 @@ const PROBED = new Set(['google-drive', 'direct-url']);
 
 // Which file a row lands as, decided with no network call.
 function mediaOf(recording) {
-  if (recording.strategy === 'moodle-file') return recording.assignment ? 'assignment' : 'material';
+  if (recording.strategy === 'moodle-file') return moodleFileMedia(recording);
   return PROBED.has(recording.strategy) ? 'unknown' : 'video';
 }
 
@@ -96,9 +97,9 @@ function resolvedMediaOf(recording) {
 }
 
 // A material file whose type the database would refuse: the row stays listed but is never downloaded.
-// Assignment files take another route and are not gated.
+// Assignment and audio files take another route and are not gated.
 function unsupportedOf(recording) {
-  if (recording.strategy !== 'moodle-file' || recording.assignment) return null;
+  if (recording.strategy !== 'moodle-file' || recording.assignment || recording.audio) return null;
   return materialTypeRefusal(recording.filename, recording.mimetype);
 }
 
@@ -726,16 +727,16 @@ function targetError(course, name, kind) {
   return null;
 }
 
-// A pasted link → one video target. Only a link on the Moodle host is probed (under the lock);
-// any other goes straight to yt-dlp, as the manual form always did.
+// A pasted link → one target: audio for an audio link, else video. A link on the Moodle host is probed
+// under the lock; any other is probed only to spot audio and otherwise goes to yt-dlp.
 async function resolvePasted(res, { url, course, name, kind }) {
   if (typeof url !== 'string' || !/^https?:\/\//.test(url))
     return send(res, 400, invalid('url', 'valid url required'));
   const bad = targetError(course, name, kind);
   if (bad) return send(res, 400, bad);
-  const targets = await resolvePastedLink({ url, name });
-  logResult('/resolve', `ok (pasted link, ${targets[0].tool})`);
-  send(res, 200, { media: 'video', targets });
+  const { media, targets } = await resolvePastedLink({ url, name });
+  logResult('/resolve', `ok (pasted link, ${media}, ${targets[0].tool})`);
+  send(res, 200, { media, targets });
 }
 
 async function resolveItem(req, res, signal) {
@@ -801,7 +802,7 @@ async function resolveItem(req, res, signal) {
       if (await sentWall(res, '/resolve', e)) return;
       throw e;
     }
-    const media = recording.assignment ? 'assignment' : 'material';
+    const media = moodleFileMedia(recording);
     logResult('/resolve', `ok (${targets.length} target, ${media})`);
     return send(res, 200, { media, targets });
   }
