@@ -23,6 +23,21 @@ one-line comment pointing at this file.
   duplicate. PDFs saved by the Chrome extension never carry a
   source, so they never adopt either way. They are not a reason to keep this.
 
+## Source-type materials
+
+- **Code:** `database/fs/source_migration.py` (`move_material_to_source`, `find_duplicate_materials`,
+  `drop_materials`), the `POST …/materials/{name}/source` route and its callers in
+  `database/database_main.py` (`_put_source`, `_import_stream`'s `finished`) and
+  `database/fs/video_import.py` (`run_import`'s `duplicates`).
+- **Old state:** before audio had a source slot, a lecture's audio or video file (e.g.
+  `material.mp3`) was saved as a material and stays listed as one.
+- **What it does:** the route moves such a material into the source slot (`video.mp4` or
+  `source_audio.<ext>`) with a fresh source's wipe and drops its `.materials.json` entry; and a
+  source upload or import deletes any material of the same size and bytes.
+- **Remove when:** no install can still hold an audio or video material, i.e. users have moved or
+  deleted them once. After removal such a material stays a material, listed but unusable as a source
+  except by re-uploading it.
+
 ## Bare-string material source
 
 - **Code:** `database/fs/material_meta.py`, the `isinstance(v, str)` branch of `read_meta`.

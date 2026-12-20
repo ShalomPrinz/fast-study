@@ -11,6 +11,7 @@ from .figures import figure_files, wipe_figures
 from .material_meta import forget_meta
 from .paths import (
     ASSIGNMENTS_DIR,
+    AUDIO_SOURCE_MARKER,
     DONE_MARKER,
     FIGURES_PENDING_MARKER,
     LECTURES_ONLY_MARKER,
@@ -19,7 +20,6 @@ from .paths import (
     PDF_WARNING_MARKER,
     PREDEFINED_FILES,
     RECITATIONS_DIR,
-    REMOVABLE_FILES,
     SOURCE_URL_MARKER,
     SUMMARY_MATERIALS_MARKER,
     VIDEO_SOURCE_MARKER,
@@ -34,11 +34,13 @@ from .paths import (
     check_none_locked,
     check_safe_segment,
     course_dir,
+    is_removable,
     lecture_dir,
     material_index,
     new_video_tmp,
     reject_if_locked,
     safe_name,
+    source_audio_files,
 )
 
 log = logging.getLogger("db")
@@ -236,7 +238,7 @@ def prepare_video_dir(course: str, lecture: str, kind: str) -> Path:
 
 
 def _video_wipe_set(d: Path) -> tuple[list[Path], list[Path]]:
-    """List the derived files and the figures a fresh video erases; materials and .done stay."""
+    """List the old source, derived files and figures a fresh source (video or original audio) erases; materials and .done stay."""
 
     # Materials stay: they are attached by hand or by the downloader, not derived from the video.
     # The summary snapshot goes, or "Restore original" would bring back the old video's summary.
@@ -252,8 +254,11 @@ def _video_wipe_set(d: Path) -> tuple[list[Path], list[Path]]:
             SUMMARY_MATERIALS_MARKER,
             # The old ref names the video being replaced; dropped strictly so a failed new write leaves none, never a stale one.
             VIDEO_SOURCE_MARKER,
+            AUDIO_SOURCE_MARKER,
         )
     ]
+    # Video and audio are equal sources: a fresh one of either kind replaces the other, whatever the audio's ext.
+    wipe += source_audio_files(d)
     return wipe, figure_files(d)
 
 
@@ -293,9 +298,15 @@ def _drop_quietly(p: Path) -> None:
 
 
 def place_video(d: Path, tmp: Path, on_wipe_start=None) -> None:
-    """Wipe the old video's derived files, then rename a finished temp file to video.mp4. on_wipe_start fires when the lecture first changes."""
+    """place_source for video.mp4."""
 
-    target = d / "video.mp4"
+    place_source(d, tmp, "video.mp4", on_wipe_start)
+
+
+def place_source(d: Path, tmp: Path, name: str, on_wipe_start=None) -> None:
+    """Wipe the old source and its derived files, then rename a finished temp file to `name` (video.mp4 or source_audio.<ext>). on_wipe_start fires when the lecture first changes."""
+
+    target = d / name
     staged = None
     if tmp.parent != d:
         # Staged into the lecture dir before the wipe (rename, else copy on EXDEV), so the final rename cannot fail after the old video is gone.
@@ -384,9 +395,9 @@ def remove_files(course: str, lecture: str, kind: str, files) -> None:
             detail="files must be a list of file names",
         )
     for f in files:
-        if f not in REMOVABLE_FILES:
+        if not is_removable(f):
             raise CodedValueError(
-                f"{f} cannot be removed; only {', '.join(REMOVABLE_FILES)} can",
+                f"{f} cannot be removed; only video.mp4, audio.mp3 and source_audio.<ext> can",
                 "file_not_removable",
                 file=f,
             )

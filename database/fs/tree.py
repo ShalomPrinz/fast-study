@@ -16,8 +16,9 @@ from .paths import (
     RECITATIONS_DIR,
     SOURCE_URL_MARKER,
     data_root,
+    find_source_audio,
 )
-from .sources import read_skipped, read_video_source
+from .sources import read_audio_source, read_skipped, read_video_source
 from .summary import read_summary_materials
 
 # The live course-structure mode, written only by set_course_structure(); see docs/SETTINGS.md.
@@ -78,13 +79,36 @@ def _read_pdf_warning(lecture_path: Path) -> Optional[str]:
         return None
 
 
-def _removed(files: dict) -> list[str]:
+def _read_source_audio(lecture_path: Path) -> Optional[dict]:
+    """Return {name, ext, size, mtime} of the uploaded original audio, or None when the lecture has none."""
+
+    p = find_source_audio(lecture_path)
+    if p is None:
+        return None
+    try:
+        stat = p.stat()
+    except OSError:  # deleted since the scan
+        return None
+    return {
+        "name": p.name,
+        "ext": p.suffix.lstrip("."),
+        "size": stat.st_size,
+        "mtime": stat.st_mtime,
+    }
+
+
+def _removed(files: dict, has_source_audio: bool = False) -> list[str]:
     """Name the absent intermediates a later artifact proves existed, in REMOVABLE_FILES order."""
 
     # transcript.txt is never removed, so it is the evidence that outlives both; who deleted is irrelevant.
     has = {f: files[f]["exists"] for f in ("video.mp4", "audio.mp3", "transcript.txt")}
     removed = []
-    if not has["video.mp4"] and (has["audio.mp3"] or has["transcript.txt"]):
+    # A lecture whose source is an original audio never had a video to remove.
+    if (
+        not has["video.mp4"]
+        and not has_source_audio
+        and (has["audio.mp3"] or has["transcript.txt"])
+    ):
         removed.append("video.mp4")
     if not has["audio.mp3"] and has["transcript.txt"]:
         removed.append("audio.mp3")
@@ -124,19 +148,24 @@ def _read_lecture(lecture_path: Path, name: str) -> dict:
             if warning is not None:
                 entry["warning"] = warning
         files[f] = entry
+    source_audio = _read_source_audio(lecture_path)
     entry = {
         "name": name,
         "files": files,
+        "sourceAudio": source_audio,
         "materials": list_materials(lecture_path),
         "summaryMaterials": read_summary_materials(lecture_path),
         "transcribePartial": _read_transcribe_partial(lecture_path),
-        "removed": _removed(files),
+        "removed": _removed(files, source_audio is not None),
         "done": (lecture_path / DONE_MARKER).exists(),
         "figuresPending": (lecture_path / FIGURES_PENDING_MARKER).exists(),
     }
     source = read_video_source(lecture_path)
     if source is not None:
         entry["videoSource"] = source
+    audio_source = read_audio_source(lecture_path)
+    if audio_source is not None:
+        entry["audioSource"] = audio_source
     return entry
 
 

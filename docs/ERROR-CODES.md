@@ -23,7 +23,7 @@ already had.
 | Channel         | Shape                                                                      | Produced by                                                  |
 | --------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | HTTP body       | `{error, code, params}` on every non-2xx                                   | all four services                                            |
-| NDJSON stream line | `{error: {code, params, message}}` as the last line of a `200` stream | `database/database_main.py` `POST …/video/import`            |
+| NDJSON stream line | `{error: {code, params, message}}` as the last line of a `200` stream | `database/database_main.py` `POST …/video/import`, `POST …/audio/import` |
 | Pipeline error  | `{step, message, code, params, provider, blocked}` per lecture on `/status` | `backend/pipeline/runner.py`                                 |
 | Runner crash    | `runner.last_error` — `{message, code, params}` or `null`                   | `backend/pipeline/runner.py`                                 |
 | Overview status | `{status, phase, message, code, params, started_at}` per extractor          | `backend/course/runner.py`                                   |
@@ -283,6 +283,7 @@ for the code whichever view chooses to show it.
 | `fs/video_import.py`  | `import_source_missing` | `file` | user |
 | `fs/video_import.py`  | `import_source_not_a_file` | `file` | user |
 | `fs/video_import.py`  | `import_source_not_mp4` | `file` | user |
+| `fs/video_import.py`  | `import_source_not_audio` | `file` | user |
 | `fs/video_import.py`  | `import_source_unreadable` | `file` | user |
 | `fs/video_import.py`  | `import_source_is_target` | `file` | user |
 | `fs/video_import.py`  | `import_source_is_link` | `file` | user |
@@ -292,6 +293,10 @@ for the code whichever view chooses to show it.
 | `fs/materials.py`    | `material_extension_missing`    | `file`            | user      |
 | `database_main.py`    | `material_import_failed`        | `detail`          | user      |
 | `database_main.py`    | `video_import_failed`           | `file`, `detail`  | user      |
+| `database_main.py`    | `audio_import_failed`           | `file`, `detail`  | user      |
+| `database_main.py`    | `audio_type_unsupported`        | `ext`             | user      |
+| `fs/paths.py`         | `source_exists`                 | `file`            | user      |
+| `fs/source_migration.py` | `material_not_a_source`      | `file`, `ext`     | user      |
 | `fs/figures.py`       | `figure_name_invalid`           | `name`            | dev       |
 | `database_main.py`    | `summary_io_failed`             | `detail`          | uncertain |
 | `database_main.py`    | `overview_read_failed`          | `detail`          | uncertain |
