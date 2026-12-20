@@ -46,7 +46,15 @@ describe.sequential.each([
   { locale: 'en', tag: 'en-US' },
 ])('$locale', ({ locale, tag }) => {
   let page: Page
-  const shot = (name: string) => screenshot(SHOTS, `${locale}-${name}`)
+  // The screen lags the DOM by a frame or more, so a shot waits for two paints and a moment more.
+  const shot = async (name: string) => {
+    await page
+      ?.eval(
+        'new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 500))))',
+      )
+      .catch(() => {})
+    await screenshot(SHOTS, `${locale}-${name}`)
+  }
 
   beforeAll(async () => {
     gateway.reset()
