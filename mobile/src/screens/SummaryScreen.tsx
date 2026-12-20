@@ -1,8 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Trans } from '@lingui/react/macro'
-import { GatewayError, type Gateway } from '@/services/gateway'
+import type { Gateway } from '@/services/gateway'
 import { pdfPath, type LibraryLecture } from '@/services/library'
 import { cacheStorageStore, createPdfCache } from '@/services/pdfCache'
+import { summaryFailure } from './summaryLoad'
 
 // pdf.js loads with the first summary opened, not at app start.
 const PdfView = lazy(() => import('./PdfView'))
@@ -30,9 +31,7 @@ export default function SummaryScreen({ gateway, lecture, onBack }: Props) {
       )
       setSummary({ blob })
     } catch (err) {
-      setSummary(
-        err instanceof GatewayError && err.code === 'file_not_found' ? 'missing' : 'failed',
-      )
+      setSummary(summaryFailure(err))
     }
   }, [gateway, lecture])
 
