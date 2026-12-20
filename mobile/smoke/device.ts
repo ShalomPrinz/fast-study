@@ -44,6 +44,10 @@ export async function resetApp(locale: string): Promise<void> {
   await adb('shell', 'am', 'force-stop', APP_ID)
   await adb('shell', 'pm', 'clear', APP_ID)
   await adb('shell', 'cmd', 'locale', 'set-app-locales', APP_ID, '--locales', locale)
+  // The new language reaches the app asynchronously and restarts it if it runs by then, so let it
+  // land first and start from a stopped app.
+  await sleep(3000)
+  await adb('shell', 'am', 'force-stop', APP_ID)
 }
 
 export async function launch(): Promise<void> {
