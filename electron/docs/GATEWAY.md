@@ -70,12 +70,13 @@ The gateway's own `GET /gateway/hello` and `GET /gateway/app.apk` ([Pairing and 
 
 | Prefix        | Allowed                                                                              |
 | ------------- | ------------------------------------------------------------------------------------ |
-| `/database`   | `GET /health`, `GET /tree`, `GET /events` (SSE), `POST /notify`, `GET /courses/{c}/lectures/{l}/summary`, `…/figures`, `…/figures/{name}`, `…/files/summary.pdf`, `GET …/video/check`, `PUT …/video`, `POST …/materials` |
+| `/database`   | `GET /health`, `GET /tree`, `GET /events` (SSE), `POST /notify`, `GET /courses/{c}/lectures/{l}/summary`, `…/figures`, `…/figures/{name}`, `…/files/summary.pdf`, `GET …/video/check`, `PUT …/video`, `GET …/audio/check`, `PUT …/audio`, `POST …/materials` |
 | `/backend`    | `GET /status`, `POST /courses/{c}/lectures/{l}/pipeline`, `POST …/video-arrived`     |
 | `/downloader` | `POST /download-url` (body ≤ 16 KiB), `GET /jobs`, `GET /events` (SSE) — forwarded to `server` |
 
 - `/downloader/jobs` passes whole, folder downloads' paths and source links included: a paired phone is the user's own, and its Status lists the jobs.
-- Lecture routes take no query or exactly `kind=recitation`; `POST …/materials` also takes one `filename`, held to the path-parameter rule below; the rest take none (so `?picker=1` and the video PUT's `?source=` are refused).
+- Lecture routes take no query or exactly `kind=recitation`; `POST …/materials` also takes one `filename`, held to the path-parameter rule below, and the two audio routes one `ext`, a bare word of 1-10 ASCII letters or digits (the database owns the audio type list and refuses the rest as `audio_type_unsupported`); the rest take none (so `?picker=1` and the uploads' `?source=` are refused).
+- The audio routes are the video ones' twins for a phone that sends an audio file as the source; `POST …/video-arrived` and `…/pipeline` already serve an audio source, and the material-to-source route and audio `import`/`path` are not exposed.
 - `{c}`, `{l}`, `{name}` are refused when they hold a raw character outside RFC 3986's path set
   (a raw `#` would cut the path the service routes on), fail to decode, or decode to empty, `.`, `..`, or
   anything holding `/`, `\` or NUL — the services decode `%2F` before routing. `{name}` must match
@@ -83,8 +84,8 @@ The gateway's own `GET /gateway/hello` and `GET /gateway/app.apk` ([Pairing and 
 - Request headers forwarded: `content-type`, `accept`, `last-event-id`, plus `X-FastStudy-Secret`;
   never `Authorization`. Response: status, `content-type`, `content-length`, `cache-control`.
 - Bodies stream, so SSE flows; a phone that hangs up aborts the upstream call.
-- The two uploads (`PUT …/video`, `POST …/materials`) pipe the phone's body through unbuffered and with no limit, forwarding its `content-length` or `transfer-encoding`; every other `POST` is read whole, ≤ 16 KiB. The database streams a video to disk but reads a material whole into memory, as for the desktop's own upload.
-- The server sets no whole-request deadline (`requestTimeout: 0`; Node's default of 5 minutes would cut a long video upload); headers must still arrive within 60 s (`headersTimeout`).
+- The three uploads (`PUT …/video`, `PUT …/audio`, `POST …/materials`) pipe the phone's body through unbuffered and with no limit, forwarding its `content-length` or `transfer-encoding`; every other `POST` is read whole, ≤ 16 KiB. The database streams a video or audio to disk but reads a material whole into memory, as for the desktop's own upload.
+- The server sets no whole-request deadline (`requestTimeout: 0`; Node's default of 5 minutes would cut a long video or audio upload); headers must still arrive within 60 s (`headersTimeout`).
 - Every `text/event-stream` response gets `event: heartbeat` / `data: {}` every 15 s, a named event the
   phone's client sees, so a silent stream means a sleeping or gone PC; it waits for an event boundary and
   stops when the stream closes. No sleep blocking.
