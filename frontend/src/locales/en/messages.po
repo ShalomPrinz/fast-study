@@ -100,14 +100,14 @@ msgid "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} 
 msgstr "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} other {# summaries}}"
 
 #. placeholder {0}: pending.length
-#: src/features/runner/RunnerView.tsx:484
+#: src/features/runner/RunnerView.tsx:485
 msgid "{0, plural, one {# lecture has work left} other {# lectures have work left}}"
 msgstr "{0, plural, one {# lecture has work left} other {# lectures have work left}}"
 
 #. placeholder {0}: header.count
 #. placeholder {0}: lectureRuns.length
-#: src/features/runner/RunnerView.tsx:316
-#: src/features/runner/RunnerView.tsx:357
+#: src/features/runner/RunnerView.tsx:317
+#: src/features/runner/RunnerView.tsx:358
 msgid "{0, plural, one {# lecture running} other {# lectures running}}"
 msgstr "{0, plural, one {# lecture running} other {# lectures running}}"
 
@@ -361,7 +361,7 @@ msgstr "{host} could not be reached. Check your internet connection and try agai
 msgid "{inCourse} in course"
 msgstr "{inCourse} in course"
 
-#: src/features/lectures/MainView.tsx:330
+#: src/features/lectures/MainView.tsx:331
 msgid "{input} was removed"
 msgstr "{input} was removed"
 
@@ -728,7 +728,7 @@ msgstr "AI chat provider"
 msgid "All"
 msgstr "All"
 
-#: src/features/runner/RunnerView.tsx:345
+#: src/features/runner/RunnerView.tsx:346
 msgid "All caught up — every lecture is finished."
 msgstr "All caught up — every lecture is finished."
 
@@ -859,7 +859,7 @@ msgstr "Attachments changed since the summary"
 msgid "Audio"
 msgstr "Audio"
 
-#: src/features/runner/RunnerView.tsx:445
+#: src/features/runner/RunnerView.tsx:446
 msgid "Audio only"
 msgstr "Audio only"
 
@@ -871,15 +871,15 @@ msgstr "Auto changing to another model: {from} to {to}."
 msgid "Auto-remove files from computer"
 msgstr "Auto-remove files from computer"
 
-#: src/features/runner/RunnerView.tsx:305
+#: src/features/runner/RunnerView.tsx:306
 msgid "Auto-run: audio only"
 msgstr "Auto-run: audio only"
 
-#: src/features/runner/RunnerView.tsx:306
+#: src/features/runner/RunnerView.tsx:307
 msgid "Auto-run: off"
 msgstr "Auto-run: off"
 
-#: src/features/runner/RunnerView.tsx:304
+#: src/features/runner/RunnerView.tsx:305
 msgid "Auto-run: the whole pipeline"
 msgstr "Auto-run: the whole pipeline"
 
@@ -1318,7 +1318,7 @@ msgstr "Continue"
 msgid "Continue Generating"
 msgstr "Continue Generating"
 
-#: src/features/lectures/MainView.tsx:334
+#: src/features/lectures/MainView.tsx:335
 msgid "Continue transcription"
 msgstr "Continue transcription"
 
@@ -2699,7 +2699,7 @@ msgstr "New recordings from your courses"
 msgid "Newer version available"
 msgstr "Newer version available"
 
-#: src/features/runner/RunnerView.tsx:441
+#: src/features/runner/RunnerView.tsx:442
 msgid "Next"
 msgstr "Next"
 
@@ -2847,7 +2847,7 @@ msgstr "No university is chosen yet. Choose yours in Settings."
 msgid "No video was captured on that Zoom page. The passcode or the player may need a manual start."
 msgstr "No video was captured on that Zoom page. The passcode or the player may need a manual start."
 
-#: src/features/runner/RunnerView.tsx:280
+#: src/features/runner/RunnerView.tsx:281
 msgid "None"
 msgstr "None"
 
@@ -2878,7 +2878,7 @@ msgstr "Not in course"
 msgid "not provided"
 msgstr "not provided"
 
-#: src/features/runner/RunnerView.tsx:479
+#: src/features/runner/RunnerView.tsx:480
 msgid "Not queued"
 msgstr "Not queued"
 
@@ -2913,7 +2913,7 @@ msgstr "Nothing new in this course."
 msgid "Nothing new matches the filters."
 msgstr "Nothing new matches the filters."
 
-#: src/features/runner/RunnerView.tsx:323
+#: src/features/runner/RunnerView.tsx:324
 msgid "Nothing running"
 msgstr "Nothing running"
 
@@ -2937,8 +2937,8 @@ msgstr "Nothing to send to Gemini — switch on a file or choose course material
 msgid "Nothing was found to analyze in this course."
 msgstr "Nothing was found to analyze in this course."
 
-#: src/features/runner/RunnerView.tsx:318
-#: src/features/runner/RunnerView.tsx:353
+#: src/features/runner/RunnerView.tsx:319
+#: src/features/runner/RunnerView.tsx:354
 msgid "Now running"
 msgstr "Now running"
 
@@ -3215,8 +3215,8 @@ msgstr "Pin FastStudy to the toolbar"
 msgid "Pipeline"
 msgstr "Pipeline"
 
-#: src/features/lectures/MainView.tsx:261
-#: src/features/runner/RunnerView.tsx:286
+#: src/features/lectures/MainView.tsx:262
+#: src/features/runner/RunnerView.tsx:287
 msgid "Pipeline already running"
 msgstr "Pipeline already running"
 
@@ -3258,7 +3258,7 @@ msgstr "Questions go to the project's GitHub issues page: <0>github.com/ShalomPr
 
 #: src/features/downloads/jobs/ExtensionJobList.tsx:151
 #: src/features/downloads/manual/ManualDownload.tsx:585
-#: src/features/runner/RunnerView.tsx:414
+#: src/features/runner/RunnerView.tsx:415
 msgid "Queued"
 msgstr "Queued"
 
@@ -3571,17 +3571,17 @@ msgstr "Run Remaining"
 msgid "Run the whole pipeline"
 msgstr "Run the whole pipeline"
 
-#: src/features/runner/RunnerView.tsx:491
+#: src/features/runner/RunnerView.tsx:492
 msgid "Run these now"
 msgstr "Run these now"
 
 #. placeholder {0}: header.current
 #. placeholder {1}: header.total
-#: src/features/runner/RunnerView.tsx:314
+#: src/features/runner/RunnerView.tsx:315
 msgid "Running · lecture {0} of {1}"
 msgstr "Running · lecture {0} of {1}"
 
-#: src/features/runner/RunnerView.tsx:332
+#: src/features/runner/RunnerView.tsx:333
 #: src/shared/sidebar/Sidebar.tsx:87
 msgid "Running pipelines"
 msgstr "Running pipelines"
@@ -3860,15 +3860,15 @@ msgstr "Starts with this"
 
 #. placeholder {0}: position.number
 #. placeholder {1}: position.count
-#: src/features/runner/RunnerView.tsx:199
+#: src/features/runner/RunnerView.tsx:200
 msgid "Step {0} of {1}"
 msgstr "Step {0} of {1}"
 
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:83
 #: src/features/lectures/editor/DocEditor.tsx:240
 #: src/features/lectures/editor/DocEditor.tsx:284
-#: src/features/lectures/MainView.tsx:208
-#: src/features/lectures/MainView.tsx:229
+#: src/features/lectures/MainView.tsx:209
+#: src/features/lectures/MainView.tsx:230
 #: src/features/lectures/MainView.tsx:421
 #: src/features/lectures/MainView.tsx:433
 #: src/features/lectures/MainView.tsx:456
@@ -4020,7 +4020,7 @@ msgstr "That download run no longer exists."
 msgid "That is not a Google Drive file link: {url}."
 msgstr "That is not a Google Drive file link: {url}."
 
-#: src/features/runner/RunnerView.tsx:297
+#: src/features/runner/RunnerView.tsx:298
 msgid "That lecture is no longer queued"
 msgstr "That lecture is no longer queued"
 
@@ -4245,7 +4245,7 @@ msgstr "the run was cancelled. Run the playlist again to pick them up."
 msgid "the run was cancelled. Run the section again to pick them up."
 msgstr "the run was cancelled. Run the section again to pick them up."
 
-#: src/features/runner/RunnerView.tsx:419
+#: src/features/runner/RunnerView.tsx:420
 msgid "the runner takes these in order"
 msgstr "the runner takes these in order"
 
@@ -4384,7 +4384,7 @@ msgstr "These assignment files are not included below, so ask me to attach them:
 msgid "These materials are over {limit_mb} MB: {files}. Turn them off for the summary, then try again."
 msgstr "These materials are over {limit_mb} MB: {files}. Turn them off for the summary, then try again."
 
-#: src/features/runner/RunnerView.tsx:513
+#: src/features/runner/RunnerView.tsx:514
 msgid "These won't start until you run them."
 msgstr "These won't start until you run them."
 

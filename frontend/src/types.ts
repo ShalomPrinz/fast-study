@@ -75,6 +75,8 @@ export interface Lecture {
   videoSource?: string
   // The original audio source; always present, null when none.
   sourceAudio: SourceAudio | null
+  // The lecture's source is an original audio, even after the file was removed; always present.
+  sourceIsAudio: boolean
   // The discovery row's `ref` its audio came from; absent for a hand-placed one.
   audioSource?: string
 }

@@ -100,14 +100,14 @@ msgid "{0, plural, one {# file} other {# files}} · {1, plural, one {# summary} 
 msgstr "{0, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}} · {1, plural, one {סיכום אחד} two {# סיכומים} other {# סיכומים}}"
 
 #. placeholder {0}: pending.length
-#: src/features/runner/RunnerView.tsx:484
+#: src/features/runner/RunnerView.tsx:485
 msgid "{0, plural, one {# lecture has work left} other {# lectures have work left}}"
 msgstr "{0, plural, one {הרצאה אחת לא הושלמה} two {# הרצאות לא הושלמו} other {# הרצאות לא הושלמו}}"
 
 #. placeholder {0}: header.count
 #. placeholder {0}: lectureRuns.length
-#: src/features/runner/RunnerView.tsx:316
-#: src/features/runner/RunnerView.tsx:357
+#: src/features/runner/RunnerView.tsx:317
+#: src/features/runner/RunnerView.tsx:358
 msgid "{0, plural, one {# lecture running} other {# lectures running}}"
 msgstr "{0, plural, one {הרצאה אחת בעיבוד} two {# הרצאות בעיבוד} other {# הרצאות בעיבוד}}"
 
@@ -361,7 +361,7 @@ msgstr "לא ניתן להתחבר אל {host}. בדוק את החיבור לא�
 msgid "{inCourse} in course"
 msgstr "{inCourse} בקורס"
 
-#: src/features/lectures/MainView.tsx:330
+#: src/features/lectures/MainView.tsx:331
 msgid "{input} was removed"
 msgstr "{input} הוסר"
 
@@ -728,7 +728,7 @@ msgstr "ספק צ'אט AI"
 msgid "All"
 msgstr "הכול"
 
-#: src/features/runner/RunnerView.tsx:345
+#: src/features/runner/RunnerView.tsx:346
 msgid "All caught up — every lecture is finished."
 msgstr "הכול מעודכן — כל ההרצאות הושלמו."
 
@@ -859,7 +859,7 @@ msgstr "הקבצים המצורפים השתנו מאז הסיכום"
 msgid "Audio"
 msgstr "שמע"
 
-#: src/features/runner/RunnerView.tsx:445
+#: src/features/runner/RunnerView.tsx:446
 msgid "Audio only"
 msgstr "שמע בלבד"
 
@@ -871,15 +871,15 @@ msgstr "מחליף אוטומטית למודל אחר: מ-{from} ל-{to}."
 msgid "Auto-remove files from computer"
 msgstr "הסרה אוטומטית של קבצים מהמחשב"
 
-#: src/features/runner/RunnerView.tsx:305
+#: src/features/runner/RunnerView.tsx:306
 msgid "Auto-run: audio only"
 msgstr "הרצה אוטומטית: שמע בלבד"
 
-#: src/features/runner/RunnerView.tsx:306
+#: src/features/runner/RunnerView.tsx:307
 msgid "Auto-run: off"
 msgstr "הרצה אוטומטית: כבויה"
 
-#: src/features/runner/RunnerView.tsx:304
+#: src/features/runner/RunnerView.tsx:305
 msgid "Auto-run: the whole pipeline"
 msgstr "הרצה אוטומטית: כל השלבים"
 
@@ -1318,7 +1318,7 @@ msgstr "המשך"
 msgid "Continue Generating"
 msgstr "המשך יצירה"
 
-#: src/features/lectures/MainView.tsx:334
+#: src/features/lectures/MainView.tsx:335
 msgid "Continue transcription"
 msgstr "המשך תמלול"
 
@@ -2699,7 +2699,7 @@ msgstr "הקלטות חדשות מהקורסים שלך"
 msgid "Newer version available"
 msgstr "יש גרסה חדשה יותר"
 
-#: src/features/runner/RunnerView.tsx:441
+#: src/features/runner/RunnerView.tsx:442
 msgid "Next"
 msgstr "הבאה"
 
@@ -2847,7 +2847,7 @@ msgstr "עדיין לא נבחרה אוניברסיטה. בחר אותה בהג�
 msgid "No video was captured on that Zoom page. The passcode or the player may need a manual start."
 msgstr "לא זוהה וידאו בדף ה-Zoom הזה. ייתכן שצריך להזין קוד גישה או להפעיל את הנגן ידנית."
 
-#: src/features/runner/RunnerView.tsx:280
+#: src/features/runner/RunnerView.tsx:281
 msgid "None"
 msgstr "אין"
 
@@ -2878,7 +2878,7 @@ msgstr "לא בקורס"
 msgid "not provided"
 msgstr "חסר"
 
-#: src/features/runner/RunnerView.tsx:479
+#: src/features/runner/RunnerView.tsx:480
 msgid "Not queued"
 msgstr "לא בתור"
 
@@ -2913,7 +2913,7 @@ msgstr "אין חדש בקורס הזה."
 msgid "Nothing new matches the filters."
 msgstr "אין חדש שמתאים לסינון."
 
-#: src/features/runner/RunnerView.tsx:323
+#: src/features/runner/RunnerView.tsx:324
 msgid "Nothing running"
 msgstr "אין הרצאות בעיבוד"
 
@@ -2937,8 +2937,8 @@ msgstr "אין מה לשלוח ל-Gemini — סמן קובץ או בחר חומ�
 msgid "Nothing was found to analyze in this course."
 msgstr "לא נמצא חומר לניתוח בקורס הזה."
 
-#: src/features/runner/RunnerView.tsx:318
-#: src/features/runner/RunnerView.tsx:353
+#: src/features/runner/RunnerView.tsx:319
+#: src/features/runner/RunnerView.tsx:354
 msgid "Now running"
 msgstr "בעיבוד עכשיו"
 
@@ -3215,8 +3215,8 @@ msgstr "הצמדת FastStudy לסרגל הכלים"
 msgid "Pipeline"
 msgstr "שלבים"
 
-#: src/features/lectures/MainView.tsx:261
-#: src/features/runner/RunnerView.tsx:286
+#: src/features/lectures/MainView.tsx:262
+#: src/features/runner/RunnerView.tsx:287
 msgid "Pipeline already running"
 msgstr "ההרצאה כבר בעיבוד"
 
@@ -3258,7 +3258,7 @@ msgstr "שאלות אפשר לשלוח לדף ה-issues של הפרויקט ב-G
 
 #: src/features/downloads/jobs/ExtensionJobList.tsx:151
 #: src/features/downloads/manual/ManualDownload.tsx:585
-#: src/features/runner/RunnerView.tsx:414
+#: src/features/runner/RunnerView.tsx:415
 msgid "Queued"
 msgstr "בתור"
 
@@ -3571,17 +3571,17 @@ msgstr "הרצת השלבים הנותרים"
 msgid "Run the whole pipeline"
 msgstr "להריץ את כל השלבים"
 
-#: src/features/runner/RunnerView.tsx:491
+#: src/features/runner/RunnerView.tsx:492
 msgid "Run these now"
 msgstr "הרצה עכשיו"
 
 #. placeholder {0}: header.current
 #. placeholder {1}: header.total
-#: src/features/runner/RunnerView.tsx:314
+#: src/features/runner/RunnerView.tsx:315
 msgid "Running · lecture {0} of {1}"
 msgstr "בעיבוד · הרצאה {0} מתוך {1}"
 
-#: src/features/runner/RunnerView.tsx:332
+#: src/features/runner/RunnerView.tsx:333
 #: src/shared/sidebar/Sidebar.tsx:87
 msgid "Running pipelines"
 msgstr "עיבוד הרצאות"
@@ -3860,15 +3860,15 @@ msgstr "מתחילים איתו"
 
 #. placeholder {0}: position.number
 #. placeholder {1}: position.count
-#: src/features/runner/RunnerView.tsx:199
+#: src/features/runner/RunnerView.tsx:200
 msgid "Step {0} of {1}"
 msgstr "שלב {0} מתוך {1}"
 
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:83
 #: src/features/lectures/editor/DocEditor.tsx:240
 #: src/features/lectures/editor/DocEditor.tsx:284
-#: src/features/lectures/MainView.tsx:208
-#: src/features/lectures/MainView.tsx:229
+#: src/features/lectures/MainView.tsx:209
+#: src/features/lectures/MainView.tsx:230
 #: src/features/lectures/MainView.tsx:421
 #: src/features/lectures/MainView.tsx:433
 #: src/features/lectures/MainView.tsx:456
@@ -4020,7 +4020,7 @@ msgstr "תהליך ההורדה הזה כבר לא קיים."
 msgid "That is not a Google Drive file link: {url}."
 msgstr "זה אינו קישור לקובץ ב-Google Drive: {url}."
 
-#: src/features/runner/RunnerView.tsx:297
+#: src/features/runner/RunnerView.tsx:298
 msgid "That lecture is no longer queued"
 msgstr "ההרצאה הזו כבר לא בתור"
 
@@ -4245,7 +4245,7 @@ msgstr "תהליך ההורדה בוטל. הרץ את הפלייליסט שוב 
 msgid "the run was cancelled. Run the section again to pick them up."
 msgstr "תהליך ההורדה בוטל. הרץ את היחידה שוב כדי להשלים אותן."
 
-#: src/features/runner/RunnerView.tsx:419
+#: src/features/runner/RunnerView.tsx:420
 msgid "the runner takes these in order"
 msgstr "ההרצות מתבצעות לפי הסדר"
 
@@ -4384,7 +4384,7 @@ msgstr "קבצי המטלה האלה לא כלולים למטה, אז בקש מ�
 msgid "These materials are over {limit_mb} MB: {files}. Turn them off for the summary, then try again."
 msgstr "החומרים האלה גדולים מ-{limit_mb} MB: {files}. כבה אותם בסיכום ונסה שוב."
 
-#: src/features/runner/RunnerView.tsx:513
+#: src/features/runner/RunnerView.tsx:514
 msgid "These won't start until you run them."
 msgstr "הן לא יתחילו עד שתריץ אותן."
 

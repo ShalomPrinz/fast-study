@@ -35,6 +35,7 @@ function lecture(name: string, warning?: string): Lecture {
     done: false,
     figuresPending: false,
     sourceAudio: null,
+    sourceIsAudio: false,
   }
 }
 

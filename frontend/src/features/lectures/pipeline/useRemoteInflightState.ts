@@ -18,6 +18,7 @@ interface Args {
   files: FileStatus | null
   materials: MaterialInfo[]
   sourceAudio: SourceAudio | null
+  sourceIsAudio: boolean
   transcribePartial: { completed: number; total: number } | null
 }
 
@@ -29,13 +30,14 @@ export function useRemoteInflightState({
   files,
   materials,
   sourceAudio,
+  sourceIsAudio,
   transcribePartial,
 }: Args): RemoteInflight | null {
   const { getInFlight } = useRunnerStatus()
   const entry = getInFlight(course, lecture, kind)
   const step = entry && STEP_SET.has(entry.step) ? (entry.step as Step) : null
 
-  const key = step && files ? timingKey(step, files, materials, sourceAudio) : null
+  const key = step && files ? timingKey(step, files, materials, sourceAudio, sourceIsAudio) : null
   const timingStats = useTimingStats(key?.operation ?? null, key?.bytes ?? 0)
 
   if (!step || !entry) return null

@@ -61,6 +61,10 @@ describe('timingKey', () => {
 
   it('does not time a summarize as materials-only while an original audio exists', () => {
     const audio = { name: 'source_audio.m4a', ext: 'm4a', size: 900, mtime: 1 }
-    expect(timingKey('summarize', files([]), MATS, audio).operation).toBe('summarize')
+    expect(timingKey('summarize', files([]), MATS, audio, true).operation).toBe('summarize')
+  })
+
+  it('does not time a summarize as materials-only once the audio source was removed', () => {
+    expect(timingKey('summarize', files([]), MATS, null, true).operation).toBe('summarize')
   })
 })

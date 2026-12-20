@@ -6,6 +6,7 @@ import {
   existingNames,
   hasResource,
   holdsOtherVideo,
+  holdsSource,
   holdsVideo,
   holderSuggestion,
   materialHeldAt,
@@ -48,6 +49,7 @@ function node(
     done: false,
     figuresPending: false,
     sourceAudio: null,
+    sourceIsAudio: false,
     ...(has.source ? { videoSource: has.source } : {}),
   }
 }
@@ -269,6 +271,14 @@ describe('holdsVideo', () => {
   it('is false for a lecture with no video and for a missing one', () => {
     expect(holdsVideo('Never had one', 'lecture', courses, 'Algebra')).toBe(false)
     expect(holdsVideo('Nowhere', 'lecture', courses, 'Algebra')).toBe(false)
+  })
+})
+
+describe('holdsSource', () => {
+  it('counts an audio source whose file was removed', () => {
+    const courses = tree([{ ...node('L1'), sourceIsAudio: true }, node('L2')])
+    expect(holdsSource('L1', 'lecture', courses, courses[0].name)).toBe(true)
+    expect(holdsSource('L2', 'lecture', courses, courses[0].name)).toBe(false)
   })
 })
 

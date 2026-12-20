@@ -80,8 +80,8 @@ export default function LectureItem({
       return
     }
     const found = findLecture(courses, course.name, lecture.name, kind)
-    // A removed video, or any original audio, still confirms: the upload wipes the transcript and summary made from it.
-    if (found && (holdsFile(found, 'video.mp4') || found.sourceAudio)) {
+    // A removed video, or an audio source (even removed), still confirms: the upload wipes the transcript and summary made from it.
+    if (found && (holdsFile(found, 'video.mp4') || found.sourceIsAudio)) {
       upload.confirm(course.name, lecture.name, file, kind)
     } else {
       upload.trigger(course.name, lecture.name, file, kind)

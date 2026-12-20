@@ -171,14 +171,15 @@ function FocusCard({ entry }: { entry: LectureRun }) {
     files,
     materials,
     sourceAudio: node?.sourceAudio ?? null,
+    sourceIsAudio: node?.sourceIsAudio ?? false,
     transcribePartial: node?.transcribePartial ?? null,
   })
 
   // The rail is the steps only — `video.mp4` is the input, not a stage the runner walks — minus
   // those a materials-only lecture skips.
   const steps = files
-    ? visiblePipeline(driveEnabled, files, !!node?.sourceAudio).filter(
-        (p) => p.step && !skippedStage(p.file, files, materials, !!node?.sourceAudio),
+    ? visiblePipeline(driveEnabled, files, !!node?.sourceIsAudio).filter(
+        (p) => p.step && !skippedStage(p.file, files, materials, !!node?.sourceIsAudio),
       )
     : []
   const position = stepPosition(steps, entry.step)

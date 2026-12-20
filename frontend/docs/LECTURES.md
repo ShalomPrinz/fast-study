@@ -9,8 +9,8 @@ The sidebar, the lectures tree pane and the lecture page (`MainView`). The summa
 summary.pdf → drive_url.txt); `STEP_FILE`, `STEP_INPUT_FILE`, `STEP_LABEL` and friends derive from it.
 Never hard-code a step name, its output file or its prerequisite elsewhere.
 
-`visiblePipeline(driveEnabled, files, hasSourceAudio)` shows Prepare audio (`PREPARE_STAGE`, step `prepare`, producing `audio.mp3`) in place of the Video and
-Extract audio rows when the lecture has a `sourceAudio`, never both; `stageOf(step)` finds a step's row across both. `prepare` is its own
+`visiblePipeline(driveEnabled, files, sourceIsAudio)` shows Prepare audio (`PREPARE_STAGE`, step `prepare`, producing `audio.mp3`) in place of the Video and
+Extract audio rows when the lecture's source is audio (`sourceIsAudio`, true even after "remove audio" deleted the file; `sourceAudio` is only the file's presence), never both; `stageOf(step)` finds a step's row across both. `prepare` is its own
 ETA key (`timingKey` bytes = the original audio's size) and has no prerequisite row. It drops the Drive stage with Drive off, matching the backend, which
 rejects `run/drive` then; a lecture uploaded while Drive was on keeps the row so its link stays reachable.
 `stepPosition` numbers a step among the visible _steps_ — `video.mp4` is the input, not a step — so the
@@ -100,7 +100,7 @@ made before it existed) each material's mtime against the summary's picks all us
 (grey), or `N of M` (amber), and nothing attached gets no chip; **mtime is a proxy for "was fed to the
 model"** — re-downloading an unchanged file reads as unused.
 
-**Materials-only lectures.** No `video.mp4`, no original audio (`sourceAudio`), no `audio.mp3` and at least one attached material (`isMaterialsOnly`, mirroring the
+**Materials-only lectures.** No `video.mp4`, no audio source (`sourceIsAudio`), no `audio.mp3` and at least one attached material (`isMaterialsOnly`, mirroring the
 backend) summarizes from the materials alone. `shared/utils/lectureProgress.ts` holds the shared predicates: `skippedStage`
 marks the missing Video, Audio and Transcript rows "skipped (no video)" with no button, and leaves them out
 of "N of M complete", "step N of M" and the runner rail; `stagePrereqMet` lets Summarize start without a

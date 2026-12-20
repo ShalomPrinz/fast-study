@@ -160,7 +160,7 @@ export function holdsVideo(name: string, kind: Kind, courses: Course[], course: 
 // Whether the named node holds a source of either kind: a video, or an original audio (a fresh one replaces the other).
 export function holdsSource(name: string, kind: Kind, courses: Course[], course: string): boolean {
   const node = existingNodes(kind, courses, course).find((l) => l.name === name)
-  return node ? holdsFile(node, 'video.mp4') || !!node.sourceAudio : false
+  return node ? holdsFile(node, 'video.mp4') || node.sourceIsAudio : false
 }
 
 // Whether downloading this row could replace a stored video — the overwrite confirm's and the bulk

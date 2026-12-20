@@ -45,6 +45,7 @@ function node(name: string, video = false, videoSource?: string): Lecture {
     done: false,
     figuresPending: false,
     sourceAudio: null,
+    sourceIsAudio: false,
     ...(videoSource ? { videoSource } : {}),
   }
 }

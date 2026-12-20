@@ -10,11 +10,12 @@ export function timingKey(
   // The attached set (`attachedMaterials`), the one the backend sends.
   materials: MaterialInfo[],
   sourceAudio: SourceAudio | null = null,
+  sourceIsAudio = false,
 ): { operation: TimingOperation; bytes: number } {
   if (
     step === 'summarize' &&
     !files['transcript.txt'].exists &&
-    isMaterialsOnly(files, materials, !!sourceAudio)
+    isMaterialsOnly(files, materials, sourceIsAudio)
   ) {
     return {
       operation: 'summarize_materials',
