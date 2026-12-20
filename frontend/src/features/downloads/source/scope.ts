@@ -40,9 +40,31 @@ export function storedMediaFilter(raw: string | null): Set<Media> {
   return new Set(ALL_MEDIA)
 }
 
+const LEGACY_MEDIA_KEY = 'fastStudyDownloadsMediaFilter'
+const LEGACY_MEDIA: readonly Media[] = ['video', 'material', 'assignment', 'unknown']
+
+// Migration (docs/MIGRATIONS.md): the old key held the selected media, from before audio existed.
+function migrateLegacyMediaFilter(): Set<Media> | null {
+  const parsed: unknown = JSON.parse(localStorage.getItem(LEGACY_MEDIA_KEY) ?? 'null')
+  if (!Array.isArray(parsed)) return null
+  const hidden = LEGACY_MEDIA.filter((m) => !parsed.includes(m))
+  localStorage.setItem(MEDIA_HIDDEN_KEY, JSON.stringify(hidden))
+  localStorage.removeItem(LEGACY_MEDIA_KEY)
+  return storedMediaFilter(JSON.stringify(hidden))
+}
+
 export function readMediaFilter(): Set<Media> {
   try {
-    return storedMediaFilter(localStorage.getItem(MEDIA_HIDDEN_KEY))
+    const raw = localStorage.getItem(MEDIA_HIDDEN_KEY)
+    if (raw === null) {
+      try {
+        const migrated = migrateLegacyMediaFilter()
+        if (migrated) return migrated
+      } catch {
+        // Unreadable old value: every media on.
+      }
+    }
+    return storedMediaFilter(raw)
   } catch {
     return new Set(ALL_MEDIA)
   }
