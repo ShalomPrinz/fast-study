@@ -27,10 +27,6 @@ on:
         required: false
       ANDROID_KEYSTORE_PASSWORD:
         required: false
-      ANDROID_KEY_ALIAS:
-        required: false
-      ANDROID_KEY_PASSWORD:
-        required: false
 
 permissions:
   contents: read
@@ -114,9 +110,10 @@ jobs:
         working-directory: mobile/android
         env:
           SIGNED: ${{ steps.signing.outputs.signed }}
+          # A PKCS12 keystore (keytool's default) has one password for the file and the key.
           ORG_GRADLE_PROJECT_releaseStorePassword: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ORG_GRADLE_PROJECT_releaseKeyAlias: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ORG_GRADLE_PROJECT_releaseKeyPassword: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ORG_GRADLE_PROJECT_releaseKeyAlias: faststudy
+          ORG_GRADLE_PROJECT_releaseKeyPassword: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           args=()
           if [ -n "${APP_VERSION_NAME:-}" ]; then

@@ -20,14 +20,14 @@ code 1. A release build takes `mobile.yml`'s `version` input (`MAJOR.MINOR.PATCH
 local build stays `assembleDebug`. One key signs every CI and release APK, so each installs over the
 last (Android refuses an update under another key: uninstall first, losing the pairing).
 
-Repository secrets: `ANDROID_KEYSTORE_BASE64` (the `.jks`, base64), `ANDROID_KEYSTORE_PASSWORD`,
-`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Make the key once and keep a copy outside GitHub; a lost key
-means every phone reinstalls:
+Repository secrets: `ANDROID_KEYSTORE_BASE64` (the `.jks`, base64) and `ANDROID_KEYSTORE_PASSWORD`. The key's
+alias is `faststudy`, fixed in `mobile.yml`, and a PKCS12 keystore (keytool's default) uses one password for
+the file and the key. Make the key once and keep a copy outside GitHub; a lost key means every phone reinstalls:
 
 ```bash
-keytool -genkeypair -v -keystore faststudy-companion.jks -alias companion \
+keytool -genkeypair -v -keystore faststudy.jks -alias faststudy \
   -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=FastStudy Companion"
-base64 -w0 faststudy-companion.jks   # → ANDROID_KEYSTORE_BASE64
+base64 -w0 faststudy.jks   # → ANDROID_KEYSTORE_BASE64
 ```
 
 ## `mobile.yml`
