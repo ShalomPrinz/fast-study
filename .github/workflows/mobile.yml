@@ -190,13 +190,14 @@ jobs:
         working-directory: mobile/android
         run: ./gradlew assembleDebug --no-daemon
 
-      # API 35 for per-app languages (`cmd locale`) and a WebView recent enough for pdf.js.
+      # API 36: per-app languages (`cmd locale`), and a newer WebView than 35's Chrome 124, which lacks
+      # the Promise.try pdf.js's modern build calls.
       - name: Run the smoke on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
           SMOKE_SCREENS: ${{ github.workspace }}/mobile-screens
         with:
-          api-level: 35
+          api-level: 36
           arch: x86_64
           target: google_apis
           profile: pixel_6

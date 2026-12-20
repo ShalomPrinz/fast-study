@@ -7,6 +7,7 @@ import {
   APP_ID,
   attach,
   launch,
+  quietSystemDialogs,
   recentLogcat,
   resetApp,
   screenshot,
@@ -23,6 +24,7 @@ const SHOTS = process.env.SMOKE_SCREENS ?? join(process.cwd(), 'smoke-screens')
 let gateway: SmokeGateway
 beforeAll(async () => {
   gateway = await startSmokeGateway()
+  await quietSystemDialogs()
 })
 afterAll(async () => {
   await gateway?.close()
@@ -60,7 +62,7 @@ describe.sequential.each([
         .catch((err: unknown) => `page unreadable: ${String(err)}`)
       const logcat = await recentLogcat().catch((err: unknown) => String(err))
       console.log(
-        `--- ${locale} / ${task.name}\npage: ${seen}\nconsole:\n${page?.log.slice(-40).join('\n')}\nlogcat:\n${logcat.split('\n').slice(-80).join('\n')}`,
+        `--- ${locale} / ${task.name}\npage: ${seen}\nserved: ${gateway.served.slice(-12).join(', ')}\nconsole:\n${page?.log.slice(-40).join('\n')}\nlogcat:\n${logcat.split('\n').slice(-80).join('\n')}`,
       )
     })
   })

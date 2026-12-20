@@ -39,6 +39,12 @@ async function until<T>(
   throw new Error(`Timed out waiting for ${what}${last ? `: ${String(last)}` : ''}`)
 }
 
+// Keeps a system dialog, such as an emulator's launcher not responding, from covering the app.
+export async function quietSystemDialogs(): Promise<void> {
+  await adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
+  await adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS')
+}
+
 // A fresh install's state: no pairing, no last course, the given app language.
 export async function resetApp(locale: string): Promise<void> {
   await adb('shell', 'am', 'force-stop', APP_ID)
@@ -167,7 +173,11 @@ export async function attach(): Promise<Page> {
       result?: unknown
       error?: { message: string }
     }
-    if (msg.method === 'Runtime.consoleAPICalled') {
+    // Errors and warnings only: Capacitor's debug build logs every plugin call.
+    if (
+      msg.method === 'Runtime.consoleAPICalled' &&
+      (msg.params?.type === 'error' || msg.params?.type === 'warning')
+    ) {
       const args = msg.params?.args?.map((a) => a.description ?? JSON.stringify(a.value)) ?? []
       log.push(`console.${msg.params?.type}: ${args.join(' ')}`)
     } else if (msg.method === 'Runtime.executionContextCreated') {
