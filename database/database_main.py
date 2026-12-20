@@ -434,8 +434,15 @@ async def put_audio(
         # Same as a target refusal: the unread body would reset the connection and lose the coded reply.
         await _discard_body(request.stream())
         return _failure(refusal, 400, "file_write_failed", {"file": "source_audio"})
+    clean = name.partition(".")[2]
     return await _put_source(
-        course, lecture, request, kind, source, name, skips.write_audio_source
+        course,
+        lecture,
+        request,
+        kind,
+        source,
+        name,
+        lambda d, ref: skips.write_audio_source(d, clean, ref),
     )
 
 

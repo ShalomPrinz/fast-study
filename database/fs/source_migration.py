@@ -6,7 +6,7 @@ from pathlib import Path
 
 from materials import SOURCE_AUDIO_EXTS, SOURCE_VIDEO_EXTS
 
-from .crud import check_video_wipe_unlocked, place_source
+from .crud import _video_wipe_set, check_video_wipe_unlocked, place_source
 from .material_meta import forget_meta
 from .materials import material_names
 from .paths import (
@@ -75,6 +75,19 @@ def source_name_for(name: str) -> str:
     )
 
 
+def _held_name(d: Path) -> str | None:
+    """Name what a fresh source would erase or replace (the source, else the first derived file); None for a lecture with nothing to lose."""
+
+    # The wipe set holds the derived files; a removed source (its source marker outlives the removed file) still has a source to replace.
+    existing = (d / "video.mp4") if (d / "video.mp4").exists() else find_source_audio(d)
+    if existing is not None:
+        return existing.name
+    for p in _video_wipe_set(d)[0]:
+        if p.exists():
+            return p.name
+    return None
+
+
 def move_material_to_source(
     course: str, lecture: str, kind: str, name: str, replace: bool
 ) -> str:
@@ -89,11 +102,13 @@ def move_material_to_source(
     if material_index(name) is None or not (d / name).is_file():
         raise AssignmentFileNotFound(f"{name} is not a material", file=name)
     target = source_name_for(name)
-    existing = (d / "video.mp4") if (d / "video.mp4").exists() else find_source_audio(d)
-    if existing is not None and not replace:
-        raise SourceExists(
-            f"the lecture already has a source ({existing.name})", file=existing.name
-        )
+    if not replace:
+        held = _held_name(d)
+        if held is not None:
+            raise SourceExists(
+                f"the lecture already has a source or derived files ({held})",
+                file=held,
+            )
     # Probed before the first unlink, so a held file refuses with nothing touched.
     check_none_locked([d / name])
     check_video_wipe_unlocked(d)

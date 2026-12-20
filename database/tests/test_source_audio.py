@@ -35,7 +35,10 @@ def put(client, ext="m4a", body=b"aud", **q):
 def test_put_audio_stores_original_format(client, lec):
     assert put(client, "M4A", source="ref1").status_code == 204
     assert (lec / "source_audio.m4a").read_bytes() == b"aud"
-    assert json.loads((lec / ".audio_source.json").read_text()) == {"source": "ref1"}
+    assert json.loads((lec / ".audio_source.json").read_text()) == {
+        "ext": "m4a",
+        "source": "ref1",
+    }
 
 
 @pytest.mark.parametrize("ext", [None, "", "webm", "mp4", "exe", "../x"])
@@ -96,7 +99,7 @@ def test_new_audio_of_another_ext_replaces_the_old(client, lec):
 def test_audio_upload_without_source_drops_the_old_ref(client, lec):
     put(client, "mp3", source="a")
     put(client, "mp3")
-    assert not (lec / ".audio_source.json").exists()
+    assert json.loads((lec / ".audio_source.json").read_text()) == {"ext": "mp3"}
 
 
 def test_check_audio(client, lec):
@@ -134,14 +137,11 @@ def test_remove_original_audio_keeps_its_ref(client, lec):
     assert r.status_code == 204
     assert not (lec / "source_audio.m4a").exists()
     assert (lec / ".audio_source.json").exists()
-    # Removed original audio with derived output reads as a removed video.mp4 (not re-queued).
+    # An audio-sourced lecture never had a video, so only audio.mp3 reads as removed.
     (lec / "transcript.txt").write_text("t")
-    assert client.get("/tree").json()[0]["lectures"][0]["removed"] == [
-        "video.mp4",
-        "audio.mp3",
-    ]
+    assert client.get("/tree").json()[0]["lectures"][0]["removed"] == ["audio.mp3"]
     (lec / "audio.mp3").write_bytes(b"p")
-    assert client.get("/tree").json()[0]["lectures"][0]["removed"] == ["video.mp4"]
+    assert client.get("/tree").json()[0]["lectures"][0]["removed"] == []
     r = client.post(f"{L}/removed", json={"files": ["source_audio.webm"]})
     assert r.json()["code"] == "file_not_removable"
 
@@ -255,7 +255,7 @@ def test_material_to_source_audio(client, lec):
         )
     )
     (lec / "transcript.txt").write_text("t")
-    r = client.post(f"{L}/materials/material.mp3/source")
+    r = client.post(f"{L}/materials/material.mp3/source", params={"replace": "true"})
     assert r.status_code == 200 and r.json() == {"file": "source_audio.mp3"}
     assert (lec / "source_audio.mp3").read_bytes() == b"old audio"
     assert not (lec / "material.mp3").exists()
@@ -310,3 +310,60 @@ def test_material_to_source_notifies_tree(client, lec, monkeypatch):
     (lec / "material.mp3").write_bytes(b"a")
     client.post(f"{L}/materials/material.mp3/source")
     assert calls == [("tree",)]
+
+
+# --- durable audio-source marker and replace confirmation -------------------
+
+
+def test_every_placement_writes_marker_ext(client, lec, song):
+    put(client, "M4A")
+    assert json.loads((lec / ".audio_source.json").read_text()) == {"ext": "m4a"}
+    put(client, "mp3", source="r")
+    assert json.loads((lec / ".audio_source.json").read_text()) == {
+        "ext": "mp3",
+        "source": "r",
+    }
+    client.post(f"{L}/audio/import", json={"path": str(song), "mode": "copy"})
+    assert json.loads((lec / ".audio_source.json").read_text()) == {"ext": "m4a"}
+    (lec / "material.ogg").write_bytes(b"a")
+    client.post(f"{L}/materials/material.ogg/source", params={"replace": "true"})
+    assert json.loads((lec / ".audio_source.json").read_text()) == {"ext": "ogg"}
+    client.put(f"{L}/video", content=b"v")
+    assert not (lec / ".audio_source.json").exists()
+
+
+def test_removed_audio_source_never_reports_video_removed(client, lec):
+    put(client, "m4a")
+    (lec / "audio.mp3").write_bytes(b"p")
+    (lec / "transcript.txt").write_text("t")
+    client.post(f"{L}/removed", json={"files": ["source_audio.m4a", "audio.mp3"]})
+    e = client.get("/tree").json()[0]["lectures"][0]
+    assert e["sourceAudio"] is None
+    assert e["sourceIsAudio"] is True
+    assert e["removed"] == ["audio.mp3"]
+
+
+def test_source_is_audio_false_for_video_lecture(client, lec):
+    client.put(f"{L}/video", content=b"v")
+    assert client.get("/tree").json()[0]["lectures"][0]["sourceIsAudio"] is False
+
+
+@pytest.mark.parametrize(
+    "derived", ["audio.mp3", "transcript.txt", "summary.md", "drive_url.txt"]
+)
+def test_move_asks_when_source_gone_but_derived_files_remain(client, lec, derived):
+    (lec / derived).write_text("x")
+    (lec / "material.m4a").write_bytes(b"a")
+    r = client.post(f"{L}/materials/material.m4a/source")
+    assert r.status_code == 409 and r.json()["code"] == "source_exists"
+    assert r.json()["params"] == {"file": derived}
+    assert (lec / derived).exists() and (lec / "material.m4a").exists()
+    r = client.post(f"{L}/materials/material.m4a/source", params={"replace": "true"})
+    assert r.status_code == 200 and not (lec / derived).exists()
+
+
+def test_move_asks_when_only_audio_marker_remains(client, lec):
+    (lec / ".audio_source.json").write_text('{"ext": "m4a"}')
+    (lec / "material.m4a").write_bytes(b"a")
+    r = client.post(f"{L}/materials/material.m4a/source")
+    assert r.status_code == 409

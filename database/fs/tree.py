@@ -18,7 +18,7 @@ from .paths import (
     data_root,
     find_source_audio,
 )
-from .sources import read_audio_source, read_skipped, read_video_source
+from .sources import audio_is_source, read_audio_source, read_skipped, read_video_source
 from .summary import read_summary_materials
 
 # The live course-structure mode, written only by set_course_structure(); see docs/SETTINGS.md.
@@ -97,7 +97,7 @@ def _read_source_audio(lecture_path: Path) -> Optional[dict]:
     }
 
 
-def _removed(files: dict, has_source_audio: bool = False) -> list[str]:
+def _removed(files: dict, source_is_audio: bool = False) -> list[str]:
     """Name the absent intermediates a later artifact proves existed, in REMOVABLE_FILES order."""
 
     # transcript.txt is never removed, so it is the evidence that outlives both; who deleted is irrelevant.
@@ -106,7 +106,7 @@ def _removed(files: dict, has_source_audio: bool = False) -> list[str]:
     # A lecture whose source is an original audio never had a video to remove.
     if (
         not has["video.mp4"]
-        and not has_source_audio
+        and not source_is_audio
         and (has["audio.mp3"] or has["transcript.txt"])
     ):
         removed.append("video.mp4")
@@ -149,14 +149,16 @@ def _read_lecture(lecture_path: Path, name: str) -> dict:
                 entry["warning"] = warning
         files[f] = entry
     source_audio = _read_source_audio(lecture_path)
+    source_is_audio = source_audio is not None or audio_is_source(lecture_path)
     entry = {
         "name": name,
         "files": files,
         "sourceAudio": source_audio,
+        "sourceIsAudio": source_is_audio,
         "materials": list_materials(lecture_path),
         "summaryMaterials": read_summary_materials(lecture_path),
         "transcribePartial": _read_transcribe_partial(lecture_path),
-        "removed": _removed(files, source_audio is not None),
+        "removed": _removed(files, source_is_audio),
         "done": (lecture_path / DONE_MARKER).exists(),
         "figuresPending": (lecture_path / FIGURES_PENDING_MARKER).exists(),
     }

@@ -79,7 +79,16 @@ def read_audio_source(lecture_path: Path) -> str | None:
     return source if isinstance(source, str) and source else None
 
 
-def write_audio_source(lecture_path: Path, source: str) -> None:
-    """Record the ref of the original audio just saved; best-effort like write_video_source."""
+def audio_is_source(lecture_path: Path) -> bool:
+    """Tell whether the marker records that the lecture's source is an original audio, even after its file was removed."""
 
-    write_json_dict(lecture_path, AUDIO_SOURCE_MARKER, {"source": source})
+    return bool(read_json_dict(lecture_path, AUDIO_SOURCE_MARKER))
+
+
+def write_audio_source(lecture_path: Path, ext: str, source: str | None = None) -> None:
+    """Record that the source is an original audio of `ext` (plus its discovery ref when given); best-effort like write_video_source."""
+
+    data = {"ext": ext.lower().lstrip(".")}
+    if source:
+        data["source"] = source
+    write_json_dict(lecture_path, AUDIO_SOURCE_MARKER, data)

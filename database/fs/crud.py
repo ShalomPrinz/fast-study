@@ -35,6 +35,7 @@ from .paths import (
     check_safe_segment,
     course_dir,
     is_removable,
+    is_source_audio_name,
     lecture_dir,
     material_index,
     new_video_tmp,
@@ -42,6 +43,7 @@ from .paths import (
     safe_name,
     source_audio_files,
 )
+from .sources import write_audio_source
 
 log = logging.getLogger("db")
 
@@ -325,6 +327,9 @@ def place_source(d: Path, tmp: Path, name: str, on_wipe_start=None) -> None:
         # The source is complete before the wipe, so a failure or a cancel up to here never costs the old video.
         wipe_for_new_video(d, on_wipe_start)
         os.replace(staged or tmp, target)
+        if is_source_audio_name(name):
+            # After the wipe, which drops the old marker; survives the audio file's later removal so the lecture stays audio-sourced.
+            write_audio_source(d, name.partition(".")[2])
     except BaseException:
         if staged:
             _drop_quietly(staged)
