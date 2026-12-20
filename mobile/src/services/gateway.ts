@@ -36,10 +36,30 @@ export interface GatewayEvent {
   id?: string
 }
 
+// A file the native side reads and streams; the page never holds its bytes.
+export interface UploadFile {
+  id: string
+  size: number | null
+}
+
+export interface UploadRequest {
+  url: string
+  method: 'PUT' | 'POST'
+  headers: Record<string, string>
+  file: UploadFile
+  onProgress?: (sent: number) => void
+  signal?: AbortSignal
+}
+
+// Sends a file as a request's body; rejects like `fetch` on a transport failure.
+export type UploadTransport = (request: UploadRequest) => Promise<Response>
+
 export interface GatewayOptions {
   baseUrl: string
   token: string
   fetch?: typeof fetch
+  // Without one, `upload` fails as offline: a browser cannot read a phone's file.
+  upload?: UploadTransport
 }
 
 export interface Gateway {
@@ -56,6 +76,14 @@ export interface Gateway {
     onOpen?: () => void,
   ): Promise<void>
   health(): Promise<void>
+  // A file as the body of `method path`, sent as `type`; resolves with the JSON answer.
+  upload<T>(
+    method: 'PUT' | 'POST',
+    path: string,
+    file: UploadFile,
+    type: string,
+    options?: { onProgress?: (sent: number) => void; signal?: AbortSignal },
+  ): Promise<T>
 }
 
 // A non-2xx body as every service sends it (docs/ERROR-CODES.md, "The wire"): `error` is the prose.
@@ -136,20 +164,23 @@ function sseParser(onEvent: (event: GatewayEvent) => void) {
   }
 }
 
-export function createGateway({ baseUrl, token, fetch: fetchImpl }: GatewayOptions): Gateway {
+export function createGateway({
+  baseUrl,
+  token,
+  fetch: fetchImpl,
+  upload: uploadImpl,
+}: GatewayOptions): Gateway {
   const root = baseUrl.replace(/\/+$/, '')
   // Called through a wrapper so a browser's fetch keeps its `this`.
   const doFetch = fetchImpl ?? ((input, init) => fetch(input, init))
 
   // Any abort, whatever its reason (`abort(reason)`, `AbortSignal.timeout()`), is the caller's own.
-  async function request(path: string, init: RequestInit = {}): Promise<Response> {
-    const headers = new Headers(init.headers)
-    headers.set(AUTH_HEADER, `Bearer ${token}`)
+  async function answered(send: () => Promise<Response>, signal?: AbortSignal | null) {
     let res: Response
     try {
-      res = await doFetch(`${root}${path}`, { ...init, headers })
+      res = await send()
     } catch (err) {
-      if (init.signal?.aborted) throw err
+      if (signal?.aborted) throw err
       if ((err as { code?: unknown } | null)?.code === PIN_MISMATCH) {
         throw new GatewayError('Gateway certificate is not the paired one', GATEWAY_CERT_CHANGED)
       }
@@ -157,6 +188,12 @@ export function createGateway({ baseUrl, token, fetch: fetchImpl }: GatewayOptio
     }
     if (!res.ok) throw await failureOf(res)
     return res
+  }
+
+  function request(path: string, init: RequestInit = {}): Promise<Response> {
+    const headers = new Headers(init.headers)
+    headers.set(AUTH_HEADER, `Bearer ${token}`)
+    return answered(() => doFetch(`${root}${path}`, { ...init, headers }), init.signal)
   }
 
   return {
@@ -198,6 +235,26 @@ export function createGateway({ baseUrl, token, fetch: fetchImpl }: GatewayOptio
 
     async health() {
       await request(HEALTH_PATH)
+    },
+
+    async upload<T>(
+      method: 'PUT' | 'POST',
+      path: string,
+      file: UploadFile,
+      type: string,
+      { onProgress, signal }: { onProgress?: (sent: number) => void; signal?: AbortSignal } = {},
+    ) {
+      const send = uploadImpl ?? (() => Promise.reject(new TypeError('No file transport')))
+      const headers = {
+        [AUTH_HEADER]: `Bearer ${token}`,
+        Accept: 'application/json',
+        'Content-Type': type,
+      }
+      const res = await answered(
+        () => send({ url: `${root}${path}`, method, headers, file, onProgress, signal }),
+        signal,
+      )
+      return jsonOf<T>(res)
     },
   }
 }

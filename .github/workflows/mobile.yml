@@ -6,11 +6,13 @@ on:
   pull_request:
     paths:
       - 'mobile/**'
+      - 'lib/materials/js/materials.json'
       - '.github/workflows/mobile.yml'
   push:
     branches: ['claude/**']
     paths:
       - 'mobile/**'
+      - 'lib/materials/js/materials.json'
       - '.github/workflows/mobile.yml'
   workflow_dispatch:
     inputs:

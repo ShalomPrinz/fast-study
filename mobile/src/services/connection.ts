@@ -6,6 +6,7 @@ import {
   GATEWAY_UNAUTHORIZED,
   GatewayError,
   type Gateway,
+  type UploadTransport,
 } from './gateway'
 import {
   baseUrlOf,
@@ -117,6 +118,8 @@ export function createConnection(
   fetchFor: FetchFor,
   resubscribeDelays: number[] = RESUBSCRIBE_DELAYS_MS,
   heartbeat: HeartbeatTiming = HEARTBEAT_TIMING,
+  // The file transport for the paired cert; none means uploads fail as offline.
+  uploadFor?: (fingerprint: string) => UploadTransport,
 ): Connection {
   let state: ConnectionState = { kind: 'loading' }
   const listeners = new Set<() => void>()
@@ -150,6 +153,7 @@ export function createConnection(
       baseUrl: baseUrlOf(address, saved.port),
       token: saved.token,
       fetch: fetchFor(saved.fingerprint),
+      upload: uploadFor?.(saved.fingerprint),
     })
   }
 
