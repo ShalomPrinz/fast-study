@@ -157,12 +157,12 @@ describe('parseSectionId', () => {
   })
 
   it('handles every media', () => {
-    for (const media of ['video', 'material', 'unknown'] as Media[])
+    for (const media of ['video', 'audio', 'material', 'unknown'] as Media[])
       expect(parseSectionId(sectionId('C', media, 'S'))?.media).toBe(media)
   })
 
   it('rejects an unknown media segment', () => {
-    expect(parseSectionId('Algebra:audio:Week 1')).toBeNull()
+    expect(parseSectionId('Algebra:bogus:Week 1')).toBeNull()
   })
 
   it('rejects ids missing a part', () => {

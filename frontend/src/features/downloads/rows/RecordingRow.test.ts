@@ -67,10 +67,10 @@ vi.mock('@/features/downloads/existingItems', () => ({
   materialHeldAt: () => heldAt.value,
   materialHolders: () => [],
   hasResource: (item: { media: string }) => item.media === 'video',
-  holdsOtherVideo: () => false,
-  overwritesVideo: () => true,
+  holdsOtherSource: () => false,
+  overwritesSource: () => true,
   splitSiblings: () => [],
-  videoHolder: () => undefined,
+  sourceHolder: () => undefined,
 }))
 
 i18n.activate('en')

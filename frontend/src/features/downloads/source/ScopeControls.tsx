@@ -44,6 +44,7 @@ export default function ScopeControls({
   ]
   const labels: Record<Media, string> = {
     video: t`Videos`,
+    audio: t`Audio`,
     material: t`Materials`,
     assignment: t`Assignments`,
     unknown: t`Unknown`,
@@ -53,9 +54,10 @@ export default function ScopeControls({
     'video-full': t`Lecture recordings — downloading one starts its summary`,
     'video-audio': t`Lecture recordings — downloading one extracts its audio`,
     'video-off': t`Lecture recordings — downloading one starts nothing else`,
+    audio: t`Lecture audio recordings — a lecture's source, like a video`,
     material: t`Files to attach to a lecture or recitation — they wait for its recording or summary`,
     assignment: t`The course's assignments — each can take several files`,
-    unknown: t`Files the site doesn't describe — only videos can be downloaded; whether one is a video shows once it's probed`,
+    unknown: t`Files the site doesn't describe — only videos and audio can be downloaded; whether one is either shows once it's probed`,
   }
   return (
     <div className="downloads-controls">

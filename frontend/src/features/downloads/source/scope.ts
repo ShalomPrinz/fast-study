@@ -25,15 +25,15 @@ export function writeScope(scope: Scope): void {
   }
 }
 
-export const MEDIA_FILTER_KEY = 'fastStudyDownloadsMediaFilter'
+export const MEDIA_HIDDEN_KEY = 'fastStudyDownloadsMediaHidden'
 
-const ALL_MEDIA: readonly Media[] = ['video', 'material', 'assignment', 'unknown']
+const ALL_MEDIA: readonly Media[] = ['video', 'audio', 'material', 'assignment', 'unknown']
 
-// The chosen media chips: every media unless a readable list says otherwise (an empty list is a real choice).
+// The chosen media chips. Storage holds the hidden media, so a media added later shows by default.
 export function storedMediaFilter(raw: string | null): Set<Media> {
   try {
     const parsed: unknown = JSON.parse(raw ?? 'null')
-    if (Array.isArray(parsed)) return new Set(ALL_MEDIA.filter((m) => parsed.includes(m)))
+    if (Array.isArray(parsed)) return new Set(ALL_MEDIA.filter((m) => !parsed.includes(m)))
   } catch {
     // Unreadable: every media on.
   }
@@ -42,7 +42,7 @@ export function storedMediaFilter(raw: string | null): Set<Media> {
 
 export function readMediaFilter(): Set<Media> {
   try {
-    return storedMediaFilter(localStorage.getItem(MEDIA_FILTER_KEY))
+    return storedMediaFilter(localStorage.getItem(MEDIA_HIDDEN_KEY))
   } catch {
     return new Set(ALL_MEDIA)
   }
@@ -50,7 +50,10 @@ export function readMediaFilter(): Set<Media> {
 
 export function writeMediaFilter(selected: ReadonlySet<Media>): void {
   try {
-    localStorage.setItem(MEDIA_FILTER_KEY, JSON.stringify([...selected]))
+    localStorage.setItem(
+      MEDIA_HIDDEN_KEY,
+      JSON.stringify(ALL_MEDIA.filter((m) => !selected.has(m))),
+    )
   } catch {
     // Storage blocked: the choice lasts this visit only.
   }

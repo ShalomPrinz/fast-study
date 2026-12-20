@@ -186,10 +186,19 @@ describe('recognisedByRef and the first-load banner', () => {
 
   it('recognises each media by its own stored source', () => {
     const courses = course({
-      lectures: [lecture({ videoSource: 'v' }), lecture({ materials: [{ source: 'm' }] })],
+      lectures: [
+        lecture({ videoSource: 'v' }),
+        lecture({ audioSource: 'au' }),
+        lecture({ materials: [{ source: 'm' }] }),
+      ],
       assignments: [{ name: 'A', files: [{ source: 'a' }] }] as unknown as Course['assignments'],
     })
     expect(recognisedByRef({ ref: 'v', media: 'video' }, courses, 'Algebra')).toBe(true)
+    expect(recognisedByRef({ ref: 'au', media: 'audio' }, courses, 'Algebra')).toBe(true)
+    expect(
+      recognisedByRef({ ref: 'au', media: 'unknown', resolvedMedia: 'audio' }, courses, 'Algebra'),
+    ).toBe(true)
+    expect(recognisedByRef({ ref: 'zz', media: 'audio' }, courses, 'Algebra')).toBe(false)
     expect(recognisedByRef({ ref: 'm', media: 'material' }, courses, 'Algebra')).toBe(true)
     expect(recognisedByRef({ ref: 'a', media: 'assignment' }, courses, 'Algebra')).toBe(true)
     expect(recognisedByRef({ ref: 'x', media: 'video' }, courses, 'Algebra')).toBe(false)
@@ -208,5 +217,21 @@ describe('courseSubmitGated', () => {
   it('does not hold a submit with no Moodle row or a free lock', () => {
     expect(courseSubmitGated({ ...base, hasMoodleRow: false })).toBe(false)
     expect(courseSubmitGated({ ...base, locked: false })).toBe(false)
+  })
+})
+
+describe('buildNewView audio', () => {
+  it('lists the audio group after the video group and before materials', () => {
+    const items = [
+      item('m', 'S', { media: 'material' }),
+      item('a', 'S', { media: 'audio' }),
+      item('v', 'S'),
+    ]
+    expect(buildNewView(items, base).map((g) => g.media)).toEqual(['video', 'audio', 'material'])
+  })
+
+  it('drops an audio row already in the course from New', () => {
+    const items = [item('a', 'S', { media: 'audio' })]
+    expect(buildNewView(items, { ...base, isDone: () => true })).toEqual([])
   })
 })

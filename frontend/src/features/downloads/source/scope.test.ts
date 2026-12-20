@@ -15,13 +15,18 @@ describe('storedScope', () => {
 
 describe('storedMediaFilter', () => {
   it('turns every media on when nothing usable is stored', () => {
-    expect([...storedMediaFilter(null)]).toHaveLength(4)
-    expect([...storedMediaFilter('garbage')]).toHaveLength(4)
-    expect([...storedMediaFilter('"video"')]).toHaveLength(4)
+    expect([...storedMediaFilter(null)]).toHaveLength(5)
+    expect([...storedMediaFilter('garbage')]).toHaveLength(5)
+    expect([...storedMediaFilter('"video"')]).toHaveLength(5)
   })
 
-  it('keeps a stored choice, empty included, dropping unknown names', () => {
-    expect([...storedMediaFilter('["material","bogus"]')]).toEqual(['material'])
-    expect([...storedMediaFilter('[]')]).toEqual([])
+  it('reads the stored list as hidden media, so an unlisted one shows, dropping unknown names', () => {
+    expect([...storedMediaFilter('["video","audio","assignment","unknown","bogus"]')]).toEqual([
+      'material',
+    ])
+    expect([...storedMediaFilter('[]')]).toHaveLength(5)
+    expect([...storedMediaFilter('["video","audio","material","assignment","unknown"]')]).toEqual(
+      [],
+    )
   })
 })

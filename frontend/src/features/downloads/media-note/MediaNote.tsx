@@ -17,9 +17,10 @@ export default function MediaNote({ media, ghost }: { media: Media; ghost?: bool
     'video-full': t`Recordings. Downloading one starts its full summary right away.`,
     'video-audio': t`Recordings. Downloading one extracts its audio right away; you start the summary.`,
     'video-off': t`Recordings. Downloading one starts nothing; you run the summary yourself.`,
+    audio: t`Audio recordings. Each becomes a lecture's source, like a video, and replaces any source the lecture already holds.`,
     material: t`Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary.`,
     assignment: t`The course's assignments. Each assignment can take several files.`,
-    unknown: t`The site doesn't say what these files are. Only videos can be downloaded from here, known only after download.`,
+    unknown: t`The site doesn't say what these files are. Only videos and audio can be downloaded from here, known only after download.`,
   }
   return (
     <p className="media-note" aria-hidden={ghost || undefined}>

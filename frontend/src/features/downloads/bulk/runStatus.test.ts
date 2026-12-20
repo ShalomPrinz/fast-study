@@ -212,6 +212,14 @@ describe('collidingNames', () => {
     expect(collidingNames(targets)).toEqual(['Lecture 50'])
   })
 
+  it('names a lecture an audio and a video row share, as two sources race into one lecture', () => {
+    const targets = [
+      target({ ref: 'r1', name: 'Lecture 7', disposition: 'pending' }),
+      target({ ref: 'r2', name: 'Lecture 7', disposition: 'pending', media: 'audio' }),
+    ]
+    expect(collidingNames(targets)).toEqual(['Lecture 7'])
+  })
+
   it('lets the same name through across kinds, for materials, and for rows the run skips', () => {
     const targets = [
       target({ ref: 'r1', disposition: 'pending' }),
@@ -539,6 +547,7 @@ describe('targetOf', () => {
     expect(
       targetOf({ ...item, moodle: false, resolvedMedia: 'video' }, 'L', 'recitation'),
     ).toMatchObject({ media: 'video', moodle: false, kind: 'recitation' })
+    expect(targetOf({ ...item, media: 'audio' }, 'L', 'lecture')).toMatchObject({ media: 'audio' })
   })
 })
 
