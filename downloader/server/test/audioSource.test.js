@@ -132,6 +132,16 @@ test('a curl audio job preflights, streams into PUT …/audio?ext=&source=, then
   assert.equal(JSON.parse(hit('POST', '/timing').body).operation, 'download:curl');
 });
 
+test('a non-streamed audioCurl upload PUTs the video.mp4 curl wrote, stored under the ext', async () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'audio-src-tmp-'));
+  fs.writeFileSync(path.join(tempDir, 'video.mp4'), 'curlbytes');
+  await audioCurl('flac').upload(tempDir, 'C', 'L1', 'lecture', 'curl', REF);
+  fs.rmSync(tempDir, { recursive: true, force: true });
+  const put = hit('PUT', '/audio');
+  assert.equal(put.url.searchParams.get('ext'), 'flac');
+  assert.equal(put.body.toString(), 'curlbytes');
+});
+
 // A Moodle-shaped audio job: the child writes `audio.<ext>` in the temp dir, which is PUT as the source.
 test('a fetch audio job uploads audio.<ext> as the source, times it as a video, and appends no material', async () => {
   const downloader = {
