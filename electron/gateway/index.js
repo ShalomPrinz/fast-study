@@ -1,7 +1,9 @@
 const crypto = require('node:crypto');
+const fs = require('node:fs');
 const http = require('node:http');
 const https = require('node:https');
 const os = require('node:os');
+const { pipeline } = require('node:stream');
 const { ensureCert, fingerprint } = require('./cert');
 const { openDevices } = require('./devices');
 const { matchRoute } = require('./routes');
@@ -82,8 +84,9 @@ const addresses = () =>
     .filter((a) => (a.family === 'IPv4' || a.family === 4) && !a.internal)
     .map((a) => a.address);
 
-/** `keyStore` holds the TLS private key (`get()` → PEM or null, `set(pem)` throws when it cannot keep it). */
-function createGateway({ dir, keyStore, secret, urls, version, log }) {
+/** `keyStore` holds the TLS private key (`get()` → PEM or null, `set(pem)` throws when it cannot keep it);
+ *  `apkPath` is the bundled companion APK `/gateway/app.apk` serves, or null when there is none. */
+function createGateway({ dir, keyStore, secret, urls, version, apkPath = null, log }) {
   const devices = openDevices(dir, log);
   let server = null;
   let listening = null;
@@ -208,6 +211,35 @@ function createGateway({ dir, keyStore, secret, urls, version, log }) {
     changed();
   }
 
+  /** Stream the companion APK, opened once so a file swapped mid-call cannot change its length. */
+  async function sendApk(res) {
+    let file = null;
+    let stat = null;
+    try {
+      if (apkPath) file = await fs.promises.open(apkPath, 'r');
+      stat = file && (await file.stat());
+    } catch {
+      // unreadable: answered as unavailable below
+    }
+    if (!stat?.isFile()) {
+      await file?.close().catch(() => {});
+      return send(res, 404, {
+        error: 'no companion app is bundled',
+        code: 'gateway_app_unavailable',
+        params: {},
+      });
+    }
+    res.writeHead(200, {
+      'content-type': 'application/vnd.android.package-archive',
+      'content-length': stat.size,
+    });
+    // A hang-up or revoke destroys `res`, and the pipeline closes the file with it.
+    pipeline(file.createReadStream(), res, (error) => {
+      if (error && error.code !== 'ERR_STREAM_PREMATURE_CLOSE')
+        log(`app download failed: ${error.message}`);
+    });
+  }
+
   function proxy(req, res, route) {
     const base = urls()[route.key];
     if (!base) {
@@ -287,6 +319,7 @@ function createGateway({ dir, keyStore, secret, urls, version, log }) {
     res.on('close', () => live.get(device.id)?.delete(res));
     if (req.method === 'GET' && req.url === '/gateway/hello')
       return send(res, 200, { version, language });
+    if (req.method === 'GET' && req.url === '/gateway/app.apk') return sendApk(res);
     const route = matchRoute(req.method, req.url);
     if (!route)
       return send(res, 404, {

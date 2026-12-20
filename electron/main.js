@@ -982,6 +982,10 @@ if (!app.requestSingleInstanceLock()) {
       secret: SECRET,
       urls: () => serviceUrls,
       version: app.getVersion(),
+      // The companion APK the installer bundles; a dev run has none, so /gateway/app.apk answers 404.
+      apkPath: app.isPackaged
+        ? path.join(process.resourcesPath, 'mobile', 'FastStudy-Companion.apk')
+        : null,
       log: (line) => log('gateway', line),
     });
     gateway.onChange((devices) => mainWindow?.webContents.send('faststudy:phones', devices));

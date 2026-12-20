@@ -30,6 +30,10 @@ so the service call graph stays acyclic. It is off until a phone is paired.
 - Every other route needs `Authorization: Bearer <token>`. Codes and hashes compare in constant time.
 - `GET /gateway/hello` → `{ version, language }`. `language` is `'he'`, `'en'` or `null`: the desktop window's, set by `phones.setLanguage` (`setLanguage(lang)` ignores anything else), held in memory only.
 - The phone app reads its language from `hello`.
+- `GET /gateway/app.apk` (no query) streams the companion APK the installer bundles, for the phone to
+  update itself to `hello`'s `version`: `200`, `content-type: application/vnd.android.package-archive`,
+  `content-length`. Main passes its path as `createGateway`'s `apkPath` —
+  `<resources>/mobile/FastStudy-Companion.apk` when packaged, `null` in dev. Revoke ends a download in flight.
 - Nothing logs the secret, a token or a code.
 
 ## QR payload
@@ -62,6 +66,7 @@ the phone reaches it by IP and pins the SHA-256 fingerprint from the QR instead 
 ## Routes
 
 A gateway path is a service prefix plus the service's own path; anything not listed is refused.
+The gateway's own `GET /gateway/hello` and `GET /gateway/app.apk` ([Pairing and auth](#pairing-and-auth)) forward nowhere.
 
 | Prefix        | Allowed                                                                              |
 | ------------- | ------------------------------------------------------------------------------------ |
@@ -107,6 +112,7 @@ updates in memory on every request and is written only when the stored value is 
 | 403    | `gateway_pairing_closed`       | No pairing open: none, expired, used, or attempts used up  |
 | 403    | `gateway_pairing_code_invalid` | Wrong code                                                 |
 | 404    | `gateway_route_refused`        | Not on the allow-list                                      |
+| 404    | `gateway_app_unavailable`      | `/gateway/app.apk` with no APK path, or the file missing   |
 | 413    | `gateway_body_too_large`       | Body over its limit                                        |
 | 502    | `gateway_upstream_failed`      | The service did not answer; `{service}`                    |
 | 503    | `gateway_service_unavailable`  | The service is not running; `{service}`                    |
