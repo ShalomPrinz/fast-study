@@ -48,7 +48,7 @@ export default async function ytdlpDownload() {
     'video',
   ]);
 
-  const arrived = `video arrived for ${COURSE}/${DOWNLOADED_LECTURE} (lecture): AUTO_RUN=off, queuing nothing`;
+  const arrived = `source arrived for ${COURSE}/${DOWNLOADED_LECTURE} (lecture): AUTO_RUN=off, queuing nothing`;
   // The downloader reports the arrival fire-and-forget after its upload, so the line can lag the job.
   await waitFor(() => readLaunchLog().includes(arrived), {
     timeoutMs: 30_000,
