@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Trans } from '@lingui/react/macro'
 import {
   createConnection,
+  HEARTBEAT_TIMING,
+  RESUBSCRIBE_DELAYS_MS,
   useConnectionState,
   type Connection,
   type WireStatus,
@@ -9,7 +11,11 @@ import {
 import type { LibraryLecture } from '@/services/library'
 import { visibleJobs, watchDownloads, type WireJob } from '@/services/downloads'
 import type { Gateway } from '@/services/gateway'
-import { createPinnedFetch, createPinnedUpload } from '@/services/pinnedFetch'
+import {
+  createPinnedFetch,
+  createPinnedInstaller,
+  createPinnedUpload,
+} from '@/services/pinnedFetch'
 import { onShared, pickFiles, type Share } from '@/services/share'
 import { createUploads, useUploads, type Uploads } from '@/services/upload'
 import LecturesScreen from '@/screens/LecturesScreen'
@@ -18,6 +24,7 @@ import PairScreen from '@/screens/PairScreen'
 import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
 import SummaryScreen from '@/screens/SummaryScreen'
+import UpdateNotice from '@/screens/UpdateNotice'
 import './App.css'
 import '@/screens/screens.css'
 
@@ -26,7 +33,13 @@ const APP_NAME = 'FastStudy'
 
 export default function App() {
   const [connection] = useState(() =>
-    createConnection(createPinnedFetch, undefined, undefined, createPinnedUpload),
+    createConnection(
+      createPinnedFetch,
+      RESUBSCRIBE_DELAYS_MS,
+      HEARTBEAT_TIMING,
+      createPinnedUpload,
+      createPinnedInstaller,
+    ),
   )
   const state = useConnectionState(connection)
   // The newest share waiting for its send form; it waits through pairing and offline too.
@@ -53,6 +66,7 @@ export default function App() {
   return (
     <main className="app">
       <h1 className="app__title">{APP_NAME}</h1>
+      <UpdateNotice connection={connection} />
       {state.kind === 'unpaired' && <PairScreen onPaired={(p) => void connection.paired(p)} />}
       {state.kind === 'repair' && (
         <PairScreen notice={state.reason} onPaired={(p) => void connection.paired(p)} />

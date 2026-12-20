@@ -1,4 +1,5 @@
 import type { PluginListenerHandle } from '@capacitor/core'
+import type { Installer } from './gateway'
 import type { UploadTransport } from './gateway'
 import { Companion, type NativeResponse } from './native'
 
@@ -65,6 +66,18 @@ export function createPinnedFetch(pin: string): typeof fetch {
       return new Response(bytesOf(res.body), { status: res.status, headers: res.headers })
     }
     return responseOf(res)
+  }
+}
+
+// The APK install over the same pin: the plugin downloads it natively, so its bytes never cross the
+// bridge. A transport failure rejects like a request's.
+export function createPinnedInstaller(pin: string): Installer {
+  return async (url, headers) => {
+    try {
+      return await Companion.installApk({ url, headers, pin })
+    } catch (err) {
+      throw transportError(err)
+    }
   }
 }
 

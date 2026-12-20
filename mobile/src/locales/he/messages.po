@@ -19,6 +19,10 @@ msgstr "קובץ של ההרצאה הזו פתוח במחשב. סגור אותו
 msgid "Add a course in FastStudy on your computer first."
 msgstr "קודם צריך להוסיף קורס ב-FastStudy במחשב."
 
+#: src/screens/UpdateNotice.tsx:50
+msgid "Allow FastStudy to install apps, then come back to update it."
+msgstr "אשר ל-FastStudy להתקין אפליקציות, ואז חזור לכאן כדי לעדכן אותה."
+
 #: src/screens/SummaryScreen.tsx:53
 msgid "Back"
 msgstr "חזרה"
@@ -40,9 +44,13 @@ msgstr "סגירה"
 msgid "Computer online"
 msgstr "המחשב מחובר"
 
-#: src/App.tsx:62
+#: src/App.tsx:72
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
+
+#: src/screens/UpdateNotice.tsx:43
+msgid "Couldn't update the app. Open it again to retry."
+msgstr "לא הצלחנו לעדכן את האפליקציה. פתח אותה שוב כדי לנסות שוב."
 
 #: src/screens/ShareScreen.tsx:247
 msgid "Course"
@@ -87,6 +95,10 @@ msgstr "ההורדה הושלמה"
 #: src/screens/StatusScreen.tsx:69
 msgid "Downloading"
 msgstr "מוריד"
+
+#: src/screens/UpdateNotice.tsx:36
+msgid "Downloading the app update from your computer…"
+msgstr "מורידים את עדכון האפליקציה מהמחשב…"
 
 #: src/screens/StatusScreen.tsx:247
 msgid "Downloads"
@@ -135,7 +147,7 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "הרצאה"
 
-#: src/App.tsx:201
+#: src/App.tsx:211
 msgid "Lectures"
 msgstr "הרצאות"
 
@@ -257,7 +269,7 @@ msgstr "תרגול"
 msgid "Recitations"
 msgstr "תרגולים"
 
-#: src/App.tsx:161
+#: src/App.tsx:171
 msgid "Reconnecting to your computer…"
 msgstr "מתחברים מחדש למחשב…"
 
@@ -279,7 +291,7 @@ msgstr "שליחת קבצים למחשב"
 msgid "Starting the download…"
 msgstr "ההורדה מתחילה…"
 
-#: src/App.tsx:193
+#: src/App.tsx:203
 msgid "Status"
 msgstr "מצב"
 

@@ -15,6 +15,19 @@ with only Don't run, and the installer starts from **More info → Run anyway**.
 OV/EV certificate avoids it. The LaTeX cache ships with tectonic's prebuilt format
 ([LATEX.md](LATEX.md#the-prime)), so no render writes under the install directory.
 
+### The companion APK
+
+The `mobile` job calls `mobile.yml` (mobile-dev's: [`mobile/docs/BUILD.md`](../../mobile/docs/BUILD.md)) with the
+build's version and `secrets: inherit`, and both builds download its one `mobile-apk` artifact into
+`stage/mobile/FastStudy-Companion.apk`, so the Windows and macOS installers, and each build's previous-version one, carry the same
+bytes, which the desktop gateway serves to paired phones. On `main` it passes `require-signing`, so
+a missing release key fails the run rather than ship a debug-signed APK that cannot update over the
+last; a branch without the key builds a debug-signed one with a warning. `build-win` copies the APK
+back out of `win-unpacked/resources/mobile/` into the `installer` artifact, failing if packaging
+dropped it, and `build-mac` checks the app's `Resources/mobile/` the same way; both print its
+sha256. publish.yml attaches it to the Release as `FastStudy-Companion.apk`, the phone's first
+install.
+
 ### The macOS app
 
 `build-mac` builds the same staged tree on `macos-15` as an arm64-only `FastStudy.app`: a `.dmg` to
@@ -29,7 +42,7 @@ the bundle; a file changed afterwards breaks the signature. The dmg is then reco
 `hdiutil convert -format ULMO` (LZMA, macOS 10.15+) for a smaller download; the app inside is unchanged, the dmg is
 unsigned, and the step prints the before and after sizes to the run summary.
 
-Both builds `need` the small `version` job (ubuntu), and `build-win` also the `ffmpeg-win` compile ([below](#the-ffmpeg-builds)): `version` reads the app version, the previous version and the
+Both builds `need` the small `version` job (ubuntu) and the `mobile` job ([the companion APK](#the-companion-apk)), and `build-win` also the `ffmpeg-win` compile ([below](#the-ffmpeg-builds)): `version` reads the app version, the previous version and the
 extension version once, so both platforms ship one version and `extension-version.txt` stays one file, and neither build waits on the other.
 The frontend is built again there with the same inputs, the freeze uses PyInstaller's stock
 bootloader (the Windows job compiles its own only for Defender), and the LaTeX cache is primed on
@@ -44,8 +57,9 @@ Two workflows, neither taking an input, and a third that only re-tests
 - **`build.yml`** runs on every push to `main` or a `claude/**` branch — so a cloud session, which
   can push only its own branch and has no `gh`, still gets a full build and smoke run — and on
   dispatch; a superseded run on the same ref is cancelled. It
-  builds with `--publish never` and uploads the installer, its `.blockmap`, `latest.yml` and
-  `extension-version.txt` ([the extension version](#the-extension-version)) as the
+  builds with `--publish never` and uploads the installer, its `.blockmap`, `latest.yml`,
+  `extension-version.txt` ([the extension version](#the-extension-version)) and
+  `FastStudy-Companion.apk` ([the companion APK](#the-companion-apk)) as the
   `installer` artifact (90 days), plus `installer-previous`, the same staged tree at a lower version
   with its own `latest.yml`, which exists only for the smoke suite's update check and never leaves
   Actions. `build-mac` uploads `installer-mac` (the dmg, the zip, `latest-mac.yml`; 90 days) and
@@ -58,7 +72,7 @@ Two workflows, neither taking an input, and a third that only re-tests
   the outcome `boot-timing` (90 days). `smoke / smoke-mac` is `smoke-suite-mac.yml`'s job on
   `installer-mac` ([SMOKE.md](SMOKE.md#the-macos-suite)), uploading `smoke-mac-logs` whatever the
   outcome and `smoke-mac-traces` on failure; `build.yml` calls each platform's file from its own lane, so the lanes build-win → smoke-win and build-mac → smoke-mac run in parallel and neither waits on the other. The run is
-  green only when `version` and both lanes' jobs pass. It writes nothing to Releases. A branch run's artifact never
+  green only when `version`, `mobile` and both lanes' jobs pass. It writes nothing to Releases. A branch run's artifact never
   reaches a Release: publish.yml takes only `main`'s runs, so a commit fast-forwarded from a branch
   releases once `main`'s own `build.yml` run of it is green.
 - **`publish.yml`**, dispatched by hand on the commit to release, builds nothing. It first walks back
@@ -66,7 +80,7 @@ Two workflows, neither taking an input, and a third that only re-tests
   which no build runs on — to the first other commit, and releases that one. It takes the
   `installer` artifact of `build.yml`'s newest green `main` run for that commit, reads the version off its
   `latest.yml`, refuses if Release or tag `v<version>` exists, takes the same run's `installer-mac`,
-  checks all seven files are there (the four Windows ones, `FastStudy-mac-arm64.dmg`,
+  checks all eight files are there (the five from `installer`, `FastStudy-mac-arm64.dmg`,
   `FastStudy-mac-arm64.zip`, `latest-mac.yml`) and that both feeds name one version, and
   creates Release `v<version>`, published and targeted at that commit, with the same run's
   `boot-timing.json` attached when it has one — a notice, not a failure, when it does not. It ends by dispatching
@@ -81,7 +95,7 @@ the launcher's side is [`electron/docs/UPDATES.md`](../../electron/docs/UPDATES.
 and smoke-tests a fresh one.
 
 A branch other than `main` or `claude/**` builds only on dispatch:
-`gh workflow run build.yml --ref <branch>` runs all five jobs at that branch's workflow files and
+`gh workflow run build.yml --ref <branch>` runs every job at that branch's workflow files and
 publishes nothing, since `publish.yml` reads `main`'s runs only.
 
 ### Re-running smoke
@@ -293,9 +307,9 @@ rules are [`delivery/CLAUDE.md`](../CLAUDE.md#the-frozen-bundles-invariants); th
 
 `stage.mjs` copies the four built services into the packaged tree
 [`electron/docs/BOOT.md`](../../electron/docs/BOOT.md#dev-and-packaged-spawns) lists, which
-`electron/package.json`'s single `extraResources` entry ships as `resources/`. `bin/` and `latex/`
-are not its business: the workflow downloads the binaries and primes the cache straight into
-`stage/`, so nothing is copied twice. On macOS the tree lands in `FastStudy.app/Contents/Resources/`,
+`electron/package.json`'s single `extraResources` entry ships as `resources/`. `bin/`, `latex/` and
+`mobile/` are not its business: the workflow downloads the binaries and the APK and primes the cache
+straight into `stage/`, so nothing is copied twice. On macOS the tree lands in `FastStudy.app/Contents/Resources/`,
 and the build fails if a tool or `faststudy-services` lost its exec bit on the way.
 
 `auto` and `server` stage under `downloader/` beside the workspace's one hoisted `node_modules`, so

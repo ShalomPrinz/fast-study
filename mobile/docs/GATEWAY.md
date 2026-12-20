@@ -6,10 +6,11 @@ is a gateway change, not a client one.
 
 ## Contract
 
-- `createGateway({ baseUrl, token, fetch? })` returns `get<T>(path)`, `post<T>(path, body)`,
+- `createGateway({ baseUrl, token, fetch?, install? })` returns `get<T>(path)`, `post<T>(path, body)`,
   `blob(path, type)` (a 2xx body as bytes, sent with `Accept: <type>`),
-  `events(path, onEvent, signal, onOpen)` (`onOpen` runs once a 2xx head is in) and `health()`
-  (`GET /gateway/hello`, resolves on 2xx).
+  `events(path, onEvent, signal, onOpen)` (`onOpen` runs once a 2xx head is in), `health()`
+  (`GET /gateway/hello`, resolves on 2xx with the body, `{}` if it is not a JSON object) and
+  `installApp()` (below).
 - Every request carries the per-device token as `Authorization: Bearer <token>` (`AUTH_HEADER`).
 - A 2xx body is parsed as JSON; an empty one (204) resolves `undefined`.
 - No retries and no caching: a caller decides what a failure means.
@@ -19,13 +20,13 @@ is a gateway change, not a client one.
 Every failure throws a `GatewayError` with `code` and `params`, rendered by code; `message` is the body's
 `error` prose ([ERROR-CODES.md](../../docs/ERROR-CODES.md#the-wire)), for logs only:
 
-| Code                       | When                                                                    |
-| -------------------------- | ----------------------------------------------------------------------- |
-| the body's `code`          | a non-2xx with an `{ error, code, params }` body, as the services send  |
-| `gateway_unauthorized`     | any 401: the token is unknown or revoked                                |
-| `gateway_offline`          | the request or a stream failed in transit; `params.detail` holds why    |
-| `gateway_bad_response`     | a non-2xx without a code, or a 2xx body that is not JSON; `params.status` |
-| `gateway_cert_changed`     | the transport rejected with `code: 'pin_mismatch'`: the cert is not the paired one |
+| Code                   | When                                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| the body's `code`      | a non-2xx with an `{ error, code, params }` body, as the services send             |
+| `gateway_unauthorized` | any 401: the token is unknown or revoked                                           |
+| `gateway_offline`      | the request or a stream failed in transit; `params.detail` holds why               |
+| `gateway_bad_response` | a non-2xx without a code, or a 2xx body that is not JSON; `params.status`          |
+| `gateway_cert_changed` | the transport rejected with `code: 'pin_mismatch'`: the cert is not the paired one |
 
 An abort of `events`' signal, whatever its reason (`abort(reason)`, `AbortSignal.timeout()`), ends it
 quietly, never as `gateway_offline`.
@@ -111,6 +112,20 @@ tree's `size` and `mtime` for the file, 100 at most, the least recently opened d
 opening a lecture compares its copy with the latest tree, so a PDF is fetched once per version and a
 newer one replaces it. The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
 
+## Updates
+
+`GET /gateway/hello` is `{version, language}`; `connection.hello()` holds the one that opened the
+session. On each connect `src/services/update.ts` compares the app's `versionName` (`Companion.appVersion`)
+with `version`; when the desktop's is newer (Android refuses a lower versionCode) and the app is not the dev `0.0.0`, `installApp()` fetches
+`GET /gateway/app.apk` (token required; 200 `application/vnd.android.package-archive`, or 404
+`gateway_app_unavailable` when the desktop bundles no APK, which stays silent). The plugin's
+`installApk` downloads it over the same pin and headers as `request` into `cache/updates/` (a short body
+fails; earlier files are cleared, and again at each launch) and opens Android's installer through the
+FileProvider. Without the "install unknown apps" grant it opens that setting instead and reports
+`permission_needed`, and the next connect or return to the foreground tries again. Each desktop version
+is tried once per launch; a banner shows while downloading, on failure and while the grant is missing.
+`createGateway`'s `install` option is the transport (`createPinnedInstaller`); without one,
+`installApp()` is `gateway_app_unavailable`.
 ## Share to run
 
 The app is an Android share target for `text/plain` and for files (`SEND` and `SEND_MULTIPLE` of
@@ -152,5 +167,6 @@ the pipeline that follows shows in `/backend/status` as before.
 `src/services/fakeGateway.ts` is an in-memory `fetch` built from a `METHOD /path` route table, with
 `json`, `failure` and `sse` response helpers. It answers 401 to a wrong token, 404 to an unknown route,
 fails like an unreachable host while `offline` is set, and records every request. `HEARTBEAT_FRAME`
-is the gateway's heartbeat event, for streams in tests. The shipped app never
+is the gateway's heartbeat event, for streams in tests; `apk()` answers `GET /gateway/app.apk`, and
+`fakeInstaller(fake)` is an `install` transport over the route table that installs nothing. The shipped app never
 imports it.

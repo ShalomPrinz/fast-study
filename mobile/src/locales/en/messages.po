@@ -19,6 +19,10 @@ msgstr "A file of this lecture is open on the computer. Close it and send again.
 msgid "Add a course in FastStudy on your computer first."
 msgstr "Add a course in FastStudy on your computer first."
 
+#: src/screens/UpdateNotice.tsx:50
+msgid "Allow FastStudy to install apps, then come back to update it."
+msgstr "Allow FastStudy to install apps, then come back to update it."
+
 #: src/screens/SummaryScreen.tsx:53
 msgid "Back"
 msgstr "Back"
@@ -40,9 +44,13 @@ msgstr "Close"
 msgid "Computer online"
 msgstr "Computer online"
 
-#: src/App.tsx:62
+#: src/App.tsx:72
 msgid "Connecting to your computer…"
 msgstr "Connecting to your computer…"
+
+#: src/screens/UpdateNotice.tsx:43
+msgid "Couldn't update the app. Open it again to retry."
+msgstr "Couldn't update the app. Open it again to retry."
 
 #: src/screens/ShareScreen.tsx:247
 msgid "Course"
@@ -87,6 +95,10 @@ msgstr "Downloaded"
 #: src/screens/StatusScreen.tsx:69
 msgid "Downloading"
 msgstr "Downloading"
+
+#: src/screens/UpdateNotice.tsx:36
+msgid "Downloading the app update from your computer…"
+msgstr "Downloading the app update from your computer…"
 
 #: src/screens/StatusScreen.tsx:247
 msgid "Downloads"
@@ -135,7 +147,7 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "Lecture"
 
-#: src/App.tsx:201
+#: src/App.tsx:211
 msgid "Lectures"
 msgstr "Lectures"
 
@@ -257,7 +269,7 @@ msgstr "Recitation"
 msgid "Recitations"
 msgstr "Recitations"
 
-#: src/App.tsx:161
+#: src/App.tsx:171
 msgid "Reconnecting to your computer…"
 msgstr "Reconnecting to your computer…"
 
@@ -279,7 +291,7 @@ msgstr "Send files to the computer"
 msgid "Starting the download…"
 msgstr "Starting the download…"
 
-#: src/App.tsx:193
+#: src/App.tsx:203
 msgid "Status"
 msgstr "Status"
 
