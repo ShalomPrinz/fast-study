@@ -46,6 +46,8 @@ streamed into `PUT …/audio?ext=` with `…/audio/check` as its preflight (a pa
 `audio.<ext>` then PUT (a Moodle resource on `/moodle/file/<id>`). The job's `media` is `'audio'`; its timing sample goes to
 `download:curl`, the video's operation (`timingTool`). Section and course runs go through `downloadItem`, so audio rows run like any other.
 
+`POST /download` with `media:'audio'` (the extension's captured audio) runs `audioCurl(ext)` with the captured headers replayed like a video capture; `ext` comes from the url path (`audioExtOf`). Another `media`, a url without a source-audio ext, or a playlist url is 400 `invalid_request` (field `media` / `url`). With `dest:'folder'` the file is saved as `<fileName>.<ext>`.
+
 ## General mode — into a computer folder (`src/generalFolder.js`)
 
 `dest:'folder'` on `/download`, `/download-youtube`, `/upload-pdf` or `/upload-file` (the popup's "General video")
