@@ -14,6 +14,6 @@ Tests: `cd py && uv run --extra test pytest`; `cd js && npm test`.
   copies only the `js/` dir into `node_modules`, and the Python half reads it from there in dev.
 - **Frozen**, the Python half reads `sys._MEIPASS/materials.json` and `sources.json`, which `delivery/`'s spec must ship as data files.
 - **`sources.js` is browser-safe** (no `node:fs`) so `frontend/` can import it. It holds a literal, not a JSON import (`with { type: 'json' }` fails the repo's ESLint parser); `sources.json` is Python's copy and the JS test fails on drift.
-- **The extension keeps a committed copy** (`FILE_TYPES` in `downloader/extension/background.js`): it ships as
-  plain files with no build, so it cannot import `lib/`. Both suites parse that one list and fail when it drifts from the JSON; nothing else is checked.
+- **The extension keeps two committed copies** (`FILE_TYPES` = materials, `AUDIO_TYPES` = source audio, both in `downloader/extension/background.js`): it ships as
+  plain files with no build, so it cannot import `lib/`. Both suites parse each list and fail when it drifts from the JSON; nothing else is checked.
 - The module is `materials.py`, a single top-level name (`py-modules`).
