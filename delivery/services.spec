@@ -29,8 +29,9 @@ datas.append((str(_credentials), "."))
 datas += collect_data_files("certifi")
 datas += collect_data_files("googleapiclient")
 
-# lib/materials reads this at sys._MEIPASS/materials.json when frozen — the bundle root, so dest ".".
-datas.append((str(_REPO / "lib" / "materials" / "js" / "materials.json"), "."))
+# lib/materials reads these at sys._MEIPASS/<name> when frozen — the bundle root, so dest ".".
+for _name in ("materials.json", "sources.json"):
+    datas.append((str(_REPO / "lib" / "materials" / "js" / _name), "."))
 
 # uvicorn picks its protocol, lifespan and loop implementations by string at runtime, so the module
 # graph never sees them. Each one fails only at startup, on a clean machine.
