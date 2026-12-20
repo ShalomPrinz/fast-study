@@ -362,8 +362,20 @@ def test_move_asks_when_source_gone_but_derived_files_remain(client, lec, derive
     assert r.status_code == 200 and not (lec / derived).exists()
 
 
-def test_move_asks_when_only_audio_marker_remains(client, lec):
-    (lec / ".audio_source.json").write_text('{"ext": "m4a"}')
+@pytest.mark.parametrize(
+    "marker", [".audio_source.json", ".video_source.json", ".pdf_warning"]
+)
+def test_move_skips_ask_when_only_hidden_markers_remain(client, lec, marker):
+    (lec / marker).write_text("{}")
     (lec / "material.m4a").write_bytes(b"a")
     r = client.post(f"{L}/materials/material.m4a/source")
-    assert r.status_code == 409
+    assert r.status_code == 200
+    assert (lec / "source_audio.m4a").exists()
+
+
+def test_move_asks_when_figure_remains(client, lec):
+    (lec / "figures").mkdir()
+    (lec / "figures" / "f1.png").write_bytes(b"x")
+    (lec / "material.m4a").write_bytes(b"a")
+    r = client.post(f"{L}/materials/material.m4a/source")
+    assert r.status_code == 409 and r.json()["params"] == {"file": "f1.png"}

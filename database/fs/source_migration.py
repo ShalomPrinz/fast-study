@@ -76,14 +76,15 @@ def source_name_for(name: str) -> str:
 
 
 def _held_name(d: Path) -> str | None:
-    """Name what a fresh source would erase or replace (the source, else the first derived file); None for a lecture with nothing to lose."""
+    """Name what a fresh source would erase or replace (the source, else the first visible derived file or figure); None when nothing user-visible would be lost."""
 
-    # The wipe set holds the derived files; a removed source (its source marker outlives the removed file) still has a source to replace.
+    # Hidden dotfiles (source markers, .pdf_warning ...) are skipped: erasing them loses nothing the user sees.
     existing = (d / "video.mp4") if (d / "video.mp4").exists() else find_source_audio(d)
     if existing is not None:
         return existing.name
-    for p in _video_wipe_set(d)[0]:
-        if p.exists():
+    wipe, figures = _video_wipe_set(d)
+    for p in [*wipe, *figures]:
+        if not p.name.startswith(".") and p.exists():
             return p.name
     return None
 
