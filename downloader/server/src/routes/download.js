@@ -22,7 +22,7 @@ const router = Router();
  *   reresolve refreshes a stale cached cap so the SAME job re-runs; null when there is no ref.
  *   ref, a discovery row's, rides to a material upload as its `source`. `moodle`: the job reads `source: 'moodle'` (a
  *   course-list pick, or a pasted link auto proxies from the Moodle site); `inRun`: a section run owns the job.
- *   `via`: `'extension'` for the extension's routes, else null. `media`: `'assignment'` for an assignment fetch, else null; a restart keeps it.
+ *   `via`: `'extension'` for the extension's routes, else null. `media`: `'assignment'` or `'audio'` for those fetches, else null; a restart keeps it.
  */
 export function startJob(
   downloader,
@@ -47,6 +47,7 @@ export function startJob(
       kind,
       media,
       tool: downloader.tool,
+      timingTool: downloader.timingTool,
       ref,
       fromCache,
       source: moodle ? 'moodle' : 'other',

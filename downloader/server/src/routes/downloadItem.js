@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { downloaders } from '../downloaders/index.js';
 import { fetchAssignment } from '../downloaders/fetch.js';
+import { audioCurl, audioFetch } from '../downloaders/audio.js';
+import { audioExtOf } from '../services/database.js';
 import { invalidRequest, storedName, validateKind } from '../validate.js';
 import { onAutodl, resolve, resolved, targetUrl } from '../services/autodl.js';
 import { startJob } from './download.js';
@@ -15,12 +17,17 @@ function inputFor(target, url) {
     : { url };
 }
 
-// A resolved target → the downloader + input pair a job runs it with, plus the job's `media` mark. Only curl replays
-// captured headers; the other two take a bare url.
-// An assignment answer must be a fetch target with a `filename` (the database requires it); anything
-// else is refused rather than run as a video.
+// A resolved target → the downloader + input pair a job runs it with, plus the job's `media` mark; null is a refusal.
+// An assignment needs a fetch target with a `filename`; audio a fetch or curl one with a source-audio extension (`?ext=`).
 export function toRun(target, media) {
   if (media === 'assignment' && (target?.tool !== 'fetch' || !target.filename)) return null;
+  if (media === 'audio') {
+    const ext = audioExtOf(target?.filename, target?.url);
+    const downloader =
+      target?.tool === 'fetch' ? audioFetch(ext) : target?.tool === 'curl' ? audioCurl(ext) : null;
+    if (!ext || !downloader) return null;
+    return { downloader, input: inputFor(target, targetUrl(target.url)), media: 'audio' };
+  }
   const downloader = media === 'assignment' ? fetchAssignment : downloaders[target?.tool];
   if (!downloader) return null;
   const url = targetUrl(target.url);

@@ -35,6 +35,15 @@ wipes any derived `audio.mp3` / `transcript.txt` / `summary.*`** — correct for
 it; none clears it). `/download-item` and run rows send it (`startJob`'s `ref` → the runner's `source`);
 `/download`, `/download-youtube` and `/download-url` have no row, so send none.
 
+## Audio — the other source (`uploadAudio`, `openAudioStream`, `uploadAudioBytes`)
+
+A downloaded audio (`media:'audio'`) is the lecture's original audio, never a material: `PUT …/audio?ext=<ext>&kind=[&source=<ref>]`
+stores `source_audio.<ext>`, with the video PUT's wipe, locks and `204`, and it replaces a `video.mp4` (and the reverse). The
+`ext` (no dot, one of `@faststudy/materials/sources`' `SOURCE_AUDIO_EXTS`) comes from the target's `filename`, else its url path
+(`audioExtOf`); a target with none is refused like any unusable one. Preflight is `GET …/audio/check?kind=&ext=`. After the PUT the
+backend gets the same `reportVideoArrived` (`video-arrived` means "a source arrived"). `/upload-file` with an audio extension in App
+mode forwards the bytes to this PUT (`uploadAudioBytes`); General mode saves it to the folder like any file. No size limit.
+
 ## `addSkipped` — the course skip set
 
 `POST /courses/{course}/skipped` with `{add:[ref]}` (idempotent), called by a course run's auto-skip
@@ -83,7 +92,7 @@ A database refusal that carries a `code` is forwarded with its `code`/`params`/`
 - **`notifyFrontend`** — a non-blocking `POST /notify {"topics":["tree"]}`, so the database's SSE bus
   tells connected sidebars to refetch the tree (`PUT …/video` and `POST …/materials` broadcast nothing, so this is the only signal; `POST …/assignments/{name}/files` already broadcasts `tree`, making this a harmless duplicate; topics: `database/docs/EVENTS.md`). Silent on failure:
   a download still counts as done when the frontend is down.
-- **`reportVideoArrived`** (`services/backend.js`) — after a video PUT only, fire
+- **`reportVideoArrived`** (`services/backend.js`) — after a video or audio source PUT only, fire
   `POST {BACKEND_URL}/courses/{course}/lectures/{lecture}/video-arrived?kind=`; the backend alone
   decides from `AUTO_RUN` whether that starts a pipeline run. Whoever stores a video announces it,
   because the database is a store that makes no outbound calls. Fire-and-forget and silent for the
