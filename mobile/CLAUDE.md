@@ -10,6 +10,7 @@ phone on the same Wi-Fi as a running FastStudy. It talks only to the desktop's g
 npm run dev       # the UI in a browser at localhost:5173
 npm run build     # tsc -b && vite build → dist/
 npm test          # vitest run
+npm run smoke     # the emulator smoke, against a booted emulator (docs/SMOKE.md)
 npm run extract   # update src/locales/{he,en}/messages.po
 npm run cap:sync  # copy dist/ into android/ (Capacitor CLI: Node 24+)
 ```
@@ -22,6 +23,7 @@ The APK build needs the Android SDK and Java 21 ([docs/BUILD.md](docs/BUILD.md))
 | ----------------------------- | ------------------------------------------------------------------------------------------------------- |
 | [GATEWAY.md](docs/GATEWAY.md) | the client contract: pinned native transport, auth, errors, SSE, pairing, connection, share to run, uploads, downloads, updates, the fake |
 | [BUILD.md](docs/BUILD.md)     | the Android project, version stamping, release signing and its secrets, `mobile.yml`                    |
+| [SMOKE.md](docs/SMOKE.md)     | the emulator smoke: what each screen check proves and leaves out, its screenshots                       |
 
 ## Rules
 

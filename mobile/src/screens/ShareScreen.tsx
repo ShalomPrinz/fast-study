@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { MessageDescriptor } from '@lingui/core'
-import { msg } from '@lingui/core/macro'
 import type { Course, Kind } from '@/types'
 import { touches, type Connection } from '@/services/connection'
-import { GatewayError } from '@/services/gateway'
 import { TREE_PATH } from '@/services/library'
 import {
   lastCourse,
-  lectureExists,
   linkIn,
   nextName,
   preselect,
@@ -17,6 +14,7 @@ import {
   type Share,
 } from '@/services/share'
 import { planUpload, type UploadPlan, type UploadTarget } from '@/services/upload'
+import { blockedBy, downloadFailure, existingTarget, kindFor } from './shareForm'
 import { formatBytes } from './stepLabels'
 
 interface Props {
@@ -28,18 +26,6 @@ interface Props {
   onUpload(target: UploadTarget, plan: UploadPlan): void
   onClose(): void
 }
-
-// The download's refusals worth their own sentence (docs/ERROR-CODES.md); anything else reads generic.
-const FAILURES: Record<string, MessageDescriptor> = {
-  moodle_busy: msg`The computer is busy with Moodle right now. Try again in a moment.`,
-  link_not_a_video: msg`This link isn't a video FastStudy can download.`,
-  link_dead: msg`This link doesn't open. Check it and share it again.`,
-  autodl_unreachable: msg`FastStudy's downloader isn't answering on the computer.`,
-  gateway_service_unavailable: msg`FastStudy's downloader isn't running on the computer.`,
-}
-const GENERIC_FAILURE = msg`The download didn't start. Try again.`
-// `invalid_request` names its `field`; only the name is the user's to fix here.
-const BAD_NAME = msg`This name can't be used. Try another.`
 
 // Null while loading, 'failed' when the tree could not be read.
 type Tree = Course[] | null | 'failed'
@@ -123,8 +109,7 @@ export default function ShareScreen({ connection, share, onDownload, onUpload, o
   const courses = Array.isArray(tree) ? tree : []
   const names = courses.map((c) => c.name).sort((a, b) => a.localeCompare(b))
   const chosen = courses.find((c) => c.name === course)
-  // A lectures-only course lists its recitations among its lectures, so it offers no choice.
-  const effectiveKind: Kind = chosen?.lectures_only ? 'lecture' : kind
+  const effectiveKind = kindFor(chosen, kind)
   const fallback =
     effectiveKind === 'recitation'
       ? t({ message: 'Recitation', context: 'directory name' })
@@ -166,15 +151,7 @@ export default function ShareScreen({ connection, share, onDownload, onUpload, o
       rememberCourse(course)
       onDownload(started.jobId)
     } catch (err) {
-      const code = err instanceof GatewayError ? err.code : ''
-      const field = err instanceof GatewayError ? err.params.field : undefined
-      setFailure(
-        code === 'invalid_request' && field === 'lecture'
-          ? BAD_NAME
-          : Object.hasOwn(FAILURES, code)
-            ? FAILURES[code]
-            : GENERIC_FAILURE,
-      )
+      setFailure(downloadFailure(err))
       setBusy(false)
     }
   }
@@ -200,15 +177,16 @@ export default function ShareScreen({ connection, share, onDownload, onUpload, o
     )
   }
 
-  const blocked = busy
-    ? t`Starting the download…`
-    : !course
-      ? t`Pick a course`
-      : !name.trim()
-        ? t`Name the lecture`
-        : null
-  const replacing = (url !== null || plan?.video) && lectureExists(chosen, effectiveKind, name)
-  const adding = plan && !plan.video && lectureExists(chosen, effectiveKind, name)
+  const blocker = blockedBy(busy, course, name)
+  const blocked =
+    blocker === 'busy'
+      ? t`Starting the download…`
+      : blocker === 'course'
+        ? t`Pick a course`
+        : blocker === 'name'
+          ? t`Name the lecture`
+          : null
+  const existing = existingTarget(url, plan, chosen, effectiveKind, name)
 
   return (
     <section className="screen">
@@ -291,12 +269,12 @@ export default function ShareScreen({ connection, share, onDownload, onUpload, o
               }}
             />
           </label>
-          {replacing && (
+          {existing === 'replace' && (
             <p className="screen__hint">
               <Trans>This one already exists. Its video will be replaced.</Trans>
             </p>
           )}
-          {adding && (
+          {existing === 'add' && (
             <p className="screen__hint">
               <Trans>This one already exists. The files are added to it.</Trans>
             </p>

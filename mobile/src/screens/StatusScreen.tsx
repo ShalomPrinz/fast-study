@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
-import type { MessageDescriptor } from '@lingui/core'
-import { msg } from '@lingui/core/macro'
 import type { WireInFlight, WireStatus } from '@/services/connection'
 import type { WireJob } from '@/services/downloads'
 import type { UploadEntry } from '@/services/upload'
+import { uploadFailure, uploadShare } from './statusRows'
 import { formatBytes, formatElapsed, stepLabel } from './stepLabels'
 
 interface Props {
@@ -16,16 +15,6 @@ interface Props {
   uploads: UploadEntry[]
   onCancelUpload(id: string): void
   onPickFiles(): void
-  onUnpair(): void
-}
-
-// The upload refusals worth their own sentence (docs/ERROR-CODES.md); anything else reads generic.
-const UPLOAD_FAILURES: Record<string, MessageDescriptor> = {
-  file_locked: msg`A file of this lecture is open on the computer. Close it and send again.`,
-  name_reserved: msg`This name is reserved on the computer. Send it under another name.`,
-  course_not_found: msg`The course is gone from the computer.`,
-  material_type_unsupported: msg`FastStudy doesn't take one of these file types.`,
-  gateway_offline: msg`The computer stopped answering.`,
 }
 
 // The phone's own clock, ticking each second while something runs: rendering, not a request.
@@ -98,7 +87,7 @@ function DownloadRow({ job, now }: { job: WireJob; now: number }) {
 function UploadRow({ entry, onCancel }: { entry: UploadEntry; onCancel(): void }) {
   const { t } = useLingui()
   const { course, lecture } = entry.target
-  const share = entry.total ? Math.min(1, entry.sent / entry.total) : null
+  const share = uploadShare(entry)
   const percent = share === null ? 0 : Math.floor(share * 100)
   return (
     <li className="job">
@@ -142,13 +131,7 @@ function UploadRow({ entry, onCancel }: { entry: UploadEntry; onCancel(): void }
         </div>
       )}
       {entry.status === 'failed' && (
-        <span className="screen__hint">
-          {t(
-            entry.code && Object.hasOwn(UPLOAD_FAILURES, entry.code)
-              ? UPLOAD_FAILURES[entry.code]
-              : msg`The upload didn't finish. Send the files again.`,
-          )}
-        </span>
+        <span className="screen__hint">{t(uploadFailure(entry.code))}</span>
       )}
       {entry.status === 'uploading' && (
         <button type="button" className="button button--quiet" onClick={onCancel}>
@@ -217,21 +200,17 @@ export default function StatusScreen({
   uploads,
   onCancelUpload,
   onPickFiles,
-  onUnpair,
 }: Props) {
   const { t } = useLingui()
-  const [confirming, setConfirming] = useState(false)
   const inFlight = status?.in_flight ?? []
   const now = useNow(inFlight.length > 0 || downloads.some((job) => job.status === 'running'))
 
   return (
     <section className="screen">
-      <h2 className="screen__title status-online">
-        <span className="status-online__dot" aria-hidden="true" />
-        <Trans>Computer online</Trans>
-      </h2>
-
-      <button type="button" className="button" onClick={onPickFiles}>
+      <button type="button" className="button button--with-icon" onClick={onPickFiles}>
+        <svg className="button__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 16V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" />
+        </svg>
         <Trans>Send files to the computer</Trans>
       </button>
 
@@ -258,34 +237,6 @@ export default function StatusScreen({
           <Trans>Status unavailable right now</Trans>
         </p>
       )}
-
-      <div className="unpair">
-        {confirming ? (
-          <>
-            <p className="screen__hint">
-              <Trans>
-                Unpair this phone? To connect again you will need to scan a new pairing code.
-              </Trans>
-            </p>
-            <div className="unpair__actions">
-              <button type="button" className="button button--danger" onClick={onUnpair}>
-                <Trans>Unpair</Trans>
-              </button>
-              <button type="button" className="button" onClick={() => setConfirming(false)}>
-                <Trans>Cancel</Trans>
-              </button>
-            </div>
-          </>
-        ) : (
-          <button
-            type="button"
-            className="button button--quiet"
-            onClick={() => setConfirming(true)}
-          >
-            <Trans>Unpair this phone</Trans>
-          </button>
-        )}
-      </div>
     </section>
   )
 }

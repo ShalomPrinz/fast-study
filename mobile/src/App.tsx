@@ -24,6 +24,8 @@ import PairScreen from '@/screens/PairScreen'
 import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
 import SummaryScreen from '@/screens/SummaryScreen'
+import TopBar from '@/screens/TopBar'
+import brandIcon from '@/assets/brand-icon.svg'
 import UpdateNotice from '@/screens/UpdateNotice'
 import './App.css'
 import '@/screens/screens.css'
@@ -65,7 +67,10 @@ export default function App() {
 
   return (
     <main className="app">
-      <h1 className="app__title">{APP_NAME}</h1>
+      <h1 className="app__title">
+        <img className="app__icon" src={brandIcon} alt="" />
+        {APP_NAME}
+      </h1>
       <UpdateNotice connection={connection} />
       {state.kind === 'unpaired' && <PairScreen onPaired={(p) => void connection.paired(p)} />}
       {state.kind === 'repair' && (
@@ -170,11 +175,7 @@ function Online({
 
   return (
     <>
-      {reconnecting && (
-        <p className="banner" role="status">
-          <Trans>Reconnecting to your computer…</Trans>
-        </p>
-      )}
+      <TopBar reconnecting={reconnecting} onUnpair={() => void connection.unpair()} />
       {shared !== null ? (
         <ShareScreen
           key={shared.id}
@@ -227,7 +228,6 @@ function Online({
                   () => {},
                 )
               }
-              onUnpair={() => void connection.unpair()}
             />
           ) : (
             <LecturesScreen connection={connection} onOpen={summary.show} />

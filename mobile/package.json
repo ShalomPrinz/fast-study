@@ -9,7 +9,8 @@
     "test": "vitest run",
     "extract": "lingui extract --clean",
     "compile": "lingui compile",
-    "cap:sync": "cap sync android"
+    "cap:sync": "cap sync android",
+    "smoke": "vitest run --config smoke/vitest.config.ts"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
