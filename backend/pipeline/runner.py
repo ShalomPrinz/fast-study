@@ -1311,18 +1311,21 @@ def _mark_removed(files: dict, removed: list[str]) -> dict:
 
 
 def _has_source(files: dict) -> bool:
-    """A video or an original audio (on disk, or the video reported removed) to start from."""
+    """A video or an original audio (on disk, or reported removed) to start from."""
 
-    return _present(files, "video.mp4") or _has(files, SOURCE_AUDIO)
+    return _present(files, "video.mp4") or _present(files, SOURCE_AUDIO)
 
 
 def _with_source_audio(files: dict, node: dict) -> dict:
-    """A tree node's files map plus its `sourceAudio` under SOURCE_AUDIO, which the tree keeps apart."""
+    """A tree node's files map plus its `sourceAudio` under SOURCE_AUDIO, which the tree keeps apart;
+    an audio-sourced lecture whose original is gone (`sourceIsAudio`) gets it flagged removed."""
 
     source = node.get("sourceAudio")
-    if not source:
-        return files
-    return {**files, SOURCE_AUDIO: {"exists": True, "name": source["name"]}}
+    if source:
+        return {**files, SOURCE_AUDIO: {"exists": True, "name": source["name"]}}
+    if node.get("sourceIsAudio"):
+        return {**files, SOURCE_AUDIO: {"exists": False, "removed": True}}
+    return files
 
 
 def is_materials_only(files: dict, materials: list) -> bool:
@@ -1548,23 +1551,26 @@ async def _fetch_files(course: str, lecture: str, kind: str) -> dict:
                 "exists": True,
                 "name": f"source_audio.{source['ext']}",
             }
-    if not results[1] and results[2]:
-        # The one case where the tree's `removed` is non-empty: audio gone, transcript kept.
-        removed = await asyncio.to_thread(_removed_names, course, lecture, kind)
-        files = _mark_removed(files, removed)
+    no_source = not results[0] and not _has(files, SOURCE_AUDIO)
+    if not results[1] and (no_source or results[2]):
+        # audio.mp3 gone and either no source on disk (the tree says whether an audio source was
+        # removed) or the transcript kept (the tree's `removed` names the gone files).
+        files = await asyncio.to_thread(_apply_tree_node, files, course, lecture, kind)
     return files
 
 
-def _removed_names(course: str, lecture: str, kind: str) -> list[str]:
-    """The intermediates the tree reports removed from one lecture."""
+def _apply_tree_node(files: dict, course: str, lecture: str, kind: str) -> dict:
+    """A files map with the tree's `removed` names and audio-source flag for one lecture applied."""
 
     key = "recitations" if kind == "recitation" else "lectures"
     for node in db_client.get_tree():
         if node.get("name") == course:
             for lec in node.get(key) or []:
                 if lec.get("name") == lecture:
-                    return lec.get("removed") or []
-    return []
+                    if not _has(files, SOURCE_AUDIO):
+                        files = _with_source_audio(files, lec)
+                    return _mark_removed(files, lec.get("removed") or [])
+    return files
 
 
 # ---- Async step/pipeline runners ----
@@ -1997,12 +2003,6 @@ async def _nothing_to_run(entry: QueueEntry) -> tuple[bool, dict]:
     removed) and no attached materials; also returns the files map read."""
 
     files = await _fetch_files(entry.course, entry.lecture, entry.kind)
-    if _has_source(files) or files["audio.mp3"]["exists"]:
-        return False, files
-    removed = await asyncio.to_thread(
-        _removed_names, entry.course, entry.lecture, entry.kind
-    )
-    files = _mark_removed(files, removed)
     if _has_source(files) or _present(files, "audio.mp3"):
         return False, files
     materials = await asyncio.to_thread(

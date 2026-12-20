@@ -89,7 +89,7 @@ def test_fetch_files_reports_the_original_audio_only_without_a_video():
     with (
         patch.object(runner.db_client, "file_exists", return_value=False),
         patch.object(runner.db_client, "get_source_audio", probe),
-        patch.object(runner, "_removed_names", return_value=[]),
+        patch.object(runner, "_apply_tree_node", lambda files, *_a: files),
     ):
         files = asyncio.run(runner._fetch_files("C1", "L1", "lecture"))
     assert files["source_audio"] == _SRC
