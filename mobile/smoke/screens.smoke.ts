@@ -44,6 +44,7 @@ describe.sequential.each([
     await resetApp(tag)
     await launch()
     page = await attach()
+    await page.settle()
   })
   afterAll(() => page?.close())
 
@@ -76,7 +77,8 @@ describe.sequential.each([
   })
 
   it('pairs with a scanned code and shows Status', async () => {
-    // The camera is out of reach, so the scanner's answer is the pairing QR's text.
+    // The camera is out of reach, so the scanner's answer is the pairing QR's text; one evaluation, so
+    // the stand-in and the tap land in the same page.
     await page.eval(`(() => {
       const cap = window.Capacitor
       const native = cap.nativePromise.bind(cap)
@@ -84,9 +86,9 @@ describe.sequential.each([
         plugin === 'Companion' && method === 'scanQr'
           ? Promise.resolve({ value: ${JSON.stringify(gateway.qr(HOST))} })
           : native(plugin, method, options)
+      document.querySelector('.screen--pair .button--primary').click()
       return true
     })()`)
-    await page.eval(click('.screen--pair .button--primary'))
     await page.waitFor(count('.status-online'))
     // The run's in-flight lecture and the desktop's running download, with the run's progress.
     await page.waitFor(`${count('.job')} >= 2 && ${count('.progress [role=progressbar]')} === 1`)

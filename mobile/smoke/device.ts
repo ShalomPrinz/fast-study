@@ -122,6 +122,9 @@ export interface Page {
   eval<T = unknown>(expression: string): Promise<T>
   // Waits until `expression` is truthy and returns it.
   waitFor<T = unknown>(expression: string, timeoutMs?: number): Promise<T>
+  // Resolves once the page has gone `quietMs` without loading again: a fresh install's first start
+  // can reload the WebView a moment after it opens.
+  settle(quietMs?: number): Promise<void>
   close(): void
 }
 
@@ -150,6 +153,7 @@ export async function attach(): Promise<Page> {
   let next = 0
   const pending = new Map<number, { resolve(v: unknown): void; reject(e: Error): void }>()
   const log: string[] = []
+  let loads = 0
   socket.addEventListener('message', (event) => {
     const msg = JSON.parse(String(event.data)) as {
       id?: number
@@ -162,6 +166,7 @@ export async function attach(): Promise<Page> {
       const args = msg.params?.args?.map((a) => a.description ?? JSON.stringify(a.value)) ?? []
       log.push(`console.${msg.params?.type}: ${args.join(' ')}`)
     } else if (msg.method === 'Runtime.executionContextCreated') {
+      loads++
       log.push('page context created')
     } else if (msg.method === 'Runtime.exceptionThrown') {
       log.push(`exception: ${JSON.stringify(msg.params).slice(0, 500)}`)
@@ -200,6 +205,13 @@ export async function attach(): Promise<Page> {
     },
     waitFor<T>(expression: string, timeoutMs = 20_000) {
       return until(expression, timeoutMs, () => page.eval<T | null>(expression))
+    },
+    async settle(quietMs = 3000) {
+      await until('the page to stop reloading', 60_000, async () => {
+        const before = loads
+        await sleep(quietMs)
+        return loads === before && (await page.eval('document.readyState')) === 'complete'
+      })
     },
     close: () => socket.close(),
   }
