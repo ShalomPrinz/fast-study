@@ -29,7 +29,8 @@ async function until<T>(
   while (Date.now() < deadline) {
     try {
       const value = await probe()
-      if (value !== null && value !== undefined && value !== false) return value
+      // Truthy only: a count of 0 is not there yet.
+      if (value) return value
     } catch (err) {
       last = err
     }
