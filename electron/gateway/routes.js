@@ -22,9 +22,29 @@ const ROUTES = [
     segments: [...LECTURE, 'files', 'summary.pdf'],
     lecture: true,
   },
+  { method: 'GET', service: 'database', segments: [...LECTURE, 'video', 'check'], lecture: true },
+  // Uploads from the phone: the body streams through unbuffered (a phone video can be GBs).
+  {
+    method: 'PUT',
+    service: 'database',
+    segments: [...LECTURE, 'video'],
+    lecture: true,
+    stream: true,
+  },
+  {
+    method: 'POST',
+    service: 'database',
+    segments: [...LECTURE, 'materials'],
+    lecture: true,
+    filename: true,
+    stream: true,
+  },
   { method: 'GET', service: 'database', segments: ['events'] },
+  // A materials upload broadcasts nothing; the phone announces it as a `tree` change, as the desktop does.
+  { method: 'POST', service: 'database', segments: ['notify'] },
   { method: 'GET', service: 'backend', segments: ['status'] },
   { method: 'POST', service: 'backend', segments: [...LECTURE, 'pipeline'], lecture: true },
+  { method: 'POST', service: 'backend', segments: [...LECTURE, 'video-arrived'], lecture: true },
   { method: 'POST', service: 'downloader', segments: ['download-url'] },
   { method: 'GET', service: 'downloader', segments: ['jobs'] },
   { method: 'GET', service: 'downloader', segments: ['events'] },
@@ -51,8 +71,23 @@ function segmentMatches(pattern, raw) {
   return value !== null && (pattern !== '{name}' || FIGURE.test(value));
 }
 
-/** `{ key, path }` for an allowed request — the `serviceUrls` key and the original encoded path and
- *  query to send it — or null. */
+/** Whether a query is one the route takes: on a lecture route at most `kind=recitation`, and on a
+ *  `filename` route at most one `filename` too, held to the same rule as a path parameter. */
+function queryAllowed(route, query) {
+  if (query === '') return true;
+  if (!route.lecture) return false;
+  const seen = new Set();
+  return query.split('&').every((pair) => {
+    const [key, value, ...extra] = pair.split('=');
+    if (extra.length || seen.has(key)) return false;
+    seen.add(key);
+    if (key === 'kind') return value === 'recitation';
+    return key === 'filename' && route.filename === true && decodeSegment(value ?? '') !== null;
+  });
+}
+
+/** `{ key, path, stream? }` for an allowed request — the `serviceUrls` key, the original encoded path
+ *  and query to send it, and `stream` when its body pipes through — or null. */
 function matchRoute(method, url) {
   if (!url.startsWith('/')) return null;
   const mark = url.indexOf('?');
@@ -68,8 +103,12 @@ function matchRoute(method, url) {
       r.segments.every((pattern, i) => segmentMatches(pattern, rest[i])),
   );
   if (!route) return null;
-  if (query !== '' && !(route.lecture && query === 'kind=recitation')) return null;
-  return { key: SERVICES[prefix], path: `/${rest.join('/')}${query ? `?${query}` : ''}` };
+  if (!queryAllowed(route, query)) return null;
+  return {
+    key: SERVICES[prefix],
+    path: `/${rest.join('/')}${query ? `?${query}` : ''}`,
+    ...(route.stream && { stream: true }),
+  };
 }
 
 module.exports = { matchRoute };

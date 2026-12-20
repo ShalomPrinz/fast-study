@@ -367,6 +367,41 @@ test('allowed routes reach the service with the secret; the rest are refused', a
   );
 });
 
+test('an upload streams past the JSON body limit, with its length and type', async () => {
+  const db = await upstream();
+  const gw = gateway({ database: db.url });
+  const { port, token } = await pair(gw);
+  const video = 'v'.repeat(100_000);
+  const res = await call(port, {
+    method: 'PUT',
+    url: '/database/courses/C/lectures/L/video?kind=recitation',
+    token,
+    body: video,
+    headers: { 'content-type': 'video/mp4', 'content-length': video.length },
+  });
+  assert.equal(res.status, 200);
+  const [seen] = db.seen;
+  assert.deepEqual(
+    [seen.method, seen.url, seen.body.length, seen.headers['content-type']],
+    ['PUT', '/courses/C/lectures/L/video?kind=recitation', video.length, 'video/mp4'],
+  );
+  assert.equal(seen.headers['content-length'], String(video.length));
+});
+
+test('the listener sets no whole-request deadline but keeps the header one', async () => {
+  const https = require('node:https');
+  const create = https.createServer;
+  const options = [];
+  https.createServer = (opts, ...rest) => (options.push(opts), create(opts, ...rest));
+  try {
+    const gw = gateway({});
+    await pair(gw);
+  } finally {
+    https.createServer = create;
+  }
+  assert.deepEqual([options[0].requestTimeout, options[0].headersTimeout], [0, 60_000]);
+});
+
 test('an unreachable service answers 502', async () => {
   const free = net.createServer().listen(0, '127.0.0.1');
   await new Promise((r) => free.once('listening', r));

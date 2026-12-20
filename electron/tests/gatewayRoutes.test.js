@@ -84,6 +84,36 @@ test('segments that decode to a separator, a dot segment or nothing are refused'
   }
 });
 
+test('the upload routes stream, and only a materials upload takes a filename', () => {
+  assert.deepEqual(matchRoute('PUT', `/database${LECTURE}/video?kind=recitation`), {
+    key: 'database',
+    path: `${LECTURE}/video?kind=recitation`,
+    stream: true,
+  });
+  assert.deepEqual(
+    matchRoute('POST', `/database${LECTURE}/materials?filename=a%20b.pdf&kind=recitation`),
+    {
+      key: 'database',
+      path: `${LECTURE}/materials?filename=a%20b.pdf&kind=recitation`,
+      stream: true,
+    },
+  );
+  assert.ok(matchRoute('GET', `/database${LECTURE}/video/check`));
+  assert.deepEqual(matchRoute('POST', '/database/notify'), { key: 'database', path: '/notify' });
+  assert.ok(matchRoute('POST', `/backend${LECTURE}/video-arrived?kind=recitation`));
+  for (const bad of [
+    'source=x',
+    'filename=a&filename=b',
+    'filename=..',
+    'filename=a%2Fb',
+    'filename',
+  ]) {
+    assert.equal(matchRoute('POST', `/database${LECTURE}/materials?${bad}`), null, bad);
+  }
+  assert.equal(matchRoute('PUT', `/database${LECTURE}/video?filename=a.mp4`), null);
+  assert.equal(matchRoute('PUT', `/database${LECTURE}/video?source=ref`), null);
+});
+
 test('only lecture routes take a query, and only kind=recitation', () => {
   assert.equal(matchRoute('GET', '/downloader/events?picker=1'), null);
   assert.equal(matchRoute('GET', '/database/tree?x=1'), null);
