@@ -116,7 +116,12 @@ describe.sequential.each([
     await shot('3-lectures')
   })
 
-  it('opens a summary as its PDF', async () => {
+  it('opens a summary as its PDF', async ({ skip }) => {
+    // Phones keep the WebView current through Play; an emulator image's is fixed and can be too old.
+    const missing = Object.entries(JSON.parse(await page.eval<string>(PDFJS_NEEDS)))
+      .filter(([, type]) => type !== 'function')
+      .map(([name]) => name)
+    skip(missing.length > 0, `this WebView lacks what pdf.js calls: ${missing.join(', ')}`)
     await page.eval(click('.lecture:not(:disabled)'))
     try {
       await page.waitFor(count('.pdf__page canvas'), 30_000)
