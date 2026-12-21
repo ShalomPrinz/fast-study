@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Trans } from '@lingui/react/macro'
 import type { Gateway } from '@/services/gateway'
 import type { LibraryLecture } from '@/services/library'
@@ -6,7 +6,7 @@ import { openPdfElsewhere, type OpenOutcome } from '@/services/openPdf'
 import { summaryPdf } from '@/services/pdfCache'
 import OpenIcon from './OpenIcon'
 import OpenNotice from './OpenNotice'
-import { summaryFailure } from './summaryLoad'
+import { summaryFailure, summaryUnreadable, type Summary } from './summaryLoad'
 
 // pdf.js loads with the first summary opened, not at app start.
 const PdfView = lazy(() => import('./PdfView'))
@@ -16,8 +16,6 @@ interface Props {
   lecture: LibraryLecture
   onBack(): void
 }
-
-type Summary = { blob: Blob } | 'loading' | 'missing' | 'failed'
 
 export default function SummaryScreen({ gateway, lecture, onBack }: Props) {
   const [summary, setSummary] = useState<Summary>('loading')
@@ -43,6 +41,8 @@ export default function SummaryScreen({ gateway, lecture, onBack }: Props) {
   useEffect(() => {
     void load()
   }, [load])
+
+  const unreadable = useCallback(() => setSummary(summaryUnreadable), [])
 
   const loading = (
     <p className="screen__lead">
@@ -97,11 +97,35 @@ export default function SummaryScreen({ gateway, lecture, onBack }: Props) {
           </button>
         </>
       )}
-      {typeof summary === 'object' && (
-        <Suspense fallback={loading}>
-          <PdfView blob={summary.blob} onError={() => setSummary('failed')} />
-        </Suspense>
+      {typeof summary === 'object' && summary.unreadable && (
+        <p className="screen__lead summary-unreadable">
+          <Trans>This phone can't show the summary here. Open it in another app.</Trans>
+        </p>
+      )}
+      {typeof summary === 'object' && !summary.unreadable && (
+        <DrawGuard onError={unreadable}>
+          <Suspense fallback={loading}>
+            <PdfView blob={summary.blob} onError={unreadable} />
+          </Suspense>
+        </DrawGuard>
       )}
     </section>
   )
+}
+
+// pdf.js failing to load or draw on an old WebView would otherwise unmount the whole app.
+class DrawGuard extends Component<{ onError(): void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch() {
+    this.props.onError()
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
 }

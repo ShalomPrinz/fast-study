@@ -414,6 +414,10 @@ msgstr "This one already exists. The files are added to it."
 msgid "This pairing code expired or was already used. Open a new pairing code on the computer."
 msgstr "This pairing code expired or was already used. Open a new pairing code on the computer."
 
+#: src/screens/SummaryScreen.tsx:102
+msgid "This phone can't show the summary here. Open it in another app."
+msgstr "This phone can't show the summary here. Open it in another app."
+
 #: src/screens/PairScreen.tsx:71
 msgid "This phone was removed on the computer. Pair it again."
 msgstr "This phone was removed on the computer. Pair it again."

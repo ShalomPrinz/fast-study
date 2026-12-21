@@ -36,6 +36,7 @@ const PDFJS_NEEDS = `JSON.stringify({
   sumPrecise: typeof Math.sumPrecise,
   fromBase64: typeof Uint8Array.fromBase64,
   toHex: typeof Uint8Array.prototype.toHex,
+  getOrInsertComputed: typeof Map.prototype.getOrInsertComputed,
 })`
 const count = (selector: string) => `document.querySelectorAll(${JSON.stringify(selector)}).length`
 const click = (selector: string) =>
@@ -125,15 +126,21 @@ describe.sequential.each([
     await shot('3b-lectures')
   })
 
-  it('opens a summary as its PDF', async ({ skip }) => {
+  it('opens a summary as its PDF, or offers another app where pdf.js cannot draw it', async () => {
     // Phones keep the WebView current through Play; an emulator image's is fixed and can be too old.
     const missing = Object.entries(JSON.parse(await page.eval<string>(PDFJS_NEEDS)))
       .filter(([, type]) => type !== 'function')
       .map(([name]) => name)
-    skip(missing.length > 0, `this WebView lacks what pdf.js calls: ${missing.join(', ')}`)
     await page.eval(click('.lecture:not(:disabled)'))
     try {
-      await page.waitFor(count('.pdf__page canvas'), 30_000)
+      if (missing.length > 0) {
+        await page.waitFor(
+          `${count('.summary-unreadable')} && ${count('.button--with-icon:not(:disabled)')}`,
+          30_000,
+        )
+      } else {
+        await page.waitFor(count('.pdf__page canvas'), 30_000)
+      }
       await shot('4-summary')
     } finally {
       // Back to the tabs whatever happened, so the next screens start where they expect.

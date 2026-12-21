@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   GlobalWorkerOptions,
   getDocument,
+  RenderingCancelledException,
   type PDFDocumentLoadingTask,
   type PDFPageProxy,
 } from 'pdfjs-dist'
@@ -54,7 +55,7 @@ export default function PdfView({ blob, onError }: Props) {
     <div ref={frame} className="pdf" dir="ltr">
       <div ref={sheet} className="pdf__sheet" style={{ inlineSize: `${zoom * 100}%` }}>
         {pages.map((page) => (
-          <Page key={page.pageNumber} page={page} />
+          <Page key={page.pageNumber} page={page} failed={failed} />
         ))}
       </div>
     </div>
@@ -71,7 +72,7 @@ function release(canvas: Element | null) {
 
 // Only pages on or near the screen are drawn, at the device's pixels for their width (which the
 // zoom sets); a page scrolled away gives its canvas back.
-function Page({ page }: { page: PDFPageProxy }) {
+function Page({ page, failed }: { page: PDFPageProxy; failed: { current(): void } }) {
   const box = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false)
   const [width, setWidth] = useState(0)
@@ -117,7 +118,11 @@ function Page({ page }: { page: PDFPageProxy }) {
         release(el.firstElementChild)
         el.replaceChildren(canvas)
       },
-      () => release(canvas), // cancelled by a newer draw or by unmount
+      (err) => {
+        release(canvas)
+        // A cancel is a newer draw or an unmount; anything else is a WebView that cannot draw.
+        if (live && !(err instanceof RenderingCancelledException)) failed.current()
+      },
     )
     return () => {
       live = false
