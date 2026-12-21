@@ -41,9 +41,18 @@ describe('downloadFailure', () => {
 
 describe('kindFor', () => {
   it('keeps the picked kind, except in a lectures-only course', () => {
-    expect(kindFor(course([]), 'recitation')).toBe('recitation')
-    expect(kindFor(course([], [], true), 'recitation')).toBe('lecture')
-    expect(kindFor(undefined, 'recitation')).toBe('recitation')
+    expect(kindFor(course([]), 'recitation', 'X')).toBe('recitation')
+    expect(kindFor(course([], [], true), 'recitation', 'X')).toBe('lecture')
+    expect(kindFor(undefined, 'recitation', 'X')).toBe('recitation')
+  })
+
+  it('keeps an existing recitation of a lectures-only course a recitation, matched like lectureExists, unless a lecture shares its name', () => {
+    const c = course(['L1', 'Both'], ['R1', 'Both'], true)
+    expect(kindFor(c, 'lecture', ' R1 ')).toBe('recitation')
+    expect(kindFor(c, 'lecture', 'r1')).toBe('recitation')
+    expect(kindFor(c, 'lecture', 'both')).toBe('lecture')
+    expect(kindFor(c, 'lecture', 'Both')).toBe('lecture')
+    expect(kindFor(c, 'lecture', 'L1')).toBe('lecture')
   })
 })
 
@@ -69,6 +78,12 @@ describe('existingTarget', () => {
 
   it('says materials alone are added to an existing lecture', () => {
     expect(existingTarget(null, planUpload([file('b.pdf')]), c, 'lecture', 'Lecture 1')).toBe('add')
+  })
+
+  it("finds a lectures-only course's recitation under the recitation kind", () => {
+    const c = course(['L1'], ['R1'], true)
+    const kind = kindFor(c, 'lecture', 'R1')
+    expect(existingTarget('https://y.tu/x', null, c, kind, 'R1')).toBe('replace')
   })
 
   it('is null for a new name, or the same name under the other kind', () => {

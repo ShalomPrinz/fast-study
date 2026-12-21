@@ -109,9 +109,11 @@ export default function ShareScreen({ connection, share, onDownload, onUpload, o
   const courses = Array.isArray(tree) ? tree : []
   const names = courses.map((c) => c.name).sort((a, b) => a.localeCompare(b))
   const chosen = courses.find((c) => c.name === course)
-  const effectiveKind = kindFor(chosen, kind)
+  // The suggestion ignores the typed name, which would otherwise feed back into its own kind.
+  const suggestKind = kindFor(chosen, kind, '')
+  const effectiveKind = kindFor(chosen, kind, name)
   const fallback =
-    effectiveKind === 'recitation'
+    suggestKind === 'recitation'
       ? t({ message: 'Recitation', context: 'directory name' })
       : t({ message: 'Lecture', context: 'directory name' })
 
@@ -130,8 +132,8 @@ export default function ShareScreen({ connection, share, onDownload, onUpload, o
 
   // The suggestion follows the course and kind until the user types their own name.
   useEffect(() => {
-    if (!edited.current && course !== null) setName(nextName(chosen, effectiveKind, fallback))
-  }, [course, chosen, effectiveKind, fallback])
+    if (!edited.current && course !== null) setName(nextName(chosen, suggestKind, fallback))
+  }, [course, chosen, suggestKind, fallback])
 
   async function submit() {
     const gateway = connection.gateway()

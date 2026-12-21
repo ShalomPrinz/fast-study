@@ -146,7 +146,7 @@ and `takeShared` returns and clears it, so a share that lands before the page lo
 Files reach the page only as `{id, name, size, type}`; `pickFiles` (Android's own picker, no storage
 permission) gives the same. `src/services/share.ts` turns a text into its first http(s) link. One
 form serves both: it picks a course from `/database/tree` (the last used one, kept in `localStorage`,
-preselected), a kind (Lecture or Recitation; none in a lectures-only course) and suggests the next
+preselected), a kind (Lecture or Recitation; a lectures-only course offers no choice, and a name matching an existing recitation's, with no lecture's, is sent as that recitation, `kind=recitation`, replacing its source) and suggests the next
 name in the course's own numbering for that kind, editable. A link posts
 `/downloader/download-url` `{url, course, lecture, kind}`. Files are listed for review first (video,
 material, or not sent and why) and nothing is sent until Upload. A pending share waits through

@@ -95,8 +95,13 @@ export function nextName(course: Course | undefined, kind: Kind, fallback: strin
 
 // Whether the course already holds one of this kind and name, whose source a new one replaces.
 export function lectureExists(course: Course | undefined, kind: Kind, name: string): boolean {
-  const wanted = name.trim().toLocaleLowerCase()
   const items = kind === 'recitation' ? (course?.recitations ?? []) : (course?.lectures ?? [])
+  return hasName(items, name)
+}
+
+// Whether `items` holds `name`, trimmed and case-insensitively (NTFS is case-insensitive).
+export function hasName(items: readonly { name: string }[], name: string): boolean {
+  const wanted = name.trim().toLocaleLowerCase()
   return items.some((l) => l.name.trim().toLocaleLowerCase() === wanted)
 }
 
