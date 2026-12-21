@@ -23,7 +23,7 @@ msgstr "קודם צריך להוסיף קורס ב-FastStudy במחשב."
 msgid "Allow FastStudy to install apps, then come back to update it."
 msgstr "אשר ל-FastStudy להתקין אפליקציות, ואז חזור לכאן כדי לעדכן אותה."
 
-#: src/screens/SummaryScreen.tsx:52
+#: src/screens/SummaryScreen.tsx:57
 msgid "Back"
 msgstr "חזרה"
 
@@ -47,6 +47,10 @@ msgstr "המחשב מחובר"
 #: src/App.tsx:81
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
+
+#: src/screens/OpenNotice.tsx:12
+msgid "Couldn't open the PDF in another app"
+msgstr "לא הצלחנו לפתוח את ה-PDF באפליקציה אחרת"
 
 #: src/screens/UpdateNotice.tsx:43
 msgid "Couldn't update the app. Open it again to retry."
@@ -151,7 +155,7 @@ msgstr "הרצאה"
 msgid "Lectures"
 msgstr "הרצאות"
 
-#: src/screens/LecturesScreen.tsx:104
+#: src/screens/LecturesScreen.tsx:164
 msgid "Lectures unavailable right now"
 msgstr "ההרצאות לא זמינות כרגע"
 
@@ -159,11 +163,11 @@ msgstr "ההרצאות לא זמינות כרגע"
 msgid "Loading courses…"
 msgstr "הקורסים נטענים…"
 
-#: src/screens/LecturesScreen.tsx:96
+#: src/screens/LecturesScreen.tsx:156
 msgid "Loading lectures…"
 msgstr "ההרצאות נטענות…"
 
-#: src/screens/SummaryScreen.tsx:44
+#: src/screens/SummaryScreen.tsx:49
 msgid "Loading the summary…"
 msgstr "הסיכום נטען…"
 
@@ -183,7 +187,11 @@ msgstr "שם"
 msgid "Name the lecture"
 msgstr "צריך לתת שם להרצאה"
 
-#: src/screens/LecturesScreen.tsx:116
+#: src/screens/OpenNotice.tsx:10
+msgid "No app on this phone opens PDFs"
+msgstr "אין בטלפון אפליקציה שפותחת PDF"
+
+#: src/screens/LecturesScreen.tsx:176
 msgid "No courses on the computer yet"
 msgstr "עדיין אין קורסים במחשב"
 
@@ -191,16 +199,16 @@ msgstr "עדיין אין קורסים במחשב"
 msgid "No lectures in progress"
 msgstr "אין הרצאות בעיבוד"
 
-#: src/screens/LecturesScreen.tsx:53
+#: src/screens/LecturesScreen.tsx:100
 msgid "No lectures yet"
 msgstr "עדיין אין הרצאות"
 
-#: src/screens/LecturesScreen.tsx:22
-#: src/screens/SummaryScreen.tsx:69
+#: src/screens/LecturesScreen.tsx:50
+#: src/screens/SummaryScreen.tsx:87
 msgid "No PDF yet"
 msgstr "עדיין אין PDF"
 
-#: src/screens/LecturesScreen.tsx:22
+#: src/screens/LecturesScreen.tsx:50
 msgid "No summary yet"
 msgstr "עדיין אין סיכום"
 
@@ -224,7 +232,12 @@ msgstr "במחשב, פתח את FastStudy ← הגדרות ← טלפונים �
 msgid "Open FastStudy on your computer"
 msgstr "פתח את FastStudy במחשב"
 
-#: src/screens/SummaryScreen.tsx:62
+#: src/screens/LecturesScreen.tsx:58
+#: src/screens/SummaryScreen.tsx:73
+msgid "Open in another app"
+msgstr "פתיחה באפליקציה אחרת"
+
+#: src/screens/SummaryScreen.tsx:80
 msgid "Open the PDF in Drive"
 msgstr "פתיחת ה-PDF ב-Drive"
 
@@ -265,7 +278,7 @@ msgctxt "directory name"
 msgid "Recitation"
 msgstr "תרגול"
 
-#: src/screens/LecturesScreen.tsx:60
+#: src/screens/LecturesScreen.tsx:107
 msgid "Recitations"
 msgstr "תרגולים"
 
@@ -303,7 +316,7 @@ msgstr "מצב העיבוד לא זמין כרגע"
 msgid "Summarizing"
 msgstr "מסכם"
 
-#: src/screens/SummaryScreen.tsx:75
+#: src/screens/SummaryScreen.tsx:93
 msgid "Summary unavailable right now"
 msgstr "הסיכום לא זמין כרגע"
 
@@ -387,10 +400,10 @@ msgstr "הגישה של הטלפון הזה בוטלה במחשב. חבר אות
 msgid "Transcribing"
 msgstr "מתמלל"
 
-#: src/screens/LecturesScreen.tsx:107
+#: src/screens/LecturesScreen.tsx:167
 #: src/screens/OfflineScreen.tsx:18
 #: src/screens/ShareScreen.tsx:212
-#: src/screens/SummaryScreen.tsx:78
+#: src/screens/SummaryScreen.tsx:96
 msgid "Try again"
 msgstr "לנסות שוב"
 

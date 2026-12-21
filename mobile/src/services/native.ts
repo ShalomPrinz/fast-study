@@ -2,7 +2,7 @@ import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 
 // The app's own Android plugin (android/…/CompanionPlugin.java): QR scan, Keystore-backed storage,
 // HTTPS pinned to the desktop's certificate, what is shared into the app, and installing the desktop's
-// APK. Rejections carry a `code`.
+// APK and opening a summary PDF in another app. Rejections carry a `code`.
 
 // `scanQr`'s and `pickFiles`' rejection when the user backs out, and `upload`'s once cancelled.
 export const SCAN_CANCELLED = 'cancelled'
@@ -86,6 +86,9 @@ export interface CompanionPlugin {
     options: Omit<NativeRequest, 'body' | 'binary'> & { id: string; fileId: string },
   ): Promise<NativeResponse>
   cancelUpload(options: { id: string }): Promise<void>
+  // Writes the PDF (base64) to the cache and opens Android's chooser on it; rejects `no_app` when no
+  // installed app opens a PDF.
+  openPdf(options: { data: string; name: string }): Promise<void>
   addListener(
     event: 'uploadProgress',
     listener: (data: UploadProgress) => void,

@@ -51,6 +51,14 @@
         </provider>
     </application>
 
+    <!-- Apps that view a PDF, which Android 11+ hides from openPdf's check otherwise. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/pdf" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

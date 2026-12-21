@@ -1,14 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Trans } from '@lingui/react/macro'
 import type { Gateway } from '@/services/gateway'
-import { pdfPath, type LibraryLecture } from '@/services/library'
-import { cacheStorageStore, createPdfCache } from '@/services/pdfCache'
+import type { LibraryLecture } from '@/services/library'
+import { openPdfElsewhere, type OpenOutcome } from '@/services/openPdf'
+import { summaryPdf } from '@/services/pdfCache'
+import OpenIcon from './OpenIcon'
+import OpenNotice from './OpenNotice'
 import { summaryFailure } from './summaryLoad'
 
 // pdf.js loads with the first summary opened, not at app start.
 const PdfView = lazy(() => import('./PdfView'))
-
-const pdfs = createPdfCache(cacheStorageStore())
 
 interface Props {
   gateway: Gateway
@@ -20,15 +21,19 @@ type Summary = { blob: Blob } | 'loading' | 'missing' | 'failed'
 
 export default function SummaryScreen({ gateway, lecture, onBack }: Props) {
   const [summary, setSummary] = useState<Summary>('loading')
+  const [opening, setOpening] = useState<OpenOutcome | 'busy' | null>(null)
+
+  const openElsewhere = async (blob: Blob) => {
+    setOpening('busy')
+    setOpening(await openPdfElsewhere(async () => blob, lecture.name))
+  }
 
   const load = useCallback(async () => {
     const { pdf } = lecture
     if (!pdf) return setSummary('missing')
     setSummary('loading')
     try {
-      const blob = await pdfs.get({ ...lecture, pdf }, () =>
-        gateway.blob(pdfPath(lecture), 'application/pdf'),
-      )
+      const blob = await summaryPdf(gateway, { ...lecture, pdf })
       setSummary({ blob })
     } catch (err) {
       setSummary(summaryFailure(err))
@@ -56,6 +61,19 @@ export default function SummaryScreen({ gateway, lecture, onBack }: Props) {
           <p className="screen__hint">{lecture.course}</p>
         </div>
       </div>
+
+      {typeof summary === 'object' && (
+        <button
+          type="button"
+          className="button button--with-icon"
+          disabled={opening === 'busy'}
+          onClick={() => void openElsewhere(summary.blob)}
+        >
+          <OpenIcon />
+          <Trans>Open in another app</Trans>
+        </button>
+      )}
+      <OpenNotice outcome={opening} />
 
       {lecture.driveUrl && (
         <a className="button summary-pdf" href={lecture.driveUrl}>

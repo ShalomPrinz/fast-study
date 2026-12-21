@@ -1,3 +1,4 @@
+import type { Gateway } from './gateway'
 import { pdfPath, type LibraryLecture, type PdfVersion } from './library'
 
 // Summary PDFs kept on the phone, one copy per lecture, keyed by the tree's size and mtime of the
@@ -82,4 +83,11 @@ export function cacheStorageStore(): PdfStore {
       await (await open())?.delete(ORIGIN + key)
     },
   }
+}
+
+const summaries = createPdfCache(cacheStorageStore())
+
+// A lecture's summary PDF through the phone's one cache, for every screen that opens it.
+export function summaryPdf(gateway: Gateway, lecture: LibraryLecture & { pdf: PdfVersion }) {
+  return summaries.get(lecture, () => gateway.blob(pdfPath(lecture), 'application/pdf'))
 }

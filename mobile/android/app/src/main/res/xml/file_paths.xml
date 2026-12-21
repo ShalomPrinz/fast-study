@@ -4,4 +4,6 @@
     <cache-path name="my_cache_images" path="." />
     <!-- APKs CompanionPlugin.installApk hands to the package installer. -->
     <cache-path name="updates" path="updates/" />
+    <!-- The summary PDF CompanionPlugin.openPdf hands to another app. -->
+    <cache-path name="shared" path="shared/" />
 </paths>
