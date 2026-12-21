@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router-dom'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { phonesAvailable } from '@/services/phones'
+import Icon from '@/shared/components/Icon'
 import PageHeader from '@/shared/components/PageHeader'
 import PairPhone, { PairButton } from './PairPhone'
 import PhoneList from './PhoneList'
@@ -34,6 +35,10 @@ function Remote() {
               download, without going back to this computer. The computer must be on and on the same
               network.
             </Trans>
+          </p>
+          <p className="remote-android-only" role="note">
+            <Icon icon="info" />
+            <Trans>Remote control works only with Android phones. iPhones aren't supported.</Trans>
           </p>
           <section className="settings-section" id="phones">
             <div className="phones-layout">
