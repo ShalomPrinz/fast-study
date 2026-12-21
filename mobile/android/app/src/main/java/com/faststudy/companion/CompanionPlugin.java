@@ -2,6 +2,7 @@ package com.faststudy.companion;
 
 import android.content.Context;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.Intent;
@@ -65,7 +66,8 @@ import javax.net.ssl.X509TrustManager;
 import org.json.JSONObject;
 
 // The app's native side: the QR scanner, Keystore-backed storage, HTTPS pinned to the desktop's cert,
-// what is shared into the app (a text, or files the page uploads by id), and installing the desktop's APK.
+// what is shared into the app (a text, or files the page uploads by id), installing the desktop's APK,
+// and opening a summary PDF in another app.
 @CapacitorPlugin(name = "Companion")
 public class CompanionPlugin extends Plugin {
 
@@ -76,6 +78,9 @@ public class CompanionPlugin extends Plugin {
     // Downloaded APKs, under the cache dir file_paths.xml exposes to the installer.
     private static final String UPDATES_DIR = "updates";
     private static final String APK_TYPE = "application/vnd.android.package-archive";
+    // The summary PDF handed to another app, under the cache dir file_paths.xml exposes; one at a time.
+    private static final String SHARED_DIR = "shared";
+    private static final String PDF_TYPE = "application/pdf";
 
     private final ExecutorService io = Executors.newCachedThreadPool();
     private final Map<String, Stream> streams = new ConcurrentHashMap<>();
@@ -692,6 +697,50 @@ public class CompanionPlugin extends Plugin {
         File[] files = new File(getContext().getCacheDir(), UPDATES_DIR).listFiles();
         if (files == null) return;
         for (File file : files) file.delete();
+    }
+
+    // Writes the page's PDF to cache/shared and opens Android's chooser on it, so the user picks the
+    // app. Rejects `no_app` when no installed app views a PDF.
+    @PluginMethod
+    public void openPdf(PluginCall call) {
+        String data = call.getString("data");
+        String name = new File(call.getString("name", "summary.pdf")).getName();
+        if (data == null || name.isEmpty()) {
+            call.reject("No PDF to open", "bad_request");
+            return;
+        }
+        io.execute(() -> {
+            try {
+                File dir = new File(getContext().getCacheDir(), SHARED_DIR);
+                if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create " + dir);
+                File[] old = dir.listFiles();
+                if (old != null) for (File file : old) file.delete();
+                File pdf = new File(dir, name);
+                try (OutputStream out = new FileOutputStream(pdf)) {
+                    out.write(Base64.decode(data, Base64.DEFAULT));
+                }
+                Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", pdf);
+                Intent view = new Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, PDF_TYPE)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                // Needs the <queries> entry in the manifest to see other apps (Android 11+).
+                if (getContext().getPackageManager().queryIntentActivities(view, 0).isEmpty()) {
+                    call.reject("No app opens a PDF", "no_app");
+                    return;
+                }
+                Intent chooser = Intent.createChooser(view, null);
+                getActivity().runOnUiThread(() -> {
+                    try {
+                        getActivity().startActivity(chooser);
+                        call.resolve();
+                    } catch (ActivityNotFoundException e) {
+                        call.reject("No app opens a PDF", "no_app");
+                    }
+                });
+            } catch (Exception e) {
+                call.reject(String.valueOf(e.getMessage()), "open_failed");
+            }
+        });
     }
 
     @PluginMethod

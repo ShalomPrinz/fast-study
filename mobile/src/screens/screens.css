@@ -315,6 +315,27 @@
   text-align: start;
 }
 
+.lecture-row {
+  display: flex;
+}
+
+.lecture__open {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--tap);
+  min-block-size: var(--tap);
+  border: none;
+  border-block-start: 1px solid var(--line);
+  background: transparent;
+  color: var(--accent-ink);
+}
+
+.lecture__open:disabled {
+  color: var(--text-3);
+}
+
 .lecture:disabled .lecture__name {
   color: var(--text-3);
 }
