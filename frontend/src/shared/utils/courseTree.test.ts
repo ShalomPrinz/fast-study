@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Course, Lecture } from '@/types'
-import { lectureTrack, lecturesOnly, recitationTrack } from './courseTree'
+import { lectureTrack, lecturesOnly, lecturesOnlyKind, recitationTrack } from './courseTree'
 import { sortLectures } from './lectureSort'
 
 const node = (lectures: string[], recitations: string[], lectures_only: boolean): Course => ({
@@ -73,5 +73,26 @@ describe('assignments as a third track', () => {
       assignments: [{ name: 'A1', done: true, files: [] }],
     } as unknown as Course
     expect(shown(c)).toEqual(['lecture:Lecture 1'])
+  })
+})
+
+describe('lecturesOnlyKind', () => {
+  const courses = [node(['L1', 'Shared'], ['R1', 'Shared'], true)]
+  it('is a lecture for a new name', () => {
+    expect(lecturesOnlyKind(courses, 'Algebra', 'New')).toBe('lecture')
+  })
+  it('keeps an existing recitation a recitation, ignoring case and surrounding spaces', () => {
+    expect(lecturesOnlyKind(courses, 'Algebra', 'R1')).toBe('recitation')
+    expect(lecturesOnlyKind(courses, 'Algebra', 'r1')).toBe('recitation')
+    expect(lecturesOnlyKind(courses, 'Algebra', '  r1 ')).toBe('recitation')
+  })
+  it('stays a lecture when a lecture shares the name, in any case', () => {
+    expect(lecturesOnlyKind(courses, 'Algebra', 'Shared')).toBe('lecture')
+    expect(lecturesOnlyKind(courses, 'Algebra', 'shared')).toBe('lecture')
+  })
+  it('lets an exact recitation match beat a case-different lecture', () => {
+    const split = [node(['r1'], ['R1'], true)]
+    expect(lecturesOnlyKind(split, 'Algebra', 'R1')).toBe('recitation')
+    expect(lecturesOnlyKind(split, 'Algebra', 'r1')).toBe('lecture')
   })
 })

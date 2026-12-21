@@ -1,5 +1,6 @@
 import type { Kind, RunnerStatus } from '@/types'
 import type { DownloadJob } from '@/services/downloadServer'
+import { sameName } from '@/shared/utils/courseTree'
 import { inFlightKey } from '@/shared/utils/inFlightKey'
 
 type RunSnapshot = Pick<RunnerStatus, 'inFlight' | 'queue' | 'overviewRunning'> | null
@@ -17,8 +18,9 @@ export function isLectureRenameLocked(
   lecture: string,
   kind: Kind,
 ): boolean {
-  const key = inFlightKey(course, lecture, kind)
-  return spokenFor(status).some((e) => inFlightKey(e.course, e.lecture, e.kind) === key)
+  return spokenFor(status).some(
+    (e) => e.course === course && e.kind === kind && sameName(e.lecture, lecture),
+  )
 }
 
 /** Whether renaming this course must wait: any of its lectures, or its overview, is running or queued. */

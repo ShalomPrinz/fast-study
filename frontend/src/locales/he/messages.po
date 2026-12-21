@@ -785,8 +785,8 @@ msgstr "כבר מעודכן"
 msgid "Also in {alsoInNames}"
 msgstr "קיים גם ב: {alsoInNames}"
 
-#: src/features/downloads/manual/ManualDownload.tsx:209
-#: src/features/downloads/manual/ManualDownload.tsx:223
+#: src/features/downloads/manual/ManualDownload.tsx:210
+#: src/features/downloads/manual/ManualDownload.tsx:224
 msgid "An import into this lecture is already running"
 msgstr "ייבוא לשיעור הזה כבר רץ"
 
@@ -985,7 +985,7 @@ msgstr "אי אפשר לשנות שם בזמן עיבוד, המתנה בתור �
 msgid "Can't rename while something in this course is being processed, downloaded or generated"
 msgstr "אי אפשר לשנות את שם הקורס בזמן עיבוד, הורדה או יצירה של תוכן בו"
 
-#: src/features/downloads/manual/ManualDownload.tsx:207
+#: src/features/downloads/manual/ManualDownload.tsx:208
 #: src/features/downloads/manual/ManualImportList.tsx:141
 #: src/features/lectures/materials/MaterialChip.tsx:174
 #: src/features/lectures/sidebar/PendingUploadModal.tsx:41
@@ -1098,8 +1098,8 @@ msgstr "יש לבחור קודם ב\"טעינת הגרסה החדשה\" או ב\
 msgid "Choose a content type above."
 msgstr "בחר סוג תוכן למעלה."
 
-#: src/features/downloads/manual/ManualDownload.tsx:203
-#: src/features/downloads/manual/ManualDownload.tsx:217
+#: src/features/downloads/manual/ManualDownload.tsx:204
+#: src/features/downloads/manual/ManualDownload.tsx:218
 #: src/features/downloads/source/CourseSourceBar.tsx:68
 msgid "Choose a course first"
 msgstr "בחר קורס קודם"
@@ -1116,7 +1116,7 @@ msgstr "בחר תיקיית נתונים."
 msgid "Choose a different university site first"
 msgstr "בחרו תחילה אתר אוניברסיטה אחר"
 
-#: src/features/downloads/manual/ManualDownload.tsx:199
+#: src/features/downloads/manual/ManualDownload.tsx:200
 msgid "Choose a file first"
 msgstr "בחר קובץ קודם"
 
@@ -1887,8 +1887,8 @@ msgstr "יש להזין תיקיית נתונים קודם"
 msgid "Enter a Drive folder first"
 msgstr "יש להזין תיקיית Drive קודם"
 
-#: src/features/downloads/manual/ManualDownload.tsx:205
-#: src/features/downloads/manual/ManualDownload.tsx:219
+#: src/features/downloads/manual/ManualDownload.tsx:206
+#: src/features/downloads/manual/ManualDownload.tsx:220
 msgid "Enter a name first"
 msgstr "הזן קודם שם"
 
@@ -2683,7 +2683,7 @@ msgstr "מעביר את {name}"
 msgid "Moving {name} failed"
 msgstr "ההעברה של {name} נכשלה"
 
-#: src/features/downloads/manual/ManualDownload.tsx:211
+#: src/features/downloads/manual/ManualDownload.tsx:212
 msgid "Moving needs the desktop app"
 msgstr "העברה דורשת את אפליקציית שולחן העבודה"
 
@@ -3169,7 +3169,7 @@ msgstr "קוד גישה"
 msgid "Paste a URL instead"
 msgstr "הדבקת כתובת במקום"
 
-#: src/features/downloads/manual/ManualDownload.tsx:215
+#: src/features/downloads/manual/ManualDownload.tsx:216
 msgid "Paste a video link first"
 msgstr "הדבק קודם קישור לוידאו"
 
@@ -3215,7 +3215,7 @@ msgstr "ה-PDF נוצר עם אזהרות"
 msgid "Pick a course to see its recordings"
 msgstr "בחרו קורס כדי לראות את ההקלטות שלו"
 
-#: src/features/downloads/manual/ManualDownload.tsx:201
+#: src/features/downloads/manual/ManualDownload.tsx:202
 msgid "Pick only one video or audio file"
 msgstr "בחר קובץ וידאו או שמע אחד בלבד"
 
@@ -3853,7 +3853,7 @@ msgstr "כתובת מקור (לא חובה)…"
 msgid "Start using FastStudy"
 msgstr "להתחיל להשתמש ב-FastStudy"
 
-#: src/features/downloads/manual/ManualDownload.tsx:225
+#: src/features/downloads/manual/ManualDownload.tsx:226
 msgid "Starting the download..."
 msgstr "מתחיל את ההורדה..."
 

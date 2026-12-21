@@ -1,4 +1,5 @@
 import type { AssignmentFile, Course, Kind, Lecture, MaterialInfo } from '@/types'
+import { findByName } from '@/shared/utils/courseTree'
 import { holdsFile } from '@/shared/utils/lectureProgress'
 import type { Media, ResolvedMedia } from '@/services/autoDownloader'
 
@@ -6,6 +7,11 @@ import type { Media, ResolvedMedia } from '@/services/autoDownloader'
 function existingNodes(kind: Kind, courses: Course[], course: string): Lecture[] {
   const node = courses.find((c) => c.name === course)
   return (kind === 'recitation' ? node?.recitations : node?.lectures) ?? []
+}
+
+// The name to send for a typed `name`: the matching node's own spelling (exact match first), else trimmed.
+export function canonicalName(name: string, kind: Kind, courses: Course[], course: string): string {
+  return findByName(existingNodes(kind, courses, course), name)?.name ?? name.trim()
 }
 
 // The live tree's node names for one course+kind — also the material row's dropdown options.
@@ -20,7 +26,7 @@ export function materialsOf(
   courses: Course[],
   course: string,
 ): MaterialInfo[] {
-  return existingNodes(kind, courses, course).find((l) => l.name === name)?.materials ?? []
+  return findByName(existingNodes(kind, courses, course), name)?.materials ?? []
 }
 
 // The course's assignment names — the assignment row's dropdown options.
@@ -147,7 +153,7 @@ export function hasResource(
   if (media !== 'video' && media !== 'audio') return false
   if (item.ref === undefined) return holdsSource(name, kind, courses, course)
   if (sourceHeld(item.ref, courses, course)) return true
-  const node = existingNodes(kind, courses, course).find((l) => l.name === name)
+  const node = findByName(existingNodes(kind, courses, course), name)
   return (
     node !== undefined &&
     !node.videoSource &&
@@ -158,7 +164,7 @@ export function hasResource(
 
 // Whether the named node holds a source of either kind: a video, or an original audio (a fresh one replaces the other).
 export function holdsSource(name: string, kind: Kind, courses: Course[], course: string): boolean {
-  const node = existingNodes(kind, courses, course).find((l) => l.name === name)
+  const node = findByName(existingNodes(kind, courses, course), name)
   return node ? holdsFile(node, 'video.mp4') || node.sourceIsAudio : false
 }
 

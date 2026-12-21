@@ -3,7 +3,7 @@ import type { Course, Kind } from '@/types'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import type { Item } from '@/services/autoDownloader'
 import { suggestItemName } from './nameFromTitle'
-import { holderSuggestion } from '@/features/downloads/existingItems'
+import { canonicalName, holderSuggestion } from '@/features/downloads/existingItems'
 import { lecturesOnly, lecturesOnlyKind } from '@/shared/utils/courseTree'
 
 // Overrides only — an absent field means "still following the suggestion".
@@ -90,7 +90,12 @@ export function resolveRow(
           course,
         )
   const value = edit?.name ?? suggestion
-  return { kind, suggestion, value, name: value.trim() || suggestion }
+  return {
+    kind,
+    suggestion,
+    value,
+    name: canonicalName(value.trim() || suggestion, kind, courses, course),
+  }
 }
 
 // A material already held somewhere points the unedited name at its holder, so the common case reads
@@ -141,8 +146,9 @@ function resolveLecturesOnly(
           course,
         )
   const value = edit?.name ?? suggestion
-  const name = value.trim() || suggestion
-  return { kind: lecturesOnlyKind(courses, course, name), suggestion, value, name }
+  const typed = value.trim() || suggestion
+  const kind = lecturesOnlyKind(courses, course, typed)
+  return { kind, suggestion, value, name: canonicalName(typed, kind, courses, course) }
 }
 
 export function useRowEdit(
