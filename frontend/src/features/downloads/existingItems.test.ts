@@ -6,6 +6,7 @@ import {
   existingNames,
   hasResource,
   holdsOtherSource,
+  canonicalName,
   holdsSource,
   holderSuggestion,
   materialHeldAt,
@@ -296,6 +297,11 @@ describe('holdsSource', () => {
     expect(holdsSource('L1', 'lecture', courses, courses[0].name)).toBe(true)
     expect(holdsSource('L2', 'lecture', courses, courses[0].name)).toBe(false)
   })
+
+  it('matches the name trimmed and ignoring case, as the folder does', () => {
+    const courses = tree([node('L1', { video: true })])
+    expect(holdsSource(' l1 ', 'lecture', courses, courses[0].name)).toBe(true)
+  })
 })
 
 describe('assignment rows', () => {
@@ -525,5 +531,18 @@ describe('audio rows', () => {
     const t = { ref: 'a1', name: 'Lecture 1', kind: 'lecture' as const, media: 'audio' as const }
     expect(targetLanded(t, held, 'Algebra')).toBe(true)
     expect(targetLanded(t, tree([node('Lecture 1')]), 'Algebra')).toBe(false)
+  })
+})
+
+describe('canonicalName', () => {
+  it('returns the existing node spelling for a case-different name, else the trimmed name', () => {
+    const courses = tree([node('R1', { video: true })])
+    expect(canonicalName(' r1 ', 'lecture', courses, courses[0].name)).toBe('R1')
+    expect(canonicalName(' New ', 'lecture', courses, courses[0].name)).toBe('New')
+  })
+  it('prefers the exact spelling over a case-insensitive one', () => {
+    const courses = tree([node('R1'), node('r1')])
+    expect(canonicalName('r1', 'lecture', courses, courses[0].name)).toBe('r1')
+    expect(canonicalName('R1', 'lecture', courses, courses[0].name)).toBe('R1')
   })
 })

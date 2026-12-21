@@ -39,11 +39,25 @@ export function lecturesOnly(courses: Course[], course: string, newCourses: bool
   return courses.find((c) => c.name === course)?.lectures_only ?? newCourses
 }
 
+// Whether two item names are one item: trimmed and case-insensitive; callers send the existing item's spelling.
+export const sameName = (a: string, b: string): boolean =>
+  a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase()
+
+// The node named `name`: the exact (trimmed) spelling first, since a case-sensitive disk can hold `R1` and `r1`, else a sameName one.
+export function findByName<T extends { name: string }>(nodes: T[], name: string): T | undefined {
+  const typed = name.trim()
+  return nodes.find((n) => n.name === typed) ?? nodes.find((n) => sameName(n.name, name))
+}
+
 // The kind an item named `name` takes in a lectures-only course: a lecture, unless the name is an
-// existing recitation's — nothing moves, so that one stays a recitation.
+// existing recitation's (exact spelling first, else case-insensitive) — nothing moves, so that one stays a recitation.
 export function lecturesOnlyKind(courses: Course[], course: string, name: string): Kind {
   const node = courses.find((c) => c.name === course)
+  const typed = name.trim()
+  if (node?.lectures.some((l) => l.name === typed)) return 'lecture'
+  if (node?.recitations.some((r) => r.name === typed)) return 'recitation'
   const isRecitation =
-    node?.recitations.some((r) => r.name === name) && !node.lectures.some((l) => l.name === name)
+    node?.recitations.some((r) => sameName(r.name, name)) &&
+    !node.lectures.some((l) => sameName(l.name, name))
   return isRecitation ? 'recitation' : 'lecture'
 }

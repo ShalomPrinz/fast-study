@@ -35,7 +35,7 @@ import { isSourceFile } from '@/shared/utils/sources'
 import ManualFileSource, { useAddFiles } from './ManualFileSource'
 import ManualImportList from './ManualImportList'
 import ManualImportAnnouncer from './ManualImportAnnouncer'
-import { hasResource, overwritesSource } from '@/features/downloads/existingItems'
+import { canonicalName, hasResource, overwritesSource } from '@/features/downloads/existingItems'
 import { manualStatus, matchCourse, suggestManualName } from './manualTarget'
 import {
   manualFailureHeadline,
@@ -180,8 +180,9 @@ function ManualForm() {
   useEffect(() => {
     treeAt.current = Date.now()
   }, [courses])
-  const importBusy = isLectureRenameLocked(runner, course, lecture.trim(), kind)
-  const target = { course, lecture, kind }
+  const sendName = canonicalName(lecture, kind, courses, course)
+  const importBusy = isLectureRenameLocked(runner, course, sendName, kind)
+  const target = { course, lecture: sendName, kind }
   const importing = importsInto(imports, target, 'running')
   const blockerFor = (action: ImportAction) =>
     importBlocker({
@@ -234,7 +235,7 @@ function ManualForm() {
     : [...new Set(actions.map((a) => blockerText(blockerFor(a))).filter(Boolean))]
 
   async function submit() {
-    const request = { url: url.trim(), course, lecture: lecture.trim(), kind }
+    const request = { url: url.trim(), course, lecture: sendName, kind }
     setPending(true)
     // A name no course has is a new course.
     if (!existing) {
@@ -285,7 +286,7 @@ function ManualForm() {
 
   function onImport(action: ImportAction) {
     if (pending || blockerFor(action)) return
-    const name = lecture.trim()
+    const name = sendName
     // A finished import counts as holding a source until the tree next refreshes; materials replace nothing.
     const taken =
       hasSource &&
@@ -299,8 +300,7 @@ function ManualForm() {
   // A video PUT wipes the lecture's transcript and summary, so replacing one confirms first.
   function onDownload() {
     if (!ready) return
-    if (overwritesSource({ media: 'video' }, lecture.trim(), kind, courses, course))
-      setConfirm(true)
+    if (overwritesSource({ media: 'video' }, sendName, kind, courses, course)) setConfirm(true)
     else void submit()
   }
 

@@ -3,7 +3,15 @@ import { formatBytes, formatElapsed, stepLabel } from './stepLabels'
 
 describe('stepLabel', () => {
   it('knows every runner step and none of Object.prototype', () => {
-    for (const step of ['audio', 'transcribe', 'summarize', 'pdf', 'drive', 'merge_pdf']) {
+    for (const step of [
+      'audio',
+      'prepare',
+      'transcribe',
+      'summarize',
+      'pdf',
+      'drive',
+      'merge_pdf',
+    ]) {
       expect(stepLabel(step)).not.toBeNull()
     }
     expect(stepLabel('toString')).toBeNull()

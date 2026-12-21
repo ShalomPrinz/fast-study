@@ -95,9 +95,30 @@ export function nextName(course: Course | undefined, kind: Kind, fallback: strin
 
 // Whether the course already holds one of this kind and name, whose source a new one replaces.
 export function lectureExists(course: Course | undefined, kind: Kind, name: string): boolean {
-  const wanted = name.trim().toLocaleLowerCase()
-  const items = kind === 'recitation' ? (course?.recitations ?? []) : (course?.lectures ?? [])
-  return items.some((l) => l.name.trim().toLocaleLowerCase() === wanted)
+  return findByName(itemsOf(course, kind), name) !== undefined
+}
+
+function itemsOf(course: Course | undefined, kind: Kind): readonly { name: string }[] {
+  return kind === 'recitation' ? (course?.recitations ?? []) : (course?.lectures ?? [])
+}
+
+// The item named `name`: an exact (trimmed) match wins, else a case-insensitive one (NTFS folds case,
+// a case-sensitive disk does not), as the desktop's `findByName` does.
+export function findByName<T extends { name: string }>(
+  items: readonly T[],
+  name: string,
+): T | undefined {
+  const trimmed = name.trim()
+  const folded = trimmed.toLocaleLowerCase()
+  return (
+    items.find((l) => l.name.trim() === trimmed) ??
+    items.find((l) => l.name.trim().toLocaleLowerCase() === folded)
+  )
+}
+
+// The name to send: the existing item's own spelling, else `name` trimmed.
+export function canonicalName(course: Course | undefined, kind: Kind, name: string): string {
+  return findByName(itemsOf(course, kind), name)?.name ?? name.trim()
 }
 
 export interface StartedDownload {

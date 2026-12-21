@@ -208,6 +208,29 @@ describe('resolveRow in a lectures-only course', () => {
   })
 })
 
+describe('resolveRow sends the existing spelling', () => {
+  it('maps a differently-cased typed name onto the existing node', () => {
+    const row = resolveRow(
+      item('video'),
+      { name: ' recitation 4 ', kind: 'recitation' },
+      COURSES,
+      'Algebra',
+    )
+    expect(row.name).toBe('Recitation 4')
+  })
+
+  it('maps it in a lectures-only course too, and sends a new name as typed', () => {
+    const only: Course[] = [{ ...COURSES[0], lectures_only: true }]
+    expect(resolveRow(item('video'), { name: 'RECITATION 4' }, only, 'Algebra')).toMatchObject({
+      kind: 'recitation',
+      name: 'Recitation 4',
+    })
+    expect(resolveRow(item('video'), { name: ' New one ' }, COURSES, 'Algebra').name).toBe(
+      'New one',
+    )
+  })
+})
+
 describe('resolveRow for an assignment row', () => {
   const file = (assignment: string): Item => ({
     ...item('assignment', `${assignment} — a.pdf`),

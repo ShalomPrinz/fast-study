@@ -342,7 +342,7 @@ end. `RecordingsPanel` owns the state and takes the New counts from `useNewList`
 `NewView` renders from, so the row counts without remounting it). Chip counts follow the scope: New counts rows to approve per
 media, All every discovered item; a chip with none in the scope hides. Each chip has a `Tooltip` with a one-sentence summary
 of that media (the same `mediaNote` kind as `MediaNote`, so the video one follows AUTO_RUN). Chips multi-select (`aria-pressed`), all on by default,
-persisted as a JSON list of the *hidden* media under `fastStudyDownloadsMediaHidden` (`source/scope.ts`), so a media added later shows by default; an empty selection lists nothing and says
+persisted as a JSON list of the _hidden_ media under `fastStudyDownloadsMediaHidden` (`source/scope.ts`), so a media added later shows by default; an empty selection lists nothing and says
 so. The name filter is a case-insensitive contains on the title, in both scopes (`recordings/recordingFilter.ts`); sections
 with no match hide, a playlist header stays for a matching child, and nothing matching says so. The filter is not persisted
 and resets per load with the panel. `showAll(media)` (a paused section run's prompt) switches to All, turns that media's chip on and clears the name filter.
@@ -389,6 +389,9 @@ displayed values from the override plus the live tree. In a lectures-only course
 override and auto's keyword guess and hides the toggle: the name keeps the guess's prefix (a `תרגול 5`
 recording never takes `Lecture 5`'s name) and the kind follows the name — `lecture`, unless it is an
 existing recitation's (`lecturesOnlyKind`), so one downloaded before the switch still reads as on disk.
+Name matching (`findByName`) is trimmed, exact first and then case-insensitive (`sameName`), and a
+typed name that matches an existing item of its kind is sent in that item's spelling (`canonicalName`),
+since the database folds no case; the on-disk and replace lookups in `existingItems.ts` and the rename lock match the same way.
 The Manual tab does the same, reading a course the tree lacks yet as lectures-only under `lectures_all`
 (`useNewCoursesLecturesOnly`, the database's live `GET /course_structure`). So an untouched name keeps tracking the kind
 toggle, and the green row and the bulk skip read the same resolved values. Edits persist for the whole

@@ -29,6 +29,12 @@ describe('isLectureRenameLocked', () => {
     expect(isLectureRenameLocked(status, 'c', 'L1', 'lecture')).toBe(true)
   })
 
+  it('matches the name ignoring case and surrounding spaces, but not the kind', () => {
+    const status = { inFlight: [running('c', 'R1', 'recitation')], queue: [], overviewRunning: [] }
+    expect(isLectureRenameLocked(status, 'c', ' r1 ', 'recitation')).toBe(true)
+    expect(isLectureRenameLocked(status, 'c', 'r1', 'lecture')).toBe(false)
+  })
+
   it('locks a queued lecture', () => {
     const status = { inFlight: [], queue: [queued('c', 'L1')], overviewRunning: [] }
     expect(isLectureRenameLocked(status, 'c', 'L1', 'lecture')).toBe(true)

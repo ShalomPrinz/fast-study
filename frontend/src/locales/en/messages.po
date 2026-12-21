@@ -785,8 +785,8 @@ msgstr "Already up to date"
 msgid "Also in {alsoInNames}"
 msgstr "Also in {alsoInNames}"
 
-#: src/features/downloads/manual/ManualDownload.tsx:209
-#: src/features/downloads/manual/ManualDownload.tsx:223
+#: src/features/downloads/manual/ManualDownload.tsx:210
+#: src/features/downloads/manual/ManualDownload.tsx:224
 msgid "An import into this lecture is already running"
 msgstr "An import into this lecture is already running"
 
@@ -985,7 +985,7 @@ msgstr "Can't rename while it's being processed, waiting in line or downloading"
 msgid "Can't rename while something in this course is being processed, downloaded or generated"
 msgstr "Can't rename while something in this course is being processed, downloaded or generated"
 
-#: src/features/downloads/manual/ManualDownload.tsx:207
+#: src/features/downloads/manual/ManualDownload.tsx:208
 #: src/features/downloads/manual/ManualImportList.tsx:141
 #: src/features/lectures/materials/MaterialChip.tsx:174
 #: src/features/lectures/sidebar/PendingUploadModal.tsx:41
@@ -1098,8 +1098,8 @@ msgstr "Choose \"Load new version\" or \"Keep my edits\" first"
 msgid "Choose a content type above."
 msgstr "Choose a content type above."
 
-#: src/features/downloads/manual/ManualDownload.tsx:203
-#: src/features/downloads/manual/ManualDownload.tsx:217
+#: src/features/downloads/manual/ManualDownload.tsx:204
+#: src/features/downloads/manual/ManualDownload.tsx:218
 #: src/features/downloads/source/CourseSourceBar.tsx:68
 msgid "Choose a course first"
 msgstr "Choose a course first"
@@ -1116,7 +1116,7 @@ msgstr "Choose a data folder."
 msgid "Choose a different university site first"
 msgstr "Choose a different university site first"
 
-#: src/features/downloads/manual/ManualDownload.tsx:199
+#: src/features/downloads/manual/ManualDownload.tsx:200
 msgid "Choose a file first"
 msgstr "Choose a file first"
 
@@ -1887,8 +1887,8 @@ msgstr "Enter a data folder first"
 msgid "Enter a Drive folder first"
 msgstr "Enter a Drive folder first"
 
-#: src/features/downloads/manual/ManualDownload.tsx:205
-#: src/features/downloads/manual/ManualDownload.tsx:219
+#: src/features/downloads/manual/ManualDownload.tsx:206
+#: src/features/downloads/manual/ManualDownload.tsx:220
 msgid "Enter a name first"
 msgstr "Enter a name first"
 
@@ -2683,7 +2683,7 @@ msgstr "Moving {name}"
 msgid "Moving {name} failed"
 msgstr "Moving {name} failed"
 
-#: src/features/downloads/manual/ManualDownload.tsx:211
+#: src/features/downloads/manual/ManualDownload.tsx:212
 msgid "Moving needs the desktop app"
 msgstr "Moving needs the desktop app"
 
@@ -3169,7 +3169,7 @@ msgstr "Passcode"
 msgid "Paste a URL instead"
 msgstr "Paste a URL instead"
 
-#: src/features/downloads/manual/ManualDownload.tsx:215
+#: src/features/downloads/manual/ManualDownload.tsx:216
 msgid "Paste a video link first"
 msgstr "Paste a video link first"
 
@@ -3215,7 +3215,7 @@ msgstr "PDF rendered with warnings"
 msgid "Pick a course to see its recordings"
 msgstr "Pick a course to see its recordings"
 
-#: src/features/downloads/manual/ManualDownload.tsx:201
+#: src/features/downloads/manual/ManualDownload.tsx:202
 msgid "Pick only one video or audio file"
 msgstr "Pick only one video or audio file"
 
@@ -3853,7 +3853,7 @@ msgstr "Source URL (optional)…"
 msgid "Start using FastStudy"
 msgstr "Start using FastStudy"
 
-#: src/features/downloads/manual/ManualDownload.tsx:225
+#: src/features/downloads/manual/ManualDownload.tsx:226
 msgid "Starting the download..."
 msgstr "Starting the download..."
 

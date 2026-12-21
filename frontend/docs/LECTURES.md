@@ -299,7 +299,7 @@ badge and no Recitations group, in `shared/utils/lectureSort.ts`'s `compareMerge
 the recitation of the same number, then sub; unnumbered names last, by name. Each `TrackItem` keeps its real
 kind, so routes, requests and the header count, `CurrentStudy` and next-name logic all read the same list.
 Only new items are forced to `lecture` (add-item, both download forms); a name that is an existing
-recitation's keeps `recitation` (`lecturesOnlyKind`), since nothing moves.
+recitation's (matched trimmed and case-insensitively; the existing item's spelling is what is sent) keeps `recitation` (`lecturesOnlyKind`), since nothing moves.
 
 - `CourseTreeContext` exposes `courses`, `loaded`, `loadFailed` and `refreshCourses`; `SnapshotProvider` fills it, refreshing
   on a `tree` (or untagged) notify, together with `/status` when both are named, and sorts courses by name (`localeCompare`) and their lectures through
