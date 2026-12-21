@@ -2,7 +2,7 @@ import type { MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import type { Course, Kind } from '@/types'
 import { GatewayError } from '@/services/gateway'
-import { hasName, lectureExists } from '@/services/share'
+import { findByName, lectureExists } from '@/services/share'
 import type { UploadPlan } from '@/services/upload'
 
 // The share form's decisions, apart from its markup so they can be tested.
@@ -27,12 +27,16 @@ export function downloadFailure(err: unknown): MessageDescriptor {
     : GENERIC_DOWNLOAD_FAILURE
 }
 
-// A lectures-only course offers no choice: a lecture, unless `name` is an existing recitation's (the
-// tree keeps those in `recitations`, and nothing moves), as the desktop's `lecturesOnlyKind` decides.
+// A lectures-only course offers no choice: a lecture, unless `name` is an existing recitation's, which
+// stays one (the tree keeps it in `recitations`). Exact names win, as in the desktop's `lecturesOnlyKind`.
 export function kindFor(course: Course | undefined, kind: Kind, name: string): Kind {
   if (!course?.lectures_only) return kind
-  const isRecitation = hasName(course.recitations ?? [], name) && !hasName(course.lectures, name)
-  return isRecitation ? 'recitation' : 'lecture'
+  const lectures = course.lectures
+  const recitations = course.recitations ?? []
+  const trimmed = name.trim()
+  if (lectures.some((l) => l.name.trim() === trimmed)) return 'lecture'
+  if (recitations.some((l) => l.name.trim() === trimmed)) return 'recitation'
+  return findByName(recitations, name) && !findByName(lectures, name) ? 'recitation' : 'lecture'
 }
 
 // Why Upload or Download is disabled, first reason first; null when it can be pressed.

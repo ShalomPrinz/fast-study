@@ -15,7 +15,7 @@ msgstr "{done} מתוך {total} הושלמו"
 msgid "A file of this lecture is open on the computer. Close it and send again."
 msgstr "קובץ של ההרצאה הזו פתוח במחשב. סגור אותו ושלח שוב."
 
-#: src/screens/ShareScreen.tsx:223
+#: src/screens/ShareScreen.tsx:228
 msgid "Add a course in FastStudy on your computer first."
 msgstr "קודם צריך להוסיף קורס ב-FastStudy במחשב."
 
@@ -27,7 +27,7 @@ msgstr "אפשר גישה למכשירים בקרבת מקום"
 msgid "Allow FastStudy to install apps, then come back to update it."
 msgstr "אשר ל-FastStudy להתקין אפליקציות, ואז חזור לכאן כדי לעדכן אותה."
 
-#: src/screens/ShareScreen.tsx:41
+#: src/screens/ShareScreen.tsx:42
 msgid "Audio"
 msgstr "שמע"
 
@@ -35,7 +35,7 @@ msgstr "שמע"
 msgid "Back"
 msgstr "חזרה"
 
-#: src/screens/ShareScreen.tsx:330
+#: src/screens/ShareScreen.tsx:335
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
 msgstr "ביטול"
@@ -44,7 +44,7 @@ msgstr "ביטול"
 msgid "Cancel upload"
 msgstr "ביטול ההעלאה"
 
-#: src/screens/ShareScreen.tsx:179
+#: src/screens/ShareScreen.tsx:184
 msgid "Close"
 msgstr "סגירה"
 
@@ -64,11 +64,11 @@ msgstr "לא הצלחנו לפתוח את ה-PDF באפליקציה אחרת"
 msgid "Couldn't update the app. Open it again to retry."
 msgstr "לא הצלחנו לעדכן את האפליקציה. פתח אותה שוב כדי לנסות שוב."
 
-#: src/screens/ShareScreen.tsx:230
+#: src/screens/ShareScreen.tsx:235
 msgid "Course"
 msgstr "קורס"
 
-#: src/screens/ShareScreen.tsx:214
+#: src/screens/ShareScreen.tsx:219
 msgid "Courses unavailable right now"
 msgstr "הקורסים לא זמינים כרגע"
 
@@ -80,11 +80,11 @@ msgstr "חיתוך התמונות מתבצע…"
 msgid "Did the computer's network change?"
 msgstr "הרשת של המחשב השתנתה?"
 
-#: src/screens/ShareScreen.tsx:318
+#: src/screens/ShareScreen.tsx:323
 msgid "Download"
 msgstr "הורדה"
 
-#: src/screens/ShareScreen.tsx:161
+#: src/screens/ShareScreen.tsx:166
 msgid "Download a lecture"
 msgstr "הורדת הרצאה"
 
@@ -151,15 +151,15 @@ msgstr "פתרון מלא"
 msgid "Intuition Guide"
 msgstr "מדריך לאינטואיציה"
 
-#: src/screens/ShareScreen.tsx:245
+#: src/screens/ShareScreen.tsx:250
 msgid "Kind"
 msgstr "סוג"
 
-#: src/screens/ShareScreen.tsx:252
+#: src/screens/ShareScreen.tsx:257
 msgid "Lecture"
 msgstr "הרצאה"
 
-#: src/screens/ShareScreen.tsx:118
+#: src/screens/ShareScreen.tsx:119
 msgctxt "directory name"
 msgid "Lecture"
 msgstr "הרצאה"
@@ -172,7 +172,7 @@ msgstr "הרצאות"
 msgid "Lectures unavailable right now"
 msgstr "ההרצאות לא זמינות כרגע"
 
-#: src/screens/ShareScreen.tsx:208
+#: src/screens/ShareScreen.tsx:213
 msgid "Loading courses…"
 msgstr "הקורסים נטענים…"
 
@@ -184,7 +184,7 @@ msgstr "ההרצאות נטענות…"
 msgid "Loading the summary…"
 msgstr "הסיכום נטען…"
 
-#: src/screens/ShareScreen.tsx:52
+#: src/screens/ShareScreen.tsx:53
 msgid "Material"
 msgstr "חומר"
 
@@ -192,11 +192,11 @@ msgstr "חומר"
 msgid "Merging PDFs"
 msgstr "ממזג קובצי PDF"
 
-#: src/screens/ShareScreen.tsx:266
+#: src/screens/ShareScreen.tsx:271
 msgid "Name"
 msgstr "שם"
 
-#: src/screens/ShareScreen.tsx:192
+#: src/screens/ShareScreen.tsx:197
 msgid "Name the lecture"
 msgstr "צריך לתת שם להרצאה"
 
@@ -225,15 +225,15 @@ msgstr "עדיין אין PDF"
 msgid "No summary yet"
 msgstr "עדיין אין סיכום"
 
-#: src/screens/ShareScreen.tsx:169
+#: src/screens/ShareScreen.tsx:174
 msgid "None of these files can be sent. Send an .mp4 video, an audio file or lecture materials."
 msgstr "אף אחד מהקבצים האלה לא נשלח. שלח סרטון ‎.mp4‎, קובץ שמע או חומרי הרצאה."
 
-#: src/screens/ShareScreen.tsx:66
+#: src/screens/ShareScreen.tsx:67
 msgid "Not sent: FastStudy doesn't take this type"
 msgstr "לא נשלח: FastStudy לא מקבל את הסוג הזה"
 
-#: src/screens/ShareScreen.tsx:64
+#: src/screens/ShareScreen.tsx:65
 msgid "Not sent: one video or audio file per lecture"
 msgstr "לא נשלח: סרטון או קובץ שמע אחד להרצאה"
 
@@ -279,7 +279,7 @@ msgstr "החיבור מתבצע"
 msgid "Pairing…"
 msgstr "מתחברים…"
 
-#: src/screens/ShareScreen.tsx:190
+#: src/screens/ShareScreen.tsx:195
 msgid "Pick a course"
 msgstr "צריך לבחור קורס"
 
@@ -291,11 +291,11 @@ msgstr "מכין שמע"
 msgid "Queued: {queued}"
 msgstr "בתור: {queued}"
 
-#: src/screens/ShareScreen.tsx:260
+#: src/screens/ShareScreen.tsx:265
 msgid "Recitation"
 msgstr "תרגול"
 
-#: src/screens/ShareScreen.tsx:117
+#: src/screens/ShareScreen.tsx:118
 msgctxt "directory name"
 msgid "Recitation"
 msgstr "תרגול"
@@ -316,13 +316,13 @@ msgstr "התקדמות ההרצה"
 msgid "Scan pairing code"
 msgstr "סריקת קוד חיבור"
 
-#: src/screens/ShareScreen.tsx:161
+#: src/screens/ShareScreen.tsx:166
 #: src/screens/StatusScreen.tsx:214
 msgid "Send files to the computer"
 msgstr "שליחת קבצים למחשב"
 
-#: src/screens/ShareScreen.tsx:188
-#: src/screens/ShareScreen.tsx:328
+#: src/screens/ShareScreen.tsx:193
+#: src/screens/ShareScreen.tsx:333
 msgid "Starting the download…"
 msgstr "ההורדה מתחילה…"
 
@@ -342,7 +342,7 @@ msgstr "מסכם"
 msgid "Summary unavailable right now"
 msgstr "הסיכום לא זמין כרגע"
 
-#: src/screens/ShareScreen.tsx:290
+#: src/screens/ShareScreen.tsx:295
 msgid "The computer downloads it, then runs it if automatic runs are on in its settings."
 msgstr "המחשב יוריד אותה, ויעבד אותה אם עיבוד אוטומטי מופעל בהגדרות שלו."
 
@@ -354,11 +354,11 @@ msgstr "המחשב עסוק כרגע מול Moodle. נסה שוב עוד רגע.
 msgid "The computer stopped answering."
 msgstr "המחשב הפסיק לענות."
 
-#: src/screens/ShareScreen.tsx:294
+#: src/screens/ShareScreen.tsx:299
 msgid "The computer stores the audio, then runs it if automatic runs are on in its settings."
 msgstr "המחשב ישמור את קובץ השמע, ויעבד אותו אם עיבוד אוטומטי מופעל בהגדרות שלו."
 
-#: src/screens/ShareScreen.tsx:299
+#: src/screens/ShareScreen.tsx:304
 msgid "The computer stores the video, then runs it if automatic runs are on in its settings."
 msgstr "המחשב ישמור את הסרטון, ויעבד אותו אם עיבוד אוטומטי מופעל בהגדרות שלו."
 
@@ -406,11 +406,11 @@ msgstr "אי אפשר להשתמש בשם הזה. נסה שם אחר."
 msgid "This name is reserved on the computer. Send it under another name."
 msgstr "השם הזה שמור במחשב. שלח בשם אחר."
 
-#: src/screens/ShareScreen.tsx:279
+#: src/screens/ShareScreen.tsx:284
 msgid "This one already exists. Its video or audio will be replaced."
 msgstr "זה כבר קיים. הסרטון או השמע שלו יוחלפו."
 
-#: src/screens/ShareScreen.tsx:284
+#: src/screens/ShareScreen.tsx:289
 msgid "This one already exists. The files are added to it."
 msgstr "זה כבר קיים. הקבצים יתווספו אליו."
 
@@ -433,7 +433,7 @@ msgstr "מתמלל"
 #: src/screens/LecturesScreen.tsx:167
 #: src/screens/LocalNetworkScreen.tsx:17
 #: src/screens/OfflineScreen.tsx:18
-#: src/screens/ShareScreen.tsx:217
+#: src/screens/ShareScreen.tsx:222
 #: src/screens/SummaryScreen.tsx:96
 msgid "Try again"
 msgstr "לנסות שוב"
@@ -447,7 +447,7 @@ msgstr "ביטול גישה"
 msgid "Unpair this phone? To connect again you will need to scan a new pairing code."
 msgstr "לבטל את הגישה של הטלפון? כדי להתחבר שוב תצטרך לסרוק קוד חיבור חדש."
 
-#: src/screens/ShareScreen.tsx:318
+#: src/screens/ShareScreen.tsx:323
 msgid "Upload"
 msgstr "העלאה"
 
@@ -483,7 +483,7 @@ msgstr "מעלה ל-Drive"
 msgid "Uploads"
 msgstr "העלאות"
 
-#: src/screens/ShareScreen.tsx:41
+#: src/screens/ShareScreen.tsx:42
 msgid "Video"
 msgstr "סרטון"
 
@@ -499,6 +499,6 @@ msgstr "לא הצלחנו לפתוח את סורק הקודים."
 msgid "We couldn't reach the computer. Make sure the phone and the computer are on the same Wi-Fi and FastStudy is open."
 msgstr "לא הצלחנו להתחבר למחשב. ודא שהטלפון והמחשב מחוברים לאותה רשת Wi-Fi וש-FastStudy פתוחה."
 
-#: src/screens/ShareScreen.tsx:174
+#: src/screens/ShareScreen.tsx:179
 msgid "What you shared holds no link. Share a YouTube or Moodle video link."
 msgstr "במה ששיתפת אין קישור. שתף קישור לסרטון מ-YouTube או מ-Moodle."

@@ -11,6 +11,7 @@ import {
   preselect,
   rememberCourse,
   startDownload,
+  canonicalName,
   type Share,
 } from '@/services/share'
 import { planUpload, type UploadPlan, type UploadTarget } from '@/services/upload'
@@ -139,7 +140,11 @@ export default function ShareScreen({ connection, share, onDownload, onUpload, o
     const gateway = connection.gateway()
     const lecture = name.trim()
     if (!gateway || !course || !lecture) return
-    const target = { course, lecture, kind: effectiveKind }
+    const target = {
+      course,
+      lecture: canonicalName(chosen, effectiveKind, lecture),
+      kind: effectiveKind,
+    }
     if (plan) {
       rememberCourse(course)
       onUpload(target, plan)

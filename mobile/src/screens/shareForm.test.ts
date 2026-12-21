@@ -56,6 +56,14 @@ describe('kindFor', () => {
   })
 })
 
+describe('kindFor exact before case-insensitive', () => {
+  it('an exact lecture or recitation wins over a case-insensitive other', () => {
+    const c = course(['r1'], ['R1'], true)
+    expect(kindFor(c, 'lecture', 'R1')).toBe('recitation')
+    expect(kindFor(c, 'recitation', 'r1')).toBe('lecture')
+  })
+})
+
 describe('blockedBy', () => {
   it('names the first thing missing, busy before course before name', () => {
     expect(blockedBy(true, null, '')).toBe('busy')

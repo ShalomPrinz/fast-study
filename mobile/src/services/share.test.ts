@@ -4,6 +4,7 @@ import { createFakeGateway, failure, json } from './fakeGateway'
 import { createGateway, GatewayError } from './gateway'
 import {
   DOWNLOAD_PATH,
+  canonicalName,
   lastCourse,
   lectureExists,
   linkIn,
@@ -92,6 +93,19 @@ describe('lectureExists', () => {
     expect(lectureExists(course(['Lecture 1']), 'lecture', ' lecture 1 ')).toBe(true)
     expect(lectureExists(course(['Lecture 1']), 'lecture', 'Lecture 2')).toBe(false)
     expect(lectureExists(course(['Lecture 1']), 'recitation', 'Lecture 1')).toBe(false)
+  })
+})
+
+describe('canonicalName', () => {
+  it('sends the existing spelling, or the trimmed name when nothing matches', () => {
+    expect(canonicalName(course(['Lecture 1']), 'lecture', ' lecture 1 ')).toBe('Lecture 1')
+    expect(canonicalName(course(['Lecture 1']), 'lecture', ' New ')).toBe('New')
+    expect(canonicalName(course([], ['R1']), 'recitation', 'r1')).toBe('R1')
+  })
+
+  it('lets an exact match win over a case-insensitive one', () => {
+    expect(canonicalName(course(['R1', 'r1']), 'lecture', 'r1')).toBe('r1')
+    expect(canonicalName(course(['R1', 'r1']), 'lecture', 'R1')).toBe('R1')
   })
 })
 
