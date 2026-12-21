@@ -21,12 +21,29 @@ describe('planUpload', () => {
       file('e', null),
       file('f', 'notes.docx'),
     ])
-    expect(plan.video?.id).toBe('a')
+    expect(plan.source).toMatchObject({ file: { id: 'a' }, audio: false, ext: 'mp4' })
     expect(plan.materials.map((f) => f.id)).toEqual(['b', 'f'])
     expect(plan.skipped.map(({ file, reason }) => [file.id, reason])).toEqual([
-      ['c', 'second_video'],
+      ['c', 'second_source'],
       ['d', 'unsupported'],
       ['e', 'unsupported'],
+    ])
+  })
+
+  it('takes an audio file as the source, and skips any second source of either kind', () => {
+    const plan = planUpload([
+      file('a', 'Talk.M4A'),
+      file('b', 'lec.mp4'),
+      file('c', 'other.wav'),
+      file('d', 'clip.webm'),
+      file('e', 'slides.pdf'),
+    ])
+    expect(plan.source).toMatchObject({ file: { id: 'a' }, audio: true, ext: 'm4a' })
+    expect(plan.materials.map((f) => f.id)).toEqual(['e'])
+    expect(plan.skipped.map(({ file, reason }) => [file.id, reason])).toEqual([
+      ['b', 'second_source'],
+      ['c', 'second_source'],
+      ['d', 'unsupported'],
     ])
   })
 
@@ -54,7 +71,7 @@ function setup(routes: Record<string, () => Response>) {
       sent.push(request)
       request.onProgress?.(request.file.size ?? 0)
       const path = new URL(request.url).pathname
-      return path.endsWith('/video') ? json({}) : json({ name: 'material.1.pdf' })
+      return /\/(video|audio)$/.test(path) ? json({}) : json({ name: 'material.1.pdf' })
     },
   })
   return { fake, gateway, sent }
@@ -89,6 +106,28 @@ describe('sendUpload', () => {
       'GET /database/courses/C/lectures/R%201/video/check',
       'POST /backend/courses/C/lectures/R%201/video-arrived',
       'POST /database/notify',
+    ])
+  })
+
+  it('checks and sends an audio source with its ext and type, then reports its arrival', async () => {
+    const { fake, gateway, sent } = setup({
+      'GET /database/courses/C/lectures/R%201/audio/check': () =>
+        new Response(null, { status: 204 }),
+    })
+    await sendUpload(gateway, TARGET, planUpload([file('a', 'talk.m4a', 50)]), {
+      onProgress: () => {},
+      signal: new AbortController().signal,
+    })
+    expect(sent.map((r) => [r.method, r.url, r.headers['Content-Type']])).toEqual([
+      [
+        'PUT',
+        'https://pc:1/database/courses/C/lectures/R%201/audio?ext=m4a&kind=recitation',
+        'audio/mp4',
+      ],
+    ])
+    expect(fake.requests.map((r) => `${r.method} ${r.url}`)).toEqual([
+      'GET https://pc:1/database/courses/C/lectures/R%201/audio/check?ext=m4a&kind=recitation',
+      'POST https://pc:1/backend/courses/C/lectures/R%201/video-arrived?kind=recitation',
     ])
   })
 

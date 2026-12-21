@@ -33,14 +33,14 @@ type Tree = Course[] | null | 'failed'
 function FileList({ plan }: { plan: UploadPlan }) {
   return (
     <ul className="files">
-      {plan.video && (
+      {plan.source && (
         <li className="file">
-          <span className="file__name">{plan.video.name}</span>
+          <span className="file__name">{plan.source.file.name}</span>
           <span className="file__meta">
             <span className="chip">
-              <Trans>Video</Trans>
+              {plan.source.audio ? <Trans>Audio</Trans> : <Trans>Video</Trans>}
             </span>
-            {plan.video.size !== null && formatBytes(plan.video.size)}
+            {plan.source.file.size !== null && formatBytes(plan.source.file.size)}
           </span>
         </li>
       )}
@@ -60,8 +60,8 @@ function FileList({ plan }: { plan: UploadPlan }) {
           <span className="file__name">{file.name ?? '?'}</span>
           <span className="file__meta">
             <span className="chip chip--danger">
-              {reason === 'second_video' ? (
-                <Trans>Not sent: one video per lecture</Trans>
+              {reason === 'second_source' ? (
+                <Trans>Not sent: one video or audio file per lecture</Trans>
               ) : (
                 <Trans>Not sent: FastStudy doesn't take this type</Trans>
               )}
@@ -77,7 +77,7 @@ export default function ShareScreen({ connection, share, onDownload, onUpload, o
   const { t } = useLingui()
   const url = share.kind === 'text' ? linkIn(share.text) : null
   const plan = share.kind === 'files' ? planUpload(share.files) : null
-  const sendable = url !== null || (plan !== null && (plan.video || plan.materials.length > 0))
+  const sendable = url !== null || (plan !== null && (plan.source || plan.materials.length > 0))
   const [tree, setTree] = useState<Tree>(null)
   const [course, setCourse] = useState<string | null>(null)
   const [kind, setKind] = useState<Kind>('lecture')
@@ -164,7 +164,10 @@ export default function ShareScreen({ connection, share, onDownload, onUpload, o
         <h2 className="screen__title">{title}</h2>
         <p className="screen__lead">
           {plan ? (
-            <Trans>None of these files can be sent. Send an .mp4 video or lecture materials.</Trans>
+            <Trans>
+              None of these files can be sent. Send an .mp4 video, an audio file or lecture
+              materials.
+            </Trans>
           ) : (
             <Trans>What you shared holds no link. Share a YouTube or Moodle video link.</Trans>
           )}
@@ -271,7 +274,7 @@ export default function ShareScreen({ connection, share, onDownload, onUpload, o
           </label>
           {existing === 'replace' && (
             <p className="screen__hint">
-              <Trans>This one already exists. Its video will be replaced.</Trans>
+              <Trans>This one already exists. Its video or audio will be replaced.</Trans>
             </p>
           )}
           {existing === 'add' && (
@@ -279,11 +282,16 @@ export default function ShareScreen({ connection, share, onDownload, onUpload, o
               <Trans>This one already exists. The files are added to it.</Trans>
             </p>
           )}
-          {(url || plan?.video) && (
+          {(url || plan?.source) && (
             <p className="screen__hint">
               {url ? (
                 <Trans>
                   The computer downloads it, then runs it if automatic runs are on in its settings.
+                </Trans>
+              ) : plan?.source?.audio ? (
+                <Trans>
+                  The computer stores the audio, then runs it if automatic runs are on in its
+                  settings.
                 </Trans>
               ) : (
                 <Trans>

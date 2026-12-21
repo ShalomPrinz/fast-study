@@ -59,10 +59,12 @@ describe('blockedBy', () => {
 describe('existingTarget', () => {
   const c = course(['Lecture 1'], ['Recitation 1'])
 
-  it('says a link or a video replaces an existing lecture', () => {
+  it('says a link, a video or an audio file replaces an existing lecture', () => {
     expect(existingTarget('https://y.tu/x', null, c, 'lecture', ' lecture 1 ')).toBe('replace')
     const withVideo = planUpload([file('a.mp4'), file('b.pdf')])
     expect(existingTarget(null, withVideo, c, 'lecture', 'Lecture 1')).toBe('replace')
+    const withAudio = planUpload([file('a.mp3')])
+    expect(existingTarget(null, withAudio, c, 'lecture', 'Lecture 1')).toBe('replace')
   })
 
   it('says materials alone are added to an existing lecture', () => {

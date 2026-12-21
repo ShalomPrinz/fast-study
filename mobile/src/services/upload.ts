@@ -2,33 +2,44 @@ import { useSyncExternalStore } from 'react'
 import type { Kind } from '@/types'
 // The one supported-materials table every service reads (lib/materials), taken at build time.
 import MATERIAL_MIME from '../../../lib/materials/js/materials.json'
+import SOURCES from '../../../lib/materials/js/sources.json'
 import { GatewayError, type Gateway } from './gateway'
 import type { PhoneFile } from './native'
 
 // Files from the phone into a lecture, through the gateway's database routes (database/docs/API.md):
-// one `.mp4` as the video and any supported materials, reviewed by the user before anything is sent.
+// one video or audio file as the lecture's source and any supported materials, reviewed before sending.
 
 export const NOTIFY_PATH = '/database/notify'
 
-export type SkipReason = 'second_video' | 'unsupported'
+export type SkipReason = 'second_source' | 'unsupported'
+
+// The lecture's source: an `.mp4` video, or an audio file of a type lib/materials lists.
+export interface UploadSource {
+  file: PhoneFile
+  audio: boolean
+  ext: string
+}
 
 export interface UploadPlan {
-  video: PhoneFile | null
+  source: UploadSource | null
   materials: PhoneFile[]
   skipped: { file: PhoneFile; reason: SkipReason }[]
 }
 
 const extOf = (name: string | null) => name?.match(/\.([^.]+)$/)?.[1]?.toLowerCase() ?? null
 const MIMES = MATERIAL_MIME as Record<string, string>
+const VIDEO_MIMES = SOURCES.video as Record<string, string>
+const AUDIO_MIMES = SOURCES.audio as Record<string, string>
 
-// The desktop takes only an `.mp4` as a lecture's video, and only the materials lib/materials lists.
+// One source per upload: a second video or audio file is skipped, not sent (the desktop blocks it).
 export function planUpload(files: PhoneFile[]): UploadPlan {
-  const plan: UploadPlan = { video: null, materials: [], skipped: [] }
+  const plan: UploadPlan = { source: null, materials: [], skipped: [] }
   for (const file of files) {
     const ext = extOf(file.name)
-    if (ext === 'mp4') {
-      if (plan.video) plan.skipped.push({ file, reason: 'second_video' })
-      else plan.video = file
+    const audio = ext !== null && Object.hasOwn(AUDIO_MIMES, ext)
+    if (ext !== null && (audio || Object.hasOwn(VIDEO_MIMES, ext))) {
+      if (plan.source) plan.skipped.push({ file, reason: 'second_source' })
+      else plan.source = { file, audio, ext }
     } else if (ext !== null && Object.hasOwn(MIMES, ext)) {
       plan.materials.push(file)
     } else {
@@ -58,7 +69,7 @@ function pathOf(
   return search ? `${base}?${search}` : base
 }
 
-// Materials first, so a video whose arrival auto-runs the pipeline finds them in place; the video's
+// Materials first, so a source whose arrival auto-runs the pipeline finds them in place; the source's
 // target is checked before any byte is sent, since its PUT checks locks only after the whole body.
 export async function sendUpload(
   gateway: Gateway,
@@ -66,7 +77,10 @@ export async function sendUpload(
   plan: UploadPlan,
   { onProgress, signal }: { onProgress(sent: number): void; signal: AbortSignal },
 ): Promise<void> {
-  if (plan.video) await gateway.get(pathOf('database', target, 'video/check'))
+  const { source } = plan
+  const route = source?.audio ? 'audio' : 'video'
+  const query: Record<string, string> = source?.audio ? { ext: source.ext } : {}
+  if (source) await gateway.get(pathOf('database', target, `${route}/check`, query))
   let done = 0
   const step = (file: PhoneFile) => ({
     signal,
@@ -81,18 +95,19 @@ export async function sendUpload(
       after()
       onProgress(done)
     }
-    if (plan.video) {
-      const { after, ...options } = step(plan.video)
+    if (source) {
+      const { after, ...options } = step(source.file)
+      const mime = (source.audio ? AUDIO_MIMES : VIDEO_MIMES)[source.ext]
       await gateway.upload(
         'PUT',
-        pathOf('database', target, 'video'),
-        plan.video,
-        'video/mp4',
+        pathOf('database', target, route, query),
+        source.file,
+        mime,
         options,
       )
       after()
       onProgress(done)
-      // A dead backend must not fail a stored video; the desktop's own upload treats it the same.
+      // A dead backend must not fail a stored source; the desktop's own upload treats it the same.
       await gateway.post(pathOf('backend', target, 'video-arrived')).catch(() => {})
     }
   } finally {
@@ -107,7 +122,7 @@ function mimeOf(file: PhoneFile): string {
 }
 
 export const totalOf = (plan: UploadPlan): number | null =>
-  [plan.video, ...plan.materials].reduce<number | null>(
+  [plan.source?.file ?? null, ...plan.materials].reduce<number | null>(
     (sum, file) => (sum === null || !file || file.size === null ? null : sum + file.size),
     0,
   )

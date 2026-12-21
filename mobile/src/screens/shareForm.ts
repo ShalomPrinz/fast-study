@@ -41,7 +41,7 @@ export function blockedBy(busy: boolean, course: string | null, name: string): B
   return null
 }
 
-// What sending into an existing lecture does: a video replaces its video, materials alone join it.
+// What sending into an existing lecture does: a source replaces its source, materials alone join it.
 export type Existing = 'replace' | 'add'
 export function existingTarget(
   url: string | null,
@@ -51,6 +51,6 @@ export function existingTarget(
   name: string,
 ): Existing | null {
   if (!lectureExists(course, kind, name)) return null
-  if (url !== null || plan?.video) return 'replace'
+  if (url !== null || plan?.source) return 'replace'
   return plan ? 'add' : null
 }
