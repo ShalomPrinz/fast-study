@@ -1,0 +1,243 @@
+import { useEffect, useRef, useState } from 'react'
+import { Trans } from '@lingui/react/macro'
+import {
+  createConnection,
+  HEARTBEAT_TIMING,
+  RESUBSCRIBE_DELAYS_MS,
+  useConnectionState,
+  type Connection,
+  type WireStatus,
+} from '@/services/connection'
+import type { LibraryLecture } from '@/services/library'
+import { visibleJobs, watchDownloads, type WireJob } from '@/services/downloads'
+import type { Gateway } from '@/services/gateway'
+import {
+  createPinnedFetch,
+  createPinnedInstaller,
+  createPinnedUpload,
+} from '@/services/pinnedFetch'
+import { onShared, pickFiles, type Share } from '@/services/share'
+import { createUploads, useUploads, type Uploads } from '@/services/upload'
+import LecturesScreen from '@/screens/LecturesScreen'
+import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
+import OfflineScreen from '@/screens/OfflineScreen'
+import PairScreen from '@/screens/PairScreen'
+import ShareScreen from '@/screens/ShareScreen'
+import StatusScreen from '@/screens/StatusScreen'
+import SummaryScreen from '@/screens/SummaryScreen'
+import TopBar from '@/screens/TopBar'
+import brandIcon from '@/assets/brand-icon.svg'
+import UpdateNotice from '@/screens/UpdateNotice'
+import './App.css'
+import '@/screens/screens.css'
+
+// The app name is the brand, the same in every locale.
+const APP_NAME = 'FastStudy'
+
+export default function App() {
+  const [connection] = useState(() =>
+    createConnection(
+      createPinnedFetch,
+      RESUBSCRIBE_DELAYS_MS,
+      HEARTBEAT_TIMING,
+      createPinnedUpload,
+      createPinnedInstaller,
+    ),
+  )
+  const state = useConnectionState(connection)
+  // The newest share waiting for its send form; it waits through pairing and offline too.
+  const [shared, setShared] = useState<Share | null>(null)
+  const [uploads] = useState(createUploads)
+  // Downloads this phone started, listed on Status whatever became of them; for this run of the app.
+  const [mine, setMine] = useState<ReadonlySet<string>>(() => new Set())
+
+  useEffect(() => onShared(setShared), [])
+
+  useEffect(() => {
+    void connection.start()
+    // Back in the foreground, an offline phone tries once more; nothing runs on a timer.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') connection.resume()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      connection.stop()
+    }
+  }, [connection])
+
+  return (
+    <main className="app">
+      <h1 className="app__title">
+        <img className="app__icon" src={brandIcon} alt="" />
+        {APP_NAME}
+      </h1>
+      <UpdateNotice connection={connection} />
+      {state.kind === 'unpaired' && <PairScreen onPaired={(p) => void connection.paired(p)} />}
+      {state.kind === 'repair' && (
+        <PairScreen notice={state.reason} onPaired={(p) => void connection.paired(p)} />
+      )}
+      {state.kind === 'connecting' && (
+        <p className="app__lead">
+          <Trans>Connecting to your computer…</Trans>
+        </p>
+      )}
+      {state.kind === 'offline' && (
+        <OfflineScreen
+          onRetry={() => void connection.connect()}
+          onPairAgain={() => connection.pairAgain()}
+        />
+      )}
+      {state.kind === 'local_network_denied' && (
+        <LocalNetworkScreen onRetry={() => void connection.connect()} />
+      )}
+      {state.kind === 'online' && (
+        <Online
+          connection={connection}
+          status={state.status}
+          reconnecting={state.reconnecting ?? false}
+          shared={shared}
+          mine={mine}
+          uploads={uploads}
+          onShare={setShared}
+          onShareDone={(id, jobId) => {
+            // A newer share that arrived meanwhile keeps its form.
+            setShared((current) => (current?.id === id ? null : current))
+            if (jobId) setMine((prev) => new Set(prev).add(jobId))
+          }}
+        />
+      )}
+    </main>
+  )
+}
+
+type Tab = 'status' | 'lectures'
+
+// The open summary is a history entry, so Android's back button closes it.
+function useOpenSummary() {
+  const [open, setOpen] = useState<LibraryLecture | null>(null)
+  const isOpen = useRef(false)
+  isOpen.current = open !== null
+  useEffect(() => {
+    const onPop = () => setOpen(null)
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      // Leaving the online screens with a summary open drops its entry, so back is not spent on it.
+      if (isOpen.current) window.history.back()
+    }
+  }, [])
+  return {
+    open,
+    show(lecture: LibraryLecture) {
+      if (isOpen.current) return
+      window.history.pushState({ summary: true }, '')
+      setOpen(lecture)
+    },
+    close: () => window.history.back(),
+  }
+}
+
+// The desktop's download jobs while online, re-read on every change it pushes.
+function useDownloads(gateway: Gateway | null): WireJob[] {
+  const [jobs, setJobs] = useState<WireJob[]>([])
+  useEffect(() => {
+    if (!gateway) return
+    const controller = new AbortController()
+    watchDownloads(gateway, setJobs, controller.signal)
+    return () => controller.abort()
+  }, [gateway])
+  return jobs
+}
+
+function Online({
+  connection,
+  status,
+  reconnecting,
+  shared,
+  mine,
+  uploads,
+  onShare,
+  onShareDone,
+}: {
+  connection: Connection
+  status: WireStatus | null
+  reconnecting: boolean
+  shared: Share | null
+  mine: ReadonlySet<string>
+  uploads: Uploads
+  // Files picked in the app, for the same form as a share.
+  onShare(share: Share): void
+  // The share's id and its started download's job id, or null when none started.
+  onShareDone(id: string, jobId: string | null): void
+}) {
+  const [tab, setTab] = useState<Tab>('status')
+  const summary = useOpenSummary()
+  const gateway = connection.gateway()
+  const downloads = visibleJobs(useDownloads(gateway), mine)
+  const sending = useUploads(uploads)
+
+  return (
+    <>
+      <TopBar reconnecting={reconnecting} onUnpair={() => void connection.unpair()} />
+      {shared !== null ? (
+        <ShareScreen
+          key={shared.id}
+          connection={connection}
+          share={shared}
+          onDownload={(jobId) => {
+            onShareDone(shared.id, jobId)
+            setTab('status')
+          }}
+          onUpload={(target, plan) => {
+            // Offline in between: the form stays, and Upload works again once the desktop is back.
+            if (!gateway) return
+            uploads.start(gateway, target, plan)
+            onShareDone(shared.id, null)
+            setTab('status')
+          }}
+          onClose={() => onShareDone(shared.id, null)}
+        />
+      ) : summary.open && gateway ? (
+        <SummaryScreen gateway={gateway} lecture={summary.open} onBack={summary.close} />
+      ) : (
+        <>
+          <nav className="tabs">
+            <button
+              type="button"
+              className="tabs__tab"
+              aria-pressed={tab === 'status'}
+              onClick={() => setTab('status')}
+            >
+              <Trans>Status</Trans>
+            </button>
+            <button
+              type="button"
+              className="tabs__tab"
+              aria-pressed={tab === 'lectures'}
+              onClick={() => setTab('lectures')}
+            >
+              <Trans>Lectures</Trans>
+            </button>
+          </nav>
+          {tab === 'status' ? (
+            <StatusScreen
+              status={status}
+              downloads={downloads}
+              uploads={sending}
+              onCancelUpload={(id) => uploads.cancel(id)}
+              onPickFiles={() =>
+                void pickFiles().then(
+                  (share) => share && onShare(share),
+                  () => {},
+                )
+              }
+            />
+          ) : (
+            <LecturesScreen connection={connection} onOpen={summary.show} />
+          )}
+        </>
+      )}
+    </>
+  )
+}

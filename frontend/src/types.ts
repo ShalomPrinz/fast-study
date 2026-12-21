@@ -1,5 +1,18 @@
+// Imports nothing from `@/`: `mobile/` imports this file type-only under its own tsconfig.
 import type { RefObject } from 'react'
-import type { ErrorParams, ServiceFailure } from '@/shared/i18n/serviceErrors'
+
+// A flat bag of named values; the protocol allows no nesting and no prose (docs/ERROR-CODES.md).
+export type ErrorParams = Record<string, string | number | boolean | null>
+
+// A failure exactly as any of the services reports it: English prose plus the machine code and
+// params the protocol carries beside it.
+export interface ServiceFailure {
+  message: string
+  code?: string | null
+  params?: ErrorParams | null
+  // Set while an automatic retry waits (`RunError`, `CourseExtractorState`); a `RetryLine` shows beside it.
+  retry?: unknown
+}
 
 export interface InlineEdit {
   value: string

@@ -1,8 +1,8 @@
 name: Build and smoke-test
 
 # Every push to main or a claude/** branch, plus a dispatch to rebuild a commit.
-# Builds the Windows installer and the macOS arm64 app once each and smoke-tests those exact bytes
-# on fresh runners; it never publishes.
+# Builds the Windows installer and the macOS arm64 app once each, both bundling one companion APK,
+# and smoke-tests those exact bytes on fresh runners; it never publishes.
 # publish.yml takes main's newest green run's `installer` and `installer-mac` for the release commit.
 on:
   push:
@@ -172,8 +172,20 @@ jobs:
           path: ffmpeg-build/out/ffmpeg.exe
           if-no-files-found: error
 
+  # The companion APK at this build's version, which both builds bundle and the Release carries.
+  # main must sign with the release key, so a release installs over the last; a branch may lack it.
+  mobile:
+    needs: version
+    permissions:
+      contents: read
+    uses: ./.github/workflows/mobile.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      require-signing: ${{ github.ref == 'refs/heads/main' }}
+    secrets: inherit
+
   build-win:
-    needs: [version, ffmpeg-win]
+    needs: [version, ffmpeg-win, mobile]
     runs-on: windows-latest
     permissions:
       contents: read
@@ -354,6 +366,12 @@ jobs:
           path: ${{ env.STAGE }}/latex
           key: ${{ steps.latex-cache.outputs.cache-primary-key }}
 
+      # Where the desktop gateway serves it from, written straight into the stage like bin/.
+      - uses: actions/download-artifact@v6
+        with:
+          name: mobile-apk
+          path: ${{ env.STAGE }}/mobile
+
       - name: Assemble the resources tree
         run: node delivery/stage.mjs "$STAGE" "${{ needs.version.outputs.extension }}"
 
@@ -374,6 +392,15 @@ jobs:
       # build's extension version step reads it back.
       - name: Record the extension version
         run: printf '%s\n' "${{ needs.version.outputs.extension }}" > electron/dist/extension-version.txt
+
+      # Taken out of the packaged tree, so the Release's APK is the one installed copies serve and a
+      # build that dropped it fails here. Both builds bundle the one mobile-apk artifact.
+      - name: Take the bundled APK for the Release
+        run: |
+          apk=electron/dist/win-unpacked/resources/mobile/FastStudy-Companion.apk
+          [ -f "$apk" ] || { echo "::error::the packaged tree has no resources/mobile/FastStudy-Companion.apk"; exit 1; }
+          cp "$apk" electron/dist/
+          sha256sum electron/dist/FastStudy-Companion.apk
 
       # The smoke job rewrites app-update.yml to a loopback feed, so this is the only check that the
       # shipped copy points installed apps at this repo's Releases.
@@ -404,6 +431,7 @@ jobs:
             electron/dist/FastStudy-Setup.exe.blockmap
             electron/dist/latest.yml
             electron/dist/extension-version.txt
+            electron/dist/FastStudy-Companion.apk
           if-no-files-found: error
           # The public-repo maximum: publish.yml can release this commit until then, and a dispatch
           # of this workflow on it rebuilds one that expired.
@@ -421,7 +449,7 @@ jobs:
   # The macOS arm64 app: the same staged tree with darwin tools, ad-hoc signed — never notarized.
   # Independent of build-win.
   build-mac:
-    needs: version
+    needs: [version, mobile]
     runs-on: macos-15
     timeout-minutes: 90
     permissions:
@@ -603,6 +631,12 @@ jobs:
           path: ${{ env.STAGE }}/latex
           key: ${{ steps.latex-cache.outputs.cache-primary-key }}
 
+      # Where the desktop gateway serves it from, written straight into the stage like bin/.
+      - uses: actions/download-artifact@v6
+        with:
+          name: mobile-apk
+          path: ${{ env.STAGE }}/mobile
+
       - name: Assemble the resources tree
         run: |
           set -eu
@@ -638,6 +672,9 @@ jobs:
           done
           built=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist")
           [ "$built" = "$MIN" ] || { echo "::error::the built app's LSMinimumSystemVersion is $built, but ffmpeg was built for $MIN"; exit 1; }
+          apk="$APP/Contents/Resources/mobile/FastStudy-Companion.apk"
+          [ -f "$apk" ] || { echo "::error::the app has no Resources/mobile/FastStudy-Companion.apk"; exit 1; }
+          shasum -a 256 "$apk"
           for tool in bin/ffmpeg bin/pandoc bin/tectonic bin/yt-dlp services/faststudy-services; do
             [ -x "$APP/Contents/Resources/$tool" ] || { echo "::error::$tool lost its exec bit in the bundle"; ls -l "$APP/Contents/Resources/$(dirname "$tool")"; exit 1; }
           done

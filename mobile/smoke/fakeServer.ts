@@ -1,0 +1,290 @@
+// The fake gateway over real HTTPS, for the emulator smoke: the unit tests' route table and helpers
+// (src/services/fakeGateway.ts) behind a node server, with fixed data for every screen.
+import { execFileSync } from 'node:child_process'
+import { X509Certificate } from 'node:crypto'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { createServer, type Server } from 'node:https'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { Readable } from 'node:stream'
+import type { Course } from '@/types'
+import type { WireStatus } from '@/services/connection'
+import type { WireJob } from '@/services/downloads'
+import {
+  createFakeGateway,
+  failure,
+  HEARTBEAT_FRAME,
+  json,
+  type FakeRoute,
+} from '@/services/fakeGateway'
+import { AUTH_HEADER } from '@/services/gateway'
+
+export const TOKEN = 'smoke-token'
+// The app's dev version, so the updater finds nothing newer.
+const DESKTOP_VERSION = '0.0.0'
+const BEAT_MS = 5000
+
+export interface SmokeGateway {
+  port: number
+  fingerprint: string
+  // The pairing QR's text for `address`, as the desktop's Settings shows it.
+  qr(address: string): string
+  // False stops heartbeats on every open stream, so the phone sees a silent desktop.
+  beating: boolean
+  // True cuts every connection and drops each new one, as a sleeping desktop does.
+  down: boolean
+  // Every request served, `METHOD /path`.
+  served: string[]
+  reset(): void
+  close(): Promise<void>
+}
+
+const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString()
+
+const STATUS = (): WireStatus => ({
+  runner: { running: true, total: 3, done: 1 },
+  in_flight: [
+    {
+      course: 'אלגוריתמים',
+      lecture: 'הרצאה 4',
+      kind: 'lecture',
+      step: 'summarize',
+      started_at: minutesAgo(2),
+    },
+  ],
+  queue: [{}],
+})
+
+const JOBS = (): WireJob[] => [
+  {
+    id: 'job-1',
+    status: 'running',
+    dest: 'app',
+    course: 'מבני נתונים',
+    lecture: 'הרצאה 7',
+    startedAt: Date.now() - 45_000,
+    stalled: false,
+  },
+]
+
+const PDF_MTIME = 1_766_000_000
+
+function lecture(name: string, summary: boolean, pdf: boolean) {
+  return {
+    name,
+    files: {
+      'summary.md': { exists: summary, size: summary ? 2048 : null, mtime: null },
+      'summary.pdf': {
+        exists: pdf,
+        size: pdf ? SUMMARY_PDF.byteLength : null,
+        mtime: pdf ? PDF_MTIME : null,
+      },
+    },
+    materials: [],
+  }
+}
+
+// Three courses as a semester looks: summaries done, one waiting for its PDF, one not run yet.
+const TREE = (): Course[] =>
+  [
+    {
+      name: 'אלגוריתמים',
+      lectures_only: false,
+      lectures: [
+        lecture('הרצאה 1', true, true),
+        lecture('הרצאה 2', true, true),
+        lecture('הרצאה 3', true, true),
+        lecture('הרצאה 4', true, false),
+        lecture('הרצאה 5', false, false),
+      ],
+      recitations: [lecture('תרגול 1', true, true), lecture('תרגול 2', true, true)],
+    },
+    {
+      name: 'מבני נתונים',
+      lectures_only: true,
+      lectures: [lecture('הרצאה 6', true, true), lecture('הרצאה 7', false, false)],
+      recitations: [lecture('תרגול 3', true, true)],
+    },
+    {
+      name: 'אלגברה לינארית 1',
+      lectures_only: false,
+      lectures: [lecture('הרצאה 1', true, true), lecture('הרצאה 2', true, true)],
+      recitations: [],
+    },
+  ] as unknown as Course[]
+
+// A one-page PDF drawn with shapes and a standard font, so pdf.js needs no font data to show it.
+function buildPdf(): Uint8Array<ArrayBuffer> {
+  const content =
+    '0.24 0.42 0.85 rg 50 700 495 60 re f 0 0 0 rg BT /F1 28 Tf 70 720 Td (Lecture summary) Tj ET ' +
+    '0.85 0.9 1 rg 50 450 495 220 re f 0 0 0 rg BT /F1 14 Tf 70 640 Td (FastStudy smoke test) Tj ET'
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ]
+  let out = '%PDF-1.4\n'
+  const offsets = objects.map((body, i) => {
+    const at = out.length
+    out += `${i + 1} 0 obj\n${body}\nendobj\n`
+    return at
+  })
+  const xref = out.length
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+  for (const at of offsets) out += `${String(at).padStart(10, '0')} 00000 n \n`
+  out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+  return new TextEncoder().encode(out)
+}
+const SUMMARY_PDF = buildPdf()
+
+// A self-signed cert with no SAN, as the gateway makes on first pairing.
+function makeCert(): { key: Buffer; cert: Buffer } {
+  const dir = mkdtempSync(join(tmpdir(), 'smoke-cert-'))
+  const key = join(dir, 'key.pem')
+  const cert = join(dir, 'cert.pem')
+  execFileSync(
+    'openssl',
+    [
+      'req',
+      '-x509',
+      '-newkey',
+      'rsa:2048',
+      '-nodes',
+      '-days',
+      '2',
+      '-subj',
+      '/CN=FastStudy',
+      '-keyout',
+      key,
+      '-out',
+      cert,
+    ],
+    { stdio: 'ignore' },
+  )
+  return { key: readFileSync(key), cert: readFileSync(cert) }
+}
+
+export async function startSmokeGateway(): Promise<SmokeGateway> {
+  const { key, cert } = makeCert()
+  const encoder = new TextEncoder()
+
+  // A stream that beats while `beating`, as every gateway stream to a phone does.
+  const stream: FakeRoute = () => {
+    let timer: ReturnType<typeof setInterval>
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        const beat = () => {
+          if (gateway.beating) controller.enqueue(encoder.encode(HEARTBEAT_FRAME))
+        }
+        beat()
+        timer = setInterval(beat, BEAT_MS)
+      },
+      cancel() {
+        clearInterval(timer)
+      },
+    })
+    return new Response(body, { headers: { 'Content-Type': 'text/event-stream' } })
+  }
+
+  const authed =
+    (route: FakeRoute): FakeRoute =>
+    (request) =>
+      request.headers.get(AUTH_HEADER) === `Bearer ${TOKEN}`
+        ? route(request)
+        : failure(401, 'unauthorized')
+
+  const fake = createFakeGateway({
+    routes: {
+      'POST /pair': () => json({ deviceId: 'smoke-phone', token: TOKEN }),
+      'GET /gateway/hello': authed(() => json({ version: DESKTOP_VERSION, language: null })),
+      'GET /backend/status': authed(() => json(STATUS())),
+      'GET /database/events': authed(stream),
+      'GET /database/tree': authed(() => json(TREE())),
+      'GET /downloader/jobs': authed(() => json({ jobs: JOBS() })),
+      'GET /downloader/events': authed(stream),
+      // Every lecture's summary.pdf answers with the same small PDF.
+      ...Object.fromEntries(
+        TREE().flatMap((course) =>
+          [...course.lectures, ...course.recitations].map((l) => [
+            `GET /database/courses/${encodeURIComponent(course.name)}/lectures/${encodeURIComponent(l.name)}/files/summary.pdf`,
+            authed(
+              () =>
+                new Response(SUMMARY_PDF, {
+                  headers: { 'Content-Type': 'application/pdf' },
+                }),
+            ),
+          ]),
+        ),
+      ),
+    },
+  })
+
+  async function serve(req: IncomingMessage, res: ServerResponse) {
+    if (gateway.down) return req.socket.destroy()
+    const chunks: Buffer[] = []
+    for await (const chunk of req) chunks.push(chunk as Buffer)
+    const headers = new Headers()
+    for (const [name, value] of Object.entries(req.headers)) {
+      if (typeof value === 'string') headers.set(name, value)
+    }
+    const aborted = new AbortController()
+    res.on('close', () => aborted.abort())
+    const request = new Request(`https://${req.headers.host}${req.url}`, {
+      method: req.method,
+      headers,
+      body: chunks.length ? Buffer.concat(chunks) : undefined,
+      signal: aborted.signal,
+    })
+    gateway.served.push(`${request.method} ${new URL(request.url).pathname}`)
+    const response = await fake.fetch(request)
+    res.writeHead(response.status, Object.fromEntries(response.headers))
+    if (!response.body) return res.end()
+    const body = Readable.fromWeb(response.body as import('node:stream/web').ReadableStream)
+    res.on('close', () => body.destroy())
+    body.pipe(res)
+  }
+
+  const server: Server = createServer({ key, cert }, (req, res) => {
+    serve(req, res).catch(() => res.destroy())
+  })
+  const sockets = new Set<import('node:net').Socket>()
+  server.on('secureConnection', (socket) => {
+    if (gateway.down) return socket.destroy()
+    sockets.add(socket)
+    socket.on('close', () => sockets.delete(socket))
+  })
+  await new Promise<void>((resolve) => server.listen(0, '0.0.0.0', resolve))
+  const port = (server.address() as import('node:net').AddressInfo).port
+  const fingerprint = new X509Certificate(cert).fingerprint256
+
+  let down = false
+  const gateway: SmokeGateway = {
+    port,
+    fingerprint,
+    qr: (address) =>
+      JSON.stringify({ v: 1, code: 'smoke-code', port, fingerprint, addresses: [address] }),
+    beating: true,
+    get down() {
+      return down
+    },
+    set down(value) {
+      down = value
+      if (value) for (const socket of sockets) socket.destroy()
+    },
+    served: [],
+    reset() {
+      gateway.beating = true
+      gateway.down = false
+      gateway.served.length = 0
+    },
+    close: () =>
+      new Promise((resolve) => {
+        for (const socket of sockets) socket.destroy()
+        server.close(() => resolve())
+      }),
+  }
+  return gateway
+}

@@ -89,8 +89,9 @@ jobs:
           # The file name is fixed so releases/latest/download/FastStudy-Setup.exe stays a stable link.
           # extension-version.txt is what the next build bumps the packaged extension's version from.
           # The macOS names are fixed the same way: the dmg is the download, the zip and latest-mac.yml the updater's feed.
+          # FastStudy-Companion.apk is the phone's first install, the same bytes both installers bundle.
           files=(installer/FastStudy-Setup.exe installer/FastStudy-Setup.exe.blockmap installer/latest.yml installer/extension-version.txt
-            installer-mac/FastStudy-mac-arm64.dmg installer-mac/FastStudy-mac-arm64.zip installer-mac/latest-mac.yml)
+            installer/FastStudy-Companion.apk installer-mac/FastStudy-mac-arm64.dmg installer-mac/FastStudy-mac-arm64.zip installer-mac/latest-mac.yml)
           for file in "${files[@]}"; do
             [ -f "$file" ] || { echo "::error::build.yml run $run's ${file%%/*} artifact has no ${file#*/}"; ls -l installer installer-mac; exit 1; }
           done

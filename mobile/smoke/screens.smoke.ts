@@ -1,0 +1,182 @@
+// Each screen of the installed debug APK opens and shows its content, in Hebrew and in English,
+// against the fake gateway; a screenshot of each lands in SMOKE_SCREENS. Flows stay in unit tests.
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { join } from 'node:path'
+import {
+  adb,
+  APP_ID,
+  attach,
+  launch,
+  quietSystemDialogs,
+  recentLogcat,
+  resetApp,
+  screenshot,
+  shareFile,
+  shareText,
+  type Page,
+} from './device'
+import { startSmokeGateway, type SmokeGateway } from './fakeServer'
+
+// The emulator's alias for the host, where the fake listens.
+const HOST = '10.0.2.2'
+const SHOTS = process.env.SMOKE_SCREENS ?? join(process.cwd(), 'smoke-screens')
+
+let gateway: SmokeGateway
+beforeAll(async () => {
+  gateway = await startSmokeGateway()
+  await quietSystemDialogs()
+})
+afterAll(async () => {
+  await gateway?.close()
+})
+
+// The newer JavaScript pdf.js's modern build calls, as the WebView has them.
+const PDFJS_NEEDS = `JSON.stringify({
+  promiseTry: typeof Promise.try,
+  sumPrecise: typeof Math.sumPrecise,
+  fromBase64: typeof Uint8Array.fromBase64,
+  toHex: typeof Uint8Array.prototype.toHex,
+})`
+const count = (selector: string) => `document.querySelectorAll(${JSON.stringify(selector)}).length`
+const click = (selector: string) =>
+  `(document.querySelector(${JSON.stringify(selector)}).click(), true)`
+
+describe.sequential.each([
+  { locale: 'he', tag: 'he-IL' },
+  { locale: 'en', tag: 'en-US' },
+])('$locale', ({ locale, tag }) => {
+  let page: Page
+  // The screen lags the DOM by a frame or more, so a shot waits for two paints and a moment more.
+  const shot = async (name: string) => {
+    await page
+      ?.eval(
+        'new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 500))))',
+      )
+      .catch(() => {})
+    await screenshot(SHOTS, `${locale}-${name}`)
+  }
+
+  beforeAll(async () => {
+    gateway.reset()
+    await resetApp(tag)
+    await launch()
+    page = await attach()
+    await page.settle()
+  })
+  afterAll(() => page?.close())
+
+  // A failure reports what the page showed, its console and the device log, beside a screenshot.
+  beforeEach(({ task, onTestFailed }) => {
+    onTestFailed(async () => {
+      const name = task.name.replace(/\W+/g, '-')
+      await shot(`fail-${name}`).catch(() => {})
+      const seen = await page
+        ?.eval<string>(
+          `JSON.stringify({ url: location.href, lang: document.documentElement.lang, language: navigator.language, text: document.body?.innerText.slice(0, 600) })`,
+        )
+        .catch((err: unknown) => `page unreadable: ${String(err)}`)
+      const logcat = await recentLogcat().catch((err: unknown) => String(err))
+      console.log(
+        `--- ${locale} / ${task.name}\npage: ${seen}\nserved: ${gateway.served.slice(-12).join(', ')}\nconsole:\n${page?.log.slice(-40).join('\n')}\nlogcat:\n${logcat.split('\n').slice(-80).join('\n')}`,
+      )
+    })
+  })
+
+  it('opens on the Pair screen in the app language', async () => {
+    await page.waitFor(count('.screen--pair'))
+    console.log(
+      `${locale}: app locales ${await adb('shell', 'cmd', 'locale', 'get-app-locales', APP_ID)}, ` +
+        `navigator ${await page.eval('navigator.language')}, ${await page.eval('navigator.userAgent')}, ` +
+        `pdf.js needs: ${await page.eval(PDFJS_NEEDS)}`,
+    )
+    expect(await page.eval('document.documentElement.lang')).toBe(locale)
+    expect(await page.eval('document.documentElement.dir')).toBe(locale === 'he' ? 'rtl' : 'ltr')
+    await shot('1-pair')
+  })
+
+  it('pairs with a scanned code and shows Status', async () => {
+    // The camera is out of reach, so the scanner's answer is the pairing QR's text; one evaluation, so
+    // the stand-in and the tap land in the same page.
+    await page.eval(`(() => {
+      const cap = window.Capacitor
+      const native = cap.nativePromise.bind(cap)
+      cap.nativePromise = (plugin, method, options) =>
+        plugin === 'Companion' && method === 'scanQr'
+          ? Promise.resolve({ value: ${JSON.stringify(gateway.qr(HOST))} })
+          : native(plugin, method, options)
+      document.querySelector('.screen--pair .button--primary').click()
+      return true
+    })()`)
+    await page.waitFor(count('.topbar:not(.topbar--reconnecting)'))
+    // The run's in-flight lecture and the desktop's running download, with the run's progress.
+    await page.waitFor(`${count('.job')} >= 2 && ${count('.progress [role=progressbar]')} === 1`)
+    expect(gateway.served).toContain('POST /pair')
+    await shot('2-status')
+  })
+
+  it('lists the courses and their lectures', async () => {
+    await page.eval(click('.tabs__tab:nth-child(2)'))
+    await page.waitFor(`${count('details.course')} === 3`)
+    await shot('3a-courses')
+    await page.eval(
+      `(document.querySelectorAll('details.course').forEach((d) => (d.open = true)), true)`,
+    )
+    expect(await page.eval(count('.lecture'))).toBe(12)
+    await shot('3b-lectures')
+  })
+
+  it('opens a summary as its PDF', async ({ skip }) => {
+    // Phones keep the WebView current through Play; an emulator image's is fixed and can be too old.
+    const missing = Object.entries(JSON.parse(await page.eval<string>(PDFJS_NEEDS)))
+      .filter(([, type]) => type !== 'function')
+      .map(([name]) => name)
+    skip(missing.length > 0, `this WebView lacks what pdf.js calls: ${missing.join(', ')}`)
+    await page.eval(click('.lecture:not(:disabled)'))
+    try {
+      await page.waitFor(count('.pdf__page canvas'), 30_000)
+      await shot('4-summary')
+    } finally {
+      // Back to the tabs whatever happened, so the next screens start where they expect.
+      await page.eval('(history.back(), true)')
+      await page.waitFor(count('.tabs'))
+    }
+  })
+
+  it('opens the download form for a shared link', async () => {
+    await shareText('Lecture video https://youtu.be/dQw4w9WgXcQ')
+    await page.waitFor(
+      `document.querySelector('.share__link')?.textContent === 'https://youtu.be/dQw4w9WgXcQ'`,
+    )
+    // The course list arrives and one is preselected.
+    await page.waitFor(`document.querySelector('select.field__input')?.value`)
+    await shot('5-share-link')
+    await page.eval(`([...document.querySelectorAll('.screen > .button')].at(-1).click(), true)`)
+    await page.waitFor(count('.tabs'))
+  })
+
+  it('lists shared files for review before any upload', async () => {
+    await shareFile('/sdcard/Download/lecture-5.mp4', 'video/mp4')
+    await page.waitFor(
+      `${count('.file')} === 1 && document.querySelector('select.field__input')?.value`,
+    )
+    await shot('6-share-files')
+    await page.eval(`([...document.querySelectorAll('.screen > .button')].at(-1).click(), true)`)
+    await page.waitFor(count('.tabs'))
+  })
+
+  it('shows Reconnecting once the heartbeat stops', async () => {
+    await page.eval(click('.tabs__tab:nth-child(1)'))
+    gateway.beating = false
+    await page.waitFor(count('.topbar--reconnecting'), 60_000)
+    await shot('7-reconnecting')
+    // Beating again, the reopened stream's first event clears the banner.
+    gateway.beating = true
+    await page.waitFor(`${count('.topbar--reconnecting')} === 0`, 30_000)
+  })
+
+  it('shows the offline screen once the desktop drops off', async () => {
+    gateway.down = true
+    await page.waitFor(count('.screen--offline'), 30_000)
+    await shot('8-offline')
+  })
+})

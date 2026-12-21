@@ -1,0 +1,185 @@
+# Gateway client
+
+`src/services/gateway.ts` is the app's single boundary to the desktop. Routes and payloads are owned by
+`electron/gateway/`; this client knows only the transport. A route the app needs and the gateway lacks
+is a gateway change, not a client one.
+
+## Contract
+
+- `createGateway({ baseUrl, token, fetch?, install? })` returns `get<T>(path)`, `post<T>(path, body)`,
+  `blob(path, type)` (a 2xx body as bytes, sent with `Accept: <type>`),
+  `events(path, onEvent, signal, onOpen)` (`onOpen` runs once a 2xx head is in), `health()`
+  (`GET /gateway/hello`, resolves on 2xx with the body, `{}` if it is not a JSON object) and
+  `installApp()` (below).
+- Every request carries the per-device token as `Authorization: Bearer <token>` (`AUTH_HEADER`).
+- A 2xx body is parsed as JSON; an empty one (204) resolves `undefined`.
+- No retries and no caching: a caller decides what a failure means.
+
+## Errors
+
+Every failure throws a `GatewayError` with `code` and `params`, rendered by code; `message` is the body's
+`error` prose ([ERROR-CODES.md](../../docs/ERROR-CODES.md#the-wire)), for logs only:
+
+| Code                           | When                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| the body's `code`              | a non-2xx with an `{ error, code, params }` body, as the services send                     |
+| `gateway_unauthorized`         | any 401: the token is unknown or revoked                                                   |
+| `gateway_offline`              | the request or a stream failed in transit; `params.detail` holds why                       |
+| `gateway_bad_response`         | a non-2xx without a code, or a 2xx body that is not JSON; `params.status`                  |
+| `gateway_cert_changed`         | the transport rejected with `code: 'pin_mismatch'`: the cert is not the paired one         |
+| `gateway_local_network_denied` | the transport rejected with `code: 'local_network_denied'`: Android 17+ permission refused |
+
+An abort of `events`' signal, whatever its reason (`abort(reason)`, `AbortSignal.timeout()`), ends it
+quietly, never as `gateway_offline`.
+
+## Transport
+
+The app passes `createGateway` the `fetch` from `src/services/pinnedFetch.ts`, which runs every request
+natively through the `Companion` plugin (`android/…/CompanionPlugin.java`), never the WebView's `fetch`:
+
+- The gateway's cert is self-signed with no SAN, so the plugin trusts a server only when the SHA-256 of
+  its leaf cert equals the paired fingerprint, and skips the hostname check; anything else is rejected,
+  a mismatch with code `pin_mismatch`, any other failure with `offline`. Only `https` URLs.
+- A native request has no origin, so the gateway needs no CORS.
+- A request with `Accept: text/event-stream` opens a native stream: the plugin resolves on the head and
+  emits `streamData` (UTF-8 text) and one `streamEnd` per stream id; the `Response` body is fed from them
+  and the stream is closed natively when the signal aborts or the reader cancels. A non-2xx stream
+  resolves with its whole body instead.
+- Stream ids are `crypto.randomUUID()`. The plugin registers a stream before its io thread connects, so a
+  close that lands first still stops it, and a closed stream emits nothing more. Native streams outlive
+  a WebView reload, so each page calls `closeAllStreams` once before its first stream.
+- A request with `Accept: image/*` or `application/pdf` asks the plugin for a 2xx body as base64 (`binary: true`), decoded
+  back to bytes; any other body is UTF-8 text.
+- Timeouts: connect 5 s, read 15 s; a stream has no read timeout.
+
+## Events
+
+`EventSource` cannot send the auth header, so `events` reads the SSE stream from a `fetch` body and
+parses it itself (WHATWG framing, any line ending, events split across chunks). Each event reaches
+`onEvent` as `{ event, data, id }` with `data` raw; the payload format is the route's. It resolves when
+the stream ends or the signal aborts, and an unfinished trailing event is dropped. Capacitor's
+`CapacitorHttp` patch stays off: it cannot stream a body, and the pinned `fetch` streams natively.
+
+## Pairing
+
+The desktop shows a QR whose text is JSON `{v: 1, code, port, fingerprint, addresses}`: `code`
+base64url, `fingerprint` the cert's SHA-256 as colon-separated upper-case hex, `addresses` the
+desktop's LAN IPv4s. Extra fields are ignored; anything else is not a FastStudy code
+(`parsePairingQr` in `src/services/pairing.ts`). The phone scans it with Google's code scanner (Play services; no
+camera permission) and `POST /pair`s `{code, name}` to each `https://<address>:<port>` in order: the
+first that answers is kept; an address that fails in transit or serves another cert moves on, any
+other error stops there, and none answering is `gateway_offline`.
+
+The pairing `{port, addresses, fingerprint, token, deviceId}` is one JSON value under the key
+`pairing` in the plugin's secure storage: AES-256-GCM under an Android Keystore key, so a value whose
+key is gone (a restored backup) reads as unpaired.
+
+### Local-network permission
+
+Targeting Android 17 (API 37), the app declares `ACCESS_LOCAL_NETWORK` (nearby devices) and must hold it
+before a socket to a LAN address. Every pinned request, stream, upload and APK download first calls the
+plugin's `ensureLocalNetwork` (`src/services/localNetwork.ts`): below API 37 it grants at once, otherwise it
+prompts if needed; concurrent calls share one prompt. A refusal is `gateway_local_network_denied` (not offline):
+the Pair screen shows it with "Open app settings", and a connection ends on the Local network screen
+(Try again re-prompts, and returning to the app retries). Android stops prompting after repeated refusals, hence the settings link.
+
+## Connection
+
+`src/services/connection.ts` drives the screens. Connecting tries `GET /gateway/hello` at each saved
+address, the last one that answered first; then it subscribes to `/database/events` and fetches
+`/backend/status`, refetching on a `notify` whose topics include `runner`, are empty, or hold one it
+does not know. No polling: when the stream ends or breaks, one hello tells a revoked phone
+(`gateway_unauthorized`) or an unreachable desktop from a restarted database; while the hello answers,
+the app resubscribes (and refetches) after 1 s, 3 s and 10 s, a stream that stays open 60 s
+resetting the count, then shows the offline screen. A `/backend/status` failure other than offline,
+401 or a cert change (e.g. a 503) keeps the Status screen with an inline "status unavailable".
+
+Heartbeat: the gateway sends a named `heartbeat` event every 15 s on each stream (it needs a `data:`
+line, or SSE drops it). Once one has arrived, 30 s with no event turns the top bar from "Computer online" to
+"Reconnecting" and drops the stream; hellos and resubscribes then retry every 5 s, and the first event
+on a reopened stream turns it back. Not back within 1 minute is the offline screen. A desktop that
+never sent a heartbeat (a gateway before G3) is never timed out.
+
+While online, `connection.gateway()` serves the screens' other reads, and `onNotify` hands them each
+`notify`'s data; the Lectures screen refetches `/database/tree` on one that `touches` `tree`.
+
+A 401 anywhere forgets the pairing and asks for a new one. A cert mismatch at one address proves
+nothing: connecting moves on to the next, and asks for a new pairing (cert changed) only when none
+answered and one served another cert; mid-session a mismatch reruns that search. Any other failure
+shows the offline screen, left by Try again or by the app returning to the foreground.
+
+## Lectures and summaries
+
+`src/services/library.ts` turns `/database/tree` into courses by name, each with its lectures newest
+first (a descending natural sort of the names, which carry their number) and its recitations apart,
+or joined in for a lectures-only course. A lecture opens only once the tree lists its `summary.pdf`.
+The summary is that PDF, `GET …/files/summary.pdf` (`?kind=recitation` for a recitation; gateway
+route from #101), drawn by pdf.js (`src/screens/PdfView.tsx`, loaded with the first summary): only
+pages on or near the screen hold a canvas, and a two-finger pinch on the pages (the WebView's own
+zoom is off) widens them up to 3x and redraws them once the fingers lift.
+`src/services/pdfCache.ts` keeps one copy per lecture in the WebView's Cache Storage, keyed by the
+tree's `size` and `mtime` for the file, 100 at most, the least recently opened dropped first. Only
+opening a lecture compares its copy with the latest tree, so a PDF is fetched once per version and a
+newer one replaces it. The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
+
+## Updates
+
+`GET /gateway/hello` is `{version, language}`; `connection.hello()` holds the one that opened the
+session. On each connect `src/services/update.ts` compares the app's `versionName` (`Companion.appVersion`)
+with `version`; when the desktop's is newer (Android refuses a lower versionCode) and the app is not the dev `0.0.0`, `installApp()` fetches
+`GET /gateway/app.apk` (token required; 200 `application/vnd.android.package-archive`, or 404
+`gateway_app_unavailable` when the desktop bundles no APK, which stays silent). The plugin's
+`installApk` downloads it over the same pin and headers as `request` into `cache/updates/` (a short body
+fails; earlier files are cleared, and again at each launch) and opens Android's installer through the
+FileProvider. Without the "install unknown apps" grant it opens that setting instead and reports
+`permission_needed`, and the next connect or return to the foreground tries again. Each desktop version
+is tried once per launch; a banner shows while downloading, on failure and while the grant is missing.
+`createGateway`'s `install` option is the transport (`createPinnedInstaller`); without one,
+`installApp()` is `gateway_app_unavailable`.
+
+## Share to run
+
+The app is an Android share target for `text/plain` and for files (`SEND` and `SEND_MULTIPLE` of
+video, image, application and text types). `CompanionPlugin` keeps the last share (the launch
+intent's too, which BridgeActivity hands it; one reopened from recents is ignored), emits `shared`,
+and `takeShared` returns and clears it, so a share that lands before the page loads is not lost.
+Files reach the page only as `{id, name, size, type}`; `pickFiles` (Android's own picker, no storage
+permission) gives the same. `src/services/share.ts` turns a text into its first http(s) link. One
+form serves both: it picks a course from `/database/tree` (the last used one, kept in `localStorage`,
+preselected), a kind (Lecture or Recitation; none in a lectures-only course) and suggests the next
+name in the course's own numbering for that kind, editable. A link posts
+`/downloader/download-url` `{url, course, lecture, kind}`. Files are listed for review first (video,
+material, or not sent and why) and nothing is sent until Upload. A pending share waits through
+pairing and offline. The desktop's auto-run setting alone decides whether the pipeline then runs.
+
+## Uploads
+
+`src/services/upload.ts` takes one source, an `.mp4` video or an audio file of a type
+`lib/materials`' `sources.json` lists, and the materials its `materials.json` lists (both read at build
+time); a second source is skipped, where the desktop blocks the pick. It checks `…/video/check` (or `…/audio/check?ext=`)
+first, so a locked target refuses before any byte; then `POST …/materials?filename=` per material, then
+`PUT …/video` (or `PUT …/audio?ext=`, with that type's mime; materials first, so a run the source's
+arrival starts finds them), `POST /backend/…/video-arrived` (for either source; its failure ignored, as the
+desktop's own upload does) and `POST /database/notify` `{topics: ['tree']}` when materials went,
+since a material upload broadcasts nothing. Bodies never pass through the page: `gateway.upload`
+hands the file id to the pinned native transport (`createPinnedUpload`), which streams it from the
+content provider as a chunked body (a provider's size can be stale) and emits `uploadProgress {id, sent}` every
+256 KiB; aborting the signal cancels it natively. Uploads live in the app's memory for its run,
+listed on Status with progress and Cancel.
+
+## Downloads
+
+`src/services/downloads.ts` reads `/downloader/jobs` on opening `/downloader/events` and on each
+`job:change`; a stream that ends is reopened after 3 s while online. Status lists every lecture download
+still queued or running, plus those this phone started in this run of the app while the desktop
+lists them (a finished one for a minute, a failed or cancelled one until retried);
+the pipeline that follows shows in `/backend/status` as before.
+
+## The fake
+
+`src/services/fakeGateway.ts` is an in-memory `fetch` built from a `METHOD /path` route table, with
+`json`, `failure` and `sse` response helpers. It answers 401 to a wrong token, 404 to an unknown route,
+fails like an unreachable host while `offline` is set, and records every request. `HEARTBEAT_FRAME`
+is the gateway's heartbeat event, for streams in tests; `apk()` answers `GET /gateway/app.apk`, and
+`fakeInstaller(fake)` is an `install` transport over the route table that installs nothing. The shipped app never
+imports it.

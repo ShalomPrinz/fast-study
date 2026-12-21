@@ -1,0 +1,46 @@
+# Emulator smoke
+
+`npm run smoke` checks that each screen of the installed debug APK opens and shows its content, on an
+Android emulator, against a fake gateway, and saves a screenshot of each. It runs in the `smoke` job
+of `.github/workflows/mobile.yml` on every PR that touches `mobile/`; the screenshots are that run's
+`mobile-screens` artifact, named `<locale>-<n>-<screen>.png`.
+
+## Scope
+
+Each fact stays at the cheapest layer that proves it: what a module decides is a unit test, and the
+smoke proves only what needs the real app on a device: the native transport pinned to a real
+self-signed cert, the plugin's share intents, the WebView rendering the bundle and pdf.js, the locale.
+It never walks a flow past opening a screen.
+
+| Screen        | How it is reached                                        | It shows                              |
+| ------------- | -------------------------------------------------------- | ------------------------------------- |
+| Pair          | a fresh install (`pm clear`)                             | `.screen--pair`, the app's `lang`/`dir` |
+| Status        | the scanner's answer replaced by the pairing QR's text, then a real `POST /pair` | the in-flight run, its progress and a download |
+| Lectures      | the Lectures tab                                         | three courses, closed, then open with their lecture rows |
+| Summary       | the first lecture with a PDF                             | a page drawn by pdf.js; skipped, with the reason, when the WebView lacks what pdf.js calls |
+| Share a link  | `am start` `SEND` `text/plain`                           | the link and the course form          |
+| Share a file  | `am start` `SEND` of one `file://` video (am has no URI-list extra) | the file listed for review |
+| Reconnecting  | the fake stops its heartbeats, then resumes them         | `.topbar--reconnecting`, then none    |
+| Offline       | online again, the fake drops every connection            | `.screen--offline`                    |
+
+The run goes through all of them in Hebrew, then in English, each from a fresh install with its
+per-app language set by `cmd locale set-app-locales`.
+
+The API 36 image's WebView (Chrome 133) lacks `Math.sumPrecise` and `Uint8Array.fromBase64`, which
+pdf.js's modern build calls, so the summary check skips there; phones update their WebView through Play.
+
+Not covered: the real camera scan (Play services' scanner), the desktop's real gateway and network,
+an upload's bytes (a shared `file://` URI is never readable by the app), and the update install
+screen, which needs a person's tap.
+
+## How it works
+
+- `smoke/fakeServer.ts` serves `src/services/fakeGateway.ts`'s route table over HTTPS with an
+  openssl self-signed cert with no SAN, as the gateway's; the emulator reaches it at `10.0.2.2`. Its
+  streams send a heartbeat every 5 s while `beating`; `down` cuts every connection.
+- `smoke/device.ts` drives the emulator with adb and the WebView over the Chrome DevTools Protocol,
+  which only a debuggable build exposes, so the job builds its own debug APK. The scan is replaced in
+  the page by wrapping `window.Capacitor.nativePromise`; the app itself has no test hook.
+- `smoke/screens.smoke.ts` is a vitest file under `smoke/vitest.config.ts`, kept out of `npm test`.
+
+Locally it needs a booted emulator or device on adb with the debug APK installed.

@@ -65,6 +65,10 @@ The state root separates read-only installed resources from per-user writable st
 
 The desktop shell that spawns the four services and opens the window; it holds no product logic and never touches `DATA_ROOT`. Its one HTTP surface is the phone gateway (`electron/gateway/`): off until a phone is paired, it forwards an allow-list of routes to `database/`, `backend/` and `downloader/server`, and no service calls it, so the call graph stays acyclic. Read [`electron/CLAUDE.md`](electron/CLAUDE.md) before changing anything there — the names it spells are the launch contract above.
 
+## Mobile companion — `mobile/`
+
+An Android app (Capacitor + Vite + React) for a phone on the same Wi-Fi as a running FastStudy. It talks only to the desktop's gateway, takes nothing from `frontend/` but `import type` from `frontend/src/types.ts`, and keeps its own Lingui catalog. Read [`mobile/CLAUDE.md`](mobile/CLAUDE.md) before changing anything there.
+
 ## Sentry auto-fix — `sentry-relay/`
 
 A Cloudflare Worker that relays each new or regressed `faststudy` Sentry issue to `.github/workflows/sentry-autofix.yml`, which runs Claude Code on it and opens a draft PR. It is outside the app and the call graph, and no service agent owns it. Setup and trust model: [`sentry-relay/README.md`](sentry-relay/README.md).
@@ -124,6 +128,8 @@ A service agent reports in 300 words or fewer: files changed, docs updated and w
 `lib-dev` owns `lib/`, `electron-dev` owns `electron/` and `delivery-dev` owns `delivery/` plus `.github/workflows/{build,publish,smoke,smoke-suite-win,smoke-suite-mac}.yml`, all under the same one difference: none edits a consumer. `lib/`'s packages are live in all four services at once, the launcher spells the same launch contract from the other side, and `delivery/` builds and smoke-tests a tree whose every name a service or the launcher owns — so each reports the follow-up a service needs and that follow-up goes to that service's subagent.
 
 `site-dev` owns `site/` and `.github/workflows/pages.yml` under the same rule: the page describes what `electron/`, `delivery/` and the services own, so a claim or a name that needs changing there is reported, not edited.
+
+`mobile-dev` owns `mobile/` and `.github/workflows/mobile.yml`, which builds its APK; the gateway routes it calls are `electron-dev`'s and the release's `workflow_call` of that workflow is `delivery-dev`'s, so either change is reported, not edited.
 
 `harness-dev` owns `.claude/harness/`, the `app-harness` skill and `.github/workflows/e2e.yml` under the same rule: it develops the harness and its e2e suite, and a spec that fails on service behaviour is reported to that service's subagent, not patched around. Using the harness is not its job — every agent runs it through the `app-harness` skill to build and verify its own features and fixes.
 
@@ -202,6 +208,6 @@ Every service is linted, and new code must land lint-clean — `npm run lint` fr
 
 Both catch bugs, never style — undefined names, unused symbols and arguments (a load-bearing unused name takes a `_` prefix), plus ruff's bugbear — so they run in about a second. Reach for an inline `eslint-disable` / `noqa` only with a reason on the same line; if a rule is wrong repo-wide, change the config instead.
 
-Style is separate and automatic: `ruff format` + import sort for Python, prettier for JS/TS/CSS (`.prettierrc` keeps `frontend/` semicolon-free and `downloader/` semicolon'd, matching what each already was). Never hand-format — `.claude/hooks/format.sh` rewrites changed files at the end of every turn.
+Style is separate and automatic: `ruff format` + import sort for Python, prettier for JS/TS/CSS (`.prettierrc` keeps `frontend/` and `mobile/` semicolon-free and `downloader/` semicolon'd, matching what each already was). Never hand-format — `.claude/hooks/format.sh` rewrites changed files at the end of every turn.
 
-`.claude/hooks/lint.sh` runs both linters on changed files at the end of every turn and every subagent, and `.claude/hooks/typecheck.sh` typechecks `frontend/` the same way. A green hook means the code parses and typechecks — never that it works. `.claude/hooks/extract.sh` re-extracts the Lingui catalogs when `frontend-dev` finishes and blocks on a missing Hebrew translation. How the hooks work is in [`.claude/hooks/CLAUDE.md`](.claude/hooks/CLAUDE.md), and a hook never lands or changes behaviour without its tests in `.claude/hooks/tests/`.
+`.claude/hooks/lint.sh` runs both linters on changed files at the end of every turn and every subagent, and `.claude/hooks/typecheck.sh` typechecks `frontend/` and `mobile/` the same way. A green hook means the code parses and typechecks — never that it works. `.claude/hooks/extract.sh` re-extracts the Lingui catalogs when `frontend-dev` finishes and blocks on a missing Hebrew translation. How the hooks work is in [`.claude/hooks/CLAUDE.md`](.claude/hooks/CLAUDE.md), and a hook never lands or changes behaviour without its tests in `.claude/hooks/tests/`.
