@@ -72,7 +72,7 @@ msgstr "קורס"
 msgid "Courses unavailable right now"
 msgstr "הקורסים לא זמינים כרגע"
 
-#: src/screens/stepLabels.ts:11
+#: src/screens/stepLabels.ts:12
 msgid "Cropping the images…"
 msgstr "חיתוך התמונות מתבצע…"
 
@@ -116,9 +116,9 @@ msgstr "מורידים את עדכון האפליקציה מהמחשב…"
 msgid "Downloads"
 msgstr "הורדות"
 
-#: src/screens/stepLabels.ts:9
-#: src/screens/stepLabels.ts:15
+#: src/screens/stepLabels.ts:10
 #: src/screens/stepLabels.ts:16
+#: src/screens/stepLabels.ts:17
 msgid "Exporting PDF"
 msgstr "מייצא PDF"
 
@@ -143,11 +143,11 @@ msgstr "רכיב ההורדות של FastStudy לא עונה במחשב."
 msgid "FastStudy's downloader isn't running on the computer."
 msgstr "רכיב ההורדות של FastStudy לא פועל במחשב."
 
-#: src/screens/stepLabels.ts:14
+#: src/screens/stepLabels.ts:15
 msgid "Full Solution"
 msgstr "פתרון מלא"
 
-#: src/screens/stepLabels.ts:13
+#: src/screens/stepLabels.ts:14
 msgid "Intuition Guide"
 msgstr "מדריך לאינטואיציה"
 
@@ -188,7 +188,7 @@ msgstr "הסיכום נטען…"
 msgid "Material"
 msgstr "חומר"
 
-#: src/screens/stepLabels.ts:12
+#: src/screens/stepLabels.ts:13
 msgid "Merging PDFs"
 msgstr "ממזג קובצי PDF"
 
@@ -283,6 +283,10 @@ msgstr "מתחברים…"
 msgid "Pick a course"
 msgstr "צריך לבחור קורס"
 
+#: src/screens/stepLabels.ts:7
+msgid "Preparing audio"
+msgstr "מכין שמע"
+
 #: src/screens/StatusScreen.tsx:190
 msgid "Queued: {queued}"
 msgstr "בתור: {queued}"
@@ -330,7 +334,7 @@ msgstr "מצב"
 msgid "Status unavailable right now"
 msgstr "מצב העיבוד לא זמין כרגע"
 
-#: src/screens/stepLabels.ts:8
+#: src/screens/stepLabels.ts:9
 msgid "Summarizing"
 msgstr "מסכם"
 
@@ -422,7 +426,7 @@ msgstr "אי אפשר להציג את הסיכום בטלפון הזה. פתח �
 msgid "This phone was removed on the computer. Pair it again."
 msgstr "הגישה של הטלפון הזה בוטלה במחשב. חבר אותו מחדש."
 
-#: src/screens/stepLabels.ts:7
+#: src/screens/stepLabels.ts:8
 msgid "Transcribing"
 msgstr "מתמלל"
 
@@ -471,7 +475,7 @@ msgstr "מעלה"
 msgid "Uploading {percent}%"
 msgstr "מעלה {percent}%"
 
-#: src/screens/stepLabels.ts:10
+#: src/screens/stepLabels.ts:11
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 

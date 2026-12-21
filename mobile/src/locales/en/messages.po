@@ -72,7 +72,7 @@ msgstr "Course"
 msgid "Courses unavailable right now"
 msgstr "Courses unavailable right now"
 
-#: src/screens/stepLabels.ts:11
+#: src/screens/stepLabels.ts:12
 msgid "Cropping the images…"
 msgstr "Cropping the images…"
 
@@ -116,9 +116,9 @@ msgstr "Downloading the app update from your computer…"
 msgid "Downloads"
 msgstr "Downloads"
 
-#: src/screens/stepLabels.ts:9
-#: src/screens/stepLabels.ts:15
+#: src/screens/stepLabels.ts:10
 #: src/screens/stepLabels.ts:16
+#: src/screens/stepLabels.ts:17
 msgid "Exporting PDF"
 msgstr "Exporting PDF"
 
@@ -143,11 +143,11 @@ msgstr "FastStudy's downloader isn't answering on the computer."
 msgid "FastStudy's downloader isn't running on the computer."
 msgstr "FastStudy's downloader isn't running on the computer."
 
-#: src/screens/stepLabels.ts:14
+#: src/screens/stepLabels.ts:15
 msgid "Full Solution"
 msgstr "Full Solution"
 
-#: src/screens/stepLabels.ts:13
+#: src/screens/stepLabels.ts:14
 msgid "Intuition Guide"
 msgstr "Intuition Guide"
 
@@ -188,7 +188,7 @@ msgstr "Loading the summary…"
 msgid "Material"
 msgstr "Material"
 
-#: src/screens/stepLabels.ts:12
+#: src/screens/stepLabels.ts:13
 msgid "Merging PDFs"
 msgstr "Merging PDFs"
 
@@ -283,6 +283,10 @@ msgstr "Pairing…"
 msgid "Pick a course"
 msgstr "Pick a course"
 
+#: src/screens/stepLabels.ts:7
+msgid "Preparing audio"
+msgstr "Preparing audio"
+
 #: src/screens/StatusScreen.tsx:190
 msgid "Queued: {queued}"
 msgstr "Queued: {queued}"
@@ -330,7 +334,7 @@ msgstr "Status"
 msgid "Status unavailable right now"
 msgstr "Status unavailable right now"
 
-#: src/screens/stepLabels.ts:8
+#: src/screens/stepLabels.ts:9
 msgid "Summarizing"
 msgstr "Summarizing"
 
@@ -422,7 +426,7 @@ msgstr "This phone can't show the summary here. Open it in another app."
 msgid "This phone was removed on the computer. Pair it again."
 msgstr "This phone was removed on the computer. Pair it again."
 
-#: src/screens/stepLabels.ts:7
+#: src/screens/stepLabels.ts:8
 msgid "Transcribing"
 msgstr "Transcribing"
 
@@ -471,7 +475,7 @@ msgstr "Uploading"
 msgid "Uploading {percent}%"
 msgstr "Uploading {percent}%"
 
-#: src/screens/stepLabels.ts:10
+#: src/screens/stepLabels.ts:11
 msgid "Uploading to Drive"
 msgstr "Uploading to Drive"
 

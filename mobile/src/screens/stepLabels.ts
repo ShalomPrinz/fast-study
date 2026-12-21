@@ -4,6 +4,7 @@ import type { MessageDescriptor } from '@lingui/core'
 // What an in-flight step reads as; descriptors, since this table exists before a locale does.
 const LABELS: Record<string, MessageDescriptor> = {
   audio: msg`Extracting audio`,
+  prepare: msg`Preparing audio`,
   transcribe: msg`Transcribing`,
   summarize: msg`Summarizing`,
   pdf: msg`Exporting PDF`,
