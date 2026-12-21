@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { RepairReason } from '@/services/connection'
-import { GATEWAY_OFFLINE, GatewayError } from '@/services/gateway'
+import { GATEWAY_LOCAL_NETWORK_DENIED, GATEWAY_OFFLINE, GatewayError } from '@/services/gateway'
 import { Companion, SCAN_CANCELLED } from '@/services/native'
 import { pair, parsePairingQr, type Pairing } from '@/services/pairing'
 import { createPinnedFetch } from '@/services/pinnedFetch'
@@ -54,6 +54,8 @@ export default function PairScreen({ notice, onPaired }: Props) {
         return t`This pairing code expired or was already used. Open a new pairing code on the computer.`
       case 'gateway_pairing_code_invalid':
         return t`The pairing code was not accepted. Open a new pairing code on the computer and scan it again.`
+      case GATEWAY_LOCAL_NETWORK_DENIED:
+        return t`FastStudy needs nearby devices (local network) access to reach your computer. Allow it, or turn it on in the app settings.`
       case GATEWAY_OFFLINE:
         return t`We couldn't reach the computer. Make sure the phone and the computer are on the same Wi-Fi and FastStudy is open.`
       default:
@@ -91,6 +93,11 @@ export default function PairScreen({ notice, onPaired }: Props) {
         <p className="notice notice--danger" role="alert">
           {errorText(error)}
         </p>
+      )}
+      {error === GATEWAY_LOCAL_NETWORK_DENIED && (
+        <button type="button" className="button" onClick={() => void Companion.openAppSettings()}>
+          <Trans>Open app settings</Trans>
+        </button>
       )}
     </section>
   )

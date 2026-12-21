@@ -17,9 +17,12 @@ export const GATEWAY_OFFLINE = 'gateway_offline'
 export const GATEWAY_UNAUTHORIZED = 'gateway_unauthorized'
 export const GATEWAY_BAD_RESPONSE = 'gateway_bad_response'
 export const GATEWAY_CERT_CHANGED = 'gateway_cert_changed'
+export const GATEWAY_LOCAL_NETWORK_DENIED = 'gateway_local_network_denied'
 
 // The `code` a pinned transport puts on its rejection when the server's cert is not the paired one.
 export const PIN_MISMATCH = 'pin_mismatch'
+// The same for a refused local-network permission (Android 17+).
+export const LOCAL_NETWORK_DENIED = 'local_network_denied'
 
 export class GatewayError extends Error {
   readonly code: string
@@ -196,6 +199,9 @@ function sseParser(onEvent: (event: GatewayEvent) => void) {
 function transportFailure(err: unknown): GatewayError {
   if ((err as { code?: unknown } | null)?.code === PIN_MISMATCH) {
     return new GatewayError('Gateway certificate is not the paired one', GATEWAY_CERT_CHANGED)
+  }
+  if ((err as { code?: unknown } | null)?.code === LOCAL_NETWORK_DENIED) {
+    return new GatewayError('Local network permission refused', GATEWAY_LOCAL_NETWORK_DENIED)
   }
   return new GatewayError('Gateway unreachable', GATEWAY_OFFLINE, { detail: String(err) })
 }

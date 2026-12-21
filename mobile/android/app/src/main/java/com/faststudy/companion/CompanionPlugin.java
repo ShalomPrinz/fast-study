@@ -23,9 +23,12 @@ import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
@@ -68,7 +71,10 @@ import org.json.JSONObject;
 // The app's native side: the QR scanner, Keystore-backed storage, HTTPS pinned to the desktop's cert,
 // what is shared into the app (a text, or files the page uploads by id), installing the desktop's APK,
 // and opening a summary PDF in another app.
-@CapacitorPlugin(name = "Companion")
+@CapacitorPlugin(
+    name = "Companion",
+    permissions = { @Permission(alias = "localNetwork", strings = { "android.permission.ACCESS_LOCAL_NETWORK" }) }
+)
 public class CompanionPlugin extends Plugin {
 
     private static final String KEY_ALIAS = "faststudy_pairing";
@@ -131,6 +137,37 @@ public class CompanionPlugin extends Plugin {
             })
             .addOnCanceledListener(() -> call.reject("Scan cancelled", "cancelled"))
             .addOnFailureListener(e -> call.reject(String.valueOf(e.getMessage()), "scan_failed"));
+    }
+
+    // Android 17 (API 37) blocks sockets to LAN addresses until the nearby-devices permission
+    // ACCESS_LOCAL_NETWORK is granted; below it nothing is asked. The prompt shows only for an app targeting 37.
+    @PluginMethod
+    public void ensureLocalNetwork(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 37 || getPermissionState("localNetwork") == PermissionState.GRANTED) {
+            resolveLocalNetwork(call, true);
+        } else {
+            requestPermissionForAlias("localNetwork", call, "localNetworkResult");
+        }
+    }
+
+    @PermissionCallback
+    private void localNetworkResult(PluginCall call) {
+        resolveLocalNetwork(call, getPermissionState("localNetwork") == PermissionState.GRANTED);
+    }
+
+    private void resolveLocalNetwork(PluginCall call, boolean granted) {
+        JSObject ret = new JSObject();
+        ret.put("granted", granted);
+        call.resolve(ret);
+    }
+
+    // Where the user re-enables a permission Android will no longer ask for.
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(intent);
+        call.resolve();
     }
 
     // Secure storage: AES-256-GCM under a Keystore key; prefs hold base64(iv):base64(ciphertext).

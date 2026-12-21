@@ -20,13 +20,14 @@ is a gateway change, not a client one.
 Every failure throws a `GatewayError` with `code` and `params`, rendered by code; `message` is the body's
 `error` prose ([ERROR-CODES.md](../../docs/ERROR-CODES.md#the-wire)), for logs only:
 
-| Code                   | When                                                                               |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| the body's `code`      | a non-2xx with an `{ error, code, params }` body, as the services send             |
-| `gateway_unauthorized` | any 401: the token is unknown or revoked                                           |
-| `gateway_offline`      | the request or a stream failed in transit; `params.detail` holds why               |
-| `gateway_bad_response` | a non-2xx without a code, or a 2xx body that is not JSON; `params.status`          |
-| `gateway_cert_changed` | the transport rejected with `code: 'pin_mismatch'`: the cert is not the paired one |
+| Code                           | When                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| the body's `code`              | a non-2xx with an `{ error, code, params }` body, as the services send                     |
+| `gateway_unauthorized`         | any 401: the token is unknown or revoked                                                   |
+| `gateway_offline`              | the request or a stream failed in transit; `params.detail` holds why                       |
+| `gateway_bad_response`         | a non-2xx without a code, or a 2xx body that is not JSON; `params.status`                  |
+| `gateway_cert_changed`         | the transport rejected with `code: 'pin_mismatch'`: the cert is not the paired one         |
+| `gateway_local_network_denied` | the transport rejected with `code: 'local_network_denied'`: Android 17+ permission refused |
 
 An abort of `events`' signal, whatever its reason (`abort(reason)`, `AbortSignal.timeout()`), ends it
 quietly, never as `gateway_offline`.
@@ -72,6 +73,15 @@ other error stops there, and none answering is `gateway_offline`.
 The pairing `{port, addresses, fingerprint, token, deviceId}` is one JSON value under the key
 `pairing` in the plugin's secure storage: AES-256-GCM under an Android Keystore key, so a value whose
 key is gone (a restored backup) reads as unpaired.
+
+### Local-network permission
+
+Targeting Android 17 (API 37), the app declares `ACCESS_LOCAL_NETWORK` (nearby devices) and must hold it
+before a socket to a LAN address. Every pinned request, stream, upload and APK download first calls the
+plugin's `ensureLocalNetwork` (`src/services/localNetwork.ts`): below API 37 it grants at once, otherwise it
+prompts if needed; concurrent calls share one prompt. A refusal is `gateway_local_network_denied` (not offline):
+the Pair screen shows it with "Open app settings", and a connection ends on the Local network screen
+(Try again re-prompts, and returning to the app retries). Android stops prompting after repeated refusals, hence the settings link.
 
 ## Connection
 
@@ -126,6 +136,7 @@ FileProvider. Without the "install unknown apps" grant it opens that setting ins
 is tried once per launch; a banner shows while downloading, on failure and while the grant is missing.
 `createGateway`'s `install` option is the transport (`createPinnedInstaller`); without one,
 `installApp()` is `gateway_app_unavailable`.
+
 ## Share to run
 
 The app is an Android share target for `text/plain` and for files (`SEND` and `SEND_MULTIPLE` of

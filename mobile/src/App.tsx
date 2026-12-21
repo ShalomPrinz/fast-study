@@ -19,6 +19,7 @@ import {
 import { onShared, pickFiles, type Share } from '@/services/share'
 import { createUploads, useUploads, type Uploads } from '@/services/upload'
 import LecturesScreen from '@/screens/LecturesScreen'
+import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
 import ShareScreen from '@/screens/ShareScreen'
@@ -86,6 +87,9 @@ export default function App() {
           onRetry={() => void connection.connect()}
           onPairAgain={() => connection.pairAgain()}
         />
+      )}
+      {state.kind === 'local_network_denied' && (
+        <LocalNetworkScreen onRetry={() => void connection.connect()} />
       )}
       {state.kind === 'online' && (
         <Online

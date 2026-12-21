@@ -1,6 +1,7 @@
 import type { PluginListenerHandle } from '@capacitor/core'
 import type { Installer } from './gateway'
 import type { UploadTransport } from './gateway'
+import { ensureLocalNetwork } from './localNetwork'
 import { Companion, type NativeResponse } from './native'
 
 // A `fetch` over the native plugin, trusting only the cert whose SHA-256 is `pin`. A transport
@@ -42,6 +43,7 @@ export function createPinnedFetch(pin: string): typeof fetch {
   return async (input, init) => {
     const request = new Request(input, init)
     request.signal.throwIfAborted()
+    await ensureLocalNetwork()
     const headers = Object.fromEntries(request.headers)
     if (request.headers.get('Accept')?.includes('text/event-stream')) {
       return stream(request, headers, pin)
@@ -74,6 +76,7 @@ export function createPinnedFetch(pin: string): typeof fetch {
 export function createPinnedInstaller(pin: string): Installer {
   return async (url, headers) => {
     try {
+      await ensureLocalNetwork()
       return await Companion.installApk({ url, headers, pin })
     } catch (err) {
       throw transportError(err)
@@ -161,6 +164,7 @@ export function createPinnedUpload(pin: string): UploadTransport {
     const onAbort = () => void Companion.cancelUpload({ id }).catch(() => {})
     signal?.addEventListener('abort', onAbort)
     try {
+      await ensureLocalNetwork()
       await handle
       const res = await Companion.upload({
         id,

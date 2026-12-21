@@ -64,6 +64,11 @@ export interface CompanionPlugin {
   closeStream(options: { id: string }): Promise<void>
   // Closes every open stream, a reloaded page's leftovers included.
   closeAllStreams(): Promise<void>
+  // Android 17+: asks for the local-network permission when not yet granted; resolves `granted` at once
+  // on older Android.
+  ensureLocalNetwork(): Promise<{ granted: boolean }>
+  // Android's settings page for this app.
+  openAppSettings(): Promise<void>
   deviceName(): Promise<{ name: string }>
   // The installed app's versionName, e.g. `1.4.2`; a dev build is `0.0.0`.
   appVersion(): Promise<{ version: string }>

@@ -23,6 +23,7 @@ const plugin = vi.hoisted(() => ({
 
 vi.mock('./native', () => ({
   Companion: {
+    ensureLocalNetwork: async () => ({ granted: true }),
     request: plugin.request,
     openStream: plugin.openStream,
     closeStream: plugin.closeStream,

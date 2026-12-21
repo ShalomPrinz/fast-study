@@ -15,15 +15,19 @@ msgstr "{done} of {total} done"
 msgid "A file of this lecture is open on the computer. Close it and send again."
 msgstr "A file of this lecture is open on the computer. Close it and send again."
 
-#: src/screens/ShareScreen.tsx:219
+#: src/screens/ShareScreen.tsx:221
 msgid "Add a course in FastStudy on your computer first."
 msgstr "Add a course in FastStudy on your computer first."
+
+#: src/screens/LocalNetworkScreen.tsx:8
+msgid "Allow access to nearby devices"
+msgstr "Allow access to nearby devices"
 
 #: src/screens/UpdateNotice.tsx:50
 msgid "Allow FastStudy to install apps, then come back to update it."
 msgstr "Allow FastStudy to install apps, then come back to update it."
 
-#: src/screens/ShareScreen.tsx:40
+#: src/screens/ShareScreen.tsx:41
 msgid "Audio"
 msgstr "Audio"
 
@@ -31,7 +35,7 @@ msgstr "Audio"
 msgid "Back"
 msgstr "Back"
 
-#: src/screens/ShareScreen.tsx:326
+#: src/screens/ShareScreen.tsx:328
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
 msgstr "Cancel"
@@ -40,7 +44,7 @@ msgstr "Cancel"
 msgid "Cancel upload"
 msgstr "Cancel upload"
 
-#: src/screens/ShareScreen.tsx:175
+#: src/screens/ShareScreen.tsx:177
 msgid "Close"
 msgstr "Close"
 
@@ -48,7 +52,7 @@ msgstr "Close"
 msgid "Computer online"
 msgstr "Computer online"
 
-#: src/App.tsx:81
+#: src/App.tsx:82
 msgid "Connecting to your computer…"
 msgstr "Connecting to your computer…"
 
@@ -60,11 +64,11 @@ msgstr "Couldn't open the PDF in another app"
 msgid "Couldn't update the app. Open it again to retry."
 msgstr "Couldn't update the app. Open it again to retry."
 
-#: src/screens/ShareScreen.tsx:226
+#: src/screens/ShareScreen.tsx:228
 msgid "Course"
 msgstr "Course"
 
-#: src/screens/ShareScreen.tsx:210
+#: src/screens/ShareScreen.tsx:212
 msgid "Courses unavailable right now"
 msgstr "Courses unavailable right now"
 
@@ -76,11 +80,11 @@ msgstr "Cropping the images…"
 msgid "Did the computer's network change?"
 msgstr "Did the computer's network change?"
 
-#: src/screens/ShareScreen.tsx:314
+#: src/screens/ShareScreen.tsx:316
 msgid "Download"
 msgstr "Download"
 
-#: src/screens/ShareScreen.tsx:157
+#: src/screens/ShareScreen.tsx:159
 msgid "Download a lecture"
 msgstr "Download a lecture"
 
@@ -126,6 +130,11 @@ msgstr "Extracting audio"
 msgid "FastStudy doesn't take one of these file types."
 msgstr "FastStudy doesn't take one of these file types."
 
+#: src/screens/LocalNetworkScreen.tsx:11
+#: src/screens/PairScreen.tsx:58
+msgid "FastStudy needs nearby devices (local network) access to reach your computer. Allow it, or turn it on in the app settings."
+msgstr "FastStudy needs nearby devices (local network) access to reach your computer. Allow it, or turn it on in the app settings."
+
 #: src/screens/shareForm.ts:15
 msgid "FastStudy's downloader isn't answering on the computer."
 msgstr "FastStudy's downloader isn't answering on the computer."
@@ -142,20 +151,20 @@ msgstr "Full Solution"
 msgid "Intuition Guide"
 msgstr "Intuition Guide"
 
-#: src/screens/ShareScreen.tsx:241
+#: src/screens/ShareScreen.tsx:243
 msgid "Kind"
 msgstr "Kind"
 
-#: src/screens/ShareScreen.tsx:248
+#: src/screens/ShareScreen.tsx:250
 msgid "Lecture"
 msgstr "Lecture"
 
-#: src/screens/ShareScreen.tsx:114
+#: src/screens/ShareScreen.tsx:116
 msgctxt "directory name"
 msgid "Lecture"
 msgstr "Lecture"
 
-#: src/App.tsx:216
+#: src/App.tsx:220
 msgid "Lectures"
 msgstr "Lectures"
 
@@ -163,7 +172,7 @@ msgstr "Lectures"
 msgid "Lectures unavailable right now"
 msgstr "Lectures unavailable right now"
 
-#: src/screens/ShareScreen.tsx:204
+#: src/screens/ShareScreen.tsx:206
 msgid "Loading courses…"
 msgstr "Loading courses…"
 
@@ -175,7 +184,7 @@ msgstr "Loading lectures…"
 msgid "Loading the summary…"
 msgstr "Loading the summary…"
 
-#: src/screens/ShareScreen.tsx:50
+#: src/screens/ShareScreen.tsx:52
 msgid "Material"
 msgstr "Material"
 
@@ -183,11 +192,11 @@ msgstr "Material"
 msgid "Merging PDFs"
 msgstr "Merging PDFs"
 
-#: src/screens/ShareScreen.tsx:262
+#: src/screens/ShareScreen.tsx:264
 msgid "Name"
 msgstr "Name"
 
-#: src/screens/ShareScreen.tsx:188
+#: src/screens/ShareScreen.tsx:190
 msgid "Name the lecture"
 msgstr "Name the lecture"
 
@@ -216,21 +225,26 @@ msgstr "No PDF yet"
 msgid "No summary yet"
 msgstr "No summary yet"
 
-#: src/screens/ShareScreen.tsx:165
+#: src/screens/ShareScreen.tsx:167
 msgid "None of these files can be sent. Send an .mp4 video, an audio file or lecture materials."
 msgstr "None of these files can be sent. Send an .mp4 video, an audio file or lecture materials."
 
-#: src/screens/ShareScreen.tsx:64
+#: src/screens/ShareScreen.tsx:66
 msgid "Not sent: FastStudy doesn't take this type"
 msgstr "Not sent: FastStudy doesn't take this type"
 
-#: src/screens/ShareScreen.tsx:62
+#: src/screens/ShareScreen.tsx:64
 msgid "Not sent: one video or audio file per lecture"
 msgstr "Not sent: one video or audio file per lecture"
 
-#: src/screens/PairScreen.tsx:77
+#: src/screens/PairScreen.tsx:79
 msgid "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
 msgstr "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
+
+#: src/screens/LocalNetworkScreen.tsx:20
+#: src/screens/PairScreen.tsx:99
+msgid "Open app settings"
+msgstr "Open app settings"
 
 #: src/screens/OfflineScreen.tsx:12
 msgid "Open FastStudy on your computer"
@@ -249,23 +263,23 @@ msgstr "Open the PDF in Drive"
 msgid "Pair again"
 msgstr "Pair again"
 
-#: src/screens/PairScreen.tsx:74
+#: src/screens/PairScreen.tsx:76
 msgid "Pair this phone"
 msgstr "Pair this phone"
 
-#: src/screens/PairScreen.tsx:60
+#: src/screens/PairScreen.tsx:62
 msgid "Pairing failed. Try again."
 msgstr "Pairing failed. Try again."
 
-#: src/screens/PairScreen.tsx:86
+#: src/screens/PairScreen.tsx:88
 msgid "Pairing is in progress"
 msgstr "Pairing is in progress"
 
-#: src/screens/PairScreen.tsx:88
+#: src/screens/PairScreen.tsx:90
 msgid "Pairing…"
 msgstr "Pairing…"
 
-#: src/screens/ShareScreen.tsx:186
+#: src/screens/ShareScreen.tsx:188
 msgid "Pick a course"
 msgstr "Pick a course"
 
@@ -273,11 +287,11 @@ msgstr "Pick a course"
 msgid "Queued: {queued}"
 msgstr "Queued: {queued}"
 
-#: src/screens/ShareScreen.tsx:256
+#: src/screens/ShareScreen.tsx:258
 msgid "Recitation"
 msgstr "Recitation"
 
-#: src/screens/ShareScreen.tsx:113
+#: src/screens/ShareScreen.tsx:115
 msgctxt "directory name"
 msgid "Recitation"
 msgstr "Recitation"
@@ -294,21 +308,21 @@ msgstr "Reconnecting to your computer…"
 msgid "Run progress"
 msgstr "Run progress"
 
-#: src/screens/PairScreen.tsx:88
+#: src/screens/PairScreen.tsx:90
 msgid "Scan pairing code"
 msgstr "Scan pairing code"
 
-#: src/screens/ShareScreen.tsx:157
+#: src/screens/ShareScreen.tsx:159
 #: src/screens/StatusScreen.tsx:214
 msgid "Send files to the computer"
 msgstr "Send files to the computer"
 
-#: src/screens/ShareScreen.tsx:184
-#: src/screens/ShareScreen.tsx:324
+#: src/screens/ShareScreen.tsx:186
+#: src/screens/ShareScreen.tsx:326
 msgid "Starting the download…"
 msgstr "Starting the download…"
 
-#: src/App.tsx:208
+#: src/App.tsx:212
 msgid "Status"
 msgstr "Status"
 
@@ -324,7 +338,7 @@ msgstr "Summarizing"
 msgid "Summary unavailable right now"
 msgstr "Summary unavailable right now"
 
-#: src/screens/ShareScreen.tsx:286
+#: src/screens/ShareScreen.tsx:288
 msgid "The computer downloads it, then runs it if automatic runs are on in its settings."
 msgstr "The computer downloads it, then runs it if automatic runs are on in its settings."
 
@@ -336,15 +350,15 @@ msgstr "The computer is busy with Moodle right now. Try again in a moment."
 msgid "The computer stopped answering."
 msgstr "The computer stopped answering."
 
-#: src/screens/ShareScreen.tsx:290
+#: src/screens/ShareScreen.tsx:292
 msgid "The computer stores the audio, then runs it if automatic runs are on in its settings."
 msgstr "The computer stores the audio, then runs it if automatic runs are on in its settings."
 
-#: src/screens/ShareScreen.tsx:295
+#: src/screens/ShareScreen.tsx:297
 msgid "The computer stores the video, then runs it if automatic runs are on in its settings."
 msgstr "The computer stores the video, then runs it if automatic runs are on in its settings."
 
-#: src/screens/PairScreen.tsx:70
+#: src/screens/PairScreen.tsx:72
 msgid "The computer's security key changed. Pair again."
 msgstr "The computer's security key changed. Pair again."
 
@@ -388,11 +402,11 @@ msgstr "This name can't be used. Try another."
 msgid "This name is reserved on the computer. Send it under another name."
 msgstr "This name is reserved on the computer. Send it under another name."
 
-#: src/screens/ShareScreen.tsx:275
+#: src/screens/ShareScreen.tsx:277
 msgid "This one already exists. Its video or audio will be replaced."
 msgstr "This one already exists. Its video or audio will be replaced."
 
-#: src/screens/ShareScreen.tsx:280
+#: src/screens/ShareScreen.tsx:282
 msgid "This one already exists. The files are added to it."
 msgstr "This one already exists. The files are added to it."
 
@@ -400,7 +414,7 @@ msgstr "This one already exists. The files are added to it."
 msgid "This pairing code expired or was already used. Open a new pairing code on the computer."
 msgstr "This pairing code expired or was already used. Open a new pairing code on the computer."
 
-#: src/screens/PairScreen.tsx:69
+#: src/screens/PairScreen.tsx:71
 msgid "This phone was removed on the computer. Pair it again."
 msgstr "This phone was removed on the computer. Pair it again."
 
@@ -409,8 +423,9 @@ msgid "Transcribing"
 msgstr "Transcribing"
 
 #: src/screens/LecturesScreen.tsx:167
+#: src/screens/LocalNetworkScreen.tsx:17
 #: src/screens/OfflineScreen.tsx:18
-#: src/screens/ShareScreen.tsx:213
+#: src/screens/ShareScreen.tsx:215
 #: src/screens/SummaryScreen.tsx:96
 msgid "Try again"
 msgstr "Try again"
@@ -424,7 +439,7 @@ msgstr "Unpair"
 msgid "Unpair this phone? To connect again you will need to scan a new pairing code."
 msgstr "Unpair this phone? To connect again you will need to scan a new pairing code."
 
-#: src/screens/ShareScreen.tsx:314
+#: src/screens/ShareScreen.tsx:316
 msgid "Upload"
 msgstr "Upload"
 
@@ -460,7 +475,7 @@ msgstr "Uploading to Drive"
 msgid "Uploads"
 msgstr "Uploads"
 
-#: src/screens/ShareScreen.tsx:40
+#: src/screens/ShareScreen.tsx:41
 msgid "Video"
 msgstr "Video"
 
@@ -472,10 +487,10 @@ msgstr "Waiting to download"
 msgid "We couldn't open the code scanner."
 msgstr "We couldn't open the code scanner."
 
-#: src/screens/PairScreen.tsx:58
+#: src/screens/PairScreen.tsx:60
 msgid "We couldn't reach the computer. Make sure the phone and the computer are on the same Wi-Fi and FastStudy is open."
 msgstr "We couldn't reach the computer. Make sure the phone and the computer are on the same Wi-Fi and FastStudy is open."
 
-#: src/screens/ShareScreen.tsx:170
+#: src/screens/ShareScreen.tsx:172
 msgid "What you shared holds no link. Share a YouTube or Moodle video link."
 msgstr "What you shared holds no link. Share a YouTube or Moodle video link."

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import {
   createGateway,
   GATEWAY_CERT_CHANGED,
+  GATEWAY_LOCAL_NETWORK_DENIED,
   GATEWAY_OFFLINE,
   GATEWAY_UNAUTHORIZED,
   GatewayError,
@@ -72,6 +73,8 @@ export type ConnectionState =
   // while the heartbeat is missed and the grace has not run out.
   | { kind: 'online'; status: WireStatus | null; reconnecting?: true }
   | { kind: 'offline' }
+  // Android 17+: the local-network permission is refused, so no request can leave the phone.
+  | { kind: 'local_network_denied' }
 
 export interface Connection {
   getState(): ConnectionState
@@ -84,7 +87,7 @@ export interface Connection {
   // Back to the Pair screen, keeping the saved pairing until a new one replaces it.
   pairAgain(): void
   unpair(): Promise<void>
-  // One reconnect when the app returns to the foreground; only from offline.
+  // One reconnect when the app returns to the foreground; only from offline or a refused permission.
   resume(): void
   stop(): void
   // The gateway while online, else null; for screens that read beyond the status.
@@ -112,7 +115,12 @@ export function touches(data: string, wanted: string): boolean {
 export const touchesRunner = (data: string) => touches(data, 'runner')
 
 // Failures that end the session; other `/backend/status` failures are the backend's, shown inline.
-const SESSION_ENDING: string[] = [GATEWAY_OFFLINE, GATEWAY_UNAUTHORIZED, GATEWAY_CERT_CHANGED]
+const SESSION_ENDING: string[] = [
+  GATEWAY_OFFLINE,
+  GATEWAY_UNAUTHORIZED,
+  GATEWAY_CERT_CHANGED,
+  GATEWAY_LOCAL_NETWORK_DENIED,
+]
 
 function endsSession(err: unknown): boolean {
   return !(err instanceof GatewayError) || SESSION_ENDING.includes(err.code)
@@ -181,7 +189,7 @@ export function createConnection(
     if (code === GATEWAY_UNAUTHORIZED) return repair('revoked')
     if (code === GATEWAY_CERT_CHANGED) return connection.connect()
     end()
-    set({ kind: 'offline' })
+    set({ kind: code === GATEWAY_LOCAL_NETWORK_DENIED ? 'local_network_denied' : 'offline' })
   }
 
   // Subscribes before the first fetch so no change between the two is missed.
@@ -289,7 +297,9 @@ export function createConnection(
         )
         .then(ended, (err: unknown) =>
           err instanceof GatewayError &&
-          (err.code === GATEWAY_UNAUTHORIZED || err.code === GATEWAY_CERT_CHANGED)
+          (err.code === GATEWAY_UNAUTHORIZED ||
+            err.code === GATEWAY_CERT_CHANGED ||
+            err.code === GATEWAY_LOCAL_NETWORK_DENIED)
             ? fail(err, id)
             : ended(),
         )
@@ -413,7 +423,8 @@ export function createConnection(
     },
 
     resume() {
-      if (state.kind === 'offline') void connection.connect()
+      if (state.kind === 'offline' || state.kind === 'local_network_denied')
+        void connection.connect()
     },
 
     stop: end,

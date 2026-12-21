@@ -7,6 +7,12 @@ and the generated config into it; those copies, Gradle output and `local.propert
 Locally: `npm run build && npm run cap:sync`, then `./gradlew assembleDebug` in `android/` (Android SDK
 and Java 21). The APK lands in `android/app/build/outputs/apk/debug/app-debug.apk`.
 
+## Target SDK
+
+`targetSdkVersion` comes from `android/variables.gradle` (`app/build.gradle` reads it; a missing line falls back to
+minSdk). Raising it means re-checking the behaviour changes of that API level: 37 added the
+`ACCESS_LOCAL_NETWORK` permission the gateway calls need ([GATEWAY.md](GATEWAY.md#local-network-permission)).
+
 ## Version
 
 `app/build.gradle` reads `-PappVersionName` and `-PappVersionCode`; without them a build is `0.0.0`,
