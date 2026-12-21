@@ -106,6 +106,22 @@ const api = {
     },
     restart: () => ipcRenderer.send('faststudy:services-restart'),
   },
+  // Remote control page (docs/GATEWAY.md). `list()` resolves `[{ id, name, pairedAt, lastSeen }]`;
+  // `subscribe` gets that list after every pair and revoke and returns its unsubscribe. `pair()`
+  // resolves `{ qr, expiresAt }`; it, `cancelPairing` and `revoke` reject with an Error carrying `code`.
+  phones: {
+    list: () => ipcRenderer.invoke('faststudy:phones-list'),
+    pair: action('faststudy:phones-pair'),
+    cancelPairing: action('faststudy:phones-cancel'),
+    revoke: action('faststudy:phones-revoke'),
+    subscribe: (callback) => {
+      const listener = (_event, devices) => callback(devices);
+      ipcRenderer.on('faststudy:phones', listener);
+      return () => ipcRenderer.removeListener('faststudy:phones', listener);
+    },
+    // The desktop window's language, 'he' or 'en', which phones read from the gateway's hello.
+    setLanguage: (lang) => ipcRenderer.send('faststudy:phones-language', lang),
+  },
   // The launch screen only: a snapshot first, since main's first push can beat the listener.
   boot: {
     snapshot: () => ipcRenderer.invoke('faststudy:boot-state'),
@@ -119,21 +135,26 @@ const api = {
 // the page's own world, where `code` survives. The function is serialised: it closes over nothing.
 contextBridge.executeInMainWorld({
   func: (bridged) => {
+    // A reply carrying `error` rejects; any other reply (`undefined`, or `phones.pair`'s value) resolves.
     const rejectOnFailure = (call) => async (arg) => {
-      const failure = await call(arg);
-      if (!failure) return;
-      const error = new Error(failure.error);
-      if (failure.code) error.code = failure.code;
+      const reply = await call(arg);
+      if (typeof reply?.error !== 'string') return reply;
+      const error = new Error(reply.error);
+      if (reply.code) error.code = reply.code;
       throw error;
     };
     const open = {};
     for (const name of Object.keys(bridged.open)) open[name] = rejectOnFailure(bridged.open[name]);
     const updates = { ...bridged.updates, restart: rejectOnFailure(bridged.updates.restart) };
+    const phones = { ...bridged.phones };
+    for (const name of ['pair', 'cancelPairing', 'revoke'])
+      phones[name] = rejectOnFailure(bridged.phones[name]);
     Object.defineProperty(globalThis, 'faststudy', {
       value: Object.freeze({
         ...bridged,
         open: Object.freeze(open),
         updates: Object.freeze(updates),
+        phones: Object.freeze(phones),
       }),
       enumerable: true,
     });

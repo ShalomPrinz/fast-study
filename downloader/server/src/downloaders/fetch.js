@@ -5,7 +5,7 @@ import { curlTransferArgs, autodlHeaderList, readAutodlRefusal } from '../servic
 
 // No captured-header replay: the URL authenticates by its own query-string token, or is a file on
 // auto. curlTransferArgs picks the failure, retry and stall flags per host.
-function buildFetchArgs(url, tempDir) {
+export function buildFetchArgs(url, tempDir, output = MATERIAL_TEMP_FILENAME) {
   return [
     ...curlTransferArgs(url, tempDir),
     '-L',
@@ -13,7 +13,7 @@ function buildFetchArgs(url, tempDir) {
     '--silent',
     '--show-error',
     '--output',
-    MATERIAL_TEMP_FILENAME,
+    output,
     url,
   ];
 }

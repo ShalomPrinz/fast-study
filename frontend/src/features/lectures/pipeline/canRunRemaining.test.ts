@@ -95,3 +95,22 @@ describe('canRunRemaining before the support read answers', () => {
     expect(run(files([]), odd, true, PDF)).toBe(false)
   })
 })
+
+describe('canRunRemaining with an original audio', () => {
+  it('runs Prepare audio though there is no video', () => {
+    expect(run(files([]), [], true, PDF, true)).toBe(true)
+  })
+
+  it('is not materials-only: an audio source with materials still needs its transcript', () => {
+    expect(run(files(['audio.mp3']), MATS, true, PDF, true)).toBe(true)
+    expect(
+      run(
+        files(['audio.mp3', 'transcript.txt', 'summary.md', 'summary.pdf']),
+        [],
+        false,
+        PDF,
+        true,
+      ),
+    ).toBe(false)
+  })
+})

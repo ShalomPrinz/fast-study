@@ -55,9 +55,9 @@ comes from the tree rather than the fixed `FileName` set. `uploadVideo` announce
 backend (`reportVideoArrived`) itself, because auto-run is backend policy and a caller that only stored
 the bytes would lose it; a failed report is logged, never rethrown, since the bytes are stored.
 `deleteMaterial` sends its own `tree` notify after the delete, since a raw file delete broadcasts nothing; a failed notify is swallowed.
-`importVideo` copies or moves a local .mp4 by absolute path (`POST …/video/import`), resolving on the NDJSON
+`importVideo` copies or moves a local video, or with `source` `audio` an original audio, by absolute path (`POST …/video|audio/import`), resolving on the NDJSON
 stream's final line with `{originalKept}` and reporting progress from the lines before it (`shared/utils/videoImportStream.ts`);
-`uploadVideoWithProgress` is `uploadVideo` over XHR, since `fetch` has no upload progress, mapping errors as the client does.
+`uploadVideoWithProgress` is `uploadVideo` over XHR (an audio file goes to `…/audio` after its `…/audio/check?ext=`), since `fetch` has no upload progress, mapping errors as the client does.
 Neither reports the arrival: the import store does.
 
 `uploadVideoWithProgress` awaits `GET …/video/check` first, so a refused target (locked lecture, bad target) rejects with the coded error before any byte is sent; the PUT checks locks only after reading the body.
@@ -93,6 +93,7 @@ is type-only, so the mutual import with `settings.ts` is erased.
   (pure) decides the quiet window: suspend (capped at 60 s, so a missed resume cannot mute an outage) until 5 s after resume, a lone resume included. No bridge or no `power` means never quiet.
 - **`packaged`** and **`updates`** — `versionTag()` and the sidebar's update row ([LECTURES.md](LECTURES.md) §Sidebar);
   both optional, so an older launcher degrades to a `dev` tag and no row.
+- **`phones`** — optional; the gateway, read only through `phones.ts` (below).
 
 ## `open.ts` — opening a file or a link outside the app
 
@@ -106,6 +107,12 @@ A link keeps its `href` for hover and copy but calls `openExternalUrl` with `pre
 denies every `window.open`, so `target="_blank"` does nothing, and a bare `href` would load the site in the
 app window, where the preload is still exposed. Without the bridge (browser dev) it is a plain
 `window.open`. It is its own file because it needs both `runtime.ts` and `database.ts`.
+
+## `phones.ts` — the phone gateway
+
+The one boundary over `window.faststudy.phones` and the companion APK's address (`installUrl`). Without the bridge every gateway call is a no-op (`listPhones` resolves `[]`) except `pairPhone`, which throws.
+`pairPhone` rethrows a refusal with its `code` and its message as the `detail` param; `cancelPairing` never rejects; `sendPhonesLanguage` runs from `i18n.ts`'s `activateLocale`, at boot and on every switch.
+Used by the Remote control page ([REMOTE.md](REMOTE.md)).
 
 ## `settings.ts`, `drive.ts`
 

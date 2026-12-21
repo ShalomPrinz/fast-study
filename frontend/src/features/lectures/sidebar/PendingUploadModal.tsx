@@ -19,7 +19,7 @@ interface PendingUpload {
 interface PendingUploadValue {
   // Upload immediately (empty slot). Never rejects: a failure or a refusal is toasted here.
   trigger: (course: string, lecture: string, file: File, kind: Kind) => Promise<void>
-  // Open the replace-confirmation modal first (slot already has a video.mp4).
+  // Open the replace-confirmation modal first (slot already has a video or audio source).
   confirm: (course: string, lecture: string, file: File, kind: Kind) => void
 }
 
@@ -36,10 +36,13 @@ export function PendingUploadProvider({ children }: { children: ReactNode }) {
     // The upload wipes the lecture's derived files under a run that keeps writing the old video's,
     // so a run that started since the drop (or while the confirm was open) refuses it here.
     if (isLectureRenameLocked(status, course, lecture, kind)) {
-      toast('error', t`Can't replace the video while it's being processed or waiting in line`)
+      toast(
+        'error',
+        t`Can't replace the video or audio while it's being processed or waiting in line`,
+      )
       return
     }
-    const progress = toastPending(t`Uploading video…`)
+    const progress = toastPending(t`Uploading…`)
     try {
       await uploadVideo(course, lecture, file, kind)
     } catch (e) {
@@ -60,8 +63,8 @@ export function PendingUploadProvider({ children }: { children: ReactNode }) {
       {children}
       {pending && (
         <ConfirmModal
-          message={t`Replace the existing video in "${pending.lecture}"?`}
-          warning={t`Note: This deletes the lecture's audio, transcript, summary and PDF. Materials are kept.`}
+          message={t`Replace the existing video or audio in "${pending.lecture}"?`}
+          warning={t`Note: This deletes the lecture's current video or audio, transcript, summary and PDF. Materials are kept.`}
           onConfirm={() => {
             const { course, lecture, file, kind } = pending
             setPending(null)

@@ -28,6 +28,7 @@ const {
   restartToUpdate,
 } = require('./updater');
 const { exitKind, reapChildren, signalChildren } = require('./teardown');
+const { createGateway } = require('./gateway');
 const windowState = require('./windowState');
 const { bundlePath } = require('./macUpdate');
 const { offerMove } = require('./macMove');
@@ -110,6 +111,8 @@ let failBoot = null;
 // The children that died on their own since the last successful boot, for a page that loads after it.
 const stopped = new Set();
 let serviceUrls = {};
+// The phones' LAN gateway (docs/GATEWAY.md); created once the app is ready, listening only once paired.
+let gateway = null;
 // The main-process SDK, loaded only when a DSN is set; null otherwise, and everything here no-ops.
 let sentry = null;
 
@@ -602,7 +605,7 @@ async function tellKeysLost() {
       type: 'warning',
       message: 'FastStudy could not keep your saved keys',
       detail:
-        'The update could not carry over your saved keys. Enter your Gemini and Groq API keys again in Settings, and sign in to Moodle again.',
+        'The update could not carry over your saved keys. Enter your Gemini and Groq API keys again in Settings, sign in to Moodle again, and pair any phone again.',
       buttons: ['OK'],
     })
     .catch((error) => log('main', `keys-lost dialog failed: ${error.message}`));
@@ -755,6 +758,18 @@ function logTail() {
   }
 }
 
+/** Open a phone pairing for Settings: `{ qr, expiresAt }`, or `{ error, code }` — never a throw. */
+async function pairPhone() {
+  try {
+    if (!gateway) throw new Error('the phone gateway is not running');
+    const { qr, expiresAt } = await gateway.openPairing();
+    return { qr, expiresAt };
+  } catch (error) {
+    log('gateway', `pairing failed: ${error.message}`);
+    return { error: error.message, code: 'gateway_pair_failed' };
+  }
+}
+
 /** The OS folder dialog for any folder the frontend asks for: the chosen absolute path, or `null` if
  *  canceled. Creates and validates nothing — the caller and its owning service guard the path. */
 async function pickFolder(sender, defaultPath) {
@@ -875,6 +890,17 @@ function createWindow(checks) {
   for (const event of ['suspend', 'resume']) {
     powerMonitor.on(event, () => mainWindow?.webContents.send('faststudy:power', event));
   }
+  // Remote control page (docs/GATEWAY.md): the same action shape as `open`, never a throw.
+  ipcMain.handle('faststudy:phones-list', () => gateway?.devices() ?? []);
+  ipcMain.handle('faststudy:phones-pair', () => pairPhone());
+  ipcMain.handle('faststudy:phones-cancel', () => {
+    gateway?.cancelPairing();
+  });
+  ipcMain.handle('faststudy:phones-revoke', (event, id) => {
+    if (typeof id !== 'string') return { error: 'invalid device id' };
+    gateway?.revoke(id); // an unknown id is already gone, not a failure
+  });
+  ipcMain.on('faststudy:phones-language', (event, lang) => gateway?.setLanguage(lang));
   ipcMain.on('faststudy:boot-retry', () => runBoot());
   ipcMain.on('faststudy:services-restart', () => restartServices());
   ipcMain.on('faststudy:boot-quit', () => app.quit());
@@ -913,6 +939,7 @@ if (!app.requestSingleInstanceLock()) {
   // Synchronous on Windows (`taskkill /F`), so `quit` — and a pending update install — still follows
   // the kill (docs/UPDATES.md); POSIX holds the quit until the reap is done, then quits again.
   app.on('will-quit', (event) => {
+    gateway?.stop();
     const done = stopChildren();
     if (!reaping.size) return;
     event.preventDefault();
@@ -920,6 +947,7 @@ if (!app.requestSingleInstanceLock()) {
   });
   // The paths that skip `will-quit`; an orphaned service would keep writing DATA_ROOT (docs/BOOT.md).
   process.on('exit', killChildren);
+  process.on('exit', () => gateway?.stop());
   // A signal or a crash exits without `close`, so the size is saved from the last snapshot here too.
   process.on('exit', () => lastWindowState && windowState.save(lastWindowState));
   for (const signal of ['SIGINT', 'SIGTERM']) {
@@ -948,6 +976,20 @@ if (!app.requestSingleInstanceLock()) {
     log('main', `startup checks in ${took.toFixed(2)}ms — ${JSON.stringify(checks)}`);
     log('main', `error reports ${reportsOn() ? 'on' : 'off'} at launch`);
     prepareExtension();
+    gateway = createGateway({
+      dir: path.join(STATE_DIR, 'gateway'),
+      keyStore: { get: store.gatewayKey, set: store.saveGatewayKey },
+      secret: SECRET,
+      urls: () => serviceUrls,
+      version: app.getVersion(),
+      // The companion APK the installer bundles; a dev run has none, so /gateway/app.apk answers 404.
+      apkPath: app.isPackaged
+        ? path.join(process.resourcesPath, 'mobile', 'FastStudy-Companion.apk')
+        : null,
+      log: (line) => log('gateway', line),
+    });
+    gateway.onChange((devices) => mainWindow?.webContents.send('faststudy:phones', devices));
+    gateway.start();
     createWindow(checks);
     // The frontend loads only once all four are healthy: it builds its service clients at module
     // scope, against URLs that do not exist until then.

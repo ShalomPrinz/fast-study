@@ -26,6 +26,7 @@ describe('mediaCounts', () => {
   it('counts every item per media in All', () => {
     expect(mediaCounts('all', items, groups)).toEqual({
       video: 2,
+      audio: 0,
       material: 1,
       assignment: 0,
       unknown: 0,
@@ -38,12 +39,13 @@ describe('mediaCounts', () => {
 })
 
 describe('chips', () => {
-  const counts = { video: 4, material: 0, assignment: 2, unknown: 0 }
+  const counts = { video: 4, audio: 1, material: 0, assignment: 2, unknown: 0 }
   it('hides empty media', () => {
-    expect(chipMedias(counts)).toEqual(['video', 'assignment'])
+    expect(chipMedias(counts)).toEqual(['video', 'audio', 'assignment'])
   })
   it('lists only chosen non-empty media', () => {
     expect(shownMedias(new Set<Media>(['assignment', 'material']), counts)).toEqual(['assignment'])
+    expect(shownMedias(new Set<Media>(['audio', 'video']), counts)).toEqual(['video', 'audio'])
   })
   it('toggles a media in and out', () => {
     const on = new Set<Media>(['video'])
@@ -93,9 +95,15 @@ describe('filterNewGroups', () => {
 
 describe('queueBreakdown', () => {
   it('counts per media in display order and omits zero parts', () => {
-    const q = [{ media: 'material' }, { media: 'video' }, { media: 'material' }] as Item[]
+    const q = [
+      { media: 'material' },
+      { media: 'audio' },
+      { media: 'video' },
+      { media: 'material' },
+    ] as Item[]
     expect(queueBreakdown(q)).toEqual([
       ['video', 1],
+      ['audio', 1],
       ['material', 2],
     ])
   })

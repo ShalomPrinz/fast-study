@@ -23,6 +23,23 @@ one-line comment pointing at this file.
   duplicate. PDFs saved by the Chrome extension never carry a
   source, so they never adopt either way. They are not a reason to keep this.
 
+## Source-type materials
+
+- **Code:** `database/fs/source_migration.py` (`move_material_to_source`, `find_duplicate_materials`,
+  `drop_materials`), the `POST …/materials/{name}/source` route and its callers in
+  `database/database_main.py` (`_put_source`, `_import_stream`'s `finished`) and
+  `database/fs/video_import.py` (`run_import`'s `duplicates`), and the frontend's "Use as source" menu
+  item (`frontend/src/features/lectures/materials/OpenWithMenu.tsx`, `MaterialChip.tsx`, `useAsSource.ts`,
+  `moveMaterialToSource` in `services/database.ts`).
+- **Old state:** before audio had a source slot, a lecture's audio or video file (e.g.
+  `material.mp3`) was saved as a material and stays listed as one.
+- **What it does:** the route moves such a material into the source slot (`video.mp4` or
+  `source_audio.<ext>`) with a fresh source's wipe and drops its `.materials.json` entry; and a
+  source upload or import deletes any material of the same size and bytes.
+- **Remove when:** no install can still hold an audio or video material, i.e. users have moved or
+  deleted them once. After removal such a material stays a material, listed but unusable as a source
+  except by re-uploading it.
+
 ## Bare-string material source
 
 - **Code:** `database/fs/material_meta.py`, the `isinstance(v, str)` branch of `read_meta`.
@@ -133,3 +150,16 @@ one-line comment pointing at this file.
   and the list row carries a chip saying so; re-creating writes the snapshot. No Markdown is built on the fly.
 - **Remove when:** every user's pre-feature merges have been re-created, or are no longer listed.
   After removal such a merge's Summarize answers the backend's coded 409 instead of a tooltip.
+
+## Downloads media filter key
+
+- **Code:** `migrateLegacyMediaFilter` in `frontend/src/features/downloads/source/scope.ts`, called from
+  `readMediaFilter`.
+- **Old state:** the Downloads page's media chip filter was stored under `fastStudyDownloadsMediaFilter`
+  as the list of _selected_ media, from before `audio` existed; it now lives under
+  `fastStudyDownloadsMediaHidden` as the list of _hidden_ media, so a media added later shows by default.
+- **What it does:** with no new key, an old selection becomes the hidden list (the old media it left
+  out), written under the new key, and the old key is removed.
+- **Remove when:** every install has opened the Downloads page once on a version with the new key.
+  localStorage cannot prove that, so it is a judgement of release age. After removal, a user still
+  holding only the old key sees every media chip on once.

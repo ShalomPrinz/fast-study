@@ -23,7 +23,7 @@ already had.
 | Channel         | Shape                                                                      | Produced by                                                  |
 | --------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | HTTP body       | `{error, code, params}` on every non-2xx                                   | all four services                                            |
-| NDJSON stream line | `{error: {code, params, message}}` as the last line of a `200` stream | `database/database_main.py` `POST …/video/import`            |
+| NDJSON stream line | `{error: {code, params, message}}` as the last line of a `200` stream | `database/database_main.py` `POST …/video/import`, `POST …/audio/import` |
 | Pipeline error  | `{step, message, code, params, provider, blocked}` per lecture on `/status` | `backend/pipeline/runner.py`                                 |
 | Runner crash    | `runner.last_error` — `{message, code, params}` or `null`                   | `backend/pipeline/runner.py`                                 |
 | Overview status | `{status, phase, message, code, params, started_at}` per extractor          | `backend/course/runner.py`                                   |
@@ -142,6 +142,8 @@ failures it was given, so a refusal the user can act on is caught by the route i
 | `pipeline/runner.py` `_check_sizes`, `_prepare_material`| `material_too_large`        | `files`, `limit_mb`, `size_mb`  | user  |
 | `services/errors.py` `own_fields`       | `app_files_blocked`         | —                               | user  |
 | `pipeline/strip_audio.py`               | `audio_extraction_failed`   | `detail`                        | user  |
+| `pipeline/strip_audio.py` `prepare_audio`| `prepare_audio_failed`     | `detail`                        | user  |
+| `pipeline/strip_audio.py` `prepare_audio`| `source_has_no_audio`      | `detail`                        | user  |
 | `pipeline/transcribe.py`                | `transcription_failed`      | `detail`                        | user  |
 | `pipeline/transcribe.py`                | `unreadable_audio`          | `file`                          | user  |
 | `pipeline/transcribe.py`, `llm_client.py`| `missing_api_key`          | `provider`                      | user  |
@@ -283,6 +285,7 @@ for the code whichever view chooses to show it.
 | `fs/video_import.py`  | `import_source_missing` | `file` | user |
 | `fs/video_import.py`  | `import_source_not_a_file` | `file` | user |
 | `fs/video_import.py`  | `import_source_not_mp4` | `file` | user |
+| `fs/video_import.py`  | `import_source_not_audio` | `file` | user |
 | `fs/video_import.py`  | `import_source_unreadable` | `file` | user |
 | `fs/video_import.py`  | `import_source_is_target` | `file` | user |
 | `fs/video_import.py`  | `import_source_is_link` | `file` | user |
@@ -292,6 +295,10 @@ for the code whichever view chooses to show it.
 | `fs/materials.py`    | `material_extension_missing`    | `file`            | user      |
 | `database_main.py`    | `material_import_failed`        | `detail`          | user      |
 | `database_main.py`    | `video_import_failed`           | `file`, `detail`  | user      |
+| `database_main.py`    | `audio_import_failed`           | `file`, `detail`  | user      |
+| `database_main.py`    | `audio_type_unsupported`        | `ext`             | user      |
+| `fs/paths.py`         | `source_exists`                 | `file`            | user      |
+| `fs/source_migration.py` | `material_not_a_source`      | `file`, `ext`     | user      |
 | `fs/figures.py`       | `figure_name_invalid`           | `name`            | dev       |
 | `database_main.py`    | `summary_io_failed`             | `detail`          | uncertain |
 | `database_main.py`    | `overview_read_failed`          | `detail`          | uncertain |
@@ -420,6 +427,29 @@ failure (OS reason, `unsupported`, other statuses, a bad URL) carries no `code`.
 | origin                      | code             | params | reach |
 | --------------------------- | ---------------- | ------ | ----- |
 | `open.*` on a database 404  | `file_not_found` | none   | user  |
+
+`phones.pair` rejects with `code` `gateway_pair_failed` and the thrown reason (a listen or certificate
+failure, verbatim) as `message`; Settings renders a translated headline over that text.
+
+| origin                                  | code                  | params | reach |
+| --------------------------------------- | --------------------- | ------ | ----- |
+| `phones.pair`: the gateway cannot open a pairing | `gateway_pair_failed` | none   | user  |
+
+### `electron/` — phone gateway
+
+The gateway answers paired phones, never the desktop SPA, so these codes have no catalog row here; the phone app renders them from its own catalog ([`electron/docs/GATEWAY.md`](../electron/docs/GATEWAY.md)). Forwarded answers keep the peer's own codes.
+
+| origin | code | params | reach |
+| ------ | ---- | ------ | ----- |
+| `gateway/index.js` 401: no or unknown device token | `gateway_unauthorized` | none | dev |
+| `gateway/index.js` 404: route not on the allow-list | `gateway_route_refused` | none | dev |
+| `gateway/index.js` 403: no pairing open, expired, or attempts used up | `gateway_pairing_closed` | none | dev |
+| `gateway/index.js` 403: wrong pairing code | `gateway_pairing_code_invalid` | none | dev |
+| `gateway/index.js` 413 | `gateway_body_too_large` | none | dev |
+| `gateway/index.js` 400: `/pair` body not `{code, name}` | `gateway_bad_request` | none | dev |
+| `gateway/index.js` 404: `/gateway/app.apk` with no bundled APK (a dev run) | `gateway_app_unavailable` | none | dev |
+| `gateway/index.js` 503: the peer is not running | `gateway_service_unavailable` | `service` | dev |
+| `gateway/index.js` 502: the peer did not answer | `gateway_upstream_failed` | `service` | dev |
 
 ### `downloader/auto/`
 

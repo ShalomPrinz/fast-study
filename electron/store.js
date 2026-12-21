@@ -47,7 +47,7 @@ const LAUNCHER_BOOL_FIELDS = ['error_reports', 'privacy_confirmed', 'hydrogen_pr
 // Write-only: these are held as safeStorage ciphertext and reported to the renderer as set/unset.
 const SECRET_FIELDS = { gemini_api_key: 'GEMINI_API_KEY', groq_api_key: 'GROQ_API_KEY' };
 // Every field held as safeStorage ciphertext: what a macOS update carries across (docs/UPDATES.md).
-const CIPHER_FIELDS = [...Object.keys(SECRET_FIELDS), 'token_key'];
+const CIPHER_FIELDS = [...Object.keys(SECRET_FIELDS), 'token_key', 'gateway_key'];
 
 // The renderer's camelCase patch keys → stored fields. Anything else is refused, so a typo in a
 // save is an error rather than a silently ignored setting.
@@ -137,11 +137,9 @@ class SettingRefused extends Error {
   }
 }
 
-function encrypt(value) {
+function encrypt(value, what = 'the API key') {
   if (!safeStorage.isEncryptionAvailable()) {
-    throw new Error(
-      'secure storage is unavailable on this machine, so the API key cannot be saved',
-    );
+    throw new Error(`secure storage is unavailable on this machine, so ${what} cannot be saved`);
   }
   return safeStorage.encryptString(value).toString('base64');
 }
@@ -308,6 +306,20 @@ function tokenKey() {
   return { key, regenerated: Boolean(stored.token_key) };
 }
 
+/** The phone gateway's TLS private key as PEM, or null when none is stored, it will not decrypt, or
+ *  there is no key store; the gateway then issues a new one (docs/GATEWAY.md). */
+function gatewayKey() {
+  if (!safeStorage.isEncryptionAvailable()) return null;
+  const stored = load();
+  return (text(stored.gateway_key) && decrypt(stored.gateway_key)) || null;
+}
+
+/** Keep the gateway's private key as safeStorage ciphertext in `gateway_key`; throws with no key
+ *  store, so the key never reaches disk in plaintext. */
+function saveGatewayKey(pem) {
+  save({ ...load(), gateway_key: encrypt(pem, 'the phone gateway key') });
+}
+
 /** Every safeStorage-held field in plaintext by field name; empty with nothing stored. Throws when a
  *  stored field will not decrypt (a denied prompt, no key store): that is not "nothing stored". */
 function secrets() {
@@ -353,4 +365,15 @@ function adopt(plain) {
   return kept;
 }
 
-module.exports = { adopt, checkAdoptable, file, read, secrets, serviceEnv, tokenKey, write };
+module.exports = {
+  adopt,
+  checkAdoptable,
+  file,
+  gatewayKey,
+  read,
+  saveGatewayKey,
+  secrets,
+  serviceEnv,
+  tokenKey,
+  write,
+};

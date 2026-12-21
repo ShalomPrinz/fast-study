@@ -3,6 +3,8 @@
 /* global importScripts, askBridge, reloadIfOutdated, discoverServer */
 importScripts('bridge.js');
 const MAX_ENTRIES = 50;
+// Audio captures keep their own small ring so a podcast page or an HLS audio rendition's segments can never push a video out.
+const MAX_AUDIO_ENTRIES = 20;
 
 // The app's --accent, so the badge reads as FastStudy's.
 const BADGE_COLOR = '#4f5bd5';
@@ -14,6 +16,18 @@ function isVideoUrl(url) {
   try {
     const path = new URL(url).pathname.toLowerCase();
     return path.endsWith('.mp4') || HLS_SUFFIXES.some((s) => path.endsWith(s));
+  } catch {
+    return false;
+  }
+}
+
+// A copy of SOURCE_AUDIO_EXTS in lib/materials/js/sources.js.
+const AUDIO_TYPES = ['mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg', 'opus', 'wma', 'weba'];
+
+function isAudioUrl(url) {
+  try {
+    const path = new URL(url).pathname.toLowerCase();
+    return AUDIO_TYPES.some((t) => path.endsWith(`.${t}`));
   } catch {
     return false;
   }
@@ -53,14 +67,19 @@ async function record(details) {
     pageUrl,
   };
 
-  const { videoRequests = [] } = await chrome.storage.local.get('videoRequests');
-  const next = [entry, ...videoRequests.filter((e) => e.url !== entry.url)].slice(0, MAX_ENTRIES);
-  await chrome.storage.local.set({ videoRequests: next });
+  const audio = isAudioUrl(entry.url);
+  const key = audio ? 'audioRequests' : 'videoRequests';
+  const cap = audio ? MAX_AUDIO_ENTRIES : MAX_ENTRIES;
+  const stored = (await chrome.storage.local.get(key))[key] ?? [];
+  const next = [entry, ...stored.filter((e) => e.url !== entry.url)].slice(0, cap);
+  await chrome.storage.local.set({ [key]: next });
 
   // The worker can't tell an fMP4 stream's segment .mp4s from real videos, so a page with any playlist
   // shows 1 (one playlist per variant is still one video); the popup counts exactly.
-  const mine = next.filter((e) => e.pageUrl === pageUrl);
-  const onPage = mine.some((e) => isHlsUrl(e.url)) ? 1 : mine.length;
+  const { videoRequests = [] } = await chrome.storage.local.get('videoRequests');
+  const mine = videoRequests.filter((e) => e.pageUrl === pageUrl);
+  // A page with a video offers no audio, so audio shows 1 only on a page with none.
+  const onPage = mine.some((e) => isHlsUrl(e.url)) ? 1 : mine.length || 1;
   // The tab may have closed meanwhile; a per-tab badge on a gone tab rejects.
   await chrome.action
     .setBadgeBackgroundColor({ tabId: details.tabId, color: BADGE_COLOR })
@@ -70,7 +89,7 @@ async function record(details) {
 
 chrome.webRequest.onSendHeaders.addListener(
   (details) => {
-    if (!isVideoUrl(details.url)) return;
+    if (!isVideoUrl(details.url) && !isAudioUrl(details.url)) return;
     writes = writes.then(() => record(details)).catch(() => {});
   },
   { urls: ['<all_urls>'] },
@@ -306,7 +325,10 @@ const FILE_TYPES = [
 ];
 // Match patterns see the query too, hence the trailing `*`; Moodle's resource page serves whatever file it holds.
 const LINK_PATTERNS = [
-  ...FILE_TYPES.flatMap((t) => [`*://*/*.${t}*`, `*://*/*.${t.toUpperCase()}*`]),
+  ...[...FILE_TYPES, ...AUDIO_TYPES].flatMap((t) => [
+    `*://*/*.${t}*`,
+    `*://*/*.${t.toUpperCase()}*`,
+  ]),
   '*://*/*mod/resource/view.php*',
 ];
 
@@ -379,9 +401,11 @@ async function resolveReceived(entry, ctl) {
     const ext = /\.([^.]+)$/.exec(name)?.[1].toLowerCase() ?? '';
     entry.name = name;
     entry.type = ext.toUpperCase();
-    if (!FILE_TYPES.includes(ext)) {
+    if (!FILE_TYPES.includes(ext) && !AUDIO_TYPES.includes(ext)) {
       return await settle(entry, 'rejected', 'errFileType', { params: [ext || '?'] });
     }
+    // An audio file is the lecture's source (so a send can replace one), never a material.
+    entry.audio = AUDIO_TYPES.includes(ext);
     entry.total = Number(res.headers.get('content-length')) || null;
     Object.assign(entry, { state: 'ready', seen: false });
     await putEntry(entry);

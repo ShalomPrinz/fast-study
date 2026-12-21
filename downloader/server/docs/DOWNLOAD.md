@@ -39,6 +39,15 @@ folder mode keep the temp file.
   old video stays) and starts a fresh curl and PUT from zero, up to 3 times, 2 s apart (`STREAM_RETRY`), cancel
   honoured in the wait. An auto (Moodle) stream is the exception: each re-send waits on the Moodle gate and hits Moodle again, so it keeps its single cut-short `rerun` and otherwise fails. An auth failure that can re-resolve re-resolves first; a database refusal or a cancel never retries.
 
+## Audio sources (`downloaders/audio.js`)
+
+`/resolve` answering `media:'audio'` makes `toRun` build a per-target descriptor (the `ext` is closed over): `audioCurl(ext)` is `curl`
+streamed into `PUT …/audio?ext=` with `…/audio/check` as its preflight (a pasted/direct/Drive link), `audioFetch(ext)` is `fetch` writing
+`audio.<ext>` then PUT (a Moodle resource on `/moodle/file/<id>`). The job's `media` is `'audio'`; its timing sample goes to
+`download:curl`, the video's operation (`timingTool`). Section and course runs go through `downloadItem`, so audio rows run like any other.
+
+`POST /download` with `media:'audio'` (the extension's captured audio) runs `audioCurl(ext)` with the captured headers replayed like a video capture; `ext` comes from the url path (`audioExtOf`). Another `media`, a url without a source-audio ext, or a playlist url is 400 `invalid_request` (field `media` / `url`). With `dest:'folder'` the file is saved as `<fileName>.<ext>`.
+
 ## General mode — into a computer folder (`src/generalFolder.js`)
 
 `dest:'folder'` on `/download`, `/download-youtube`, `/upload-pdf` or `/upload-file` (the popup's "General video")

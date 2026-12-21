@@ -7,6 +7,7 @@ export type IconName =
   | 'nav-running'
   | 'nav-downloads'
   | 'nav-search'
+  | 'nav-remote'
   | 'nav-settings'
   | 'overview'
   | 'rotate'
@@ -33,6 +34,7 @@ export type IconName =
   | 'graduation-cap'
   | 'browser'
   | 'link'
+  | 'phone'
 
 const ExternalLinkIcon = () => (
   <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -114,6 +116,13 @@ const NavDownloadsIcon = () => (
       strokeLinejoin="round"
     />
     <path d="M3 13h10" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+  </svg>
+)
+
+const NavRemoteIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4.5" y="1.5" width="7" height="13" rx="1.6" stroke="currentColor" strokeWidth="1.3" />
+    <path d="M7 12.2h2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
   </svg>
 )
 
@@ -479,6 +488,21 @@ const LinkIcon = () => (
   </svg>
 )
 
+const PhoneIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect
+      x="4.2"
+      y="1.7"
+      width="7.6"
+      height="12.6"
+      rx="1.6"
+      stroke="currentColor"
+      strokeWidth="1.4"
+    />
+    <path d="M7 11.9h2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+)
+
 const icons: Record<IconName, () => JSX.Element> = {
   'external-link': ExternalLinkIcon,
   edit: EditIcon,
@@ -488,6 +512,7 @@ const icons: Record<IconName, () => JSX.Element> = {
   'nav-running': NavRunningIcon,
   'nav-downloads': NavDownloadsIcon,
   'nav-search': NavSearchIcon,
+  'nav-remote': NavRemoteIcon,
   'nav-settings': NavSettingsIcon,
   overview: OverviewIcon,
   rotate: RotateIcon,
@@ -514,6 +539,7 @@ const icons: Record<IconName, () => JSX.Element> = {
   'graduation-cap': GraduationCapIcon,
   browser: BrowserIcon,
   link: LinkIcon,
+  phone: PhoneIcon,
 }
 
 export default function Icon({ icon }: { icon: IconName }) {

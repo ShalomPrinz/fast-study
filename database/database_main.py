@@ -27,6 +27,7 @@ from fs import (
     merged,
     overview,
     paths,
+    source_migration,
     tree,
     video_import,
 )
@@ -49,9 +50,11 @@ from fs.paths import (
     LectureNotFound,
     NameReserved,
     NameTaken,
+    SourceExists,
     lecture_dir,
 )
 from logging_setup import setup_logging
+from materials import SOURCE_AUDIO_EXTS
 from sentry_sdk.transport import HttpTransport
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
@@ -150,7 +153,7 @@ def _failure(exc: Exception, status: int, code: str, params: dict | None = None)
         return _error(str(exc), 409, exc.code, exc.params)
     if isinstance(exc, (FileLocked, FolderInUse)):
         return _error(str(exc), 423, exc.code, exc.params)
-    if isinstance(exc, (NameTaken, NameReserved)):
+    if isinstance(exc, (NameTaken, NameReserved, SourceExists)):
         return _error(str(exc), 409, exc.code, exc.params)
     if isinstance(exc, (LectureNotFound, CourseNotFound, AssignmentFileNotFound)):
         return _error(str(exc), 404, exc.code, exc.params)
@@ -323,15 +326,16 @@ async def _discard_body(stream) -> None:
         pass
 
 
-@app.put("/courses/{course}/lectures/{lecture}/video")
-async def put_video(
+async def _put_source(
     course: str,
     lecture: str,
     request: Request,
-    kind: str = Query("lecture"),
-    source: str | None = Query(None),
+    kind: str,
+    source: str | None,
+    name: str,
+    write_ref,
 ):
-    """Upload video.mp4 from a raw body streamed to a temp file, wiping derived artifacts (materials stay); ?source= records its discovery ref."""
+    """Stream a raw body into a temp and place it as the lecture's source `name` (video.mp4 or source_audio.<ext>) with the full wipe; `write_ref` records ?source=."""
 
     tmp = None
     try:
@@ -342,7 +346,7 @@ async def put_video(
             # Unread body at close makes h11 reset the connection and the coded reply is lost, so discard it first.
             async for _ in request.stream():
                 pass
-            return _failure(refusal, 400, "file_write_failed", {"file": "video.mp4"})
+            return _failure(refusal, 400, "file_write_failed", {"file": name})
         # Staged in DATA_ROOT, not the course, so a course rename mid-stream cannot strand it, and no lecture dir exists to clean up.
         stream = request.stream()
         try:
@@ -364,20 +368,82 @@ async def put_video(
                 await _discard_body(stream)
                 raise
         d = await run_in_threadpool(crud.prepare_video_dir, course, lecture, kind)
-        await run_in_threadpool(crud.place_video, d, tmp)
+        await run_in_threadpool(crud.place_source, d, tmp, name)
         if source:
-            skips.write_video_source(d, source)
+            write_ref(d, source)
+        # Source-as-material adoption, see docs/MIGRATIONS.md ("Source-type materials").
+        dupes = await run_in_threadpool(
+            source_migration.find_duplicate_materials, d, d / name
+        )
+        source_migration.drop_materials(d, dupes)
         return Response(status_code=204)
     except Exception as e:
         # A mid-body disconnect lands here too; the peer is gone, so the coded body is for the log and tests only.
-        return _failure(e, 400, "file_write_failed", {"file": "video.mp4"})
+        return _failure(e, 400, "file_write_failed", {"file": name})
     finally:
-        # Cleanup never replaces the real outcome; after a placement it retries the unlink place_video could not do.
+        # Cleanup never replaces the real outcome; after a placement it retries the unlink place_source could not do.
         if tmp is not None:
             try:
                 tmp.unlink(missing_ok=True)
             except OSError:
-                log.warning("video upload: temp cleanup failed")
+                log.warning("source upload: temp cleanup failed")
+
+
+@app.put("/courses/{course}/lectures/{lecture}/video")
+async def put_video(
+    course: str,
+    lecture: str,
+    request: Request,
+    kind: str = Query("lecture"),
+    source: str | None = Query(None),
+):
+    """Upload video.mp4 from a raw body streamed to a temp file, wiping the old source and derived artifacts (materials stay); ?source= records its discovery ref."""
+
+    return await _put_source(
+        course, lecture, request, kind, source, "video.mp4", skips.write_video_source
+    )
+
+
+def _audio_ext(ext: str | None) -> str:
+    """Validate an audio route's ?ext= against the shared source-audio list and return it bare and lower-case."""
+
+    clean = (ext or "").strip().lower().lstrip(".")
+    if clean not in SOURCE_AUDIO_EXTS:
+        raise CodedValueError(
+            f"{clean or 'a missing extension'} is not a supported audio type",
+            "audio_type_unsupported",
+            ext=clean,
+        )
+    return clean
+
+
+@app.put("/courses/{course}/lectures/{lecture}/audio")
+async def put_audio(
+    course: str,
+    lecture: str,
+    request: Request,
+    ext: str | None = Query(None),
+    kind: str = Query("lecture"),
+    source: str | None = Query(None),
+):
+    """Upload a lecture's original audio (?ext= one of the shared audio types) from a raw body as source_audio.<ext>, replacing video.mp4 or the old audio and wiping derived artifacts like PUT …/video; ?source= records its discovery ref."""
+
+    try:
+        name = paths.source_audio_name(_audio_ext(ext))
+    except Exception as refusal:
+        # Same as a target refusal: the unread body would reset the connection and lose the coded reply.
+        await _discard_body(request.stream())
+        return _failure(refusal, 400, "file_write_failed", {"file": "source_audio"})
+    clean = name.partition(".")[2]
+    return await _put_source(
+        course,
+        lecture,
+        request,
+        kind,
+        source,
+        name,
+        lambda d, ref: skips.write_audio_source(d, clean, ref),
+    )
 
 
 def _ndjson(obj: dict) -> str:
@@ -386,7 +452,7 @@ def _ndjson(obj: dict) -> str:
     return json.dumps(obj, ensure_ascii=False) + "\n"
 
 
-def _import_error_line(exc: Exception) -> str:
+def _import_error_line(exc: Exception, audio: bool = False) -> str:
     """Build the stream's final error line; the user's source path never reaches params, message or log."""
 
     if isinstance(exc, CodedError):
@@ -394,9 +460,11 @@ def _import_error_line(exc: Exception) -> str:
     else:
         # OSError's str() embeds the source path; strerror is the OS text alone.
         detail = getattr(exc, "strerror", None) or type(exc).__name__
-        code, params = "video_import_failed", {"file": "video.mp4", "detail": detail}
-        message = f"importing the video failed: {detail}"
-    log.warning("video import failed: %s", code)
+        what = "audio" if audio else "video"
+        code = f"{what}_import_failed"
+        params = {"file": "source_audio" if audio else "video.mp4", "detail": detail}
+        message = f"importing the {what} failed: {detail}"
+    log.warning("source import failed: %s", code)
     return _ndjson({"error": {"code": code, "params": params, "message": message}})
 
 
@@ -404,7 +472,7 @@ def _import_error_line(exc: Exception) -> str:
 _import_tasks: set = set()
 
 
-def _import_stream(d, src, mode):
+def _import_stream(d, src, mode, audio=False):
     """Start the import worker now, return the NDJSON stream of its progress; the worker is not tied to the stream starting, so a response nobody reads still releases the claimed dir."""
 
     loop = asyncio.get_running_loop()
@@ -415,6 +483,7 @@ def _import_stream(d, src, mode):
         loop.call_soon_threadsafe(queue.put_nowait, {"copied": copied, "total": total})
 
     touched = threading.Event()
+    duplicates: list[str] = []
     task = asyncio.ensure_future(
         asyncio.to_thread(
             video_import.run_import,
@@ -424,10 +493,14 @@ def _import_stream(d, src, mode):
             progress,
             cancelled,
             touched,
+            audio,
+            duplicates,
         )
     )
 
     def finished(_t):
+        # Source-as-material adoption (docs/MIGRATIONS.md, "Source-type materials"); here on the loop because it rewrites .materials.json.
+        source_migration.drop_materials(d, duplicates)
         # Owned by the worker's task, not the stream: a cancel from any direction still tags a lecture the wipe changed, success or failure.
         if touched.is_set():
             broadcast_notify("tree")
@@ -438,10 +511,10 @@ def _import_stream(d, src, mode):
     task.add_done_callback(finished)
     _import_tasks.add(task)
     task.add_done_callback(_import_tasks.discard)
-    return _drain_import(task, queue, cancelled)
+    return _drain_import(task, queue, cancelled, audio)
 
 
-async def _drain_import(task, queue, cancelled):
+async def _drain_import(task, queue, cancelled, audio=False):
     """Yield the worker's queued lines as NDJSON, then its verdict; cancel the worker if the client leaves."""
 
     try:
@@ -449,7 +522,7 @@ async def _drain_import(task, queue, cancelled):
             yield _ndjson(item)
         yield _ndjson({"done": True, "originalKept": task.result()})
     except Exception as e:
-        yield _import_error_line(e)
+        yield _import_error_line(e, audio)
     finally:
         # A disconnect closes the generator here: the worker stops at its next chunk and deletes its temp file.
         if not task.done():
@@ -469,6 +542,25 @@ def check_video_placeable(course: str, lecture: str, kind: str = Query("lecture"
         return _failure(e, 400, "file_write_failed", {"file": "video.mp4"})
 
 
+@app.get("/courses/{course}/lectures/{lecture}/audio/check")
+def check_audio_placeable(
+    course: str,
+    lecture: str,
+    kind: str = Query("lecture"),
+    ext: str | None = Query(None),
+):
+    """Preflight for PUT /…/audio: the video check, plus a 400 audio_type_unsupported when ?ext= is given and not a supported audio type; creates nothing."""
+
+    try:
+        if ext is not None:
+            _audio_ext(ext)
+        d = crud.check_video_target(course, lecture, kind)
+        crud.check_video_wipe_unlocked(d)
+        return Response(status_code=204)
+    except Exception as e:
+        return _failure(e, 400, "file_write_failed", {"file": "source_audio"})
+
+
 @app.get("/courses/{course}/lectures/{lecture}/video/path")
 def get_video_path(course: str, lecture: str, kind: str = Query("lecture")):
     """Return video.mp4's absolute path so the backend's ffmpeg reads it in place instead of copying it through HTTP; video only."""
@@ -482,11 +574,21 @@ def get_video_path(course: str, lecture: str, kind: str = Query("lecture")):
     return {"path": str(p.resolve())}
 
 
-@app.post("/courses/{course}/lectures/{lecture}/video/import")
-async def import_video(
-    course: str, lecture: str, request: Request, kind: str = Query("lecture")
-):
-    """Copy or move a local .mp4 (body {path, mode}) in as video.mp4, streaming NDJSON progress; same wipe as PUT …/video."""
+@app.get("/courses/{course}/lectures/{lecture}/audio/path")
+def get_audio_path(course: str, lecture: str, kind: str = Query("lecture")):
+    """Return the original audio's absolute path and ext so the backend's ffmpeg reads it in place; the sibling of GET …/video/path."""
+
+    try:
+        p = paths.find_source_audio(lecture_dir(course, lecture, kind))
+    except Exception as e:
+        return _failure(e, 400, "file_read_failed", {"file": "source_audio"})
+    if p is None:
+        return _error("Not found", 404, "file_not_found", {"file": "source_audio"})
+    return {"path": str(p.resolve()), "ext": p.suffix.lstrip(".")}
+
+
+async def _import_source(course, lecture, request, kind, audio: bool):
+    """Validate an import request and start its NDJSON stream; shared by the video and audio import routes."""
 
     try:
         body = await request.json()
@@ -504,12 +606,57 @@ async def import_video(
             kind,
             body["path"],
             body["mode"],
+            audio,
         )
     except Exception as e:
-        return _failure(e, 400, "video_import_failed", {"file": "video.mp4"})
+        return _failure(
+            e,
+            400,
+            "audio_import_failed" if audio else "video_import_failed",
+            {"file": "source_audio" if audio else "video.mp4"},
+        )
     return StreamingResponse(
-        _import_stream(d, src, body["mode"]), media_type="application/x-ndjson"
+        _import_stream(d, src, body["mode"], audio), media_type="application/x-ndjson"
     )
+
+
+@app.post("/courses/{course}/lectures/{lecture}/video/import")
+async def import_video(
+    course: str, lecture: str, request: Request, kind: str = Query("lecture")
+):
+    """Copy or move a local .mp4 (body {path, mode}) in as video.mp4, streaming NDJSON progress; same wipe as PUT …/video."""
+
+    return await _import_source(course, lecture, request, kind, False)
+
+
+@app.post("/courses/{course}/lectures/{lecture}/audio/import")
+async def import_audio(
+    course: str, lecture: str, request: Request, kind: str = Query("lecture")
+):
+    """Copy or move a local audio file (body {path, mode}) in as source_audio.<ext>, streaming NDJSON progress; same wipe as PUT …/audio."""
+
+    return await _import_source(course, lecture, request, kind, True)
+
+
+@app.post("/courses/{course}/lectures/{lecture}/materials/{name}/source")
+async def material_to_source(
+    course: str,
+    lecture: str,
+    name: str,
+    kind: str = Query("lecture"),
+    replace: bool = Query(False),
+):
+    """Move an audio/video material into the source slot (video.mp4 or source_audio.<ext>) with the full wipe; 409 source_exists unless ?replace=true; returns {file}."""
+
+    # On the loop, like delete: it rewrites .materials.json; the move itself is a same-directory rename.
+    try:
+        target = source_migration.move_material_to_source(
+            course, lecture, kind, name, replace
+        )
+        broadcast_notify("tree")
+        return JSONResponse({"file": target})
+    except Exception as e:
+        return _failure(e, 400, "file_write_failed", {"file": name})
 
 
 @app.get("/courses/{course}/lectures/{lecture}/materials")

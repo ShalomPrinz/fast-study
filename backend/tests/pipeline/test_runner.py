@@ -1887,7 +1887,11 @@ class TestRunAllSkipsNoLongerPending:
             with (
                 patch.object(runner, "_fetch_files", fake_fetch),
                 patch.object(runner, "_call_step", fake_call),
-                patch.object(runner, "_removed_names", lambda *_a: removed),
+                patch.object(
+                    runner,
+                    "_apply_tree_node",
+                    lambda files, *_a: runner._mark_removed(files, removed),
+                ),
                 patch.object(
                     runner.db_client, "list_materials", return_value=list(materials)
                 ),
@@ -2426,6 +2430,17 @@ class TestRemovalTargets:
         ]
         assert runner.removal_targets(_files(video=True, summary=True)) == []
 
+    def test_audio_removed_source_is_not_a_target(self, monkeypatch):
+        _rule(monkeypatch, "audio", "pdf")
+        files = runner._with_source_audio(
+            _files(audio=True, pdf=True), {"sourceAudio": None, "sourceIsAudio": True}
+        )
+        assert runner.removal_targets(files) == ["audio.mp3"]
+        files = runner._with_source_audio(
+            _files(pdf=True), {"sourceAudio": None, "sourceIsAudio": True}
+        )
+        assert runner.removal_targets(files) == []
+
     def test_audio_is_cumulative_and_lists_only_present_files(self, monkeypatch):
         _rule(monkeypatch, "audio", "pdf")
         assert runner.removal_targets(_files(video=True, audio=True, pdf=True)) == [
@@ -2479,6 +2494,40 @@ class TestRemovedCountsAsPresent:
         with patch.object(runner.db_client, "get_tree", return_value=tree):
             assert asyncio.run(runner.scan_pending()) == [("C1", "L1", "lecture")]
 
+    def test_scan_pending_keeps_an_audio_sourced_lecture_with_its_audio_removed(self):
+        tree = [
+            {
+                "name": "C1",
+                "lectures": [
+                    {
+                        "name": "L1",
+                        "files": _files(transcript=True, summary=True),
+                        "removed": ["audio.mp3"],
+                        "sourceAudio": None,
+                        "sourceIsAudio": True,
+                    },
+                    {
+                        "name": "L2",
+                        "files": _files(transcript=True, summary=True),
+                        "removed": [],
+                        "sourceAudio": None,
+                        "sourceIsAudio": False,
+                    },
+                ],
+                "recitations": [],
+            }
+        ]
+        with patch.object(runner.db_client, "get_tree", return_value=tree):
+            assert asyncio.run(runner.scan_pending()) == [("C1", "L1", "lecture")]
+
+    def test_removed_audio_source_is_a_source_but_not_a_file_to_prepare(self):
+        files = runner._with_source_audio(
+            _files(transcript=True), {"sourceAudio": None, "sourceIsAudio": True}
+        )
+        assert runner._has_source(files) is True
+        assert runner.is_materials_only(files, [{"name": "m.pdf"}]) is False
+        assert runner._has(files, "source_audio") is False
+
     def test_fetch_files_marks_removed_off_the_tree(self):
         tree = [
             {
@@ -2515,12 +2564,12 @@ class TestRemovedCountsAsPresent:
         assert runner.next_step(files) == "summarize"
 
     @pytest.mark.parametrize(
-        "on_disk", [("video.mp4",), (), ("video.mp4", "audio.mp3", "transcript.txt")]
+        "on_disk", [("video.mp4",), ("video.mp4", "audio.mp3", "transcript.txt")]
     )
     def test_fetch_files_reads_the_tree_only_when_audio_is_gone_but_transcript_kept(
         self, on_disk
     ):
-        """Fresh video, materials-only (nothing on disk) and a full set all skip the tree walk."""
+        """A fresh video and a full set skip the tree walk; nothing on disk reads it (sourceIsAudio)."""
 
         tree = Mock(side_effect=AssertionError("tree read"))
         with (
@@ -2528,6 +2577,33 @@ class TestRemovedCountsAsPresent:
             patch.object(runner.db_client, "get_tree", tree),
         ):
             asyncio.run(runner._fetch_files("C1", "L1", "lecture"))
+
+    def test_fetch_files_skips_the_tree_for_a_kept_audio_without_a_video(self):
+        tree = Mock(side_effect=AssertionError("tree read"))
+        with (
+            patch.object(runner.db_client, "file_exists", _disk("audio.mp3")),
+            patch.object(runner.db_client, "get_source_audio", return_value=None),
+            patch.object(runner.db_client, "get_tree", tree),
+        ):
+            asyncio.run(runner._fetch_files("C1", "L1", "lecture"))
+
+    def test_fetch_files_sees_a_removed_audio_source_off_the_tree(self):
+        tree = [
+            {
+                "name": "C1",
+                "lectures": [
+                    {"name": "L1", "removed": [], "sourceIsAudio": True, "files": {}}
+                ],
+                "recitations": [],
+            }
+        ]
+        with (
+            patch.object(runner.db_client, "file_exists", _disk("transcript.txt")),
+            patch.object(runner.db_client, "get_source_audio", return_value=None),
+            patch.object(runner.db_client, "get_tree", return_value=tree),
+        ):
+            files = asyncio.run(runner._fetch_files("C1", "L1", "lecture"))
+        assert runner._has_source(files) and not runner._has(files, "source_audio")
 
 
 class TestAutoRemoveHook:

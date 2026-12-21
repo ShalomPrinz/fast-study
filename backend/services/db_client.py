@@ -172,6 +172,22 @@ def get_video_path(course: str, lecture: str, kind: str) -> Path:
     return Path(r.json()["path"])
 
 
+def get_source_audio(course: str, lecture: str, kind: str) -> dict | None:
+    """The stored original audio as {path, ext} (absolute path for an in-place ffmpeg read), or
+    None when the lecture has none."""
+
+    r = _request(
+        "GET",
+        f"{DATABASE_URL}/courses/{_q(course)}/lectures/{_q(lecture)}/audio/path",
+        params={"kind": kind},
+    )
+    if r.status_code == 404 and _peer_code(r) in (None, "file_not_found"):
+        return None
+    _raise_for_status(r)
+    body = r.json()
+    return {"path": Path(body["path"]), "ext": body["ext"]}
+
+
 def put_file_bytes(
     course: str, lecture: str, kind: str, filename: str, data: bytes
 ) -> None:

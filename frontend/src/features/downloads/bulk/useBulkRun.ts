@@ -16,7 +16,7 @@ import { resolveRow, useRowEditsDispatch } from '@/features/downloads/session/Ro
 import { useSectionRun } from './SectionRunsContext'
 import { useWithMoodleLock } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { useResolveMedia } from '@/features/downloads/session/ResolvedMediaContext'
-import { hasResource, overwritesVideo, splitSiblings } from '@/features/downloads/existingItems'
+import { hasResource, overwritesSource, splitSiblings } from '@/features/downloads/existingItems'
 import type { BulkRunState } from './runStatus'
 import {
   bulkRunState,
@@ -201,7 +201,7 @@ function buildTargets(
     const lands =
       media === 'assignment'
         ? []
-        : media === 'material'
+        : media === 'material' || media === 'audio'
           ? [name]
           : [name, ...splitSiblings(name, kind, courses, course)]
     // Skipped: a row already stored, overwriting a video, running or just clicked, or on a lecture
@@ -210,7 +210,7 @@ function buildTargets(
       hasRunningJob(jobsByRef, course, item.ref) ||
       isRowStarting(course, item.ref) ||
       hasResource(item, name, kind, courses, course) ||
-      overwritesVideo(item, name, kind, courses, course) ||
+      overwritesSource(item, name, kind, courses, course) ||
       lands.some((n) => isLectureRenameLocked(runner, course, n, kind))
     return {
       ...target,

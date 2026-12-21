@@ -25,24 +25,46 @@ export function writeScope(scope: Scope): void {
   }
 }
 
-export const MEDIA_FILTER_KEY = 'fastStudyDownloadsMediaFilter'
+export const MEDIA_HIDDEN_KEY = 'fastStudyDownloadsMediaHidden'
 
-const ALL_MEDIA: readonly Media[] = ['video', 'material', 'assignment', 'unknown']
+const ALL_MEDIA: readonly Media[] = ['video', 'audio', 'material', 'assignment', 'unknown']
 
-// The chosen media chips: every media unless a readable list says otherwise (an empty list is a real choice).
+// The chosen media chips. Storage holds the hidden media, so a media added later shows by default.
 export function storedMediaFilter(raw: string | null): Set<Media> {
   try {
     const parsed: unknown = JSON.parse(raw ?? 'null')
-    if (Array.isArray(parsed)) return new Set(ALL_MEDIA.filter((m) => parsed.includes(m)))
+    if (Array.isArray(parsed)) return new Set(ALL_MEDIA.filter((m) => !parsed.includes(m)))
   } catch {
     // Unreadable: every media on.
   }
   return new Set(ALL_MEDIA)
 }
 
+const LEGACY_MEDIA_KEY = 'fastStudyDownloadsMediaFilter'
+const LEGACY_MEDIA: readonly Media[] = ['video', 'material', 'assignment', 'unknown']
+
+// Migration (docs/MIGRATIONS.md): the old key held the selected media, from before audio existed.
+function migrateLegacyMediaFilter(): Set<Media> | null {
+  const parsed: unknown = JSON.parse(localStorage.getItem(LEGACY_MEDIA_KEY) ?? 'null')
+  if (!Array.isArray(parsed)) return null
+  const hidden = LEGACY_MEDIA.filter((m) => !parsed.includes(m))
+  localStorage.setItem(MEDIA_HIDDEN_KEY, JSON.stringify(hidden))
+  localStorage.removeItem(LEGACY_MEDIA_KEY)
+  return storedMediaFilter(JSON.stringify(hidden))
+}
+
 export function readMediaFilter(): Set<Media> {
   try {
-    return storedMediaFilter(localStorage.getItem(MEDIA_FILTER_KEY))
+    const raw = localStorage.getItem(MEDIA_HIDDEN_KEY)
+    if (raw === null) {
+      try {
+        const migrated = migrateLegacyMediaFilter()
+        if (migrated) return migrated
+      } catch {
+        // Unreadable old value: every media on.
+      }
+    }
+    return storedMediaFilter(raw)
   } catch {
     return new Set(ALL_MEDIA)
   }
@@ -50,7 +72,10 @@ export function readMediaFilter(): Set<Media> {
 
 export function writeMediaFilter(selected: ReadonlySet<Media>): void {
   try {
-    localStorage.setItem(MEDIA_FILTER_KEY, JSON.stringify([...selected]))
+    localStorage.setItem(
+      MEDIA_HIDDEN_KEY,
+      JSON.stringify(ALL_MEDIA.filter((m) => !selected.has(m))),
+    )
   } catch {
     // Storage blocked: the choice lasts this visit only.
   }

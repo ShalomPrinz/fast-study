@@ -13,6 +13,7 @@ import type {
 import {
   path,
   kindQuery,
+  audioQuery,
   lectureBase,
   assignmentBase,
   courseOverviewBase,
@@ -23,7 +24,10 @@ import { ConnectionError, createClient, failureError } from './http'
 import { reportVideoArrived } from './backend'
 import { reportConnectionError, reportServiceAnswered } from './serviceHealth'
 import { DATABASE_URL, secretHeaders } from './runtime'
+import { audioExt, audioMime, isAudioFile } from '@/shared/utils/sources'
 import { readImportResult } from '@/shared/utils/videoImportStream'
+
+type SourceMedia = 'video' | 'audio'
 
 const database = createClient(DATABASE_URL, 'database service')
 
@@ -176,17 +180,18 @@ export async function setCourseSourceUrl(course: string, source_url: string | nu
   })
 }
 
-/** Copies or moves a local .mp4 by its path, reading the NDJSON answer for progress; aborting
- *  `signal` cancels it. The caller reports the video's arrival. */
+/** Copies or moves a local video (or, with `source` 'audio', an original audio) by its path, reading
+ *  the NDJSON answer for progress; aborting `signal` cancels it. The caller reports the arrival. */
 export async function importVideo(
   course: string,
   lecture: string,
   request: { path: string; mode: 'copy' | 'move' },
   kind: Kind,
   opts: { signal: AbortSignal; onProgress: (copied: number, total: number) => void },
+  source: SourceMedia = 'video',
 ): Promise<{ originalKept: boolean }> {
   const res = await database.send(
-    `${lectureBase(course, lecture)}/video/import${kindQuery(kind)}`,
+    `${lectureBase(course, lecture)}/${source}/import${kindQuery(kind)}`,
     'POST',
     {
       json: request,
@@ -205,6 +210,24 @@ export async function importVideo(
       throw ce
     }
     throw err
+  }
+}
+
+/** Moves an audio or video material into the lecture's source slot (temporary migration, docs/MIGRATIONS.md).
+ *  Without `replace`, an existing source answers `source_exists`, which the caller confirms and retries. */
+export async function moveMaterialToSource(
+  course: string,
+  lecture: string,
+  name: string,
+  kind: Kind,
+  replace = false,
+): Promise<void> {
+  const query = `${kindQuery(kind)}${replace ? `${kind === 'recitation' ? '&' : '?'}replace=true` : ''}`
+  await database.post(`${lectureBase(course, lecture)}${path`/materials/${name}/source`}${query}`)
+  try {
+    await reportVideoArrived(course, lecture, kind)
+  } catch (err) {
+    console.error('failed to report source arrival', err)
   }
 }
 
@@ -235,7 +258,7 @@ export async function uploadMaterial(
   await database.post('/notify', { json: { topics: ['tree'] } }).catch(() => {})
 }
 
-/** `uploadVideo` over XHR for real upload progress; a preflight refuses a locked target before any byte
+/** `uploadVideo` (or `uploadAudio`, for an audio file) over XHR for real upload progress; a preflight refuses a locked target before any byte
  *  is sent, since the PUT checks locks only after the whole body. The caller reports the arrival. */
 export async function uploadVideoWithProgress(
   course: string,
@@ -244,12 +267,15 @@ export async function uploadVideoWithProgress(
   kind: Kind,
   opts: { signal: AbortSignal; onProgress: (loaded: number, total: number) => void },
 ): Promise<void> {
-  const video = `${lectureBase(course, lecture)}/video`
-  await database.get(`${video}/check${kindQuery(kind)}`, { signal: opts.signal })
+  const audio = isAudioFile(file)
+  const base = `${lectureBase(course, lecture)}/${audio ? 'audio' : 'video'}`
+  // An audio names its extension to both the preflight and the PUT, so an unsupported one is refused before any byte.
+  const ext = audio ? audioQuery(kind, audioExt(file)) : kindQuery(kind)
+  await database.get(`${base}/check${ext}`, { signal: opts.signal })
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('PUT', database.url(`${video}${kindQuery(kind)}`))
-    xhr.setRequestHeader('Content-Type', 'video/mp4')
+    xhr.open('PUT', database.url(`${base}${ext}`))
+    xhr.setRequestHeader('Content-Type', audio ? audioMime(file) : 'video/mp4')
     for (const [name, value] of Object.entries(secretHeaders())) xhr.setRequestHeader(name, value)
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) opts.onProgress(e.loaded, e.total)
@@ -313,16 +339,27 @@ export async function createLecture(course: string, name: string, kind?: Kind): 
   return created
 }
 
+/** Stores a dropped video or audio as the lecture's source, then reports its arrival. An audio names
+ *  its extension, and a preflight refuses an unsupported or locked one before any byte is sent. */
 export async function uploadVideo(
   course: string,
   lecture: string,
   file: File,
   kind?: Kind,
 ): Promise<void> {
-  await database.put(`${lectureBase(course, lecture)}/video${kindQuery(kind)}`, {
-    headers: { 'Content-Type': 'video/mp4' },
-    body: file,
-  })
+  if (isAudioFile(file)) {
+    const query = audioQuery(kind, audioExt(file))
+    await database.get(`${lectureBase(course, lecture)}/audio/check${query}`)
+    await database.put(`${lectureBase(course, lecture)}/audio${query}`, {
+      headers: { 'Content-Type': audioMime(file) },
+      body: file,
+    })
+  } else {
+    await database.put(`${lectureBase(course, lecture)}/video${kindQuery(kind)}`, {
+      headers: { 'Content-Type': 'video/mp4' },
+      body: file,
+    })
+  }
   // Announced here so no caller silently loses auto-run. A failed report is swallowed: the bytes are
   // stored, and the user can still run by hand.
   try {

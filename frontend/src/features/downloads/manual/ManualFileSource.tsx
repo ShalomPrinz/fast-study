@@ -4,7 +4,7 @@ import Tooltip from '@/shared/components/Tooltip'
 import { toast } from '@/services/toaster'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
 import { updateManualDraft } from './ManualDownloadsContext'
-import { addToSelection, formatBytes, pickableExtensions } from './fileImport'
+import { acceptExtensions, addToSelection, formatBytes, pickableExtensions } from './fileImport'
 import '@/styles/button.css'
 import './ManualDownload.css'
 
@@ -13,10 +13,9 @@ export function useAddFiles(current: File[]) {
   const { t } = useLingui()
   const allowed = pickableExtensions(useSupportedMaterials())
   return (incoming: File[]) => {
-    const { files, unsupported, extraVideo } = addToSelection(current, incoming, allowed)
+    const { files, unsupported } = addToSelection(current, incoming, allowed)
     if (unsupported.length)
       toast('error', t`This file type isn't supported: ${unsupported.join(', ')}`)
-    if (extraVideo) toast('error', t`Only one .mp4 video can be added at a time`)
     if (files.length !== current.length) updateManualDraft({ files })
   }
 }
@@ -36,7 +35,7 @@ export default function ManualFileSource({ files }: { files: File[] }) {
   }
 
   const choose = () => input.current?.click()
-  const accept = allowed ? ['.mp4', ...[...allowed].map((ext) => `.${ext}`)].join(',') : undefined
+  const accept = acceptExtensions(allowed)
 
   return (
     <div className="manual-download-field manual-download-url">
@@ -83,7 +82,7 @@ export default function ManualFileSource({ files }: { files: File[] }) {
       ) : (
         <div className="manual-download-dropzone">
           <Trans>
-            Drop the lecture video and its material files here, or{' '}
+            Drop the lecture video or audio and its material files here, or{' '}
             <button className="btn btn--secondary" onClick={choose}>
               Choose files
             </button>

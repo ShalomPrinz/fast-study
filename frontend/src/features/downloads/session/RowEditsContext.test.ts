@@ -26,6 +26,8 @@ function node(name: string): Lecture {
     removed: [],
     done: false,
     figuresPending: false,
+    sourceAudio: null,
+    sourceIsAudio: false,
   }
 }
 

@@ -67,7 +67,7 @@ vi.mock('@/features/downloads/session/RowEditsContext', () => ({
 }))
 vi.mock('@/features/downloads/existingItems', () => ({
   hasResource,
-  overwritesVideo: () => false,
+  overwritesSource: () => false,
   splitSiblings: () => [],
 }))
 
@@ -126,6 +126,15 @@ describe('useBulkRun rows whose own download was just started', () => {
 })
 
 describe('useBulkRun run verdicts', () => {
+  it('reports an audio target resolved by the server like a video one', () => {
+    runState.current = {
+      status: 'running',
+      targets: [{ ref: 'a', media: 'audio', disposition: 'queued' }],
+    }
+    renderHook(() => useBulkRun('sec', 'Algebra', 'Section'), { wrapper })
+    expect(resolveMedia).toHaveBeenCalledExactlyOnceWith('a', 'audio', undefined)
+  })
+
   it("stamps a refused target's code and params onto its row", () => {
     runState.current = {
       status: 'running',

@@ -7,6 +7,8 @@ import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useJobsByRef } from '@/shared/contexts/DownloadJobsContext'
 import { lastLectureRoute, readLastLecture } from '@/shared/utils/lastLecture'
 import { versionTag } from '@/services/runtime'
+import { phonesAvailable } from '@/services/phones'
+import { ROUTES } from '@/shared/utils/routes'
 import LanguageSwitcher from './LanguageSwitcher'
 import SidebarLink, { rowClass } from './SidebarLink'
 import UpdateRow from './UpdateRow'
@@ -61,9 +63,10 @@ export default function Sidebar() {
   const onRunning = pathname.startsWith('/running')
   const onDownloads = pathname.startsWith('/downloads')
   const onSearch = pathname.startsWith('/search')
+  const onRemote = pathname.startsWith(ROUTES.remote)
   const onSettings = pathname.startsWith('/settings')
   // Every path the other rows don't claim is `/`, `/course/:c/overview` or `/:c/:l[/edit]` — a lectures page.
-  const onLectures = !(onRunning || onDownloads || onSearch || onSettings)
+  const onLectures = !(onRunning || onDownloads || onSearch || onRemote || onSettings)
 
   return (
     <aside className="sidebar">
@@ -89,6 +92,11 @@ export default function Sidebar() {
         <SidebarLink active={onSearch} to="/search">
           <NavBody icon="nav-search" label={t`Search`} />
         </SidebarLink>
+        {phonesAvailable() && (
+          <SidebarLink active={onRemote} to={ROUTES.remote}>
+            <NavBody icon="nav-remote" label={t`Remote control`} />
+          </SidebarLink>
+        )}
         <SidebarLink active={onSettings} to="/settings">
           <NavBody icon="nav-settings" label={t`Settings`} />
         </SidebarLink>

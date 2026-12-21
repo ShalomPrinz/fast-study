@@ -2,6 +2,7 @@ from pathlib import Path
 
 from .material_meta import read_json_dict, write_json_dict
 from .paths import (
+    AUDIO_SOURCE_MARKER,
     SKIPPED_MARKER,
     VIDEO_SOURCE_MARKER,
     CodedValueError,
@@ -69,3 +70,25 @@ def write_video_source(lecture_path: Path, source: str) -> None:
     """Record the ref of the video just saved; best-effort, so a failure leaves no ref (the caller already wiped the old one)."""
 
     write_json_dict(lecture_path, VIDEO_SOURCE_MARKER, {"source": source})
+
+
+def read_audio_source(lecture_path: Path) -> str | None:
+    """Read the lecture's original-audio discovery ref; absent, corrupt or empty reads as None."""
+
+    source = read_json_dict(lecture_path, AUDIO_SOURCE_MARKER).get("source")
+    return source if isinstance(source, str) and source else None
+
+
+def audio_is_source(lecture_path: Path) -> bool:
+    """Tell whether the marker records that the lecture's source is an original audio, even after its file was removed."""
+
+    return bool(read_json_dict(lecture_path, AUDIO_SOURCE_MARKER))
+
+
+def write_audio_source(lecture_path: Path, ext: str, source: str | None = None) -> None:
+    """Record that the source is an original audio of `ext` (plus its discovery ref when given); best-effort like write_video_source."""
+
+    data = {"ext": ext.lower().lstrip(".")}
+    if source:
+        data["source"] = source
+    write_json_dict(lecture_path, AUDIO_SOURCE_MARKER, data)

@@ -57,11 +57,11 @@ export function challengeWindowOf(params: ErrorParams | null | undefined): Chall
 
 // Which file the item lands on disk as; the destination is derived server-side from `ref`.
 // A Google Drive row is 'unknown': its file type is only knowable from a download-time probe.
-export type Media = 'video' | 'material' | 'assignment' | 'unknown'
+export type Media = 'video' | 'audio' | 'material' | 'assignment' | 'unknown'
 
-// What a probe found the file to be. A probed row resolves to video only; 'unsupported' is any other
+// What a probe found the file to be. A probed row resolves to video or audio; 'unsupported' is any other
 // file auto can't use (a PDF or .zip included).
-export type ProbedMedia = 'video'
+export type ProbedMedia = 'video' | 'audio'
 // A download answer's settled identity: a probe verdict, or a Moodle resource row's 'material'.
 export type ResolvedMedia = Exclude<Media, 'unknown'> | 'unsupported'
 

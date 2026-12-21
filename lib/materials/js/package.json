@@ -5,11 +5,19 @@
   "type": "module",
   "exports": {
     ".": "./materials.js",
-    "./materials.json": "./materials.json"
+    "./materials.json": "./materials.json",
+    "./sources": {
+      "types": "./sources.d.ts",
+      "default": "./sources.js"
+    },
+    "./sources.json": "./sources.json"
   },
   "files": [
     "materials.js",
-    "materials.json"
+    "materials.json",
+    "sources.js",
+    "sources.json",
+    "sources.d.ts"
   ],
   "scripts": {
     "test": "node --test tests/*.test.js"

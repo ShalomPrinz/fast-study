@@ -67,6 +67,9 @@ export type TimingStats =
   | { message: 'not-enough-data' }
   | { shortest: number; longest: number; average: number; estimated: number }
 
+// The lecture's uploaded original audio (`source_audio.<ext>`), a peer of `video.mp4`.
+export type SourceAudio = { name: string; ext: string; size: number; mtime: number }
+
 export interface Lecture {
   name: string
   files: FileStatus
@@ -83,6 +86,12 @@ export interface Lecture {
   figuresPending: boolean
   // The discovery row's `ref` its video came from; absent for a hand-placed video. Kept after the video is removed.
   videoSource?: string
+  // The original audio source; always present, null when none.
+  sourceAudio: SourceAudio | null
+  // The lecture's source is an original audio, even after the file was removed; always present.
+  sourceIsAudio: boolean
+  // The discovery row's `ref` its audio came from; absent for a hand-placed one.
+  audioSource?: string
 }
 
 // One file of a course assignment; `source` is the discovery row's `ref`, absent on a hand-placed file.
@@ -132,7 +141,7 @@ export interface Course {
 
 export type Kind = 'lecture' | 'recitation'
 
-export type Step = 'audio' | 'transcribe' | 'summarize' | 'pdf' | 'drive'
+export type Step = 'audio' | 'prepare' | 'transcribe' | 'summarize' | 'pdf' | 'drive'
 
 // The runner also runs assignments, keyed by name in the lecture slot; they are never queued.
 export type RunKind = Kind | 'assignment'

@@ -35,7 +35,7 @@ is sent — the catch for a call that escaped its route. It is a bug, so it land
 A ticket without `X-FastStudy-Moodle-Wait: 1` belongs to a button press: a taken lock refuses it
 `429 {status:'busy', error, code:'moodle_busy', params:{}}` before any Moodle call. A manual-form
 click (`server/`'s `/download-url`) on a Moodle-host link is one too, refused while the lock is
-taken, but its job's `/moodle/file` fetch waits; a pasted off-site link never takes the lock.
+taken, but its job's `/moodle/file` fetch waits; a pasted off-site link takes the lock only if a redirect hop lands on the host.
 `server/` sends the header on the calls it makes on its own — a section run's rows, a job's silent re-resolve, every
 `/moodle/file` fetch — and those queue FIFO; on cooldown end the lock passes straight to the next one.
 CORS never allows the header, so a browser cannot claim to be a waiting caller. A queued caller that
@@ -80,9 +80,8 @@ random id. These kinds land there:
   as it is, redirects and all, under the lock (a video goes as `curl`);
 - a link pasted into the manual form (`/resolve` with `{url}` and no `ref`) on the Moodle host —
   probed fresh, then the same `{ url, size }` as a `curl` target, never put in the replay cache (a
-  pasted URL is keyed by nothing stable). Only a video passes; anything else is `422
-  link_not_a_video`. A pasted link off the host is a `ytdlp` target on the URL itself with no
-  network call at all — one that only redirects onto the host is not caught;
+  pasted URL is keyed by nothing stable). A video or an audio passes (audio as a `curl` target with its `filename`); anything else is `422
+  link_not_a_video`. A pasted link off the host is decided by its URL's path extension with no network call (a source-audio one is a `curl` target, a video one a `ytdlp` target on the URL itself); only a link whose path names neither is probed once without the lock, with a short `PASTED_PROBE_TIMEOUT_MS` (4s per request, HEAD then a ranged GET, so a hung host costs up to ~8s before falling back to `ytdlp`; a redirect onto the Moodle host still goes through the gate and can be `429 moodle_busy`). A link routed by extension, and a YouTube one (youtube.com, www, m., music., youtu.be), is never probed, so one that only redirects onto the Moodle host is not caught by the gate — audio is a `curl` target, anything else `ytdlp`;
 - a videostream `.mp4` the plugin's handler names on the Moodle host — `{ url }`. One on another host
   (BIU's object storage) is not Moodle traffic and stays a plain `curl` target with no headers
   ([MOODLE.md](MOODLE.md#videostream)).

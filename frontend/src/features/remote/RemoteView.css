@@ -1,0 +1,97 @@
+/* The phones list takes the flexible inline-start column, the QR slot a fixed one beside it; the QR
+   column wraps below the list when the page is too narrow for both. */
+.phones-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.phones-main {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.phones-qr-column {
+  display: flex;
+  flex: 0 0 15rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Always white, whatever the surface around it: a phone camera reads dark modules on a light field.
+   The image carries the four-module quiet zone itself. */
+.phones-qr {
+  flex-shrink: 0;
+  width: calc(var(--space-8) * 4);
+  height: calc(var(--space-8) * 4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+.phones-qr-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.phones-countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+.phones-pair-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+}
+
+.phones-pair-row .phones-pair-error {
+  text-align: center;
+}
+
+/* The compact empty card is tight for a page-level list; more air above and below its content. */
+.phones-main .empty-state.empty-state--compact {
+  padding-block: var(--space-7);
+}
+
+.phones-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.phones-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.phones-row-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.phones-row-name {
+  overflow-wrap: anywhere;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.remote-intro {
+  margin-bottom: var(--space-6);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--text-2);
+}

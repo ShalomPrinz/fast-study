@@ -26,6 +26,7 @@ export function createJob({
   kind = null,
   media = null,
   tool,
+  timingTool = tool,
   ref = null,
   fromCache = false,
   dest = 'app',
@@ -47,6 +48,8 @@ export function createJob({
     kind,
     media,
     tool,
+    // Off the wire: the tool whose timing bucket this job's ETA and recorded sample share.
+    timingTool,
     ref,
     fromCache,
     dest,
@@ -246,6 +249,7 @@ function liveBytes(job) {
 
 function snapshot(job) {
   const { id, status, course, lecture, kind, media, tool, ref, expectedBytes, startedAt } = job;
+  const { timingTool } = job;
   const { message, code, params, dest, folder, fileName, source, via, stalled } = job;
   return {
     id,
@@ -259,7 +263,7 @@ function snapshot(job) {
     dest,
     folder,
     fileName,
-    operation: operationForTool(tool),
+    operation: operationForTool(timingTool),
     expectedBytes,
     startedAt,
     stalled,

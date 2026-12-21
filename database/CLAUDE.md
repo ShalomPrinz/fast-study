@@ -1,7 +1,7 @@
 # CLAUDE.md — database
 
 FastAPI service that owns every read, write and listing under `DATA_ROOT`, plus the cross-service
-SSE notify channel. It owns all writes and the layout; the one read exception is that the backend reads `video.mp4` in place from a path the database hands it ([in-place video read](docs/API.md#in-place-video-read-deliberate-exception)). The one file it writes outside `DATA_ROOT` is the
+SSE notify channel. It owns all writes and the layout; the one read exception is that the backend reads `video.mp4` (or the original `source_audio.<ext>`) in place from a path the database hands it ([in-place video read](docs/API.md#in-place-video-read-deliberate-exception)). The one file it writes outside `DATA_ROOT` is the
 repo-root `.env` behind the settings store.
 
 It is the single source of truth for the on-disk layout and for the HTTP contract the other services
@@ -12,7 +12,7 @@ it backward-compatible or flag the impact.
 
 | Doc                                  | Covers                                                                 |
 | ------------------------------------ | ---------------------------------------------------------------------- |
-| [docs/LAYOUT.md](docs/LAYOUT.md)     | `DATA_ROOT` layout, name sanitizing, materials, figures, dotfiles, tree shape   |
+| [docs/LAYOUT.md](docs/LAYOUT.md)     | `DATA_ROOT` layout, name sanitizing, original audio, materials, figures, dotfiles, tree shape   |
 | [docs/API.md](docs/API.md)           | route table, response envelope, write semantics, file locks, trust model |
 | [docs/SETTINGS.md](docs/SETTINGS.md) | the settings store: fields, `.env` merge, `DATA_ROOT` validation, unset root |
 | [docs/OVERVIEW.md](docs/OVERVIEW.md) | the course-level `overview/` area and `meta.json` atomicity            |

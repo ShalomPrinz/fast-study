@@ -4,14 +4,23 @@ import threading
 import time
 from pathlib import Path
 
+from materials import SOURCE_AUDIO_EXTS
+
 from .crud import (
     check_video_target,
     check_video_wipe_unlocked,
     drop_if_fresh,
     make_lecture_dir,
-    place_video,
+    place_source,
 )
-from .paths import CodedError, CodedValueError, new_video_tmp
+from .paths import (
+    CodedError,
+    CodedValueError,
+    find_source_audio,
+    new_video_tmp,
+    source_audio_name,
+)
+from .source_migration import find_duplicate_materials
 
 log = logging.getLogger("db")
 
@@ -25,8 +34,13 @@ class ImportCancelled(Exception):
     """The caller went away mid-copy; the temp file is already gone."""
 
 
-def check_path(raw, mode, ext: str | None = None) -> Path:
-    """Validate the request's mode and path and return the resolved source file; `ext` (e.g. ".mp4") is required of the given name and its target, checked before readability; reads nothing."""
+AUDIO_DOTTED = frozenset(f".{e}" for e in SOURCE_AUDIO_EXTS)
+
+
+def check_path(
+    raw, mode, exts: frozenset[str] | None = None, code: str = "import_source_not_mp4"
+) -> Path:
+    """Validate the request's mode and path and return the resolved source file; `exts` (dotted, e.g. {".mp4"}) must hold the given name's and its target's suffix, else `code`, checked before readability; reads nothing."""
 
     if mode not in MODES:
         raise CodedValueError(
@@ -55,9 +69,11 @@ def check_path(raw, mode, ext: str | None = None) -> Path:
         raise CodedValueError(
             f"{name} is not a file", "import_source_not_a_file", file=name
         )
-    if ext and (src.suffix.lower() != ext or Path(raw).suffix.lower() != ext):
+    if exts and (
+        src.suffix.lower() not in exts or Path(raw).suffix.lower() not in exts
+    ):
         raise CodedValueError(
-            f"{name} is not an {ext} file", "import_source_not_mp4", file=name
+            f"{name} is not a {'/'.join(sorted(exts))} file", code, file=name
         )
     if not os.access(src, os.R_OK):
         raise CodedValueError(
@@ -69,22 +85,34 @@ def check_path(raw, mode, ext: str | None = None) -> Path:
 def check_source(raw, mode) -> Path:
     """check_path with the video's .mp4 rule."""
 
-    return check_path(raw, mode, ".mp4")
+    return check_path(raw, mode, frozenset({".mp4"}))
+
+
+def check_audio_source(raw, mode) -> Path:
+    """check_path with the original audio's supported-types rule."""
+
+    return check_path(raw, mode, AUDIO_DOTTED, "import_source_not_audio")
+
+
+def target_name(src: Path, audio: bool) -> str:
+    """Name the lecture file the source lands as: video.mp4, or source_audio.<its ext>."""
+
+    return source_audio_name(src.suffix) if audio else "video.mp4"
 
 
 def prepare_import(
-    course: str, lecture: str, kind: str, raw_path, mode
+    course: str, lecture: str, kind: str, raw_path, mode, audio: bool = False
 ) -> tuple[Path, Path]:
     """Run every refusal that needs no byte moved; return (lecture dir, source) ready for run_import."""
 
-    src = check_source(raw_path, mode)
+    src = check_audio_source(raw_path, mode) if audio else check_source(raw_path, mode)
     d = check_video_target(course, lecture, kind)
     make_lecture_dir(d, True)
     try:
-        target = d / "video.mp4"
-        if target.exists() and os.path.samefile(src, target):
+        target = find_source_audio(d) if audio else d / "video.mp4"
+        if target is not None and target.exists() and os.path.samefile(src, target):
             raise CodedValueError(
-                "the file already is this lecture's video",
+                "the file already is this lecture's source",
                 "import_source_is_target",
                 file=src.name,
             )
@@ -135,18 +163,25 @@ def run_import(
     progress,
     cancelled: threading.Event,
     touched: threading.Event,
+    audio: bool = False,
+    duplicates: list | None = None,
 ) -> bool:
-    """Place src as the lecture's video.mp4 (blocking, run in a thread); return originalKept; a failure drops a dir it made and nobody adopted."""
+    """Place src as the lecture's video.mp4 (or source_audio.<ext> when audio; blocking, run in a thread); return originalKept; names of materials byte-identical to it go into `duplicates` for the caller to drop on the loop; a failure drops a dir it made and nobody adopted."""
 
     try:
-        return _place(d, src, mode, progress, cancelled, touched)
+        kept = _place(
+            d, src, mode, progress, cancelled, touched, target_name(src, audio)
+        )
+        if duplicates is not None:
+            duplicates.extend(find_duplicate_materials(d, d / target_name(src, audio)))
+        return kept
     finally:
         # On success the dir holds the video, so the rmdir fails and only clears the registry entry.
         drop_if_fresh(d)
 
 
-def _place(d, src, mode, progress, cancelled, touched) -> bool:
-    """Copy or move src into d as video.mp4; a failure or cancel leaves the source and lecture as they were unless `touched` is set."""
+def _place(d, src, mode, progress, cancelled, touched, name="video.mp4") -> bool:
+    """Copy or move src into d as `name` (video.mp4 or source_audio.<ext>); a failure or cancel leaves the source and lecture as they were unless `touched` is set."""
 
     tmp = new_video_tmp(d)
     if mode == "move" and _rename_into(src, tmp):
@@ -154,7 +189,7 @@ def _place(d, src, mode, progress, cancelled, touched) -> bool:
             if cancelled.is_set():
                 raise ImportCancelled
             progress(tmp.stat().st_size, tmp.stat().st_size)
-            place_video(d, tmp, touched.set)
+            place_source(d, tmp, name, touched.set)
         except BaseException as e:
             try:
                 os.replace(tmp, src)
@@ -173,7 +208,7 @@ def _place(d, src, mode, progress, cancelled, touched) -> bool:
         # Point of no return: the client's cancel is ignored from this line on, so it is sent unthrottled.
         size = tmp.stat().st_size
         progress(size, size)
-        place_video(d, tmp, touched.set)
+        place_source(d, tmp, name, touched.set)
     except BaseException:
         tmp.unlink(missing_ok=True)
         raise

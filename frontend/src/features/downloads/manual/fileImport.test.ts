@@ -12,36 +12,73 @@ import {
   importsInto,
   importAnnouncement,
   importRoute,
-  isMp4,
+  acceptExtensions,
+  hasManySources,
   pathOf,
   percentOf,
 } from './fileImport'
+import { isAudioFile, isSourceFile, isVideoFile, sourceMedia } from '@/shared/utils/sources'
 
 const file = (name: string, type = '') => ({ name, type }) as File
 
-describe('the .mp4 and material pick rules', () => {
-  it('takes a name or a type that says mp4, case-insensitively', () => {
-    expect(isMp4(file('Lecture.MP4'))).toBe(true)
-    expect(isMp4(file('blob', 'video/mp4'))).toBe(true)
-    expect(isMp4(file('a.mkv', 'video/x-matroska'))).toBe(false)
+describe('the source and material pick rules', () => {
+  it('takes a name or a type that says video, case-insensitively', () => {
+    expect(isVideoFile(file('Lecture.MP4'))).toBe(true)
+    expect(isVideoFile(file('blob', 'video/mp4'))).toBe(true)
+    expect(isVideoFile(file('a.mkv', 'video/x-matroska'))).toBe(false)
+    expect(isVideoFile(file('a.webm', 'video/webm'))).toBe(false)
   })
 
-  it('takes one .mp4 and any allowed material, and says what it refused', () => {
-    const allowed = new Set(['pdf', 'docx'])
+  it('knows audio by the shared list, by name or by type, and webm is no source', () => {
+    for (const name of ['a.mp3', 'B.M4A', 'c.wav', 'd.flac', 'e.ogg', 'f.opus', 'g.wma', 'h.weba'])
+      expect(isAudioFile(file(name))).toBe(true)
+    expect(isAudioFile(file('blob', 'audio/mpeg'))).toBe(true)
+    expect(isSourceFile(file('a.webm'))).toBe(false)
+    expect(isAudioFile(file('n.pdf'))).toBe(false)
+    // A name with an extension is judged by it alone; the type serves a name with none.
+    expect(isAudioFile(file('n.pdf', 'audio/mpeg'))).toBe(false)
+  })
+
+  it('routes a file to its source route, or to materials', () => {
+    expect(sourceMedia(file('a.mp4'))).toBe('video')
+    expect(sourceMedia(file('a.m4a'))).toBe('audio')
+    expect(sourceMedia(file('a.pdf'))).toBeNull()
+  })
+
+  it('takes every source and any allowed material, and says what it refused', () => {
+    const allowed = new Set(['pdf', 'docx', 'mp3'])
     const video = file('a.mp4')
     const pdf = file('n.pdf')
     expect(addToSelection([], [video, pdf], allowed)).toEqual({
       files: [video, pdf],
       unsupported: [],
-      extraVideo: false,
     })
-    const second = file('b.mp4')
+    const audio = file('b.m4a')
     const exe = file('x.exe')
-    expect(addToSelection([video], [second, exe, file('no-ext')], allowed)).toEqual({
-      files: [video],
+    expect(addToSelection([video], [audio, exe, file('no-ext')], allowed)).toEqual({
+      files: [video, audio],
       unsupported: ['x.exe', 'no-ext'],
-      extraVideo: true,
     })
+  })
+
+  it('never lets an audio or video be refused as, or sent as, a material', () => {
+    // Even before the supported set is read, and when the set has no audio types.
+    expect(addToSelection([], [file('a.m4a')], new Set(['pdf'])).unsupported).toEqual([])
+    expect(addToSelection([], [file('a.m4a')], null).files).toHaveLength(1)
+  })
+
+  it('asks the user to pick one when the selection holds more than one source', () => {
+    expect(hasManySources([file('a.mp4'), file('b.m4a')])).toBe(true)
+    expect(hasManySources([file('a.mp3'), file('b.wav')])).toBe(true)
+    expect(hasManySources([file('a.mp4'), file('b.mp4')])).toBe(true)
+    expect(hasManySources([file('a.mp4'), file('n.pdf')])).toBe(false)
+    expect(hasManySources([file('a.m4a')])).toBe(false)
+  })
+
+  it('offers every source extension in the picker once the allowed set is read', () => {
+    expect(acceptExtensions(null)).toBeUndefined()
+    const accept = acceptExtensions(new Set(['pdf']))?.split(',')
+    expect(accept).toEqual(expect.arrayContaining(['.mp4', '.m4a', '.weba', '.pdf']))
   })
 
   it('skips a file already chosen and lets any type through while the allowed set is unknown', () => {
@@ -102,6 +139,7 @@ describe('the import route', () => {
 describe('importBlocker', () => {
   const ready = {
     hasFiles: true,
+    manySources: false,
     course: 'Algo',
     name: 'L1',
     busy: false,
@@ -112,6 +150,7 @@ describe('importBlocker', () => {
     expect(importBlocker({ ...ready, hasFiles: false, course: '', name: '', busy: true })).toBe(
       'no-files',
     )
+    expect(importBlocker({ ...ready, manySources: true, course: '' })).toBe('many-sources')
     expect(importBlocker({ ...ready, course: '', name: '', busy: true })).toBe('no-course')
     expect(importBlocker({ ...ready, name: ' ', busy: true })).toBe('no-name')
     expect(importBlocker({ ...ready, busy: true, route: 'unavailable' })).toBe('busy')

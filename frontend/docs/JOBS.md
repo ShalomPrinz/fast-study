@@ -94,7 +94,7 @@ A non-terminal job (or a `done` one the tree has not caught up to) whose course+
 course tree shows as a non-clickable sidebar row with a spinner and its ETA bar, in the lecture or
 recitation list it will land in (a lectures-only course's lecture list takes both kinds). An assignment
 job (`media: 'assignment'`, its name in `lecture`) shows only in the Assignments group, which renders for
-it even before the course's first assignment is listed. It is derived
+it even before the course's first assignment is listed. An audio job (`media: 'audio'`) is the lecture's source like a video one and shows in the same lecture or recitation list. It is derived
 from the `/jobs` snapshot (`placeholderJobs`, `useCourseJobs`) with nothing created early on disk, and
 gives way to the real lecture or assignment when the tree SSE brings it. An `error` or `cancelled` job leaves none; the
 failure toast is the signal. The Running pipelines page does not list downloads.
@@ -109,7 +109,7 @@ first refetch, or done once its video is in the tree — a `done` job is evicted
 `download_auth_failed` reads "this link needs a login" instead of "reconnect the account"
 (`manualFailureHeadline`, through `ServiceError`'s `headline`), in the card and the toast alike.
 
-A local-file import is one entry per file, a video (`.mp4`, progress bar and Cancel) or a material (`importMaterial` by path, `uploadMaterial` in a plain browser; no bar, no Cancel, just Copying/Moving then Copied/Moved or the coded failure). A local-file import is not a job: `ManualImportsContext` is a module store of this session's imports (`running`,
+A local-file import is one entry per file, a source (a video or audio, progress bar and Cancel) or a material (`importMaterial` by path, `uploadMaterial` in a plain browser; no bar, no Cancel, just Copying/Moving then Copied/Moved or the coded failure). A local-file import is not a job: `ManualImportsContext` is a module store of this session's imports (`running`,
 `done`, `error`, `cancelled`), so one runs on while the user is on other pages, and `ManualImportList` renders them
 newest first beside the download cards. A running card shows `<name> · <course>`, the Copying/Moving chip, the file
 name, a determinate bar with "45% · 540 MB of 1.2 GB" and a ghost Cancel (aborts the request while bytes are still moving; once copied == total it stays enabled but a click only sets `lateCancel`: no abort, a "Too late to cancel, finishing…" note, button disabled with a tooltip, and the card ends on the real Copied / Moved / error outcome); done is the

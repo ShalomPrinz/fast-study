@@ -52,22 +52,23 @@ function allNodes(courses: Course[], course: string): Lecture[] {
   return [...(node?.lectures ?? []), ...(node?.recitations ?? [])]
 }
 
-// Whether a stored video came from this discovery row, whatever its lecture is called now. A removed
-// video keeps its source, so it still counts.
-export function videoSourceHeld(ref: string, courses: Course[], course: string): boolean {
-  return allNodes(courses, course).some((l) => l.videoSource === ref)
+// Whether a stored video or audio came from this discovery row, whatever its lecture is called now. A
+// removed source keeps its ref, so it still counts.
+export function sourceHeld(ref: string, courses: Course[], course: string): boolean {
+  return allNodes(courses, course).some((l) => l.videoSource === ref || l.audioSource === ref)
 }
 
-// The node holding a video stored from this discovery row, lectures first; undefined when none does.
-export function videoHolder(
+// The node holding a video or audio stored from this discovery row, lectures first; undefined when none does.
+export function sourceHolder(
   ref: string,
   courses: Course[],
   course: string,
 ): { name: string; kind: Kind } | undefined {
   const node = courses.find((c) => c.name === course)
-  const lecture = node?.lectures.find((l) => l.videoSource === ref)
+  const from = (l: Lecture) => l.videoSource === ref || l.audioSource === ref
+  const lecture = node?.lectures.find(from)
   if (lecture) return { name: lecture.name, kind: 'lecture' }
-  const recitation = node?.recitations?.find((l) => l.videoSource === ref)
+  const recitation = node?.recitations?.find(from)
   return recitation && { name: recitation.name, kind: 'recitation' }
 }
 
@@ -143,24 +144,28 @@ export function hasResource(
       ref !== undefined && assignmentFilesOf(name, courses, course).some((f) => f.source === ref)
     )
   }
-  if (media !== 'video') return false
-  if (item.ref === undefined) return holdsVideo(name, kind, courses, course)
-  if (videoSourceHeld(item.ref, courses, course)) return true
+  if (media !== 'video' && media !== 'audio') return false
+  if (item.ref === undefined) return holdsSource(name, kind, courses, course)
+  if (sourceHeld(item.ref, courses, course)) return true
   const node = existingNodes(kind, courses, course).find((l) => l.name === name)
-  return node !== undefined && !node.videoSource && holdsVideo(name, kind, courses, course)
+  return (
+    node !== undefined &&
+    !node.videoSource &&
+    !node.audioSource &&
+    holdsSource(name, kind, courses, course)
+  )
 }
 
-// Whether the named node holds a video, whatever its source. A removed video is still held: the lecture
-// was finished from it, so re-downloading is a deliberate replace, not a gap to fill.
-export function holdsVideo(name: string, kind: Kind, courses: Course[], course: string): boolean {
+// Whether the named node holds a source of either kind: a video, or an original audio (a fresh one replaces the other).
+export function holdsSource(name: string, kind: Kind, courses: Course[], course: string): boolean {
   const node = existingNodes(kind, courses, course).find((l) => l.name === name)
-  return node ? holdsFile(node, 'video.mp4') : false
+  return node ? holdsFile(node, 'video.mp4') || node.sourceIsAudio : false
 }
 
-// Whether downloading this row could replace a stored video — the overwrite confirm's and the bulk
+// Whether downloading this row could replace a stored source (video or audio) — the overwrite confirm's and the bulk
 // skip's rule. Unlike `hasResource` an unprobed 'unknown' counts: it may be a video, and a video PUT
 // wipes the lecture's transcript and summary.
-export function overwritesVideo(
+export function overwritesSource(
   item: { media: Media; resolvedMedia?: Media | ResolvedMedia },
   name: string,
   kind: Kind,
@@ -169,22 +174,23 @@ export function overwritesVideo(
 ): boolean {
   const media = item.resolvedMedia ?? item.media
   if (media === 'material' || media === 'assignment' || media === 'unsupported') return false
-  return holdsVideo(name, kind, courses, course)
+  return holdsSource(name, kind, courses, course)
 }
 
-// Whether the row's named lecture holds a video from another source — the "different video" warning.
+// Whether the row's named lecture holds a video or audio from another source — the "different source" warning.
 // Only the named node counts, not its split siblings.
-export function holdsOtherVideo(
+export function holdsOtherSource(
   item: { ref?: string; media: Media; resolvedMedia?: Media | ResolvedMedia },
   name: string,
   kind: Kind,
   courses: Course[],
   course: string,
 ): boolean {
+  const media = item.resolvedMedia ?? item.media
   return (
-    (item.resolvedMedia ?? item.media) === 'video' &&
+    (media === 'video' || media === 'audio') &&
     item.ref !== undefined &&
-    overwritesVideo(item, name, kind, courses, course) &&
+    overwritesSource(item, name, kind, courses, course) &&
     !hasResource(item, name, kind, courses, course)
   )
 }
@@ -215,9 +221,9 @@ export function targetLanded(
   const item = { ref: target.ref, media: 'unknown' as const, resolvedMedia: target.media }
   // Every candidate goes through `hasResource`'s one rule — a sibling must hold the media itself, or a
   // bare node left by an earlier run reads as landed on a row the queue's own skip would not skip.
-  // An assignment never splits and a material lands only in the named node, so only its name counts.
+  // An assignment, a material and an audio never split, so only the name counts.
   const candidates =
-    target.media === 'assignment' || target.media === 'material'
+    target.media === 'assignment' || target.media === 'material' || target.media === 'audio'
       ? [name]
       : [name, `${name}.1`, `${name}.2`]
   return candidates.some((n) => hasResource(item, n, kind, courses, course))

@@ -32,18 +32,31 @@ export function isLectureComplete(lecture: Lecture, driveEnabled: boolean): bool
 // Every rule from here on takes the `markRemoved` map, and `materials` is the attached set
 // (`attachedMaterials`) — a material Summarize would not send does not make a lecture materials-only.
 
-// No video.mp4, no audio.mp3 and at least one attached material: summarized from the materials alone,
-// mirroring the backend's `is_materials_only()` / `_summarize_source()`.
-export function isMaterialsOnly(files: FileStatus, materials: MaterialInfo[]): boolean {
-  return !files['video.mp4'].exists && !files['audio.mp3'].exists && materials.length > 0
+// No video.mp4, no original audio, no audio.mp3 and at least one attached material: summarized from
+// the materials alone, mirroring the backend's `is_materials_only()` / `_summarize_source()`.
+export function isMaterialsOnly(
+  files: FileStatus,
+  materials: MaterialInfo[],
+  hasSourceAudio = false,
+): boolean {
+  return (
+    !files['video.mp4'].exists &&
+    !hasSourceAudio &&
+    !files['audio.mp3'].exists &&
+    materials.length > 0
+  )
 }
 
 // A summary made from the materials alone — derived from files only, there is no marker.
-export function summarizedFromMaterials(files: FileStatus, materials: MaterialInfo[]): boolean {
+export function summarizedFromMaterials(
+  files: FileStatus,
+  materials: MaterialInfo[],
+  hasSourceAudio = false,
+): boolean {
   return (
     files['summary.md'].exists &&
     !files['transcript.txt'].exists &&
-    isMaterialsOnly(files, materials)
+    isMaterialsOnly(files, materials, hasSourceAudio)
   )
 }
 
@@ -55,8 +68,13 @@ export function skippedStage(
   file: FileName,
   files: FileStatus,
   materials: MaterialInfo[],
+  hasSourceAudio = false,
 ): boolean {
-  return SKIPPABLE.includes(file) && !files[file].exists && isMaterialsOnly(files, materials)
+  return (
+    SKIPPABLE.includes(file) &&
+    !files[file].exists &&
+    isMaterialsOnly(files, materials, hasSourceAudio)
+  )
 }
 
 // Whether a stage's step has its input; summarize also runs off a materials-only lecture's materials.
@@ -64,7 +82,8 @@ export function stagePrereqMet(
   stage: { file: FileName; prereq?: FileName },
   files: FileStatus,
   materials: MaterialInfo[],
+  hasSourceAudio = false,
 ): boolean {
   if (!stage.prereq || files[stage.prereq].exists) return true
-  return stage.file === 'summary.md' && isMaterialsOnly(files, materials)
+  return stage.file === 'summary.md' && isMaterialsOnly(files, materials, hasSourceAudio)
 }

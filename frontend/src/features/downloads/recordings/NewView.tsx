@@ -109,12 +109,14 @@ export default function NewView({ course, items, onReconnect, onShowAll, filter 
 
   const labels: Record<Media, string> = {
     video: t`Videos`,
+    audio: t`Audio`,
     material: t`Materials`,
     assignment: t`Assignments`,
     unknown: t`Unknown`,
   }
   const parts: Record<Media, (n: number) => ReactNode> = {
     video: (n) => <Plural value={n} one="# video" other="# videos" />,
+    audio: (n) => <Plural value={n} one="# audio file" other="# audio files" />,
     material: (n) => <Plural value={n} one="# material" other="# materials" />,
     assignment: (n) => <Plural value={n} one="# assignment" other="# assignments" />,
     unknown: (n) => <Trans>{n} unknown</Trans>,

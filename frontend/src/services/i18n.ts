@@ -1,6 +1,7 @@
 import { i18n } from '@lingui/core'
 import type { Messages } from '@lingui/core'
 import { runtimeBridge } from './runtime'
+import { sendPhonesLanguage } from './phones'
 
 export const LOCALES = ['he', 'en'] as const
 export type Locale = (typeof LOCALES)[number]
@@ -61,6 +62,8 @@ export async function activateLocale(locale: Locale): Promise<void> {
   i18n.loadAndActivate({ locale, messages })
   document.documentElement.lang = locale
   document.documentElement.dir = isRtl(locale) ? 'rtl' : 'ltr'
+  // Paired phones read the desktop's language from the gateway; at boot and on every switch.
+  sendPhonesLanguage(locale)
 }
 
 // The switcher's entry point: the same activation plus the stored choice that outranks the browser.
