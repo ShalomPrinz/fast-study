@@ -134,6 +134,14 @@ test('a YouTube link goes straight to yt-dlp with no probe', async (t) => {
   assert.deepEqual(seen, []);
 });
 
+test('an unparsable link (space in host) is a yt-dlp target with no probe, not a 500', async (t) => {
+  const seen = offSite(t, { 'Content-Type': 'audio/mpeg' });
+  const { status, body } = await paste('https://exa mple.com/x', 'Bad');
+  assert.equal(status, 200);
+  assert.equal(body.targets[0].tool, 'ytdlp');
+  assert.deepEqual(seen, []);
+});
+
 test('an off-site link the probe cannot read is still a yt-dlp target', async (t) => {
   offSite(t, {}, 500);
   const { status, body } = await paste('https://www.youtube.example/watch?v=1', 'Tube');

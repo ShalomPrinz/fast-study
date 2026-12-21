@@ -504,10 +504,11 @@ const YOUTUBE_HOSTS = new Set([
   'youtu.be',
 ]);
 const isYoutube = (url) => YOUTUBE_HOSTS.has(new URL(url).hostname.toLowerCase());
+const parsable = (url) => URL.canParse(url);
 
 // A manual-form link → one target. On the Moodle host a fresh probe and a proxied curl target; off it
 // the URL's own extension decides with no network call (audio → curl, video → yt-dlp), and only an
-// extension-less non-YouTube link is probed, briefly, to spot audio — any other answer is yt-dlp as before.
+// extension-less non-YouTube link (an unparsable one is never probed) is probed, briefly, to spot audio — any other answer is yt-dlp as before.
 // → { media, targets }. Never the replay cache — nothing stable keys it (GATE.md).
 export async function resolvePastedLink({ url, name }) {
   const onSite = onMoodleHost(url);
@@ -521,7 +522,7 @@ export async function resolvePastedLink({ url, name }) {
         ? { media: 'audio', filename }
         : byExt === 'video'
           ? { media: 'video' }
-          : isYoutube(url)
+          : !parsable(url) || isYoutube(url)
             ? {}
             : await probeUrl(url, { force: true, timeoutMs: PASTED_PROBE_TIMEOUT_MS });
   }
