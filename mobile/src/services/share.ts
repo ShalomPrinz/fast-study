@@ -93,7 +93,7 @@ export function nextName(course: Course | undefined, kind: Kind, fallback: strin
   return latest ? `${latest[0]} ${latest[1] + 1}` : `${fallback} 1`
 }
 
-// Whether the course already holds one of this kind and name, whose video a new one replaces.
+// Whether the course already holds one of this kind and name, whose source a new one replaces.
 export function lectureExists(course: Course | undefined, kind: Kind, name: string): boolean {
   const wanted = name.trim().toLocaleLowerCase()
   const items = kind === 'recitation' ? (course?.recitations ?? []) : (course?.lectures ?? [])

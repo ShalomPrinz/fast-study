@@ -143,10 +143,12 @@ pairing and offline. The desktop's auto-run setting alone decides whether the pi
 
 ## Uploads
 
-`src/services/upload.ts` takes one `.mp4` as the video and the materials `lib/materials` lists
-(read at build time). It checks `…/video/check` first, so a locked target refuses before any byte;
-then `POST …/materials?filename=` per material, then `PUT …/video` (materials first, so a run the
-video's arrival starts finds them), `POST /backend/…/video-arrived` (its failure ignored, as the
+`src/services/upload.ts` takes one source, an `.mp4` video or an audio file of a type
+`lib/materials`' `sources.json` lists, and the materials its `materials.json` lists (both read at build
+time); a second source is skipped, where the desktop blocks the pick. It checks `…/video/check` (or `…/audio/check?ext=`)
+first, so a locked target refuses before any byte; then `POST …/materials?filename=` per material, then
+`PUT …/video` (or `PUT …/audio?ext=`, with that type's mime; materials first, so a run the source's
+arrival starts finds them), `POST /backend/…/video-arrived` (for either source; its failure ignored, as the
 desktop's own upload does) and `POST /database/notify` `{topics: ['tree']}` when materials went,
 since a material upload broadcasts nothing. Bodies never pass through the page: `gateway.upload`
 hands the file id to the pinned native transport (`createPinnedUpload`), which streams it from the
