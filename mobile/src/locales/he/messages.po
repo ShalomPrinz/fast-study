@@ -414,6 +414,10 @@ msgstr "זה כבר קיים. הקבצים יתווספו אליו."
 msgid "This pairing code expired or was already used. Open a new pairing code on the computer."
 msgstr "תוקף קוד החיבור הזה פג, או שכבר השתמשו בו. פתח קוד חיבור חדש במחשב."
 
+#: src/screens/SummaryScreen.tsx:102
+msgid "This phone can't show the summary here. Open it in another app."
+msgstr "אי אפשר להציג את הסיכום בטלפון הזה. פתח אותו באפליקציה אחרת."
+
 #: src/screens/PairScreen.tsx:71
 msgid "This phone was removed on the computer. Pair it again."
 msgstr "הגישה של הטלפון הזה בוטלה במחשב. חבר אותו מחדש."

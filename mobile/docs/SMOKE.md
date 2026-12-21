@@ -17,7 +17,7 @@ It never walks a flow past opening a screen.
 | Pair          | a fresh install (`pm clear`)                             | `.screen--pair`, the app's `lang`/`dir` |
 | Status        | the scanner's answer replaced by the pairing QR's text, then a real `POST /pair` | the in-flight run, its progress and a download |
 | Lectures      | the Lectures tab                                         | three courses, closed, then open with their lecture rows |
-| Summary       | the first lecture with a PDF                             | a page drawn by pdf.js; skipped, with the reason, when the WebView lacks what pdf.js calls |
+| Summary       | the first lecture with a PDF                             | a page drawn by pdf.js, or, where the WebView lacks what pdf.js calls, the can't-show notice and Open in another app |
 | Share a link  | `am start` `SEND` `text/plain`                           | the link and the course form          |
 | Share a file  | `am start` `SEND` of one `file://` video (am has no URI-list extra) | the file listed for review |
 | Reconnecting  | the fake stops its heartbeats, then resumes them         | `.topbar--reconnecting`, then none    |
@@ -27,7 +27,8 @@ The run goes through all of them in Hebrew, then in English, each from a fresh i
 per-app language set by `cmd locale set-app-locales`.
 
 The API 36 image's WebView (Chrome 133) lacks `Math.sumPrecise` and `Uint8Array.fromBase64`, which
-pdf.js's modern build calls, so the summary check skips there; phones update their WebView through Play.
+pdf.js's modern build calls, so there the summary check proves the fallback instead; phones update their WebView
+through Play.
 
 Not covered: the real camera scan (Play services' scanner), the desktop's real gateway and network,
 an upload's bytes (a shared `file://` URI is never readable by the app), and the update install
