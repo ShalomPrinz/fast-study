@@ -7,6 +7,7 @@ import {
   type PDFPageProxy,
 } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import { isNearNow } from './pageSeen'
 
 // pdf.js's modern build needs a current WebView, which Android updates through Google Play.
 GlobalWorkerOptions.workerSrc = workerUrl
@@ -81,7 +82,7 @@ function Page({ page, failed }: { page: PDFPageProxy; failed: { current(): void 
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const seen = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), {
+    const seen = new IntersectionObserver((entries) => setNear(isNearNow(entries)), {
       rootMargin: '50% 0px',
     })
     const sized = new ResizeObserver(() => setWidth(el.clientWidth))
