@@ -26,8 +26,8 @@ sit in a private temp dir nobody else can see, and a failed upload is an `error`
 A streamed curl job ([DOWNLOAD.md](DOWNLOAD.md#curl-streams-into-the-database-no-temp-file)) has no temp dir
 (an auto target: only its header files) and no copy phase: it is `running` until curl exits 0 and is `storing` (not restartable) only for the database's
 final rename; any other end aborts the PUT.
-First terminal call wins, so a spawn failure (which fires both `error` and `close`) keeps the
-informative reason. `message` carries the child's stderr tail, the upload's error, or the thrown
+First terminal call wins. A spawn failure fires both `error` and `close`: `error` ends the job and `close`
+does nothing, so no recovery re-runs a tool that cannot start. `message` carries the child's stderr tail, the upload's error, or the thrown
 message, and `code`/`params` carry the same failure in machine form (below).
 
 ## Cancel
