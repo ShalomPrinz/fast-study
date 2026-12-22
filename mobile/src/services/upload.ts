@@ -152,6 +152,8 @@ export interface UploadEntry {
   total: number | null
   // The failure's code, for its sentence.
   code: string | null
+  // False once every file byte is sent, when a cancel would do nothing.
+  cancellable: boolean
 }
 
 // The upload service as the store sees it; the app's is the native one.
@@ -211,7 +213,7 @@ export function createUploads(host: JobHost = nativeJobs): Uploads {
     if (!target) return
     const { id, status, sent, total } = job
     const code = entries.find((e) => e.id === id)?.code ?? null
-    put({ id, target, status, sent, total, code })
+    put({ id, target, status, sent, total, code, cancellable: !job.committed })
     if (status === 'failed') void jobFailure(job).then((err) => update(id, { code: err.code }))
   }
 
@@ -233,7 +235,15 @@ export function createUploads(host: JobHost = nativeJobs): Uploads {
       const id = crypto.randomUUID()
       const controller = new AbortController()
       checking.set(id, controller)
-      put({ id, target, status: 'uploading', sent: 0, total: totalOf(plan), code: null })
+      put({
+        id,
+        target,
+        status: 'uploading',
+        sent: 0,
+        total: totalOf(plan),
+        code: null,
+        cancellable: true,
+      })
       sendUpload(gateway, id, target, plan, notice, controller.signal)
         // A cancel that landed while the service was taking the job.
         .then(() => (controller.signal.aborted ? host.cancel(id) : undefined))

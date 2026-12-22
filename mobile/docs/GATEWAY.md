@@ -169,7 +169,8 @@ in the page; `stepsOf` lists the rest, and `gateway.startUpload` hands them, URL
 native transport (`createPinnedUpload`), which starts them as one job in `UploadService`, so the upload
 goes on once the app is closed; how the service runs it is in [NATIVE.md](NATIVE.md#upload-service).
 Bodies never pass through the page, and a file body is chunked (a provider's size can be stale). A
-Cancel once every byte is sent is ignored, since the computer may already hold the files. Each job's
+Cancel once every byte is sent is ignored, since the computer may already hold the files, so the
+row and the notification stop offering it. Each job's
 notification (progress and Cancel, then Uploaded or failed) is in the page's words. A reopened app
 lists the service's jobs (`uploadJobs`, then `uploadJob` events) on Status with progress and Cancel. A failed job carries its failing
 answer or transport code, read like a request's (`jobFailure`); the phone's own codes (`PHONE_UPLOAD_CODES`: a file it cannot read, Android refusing the service or ending its daily time, which fails the job rather than cancelling it) are kept, not read as offline.

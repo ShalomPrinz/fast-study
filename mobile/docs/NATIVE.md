@@ -65,7 +65,8 @@ static, so a reopened app lists them.
    steps. A file body is chunked from its open stream, `uploadJob` every 256 KiB, the notification at
    most once a second.
 6. Cancel, from the page or the notification, disconnects a file step; once the last file's bytes are
-   all written it is ignored. `onTimeout` (Android 15+) cancels every running job, past its last byte
+   all written it is ignored, and the job reports `committed`, which takes Cancel off the
+   notification and the page. `onTimeout` (Android 15+) cancels every running job, past its last byte
    too, which then fails as `upload_time_limit`, not as the user's cancel, and stops the service at once.
 7. A finished job swaps its notification for its outcome (none when cancelled), hands the foreground to
    another running job, or, with none left, detaches the notification, releases the wake lock and stops, unless a newer start

@@ -56,6 +56,8 @@ export interface UploadJob {
   status: 'uploading' | 'done' | 'failed' | 'cancelled'
   sent: number
   total: number | null
+  // Every file byte is sent: a cancel is ignored from here on.
+  committed?: boolean
   answer?: { status: number; body: string }
   code?: string
 }

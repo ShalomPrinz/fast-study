@@ -129,6 +129,7 @@ public class UploadService extends Service {
             out.put("meta", meta);
             out.put("status", status);
             out.put("sent", sent);
+            out.put("committed", committed);
             out.put("total", total < 0 ? JSONObject.NULL : total);
             if (answerStatus != null) {
                 JSObject answer = new JSObject();
@@ -384,6 +385,11 @@ public class UploadService extends Service {
             synchronized (job) {
                 if (!job.cancelled) job.committed = true;
             }
+            // Cancel goes from the page and the notification now that it would do nothing.
+            if (job.committed) {
+                emit(job);
+                notifications().notify(job.notificationId, progress(job));
+            }
         }
     }
 
@@ -436,8 +442,8 @@ public class UploadService extends Service {
         );
         NotificationCompat.Builder builder = base(job, job.notice.uploading)
             .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .addAction(0, job.notice.cancel, onCancel);
+            .setOnlyAlertOnce(true);
+        if (!job.committed) builder.addAction(0, job.notice.cancel, onCancel);
         if (job.total > 0) {
             builder.setProgress(1000, (int) Math.min(1000, job.sent * 1000 / job.total), false);
         } else {
