@@ -47,6 +47,15 @@ export function storedName(name) {
   return isSingleSegment(name) ? canonicalize(name) || null : null;
 }
 
+// The stored spelling of a target auto named: a zoom split's `.1`/`.2` survives the length budget (the base
+// is shortened for it), or both parts would land on one lecture, the second replacing the first.
+export function storedTargetName(name) {
+  const part = /\.[12]$/.exec(name)?.[0];
+  const base = part && storedName(name.slice(0, -part.length));
+  if (!base) return storedName(name);
+  return storedName(`${[...base].slice(0, MAX_NAME_LEN - part.length).join('')}${part}`);
+}
+
 // A request our own popup, SPA or peer shaped wrongly: today's English plus the offending field,
 // so every body on the wire has the same shape (repo-root `docs/ERROR-CODES.md`).
 export function invalidRequest(field, error) {

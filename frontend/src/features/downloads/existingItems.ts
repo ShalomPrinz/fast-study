@@ -1,6 +1,7 @@
 import type { AssignmentFile, Course, Kind, Lecture, MaterialInfo } from '@/types'
 import { findByName } from '@/shared/utils/courseTree'
 import { holdsFile } from '@/shared/utils/lectureProgress'
+import { splitNames } from '@/shared/utils/splitNames'
 import type { Media, ResolvedMedia } from '@/services/autoDownloader'
 
 // The live tree's nodes for one course+kind
@@ -210,7 +211,7 @@ export function splitSiblings(
   course: string,
 ): string[] {
   const names = existingNames(kind, courses, course)
-  return [`${name}.1`, `${name}.2`].filter((n) => names.includes(n))
+  return splitNames(name).filter((n) => names.includes(n))
 }
 
 // Whether a bulk-run target is on disk — the durable answer a run reads its outcome from. The split
@@ -231,6 +232,6 @@ export function targetLanded(
   const candidates =
     target.media === 'assignment' || target.media === 'material' || target.media === 'audio'
       ? [name]
-      : [name, `${name}.1`, `${name}.2`]
+      : [name, ...splitNames(name)]
   return candidates.some((n) => hasResource(item, n, kind, courses, course))
 }

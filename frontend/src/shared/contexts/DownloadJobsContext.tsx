@@ -12,6 +12,7 @@ import type { DownloadJob, FolderJob, JobSource, JobsSnapshot } from '@/services
 import { fetchJobs, subscribeJobs } from '@/services/downloadServer'
 import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
 import { sequencedRefresh } from '@/shared/utils/sequencedRefresh'
+import { splitNames } from '@/shared/utils/splitNames'
 
 // One download job as the display atom for a titled ETA bar, whatever started it.
 export interface JobState {
@@ -163,13 +164,13 @@ export function jobsForRef(byRef: JobsByRef, course: string, ref: string): reado
 }
 
 // One target's jobs within a ref bucket: a running job always stays (matched by ref); a settled one
-// must match `name` (or `name.1`/`name.2`) and kind, so a renamed row doesn't inherit the old result.
+// must match `name` (or one of its split names) and kind, so a renamed row doesn't inherit the old result.
 export function jobsForTarget(
   jobs: readonly JobProgress[],
   name: string,
   kind: Kind,
 ): readonly JobProgress[] {
-  const names = new Set([name, `${name}.1`, `${name}.2`])
+  const names = new Set([name, ...splitNames(name)])
   const scoped = jobs.filter((j) => !isTerminal(j) || (j.kind === kind && names.has(j.title)))
   // Keeps the shared identity when nothing is dropped, so an untouched row's snapshot stays stable.
   return scoped.length === jobs.length ? jobs : scoped.length ? scoped : EMPTY_JOBS
