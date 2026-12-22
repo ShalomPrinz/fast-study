@@ -15,7 +15,7 @@ msgstr "{done} of {total} done"
 msgid "{lecture} failed to upload"
 msgstr "{lecture} failed to upload"
 
-#: src/screens/statusRows.ts:9
+#: src/screens/statusRows.ts:12
 msgid "A file of this lecture is open on the computer. Close it and send again."
 msgstr "A file of this lecture is open on the computer. Close it and send again."
 
@@ -30,6 +30,10 @@ msgstr "Allow access to nearby devices"
 #: src/screens/UpdateNotice.tsx:50
 msgid "Allow FastStudy to install apps, then come back to update it."
 msgstr "Allow FastStudy to install apps, then come back to update it."
+
+#: src/screens/statusRows.ts:8
+msgid "Android stopped the upload. Send it again later."
+msgstr "Android stopped the upload. Send it again later."
 
 #: src/screens/ShareScreen.tsx:42
 msgid "Audio"
@@ -131,7 +135,7 @@ msgstr "Exporting PDF"
 msgid "Extracting audio"
 msgstr "Extracting audio"
 
-#: src/screens/statusRows.ts:12
+#: src/screens/statusRows.ts:15
 msgid "FastStudy doesn't take one of these file types."
 msgstr "FastStudy doesn't take one of these file types."
 
@@ -355,7 +359,7 @@ msgstr "The computer downloads it, then runs it if automatic runs are on in its 
 msgid "The computer is busy with Moodle right now. Try again in a moment."
 msgstr "The computer is busy with Moodle right now. Try again in a moment."
 
-#: src/screens/statusRows.ts:13
+#: src/screens/statusRows.ts:16
 msgid "The computer stopped answering."
 msgstr "The computer stopped answering."
 
@@ -371,7 +375,7 @@ msgstr "The computer stores the video, then runs it if automatic runs are on in 
 msgid "The computer's security key changed. Pair again."
 msgstr "The computer's security key changed. Pair again."
 
-#: src/screens/statusRows.ts:11
+#: src/screens/statusRows.ts:14
 msgid "The course is gone from the computer."
 msgstr "The course is gone from the computer."
 
@@ -387,7 +391,11 @@ msgstr "The pairing code was not accepted. Open a new pairing code on the comput
 msgid "The phone and the computer need to be on the same Wi-Fi."
 msgstr "The phone and the computer need to be on the same Wi-Fi."
 
-#: src/screens/statusRows.ts:15
+#: src/screens/statusRows.ts:7
+msgid "The phone can't read this file anymore. Share it again."
+msgstr "The phone can't read this file anymore. Share it again."
+
+#: src/screens/statusRows.ts:24
 msgid "The upload didn't finish. Send the files again."
 msgstr "The upload didn't finish. Send the files again."
 
@@ -407,7 +415,7 @@ msgstr "This link isn't a video FastStudy can download."
 msgid "This name can't be used. Try another."
 msgstr "This name can't be used. Try another."
 
-#: src/screens/statusRows.ts:10
+#: src/screens/statusRows.ts:13
 msgid "This name is reserved on the computer. Send it under another name."
 msgstr "This name is reserved on the computer. Send it under another name."
 

@@ -15,7 +15,7 @@ msgstr "{done} מתוך {total} הושלמו"
 msgid "{lecture} failed to upload"
 msgstr "ההעלאה של {lecture} נכשלה"
 
-#: src/screens/statusRows.ts:9
+#: src/screens/statusRows.ts:12
 msgid "A file of this lecture is open on the computer. Close it and send again."
 msgstr "קובץ של ההרצאה הזו פתוח במחשב. סגור אותו ושלח שוב."
 
@@ -30,6 +30,10 @@ msgstr "אפשר גישה למכשירים בקרבת מקום"
 #: src/screens/UpdateNotice.tsx:50
 msgid "Allow FastStudy to install apps, then come back to update it."
 msgstr "אשר ל-FastStudy להתקין אפליקציות, ואז חזור לכאן כדי לעדכן אותה."
+
+#: src/screens/statusRows.ts:8
+msgid "Android stopped the upload. Send it again later."
+msgstr "Android עצרה את ההעלאה. שלח שוב מאוחר יותר."
 
 #: src/screens/ShareScreen.tsx:42
 msgid "Audio"
@@ -131,7 +135,7 @@ msgstr "מייצא PDF"
 msgid "Extracting audio"
 msgstr "מחלץ שמע"
 
-#: src/screens/statusRows.ts:12
+#: src/screens/statusRows.ts:15
 msgid "FastStudy doesn't take one of these file types."
 msgstr "FastStudy לא מקבל אחד מסוגי הקבצים האלה."
 
@@ -355,7 +359,7 @@ msgstr "המחשב יוריד אותה, ויעבד אותה אם עיבוד או
 msgid "The computer is busy with Moodle right now. Try again in a moment."
 msgstr "המחשב עסוק כרגע מול Moodle. נסה שוב עוד רגע."
 
-#: src/screens/statusRows.ts:13
+#: src/screens/statusRows.ts:16
 msgid "The computer stopped answering."
 msgstr "המחשב הפסיק לענות."
 
@@ -371,7 +375,7 @@ msgstr "המחשב ישמור את הסרטון, ויעבד אותו אם עיב
 msgid "The computer's security key changed. Pair again."
 msgstr "מפתח האבטחה של המחשב השתנה. חבר את הטלפון מחדש."
 
-#: src/screens/statusRows.ts:11
+#: src/screens/statusRows.ts:14
 msgid "The course is gone from the computer."
 msgstr "הקורס כבר לא קיים במחשב."
 
@@ -387,7 +391,11 @@ msgstr "קוד החיבור לא התקבל. פתח קוד חיבור חדש ב�
 msgid "The phone and the computer need to be on the same Wi-Fi."
 msgstr "הטלפון והמחשב צריכים להיות מחוברים לאותה רשת Wi-Fi."
 
-#: src/screens/statusRows.ts:15
+#: src/screens/statusRows.ts:7
+msgid "The phone can't read this file anymore. Share it again."
+msgstr "הטלפון כבר לא יכול לקרוא את הקובץ. שתף אותו שוב."
+
+#: src/screens/statusRows.ts:24
 msgid "The upload didn't finish. Send the files again."
 msgstr "ההעלאה לא הסתיימה. שלח את הקבצים שוב."
 
@@ -407,7 +415,7 @@ msgstr "הקישור הזה אינו סרטון ש-FastStudy יכול להורי
 msgid "This name can't be used. Try another."
 msgstr "אי אפשר להשתמש בשם הזה. נסה שם אחר."
 
-#: src/screens/statusRows.ts:10
+#: src/screens/statusRows.ts:13
 msgid "This name is reserved on the computer. Send it under another name."
 msgstr "השם הזה שמור במחשב. שלח בשם אחר."
 
