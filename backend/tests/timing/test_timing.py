@@ -80,6 +80,12 @@ class TestRecord:
         assert stats["longest"] == 3.0
         assert stats["estimated"] == pytest.approx(2.0)
 
+    def test_a_size_below_the_lines_zero_is_estimated_by_the_shortest_run(self):
+        # The line through these reads -4 s at 1000 bytes.
+        timing.record("download:curl", 5000, 4.0)
+        timing.record("download:curl", 9000, 12.0)
+        assert timing.get_stats("download:curl", 1000)["estimated"] == 4.0
+
     def test_operations_are_separate_buckets(self):
         timing.record("download:curl", 1000, 1.0)
         assert timing.get_stats("download:ytdlp", 1000) == {
