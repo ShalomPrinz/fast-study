@@ -152,7 +152,8 @@ form serves both: it picks a course from `/database/tree` (the last used one, ke
 preselected), a kind (Lecture or Recitation; a lectures-only course offers no choice, and a name matching an existing recitation's, with no lecture's, is sent as that recitation, `kind=recitation`, replacing its source) and suggests the next
 name in the course's own numbering for that kind, editable. A link posts
 `/downloader/download-url` `{url, course, lecture, kind}`; a name matching an existing item (exact first, else ignoring case) is sent in that item's spelling. Files are listed for review first (video,
-material, or not sent and why) and nothing is sent until Upload. A pending share waits through
+material, or not sent and why) and nothing is sent until Upload. A form over an open summary is a history entry of its own (`src/screens/backEntry.ts`), so
+Android's back closes the form first and leaves the summary open. A pending share waits through
 pairing and offline. The desktop's auto-run setting alone decides whether the pipeline then runs.
 
 ## Uploads

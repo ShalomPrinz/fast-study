@@ -28,6 +28,7 @@ import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
 import SummaryScreen from '@/screens/SummaryScreen'
 import TopBar from '@/screens/TopBar'
+import { createBackEntry, type BackEntry } from '@/screens/backEntry'
 import brandIcon from '@/assets/brand-icon.svg'
 import UpdateNotice from '@/screens/UpdateNotice'
 import './App.css'
@@ -55,7 +56,11 @@ export default function App() {
 
   const summary = useOpenSummary(READABLE.includes(state.kind))
   // A share's form covers an open summary while online, and gives it back once done.
-  const reading = state.kind === 'online' && shared !== null ? null : summary.open
+  const covering = state.kind === 'online' && shared !== null && summary.open !== null
+  const reading = covering ? null : summary.open
+  // Back closes that form first, leaving the summary open.
+  const formEntry = useBackEntry('shareForm', () => setShared(null))
+  useEffect(() => formEntry.current?.set(covering), [formEntry, covering])
 
   // Offline until something else than another try shows, so the saved list stays put through a retry.
   const offline = useRef(false)
@@ -139,24 +144,41 @@ function useOpenSummary(readable: boolean) {
   const [open, setOpen] = useState<LibraryLecture | null>(null)
   const isOpen = useRef(false)
   isOpen.current = open !== null
-  useEffect(() => {
-    const onPop = () => setOpen(null)
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [])
+  const entry = useBackEntry('summary', () => setOpen(null))
   useEffect(() => {
     // Its entry goes too, so back is not spent on it.
-    if (!readable && isOpen.current) window.history.back()
-  }, [readable])
+    if (readable || !isOpen.current) return
+    entry.current?.set(false)
+    setOpen(null)
+  }, [entry, readable])
   return {
     open: readable ? open : null,
     show(lecture: LibraryLecture) {
       if (isOpen.current) return
-      window.history.pushState({ summary: true }, '')
+      entry.current?.set(true)
       setOpen(lecture)
     },
-    close: () => window.history.back(),
+    close() {
+      entry.current?.set(false)
+      setOpen(null)
+    },
   }
+}
+
+// A back-closable layer (backEntry.ts) for this component's life; `onBack` may change between renders.
+function useBackEntry(key: string, onBack: () => void) {
+  const back = useRef(onBack)
+  back.current = onBack
+  const entry = useRef<BackEntry | null>(null)
+  useEffect(() => {
+    const created = createBackEntry(window, key, () => back.current())
+    entry.current = created
+    return () => {
+      created.dispose()
+      entry.current = null
+    }
+  }, [key])
+  return entry
 }
 
 // The desktop's download jobs while online, re-read on every change it pushes.

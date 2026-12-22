@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest'
+import { createBackEntry, isOwn, type BackHistory } from './backEntry'
+
+// A history stack whose go pops at once and fires one popstate with the entry it lands on.
+function fakeWindow(): BackHistory & { stack: unknown[]; pressBack(): void; moves: number } {
+  const stack: unknown[] = [null]
+  const listeners = new Set<(event: PopStateEvent) => void>()
+  const win = {
+    stack,
+    moves: 0,
+    pressBack: () => win.history.go(-1),
+    history: {
+      pushState: (state: unknown) => void stack.push(state),
+      go: (delta = 0) => {
+        win.moves++
+        stack.splice(stack.length + delta)
+        for (const listener of listeners) listener({ state: stack.at(-1) } as PopStateEvent)
+      },
+    },
+    addEventListener: (_type: 'popstate', listener: (event: PopStateEvent) => void) =>
+      void listeners.add(listener),
+    removeEventListener: (_type: 'popstate', listener: (event: PopStateEvent) => void) =>
+      void listeners.delete(listener),
+  }
+  return win
+}
+
+describe('createBackEntry', () => {
+  it('closes the top layer only: back on a form over a summary keeps the summary', () => {
+    const win = fakeWindow()
+    let summaryOpen = true
+    let formOpen = true
+    const summary = createBackEntry(win, 'summary', () => (summaryOpen = false))
+    const form = createBackEntry(win, 'form', () => (formOpen = false))
+    summary.set(true)
+    form.set(true)
+    win.pressBack()
+    expect([formOpen, summaryOpen]).toEqual([false, true])
+    win.pressBack()
+    expect(summaryOpen).toBe(false)
+    expect(win.stack).toEqual([null])
+  })
+
+  it('takes its entry off when the layer closes another way, without calling back', async () => {
+    const win = fakeWindow()
+    let backs = 0
+    const form = createBackEntry(win, 'form', () => backs++)
+    form.set(true)
+    form.set(true)
+    expect(win.stack).toEqual([null, { form: true }])
+    form.set(false)
+    await Promise.resolve()
+    expect(win.stack).toEqual([null])
+    expect(backs).toBe(0)
+  })
+
+  it('takes two layers off in one move when both close in the same task', async () => {
+    const win = fakeWindow()
+    const summary = createBackEntry(win, 'summary', () => {})
+    const form = createBackEntry(win, 'form', () => {})
+    summary.set(true)
+    form.set(true)
+    form.set(false)
+    summary.set(false)
+    await Promise.resolve()
+    expect(win.stack).toEqual([null])
+    expect(win.moves).toBe(1)
+  })
+
+  it('reads only its own entries', () => {
+    expect(isOwn({ form: true }, 'form')).toBe(true)
+    expect(isOwn({ summary: true }, 'form')).toBe(false)
+    expect(isOwn(null, 'form')).toBe(false)
+  })
+})
