@@ -51,7 +51,8 @@ tree skips `overview/`.
 
 `meta.json` is `{name: {title, created_at, parts: [{name, kind, pdf_mtime}]}}`, `parts` in merge
 order, an entry replaced wholly on PATCH. It reuses the atomic single-writer read-modify-write
-above (`set_meta_entry`) and the same degrade: corrupt reads as `{}`. There is no delete route.
+above (`set_meta_entry`) and the same degrade: corrupt reads as `{}`. A lecture or recitation rename
+renames it in every entry's `parts`. There is no delete route.
 
 `GET /…/merged` lists entries whose pdf exists, newest first. Each part gains `exists` (the folder
 is still in the course) and `current_pdf_mtime` (ISO UTC, absent without a `summary.pdf`); the item

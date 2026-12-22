@@ -7,7 +7,7 @@ import sys
 import threading
 from pathlib import Path
 
-from .assignments import follow_lecture_rename
+from . import assignments, merged
 from .figures import figure_files, wipe_figures
 from .material_meta import forget_meta
 from .paths import (
@@ -205,7 +205,8 @@ def rename_lecture(course: str, old: str, new: str, kind: str) -> str:
     source = lecture_dir(course, old, kind)
     target = lecture_dir(course, new, kind)
     _rename_dir(source, target, old)
-    follow_lecture_rename(course, source.name, target.name, kind)
+    assignments.follow_lecture_rename(course, source.name, target.name, kind)
+    merged.follow_lecture_rename(course, source.name, target.name, kind)
     return target.name
 
 
