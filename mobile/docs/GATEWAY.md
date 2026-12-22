@@ -121,6 +121,11 @@ tree's `size` and `mtime` for the file, 100 at most, the least recently opened d
 opening a lecture compares its copy with the latest tree, so a PDF is fetched once per version and a
 newer one replaces it. The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
 
+A key names its course, lecture, kind and version, so while offline `src/screens/SavedLectures.tsx`
+lists the saved lectures from the keys alone, and opens them from their copies with no Drive link and no
+write to the cache. The list stays through a retry, and an open summary through the desktop going offline
+or coming back. Unpairing keeps the copies.
+
 ## Updates
 
 `GET /gateway/hello` is `{version, language}`; `connection.hello()` holds the one that opened the

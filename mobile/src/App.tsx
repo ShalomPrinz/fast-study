@@ -6,6 +6,7 @@ import {
   RESUBSCRIBE_DELAYS_MS,
   useConnectionState,
   type Connection,
+  type ConnectionState,
   type WireStatus,
 } from '@/services/connection'
 import type { LibraryLecture } from '@/services/library'
@@ -22,6 +23,7 @@ import LecturesScreen from '@/screens/LecturesScreen'
 import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
+import SavedLectures from '@/screens/SavedLectures'
 import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
 import SummaryScreen from '@/screens/SummaryScreen'
@@ -51,6 +53,14 @@ export default function App() {
   // Downloads this phone started, listed on Status whatever became of them; for this run of the app.
   const [mine, setMine] = useState<ReadonlySet<string>>(() => new Set())
 
+  const summary = useOpenSummary(READABLE.includes(state.kind))
+  // A share's form covers an open summary while online, and gives it back once done.
+  const reading = state.kind === 'online' && shared !== null ? null : summary.open
+
+  // Offline until something else than another try shows, so the saved list stays put through a retry.
+  const offline = useRef(false)
+  if (state.kind !== 'connecting') offline.current = state.kind === 'offline'
+
   useEffect(() => onShared(setShared), [])
 
   useEffect(() => {
@@ -77,16 +87,19 @@ export default function App() {
       {state.kind === 'repair' && (
         <PairScreen notice={state.reason} onPaired={(p) => void connection.paired(p)} />
       )}
-      {state.kind === 'connecting' && (
+      {state.kind === 'connecting' && !reading && (
         <p className="app__lead">
           <Trans>Connecting to your computer…</Trans>
         </p>
       )}
-      {state.kind === 'offline' && (
+      {state.kind === 'offline' && !reading && (
         <OfflineScreen
           onRetry={() => void connection.connect()}
           onPairAgain={() => connection.pairAgain()}
         />
+      )}
+      {offline.current && !reading && (
+        <SavedLectures connection={connection} onOpen={summary.show} />
       )}
       {state.kind === 'local_network_denied' && (
         <LocalNetworkScreen onRetry={() => void connection.connect()} />
@@ -99,6 +112,8 @@ export default function App() {
           shared={shared}
           mine={mine}
           uploads={uploads}
+          reading={reading !== null}
+          onOpen={summary.show}
           onShare={setShared}
           onShareDone={(id, jobId) => {
             // A newer share that arrived meanwhile keeps its form.
@@ -107,28 +122,34 @@ export default function App() {
           }}
         />
       )}
+      {reading && (
+        <SummaryScreen connection={connection} lecture={reading} onBack={summary.close} />
+      )}
     </main>
   )
 }
 
 type Tab = 'status' | 'lectures'
 
-// The open summary is a history entry, so Android's back button closes it.
-function useOpenSummary() {
+// Where an open summary stays: the desktop going offline or coming back does not close it.
+const READABLE: ConnectionState['kind'][] = ['online', 'connecting', 'offline']
+
+// The open summary is a history entry, so Android's back button closes it; so does `readable` ending.
+function useOpenSummary(readable: boolean) {
   const [open, setOpen] = useState<LibraryLecture | null>(null)
   const isOpen = useRef(false)
   isOpen.current = open !== null
   useEffect(() => {
     const onPop = () => setOpen(null)
     window.addEventListener('popstate', onPop)
-    return () => {
-      window.removeEventListener('popstate', onPop)
-      // Leaving the online screens with a summary open drops its entry, so back is not spent on it.
-      if (isOpen.current) window.history.back()
-    }
+    return () => window.removeEventListener('popstate', onPop)
   }, [])
+  useEffect(() => {
+    // Its entry goes too, so back is not spent on it.
+    if (!readable && isOpen.current) window.history.back()
+  }, [readable])
   return {
-    open,
+    open: readable ? open : null,
     show(lecture: LibraryLecture) {
       if (isOpen.current) return
       window.history.pushState({ summary: true }, '')
@@ -157,6 +178,8 @@ function Online({
   shared,
   mine,
   uploads,
+  reading,
+  onOpen,
   onShare,
   onShareDone,
 }: {
@@ -166,13 +189,15 @@ function Online({
   shared: Share | null
   mine: ReadonlySet<string>
   uploads: Uploads
+  // A summary is open, shown below the top bar in place of the tabs.
+  reading: boolean
+  onOpen(lecture: LibraryLecture): void
   // Files picked in the app, for the same form as a share.
   onShare(share: Share): void
   // The share's id and its started download's job id, or null when none started.
   onShareDone(id: string, jobId: string | null): void
 }) {
   const [tab, setTab] = useState<Tab>('status')
-  const summary = useOpenSummary()
   const gateway = connection.gateway()
   const downloads = visibleJobs(useDownloads(gateway), mine)
   const sending = useUploads(uploads)
@@ -207,9 +232,7 @@ function Online({
           }}
           onClose={() => onShareDone(shared.id, null)}
         />
-      ) : summary.open && gateway ? (
-        <SummaryScreen gateway={gateway} lecture={summary.open} onBack={summary.close} />
-      ) : (
+      ) : reading ? null : (
         <>
           <nav className="tabs">
             <button
@@ -243,7 +266,7 @@ function Online({
               }
             />
           ) : (
-            <LecturesScreen connection={connection} onOpen={summary.show} />
+            <LecturesScreen connection={connection} onOpen={onOpen} />
           )}
         </>
       )}
