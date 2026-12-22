@@ -167,7 +167,7 @@ native transport (`createPinnedUpload`), which starts them as one job in `Upload
 foreground service, so the upload goes on once the app is closed. Bodies never pass through the page:
 the service streams each file from its content provider as a chunked body (a provider's size can be
 stale); each file is opened when the job starts, while the app still holds its read grant (a shared file's ends with the app's task).
-Each job has a notification (progress and Cancel, then Uploaded or failed; none once cancelled), in
+A Cancel once every byte is sent is ignored, since the computer may already hold the files; the job runs on to the computer's answer. Each job has a notification (progress and Cancel, then Uploaded or failed; none once cancelled), in
 the page's words; on Android 13+ each Upload asks for notifications until granted (Android stops showing the prompt after repeated refusals), and a refusal still uploads.
 Jobs live in the process: the plugin emits `uploadJob` on each change, `uploadJobs` lists them all,
 so a reopened app shows them on Status with progress and Cancel. A failed job carries its failing

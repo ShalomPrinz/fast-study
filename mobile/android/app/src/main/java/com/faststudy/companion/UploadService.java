@@ -89,6 +89,9 @@ public class UploadService extends Service {
         volatile boolean cancelled;
         // Android ended the service's time, so a cancel is not the user's.
         volatile boolean timedOut;
+        // Every byte is sent: a cancel now is ignored, since the computer may already hold the files.
+        volatile boolean committed;
+        final Step lastFile;
         volatile HttpsURLConnection conn;
         // The failing answer, or the transport's code when none came.
         Integer answerStatus;
@@ -103,6 +106,9 @@ public class UploadService extends Service {
             this.steps = steps;
             this.total = total;
             this.notice = notice;
+            Step last = null;
+            for (Step step : steps) if (step.file != null) last = step;
+            lastFile = last;
         }
 
         // Closes the files no step sent.
@@ -175,8 +181,11 @@ public class UploadService extends Service {
         synchronized (JOBS) {
             job = JOBS.get(id);
         }
-        if (job == null || job.cancelled) return;
-        job.cancelled = true;
+        if (job == null) return;
+        synchronized (job) {
+            if (job.cancelled || job.committed) return;
+            job.cancelled = true;
+        }
         // Off the caller's thread: a TLS close may touch the network.
         HttpsURLConnection conn = job.conn;
         if (conn != null) new Thread(conn::disconnect).start();
@@ -264,7 +273,7 @@ public class UploadService extends Service {
         super.onDestroy();
     }
 
-    // A cancel that lands once every file has gone skips only the optional steps after it: the job is done.
+    // A cancel is ignored once every file byte is sent (see cancel), so the steps after it still run.
     private void run(Job job) {
         try {
             runSteps(job);
@@ -358,6 +367,11 @@ public class UploadService extends Service {
                         notifications().notify(job.notificationId, progress(job));
                     }
                 }
+            }
+        }
+        if (step == job.lastFile) {
+            synchronized (job) {
+                if (!job.cancelled) job.committed = true;
             }
         }
     }
