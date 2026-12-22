@@ -166,12 +166,12 @@ in the page; `stepsOf` lists the rest, and `gateway.startUpload` hands them, URL
 native transport (`createPinnedUpload`), which starts them as one job in `UploadService`, a `dataSync`
 foreground service, so the upload goes on once the app is closed. Bodies never pass through the page:
 the service streams each file from its content provider as a chunked body (a provider's size can be
-stale); the service's start intent carries the files' read grants, so they outlast the app's screen.
+stale); each file is opened when the job starts, while the app still holds its read grant (a shared file's ends with the app's task).
 Each job has a notification (progress and Cancel, then Uploaded or failed; none once cancelled), in
 the page's words; on Android 13+ each Upload asks for notifications until granted (Android stops showing the prompt after repeated refusals), and a refusal still uploads.
 Jobs live in the process: the plugin emits `uploadJob` on each change, `uploadJobs` lists them all,
 so a reopened app shows them on Status with progress and Cancel. A failed job carries its failing
-answer or transport code, read like a request's (`jobFailure`). A process Android kills loses its jobs.
+answer or transport code, read like a request's (`jobFailure`); the phone's own codes (`PHONE_UPLOAD_CODES`: a file it cannot read, Android refusing the service or ending its daily time, which fails the job rather than cancelling it) are kept, not read as offline. A process Android kills loses its jobs.
 
 ## Downloads
 

@@ -274,4 +274,19 @@ describe('jobFailure', () => {
     expect((await jobFailure({ code: 'pin_mismatch' })).code).toBe(GATEWAY_CERT_CHANGED)
     expect((await jobFailure({ code: 'offline' })).code).toBe(GATEWAY_OFFLINE)
   })
+
+  it("keeps the phone's own refusals rather than reading them as an unreachable desktop", async () => {
+    expect((await jobFailure({ code: 'upload_time_limit' })).code).toBe('upload_time_limit')
+    expect((await jobFailure({ code: 'upload_not_allowed' })).code).toBe('upload_not_allowed')
+    const refused = createGateway({
+      baseUrl: 'https://pc:1',
+      token: 't',
+      upload: async () => {
+        throw Object.assign(new TypeError('x'), { code: 'file_unreadable' })
+      },
+    })
+    await expect(
+      refused.startUpload({ id: 'j', total: 1, meta: '', notice: {} as JobNotice, steps: [] }),
+    ).rejects.toMatchObject({ code: 'file_unreadable' })
+  })
 })

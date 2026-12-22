@@ -197,7 +197,25 @@ export function jobFailure({
   if (answer && answer.status >= 200 && answer.status <= 599) {
     return failureOf(new Response(answer.body || null, { status: answer.status }))
   }
-  return Promise.resolve(transportFailure({ code }))
+  return Promise.resolve(uploadFailure({ code }))
+}
+
+// The phone's own upload refusals, kept rather than read as an unreachable desktop: a file it cannot
+// read any more, or Android refusing or ending the upload service (UploadService.java).
+export const PHONE_UPLOAD_CODES: readonly string[] = [
+  'file_unknown',
+  'file_unreadable',
+  'upload_start_failed',
+  'upload_not_allowed',
+  'upload_time_limit',
+]
+
+function uploadFailure(err: unknown): GatewayError {
+  const code = (err as { code?: unknown } | null)?.code
+  if (typeof code === 'string' && PHONE_UPLOAD_CODES.includes(code)) {
+    return new GatewayError('The phone could not upload', code)
+  }
+  return transportFailure(err)
 }
 
 // A transport rejection: a pin mismatch is a changed cert, anything else unreachable.
@@ -330,7 +348,7 @@ export function createGateway({
       try {
         await uploadImpl({ ...job, steps: wire })
       } catch (err) {
-        throw transportFailure(err)
+        throw uploadFailure(err)
       }
     },
   }

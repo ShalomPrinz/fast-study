@@ -5,11 +5,9 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
-import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
-import android.net.Uri;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
@@ -69,8 +67,9 @@ public class UploadService extends Service {
         String method;
         String url;
         JSONObject headers;
-        // The body: a shared or picked file, else `body` as UTF-8, else none.
-        Uri file;
+        // The body: a shared or picked file, opened while the app's screen still holds its read grant
+        // (a shared file's ends with the app's task), else `body` as UTF-8, else none.
+        InputStream file;
         String body;
         // `optional`: a failure is ignored; `always`: runs after an earlier failure or a cancel too.
         boolean optional;
@@ -88,6 +87,8 @@ public class UploadService extends Service {
         volatile String status = "uploading";
         volatile long sent;
         volatile boolean cancelled;
+        // Android ended the service's time, so a cancel is not the user's.
+        volatile boolean timedOut;
         volatile HttpsURLConnection conn;
         // The failing answer, or the transport's code when none came.
         Integer answerStatus;
@@ -102,6 +103,18 @@ public class UploadService extends Service {
             this.steps = steps;
             this.total = total;
             this.notice = notice;
+        }
+
+        // Closes the files no step sent.
+        void close() {
+            for (Step step : steps) {
+                if (step.file == null) continue;
+                try {
+                    step.file.close();
+                } catch (IOException e) {
+                    // nothing left to read from it
+                }
+            }
         }
 
         synchronized JSObject toJs() {
@@ -129,19 +142,12 @@ public class UploadService extends Service {
     // Android ended the service's time; jobs still finishing post only their outcome.
     private boolean timedOut;
 
-    // Registers the job and starts the service on it; the intent carries read grants for its files, which
-    // then last as long as the service does, not only while the app's screen is open.
-    static void start(Context context, Job job, List<Uri> files) {
+    // Registers the job and starts the service on it; rethrows when Android refuses the start.
+    static void start(Context context, Job job) {
         synchronized (JOBS) {
             JOBS.put(job.id, job);
         }
         Intent intent = new Intent(context, UploadService.class).putExtra(EXTRA_ID, job.id);
-        if (!files.isEmpty()) {
-            ClipData clip = ClipData.newRawUri("", files.get(0));
-            for (int i = 1; i < files.size(); i++) clip.addItem(new ClipData.Item(files.get(i)));
-            intent.setClipData(clip);
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        }
         try {
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent);
             else context.startService(intent);
@@ -150,6 +156,7 @@ public class UploadService extends Service {
             synchronized (JOBS) {
                 JOBS.remove(job.id);
             }
+            job.close();
             throw e;
         }
         emit(job);
@@ -175,9 +182,15 @@ public class UploadService extends Service {
         if (conn != null) new Thread(conn::disconnect).start();
     }
 
+    // A page being torn down may throw; the upload must not hear of it.
     private static void emit(Job job) {
         Listener current = listener;
-        if (current != null) current.onJob(job.toJs());
+        if (current == null) return;
+        try {
+            current.onJob(job.toJs());
+        } catch (RuntimeException e) {
+            // the next page lists the job instead
+        }
     }
 
     @Override
@@ -203,7 +216,19 @@ public class UploadService extends Service {
         // Every startForegroundService needs its startForeground, so the newest job leads.
         synchronized (this) {
             channel(job.notice);
-            ServiceCompat.startForeground(this, job.notificationId, progress(job), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            try {
+                ServiceCompat.startForeground(this, job.notificationId, progress(job), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            } catch (RuntimeException e) {
+                // e.g. Android 15+ once the day's data-sync time is used up: the job fails, nothing sent.
+                synchronized (job) {
+                    job.status = "failed";
+                    job.code = "upload_not_allowed";
+                }
+                job.close();
+                emit(job);
+                stopIfIdle();
+                return START_NOT_STICKY;
+            }
             foreground = job;
             holdWake();
         }
@@ -213,11 +238,15 @@ public class UploadService extends Service {
     }
 
     // Android 15+ stops a data-sync service after its daily time and wants it gone within seconds; the
-    // uploads end as cancelled.
+    // uploads end as failed, not as the user's cancel.
     @Override
     public void onTimeout(int startId, int fgsType) {
         synchronized (JOBS) {
-            for (Job job : JOBS.values()) if ("uploading".equals(job.status)) cancel(job.id);
+            for (Job job : JOBS.values()) {
+                if (!"uploading".equals(job.status) || job.cancelled) continue;
+                job.timedOut = true;
+                cancel(job.id);
+            }
         }
         synchronized (this) {
             timedOut = true;
@@ -237,6 +266,19 @@ public class UploadService extends Service {
 
     // A cancel that lands once every file has gone skips only the optional steps after it: the job is done.
     private void run(Job job) {
+        try {
+            runSteps(job);
+        } finally {
+            synchronized (job) {
+                if ("uploading".equals(job.status)) job.status = "failed";
+            }
+            job.close();
+            emit(job);
+            finish(job);
+        }
+    }
+
+    private void runSteps(Job job) {
         boolean failed = false;
         for (Step step : job.steps) {
             if (failed && !step.always) continue;
@@ -258,10 +300,9 @@ public class UploadService extends Service {
             if (!step.optional) failed = true;
         }
         synchronized (job) {
-            job.status = !failed ? "done" : job.cancelled ? "cancelled" : "failed";
+            if (job.timedOut && failed) job.code = "upload_time_limit";
+            job.status = !failed ? "done" : job.cancelled && !job.timedOut ? "cancelled" : "failed";
         }
-        emit(job);
-        finish(job);
     }
 
     // Sends one step and returns its status; a failing non-optional answer is kept on the job.
@@ -272,7 +313,7 @@ public class UploadService extends Service {
             if (job.cancelled && !step.always) throw new IOException("Upload cancelled");
             conn.setReadTimeout(READ_TIMEOUT_MS);
             if (step.file != null) {
-                sendFile(job, step.file, conn);
+                sendFile(job, step, conn);
             } else if (step.body != null) {
                 conn.setDoOutput(true);
                 try (OutputStream out = conn.getOutputStream()) {
@@ -297,11 +338,10 @@ public class UploadService extends Service {
     }
 
     // Chunked, never the provider's size: a stale one fails a fixed-length write partway.
-    private void sendFile(Job job, Uri uri, HttpsURLConnection conn) throws IOException {
+    private void sendFile(Job job, Step step, HttpsURLConnection conn) throws IOException {
         conn.setDoOutput(true);
         conn.setChunkedStreamingMode(64 * 1024);
-        try (InputStream in = getContentResolver().openInputStream(uri); OutputStream out = conn.getOutputStream()) {
-            if (in == null) throw new IOException("File cannot be opened");
+        try (InputStream in = step.file; OutputStream out = conn.getOutputStream()) {
             byte[] buf = new byte[64 * 1024];
             long reported = job.sent;
             int n;

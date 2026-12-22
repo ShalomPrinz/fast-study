@@ -210,6 +210,17 @@ describe('createUploads', () => {
     expect(uploads.list()[1].status).toBe('failed')
   })
 
+  it("skips a listed job that an event already reported, since the list's copy is older", async () => {
+    let resolveList: (jobs: UploadJob[]) => void = () => {}
+    const { host, emit } = fakeHost()
+    host.list = () => new Promise((resolve) => (resolveList = resolve))
+    const uploads = createUploads(host)
+    emit(job({ id: 'j', status: 'done', sent: 105 }))
+    resolveList([job({ id: 'j', status: 'uploading', sent: 90 }), job({ id: 'other' })])
+    await expect.poll(() => uploads.list().length).toBe(2)
+    expect(uploads.list().find((e) => e.id === 'j')?.status).toBe('done')
+  })
+
   it('cancels a running job in the service, and one still checking before it starts', async () => {
     const { host, cancelled, emit } = fakeHost()
     const uploads = createUploads(host)

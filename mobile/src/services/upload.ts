@@ -216,9 +216,10 @@ export function createUploads(host: JobHost = nativeJobs): Uploads {
   }
 
   host.listen(fromJob)
-  // The newest last, so each lands on top; one started before this list arrived is kept as it is.
+  // The newest last, so each lands on top. A job an event or a start already put here is newer than
+  // the list's copy of it, which is skipped.
   void host.list().then(
-    (jobs) => jobs.forEach(fromJob),
+    (jobs) => jobs.filter(({ id }) => !entries.some((e) => e.id === id)).forEach(fromJob),
     () => {},
   )
 

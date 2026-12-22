@@ -608,9 +608,9 @@ public class CompanionPlugin extends Plugin {
     }
 
     private void startJob(PluginCall call) {
+        List<UploadService.Step> steps = new ArrayList<>();
+        UploadService.Job job = null;
         try {
-            List<Uri> grants = new ArrayList<>();
-            List<UploadService.Step> steps = new ArrayList<>();
             JSArray wire = call.getArray("steps", new JSArray());
             for (int i = 0; i < wire.length(); i++) {
                 JSONObject from = wire.getJSONObject(i);
@@ -622,15 +622,17 @@ public class CompanionPlugin extends Plugin {
                 step.optional = from.optBoolean("optional", false);
                 step.always = from.optBoolean("always", false);
                 String fileId = from.isNull("fileId") ? null : from.optString("fileId", null);
+                steps.add(step);
                 if (fileId != null) {
-                    step.file = files.get(fileId);
-                    if (step.file == null) {
-                        call.reject("Unknown file", "file_unknown");
+                    Uri uri = files.get(fileId);
+                    InputStream in = uri == null ? null : openOrNull(uri);
+                    if (in == null) {
+                        closeFiles(steps);
+                        call.reject("File cannot be read", uri == null ? "file_unknown" : "file_unreadable");
                         return;
                     }
-                    grants.add(step.file);
+                    step.file = in;
                 }
-                steps.add(step);
             }
             UploadService.Notice notice = new UploadService.Notice();
             JSObject words = call.getObject("notice", new JSObject());
@@ -639,7 +641,7 @@ public class CompanionPlugin extends Plugin {
             notice.done = words.optString("done", "");
             notice.failed = words.optString("failed", "");
             notice.cancel = words.optString("cancel", "");
-            UploadService.Job job = new UploadService.Job(
+            job = new UploadService.Job(
                 call.getString("id", UUID.randomUUID().toString()),
                 call.getString("meta", ""),
                 call.getString("pin", ""),
@@ -647,10 +649,33 @@ public class CompanionPlugin extends Plugin {
                 call.getData().optLong("total", -1),
                 notice
             );
-            UploadService.start(getContext(), job, grants);
+            UploadService.start(getContext(), job);
             call.resolve();
         } catch (Exception e) {
+            // start() closed its files already; a failure before it left them open.
+            if (job == null) closeFiles(steps);
             call.reject(String.valueOf(e.getMessage()), "upload_start_failed");
+        }
+    }
+
+    // Opened now, while the app's screen still holds the file's read grant: a shared file's ends with
+    // the app's task, and an open stream outlives it.
+    private InputStream openOrNull(Uri uri) {
+        try {
+            return getContext().getContentResolver().openInputStream(uri);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static void closeFiles(List<UploadService.Step> steps) {
+        for (UploadService.Step step : steps) {
+            if (step.file == null) continue;
+            try {
+                step.file.close();
+            } catch (IOException e) {
+                // nothing left to read from it
+            }
         }
     }
 
