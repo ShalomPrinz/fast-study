@@ -76,6 +76,41 @@ describe('createPdfCache', () => {
     expect(await blob.text()).toBe('one')
   })
 
+  it('lists what it saved from the keys alone, each under the key that opens it again', async () => {
+    const store = memoryStore()
+    const saved = [
+      { ...lecture('הרצאה 1/2 (א)', 1766000000.25), course: 'חדו"א 1 & 2?v=3' },
+      lecture('L1', 2, 'recitation'),
+    ]
+    for (const one of saved) await createPdfCache(store).get(one, async () => pdf(one.name))
+    // A new cache on the same store is the app after a restart.
+    const cache = createPdfCache(store)
+    expect(await cache.saved()).toEqual(saved)
+    for (const one of await cache.saved()) {
+      expect(await (await cache.get(one, null)).text()).toBe(one.name)
+    }
+  })
+
+  it('only reads while the desktop is offline', async () => {
+    const store = memoryStore()
+    await createPdfCache(store).get(lecture('L1', 1), async () => pdf('one'))
+    const untouched = () => Promise.reject(new Error('written'))
+    const cache = createPdfCache({ ...store, put: vi.fn(untouched), delete: vi.fn(untouched) })
+    expect(await (await cache.get(lecture('L1', 1), null)).text()).toBe('one')
+    expect(store.map.size).toBe(1)
+    await expect(cache.get(lecture('L2', 1), null)).rejects.toMatchObject({
+      code: 'gateway_offline',
+    })
+  })
+
+  it('lists nothing when the store cannot be read, and skips a key it did not make', async () => {
+    const closed = { ...memoryStore(), keys: () => Promise.reject(new Error('closed')) }
+    expect(await createPdfCache(closed).saved()).toEqual([])
+    const store = memoryStore()
+    store.map.set('/something/else?v=1-1', pdf('x'))
+    expect(await createPdfCache(store).saved()).toEqual([])
+  })
+
   it('passes a failed fetch on', async () => {
     const cache = createPdfCache(memoryStore())
     await expect(

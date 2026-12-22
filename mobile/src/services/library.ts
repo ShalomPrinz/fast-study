@@ -84,3 +84,30 @@ export function lecturePath(lecture: LibraryLecture, suffix: string): string {
 
 // The summary PDF, which the gateway serves by this one file name.
 export const pdfPath = (lecture: LibraryLecture) => lecturePath(lecture, 'files/summary.pdf')
+
+const LECTURE_PATH = /^\/database\/courses\/([^/]+)\/lectures\/([^/]+)\/[^?]+(\?kind=recitation)?$/
+
+// The lecture a `lecturePath` was built from, or null for any other path.
+export function lectureOfPath(
+  path: string,
+): Pick<LibraryLecture, 'course' | 'name' | 'kind'> | null {
+  const match = LECTURE_PATH.exec(path)
+  if (!match) return null
+  return {
+    course: decodeURIComponent(match[1]),
+    name: decodeURIComponent(match[2]),
+    kind: match[3] ? 'recitation' : 'lecture',
+  }
+}
+
+// Lectures from any courses, grouped by course in the tree's order; recitations stay apart.
+export function groupByCourse(lectures: LibraryLecture[]): LibraryCourse[] {
+  return [...new Set(lectures.map((lecture) => lecture.course))].sort(natural).map((name) => {
+    const own = lectures.filter((lecture) => lecture.course === name).sort(newestFirst)
+    return {
+      name,
+      lectures: own.filter((lecture) => lecture.kind === 'lecture'),
+      recitations: own.filter((lecture) => lecture.kind === 'recitation'),
+    }
+  })
+}

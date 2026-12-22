@@ -12,16 +12,17 @@ smoke proves only what needs the real app on a device: the native transport pinn
 self-signed cert, the plugin's share intents, the WebView rendering the bundle and pdf.js, the locale.
 It never walks a flow past opening a screen.
 
-| Screen        | How it is reached                                        | It shows                              |
-| ------------- | -------------------------------------------------------- | ------------------------------------- |
-| Pair          | a fresh install (`pm clear`)                             | `.screen--pair`, the app's `lang`/`dir` |
-| Status        | the scanner's answer replaced by the pairing QR's text, then a real `POST /pair` | the in-flight run, its progress and a download |
-| Lectures      | the Lectures tab                                         | three courses, closed, then open with their lecture rows |
-| Summary       | the first lecture with a PDF                             | a page drawn by pdf.js, or, where the WebView lacks what pdf.js calls, the can't-show notice and Open in another app |
-| Share a link  | `am start` `SEND` `text/plain`                           | the link and the course form          |
-| Share a file  | `am start` `SEND` of one `file://` video (am has no URI-list extra) | the file listed for review |
-| Reconnecting  | the fake stops its heartbeats, then resumes them         | `.topbar--reconnecting`, then none    |
-| Offline       | online again, the fake drops every connection            | `.screen--offline`                    |
+| Screen        | How it is reached                                                                | It shows                                                                                                             |
+| ------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Pair          | a fresh install (`pm clear`)                                                     | `.screen--pair`, the app's `lang`/`dir`                                                                              |
+| Status        | the scanner's answer replaced by the pairing QR's text, then a real `POST /pair` | the in-flight run, its progress and a download                                                                       |
+| Lectures      | the Lectures tab                                                                 | three courses, closed, then open with their lecture rows                                                             |
+| Summary       | the first lecture with a PDF                                                     | a page drawn by pdf.js, or, where the WebView lacks what pdf.js calls, the can't-show notice and Open in another app |
+| Share a link  | `am start` `SEND` `text/plain`                                                   | the link and the course form                                                                                         |
+| Share a file  | `am start` `SEND` of one `file://` video (am has no URI-list extra)              | the file listed for review                                                                                           |
+| Reconnecting  | the fake stops its heartbeats, then resumes them                                 | `.topbar--reconnecting`, then none                                                                                   |
+| Offline       | online again, the fake drops every connection                                    | `.screen--offline`, and the one saved lecture                                                                        |
+| Saved summary | that lecture, the fake still down                                                | as Summary, from the phone's copy                                                                                    |
 
 The run goes through all of them in Hebrew, then in English, each from a fresh install with its
 per-app language set by `cmd locale set-app-locales`.

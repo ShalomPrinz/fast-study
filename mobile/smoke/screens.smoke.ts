@@ -126,21 +126,26 @@ describe.sequential.each([
     await shot('3b-lectures')
   })
 
-  it('opens a summary as its PDF, or offers another app where pdf.js cannot draw it', async () => {
+  // A summary shows drawn, or as the can't-show notice where the WebView is too old for pdf.js.
+  const summaryShown = async () => {
     // Phones keep the WebView current through Play; an emulator image's is fixed and can be too old.
     const missing = Object.entries(JSON.parse(await page.eval<string>(PDFJS_NEEDS)))
       .filter(([, type]) => type !== 'function')
       .map(([name]) => name)
+    if (missing.length > 0) {
+      await page.waitFor(
+        `${count('.summary-unreadable')} && ${count('.button--with-icon:not(:disabled)')}`,
+        30_000,
+      )
+    } else {
+      await page.waitFor(count('.pdf__page canvas'), 30_000)
+    }
+  }
+
+  it('opens a summary as its PDF, or offers another app where pdf.js cannot draw it', async () => {
     await page.eval(click('.lecture:not(:disabled)'))
     try {
-      if (missing.length > 0) {
-        await page.waitFor(
-          `${count('.summary-unreadable')} && ${count('.button--with-icon:not(:disabled)')}`,
-          30_000,
-        )
-      } else {
-        await page.waitFor(count('.pdf__page canvas'), 30_000)
-      }
+      await summaryShown()
       await shot('4-summary')
     } finally {
       // Back to the tabs whatever happened, so the next screens start where they expect.
@@ -183,7 +188,18 @@ describe.sequential.each([
 
   it('shows the offline screen once the desktop drops off', async () => {
     gateway.down = true
-    await page.waitFor(count('.screen--offline'), 30_000)
+    // The summary opened above is the one saved on the phone.
+    await page.waitFor(
+      `${count('.screen--offline')} && ${count('.screen--saved .lecture')} === 1`,
+      30_000,
+    )
+    await page.eval(`(document.querySelector('.screen--saved details').open = true)`)
     await shot('8-offline')
+  })
+
+  it('opens a saved summary while offline', async () => {
+    await page.eval(click('.screen--saved .lecture'))
+    await summaryShown()
+    await shot('9-offline-summary')
   })
 })
