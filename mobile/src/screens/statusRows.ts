@@ -4,7 +4,7 @@ import type { UploadEntry } from '@/services/upload'
 
 // The Status rows' decisions, apart from their markup so they can be tested.
 
-const UNREADABLE = msg`The phone can't read this file anymore. Share it again.`
+const UNREADABLE = msg`The phone can't read this file anymore. Pick or share it again.`
 const ANDROID_STOPPED = msg`Android stopped the upload. Send it again later.`
 
 // The upload refusals worth their own sentence (docs/ERROR-CODES.md); anything else reads generic.

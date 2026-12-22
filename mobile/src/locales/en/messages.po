@@ -11,7 +11,7 @@ msgstr ""
 msgid "{done} of {total} done"
 msgstr "{done} of {total} done"
 
-#: src/App.tsx:210
+#: src/App.tsx:232
 msgid "{lecture} failed to upload"
 msgstr "{lecture} failed to upload"
 
@@ -43,7 +43,7 @@ msgstr "Audio"
 msgid "Back"
 msgstr "Back"
 
-#: src/App.tsx:211
+#: src/App.tsx:233
 #: src/screens/ShareScreen.tsx:335
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
@@ -61,7 +61,7 @@ msgstr "Close"
 msgid "Computer online"
 msgstr "Computer online"
 
-#: src/App.tsx:92
+#: src/App.tsx:97
 msgid "Connecting to your computer…"
 msgstr "Connecting to your computer…"
 
@@ -173,7 +173,7 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "Lecture"
 
-#: src/App.tsx:252
+#: src/App.tsx:274
 msgid "Lectures"
 msgstr "Lectures"
 
@@ -339,7 +339,7 @@ msgstr "Send files to the computer"
 msgid "Starting the download…"
 msgstr "Starting the download…"
 
-#: src/App.tsx:244
+#: src/App.tsx:266
 msgid "Status"
 msgstr "Status"
 
@@ -396,8 +396,8 @@ msgid "The phone and the computer need to be on the same Wi-Fi."
 msgstr "The phone and the computer need to be on the same Wi-Fi."
 
 #: src/screens/statusRows.ts:7
-msgid "The phone can't read this file anymore. Share it again."
-msgstr "The phone can't read this file anymore. Share it again."
+msgid "The phone can't read this file anymore. Pick or share it again."
+msgstr "The phone can't read this file anymore. Pick or share it again."
 
 #: src/screens/statusRows.ts:24
 msgid "The upload didn't finish. Send the files again."
@@ -484,7 +484,7 @@ msgstr "Upload progress"
 msgid "Uploaded"
 msgstr "Uploaded"
 
-#: src/App.tsx:209
+#: src/App.tsx:231
 msgid "Uploaded {lecture}"
 msgstr "Uploaded {lecture}"
 
@@ -492,7 +492,7 @@ msgstr "Uploaded {lecture}"
 msgid "Uploading"
 msgstr "Uploading"
 
-#: src/App.tsx:208
+#: src/App.tsx:230
 msgid "Uploading {lecture}"
 msgstr "Uploading {lecture}"
 
@@ -504,7 +504,7 @@ msgstr "Uploading {percent}%"
 msgid "Uploading to Drive"
 msgstr "Uploading to Drive"
 
-#: src/App.tsx:207
+#: src/App.tsx:229
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "Uploads"

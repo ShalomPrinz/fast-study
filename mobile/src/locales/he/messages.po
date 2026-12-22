@@ -11,7 +11,7 @@ msgstr ""
 msgid "{done} of {total} done"
 msgstr "{done} מתוך {total} הושלמו"
 
-#: src/App.tsx:210
+#: src/App.tsx:232
 msgid "{lecture} failed to upload"
 msgstr "ההעלאה של {lecture} נכשלה"
 
@@ -43,7 +43,7 @@ msgstr "שמע"
 msgid "Back"
 msgstr "חזרה"
 
-#: src/App.tsx:211
+#: src/App.tsx:233
 #: src/screens/ShareScreen.tsx:335
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
@@ -61,7 +61,7 @@ msgstr "סגירה"
 msgid "Computer online"
 msgstr "המחשב מחובר"
 
-#: src/App.tsx:92
+#: src/App.tsx:97
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
 
@@ -173,7 +173,7 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "הרצאה"
 
-#: src/App.tsx:252
+#: src/App.tsx:274
 msgid "Lectures"
 msgstr "הרצאות"
 
@@ -339,7 +339,7 @@ msgstr "שליחת קבצים למחשב"
 msgid "Starting the download…"
 msgstr "ההורדה מתחילה…"
 
-#: src/App.tsx:244
+#: src/App.tsx:266
 msgid "Status"
 msgstr "מצב"
 
@@ -396,8 +396,8 @@ msgid "The phone and the computer need to be on the same Wi-Fi."
 msgstr "הטלפון והמחשב צריכים להיות מחוברים לאותה רשת Wi-Fi."
 
 #: src/screens/statusRows.ts:7
-msgid "The phone can't read this file anymore. Share it again."
-msgstr "הטלפון כבר לא יכול לקרוא את הקובץ. שתף אותו שוב."
+msgid "The phone can't read this file anymore. Pick or share it again."
+msgstr "הטלפון כבר לא יכול לקרוא את הקובץ. בחר או שתף אותו שוב."
 
 #: src/screens/statusRows.ts:24
 msgid "The upload didn't finish. Send the files again."
@@ -484,7 +484,7 @@ msgstr "התקדמות ההעלאה"
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
-#: src/App.tsx:209
+#: src/App.tsx:231
 msgid "Uploaded {lecture}"
 msgstr "{lecture} הועלה"
 
@@ -492,7 +492,7 @@ msgstr "{lecture} הועלה"
 msgid "Uploading"
 msgstr "מעלה"
 
-#: src/App.tsx:208
+#: src/App.tsx:230
 msgid "Uploading {lecture}"
 msgstr "מעלה את {lecture}"
 
@@ -504,7 +504,7 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/App.tsx:207
+#: src/App.tsx:229
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"
