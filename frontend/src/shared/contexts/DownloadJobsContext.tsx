@@ -182,6 +182,11 @@ export function coursesWithActiveJobs(snapshot: DownloadJob[]): ReadonlySet<stri
   return new Set(snapshot.filter((j) => !isTerminal(j)).map((j) => j.course))
 }
 
+// Whether any job is still live, one saving into a computer folder included.
+export function anyJobLive(snapshot: DownloadJob[], folders: readonly FolderJob[]): boolean {
+  return [...snapshot, ...folders].some((j) => !isTerminal(j))
+}
+
 export type JobsById = ReadonlyMap<string, DownloadJob>
 
 // Every job by id — the lookup for jobs no discovery row owns (the manual form's, `ref: null`),
@@ -235,6 +240,7 @@ export function jobsForCourse(byCourse: JobsByCourse, course: string): readonly 
 // clears it on unmount so no phantom jobs survive.
 let jobsByRef: JobsByRef = new Map()
 let activeCourses: ReadonlySet<string> = new Set()
+let anyLive = false
 let jobsById: JobsById = new Map()
 let jobsByCourse: JobsByCourse = new Map()
 let extensionJobList: readonly ExtensionJob[] = Object.freeze([])
@@ -280,6 +286,7 @@ export function publish(snapshot: DownloadJob[], folders: readonly FolderJob[]) 
   for (const [key, phase] of startingRows) if (phase === 'posted') startingRows.delete(key)
   jobsByRef = groupJobsByRef(snapshot)
   activeCourses = coursesWithActiveJobs(snapshot)
+  anyLive = anyJobLive(snapshot, folders)
   jobsById = indexJobsById(snapshot)
   jobsByCourse = groupJobsByCourse(snapshot, jobsByCourse)
   const live = extensionJobsOf(snapshot, folders)
@@ -347,7 +354,7 @@ export function useCourseJobActive(course: string): boolean {
 // Whether any download job is still live; the restart confirmation reads it.
 export function useAnyJobActive(): boolean {
   useProviderGuard()
-  return useSyncExternalStore(subscribe, () => activeCourses.size > 0)
+  return useSyncExternalStore(subscribe, () => anyLive)
 }
 
 // One job by id, or null while it is not (or no longer) on `/jobs` — a `done` job is evicted after a
