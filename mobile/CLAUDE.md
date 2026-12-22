@@ -22,6 +22,7 @@ The APK build needs the Android SDK and Java 21 ([docs/BUILD.md](docs/BUILD.md))
 | Doc                           | Covers                                                                                                  |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------- |
 | [GATEWAY.md](docs/GATEWAY.md) | the client contract: pinned native transport, auth, errors, SSE, pairing, connection, share to run, uploads, downloads, updates, the fake |
+| [NATIVE.md](docs/NATIVE.md)   | the Java: each class, calls and events, pinned HTTPS, threads, the upload service's life cycle, permissions |
 | [BUILD.md](docs/BUILD.md)     | the Android project, version stamping, release signing and its secrets, `mobile.yml`                    |
 | [SMOKE.md](docs/SMOKE.md)     | the emulator smoke: what each screen check proves and leaves out, its screenshots                       |
 

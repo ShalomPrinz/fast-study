@@ -35,7 +35,7 @@ quietly, never as `gateway_offline`.
 ## Transport
 
 The app passes `createGateway` the `fetch` from `src/services/pinnedFetch.ts`, which runs every request
-natively through the `Companion` plugin (`android/…/CompanionPlugin.java`), never the WebView's `fetch`:
+natively through the `Companion` plugin ([NATIVE.md](NATIVE.md)), never the WebView's `fetch`:
 
 - The gateway's cert is self-signed with no SAN, so the plugin trusts a server only when the SHA-256 of
   its leaf cert equals the paired fingerprint, and skips the hostname check; anything else is rejected,
@@ -45,12 +45,11 @@ natively through the `Companion` plugin (`android/…/CompanionPlugin.java`), ne
   emits `streamData` (UTF-8 text) and one `streamEnd` per stream id; the `Response` body is fed from them
   and the stream is closed natively when the signal aborts or the reader cancels. A non-2xx stream
   resolves with its whole body instead.
-- Stream ids are `crypto.randomUUID()`. The plugin registers a stream before its io thread connects, so a
-  close that lands first still stops it, and a closed stream emits nothing more. Native streams outlive
-  a WebView reload, so each page calls `closeAllStreams` once before its first stream.
+- Stream ids are `crypto.randomUUID()`; a closed stream emits nothing more. Native streams outlive a
+  WebView reload, so each page calls `closeAllStreams` once before its first stream.
 - A request with `Accept: image/*` or `application/pdf` asks the plugin for a 2xx body as base64 (`binary: true`), decoded
   back to bytes; any other body is UTF-8 text.
-- Timeouts: connect 5 s, read 15 s; a stream has no read timeout.
+- Timeouts are the plugin's ([NATIVE.md](NATIVE.md#pinned-https)).
 
 ## Events
 
@@ -71,8 +70,8 @@ first that answers is kept; an address that fails in transit or serves another c
 other error stops there, and none answering is `gateway_offline`.
 
 The pairing `{port, addresses, fingerprint, token, deviceId}` is one JSON value under the key
-`pairing` in the plugin's secure storage: AES-256-GCM under an Android Keystore key, so a value whose
-key is gone (a restored backup) reads as unpaired.
+`pairing` in the plugin's secure storage ([NATIVE.md](NATIVE.md)); a value whose Keystore key is gone
+(a restored backup) reads as unpaired.
 
 ### Local-network permission
 
@@ -129,9 +128,8 @@ session. On each connect `src/services/update.ts` compares the app's `versionNam
 with `version`; when the desktop's is newer (Android refuses a lower versionCode) and the app is not the dev `0.0.0`, `installApp()` fetches
 `GET /gateway/app.apk` (token required; 200 `application/vnd.android.package-archive`, or 404
 `gateway_app_unavailable` when the desktop bundles no APK, which stays silent). The plugin's
-`installApk` downloads it over the same pin and headers as `request` into `cache/updates/` (a short body
-fails; earlier files are cleared, and again at each launch) and opens Android's installer through the
-FileProvider. Without the "install unknown apps" grant it opens that setting instead and reports
+`installApk` downloads it over the same pin and headers as `request` (a short body fails) and opens
+Android's installer ([NATIVE.md](NATIVE.md)). Without the "install unknown apps" grant it reports
 `permission_needed`, and the next connect or return to the foreground tries again. Each desktop version
 is tried once per launch; a banner shows while downloading, on failure and while the grant is missing.
 `createGateway`'s `install` option is the transport (`createPinnedInstaller`); without one,
@@ -163,15 +161,13 @@ arrival starts finds them), `POST /backend/…/video-arrived` (for either source
 desktop's own upload does) and `POST /database/notify` `{topics: ['tree']}` when materials went,
 since a material upload broadcasts nothing (it runs after a failure or a cancel too). The check runs
 in the page; `stepsOf` lists the rest, and `gateway.startUpload` hands them, URLs and auth set, to the
-native transport (`createPinnedUpload`), which starts them as one job in `UploadService`, a `dataSync`
-foreground service, so the upload goes on once the app is closed. Bodies never pass through the page:
-the service streams each file from its content provider as a chunked body (a provider's size can be
-stale); each file is opened when the job starts, while the app still holds its read grant (a shared file's ends with the app's task).
-A Cancel once every byte is sent is ignored, since the computer may already hold the files; the job runs on to the computer's answer. Each job has a notification (progress and Cancel, then Uploaded or failed; none once cancelled), in
-the page's words; on Android 13+ each Upload asks for notifications until granted (Android stops showing the prompt after repeated refusals), and a refusal still uploads.
-Jobs live in the process: the plugin emits `uploadJob` on each change, `uploadJobs` lists them all,
-so a reopened app shows them on Status with progress and Cancel. A failed job carries its failing
-answer or transport code, read like a request's (`jobFailure`); the phone's own codes (`PHONE_UPLOAD_CODES`: a file it cannot read, Android refusing the service or ending its daily time, which fails the job rather than cancelling it) are kept, not read as offline. A process Android kills loses its jobs.
+native transport (`createPinnedUpload`), which starts them as one job in `UploadService`, so the upload
+goes on once the app is closed; how the service runs it is in [NATIVE.md](NATIVE.md#upload-service).
+Bodies never pass through the page, and a file body is chunked (a provider's size can be stale). A
+Cancel once every byte is sent is ignored, since the computer may already hold the files. Each job's
+notification (progress and Cancel, then Uploaded or failed) is in the page's words. A reopened app
+lists the service's jobs (`uploadJobs`, then `uploadJob` events) on Status with progress and Cancel. A failed job carries its failing
+answer or transport code, read like a request's (`jobFailure`); the phone's own codes (`PHONE_UPLOAD_CODES`: a file it cannot read, Android refusing the service or ending its daily time, which fails the job rather than cancelling it) are kept, not read as offline.
 
 ## Downloads
 
