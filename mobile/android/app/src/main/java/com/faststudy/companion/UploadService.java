@@ -147,6 +147,8 @@ public class UploadService extends Service {
     private Job foreground;
     // Android ended the service's time; jobs still finishing post only their outcome.
     private boolean timedOut;
+    // The newest start, so a stop never lands on a start not yet handled.
+    private volatile int lastStartId;
 
     // Registers the job and starts the service on it; rethrows when Android refuses the start.
     static void start(Context context, Job job) {
@@ -177,13 +179,18 @@ public class UploadService extends Service {
     }
 
     static void cancel(String id) {
+        cancel(id, false);
+    }
+
+    // `force`: Android's time limit, which a sent upload cannot outlast either.
+    private static void cancel(String id, boolean force) {
         Job job;
         synchronized (JOBS) {
             job = JOBS.get(id);
         }
         if (job == null) return;
         synchronized (job) {
-            if (job.cancelled || job.committed) return;
+            if (job.cancelled || (job.committed && !force)) return;
             job.cancelled = true;
         }
         // Off the caller's thread: a TLS close may touch the network.
@@ -209,9 +216,12 @@ public class UploadService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        lastStartId = startId;
         String id = intent == null ? null : intent.getStringExtra(EXTRA_ID);
         if (intent != null && ACTION_CANCEL.equals(intent.getAction())) {
             if (id != null) cancel(id);
+            // The job may have ended first, and this start then holds the service up.
+            stopIfIdle();
             return START_NOT_STICKY;
         }
         Job job;
@@ -254,7 +264,7 @@ public class UploadService extends Service {
             for (Job job : JOBS.values()) {
                 if (!"uploading".equals(job.status) || job.cancelled) continue;
                 job.timedOut = true;
-                cancel(job.id);
+                cancel(job.id, true);
             }
         }
         synchronized (this) {
@@ -273,7 +283,8 @@ public class UploadService extends Service {
         super.onDestroy();
     }
 
-    // A cancel is ignored once every file byte is sent (see cancel), so the steps after it still run.
+    // A cancel is ignored once every file byte is sent, bar Android's time limit (see cancel), so the
+    // steps after it still run.
     private void run(Job job) {
         try {
             runSteps(job);
@@ -399,7 +410,7 @@ public class UploadService extends Service {
         else notifications().notify(job.notificationId, outcome(job));
         if (next == null) {
             releaseWake();
-            stopSelf();
+            stopNewest();
         }
     }
 
@@ -407,7 +418,12 @@ public class UploadService extends Service {
         synchronized (JOBS) {
             for (Job job : JOBS.values()) if ("uploading".equals(job.status)) return;
         }
-        stopSelf();
+        stopNewest();
+    }
+
+    // A job started while this one ended has a newer start id, so the service stays up for it.
+    private void stopNewest() {
+        stopSelfResult(lastStartId);
     }
 
     private Notification progress(Job job) {
