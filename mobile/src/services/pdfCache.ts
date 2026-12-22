@@ -59,15 +59,15 @@ export function createPdfCache(store: PdfStore): PdfCache {
       const blob = kept ?? (await fetch())
       // A full disk or a closed store only costs the next open a fetch.
       try {
-        // Cache Storage lists keys in the order they were put, so putting this one again, last,
-        // marks it the most recently opened.
+        // Cache Storage lists keys in the order they were put, so putting this one again marks it the
+        // most recently opened.
         const others = (await store.keys()).filter((old) => old !== key)
         const stale = others.filter((old) => pathOf(old) === path)
         const rest = others.filter((old) => pathOf(old) !== path)
         for (const old of [...stale, ...rest.slice(0, Math.max(rest.length - (KEEP - 1), 0))]) {
           await store.delete(old)
         }
-        if (kept) await store.delete(key)
+        // Put replaces a kept copy and moves it last, so the copy is never gone while it is saved again.
         await store.put(key, blob)
       } catch {
         // Kept nothing more; the PDF still shows.

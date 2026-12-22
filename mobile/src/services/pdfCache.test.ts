@@ -7,7 +7,8 @@ function memoryStore(): PdfStore & { map: Map<string, Blob> } {
   return {
     map,
     match: async (key) => map.get(key) ?? null,
-    put: async (key, blob) => void map.set(key, blob),
+    // Like Cache Storage: a put replaces the key's entry and appends it last.
+    put: async (key, blob) => void (map.delete(key), map.set(key, blob)),
     keys: async () => [...map.keys()],
     delete: async (key) => void map.delete(key),
   }
@@ -74,6 +75,14 @@ describe('createPdfCache', () => {
     }
     const blob = await createPdfCache(broken).get(lecture('L1', 1), async () => pdf('one'))
     expect(await blob.text()).toBe('one')
+  })
+
+  it('keeps the saved copy when saving it again fails', async () => {
+    const store = memoryStore()
+    await createPdfCache(store).get(lecture('L1', 1), async () => pdf('one'))
+    const full = createPdfCache({ ...store, put: () => Promise.reject(new Error('full')) })
+    await full.get(lecture('L1', 1), async () => pdf('unused'))
+    expect(await (await full.get(lecture('L1', 1), null)).text()).toBe('one')
   })
 
   it('lists what it saved from the keys alone, each under the key that opens it again', async () => {
