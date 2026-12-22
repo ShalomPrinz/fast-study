@@ -33,7 +33,7 @@ msgstr "אשר ל-FastStudy להתקין אפליקציות, ואז חזור ל�
 
 #: src/screens/statusRows.ts:8
 msgid "Android stopped the upload. Send it again later."
-msgstr "Android עצרה את ההעלאה. שלח שוב מאוחר יותר."
+msgstr "Android עצר את ההעלאה. שלח שוב מאוחר יותר."
 
 #: src/screens/ShareScreen.tsx:42
 msgid "Audio"
