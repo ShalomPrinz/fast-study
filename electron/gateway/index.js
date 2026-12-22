@@ -130,8 +130,9 @@ function createGateway({ dir, keyStore, secret, urls, version, apkPath = null, l
       );
       const bind = (port) => {
         candidate.once('error', (error) => {
-          if (error.code === 'EADDRINUSE' && port !== 0) {
-            log(`port ${port} busy, taking a new one; phones must pair again`);
+          // EACCES: Windows reserved the saved port (Hyper-V re-draws its excluded ranges on a reboot).
+          if ((error.code === 'EADDRINUSE' || error.code === 'EACCES') && port !== 0) {
+            log(`port ${port} busy or reserved, taking a new one; phones must pair again`);
             return bind(0);
           }
           reject(error);

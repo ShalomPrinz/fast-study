@@ -577,6 +577,29 @@ test('a restart reuses the saved port, and takes a new one when it is busy', asy
   }
 });
 
+test('a saved port Windows has reserved is replaced, not a gateway that never starts', async () => {
+  const first = gateway();
+  const { port, token } = await pair(first);
+  first.stop();
+  await refused(port);
+
+  const listen = net.Server.prototype.listen;
+  const denied = mock.method(net.Server.prototype, 'listen', function (at, ...rest) {
+    if (at !== port) return listen.call(this, at, ...rest);
+    const error = Object.assign(new Error(`listen EACCES ${port}`), { code: 'EACCES' });
+    process.nextTick(() => this.emit('error', error));
+    return this;
+  });
+  try {
+    await gateway().start();
+  } finally {
+    denied.mock.restore();
+  }
+  const moved = JSON.parse(fs.readFileSync(path.join(dir, 'devices.json'), 'utf8')).port;
+  assert.notEqual(moved, port);
+  assert.equal((await call(moved, { url: '/gateway/hello', token })).status, 200);
+});
+
 test('a paired device downloads the bundled APK; no token gets 401', async () => {
   const apk = path.join(dir, 'app.apk');
   const bytes = crypto.randomBytes(70_000);
