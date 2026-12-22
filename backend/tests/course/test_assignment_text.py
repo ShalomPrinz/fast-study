@@ -87,6 +87,24 @@ class TestSwitchedOff:
         assert puts == [] and at.errors() == {}
 
 
+class TestReplacedMidRun:
+    @pytest.mark.parametrize("old_text", ["text of old", ""])
+    def test_the_new_files_text_is_stored_not_the_old_ones(self, env, old_text):
+        puts, gem = env
+        disk = {"data": b"old"}
+        at.db_client.get_assignment_file_bytes.side_effect = lambda *a: disk["data"]
+
+        def transcribe(path, mime):
+            replaced = path.read_bytes() == b"new"
+            disk["data"] = b"new"
+            return "text of new" if replaced else old_text
+
+        gem.side_effect = transcribe
+        assert _go() == ["started"]
+        assert puts == [("C", "A1", "hw.pdf", "text of new")]
+        assert at.errors() == {}
+
+
 class TestConvert:
     def _file(self, name, data, env):
         at.db_client.get_assignment.side_effect = lambda c, a: _entry(

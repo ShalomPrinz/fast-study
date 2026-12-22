@@ -209,6 +209,26 @@ def _transcribe(course: str, assignment: str, file: str, record: dict) -> None:
         return
     runner._check_sizes([found])
     data = db_client.get_assignment_file_bytes(course, assignment, file)
+    text, failure = "", None
+    try:
+        text = _read_text(course, assignment, file, found, data, record)
+    except Exception as e:
+        failure = e
+    # Replaced under the same name meanwhile: its own trigger answered `busy`, so this run reads it.
+    if db_client.get_assignment_file_bytes(course, assignment, file) != data:
+        return _transcribe(course, assignment, file, record)
+    if failure is not None:
+        raise failure
+    db_client.put_assignment_file_text(course, assignment, file, text)
+
+
+def _read_text(
+    course: str, assignment: str, file: str, found: dict, data: bytes, record: dict
+) -> str:
+    """Gemini's Markdown for one PDF's bytes; raises when the file or the answer is empty."""
+
+    from pipeline import runner
+
     with tempfile.TemporaryDirectory() as tmp:
         path = runner._prepare_material(
             Path(tmp),
@@ -228,7 +248,7 @@ def _transcribe(course: str, assignment: str, file: str, record: dict) -> None:
             text = transcribe_assignment_file(path, gemini_mime(path.name))
     if not text.strip():
         raise CodedError("Gemini returned no text", "empty_file", file=file)
-    db_client.put_assignment_file_text(course, assignment, file, text)
+    return text
 
 
 # ---- Gemini auto retry (docs/PIPELINE.md#auto-retry) ----
