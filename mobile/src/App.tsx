@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Trans } from '@lingui/react/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 import {
   createConnection,
   HEARTBEAT_TIMING,
@@ -17,7 +17,7 @@ import {
   createPinnedUpload,
 } from '@/services/pinnedFetch'
 import { onShared, pickFiles, type Share } from '@/services/share'
-import { createUploads, useUploads, type Uploads } from '@/services/upload'
+import { createUploads, useUploads, type UploadTarget, type Uploads } from '@/services/upload'
 import LecturesScreen from '@/screens/LecturesScreen'
 import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
@@ -176,6 +176,15 @@ function Online({
   const gateway = connection.gateway()
   const downloads = visibleJobs(useDownloads(gateway), mine)
   const sending = useUploads(uploads)
+  const { t } = useLingui()
+  // The notification's words; Android shows them while the app is closed, so they are set here.
+  const noticeOf = ({ lecture }: UploadTarget) => ({
+    channel: t`Uploads`,
+    uploading: t`Uploading ${lecture}`,
+    done: t`Uploaded ${lecture}`,
+    failed: t`${lecture} failed to upload`,
+    cancel: t`Cancel`,
+  })
 
   return (
     <>
@@ -192,7 +201,7 @@ function Online({
           onUpload={(target, plan) => {
             // Offline in between: the form stays, and Upload works again once the desktop is back.
             if (!gateway) return
-            uploads.start(gateway, target, plan)
+            uploads.start(gateway, target, plan, noticeOf(target))
             onShareDone(shared.id, null)
             setTab('status')
           }}

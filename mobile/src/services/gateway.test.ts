@@ -2,11 +2,15 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   createGateway,
   GATEWAY_BAD_RESPONSE,
+  GATEWAY_CERT_CHANGED,
   GATEWAY_OFFLINE,
   GATEWAY_UNAUTHORIZED,
   GatewayError,
+  jobFailure,
+  PIN_MISMATCH,
   type GatewayEvent,
 } from './gateway'
+import type { JobNotice, UploadJobStart } from './native'
 import { createFakeGateway, failure, json, sse, type FakeRoute } from './fakeGateway'
 
 const TOKEN = 'device-token'
@@ -185,31 +189,89 @@ describe('gateway events', () => {
   })
 })
 
-describe('upload', () => {
-  it('sends the token and type through the file transport and reads a coded refusal', async () => {
-    const seen: string[] = []
+describe('startUpload', () => {
+  const JOB = { id: 'j', total: 1, meta: '', notice: {} as JobNotice }
+
+  it('hands each step to the transport with its URL, token and type', async () => {
+    const seen: UploadJobStart[] = []
     const gateway = createGateway({
-      baseUrl: 'https://pc:1',
+      baseUrl: 'https://pc:1/',
       token: 'tok',
-      upload: async ({ headers }) => {
-        seen.push(headers.Authorization, headers['Content-Type'])
-        return new Response(JSON.stringify({ error: 'x', code: 'name_reserved', params: {} }), {
-          status: 409,
-        })
-      },
+      upload: async (job) => void seen.push(job),
     })
-    const err = await gateway
-      .upload('PUT', '/v', { id: 'f', size: 1 }, 'video/mp4')
-      .catch((e: unknown) => e)
-    expect(seen).toEqual(['Bearer tok', 'video/mp4'])
-    expect((err as GatewayError).code).toBe('name_reserved')
+    await gateway.startUpload({
+      ...JOB,
+      steps: [
+        { method: 'PUT', path: '/v', file: { id: 'f' }, type: 'video/mp4' },
+        { method: 'POST', path: '/a', optional: true },
+        { method: 'POST', path: '/n', json: { topics: ['tree'] }, always: true },
+      ],
+    })
+    expect(seen[0]).toMatchObject({ id: 'j', total: 1 })
+    expect(seen[0].steps).toEqual([
+      {
+        url: 'https://pc:1/v',
+        method: 'PUT',
+        headers: {
+          Authorization: 'Bearer tok',
+          Accept: 'application/json',
+          'Content-Type': 'video/mp4',
+        },
+        fileId: 'f',
+        optional: undefined,
+        always: undefined,
+      },
+      {
+        url: 'https://pc:1/a',
+        method: 'POST',
+        headers: { Authorization: 'Bearer tok', Accept: 'application/json' },
+        optional: true,
+        always: undefined,
+      },
+      {
+        url: 'https://pc:1/n',
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer tok',
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: '{"topics":["tree"]}',
+        optional: undefined,
+        always: true,
+      },
+    ])
   })
 
-  it('fails as offline with no file transport', async () => {
-    const gateway = createGateway({ baseUrl: 'https://pc:1', token: 't' })
-    const err = await gateway
-      .upload('PUT', '/v', { id: 'f', size: 1 }, 'video/mp4')
-      .catch((e: unknown) => e)
-    expect((err as GatewayError).code).toBe(GATEWAY_OFFLINE)
+  it('fails as offline with no file transport, and as a changed cert on a pin mismatch', async () => {
+    const none = createGateway({ baseUrl: 'https://pc:1', token: 't' })
+    await expect(none.startUpload({ ...JOB, steps: [] })).rejects.toMatchObject({
+      code: GATEWAY_OFFLINE,
+    })
+    const pinned = createGateway({
+      baseUrl: 'https://pc:1',
+      token: 't',
+      upload: async () => {
+        throw Object.assign(new TypeError('x'), { code: PIN_MISMATCH })
+      },
+    })
+    await expect(pinned.startUpload({ ...JOB, steps: [] })).rejects.toMatchObject({
+      code: GATEWAY_CERT_CHANGED,
+    })
+  })
+})
+
+describe('jobFailure', () => {
+  it("reads a failed step's coded answer, its status, or the transport's code", async () => {
+    const coded = { status: 409, body: JSON.stringify({ error: 'x', code: 'name_reserved' }) }
+    expect((await jobFailure({ answer: coded })).code).toBe('name_reserved')
+    expect((await jobFailure({ answer: { status: 401, body: '' } })).code).toBe(
+      GATEWAY_UNAUTHORIZED,
+    )
+    expect((await jobFailure({ answer: { status: 500, body: 'oops' } })).code).toBe(
+      GATEWAY_BAD_RESPONSE,
+    )
+    expect((await jobFailure({ code: 'pin_mismatch' })).code).toBe(GATEWAY_CERT_CHANGED)
+    expect((await jobFailure({ code: 'offline' })).code).toBe(GATEWAY_OFFLINE)
   })
 })

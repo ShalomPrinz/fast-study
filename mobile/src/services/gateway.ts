@@ -1,4 +1,5 @@
 import type { ErrorParams } from '@/types'
+import type { JobStep, UploadJob, UploadJobStart } from './native'
 
 // The single boundary to the desktop's gateway: every request and stream the app makes goes through
 // here. Routes follow electron/gateway/ — see docs/GATEWAY.md.
@@ -63,30 +64,29 @@ export interface InstallResponse {
 
 // Downloads an APK and hands it to Android's installer; the app's is createPinnedInstaller.
 export type Installer = (url: string, headers: Record<string, string>) => Promise<InstallResponse>
-// A file the native side reads and streams; the page never holds its bytes.
-export interface UploadFile {
-  id: string
-  size: number | null
-}
-
-export interface UploadRequest {
-  url: string
+// One request of an upload, run natively so it outlives the app: a shared or picked file as the body,
+// sent as `type` (the page never holds its bytes), a JSON body, or none.
+export interface UploadStep {
   method: 'PUT' | 'POST'
-  headers: Record<string, string>
-  file: UploadFile
-  onProgress?: (sent: number) => void
-  signal?: AbortSignal
+  path: string
+  file?: { id: string }
+  type?: string
+  json?: unknown
+  // A failure is ignored; `always` runs after an earlier failure or a cancel too.
+  optional?: boolean
+  always?: boolean
 }
 
-// Sends a file as a request's body; rejects like `fetch` on a transport failure.
-export type UploadTransport = (request: UploadRequest) => Promise<Response>
+// Starts an upload job of wire steps natively; rejects like `fetch` when it cannot start. The app's is
+// createPinnedUpload.
+export type UploadTransport = (job: UploadJobStart) => Promise<void>
 
 export interface GatewayOptions {
   baseUrl: string
   token: string
   fetch?: typeof fetch
   install?: Installer
-  // Without one, `upload` fails as offline: a browser cannot read a phone's file.
+  // Without one, `startUpload` fails as offline: a browser cannot read a phone's file.
   upload?: UploadTransport
 }
 
@@ -107,14 +107,8 @@ export interface Gateway {
   health(): Promise<Hello>
   // Downloads `/gateway/app.apk` and opens the installer; no installer is GATEWAY_APP_UNAVAILABLE.
   installApp(): Promise<InstallOutcome>
-  // A file as the body of `method path`, sent as `type`; resolves with the JSON answer.
-  upload<T>(
-    method: 'PUT' | 'POST',
-    path: string,
-    file: UploadFile,
-    type: string,
-    options?: { onProgress?: (sent: number) => void; signal?: AbortSignal },
-  ): Promise<T>
+  // Hands an upload's steps, with their URLs and auth, to the native transport; resolves once it runs.
+  startUpload(job: Omit<UploadJobStart, 'steps'> & { steps: UploadStep[] }): Promise<void>
 }
 
 // A non-2xx body as every service sends it (docs/ERROR-CODES.md, "The wire"): `error` is the prose.
@@ -193,6 +187,17 @@ function sseParser(onEvent: (event: GatewayEvent) => void) {
       buffer = buffer.slice(end + width)
     }
   }
+}
+
+// A failed upload job as the error its failing request would have thrown: its answer, else its transport code.
+export function jobFailure({
+  answer,
+  code,
+}: Pick<UploadJob, 'answer' | 'code'>): Promise<GatewayError> {
+  if (answer && answer.status >= 200 && answer.status <= 599) {
+    return failureOf(new Response(answer.body || null, { status: answer.status }))
+  }
+  return Promise.resolve(transportFailure({ code }))
 }
 
 // A transport rejection: a pin mismatch is a changed cert, anything else unreachable.
@@ -305,24 +310,28 @@ export function createGateway({
       return res.outcome ?? 'installing'
     },
 
-    async upload<T>(
-      method: 'PUT' | 'POST',
-      path: string,
-      file: UploadFile,
-      type: string,
-      { onProgress, signal }: { onProgress?: (sent: number) => void; signal?: AbortSignal } = {},
-    ) {
-      const send = uploadImpl ?? (() => Promise.reject(new TypeError('No file transport')))
-      const headers = {
-        [AUTH_HEADER]: `Bearer ${token}`,
-        Accept: 'application/json',
-        'Content-Type': type,
+    async startUpload({ steps, ...job }) {
+      if (!uploadImpl) throw transportFailure(new TypeError('No file transport'))
+      const wire = steps.map(({ method, path, file, type, json, optional, always }): JobStep => {
+        const headers: Record<string, string> = {
+          [AUTH_HEADER]: `Bearer ${token}`,
+          Accept: 'application/json',
+        }
+        const step: JobStep = { url: `${root}${path}`, method, headers, optional, always }
+        if (file) {
+          headers['Content-Type'] = type ?? 'application/octet-stream'
+          step.fileId = file.id
+        } else if (json !== undefined) {
+          headers['Content-Type'] = 'application/json'
+          step.body = JSON.stringify(json)
+        }
+        return step
+      })
+      try {
+        await uploadImpl({ ...job, steps: wire })
+      } catch (err) {
+        throw transportFailure(err)
       }
-      const res = await answered(
-        () => send({ url: `${root}${path}`, method, headers, file, onProgress, signal }),
-        signal,
-      )
-      return jsonOf<T>(res)
     },
   }
 }

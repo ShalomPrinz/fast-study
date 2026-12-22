@@ -161,11 +161,17 @@ first, so a locked target refuses before any byte; then `POST …/materials?file
 `PUT …/video` (or `PUT …/audio?ext=`, with that type's mime; materials first, so a run the source's
 arrival starts finds them), `POST /backend/…/video-arrived` (for either source; its failure ignored, as the
 desktop's own upload does) and `POST /database/notify` `{topics: ['tree']}` when materials went,
-since a material upload broadcasts nothing. Bodies never pass through the page: `gateway.upload`
-hands the file id to the pinned native transport (`createPinnedUpload`), which streams it from the
-content provider as a chunked body (a provider's size can be stale) and emits `uploadProgress {id, sent}` every
-256 KiB; aborting the signal cancels it natively. Uploads live in the app's memory for its run,
-listed on Status with progress and Cancel.
+since a material upload broadcasts nothing (it runs after a failure or a cancel too). The check runs
+in the page; `stepsOf` lists the rest, and `gateway.startUpload` hands them, URLs and auth set, to the
+native transport (`createPinnedUpload`), which starts them as one job in `UploadService`, a `dataSync`
+foreground service, so the upload goes on once the app is closed. Bodies never pass through the page:
+the service streams each file from its content provider as a chunked body (a provider's size can be
+stale); the service's start intent carries the files' read grants, so they outlast the app's screen.
+Each job has a notification (progress and Cancel, then Uploaded or failed; none once cancelled), in
+the page's words; on Android 13+ each Upload asks for notifications until granted (Android stops showing the prompt after repeated refusals), and a refusal still uploads.
+Jobs live in the process: the plugin emits `uploadJob` on each change, `uploadJobs` lists them all,
+so a reopened app shows them on Status with progress and Cancel. A failed job carries its failing
+answer or transport code, read like a request's (`jobFailure`). A process Android kills loses its jobs.
 
 ## Downloads
 

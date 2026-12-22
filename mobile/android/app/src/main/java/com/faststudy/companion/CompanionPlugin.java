@@ -69,11 +69,14 @@ import javax.net.ssl.X509TrustManager;
 import org.json.JSONObject;
 
 // The app's native side: the QR scanner, Keystore-backed storage, HTTPS pinned to the desktop's cert,
-// what is shared into the app (a text, or files the page uploads by id), installing the desktop's APK,
-// and opening a summary PDF in another app.
+// what is shared into the app (a text, or files the page uploads by id, sent by UploadService),
+// installing the desktop's APK, and opening a summary PDF in another app.
 @CapacitorPlugin(
     name = "Companion",
-    permissions = { @Permission(alias = "localNetwork", strings = { "android.permission.ACCESS_LOCAL_NETWORK" }) }
+    permissions = {
+        @Permission(alias = "localNetwork", strings = { "android.permission.ACCESS_LOCAL_NETWORK" }),
+        @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" })
+    }
 )
 public class CompanionPlugin extends Plugin {
 
@@ -95,10 +98,6 @@ public class CompanionPlugin extends Plugin {
     private JSArray sharedFiles;
     // Files the user shared or picked, by the id the page knows them by; only these can be uploaded.
     private final Map<String, Uri> files = new ConcurrentHashMap<>();
-    private final Map<String, Stream> uploads = new ConcurrentHashMap<>();
-    private static final int PROGRESS_STEP = 256 * 1024;
-    // The desktop answers only once the whole body is stored, which for a large video takes a while.
-    private static final int UPLOAD_READ_TIMEOUT_MS = 120_000;
 
     // An open stream; `cancelled` stops its io thread even when a close lands before it connects.
     private static final class Stream {
@@ -106,10 +105,14 @@ public class CompanionPlugin extends Plugin {
         volatile boolean cancelled;
     }
 
+    // Tells this page of each upload job change while it is the open one.
+    private final UploadService.Listener jobListener = job -> notifyListeners("uploadJob", job);
+
     // A launch after an update (or a cancelled one) no longer needs the APK.
     @Override
     public void load() {
         io.execute(this::clearUpdates);
+        UploadService.listener = jobListener;
     }
 
     @Override
@@ -117,8 +120,8 @@ public class CompanionPlugin extends Plugin {
         // Disconnects run on io (a TLS close may hit the network); shutdown() still runs the queued ones.
         for (Stream stream : streams.values()) cancel(stream);
         streams.clear();
-        for (Stream upload : uploads.values()) cancel(upload);
-        uploads.clear();
+        // Uploads go on in UploadService; only this page stops hearing of them, unless a newer one already does.
+        if (UploadService.listener == jobListener) UploadService.listener = null;
         io.shutdown();
     }
 
@@ -378,19 +381,28 @@ public class CompanionPlugin extends Plugin {
     }
 
     private HttpsURLConnection open(PluginCall call, AtomicBoolean mismatch) throws Exception {
-        URL url = new URL(call.getString("url", ""));
+        return openPinned(
+            call.getString("url", ""),
+            call.getString("method", "GET"),
+            call.getObject("headers", new JSObject()),
+            call.getString("pin", ""),
+            mismatch
+        );
+    }
+
+    static HttpsURLConnection openPinned(String address, String method, JSONObject headers, String pin, AtomicBoolean mismatch)
+        throws Exception {
+        URL url = new URL(address);
         if (!"https".equals(url.getProtocol())) throw new IOException("Only https is allowed");
-        String pin = call.getString("pin", "").replace(":", "");
         SSLContext tls = SSLContext.getInstance("TLS");
-        tls.init(null, new TrustManager[] { pinned(pin, mismatch) }, null);
+        tls.init(null, new TrustManager[] { pinned(pin.replace(":", ""), mismatch) }, null);
         HttpsURLConnection conn = (HttpsURLConnection) url.openConnection();
         conn.setSSLSocketFactory(tls.getSocketFactory());
         // The desktop's cert has no SAN (it is reached by IP), so the pin, not the hostname, is the trust.
         conn.setHostnameVerifier((hostname, session) -> true);
         conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
         conn.setUseCaches(false);
-        conn.setRequestMethod(call.getString("method", "GET"));
-        JSObject headers = call.getObject("headers", new JSObject());
+        conn.setRequestMethod(method);
         Iterator<String> names = headers.keys();
         while (names.hasNext()) {
             String name = names.next();
@@ -440,7 +452,7 @@ public class CompanionPlugin extends Plugin {
         return ret;
     }
 
-    private static String readAll(InputStream in) throws IOException {
+    static String readAll(InputStream in) throws IOException {
         return new String(readBytes(in), StandardCharsets.UTF_8);
     }
 
@@ -579,70 +591,83 @@ public class CompanionPlugin extends Plugin {
         call.resolve(ret);
     }
 
-    // Streams a shared or picked file as the body of a pinned request, emitting uploadProgress
-    // {id, sent} every PROGRESS_STEP bytes; resolves with the answer like `request`.
+    // Hands an upload's steps to UploadService, which runs them even once the app is closed. Android 13+
+    // asks for notifications first; a refusal still uploads, with no notification shown.
     @PluginMethod
-    public void upload(PluginCall call) {
-        String id = call.getString("id", "");
-        Uri uri = files.get(call.getString("fileId", ""));
-        if (uri == null) {
-            call.reject("Unknown file", "file_unknown");
-            return;
+    public void startUploadJob(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
+            requestPermissionForAlias("notifications", call, "notificationsResult");
+        } else {
+            startJob(call);
         }
-        Stream upload = new Stream();
-        Stream previous = uploads.put(id, upload);
-        if (previous != null) cancel(previous);
-        io.execute(() -> {
-            AtomicBoolean mismatch = new AtomicBoolean(false);
-            HttpsURLConnection conn = null;
-            try {
-                conn = open(call, mismatch);
-                upload.conn = conn;
-                conn.setReadTimeout(UPLOAD_READ_TIMEOUT_MS);
-                conn.setDoOutput(true);
-                // Chunked, never the provider's size: a stale one fails a fixed-length write partway.
-                conn.setChunkedStreamingMode(64 * 1024);
-                try (
-                    InputStream in = getContext().getContentResolver().openInputStream(uri);
-                    OutputStream out = conn.getOutputStream()
-                ) {
-                    if (in == null) throw new IOException("File cannot be opened");
-                    byte[] buf = new byte[64 * 1024];
-                    long sent = 0;
-                    long reported = 0;
-                    int n;
-                    while ((n = in.read(buf)) != -1) {
-                        if (upload.cancelled) throw new IOException("Upload cancelled");
-                        out.write(buf, 0, n);
-                        sent += n;
-                        if (sent - reported >= PROGRESS_STEP) {
-                            reported = sent;
-                            JSObject progress = new JSObject();
-                            progress.put("id", id);
-                            progress.put("sent", sent);
-                            notifyListeners("uploadProgress", progress);
-                        }
+    }
+
+    @PermissionCallback
+    private void notificationsResult(PluginCall call) {
+        startJob(call);
+    }
+
+    private void startJob(PluginCall call) {
+        try {
+            List<Uri> grants = new ArrayList<>();
+            List<UploadService.Step> steps = new ArrayList<>();
+            JSArray wire = call.getArray("steps", new JSArray());
+            for (int i = 0; i < wire.length(); i++) {
+                JSONObject from = wire.getJSONObject(i);
+                UploadService.Step step = new UploadService.Step();
+                step.method = from.getString("method");
+                step.url = from.getString("url");
+                step.headers = from.optJSONObject("headers") == null ? new JSONObject() : from.getJSONObject("headers");
+                step.body = from.isNull("body") ? null : from.optString("body", null);
+                step.optional = from.optBoolean("optional", false);
+                step.always = from.optBoolean("always", false);
+                String fileId = from.isNull("fileId") ? null : from.optString("fileId", null);
+                if (fileId != null) {
+                    step.file = files.get(fileId);
+                    if (step.file == null) {
+                        call.reject("Unknown file", "file_unknown");
+                        return;
                     }
+                    grants.add(step.file);
                 }
-                int status = conn.getResponseCode();
-                JSObject ret = head(conn, status);
-                ret.put("body", readAll(status >= 400 ? conn.getErrorStream() : conn.getInputStream()));
-                call.resolve(ret);
-            } catch (Exception e) {
-                if (upload.cancelled) call.reject("Upload cancelled", "cancelled");
-                else fail(call, e, mismatch);
-            } finally {
-                uploads.remove(id, upload);
-                if (conn != null) conn.disconnect();
+                steps.add(step);
             }
-        });
+            UploadService.Notice notice = new UploadService.Notice();
+            JSObject words = call.getObject("notice", new JSObject());
+            notice.channel = words.optString("channel", "");
+            notice.uploading = words.optString("uploading", "");
+            notice.done = words.optString("done", "");
+            notice.failed = words.optString("failed", "");
+            notice.cancel = words.optString("cancel", "");
+            UploadService.Job job = new UploadService.Job(
+                call.getString("id", UUID.randomUUID().toString()),
+                call.getString("meta", ""),
+                call.getString("pin", ""),
+                steps,
+                call.getData().optLong("total", -1),
+                notice
+            );
+            UploadService.start(getContext(), job, grants);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(String.valueOf(e.getMessage()), "upload_start_failed");
+        }
     }
 
     @PluginMethod
-    public void cancelUpload(PluginCall call) {
-        Stream upload = uploads.remove(call.getString("id", ""));
-        if (upload != null) cancel(upload);
+    public void cancelUploadJob(PluginCall call) {
+        UploadService.cancel(call.getString("id", ""));
         call.resolve();
+    }
+
+    // Every upload this process ran, oldest first, ended ones included.
+    @PluginMethod
+    public void uploadJobs(PluginCall call) {
+        JSArray jobs = new JSArray();
+        for (JSObject job : UploadService.list()) jobs.put(job);
+        JSObject ret = new JSObject();
+        ret.put("jobs", jobs);
+        call.resolve(ret);
     }
 
     @PluginMethod

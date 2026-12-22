@@ -11,6 +11,10 @@ msgstr ""
 msgid "{done} of {total} done"
 msgstr "{done} מתוך {total} הושלמו"
 
+#: src/App.tsx:185
+msgid "{lecture} failed to upload"
+msgstr "ההעלאה של {lecture} נכשלה"
+
 #: src/screens/statusRows.ts:9
 msgid "A file of this lecture is open on the computer. Close it and send again."
 msgstr "קובץ של ההרצאה הזו פתוח במחשב. סגור אותו ושלח שוב."
@@ -35,6 +39,7 @@ msgstr "שמע"
 msgid "Back"
 msgstr "חזרה"
 
+#: src/App.tsx:186
 #: src/screens/ShareScreen.tsx:335
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
@@ -164,7 +169,7 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "הרצאה"
 
-#: src/App.tsx:220
+#: src/App.tsx:229
 msgid "Lectures"
 msgstr "הרצאות"
 
@@ -326,7 +331,7 @@ msgstr "שליחת קבצים למחשב"
 msgid "Starting the download…"
 msgstr "ההורדה מתחילה…"
 
-#: src/App.tsx:212
+#: src/App.tsx:221
 msgid "Status"
 msgstr "מצב"
 
@@ -467,9 +472,17 @@ msgstr "התקדמות ההעלאה"
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
+#: src/App.tsx:184
+msgid "Uploaded {lecture}"
+msgstr "{lecture} הועלה"
+
 #: src/screens/StatusScreen.tsx:99
 msgid "Uploading"
 msgstr "מעלה"
+
+#: src/App.tsx:183
+msgid "Uploading {lecture}"
+msgstr "מעלה את {lecture}"
 
 #: src/screens/StatusScreen.tsx:99
 msgid "Uploading {percent}%"
@@ -479,6 +492,7 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
+#: src/App.tsx:182
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"

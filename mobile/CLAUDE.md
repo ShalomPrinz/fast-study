@@ -31,7 +31,8 @@ The APK build needs the Android SDK and Java 21 ([docs/BUILD.md](docs/BUILD.md))
   site. Routes are the gateway's, consumed as they are. Its transport is the pinned native `fetch`
   (`src/services/pinnedFetch.ts`); the WebView's own `fetch` cannot reach the gateway.
 - Native code is one local Capacitor plugin, `Companion` (`android/…/CompanionPlugin.java`, typed in
-  `src/services/native.ts`), registered in `MainActivity`.
+  `src/services/native.ts`), registered in `MainActivity`, plus the foreground service it starts for
+  uploads (`UploadService.java`).
 - From `frontend/` take only types, through `src/types.ts`'s `import type` re-exports; never runtime
   code. `tsconfig.json` maps `react` to this package's `@types/react`, so the typecheck holds with no
   `frontend/node_modules` (CI installs only `mobile/`).
