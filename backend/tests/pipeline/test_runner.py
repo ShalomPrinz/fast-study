@@ -1691,15 +1691,27 @@ class TestEnqueue:
         assert (status["running"], status["done"], status["total"]) == (True, 0, 2)
         assert status["last_error"] is None
 
-    def test_a_queued_lecture_is_matched_whatever_its_depth(self, clean_queue):
+    def test_a_full_trigger_deepens_a_queued_audio_entry_in_place(self, clean_queue):
         async def go():
             runner._runner_status["running"] = True
             assert runner.enqueue(_entry("L1", "audio")) is True
-            # Same lecture at a deeper setting: still one entry, still the one that got there first.
-            assert runner.enqueue(_entry("L1", "full")) is False
+            assert runner.enqueue(_entry("L2", "audio")) is True
+            total = runner._runner_status["total"]
+            # Still one entry in its own place, now as deep as the user's Run all asked.
+            assert runner.enqueue(_entry("L1", "full")) is True
+            assert runner._runner_status["total"] == total
 
         asyncio.run(go())
-        assert runner._queue == [_entry("L1", "audio")]
+        assert runner._queue == [_entry("L1", "full"), _entry("L2", "audio")]
+
+    def test_an_audio_trigger_never_cuts_a_queued_full_entry_short(self, clean_queue):
+        async def go():
+            runner._runner_status["running"] = True
+            runner.enqueue(_entry("L1", "full"))
+            assert runner.enqueue(_entry("L1", "audio")) is False
+
+        asyncio.run(go())
+        assert runner._queue == [_entry("L1", "full")]
 
     def test_refuses_a_lecture_in_flight(self, clean_queue):
         async def go():
@@ -1841,6 +1853,38 @@ class TestQueueDrain:
 
         asyncio.run(go())
         assert steps == ["audio"]
+
+    def test_a_full_trigger_mid_audio_run_carries_that_lecture_on(self, clean_queue):
+        pipeline = AsyncMock(return_value=False)
+
+        async def step(course, lecture, kind, step):
+            if lecture == "L3":
+                return
+            # The step starting takes the entry out of the queue; Run all then finds it in flight.
+            skey = runner._skey(course, lecture, kind)
+            runner._unqueue((course, lecture, kind))
+            runner._in_flight[skey] = {"step": step}
+            assert runner.enqueue(_entry(lecture, "full")) is False
+            del runner._in_flight[skey]
+            if lecture == "L2":
+                runner._errors[skey] = runner._error_record(step, "boom")
+
+        async def go():
+            with (
+                patch.object(runner.db_client, "file_exists", _disk("video.mp4")),
+                patch.object(runner, "run_step", side_effect=step),
+                patch.object(runner, "run_pipeline_for", new=pipeline),
+                patch.object(runner.db_client, "notify"),
+            ):
+                runner._queue[:] = [_entry(n, "audio") for n in ("L1", "L2", "L3")]
+                await runner.run_all()
+
+        try:
+            asyncio.run(go())
+        finally:
+            runner._errors.clear()
+        # L2's audio step failed and nobody asked for L3 in full, so only L1 goes on.
+        assert [c.args[1] for c in pipeline.await_args_list] == ["L1"]
 
     def test_audio_depth_does_nothing_once_audio_exists(self, clean_queue):
         steps: list[str] = []

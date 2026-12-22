@@ -139,6 +139,9 @@ _started: tuple[str, str, str] | None = None
 # True when enqueue refused an arrival because its key is `_started`: that arrival's video is on
 # disk, so a skip decided on a read taken before it would lose it. Reset per started entry.
 _head_arrival_refused = False
+# True when a `full` trigger was refused for the entry run_all is on: an `audio` run then goes on through
+# the whole pipeline instead of stopping at audio.mp3. Reset per started entry.
+_head_wants_full = False
 
 # Lectures whose lock only an auto-remove sweep holds, for one removal call: a trigger finding the
 # lock held so waits for it instead of being refused or skipped (docs/PIPELINE.md, Auto-remove).
@@ -1411,15 +1414,24 @@ def _claim(key: tuple[str, str, str]) -> bool:
 def enqueue(entry: QueueEntry, *, retry: bool = False) -> bool:
     """Add one lecture to the runner queue, starting the run when it is idle. False when the
     lecture is already queued, in flight, or owned by a concurrent trigger — nothing to add.
+    A `full` entry deepens one waiting at `audio` in its place, which counts as added.
     Anything but the lecture's own auto retry supersedes a retry waiting for it."""
 
-    global _head_arrival_refused
-    if any(q[:3] == entry[:3] for q in _queue):
+    global _head_arrival_refused, _head_wants_full
+    if entry[:3] == _started and entry.depth == "full":
+        _head_wants_full = True
+    for i, queued in enumerate(_queue):
+        if queued[:3] != entry[:3]:
+            continue
         if entry[:3] == _started:
             _head_arrival_refused = (
                 True  # _run_entry runs the head instead of skipping it
             )
-        return False
+            return False
+        if entry.depth != "full" or queued.depth == "full":
+            return False
+        _queue[i] = entry
+        return True
     if _skey(entry.course, entry.lecture, entry.kind) in _in_flight:
         return False
     if _busy(_lkey(entry.course, entry.lecture, entry.kind)):
@@ -2045,7 +2057,9 @@ async def _run_entry(entry: QueueEntry) -> bool:
         step = next_step(files)
         if step in ("audio", "prepare"):
             await run_step(entry.course, entry.lecture, entry.kind, step)
-        return False
+        skey = _skey(entry.course, entry.lecture, entry.kind)
+        if not _head_wants_full or skey in _errors:
+            return False
     return await run_pipeline_for(
         entry.course, entry.lecture, entry.kind, honor_block=True, hand_over=True
     )
@@ -2055,7 +2069,8 @@ async def run_all() -> dict:
     """Drain the runner queue sequentially until it is empty, so a lecture enqueued mid-run joins
     this run instead of racing it. The caller enqueues; this never re-scans."""
 
-    global _summarize_block, _transcribe_block, _started, _head_arrival_refused
+    global _summarize_block, _transcribe_block
+    global _started, _head_arrival_refused, _head_wants_full
     log.info(
         "run_all starting with %d queued lecture(s): %s",
         len(_queue),
@@ -2079,6 +2094,7 @@ async def run_all() -> dict:
             course, lecture, kind = entry.course, entry.lecture, entry.kind
             _started = (course, lecture, kind)
             _head_arrival_refused = False
+            _head_wants_full = False
             log.info(
                 "=== starting pipeline %d/%d: %s/%s (%s) at depth %s ===",
                 _runner_status["done"] + 1,
