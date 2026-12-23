@@ -73,6 +73,27 @@ jobs:
       - name: Run tests
         run: uv run pytest tests/ -q
 
+  # The window's types are generated from what the Python services declare; a change to one without the other stops here.
+  api-types:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # Prettier, which formats the generated files; the script syncs backend/'s environment itself.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Check the generated types are current
+        run: npm run types:check
+
   frontend-tests:
     runs-on: ubuntu-24.04
     defaults:
