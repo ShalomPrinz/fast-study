@@ -24,7 +24,7 @@ one-shot read finishing or failing — it is mounted on every tab, so that read 
 body is a spinner and no tab is selected. That default is then fixed for the app session, so a later
 sign-out or a return to the page never moves it.
 
-The University toolbar (`CourseSourceBar`, only while University is chosen) sits on the page background just under the tab line, in a frozen strip above the scrolling body (`.downloads-toolbar`, 20px 56px), and is start-aligned: an "All courses" button
+The University toolbar (`CourseSourceBar`, only while University is chosen) sits on the page background just under the tab line, in a frozen strip above the scrolling body (`.downloads-toolbar`, 20px 56px, bottom border), and is start-aligned: an "All courses" button
 (only while a course is chosen; it closes the open course and clears the box, returning the body to its no-course state), the
 box under a visible "Course" label, a pencil ("Edit source URL"; always shown, disabled with a "Choose a course first" hint until
 a course is picked), "+ Add course", and at the end the loaded course's item count ("23 items"; none while loading or failed). The box
@@ -41,7 +41,10 @@ the nudge, the `.source-list-failed` danger note when `courseLoadNotice` says th
 source-less note, the barred-pick note and, in turn, its `.recordings-panel` skeleton (loading), its `.recordings-error` (failed) or its `.recordings-panel` (loaded). The 880px measure
 fits a recording's second line: kind toggle, name input and action side by side.
 
-The panel is a flex column: the filter row (`ScopeControls`), then the New or All list.
+The filter row (`ScopeControls`) is a second frozen strip under the toolbar (`.downloads-controls-strip`, full width, the
+same gutter, bottom border): `DownloadsView` renders it empty outside the scroller and `RecordingsPanel` (or
+`RecordingsSkeleton`) portals the row into it, so the row's state stays with the panel. Empty, it takes no space; behind
+the add/edit panel it is hidden. The `.recordings-panel` card holds only the New or All list.
 
 With no course chosen (and nothing loading or failed) the body ends in `CourseHome` (`course-home/`): the heading
 "Pick a course to see its recordings", a filter input (case-insensitive name contains, one line when nothing
@@ -277,7 +280,7 @@ identity.
 `discover` empties the page the moment it starts (the old course's rows, typed names, expansions; a
 failure never brings them back), sets `pending`, and promotes the course to `selected` only once
 `listRecordings` resolves. While `pending`, the body is
-`RecordingsSkeleton`: a `.recordings-panel[aria-busy]` built from the loaded panel's own classes and following the current scope's layout, so the first row lands where the real one does at any width. Both carry the real `PausedRunsBanner` (its runs are in a context, known before the load). New: the filter row (ghost switch, three chip placeholders, name field), then `.new-media` with its `MediaNote ghost` under the heading, `.new-section` and five `.new-row` placeholders. All: the same row, `MediaNote ghost` of the first chosen media (stored under `fastStudyDownloadsMediaHidden`; never Unknown), a `.recordings-section` head with its run-button slot and five `.sk-row` cards. It cannot know the course's content, so it shows only the real banner; it has a visually hidden label and no spinner, and `PageHeader`'s `loading` draws the 3px `.page-header-loadbar` on the header's bottom
+`RecordingsSkeleton`: a `.recordings-panel[aria-busy]` (its filter row portalled into the strip) built from the loaded panel's own classes and following the current scope's layout, so the first row lands where the real one does at any width. Both carry the real `PausedRunsBanner` (its runs are in a context, known before the load). New: the filter row (ghost switch, three chip placeholders, name field), then `.new-media` with its `MediaNote ghost` under the heading, `.new-section` and five `.new-row` placeholders. All: the same row, `MediaNote ghost` of the first chosen media (stored under `fastStudyDownloadsMediaHidden`; never Unknown), a `.recordings-section` head with its run-button slot and five `.sk-row` cards. It cannot know the course's content, so it shows only the real banner; it has a visually hidden label and no spinner, and `PageHeader`'s `loading` draws the 3px `.page-header-loadbar` on the header's bottom
 border (University tab only). A failure lands in the session's `failed` (`{ course, detail }`, kept
 across leaving the page) and shows `.recordings-error` in place of the skeleton: the headline naming the
 course, `detail` (the service's reason, only for a coded refusal) and a **Try again** button that goes through `loadCourse`: disabled with `moodleBusyMessage()` while the
@@ -336,7 +339,7 @@ the passcode prompt can't stay hidden.
 
 ## Scope and the control row
 
-The panel's top is `ScopeControls`, one wrapping row identical in New and All: the **New | All** switch with its counts
+Above the panel, in the frozen strip, is `ScopeControls`, one wrapping row identical in New and All: the **New | All** switch with its counts
 ("New 18", "All 23"), a divider, one pill chip per media with its count ("Videos 4"), then a "Filter by name" field at the
 end. `RecordingsPanel` owns the state and takes the New counts from `useNewList` (the same pure `buildNewView` read
 `NewView` renders from, so the row counts without remounting it). Chip counts follow the scope: New counts rows to approve per

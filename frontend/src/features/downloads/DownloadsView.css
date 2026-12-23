@@ -33,7 +33,7 @@
   color: var(--text-3);
 }
 
-/* The open course's recordings: the filter row over the list. */
+/* The open course's recordings. */
 .recordings-panel {
   display: flex;
   flex-direction: column;
@@ -136,10 +136,21 @@
   border-bottom-color: var(--accent);
 }
 
-/* The toolbar sits frozen under the tab line, on the page background. */
-.downloads-toolbar {
+/* The toolbar and the filter row sit frozen under the tab line, on the page background. */
+.downloads-toolbar,
+.downloads-controls-strip {
   flex-shrink: 0;
   padding: var(--space-6) var(--page-gutter);
+  border-block-end: 1px solid var(--line);
+}
+
+.downloads-controls-strip {
+  padding-block: var(--space-4);
+}
+
+/* No loaded or loading course: no strip, and no second border. */
+.downloads-controls-strip:empty {
+  display: none;
 }
 
 .downloads-account--hidden {
