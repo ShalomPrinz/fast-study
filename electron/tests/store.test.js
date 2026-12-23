@@ -32,7 +32,7 @@ const full = {
   autoRetryMinutes: 15,
   errorReports: false,
   privacyConfirmed: true,
-  hydrogenPrompted: true,
+  heliumPrompted: true,
   aiProvider: 'gemini',
   geminiApiKey: 'gemini-secret',
   groqApiKey: 'groq-secret',
@@ -283,7 +283,7 @@ test('echoing a read back blanks nothing', () => {
     moodleSite: written.moodleSite,
     errorReports: written.errorReports,
     privacyConfirmed: written.privacyConfirmed,
-    hydrogenPrompted: written.hydrogenPrompted,
+    heliumPrompted: written.heliumPrompted,
     aiProvider: written.aiProvider,
   };
 
@@ -330,7 +330,7 @@ const unset = {
   moodleSite: null,
   errorReports: null,
   privacyConfirmed: false,
-  hydrogenPrompted: false,
+  heliumPrompted: false,
   aiProvider: null,
 };
 
@@ -350,12 +350,18 @@ test('privacyConfirmed round-trips as a boolean and never reaches a child env', 
   assert.equal(store.read().privacyConfirmed, false);
 });
 
-test('hydrogenPrompted round-trips as a boolean and never reaches a child env', () => {
-  assert.equal(store.write({ hydrogenPrompted: true }).hydrogenPrompted, true);
-  assert.equal(store.read().hydrogenPrompted, true);
+test('heliumPrompted round-trips as a boolean and never reaches a child env', () => {
+  assert.equal(store.write({ heliumPrompted: true }).heliumPrompted, true);
+  assert.equal(store.read().heliumPrompted, true);
   assert.deepEqual(store.serviceEnv(), {});
-  assertRefused(store.write({ hydrogenPrompted: 'true' }), /hydrogenPrompted must be a boolean/);
-  assert.equal(store.read().hydrogenPrompted, true);
+  assertRefused(store.write({ heliumPrompted: 'true' }), /heliumPrompted must be a boolean/);
+  assert.equal(store.read().heliumPrompted, true);
+});
+
+test('an old hydrogen_prompted key does not answer the Helium prompt', () => {
+  fs.writeFileSync(store.file(), JSON.stringify({ hydrogen_prompted: true }));
+  assert.equal(store.read().heliumPrompted, false);
+  assert.equal(store.write({ heliumPrompted: true }).heliumPrompted, true);
 });
 
 test('aiProvider round-trips one of three providers and never reaches a child env', () => {

@@ -72,7 +72,7 @@ export interface Settings {
   // Whether the user answered the privacy policy, either way.
   privacyConfirmed: boolean
   // Whether the one-time offer to switch to the new default Gemini model was answered, either way.
-  hydrogenPrompted: boolean
+  heliumPrompted: boolean
   // Launcher-only too: the "Study with AI" chat. The launcher reads an unknown value as null.
   aiProvider: string | null
 }
@@ -104,7 +104,7 @@ export interface SettingsPatch {
   courseStructure?: CourseStructure
   errorReports?: boolean
   privacyConfirmed?: boolean
-  hydrogenPrompted?: boolean
+  heliumPrompted?: boolean
   aiProvider?: AiProvider
 }
 
@@ -129,14 +129,14 @@ const WIRE: Record<SettingsField, string> = {
   courseStructure: 'course_structure',
   errorReports: 'error_reports',
   privacyConfirmed: 'privacy_confirmed',
-  hydrogenPrompted: 'hydrogen_prompted',
+  heliumPrompted: 'helium_prompted',
   aiProvider: 'ai_provider',
 }
 
 // Each setting is owned by exactly one running service, so a save reaches one config endpoint and
 // never another. Every field the store holds is named in one of them, bar four no service owns:
 // `errorReports`, which the launcher itself pushes to every service, and the renderer-only
-// `privacyConfirmed`, `hydrogenPrompted` and `aiProvider`.
+// `privacyConfirmed`, `heliumPrompted` and `aiProvider`.
 const BACKEND_FIELDS: SettingsField[] = [
   'geminiApiKey',
   'groqApiKey',
@@ -200,7 +200,7 @@ function normalize(raw: RawSettings): Settings {
     // The Gemini offer reads as already answered there, so dev never shows it.
     errorReports: null,
     privacyConfirmed: false,
-    hydrogenPrompted: true,
+    heliumPrompted: true,
   }
 }
 

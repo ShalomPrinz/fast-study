@@ -80,8 +80,8 @@ On `/settings` an answer saves at once. The wall stores `errorReports` explicitl
 on every save, and while the policy is unanswered its Start opens the modal instead, whose answer saves
 and starts in one go (`wallMustAskPrivacy`); closing it saves nothing.
 
-**The Gemini model offer** (`HydrogenPrompt`, mounted in `Layout` so it never meets the wall) asks once whether to switch
-a stored non-`gemini-4-hydrogen` model; Yes saves hydrogen on top, the rest of the effective order after it (`geminiFallbackModels`), and the launcher-only `hydrogenPrompted` together; No, Esc
+**The Gemini model offer** (`HeliumPrompt`, mounted in `Layout` so it never meets the wall) asks once whether to switch
+a stored non-`gemini-helium` model; Yes saves Helium on top, the rest of the effective order after it (`geminiFallbackModels`), and the launcher-only `heliumPrompted` together; No, Esc
 or a click outside (the backdrop calls `onCancel`) all count as No and save only the flag. The init wall's save sets
 the flag too (`wallPatch`), so a new install never sees the offer. An unset model or an answered flag shows nothing, and browser dev reads the flag as answered.
 
