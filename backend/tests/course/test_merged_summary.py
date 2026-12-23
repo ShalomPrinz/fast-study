@@ -6,6 +6,7 @@ import timing
 from course import merged
 from course import merged_summary as ms
 from services import auto_retry
+from services.job_engine import error_record
 
 ENTRY = {
     "title": "My Title",
@@ -233,7 +234,7 @@ class TestStatusAndTiming:
     def test_status_folds_in_the_new_kind(self, env):
         from pipeline import status as pipeline_status
 
-        ms.engine.errors["C||N||merged_summary"] = {"step": "pdf"}
-        assert pipeline_status.get_status()["errors"]["C||N||merged_summary"] == {
-            "step": "pdf"
-        }
+        error = error_record("pdf", "x")
+        ms.engine.errors["C||N||merged_summary"] = error
+        status = pipeline_status.get_status()
+        assert status["errors"]["C||N||merged_summary"] == error
