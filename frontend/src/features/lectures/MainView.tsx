@@ -25,7 +25,7 @@ import { toastInitResult } from '@/services/toaster'
 import { toastFailure } from '@/shared/utils/failure'
 import PdfWarningBadge from '@/shared/components/PdfWarningBadge'
 import { driveBadge, pdfBadge } from '@/features/lectures/pdf/pdfBadge'
-import { inputBlocker, stageControl, stepState } from '@/features/lectures/pipeline/stepState'
+import { stageControl, stepBlocker, stepState } from '@/features/lectures/pipeline/stepState'
 import { claimStart } from '@/features/lectures/pipeline/startGuard'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
 import { displayName } from '@/shared/utils/materials'
@@ -303,15 +303,17 @@ export default function MainView() {
           hasStep: !!step,
           canRotate: hasAnyStepFile,
         })
-        const blocker = inputBlocker(stage, removed)
+        const blocker = stepBlocker(stage, removed, driveEnabled)
         const blockedReason =
-          blocker === 'removed'
-            ? t`${input} was removed`
-            : blocker === 'original-removed'
-              ? t`The original audio was removed`
-              : blocker === 'missing'
-                ? t`Create ${input} first`
-                : undefined
+          blocker === 'drive-off'
+            ? t`Drive is turned off in Settings`
+            : blocker === 'removed'
+              ? t`${input} was removed`
+              : blocker === 'original-removed'
+                ? t`The original audio was removed`
+                : blocker === 'missing'
+                  ? t`Create ${input} first`
+                  : undefined
         const isResumeTranscribe =
           file === 'transcript.txt' && !exists && files['transcript.partial.txt'].exists
         const buttonLabel = isResumeTranscribe

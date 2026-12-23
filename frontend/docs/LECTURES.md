@@ -18,7 +18,7 @@ lecture header's "step 2 of 5" and the runner rail's chip agree.
 
 Three `msg` label sets: `stageLabel` names the stage pending or done, `runningLabel` replaces it only in
 flight, `actionLabel` is the button. There is deliberately no past-tense form. A step's button and its Rotate need the
-stage `ready` (input on disk) and nothing in flight for the lecture, the tooltip giving the reason (`inputBlocker`); `transcript.partial.txt` without `transcript.txt`
+stage `ready` (input on disk) and nothing in flight for the lecture, and `drive`'s need Drive on; the tooltip gives the reason (`stepBlocker`); `transcript.partial.txt` without `transcript.txt`
 relabels it "Continue transcription".
 
 ## The lecture view

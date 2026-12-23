@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RunError } from '@/types'
-import { inputBlocker, stageControl, stepState } from './stepState'
+import { stageControl, stepBlocker, stepState } from './stepState'
 
 const error = (step: string, code: RunError['code'] = null): RunError => ({
   step,
@@ -76,20 +76,29 @@ describe('stageControl', () => {
   })
 })
 
-describe('inputBlocker', () => {
+describe('stepBlocker', () => {
+  const audio = { step: 'transcribe', input: 'audio.mp3', ready: false } as const
+
   it('blocks nothing on a ready stage', () => {
-    expect(inputBlocker({ ready: true, input: 'audio.mp3' }, [])).toBeNull()
+    expect(stepBlocker({ ...audio, ready: true }, [], false)).toBeNull()
+  })
+
+  it('blocks the drive step while Drive is off, ready or not', () => {
+    const drive = { step: 'drive', input: 'summary.pdf', ready: true } as const
+    expect(stepBlocker(drive, [], false)).toBe('drive-off')
+    expect(stepBlocker({ ...drive, ready: false }, [], false)).toBe('drive-off')
+    expect(stepBlocker(drive, [], true)).toBeNull()
   })
 
   it('names an input the tree lists as removed', () => {
-    expect(inputBlocker({ ready: false, input: 'video.mp4' }, ['video.mp4'])).toBe('removed')
+    expect(stepBlocker({ ...audio, input: 'video.mp4' }, ['video.mp4'], true)).toBe('removed')
   })
 
   it('reads an unready source_audio input as the removed original', () => {
-    expect(inputBlocker({ ready: false, input: 'source_audio' }, [])).toBe('original-removed')
+    expect(stepBlocker({ ...audio, input: 'source_audio' }, [], true)).toBe('original-removed')
   })
 
   it('asks for any other missing input', () => {
-    expect(inputBlocker({ ready: false, input: 'summary.md' }, ['video.mp4'])).toBe('missing')
+    expect(stepBlocker({ ...audio, input: 'summary.md' }, ['video.mp4'], true)).toBe('missing')
   })
 })

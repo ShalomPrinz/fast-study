@@ -36,13 +36,15 @@ export function stageControl(row: {
   return row.running ? null : 'run'
 }
 
-export type InputBlocker = 'removed' | 'original-removed' | 'missing' | null
+export type StepBlocker = 'drive-off' | 'removed' | 'original-removed' | 'missing' | null
 
-// Why a row's step would be refused for its input; blocks Run and Rotate alike, which deletes first.
-export function inputBlocker(
-  stage: Pick<Stage, 'input' | 'ready'>,
+// Why a row's step would be refused; blocks Run and Rotate alike, which deletes first.
+export function stepBlocker(
+  stage: Pick<Stage, 'step' | 'input' | 'ready'>,
   removed: RemovableFile[],
-): InputBlocker {
+  driveEnabled: boolean,
+): StepBlocker {
+  if (stage.step === 'drive' && !driveEnabled) return 'drive-off'
   if (stage.ready) return null
   if ((removed as string[]).includes(stage.input ?? '')) return 'removed'
   // The original audio is never listed in `removed`, and its row shows only if there is or was one.
