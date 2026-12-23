@@ -63,6 +63,42 @@ export class VideoExtractor {
   }
 
   /**
+   * Which file a row lands as, told from the row alone; 'unknown' when only a download-time probe can say.
+   * @param {Recording} _recording
+   * @returns {'video'|'audio'|'material'|'assignment'|'unknown'}
+   */
+  mediaOf(_recording) {
+    return 'video';
+  }
+
+  /**
+   * The probe-cache key this source probes a row under, or null for one that never probes.
+   * @param {Recording} _recording
+   * @returns {string|null}
+   */
+  probeKeyOf(_recording) {
+    return null;
+  }
+
+  /**
+   * Why a listed row can never be downloaded, or null; the row stays listed and says so.
+   * @param {Recording} _recording
+   * @returns {{ code: string, params: object }|null}
+   */
+  refusalOf(_recording) {
+    return null;
+  }
+
+  /**
+   * Does this row stand for several, listed by `/list/expand`?
+   * @param {Recording} _recording
+   * @returns {boolean}
+   */
+  isExpandable(_recording) {
+    return false;
+  }
+
+  /**
    * DOWNLOAD PHASE template method (do NOT override; subclasses implement `_captureVideo`):
    * resolve one Recording to a downloadable video, then ALWAYS stop leftover playback.
    * @param {import('playwright-core').Page} page

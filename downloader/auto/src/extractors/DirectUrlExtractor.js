@@ -42,8 +42,16 @@ export class DirectUrlExtractor extends VideoExtractor {
   // Only a link on the Moodle host, or one the probe saw redirect there, is Moodle traffic. Before
   // any probe an off-site link that redirects to Moodle reads false — the gate still catches it.
   reachesMoodle(recording) {
-    const finalUrl = getProbe(probeKeyForUrl(recording.pageUrl))?.finalUrl;
+    const finalUrl = getProbe(this.probeKeyOf(recording))?.finalUrl;
     return onMoodleHost(recording.pageUrl) || Boolean(finalUrl && onMoodleHost(finalUrl));
+  }
+
+  mediaOf() {
+    return 'unknown';
+  }
+
+  probeKeyOf(recording) {
+    return probeKeyForUrl(recording.pageUrl);
   }
 
   /**

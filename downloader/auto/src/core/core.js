@@ -230,12 +230,6 @@ function cachedTargets(course, name, kind, ref) {
   return null;
 }
 
-// What a moodle-file row lands as: an assignment file, a lecture's source audio, else a material.
-export function moodleFileMedia(recording) {
-  if (recording.assignment) return 'assignment';
-  return recording.audio ? 'audio' : 'material';
-}
-
 /**
  * RESOLVE PATH (HTTP), no browser: preflight the Moodle file with the WS token, then hand server/
  * a path on auto that streams it (`GET /moodle/file/:id`), never the tokened URL. See docs/GATE.md.
@@ -259,7 +253,7 @@ export async function resolveMoodleFile({
 }) {
   // Several files share one lecture/assignment name, so the fileurl tells them apart in the cache.
   const key = `${name}\u001f${recording.fileurl}`;
-  const media = moodleFileMedia(recording);
+  const media = resolveExtractorForRecording(recording).mediaOf(recording);
   let cap = forceCapture ? null : getCap(course, key, kind, media, ref)?.cap;
   const fromCache = Boolean(cap);
   if (!cap) {

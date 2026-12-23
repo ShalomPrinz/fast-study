@@ -1,5 +1,5 @@
 import { VideoExtractor } from './VideoExtractor.js';
-import { audioExt, withAudioExt } from '../lib/fileMedia.js';
+import { audioExt, materialTypeRefusal, withAudioExt } from '../lib/fileMedia.js';
 
 /**
  * Moodle `resource` module file — a source-audio file (lands as the lecture's audio), any other type but video
@@ -29,6 +29,19 @@ export class MoodleFileExtractor extends VideoExtractor {
   // A course file: the preflight and every byte come from Moodle.
   reachesMoodle() {
     return true;
+  }
+
+  // An assignment file, a lecture's source audio, else a material.
+  mediaOf(recording) {
+    if (recording.assignment) return 'assignment';
+    return recording.audio ? 'audio' : 'material';
+  }
+
+  // A material whose type the database would refuse. Assignment and audio files take another route
+  // and are not gated.
+  refusalOf(recording) {
+    if (this.mediaOf(recording) !== 'material') return null;
+    return materialTypeRefusal(recording.filename, recording.mimetype);
   }
 
   /**

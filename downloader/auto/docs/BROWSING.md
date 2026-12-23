@@ -72,7 +72,8 @@ is handled as the contents call's. Folder modules are out of scope.
 ## The `Item` / `ref` contract
 
 The frontend never sees the mechanism. `/list` and `/list/expand` return
-`Item = { ref, title, kind, media, resolvedMedia?, expandable, section, likelyRecording, moodle, origin?, assignment?, filename?, modifiedAt? }`:
+`Item = { ref, title, kind, media, resolvedMedia?, expandable, section, likelyRecording, moodle, origin?, assignment?, filename?, modifiedAt? }`.
+A row's own extractor decides `media`, the probe key behind `resolvedMedia`, `unsupported`, `expandable` and `moodle`:
 
 - `media` — which file lands (`'video'` = `video.mp4`, `'material'` = a lecture material of any file type, `'audio'` = the lecture's source audio, `'assignment'` = an assignment's attached file), never how it is
   fetched. `'unknown'` for every `google-drive` and `direct-url` row (which resolve to `'video'`, `'audio'` or a 422, never `'material'`): the WS payload names no file

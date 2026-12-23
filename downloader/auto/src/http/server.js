@@ -33,11 +33,8 @@ import {
   resolveDriveFile,
   resolveDirectUrl,
   resolvePastedLink,
-  moodleFileMedia,
 } from '../core/core.js';
-import { driveFileId } from '../extractors/GoogleDriveExtractor.js';
 import { getProbedMedia } from '../core/probeCache.js';
-import { probeKeyForUrl } from '../lib/probeUrl.js';
 import { encodeRef, decodeRef } from '../lib/ref.js';
 import {
   CodedError,
@@ -66,58 +63,34 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { moodleGate, MoodleBusyError, WAIT_HEADER } from '../moodle/gate.js';
 import { fileById } from '../moodle/files.js';
-import { materialTypeRefusal } from '../lib/fileMedia.js';
 import { biuVideoUrl } from '../extractors/BiuVideoExtractor.js';
-
-// Strategies whose row type is only knowable from a download-time probe — the WS payload names
-// no file for an off-site link, so 'unknown' is the honest stamp until one runs.
-const PROBED = new Set(['google-drive', 'direct-url']);
-
-// Which file a row lands as, decided with no network call.
-function mediaOf(recording) {
-  if (recording.strategy === 'moodle-file') return moodleFileMedia(recording);
-  return PROBED.has(recording.strategy) ? 'unknown' : 'video';
-}
-
-// The cache key a row's own strategy probes under, or null for a strategy that never probes.
-function probeKeyOf(recording) {
-  if (recording.strategy === 'google-drive') return driveFileId(recording.pageUrl);
-  if (recording.strategy === 'direct-url') return probeKeyForUrl(recording.pageUrl);
-  return null;
-}
 
 // What an 'unknown' row was probed as this session, or undefined when never probed; a cached
 // null media (either unusable flavour) surfaces as 'unsupported'.
-function resolvedMediaOf(recording) {
-  const key = probeKeyOf(recording);
+function resolvedMediaOf(source, recording) {
+  const key = source.probeKeyOf(recording);
   if (!key) return undefined;
   const media = getProbedMedia(key);
   if (media === undefined) return undefined;
   return media ?? 'unsupported';
 }
 
-// A material file whose type the database would refuse: the row stays listed but is never downloaded.
-// Assignment and audio files take another route and are not gated.
-function unsupportedOf(recording) {
-  if (recording.strategy !== 'moodle-file' || recording.assignment || recording.audio) return null;
-  return materialTypeRefusal(recording.filename, recording.mimetype);
-}
-
 // Mechanism-agnostic item; the mechanism hides inside the opaque `ref`. An unexpanded playlist
 // (pageUrl, no url) is expandable. Field meanings in docs/BROWSING.md.
 export function toItem(recording) {
-  const resolvedMedia = resolvedMediaOf(recording);
-  const unsupported = unsupportedOf(recording);
+  const source = resolveExtractorForRecording(recording);
+  const resolvedMedia = resolvedMediaOf(source, recording);
+  const unsupported = source.refusalOf(recording);
   return {
     ref: encodeRef(recording),
     title: recording.title,
     kind: recording.kind,
-    media: mediaOf(recording),
+    media: source.mediaOf(recording),
     ...(resolvedMedia ? { resolvedMedia } : {}),
     ...(unsupported ? { unsupported } : {}),
     likelyRecording: recording.likelyRecording !== false,
     moodle: reachesMoodle(recording),
-    expandable: recording.strategy === 'youtube-playlist' && !recording.url,
+    expandable: source.isExpandable(recording),
     section: recording.section ?? '',
     ...(recording.assignment
       ? {
@@ -769,7 +742,8 @@ async function resolveItem(req, res, signal) {
   // moodle-file needs no browser either: the ref carries the Moodle fileurl, and the WS
   // token (query-string auth for pluginfile) makes it a plain fetch for server/.
   if (recording.strategy === 'moodle-file') {
-    const refusal = unsupportedOf(recording);
+    const source = resolveExtractorForRecording(recording);
+    const refusal = source.refusalOf(recording);
     if (refusal)
       throw new UnsupportedError(
         refusal.code,
@@ -802,7 +776,7 @@ async function resolveItem(req, res, signal) {
       if (await sentWall(res, '/resolve', e)) return;
       throw e;
     }
-    const media = moodleFileMedia(recording);
+    const media = source.mediaOf(recording);
     logResult('/resolve', `ok (${targets.length} target, ${media})`);
     return send(res, 200, { media, targets });
   }

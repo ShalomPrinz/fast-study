@@ -167,6 +167,14 @@ export class GoogleDriveExtractor extends VideoExtractor {
     return false;
   }
 
+  mediaOf() {
+    return 'unknown';
+  }
+
+  probeKeyOf(recording) {
+    return driveFileId(recording.pageUrl);
+  }
+
   /**
    * One directly-downloadable recording — `pageUrl` is the Drive file URL yt-dlp resolves.
    * @param {import('./VideoExtractor.js').Activity} activity

@@ -60,6 +60,11 @@ export class YoutubePlaylistExtractor extends VideoExtractor {
     return false;
   }
 
+  // An expanded entry carries its own `url`; the playlist itself has only a `pageUrl`.
+  isExpandable(recording) {
+    return !recording.url;
+  }
+
   /**
    * List as ONE unexpanded entry — the playlist expands at download time. `pageUrl` is
    * the direct external target (contents[].fileurl), so expand runs yt-dlp straight on it.
