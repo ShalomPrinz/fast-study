@@ -106,7 +106,7 @@ const api = {
     },
     restart: () => ipcRenderer.send('faststudy:services-restart'),
   },
-  // Remote control page (docs/GATEWAY.md). `list()` resolves `[{ id, name, pairedAt, lastSeen }]`;
+  // Remote access page (docs/GATEWAY.md). `list()` resolves `[{ id, name, pairedAt, lastSeen }]`;
   // `subscribe` gets that list after every pair and revoke and returns its unsubscribe. `pair()`
   // resolves `{ qr, expiresAt }`; it, `cancelPairing` and `revoke` reject with an Error carrying `code`.
   phones: {

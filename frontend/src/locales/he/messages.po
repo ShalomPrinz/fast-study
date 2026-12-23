@@ -1004,7 +1004,7 @@ msgstr "אי אפשר להחליף את הווידאו או השמע בזמן ש
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:215
 #: src/features/merged-pdfs/create/MergedNewView.tsx:179
 #: src/features/merged-pdfs/create/OutdatedChip.tsx:60
-#: src/features/remote/PairPhone.tsx:34
+#: src/features/remote/PairPhone.tsx:31
 msgid "Cancel"
 msgstr "ביטול"
 
@@ -1162,7 +1162,7 @@ msgstr "בחר את הדפדפן שלך:"
 msgid "Choose your university above to connect its account."
 msgstr "בחר את האוניברסיטה שלך למעלה כדי לחבר את החשבון שלה."
 
-#: src/features/downloads/DownloadsView.tsx:282
+#: src/features/downloads/DownloadsView.tsx:289
 msgid "Choose your university in <0>Settings</0> to download from Moodle."
 msgstr "בחר את האוניברסיטה שלך ב<0>הגדרות</0> כדי להוריד מ-Moodle."
 
@@ -1480,7 +1480,7 @@ msgstr "לא הצלחנו לייבא את קובץ האודיו."
 msgid "Couldn't load entries. Try again."
 msgstr "לא ניתן לטעון את הפריטים. נסה שוב."
 
-#: src/features/downloads/DownloadsView.tsx:316
+#: src/features/downloads/DownloadsView.tsx:330
 msgid "Couldn't load recordings for \"{name}\""
 msgstr "לא ניתן לטעון את ההקלטות של \"{name}\""
 
@@ -1572,7 +1572,7 @@ msgid "Courses and lectures"
 msgstr "קורסים והרצאות"
 
 #: src/App.tsx:43
-#: src/features/downloads/DownloadsView.tsx:291
+#: src/features/downloads/DownloadsView.tsx:298
 #: src/features/lectures/sidebar/LecturesTreePane.tsx:134
 #: src/features/search/SearchView.tsx:221
 #: src/shared/utils/notFound.ts:35
@@ -1752,10 +1752,6 @@ msgstr "הורדת הכול ({leaves})"
 msgid "Download any open video, or add one from your computer."
 msgstr "הורד כל וידאו פתוח, או הוסף וידאו מהמחשב."
 
-#: src/features/remote/PairPhone.tsx:54
-msgid "Download link"
-msgstr "קישור להורדה"
-
 #: src/features/tour/tourSteps.ts:35
 msgid "Download recordings"
 msgstr "הורדת הקלטות"
@@ -1820,7 +1816,7 @@ msgstr "מוריד עדכון…"
 msgid "Downloading…"
 msgstr "מוריד…"
 
-#: src/features/downloads/DownloadsView.tsx:181
+#: src/features/downloads/DownloadsView.tsx:183
 #: src/shared/sidebar/Sidebar.tsx:90
 msgid "Downloads"
 msgstr "הורדות"
@@ -1979,7 +1975,7 @@ msgstr "טען קודם כל פלייליסט ביחידה הזו"
 msgid "Expand this playlist first"
 msgstr "טען קודם את הפלייליסט"
 
-#: src/features/remote/PairPhone.tsx:31
+#: src/features/remote/PairPhone.tsx:28
 msgid "Expires in {time}"
 msgstr "התוקף יפוג בעוד {time}"
 
@@ -2559,7 +2555,7 @@ msgstr "טעינת התיקייה של FastStudy"
 msgid "Loading courses…"
 msgstr "טוען קורסים…"
 
-#: src/features/downloads/recordings/RecordingsSkeleton.tsx:42
+#: src/features/downloads/recordings/RecordingsSkeleton.tsx:45
 msgid "Loading recordings for {name}"
 msgstr "טוען את ההקלטות של {name}"
 
@@ -2839,7 +2835,7 @@ msgstr "אין תרגולים"
 msgid "No recitations yet"
 msgstr "אין עדיין תרגולים"
 
-#: src/features/downloads/DownloadsView.tsx:306
+#: src/features/downloads/DownloadsView.tsx:313
 msgid "No source URL yet. Use the pencil to choose one."
 msgstr "אין עדיין כתובת מקור. בחרו אותה בעזרת העיפרון."
 
@@ -3143,7 +3139,7 @@ msgstr "סקירה"
 msgid "Overview is already running for this course"
 msgstr "יצירת הסקירה כבר מתבצעת בקורס הזה"
 
-#: src/features/remote/PairPhone.tsx:73
+#: src/features/remote/PairPhone.tsx:59
 msgid "Pair a phone"
 msgstr "חיבור טלפון"
 
@@ -3151,7 +3147,7 @@ msgstr "חיבור טלפון"
 msgid "Paired phones"
 msgstr "טלפונים בעלי גישה"
 
-#: src/features/remote/PairPhone.tsx:26
+#: src/features/remote/PairPhone.tsx:23
 msgid "Pairing QR code"
 msgstr "קוד QR לחיבור טלפון"
 
@@ -3268,7 +3264,7 @@ msgstr "ההתאמה הקודמת"
 msgid "Privacy policy"
 msgstr "מדיניות פרטיות"
 
-#: src/features/remote/PairPhone.tsx:42
+#: src/features/remote/PairPhone.tsx:39
 msgid "QR code to download the FastStudy app"
 msgstr "קוד QR להורדת אפליקציית FastStudy"
 
@@ -3428,12 +3424,12 @@ msgstr "רענון"
 
 #: src/features/remote/RemoteView.tsx:28
 #: src/shared/sidebar/Sidebar.tsx:97
-msgid "Remote control"
-msgstr "שליטה מרחוק"
+msgid "Remote access"
+msgstr "גישה מרחוק"
 
 #: src/features/remote/RemoteView.tsx:41
-msgid "Remote control works only with Android phones. iPhones aren't supported."
-msgstr "השליטה מרחוק עובדת רק עם טלפוני אנדרואיד. אין תמיכה באייפון."
+msgid "Remote access works only with Android phones. iPhones aren't supported."
+msgstr "הגישה מרחוק עובדת רק עם טלפוני אנדרואיד. אין תמיכה באייפון."
 
 #. placeholder {0}: file.name
 #: src/features/downloads/manual/ManualFileSource.tsx:67
@@ -3659,11 +3655,11 @@ msgstr "שומר את ההגדרות…"
 msgid "Saving…"
 msgstr "שומר…"
 
-#: src/features/remote/PairPhone.tsx:28
+#: src/features/remote/PairPhone.tsx:25
 msgid "Scan this from inside the FastStudy app"
 msgstr "סרוק את הקוד הזה מתוך אפליקציית FastStudy"
 
-#: src/features/remote/PairPhone.tsx:44
+#: src/features/remote/PairPhone.tsx:41
 msgid "Scan with your Android phone to download the FastStudy app"
 msgstr "סרוק עם טלפון האנדרואיד שלך כדי להוריד את אפליקציית FastStudy"
 
@@ -4580,7 +4576,7 @@ msgid "Transcript"
 msgstr "תמלול"
 
 #: src/features/downloads/account/AccountStatus.tsx:178
-#: src/features/downloads/DownloadsView.tsx:326
+#: src/features/downloads/DownloadsView.tsx:340
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:117
 msgid "Try again"
 msgstr "לנסות שוב"
