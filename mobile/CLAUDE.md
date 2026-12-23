@@ -34,7 +34,7 @@ The APK build needs the Android SDK and Java 21 ([docs/BUILD.md](docs/BUILD.md))
 - Native code is one local Capacitor plugin, `Companion` (`android/…/CompanionPlugin.java`, typed in
   `src/services/native.ts`), registered in `MainActivity`, plus the foreground service it starts for
   uploads (`UploadService.java`).
-- From `frontend/` take only types, through `src/types.ts`'s `import type` re-exports; never runtime
+- From `frontend/` take only types, through `src/types.ts` (type-only; its `Lecture` is the database's, without the backend's `progress`); never runtime
   code. `tsconfig.json` maps `react` to this package's `@types/react`, so the typecheck holds with no
   `frontend/node_modules` (CI installs only `mobile/`).
 - Every user-facing string goes through a Lingui macro and has a Hebrew row in `src/locales/he/`; the

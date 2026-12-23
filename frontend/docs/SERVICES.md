@@ -45,12 +45,12 @@ holds `WIRE`'s keys within `electron/store.js`'s `FIELDS`.
 
 ## `backend.ts` → FastAPI (:8000)
 
-Pipeline triggers, runner status, timing stats, the tool probe and the course-overview endpoints. The wire is
+The course tree (`fetchTree`: the database's, with each lecture's `progress` added), pipeline triggers, runner status, timing stats, the tool probe and the course-overview endpoints. The wire is
 `snake_case`; camelCase normalization happens here and nowhere else.
 
 ## `database.ts` → database service (:8001)
 
-Everything filesystem-backed. `materialUrl`/`deleteMaterial`/`setMaterialAttach` take a runtime name, since a material's name
+Everything filesystem-backed but the course tree. `materialUrl`/`deleteMaterial`/`setMaterialAttach` take a runtime name, since a material's name
 comes from the tree rather than the fixed `FileName` set. `uploadVideo` announces the arrival to the
 backend (`reportVideoArrived`) itself, because auto-run is backend policy and a caller that only stored
 the bytes would lose it; a failed report is logged, never rethrown, since the bytes are stored.

@@ -8,6 +8,7 @@ import type {
   Lecture,
   RunError,
 } from '@/types'
+import { NO_PROGRESS } from '@/test-progress'
 import {
   chosenSummaries,
   docCardState,
@@ -123,6 +124,7 @@ const lecture = (name: string, summary: boolean, size = 0): Lecture => ({
   figuresPending: false,
   sourceAudio: null,
   sourceIsAudio: false,
+  progress: NO_PROGRESS,
 })
 const course = (): Course => ({
   name: 'C',

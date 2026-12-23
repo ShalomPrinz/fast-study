@@ -1,4 +1,5 @@
 import type {
+  Course,
   Step,
   RunInitResult,
   MoveToFrontResult,
@@ -39,6 +40,11 @@ import { createClient } from './http'
 import { BACKEND_URL } from './runtime'
 
 const backend = createClient(BACKEND_URL, 'backend service')
+
+// The course tree with each lecture's `progress` on it, from one read of the disk.
+export async function fetchTree(): Promise<Course[]> {
+  return backend.get<Course[]>('/tree')
+}
 
 export async function runStep(
   course: string,

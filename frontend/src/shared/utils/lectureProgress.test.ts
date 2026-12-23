@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { FileName, FileStatus, Lecture, MaterialInfo } from '@/types'
+import { NO_PROGRESS } from '@/test-progress'
 import {
   isLectureComplete,
   isMaterialsOnly,
@@ -40,6 +41,7 @@ const lecture = (name: string, present: FileName[]): Lecture => ({
   figuresPending: false,
   sourceAudio: null,
   sourceIsAudio: false,
+  progress: NO_PROGRESS,
 })
 
 const done = (name: string) => lecture(name, ['video.mp4', 'summary.pdf', 'drive_url.txt'])

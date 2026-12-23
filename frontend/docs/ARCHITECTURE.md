@@ -52,7 +52,7 @@ matched, only when the event carries one of them. An untagged event, any unknown
 with all its topics, so a missed tag refetches more, never leaves a view stale. `notifyTopicDrift.test.ts` fails on a topic literal
 outside the vocabulary at any notify call site.
 
-`SnapshotProvider` fetches `/status` and `/tree` as one pair and applies both in one render, since pages
+`SnapshotProvider` fetches the backend's `/status` and `/tree` as one pair and applies both in one render, since pages
 combine them — a step's button, the lecture header's state, `/running`'s not-queued list. On mount, every untagged or
 both-topic notify and every `refreshCourses()` it refetches both; a `runner`-only notify refetches `/status` alone and a `tree`-only one `/tree` alone
 (`shared/utils/refreshSides.ts`), with a separate `useNewestRequest()` gate per side so a lone `/status` never drops an older pair's `/tree`.

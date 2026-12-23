@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { RunError, Course, FileStatus, InFlightEntry, Lecture, QueueEntry } from '@/types'
+import { NO_PROGRESS } from '@/test-progress'
 import { inFlightKey } from '@/shared/utils/inFlightKey'
 import { serviceErrorText } from '@/shared/i18n/serviceErrors'
 import { waitingRetries } from './runnerState'
@@ -32,6 +33,7 @@ function lecture(name: string, ...present: string[]): Lecture {
     figuresPending: false,
     sourceAudio: null,
     sourceIsAudio: false,
+    progress: NO_PROGRESS,
   }
 }
 

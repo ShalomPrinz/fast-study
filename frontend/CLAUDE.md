@@ -1,8 +1,8 @@
 # CLAUDE.md — frontend
 
-React + Vite + TypeScript SPA driving the lecture pipeline. It calls the FastAPI backend (:8000) for runs,
-the database service (:8001) for all filesystem state, and the two downloader services (:3052, :3053) for
-the downloads page; the Vite dev server only serves the SPA.
+React + Vite + TypeScript SPA driving the lecture pipeline. It calls the FastAPI backend (:8000) for runs
+and the course tree, the database service (:8001) for every other filesystem read and write, and the two
+downloader services (:3052, :3053) for the downloads page; the Vite dev server only serves the SPA.
 
 ## Running
 

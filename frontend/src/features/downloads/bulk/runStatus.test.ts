@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Course, FileInfo, FileStatus, Lecture } from '@/types'
+import { NO_PROGRESS } from '@/test-progress'
 import type { DownloadJob, RunTarget, SectionRun } from '@/services/downloadServer'
 import { groupJobsByRef } from '@/shared/contexts/DownloadJobsContext'
 import type { Item } from '@/services/autoDownloader'
@@ -46,6 +47,7 @@ function node(name: string, video = false, videoSource?: string): Lecture {
     figuresPending: false,
     sourceAudio: null,
     sourceIsAudio: false,
+    progress: NO_PROGRESS,
     ...(videoSource ? { videoSource } : {}),
   }
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Course, FileInfo, FileStatus, Lecture, MaterialInfo } from '@/types'
+import { NO_PROGRESS } from '@/test-progress'
 import type { Media, ResolvedMedia } from '@/services/autoDownloader'
 import {
   isAssignmentDone,
@@ -57,6 +58,7 @@ function node(
     figuresPending: false,
     sourceAudio: has.audio ? { name: 'audio.mp3', ext: 'mp3', size: 10, mtime: 1 } : null,
     sourceIsAudio: !!has.audio,
+    progress: NO_PROGRESS,
     ...(has.source ? { videoSource: has.source } : {}),
     ...(has.audioSource ? { audioSource: has.audioSource } : {}),
   }
