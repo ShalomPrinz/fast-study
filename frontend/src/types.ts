@@ -80,7 +80,7 @@ export interface Stage {
   done: boolean
   // A materials-only lecture goes without it.
   skipped: boolean
-  // The step has its input.
+  // The step's input is on disk; a materials-only summarize needs none.
   ready: boolean
   // What to ask `/timing` with for the step's ETA.
   timing: { operation: TimingOperation; bytes: number } | null

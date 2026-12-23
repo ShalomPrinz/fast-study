@@ -25,7 +25,7 @@ import { toastInitResult } from '@/services/toaster'
 import { toastFailure } from '@/shared/utils/failure'
 import PdfWarningBadge from '@/shared/components/PdfWarningBadge'
 import { driveBadge, pdfBadge } from '@/features/lectures/pdf/pdfBadge'
-import { stageControl, stepState } from '@/features/lectures/pipeline/stepState'
+import { inputBlocker, stageControl, stepState } from '@/features/lectures/pipeline/stepState'
 import { claimStart } from '@/features/lectures/pipeline/startGuard'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
 import { displayName } from '@/shared/utils/materials'
@@ -290,7 +290,7 @@ export default function MainView() {
   const stepRows = (
     <>
       {stages.map((stage) => {
-        const { file, step, input, done: exists, skipped, ready } = stage
+        const { file, step, input, done: exists, skipped } = stage
         const { stageLabel, runningLabel, actionLabel } = labelsOf(stage)
         const isRunning = step !== null && remote?.step === step
         const isRemoved = (removed as FileName[]).includes(file)
@@ -303,9 +303,15 @@ export default function MainView() {
           hasStep: !!step,
           canRotate: hasAnyStepFile,
         })
-        // A step whose input was removed cannot run again until a new video arrives.
-        const inputRemoved =
-          input && (removed as string[]).includes(input) ? t`${input} was removed` : undefined
+        const blocker = inputBlocker(stage, removed)
+        const blockedReason =
+          blocker === 'removed'
+            ? t`${input} was removed`
+            : blocker === 'original-removed'
+              ? t`The original audio was removed`
+              : blocker === 'missing'
+                ? t`Create ${input} first`
+                : undefined
         const isResumeTranscribe =
           file === 'transcript.txt' && !exists && files['transcript.partial.txt'].exists
         const buttonLabel = isResumeTranscribe
@@ -407,13 +413,13 @@ export default function MainView() {
               )}
             {control === 'rotate' && step && (
               <Tooltip
-                content={inputRemoved ?? (inflight ? t`Step already running` : t`Rotate ${file}`)}
+                content={blockedReason ?? (inflight ? t`Step already running` : t`Rotate ${file}`)}
               >
                 <button
                   className="pipeline-icon-btn"
                   aria-label={t`Rotate ${file}`}
                   onClick={() => openRotateModal(file, step)}
-                  disabled={inflight || !!inputRemoved}
+                  disabled={inflight || !!blockedReason}
                 >
                   <Icon icon="rotate" />
                 </button>
@@ -425,20 +431,11 @@ export default function MainView() {
               </span>
             )}
             {control === 'run' && step && (
-              <Tooltip
-                content={
-                  inputRemoved ??
-                  (ready
-                    ? inflight
-                      ? t`Step already running`
-                      : undefined
-                    : t`Create ${input} first`)
-                }
-              >
+              <Tooltip content={blockedReason ?? (inflight ? t`Step already running` : undefined)}>
                 <button
                   className="btn btn--ghost"
                   onClick={() => handleStep(step)}
-                  disabled={inflight || !ready || !!inputRemoved}
+                  disabled={inflight || !!blockedReason}
                 >
                   {buttonLabel}
                 </button>

@@ -34,7 +34,7 @@ def _timing(step: str, files: dict, node: dict, materials_only: bool) -> dict:
 
 
 def _stage(step: Optional[str], files: dict, node: dict, materials_only: bool) -> dict:
-    """One row of the pipeline; `ready` says whether its step has its input."""
+    """One row of the pipeline; `ready` says its input is on disk, so a removed one is not ready."""
 
     file = STEP_OUTPUT[step] if step else "video.mp4"
     done = present(files, file)
@@ -46,7 +46,7 @@ def _stage(step: Optional[str], files: dict, node: dict, materials_only: bool) -
         "done": done,
         "skipped": materials_only and skippable and not done,
         "ready": step is None
-        or present(files, STEP_INPUT[step])
+        or has(files, STEP_INPUT[step])
         or (step == "summarize" and materials_only),
         "timing": _timing(step, files, node, materials_only) if step else None,
     }

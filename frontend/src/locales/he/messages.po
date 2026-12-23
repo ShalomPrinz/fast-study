@@ -117,7 +117,7 @@ msgid "{0, plural, one {# lecture} other {# lectures}}"
 msgstr "{0, plural, one {הרצאה אחת} two {# הרצאות} other {# הרצאות}}"
 
 #. placeholder {0}: materials.length
-#: src/features/lectures/MainView.tsx:524
+#: src/features/lectures/MainView.tsx:521
 msgid "{0, plural, one {# material} other {# materials}}"
 msgstr "{0, plural, one {חומר אחד} two {# חומרים} other {# חומרים}}"
 
@@ -230,7 +230,7 @@ msgid "{0} studied items are being processed or waiting in line"
 msgstr "{0} פריטים שנלמדו בעיבוד או ממתינים בתור"
 
 #. placeholder {0}: formatDuration(videoDuration)
-#: src/features/lectures/MainView.tsx:521
+#: src/features/lectures/MainView.tsx:518
 msgid "{0} video"
 msgstr "וידאו באורך {0}"
 
@@ -283,11 +283,11 @@ msgstr "{course} · סיכום מאוחד {name}"
 msgid "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 msgstr "{deferred, plural, one {הרצאה אחת בעיבוד כרגע; הקבצים שלה יוסרו כשההרצה שלה תסתיים.} two {# הרצאות בעיבוד כרגע; הקבצים שלהן יוסרו כשההרצה שלהן תסתיים.} other {# הרצאות בעיבוד כרגע; הקבצים שלהן יוסרו כשההרצה שלהן תסתיים.}}"
 
-#: src/features/lectures/MainView.tsx:734
+#: src/features/lectures/MainView.tsx:733
 msgid "{deleteName} will be deleted."
 msgstr "{deleteName} יימחק."
 
-#: src/features/lectures/MainView.tsx:620
+#: src/features/lectures/MainView.tsx:619
 msgid "{doneCount} of {stageCount} complete"
 msgstr "{doneCount} מתוך {stageCount} הושלמו"
 
@@ -361,7 +361,7 @@ msgstr "לא ניתן להתחבר אל {host}. בדוק את החיבור לא�
 msgid "{inCourse} in course"
 msgstr "{inCourse} בקורס"
 
-#: src/features/lectures/MainView.tsx:308
+#: src/features/lectures/MainView.tsx:309
 msgid "{input} was removed"
 msgstr "{input} הוסר"
 
@@ -531,11 +531,11 @@ msgstr "{scope, select, daily {המכסה היומית של Gemini נוצלה ע
 msgid "{scope, select, daily {Gemini's daily quota is used up. It resets at midnight Pacific time.} other {Gemini's rate limit was reached. Try again in a minute.}}"
 msgstr "{scope, select, daily {המכסה היומית של Gemini נוצלה. היא מתאפסת בחצות לפי שעון החוף המערבי בארה״ב.} other {יותר מדי בקשות ל-Gemini. נסה שוב בעוד דקה.}}"
 
-#: src/features/lectures/MainView.tsx:501
+#: src/features/lectures/MainView.tsx:498
 msgid "{stage} · step {stepNumber} of {stepCount}"
 msgstr "{stage} · שלב {stepNumber} מתוך {stepCount}"
 
-#: src/features/lectures/MainView.tsx:640
+#: src/features/lectures/MainView.tsx:639
 msgid "{stageCount, plural, one {# step} other {# steps}}"
 msgstr "{stageCount, plural, one {שלב אחד} two {# שלבים} other {# שלבים}}"
 
@@ -698,7 +698,7 @@ msgstr "הוספת הרצאה או תרגול"
 msgid "Add figures to the summary"
 msgstr "הוספת איורים לסיכום"
 
-#: src/features/lectures/MainView.tsx:550
+#: src/features/lectures/MainView.tsx:547
 msgid "Add files…"
 msgstr "הוספת קבצים…"
 
@@ -908,7 +908,7 @@ msgstr "זמין אחרי שקובץ מטלה נקרא, או לאחר בחירת
 msgid "Available once the merge has a Markdown snapshot."
 msgstr "זמין רק לאיחוד שנשמר עם טקסט הסיכומים."
 
-#: src/features/lectures/MainView.tsx:471
+#: src/features/lectures/MainView.tsx:468
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:110
 msgid "Available once the summary is generated."
 msgstr "זמין אחרי יצירת הסיכום."
@@ -1211,7 +1211,7 @@ msgstr "לחץ על \"פתיחת צ'אט\" בשביל ללמוד את סיכום
 msgid "Click \"Open chat\" to study the merged summaries with {provider}."
 msgstr "לחץ על \"פתיחת צ'אט\" בשביל ללמוד את הסיכומים המאוחדים עם {provider}."
 
-#: src/features/lectures/MainView.tsx:470
+#: src/features/lectures/MainView.tsx:467
 msgid "Click \"Open chat\" to study this lecture with {provider}."
 msgstr "לחץ על \"פתיחת צ'אט\" בשביל ללמוד את ההרצאה הזו עם {provider}."
 
@@ -1269,7 +1269,7 @@ msgstr "איסוף"
 msgid "Compile"
 msgstr "הרכבה"
 
-#: src/features/lectures/MainView.tsx:515
+#: src/features/lectures/MainView.tsx:512
 msgid "Complete"
 msgstr "הושלם"
 
@@ -1330,7 +1330,7 @@ msgstr "המשך"
 msgid "Continue Generating"
 msgstr "המשך יצירה"
 
-#: src/features/lectures/MainView.tsx:312
+#: src/features/lectures/MainView.tsx:318
 msgid "Continue transcription"
 msgstr "המשך תמלול"
 
@@ -1453,7 +1453,7 @@ msgstr "לא הצלחנו להעתיק את חומר המטלה. נסה שוב."
 msgid "Couldn't copy the merged summaries. Try again."
 msgstr "לא הצלחנו להעתיק את הסיכומים המאוחדים. נסה שוב."
 
-#: src/features/lectures/MainView.tsx:475
+#: src/features/lectures/MainView.tsx:472
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:114
 msgid "Couldn't copy the summary. Try again."
 msgstr "לא הצלחנו להעתיק את הסיכום. נסה שוב."
@@ -1583,7 +1583,7 @@ msgstr "לא הצלחנו לטעון את הקורסים."
 msgid "Create"
 msgstr "יצירה"
 
-#: src/features/lectures/MainView.tsx:435
+#: src/features/lectures/MainView.tsx:313
 msgid "Create {input} first"
 msgstr "צור קודם את {input}"
 
@@ -1871,7 +1871,7 @@ msgstr "עריכה"
 msgid "Edit source URL"
 msgstr "עריכת כתובת מקור"
 
-#: src/features/lectures/MainView.tsx:534
+#: src/features/lectures/MainView.tsx:531
 msgid "Edit summary"
 msgstr "עריכת סיכום"
 
@@ -2219,7 +2219,7 @@ msgstr "יצירה"
 msgid "Generate Course Overviews"
 msgstr "יצירת סקירות הקורס"
 
-#: src/features/lectures/MainView.tsx:472
+#: src/features/lectures/MainView.tsx:469
 msgid "Generate the summary first"
 msgstr "צור קודם את הסיכום"
 
@@ -2318,7 +2318,7 @@ msgstr "אישרתי, לנסות שוב"
 msgid "I solved the captcha"
 msgstr "פתרתי את החידה"
 
-#: src/features/lectures/MainView.tsx:480
+#: src/features/lectures/MainView.tsx:477
 msgid "I want to study this lecture in depth, and soon I'll ask you specific questions about it. Its summary is below.\n"
 "\n"
 "To start, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
@@ -2434,7 +2434,7 @@ msgstr "המפתח אומת"
 msgid "Language"
 msgstr "שפה"
 
-#: src/features/lectures/MainView.tsx:461
+#: src/features/lectures/MainView.tsx:458
 msgid "Last error:"
 msgstr "השגיאה האחרונה:"
 
@@ -2595,7 +2595,7 @@ msgstr "התאמת מילה שלמה"
 #: src/features/downloads/recordings/NewView.tsx:113
 #: src/features/downloads/source/ScopeControls.tsx:48
 #: src/features/lectures/assignment/AssignmentView.tsx:210
-#: src/features/lectures/MainView.tsx:688
+#: src/features/lectures/MainView.tsx:687
 msgid "Materials"
 msgstr "חומרים"
 
@@ -2890,7 +2890,7 @@ msgstr "אין מספיק נתונים להערכה"
 msgid "Not in course"
 msgstr "לא בקורס"
 
-#: src/features/lectures/MainView.tsx:449
+#: src/features/lectures/MainView.tsx:446
 msgid "not provided"
 msgstr "חסר"
 
@@ -3021,7 +3021,7 @@ msgstr "פתיחת התיקייה"
 msgid "Open Google Chrome, paste this address into the address bar at the top and press Enter:"
 msgstr "פתח את Google Chrome, הדבק את הכתובת הזו בשורת הכתובת שבראש החלון והקש Enter:"
 
-#: src/features/lectures/MainView.tsx:545
+#: src/features/lectures/MainView.tsx:542
 msgid "Open in Drive"
 msgstr "פתיחה ב-Drive"
 
@@ -3046,7 +3046,7 @@ msgstr "פתח את Microsoft Edge, הדבק את הכתובת הזו בשורת
 #: src/features/course-overview/extractor/ExtractorHeader.tsx:98
 #: src/features/course-overview/extractor/ExtractorHeader.tsx:101
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:167
-#: src/features/lectures/MainView.tsx:539
+#: src/features/lectures/MainView.tsx:536
 #: src/features/lectures/pdf/PdfHero.tsx:204
 #: src/features/lectures/pdf/PdfViewer.tsx:130
 #: src/features/lectures/pdf/PdfViewer.tsx:131
@@ -3189,7 +3189,7 @@ msgstr "הדבק את התוכן עם Ctrl+V בחלון שייפתח, העתקנ
 msgid "Paste the course page's address (…/course/view.php?id=…)"
 msgstr "הדבק את כתובת עמוד הקורס (…/course/view.php?id=…)"
 
-#: src/features/lectures/MainView.tsx:473
+#: src/features/lectures/MainView.tsx:470
 msgid "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgstr "הדבק את תוכן ההרצאה עם Ctrl+V בחלון שייפתח, העתקנו כבר מה שצריך בשבילך."
 
@@ -3227,7 +3227,7 @@ msgstr "{name} הורם. מיקום {position} מתוך {total}."
 msgid "Pin FastStudy to the toolbar"
 msgstr "הצמדת FastStudy לסרגל הכלים"
 
-#: src/features/lectures/MainView.tsx:618
+#: src/features/lectures/MainView.tsx:617
 msgid "Pipeline"
 msgstr "שלבים"
 
@@ -3445,7 +3445,7 @@ msgstr "הסרת {name}"
 msgid "Remove files from every existing lecture?"
 msgstr "להסיר קבצים מכל ההרצאות הקיימות?"
 
-#: src/features/lectures/MainView.tsx:390
+#: src/features/lectures/MainView.tsx:396
 msgid "Removed"
 msgstr "הוסר"
 
@@ -3574,8 +3574,8 @@ msgstr "ביטול גישה"
 msgid "Revoke {revokeName}?"
 msgstr "לבטל את הגישה של {revokeName}?"
 
-#: src/features/lectures/MainView.tsx:410
-#: src/features/lectures/MainView.tsx:414
+#: src/features/lectures/MainView.tsx:416
+#: src/features/lectures/MainView.tsx:420
 msgid "Rotate {file}"
 msgstr "יצירה מחדש של {file}"
 
@@ -3790,8 +3790,8 @@ msgstr "הצג עוד"
 msgid "Show screenshot"
 msgstr "הצג צילום מסך"
 
-#: src/features/lectures/MainView.tsx:643
-#: src/features/lectures/MainView.tsx:646
+#: src/features/lectures/MainView.tsx:642
+#: src/features/lectures/MainView.tsx:645
 msgid "Show steps"
 msgstr "הצגת השלבים"
 
@@ -3815,7 +3815,7 @@ msgstr "דולג"
 msgid "Skipped"
 msgstr "דולגו"
 
-#: src/features/lectures/MainView.tsx:424
+#: src/features/lectures/MainView.tsx:430
 msgid "skipped (no video)"
 msgstr "דולג (אין וידאו)"
 
@@ -3889,9 +3889,9 @@ msgstr "שלב {0} מתוך {1}"
 #: src/features/lectures/editor/DocEditor.tsx:284
 #: src/features/lectures/MainView.tsx:189
 #: src/features/lectures/MainView.tsx:210
-#: src/features/lectures/MainView.tsx:398
-#: src/features/lectures/MainView.tsx:410
-#: src/features/lectures/MainView.tsx:433
+#: src/features/lectures/MainView.tsx:404
+#: src/features/lectures/MainView.tsx:416
+#: src/features/lectures/MainView.tsx:434
 #: src/features/lectures/pdf/FiguresWarning.tsx:53
 #: src/features/merged-pdfs/create/OutdatedChip.tsx:27
 msgid "Step already running"
@@ -3939,7 +3939,7 @@ msgstr "סכם קודם את האיחוד"
 msgid "Summarized"
 msgstr "סוכם"
 
-#: src/features/lectures/MainView.tsx:355
+#: src/features/lectures/MainView.tsx:361
 msgid "summarized from materials only"
 msgstr "סוכם מהחומרים בלבד"
 
@@ -3957,7 +3957,7 @@ msgstr "סיכום התמלול נכשל."
 msgid "Summary"
 msgstr "סיכום"
 
-#: src/features/lectures/MainView.tsx:474
+#: src/features/lectures/MainView.tsx:471
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:113
 msgid "Summary copied — paste it in the chat with Ctrl+V."
 msgstr "הסיכום הועתק — הדבק אותו בצ'אט עם Ctrl+V."
@@ -3978,7 +3978,7 @@ msgstr "מודלי הסיכום"
 msgid "Summary out of date"
 msgstr "הסיכום לא מעודכן"
 
-#: src/features/lectures/MainView.tsx:636
+#: src/features/lectures/MainView.tsx:635
 msgid "Summary ready"
 msgstr "הסיכום מוכן"
 
@@ -4156,7 +4156,7 @@ msgstr "התיקייה ב-Drive שאליה מועלים הסיכומים. היא
 msgid "The folder path and its buttons are available in the FastStudy desktop app."
 msgstr "נתיב התיקייה והכפתורים שלו זמינים באפליקציית FastStudy למחשב."
 
-#: src/features/lectures/MainView.tsx:718
+#: src/features/lectures/MainView.tsx:717
 msgid "The following files will be deleted:"
 msgstr "הקבצים הבאים יימחקו:"
 
@@ -4197,7 +4197,11 @@ msgstr "ההתחברות ל-Moodle לא הושלמה בזמן. נסה להתחב
 msgid "The Moodle session expired. Reconnect the account and try again."
 msgstr "תוקף החיבור ל-Moodle פג. חבר מחדש את החשבון ונסה שוב."
 
-#: src/features/lectures/MainView.tsx:735
+#: src/features/lectures/MainView.tsx:311
+msgid "The original audio was removed"
+msgstr "קובץ השמע המקורי הוסר"
+
+#: src/features/lectures/MainView.tsx:734
 msgid "The other materials keep their names."
 msgstr "שאר החומרים ישמרו על שמם."
 
@@ -4392,7 +4396,7 @@ msgid "The Zoom window was closed during the capture. Try the download again."
 msgstr "חלון ה-Zoom נסגר במהלך ההורדה. נסה להוריד שוב."
 
 #. placeholder {0}: rotateTarget.file
-#: src/features/lectures/MainView.tsx:719
+#: src/features/lectures/MainView.tsx:718
 msgid "Then {0} will be regenerated."
 msgstr "לאחר מכן {0} ייווצר מחדש."
 
@@ -4665,7 +4669,7 @@ msgstr "העדכונים מגיעים עם האפליקציה: כש־FastStudy �
 msgid "Updating PDF…"
 msgstr "מעדכן PDF…"
 
-#: src/features/lectures/MainView.tsx:404
+#: src/features/lectures/MainView.tsx:410
 msgid "Upload again"
 msgstr "העלאה מחדש"
 

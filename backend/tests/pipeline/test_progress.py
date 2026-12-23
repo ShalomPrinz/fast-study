@@ -90,13 +90,20 @@ class TestStages:
             "drive": False,
         }
 
-    def test_a_removed_file_reads_as_done_and_still_feeds_its_step(self):
+    def test_a_removed_file_reads_as_done_but_does_not_feed_its_step(self):
         progress = _progress(
             "transcript", "summary", "pdf", removed=["video.mp4", "audio.mp3"]
         )
         assert _stage(progress, None)["done"]
         assert _stage(progress, "audio")["done"]
-        assert _stage(progress, "transcribe")["ready"]
+        assert _stage(progress, "transcribe")["done"]
+        assert not _stage(progress, "transcribe")["ready"]
+        assert not _stage(progress, "audio")["ready"]
+
+    @pytest.mark.parametrize("existing", [(), ("audio",)])
+    def test_prepare_is_not_ready_with_the_original_audio_gone(self, existing):
+        progress = _progress(*existing, sourceIsAudio=True)
+        assert not _stage(progress, "prepare")["ready"]
 
 
 class TestMaterialsOnly:

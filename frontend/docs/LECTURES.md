@@ -17,8 +17,8 @@ except on a lecture already uploaded, so its link stays reachable. A Drive toggl
 lecture header's "step 2 of 5" and the runner rail's chip agree.
 
 Three `msg` label sets: `stageLabel` names the stage pending or done, `runningLabel` replaces it only in
-flight, `actionLabel` is the button. There is deliberately no past-tense form. A step's button needs its
-stage `ready` and nothing in flight for the lecture; `transcript.partial.txt` without `transcript.txt`
+flight, `actionLabel` is the button. There is deliberately no past-tense form. A step's button and its Rotate need the
+stage `ready` (input on disk) and nothing in flight for the lecture, the tooltip giving the reason (`inputBlocker`); `transcript.partial.txt` without `transcript.txt`
 relabels it "Continue transcription".
 
 ## The lecture view
@@ -110,7 +110,7 @@ transcript-based summary reads as "materials only" — accepted, since the note 
 ([SETTINGS.md](SETTINGS.md)) or the user by hand.
 The backend counts them as there, so their stage is `done` and `hasSource` stays true for the sidebar's drop confirm.
 Its row shows the grey `removed` `StatusNode`, a greyed name and "Removed", with no action (`stageControl`);
-a step whose input was removed (rotate, or run) is disabled with a tooltip saying so. `.pipeline-row--removed` marks the row.
+a step whose input is missing (rotate, or run) is disabled with a tooltip saying so. `.pipeline-row--removed` marks the row.
 
 ## Assignment view
 

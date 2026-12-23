@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RunError } from '@/types'
-import { stageControl, stepState } from './stepState'
+import { inputBlocker, stageControl, stepState } from './stepState'
 
 const error = (step: string, code: RunError['code'] = null): RunError => ({
   step,
@@ -73,5 +73,23 @@ describe('stageControl', () => {
   it('labels a skipped stage and a missing stepless file', () => {
     expect(stageControl({ ...row, skipped: true })).toBe('skipped')
     expect(stageControl({ ...row, hasStep: false })).toBe('not-provided')
+  })
+})
+
+describe('inputBlocker', () => {
+  it('blocks nothing on a ready stage', () => {
+    expect(inputBlocker({ ready: true, input: 'audio.mp3' }, [])).toBeNull()
+  })
+
+  it('names an input the tree lists as removed', () => {
+    expect(inputBlocker({ ready: false, input: 'video.mp4' }, ['video.mp4'])).toBe('removed')
+  })
+
+  it('reads an unready source_audio input as the removed original', () => {
+    expect(inputBlocker({ ready: false, input: 'source_audio' }, [])).toBe('original-removed')
+  })
+
+  it('asks for any other missing input', () => {
+    expect(inputBlocker({ ready: false, input: 'summary.md' }, ['video.mp4'])).toBe('missing')
   })
 })
