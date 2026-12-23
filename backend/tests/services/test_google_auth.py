@@ -204,10 +204,10 @@ class TestOpenBrowser:
 
 
 def test_landed_consent_sweeps_only_drive_not_connected_records(monkeypatch):
-    from pipeline import runner
+    from pipeline import run_state, runner
 
     monkeypatch.setattr(
-        runner.engine,
+        run_state.engine,
         "errors",
         {
             "c||l1||drive": {"code": "drive_not_connected"},
@@ -226,7 +226,7 @@ def test_landed_consent_sweeps_only_drive_not_connected_records(monkeypatch):
 
     asyncio.run(go())
 
-    assert list(runner.engine.errors) == ["c||l2||summarize"]
+    assert list(run_state.engine.errors) == ["c||l2||summarize"]
 
 
 def _expired_token(monkeypatch, error):

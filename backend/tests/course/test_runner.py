@@ -1326,7 +1326,7 @@ class TestStatusAndListing:
         assert course_runner.active_courses() == []
 
     def test_status_snapshot_lists_course_for_whole_generation(self, db, monkeypatch):
-        from pipeline import runner as pipeline_runner
+        from pipeline import status as pipeline_status
 
         gate = Gate()
 
@@ -1339,16 +1339,16 @@ class TestStatusAndListing:
         async def go():
             course_runner.try_run_generate(COURSE, _course_node(), ["exam-hints"])
             # Seeded synchronously and announced over SSE, before the task has run at all.
-            assert pipeline_runner.get_status()["overview_running"] == [COURSE]
+            assert pipeline_status.get_status()["overview_running"] == [COURSE]
             assert db.notifies == 1
             try:
                 await gate.reached()
                 assert _phase(COURSE, "exam-hints") == "analyze"
-                assert pipeline_runner.get_status()["overview_running"] == [COURSE]
+                assert pipeline_status.get_status()["overview_running"] == [COURSE]
             finally:
                 gate.open()
             await _wait_done()
-            return pipeline_runner.get_status()["overview_running"]
+            return pipeline_status.get_status()["overview_running"]
 
         assert asyncio.run(go()) == []
 

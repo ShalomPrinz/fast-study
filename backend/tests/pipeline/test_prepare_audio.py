@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import pytest
-from pipeline import executors, runner, step_rules
+from pipeline import auto_remove, executors, run_state, runner, step_rules
 from strip_audio import prepare_audio
 
 _SRC = {"exists": True, "name": "source_audio.m4a"}
@@ -37,10 +37,10 @@ def _with_source(files: dict) -> dict:
 @pytest.fixture
 def clean_queue():
     yield
-    runner._queue.clear()
-    runner.engine.locks.clear()
-    runner.engine.live.clear()
-    runner._runner_status["running"] = False
+    run_state.queue.clear()
+    run_state.engine.locks.clear()
+    run_state.engine.live.clear()
+    run_state.runner_status["running"] = False
 
 
 @pytest.fixture(autouse=True)
@@ -104,7 +104,7 @@ def test_fetch_files_reports_the_original_audio_only_without_a_video():
 
 
 def test_nothing_to_run_is_false_for_an_audio_only_lecture():
-    entry = runner.QueueEntry("C1", "L1", "lecture", "full")
+    entry = run_state.QueueEntry("C1", "L1", "lecture", "full")
     files = _with_source(_files())
     with patch.object(step_rules, "fetch_files", return_value=files):
         empty, _ = asyncio.run(runner._nothing_to_run(entry))
@@ -121,13 +121,13 @@ class TestRemoval:
         files = _with_source(_files())
         files["summary.pdf"] = {"exists": True}
         files["audio.mp3"] = {"exists": True}
-        assert runner.removal_targets(files) == ["source_audio.m4a", "audio.mp3"]
+        assert auto_remove.removal_targets(files) == ["source_audio.m4a", "audio.mp3"]
 
     def test_video_mode_leaves_the_original(self, monkeypatch):
         monkeypatch.setenv("AUTO_REMOVE", "video")
         files = _with_source(_files())
         files["summary.pdf"] = {"exists": True}
-        assert runner.removal_targets(files) == []
+        assert auto_remove.removal_targets(files) == []
 
     def test_auto_remove_looks_the_original_up_and_removes_it(self):
         remove = Mock()
@@ -140,7 +140,7 @@ class TestRemoval:
             patch.object(runner.db_client, "get_source_audio", return_value=source),
             patch.object(runner.db_client, "remove_files", remove),
         ):
-            assert runner.auto_remove("C1", "L1", "lecture") == "removed"
+            assert auto_remove.auto_remove("C1", "L1", "lecture") == "removed"
         remove.assert_called_once_with(
             "C1", "L1", "lecture", ["source_audio.m4a", "audio.mp3"]
         )
@@ -160,11 +160,13 @@ class TestArrival:
             await asyncio.sleep(0)
 
         asyncio.run(go())
-        assert runner._queue == [runner.QueueEntry("C1", "L1", "recitation", depth)]
+        assert run_state.queue == [
+            run_state.QueueEntry("C1", "L1", "recitation", depth)
+        ]
 
     def test_audio_depth_runs_prepare_only(self, clean_queue):
-        entry = runner.QueueEntry("C1", "L1", "lecture", "audio")
-        runner._queue.append(entry)
+        entry = run_state.QueueEntry("C1", "L1", "lecture", "audio")
+        run_state.queue.append(entry)
         run = Mock()
 
         async def fake_run_step(*a, **k):

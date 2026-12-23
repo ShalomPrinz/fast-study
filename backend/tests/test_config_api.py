@@ -217,7 +217,9 @@ class TestAutoRetryConfig:
         ]
         assert (settings.auto_retry_count(), settings.auto_retry_minutes()) == (5, 2)
         with (
-            patch.object(backend_main.runner.engine, "cancel_all_retries") as lecture,
+            patch.object(
+                backend_main.run_state.engine, "cancel_all_retries"
+            ) as lecture,
             patch.object(
                 backend_main.course_runner.engine, "cancel_all_retries"
             ) as overview,
@@ -233,7 +235,7 @@ class TestAutoRetryConfig:
 class TestCancelRetryRoutes:
     def test_lecture_route(self):
         with patch.object(
-            backend_main.runner.engine, "cancel_retry", return_value=True
+            backend_main.run_state.engine, "cancel_retry", return_value=True
         ) as f:
             r = client.delete("/retry", params={"course": "C", "lecture": "L"})
         assert r.json() == {"cancelled": True}
@@ -241,7 +243,7 @@ class TestCancelRetryRoutes:
 
     def test_assignment_kind_and_nothing_waiting(self):
         with patch.object(
-            backend_main.runner.engine, "cancel_retry", return_value=False
+            backend_main.run_state.engine, "cancel_retry", return_value=False
         ) as f:
             r = client.delete(
                 "/retry", params={"course": "C", "lecture": "A", "kind": "assignment"}
@@ -263,7 +265,7 @@ class TestCancelRetryRoutes:
 class TestRetryNowRoutes:
     def test_lecture_route(self):
         with patch.object(
-            backend_main.runner.engine, "run_retry_now", return_value=True
+            backend_main.run_state.engine, "run_retry_now", return_value=True
         ) as f:
             r = client.post("/retry/now", params={"course": "C", "lecture": "L"})
         assert r.json() == {"fired": True}

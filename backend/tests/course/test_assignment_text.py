@@ -4,6 +4,7 @@ from unittest.mock import patch
 import pytest
 from course import assignment_text as at
 from pipeline import runner
+from pipeline import status as pipeline_status
 from services import settings
 from services.db_client import DbClientError
 from services.errors import CodedError
@@ -331,7 +332,7 @@ class TestPrune:
                 patch.object(runner.db_client, "get_tree", return_value=tree),
                 patch.object(runner.db_client, "notify") as notify,
             ):
-                asyncio.run(runner.prune_stale_errors())
+                asyncio.run(pipeline_status.prune_stale_errors())
             return notify.called
 
         assert prune("hw.pdf") is False and key in at.engine.errors
@@ -343,6 +344,6 @@ def test_status_carries_the_transcription_state():
     key = at.skey("C", "A1", "hw.pdf")
     at.engine.errors[key] = {"kind": "assignment_file"}
     at.engine.live["k2"] = {"kind": "assignment_file"}
-    status = runner.get_status()
+    status = pipeline_status.get_status()
     assert status["errors"][key] == {"kind": "assignment_file"}
     assert {"kind": "assignment_file"} in status["in_flight"]

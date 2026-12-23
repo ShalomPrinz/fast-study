@@ -202,7 +202,7 @@ def test_a_quota_hit_keeps_its_own_code_rather_than_the_step_wrapper(tmp_path):
 def test_summarize_returns_empty_on_empty_response(tmp_path):
     """summarize() does NOT special-case an empty Gemini response — it returns ""
     and lets the runner's generic empty-file guard reject it. (Keeps all
-    empty-output policy in one place; see runner._require_nonempty.)"""
+    empty-output policy in one place; see executors.require_nonempty.)"""
     transcript = tmp_path / "transcript.txt"
     transcript.write_text("hello")
 

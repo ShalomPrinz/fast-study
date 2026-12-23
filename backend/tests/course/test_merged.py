@@ -6,7 +6,8 @@ from unittest.mock import patch
 import pytest
 import timing
 from course import merged
-from pipeline import runner
+from pipeline import run_state, runner
+from pipeline import status as pipeline_status
 from pypdf import PdfReader, PdfWriter
 from services.db_client import DbClientError
 from tests.gate import Gate
@@ -472,16 +473,18 @@ class TestStatusAndPrune:
     def test_status_carries_merged_items_beside_the_runners(self, db):
         merged.engine.live["C||T||merged"] = {"kind": "merged"}
         merged.engine.errors["C||T||merged"] = {"code": "x"}
-        status = runner.get_status()
+        status = pipeline_status.get_status()
         assert {"kind": "merged"} in status["in_flight"]
         assert status["errors"]["C||T||merged"] == {"code": "x"}
 
     def test_prune_drops_the_errors_of_a_course_gone_from_the_tree(self, db):
         merged.engine.errors["C||T||merged"] = {"code": "x"}
         merged.engine.errors["Gone||T||merged"] = {"code": "x"}
-        assert not runner.engine.errors  # the early return must not skip merged errors
+        assert (
+            not run_state.engine.errors
+        )  # the early return must not skip merged errors
         with patch.object(runner.db_client, "get_tree", return_value=[{"name": "C"}]):
-            asyncio.run(runner.prune_stale_errors())
+            asyncio.run(pipeline_status.prune_stale_errors())
         assert list(merged.engine.errors) == ["C||T||merged"]
 
     def test_prune_keeps_an_error_written_during_the_tree_fetch(self, db):
@@ -493,5 +496,5 @@ class TestStatusAndPrune:
             return []
 
         with patch.object(runner.db_client, "get_tree", side_effect=tree):
-            asyncio.run(runner.prune_stale_errors())
+            asyncio.run(pipeline_status.prune_stale_errors())
         assert merged.engine.errors["Gone||T||merged"] == {"code": "new"}

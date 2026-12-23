@@ -231,7 +231,9 @@ class TestStatusAndTiming:
         assert timing.record("merged_summarize", 10, 1.0) == {"status": "ok"}
 
     def test_status_folds_in_the_new_kind(self, env):
-        from pipeline import runner
+        from pipeline import status as pipeline_status
 
         ms.engine.errors["C||N||merged_summary"] = {"step": "pdf"}
-        assert runner.get_status()["errors"]["C||N||merged_summary"] == {"step": "pdf"}
+        assert pipeline_status.get_status()["errors"]["C||N||merged_summary"] == {
+            "step": "pdf"
+        }

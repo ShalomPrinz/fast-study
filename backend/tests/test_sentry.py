@@ -10,7 +10,7 @@ import pytest
 import sentry_policy
 import sentry_sdk
 from fastapi.testclient import TestClient
-from pipeline import executors, runner
+from pipeline import executors, lecture_run, run_state, runner
 from sentry_sdk.transport import HttpTransport, Transport
 from services import google_auth
 
@@ -172,13 +172,15 @@ def test_pipeline_step_failure_reports_a_log_event(reload_main, monkeypatch):
 
     async def go():
         with (
-            patch.object(runner, "_call_step", fake_call),
+            patch.object(lecture_run, "_call_step", fake_call),
             patch.object(runner.db_client, "notify"),
         ):
-            await runner._run_step_unlocked("קורס", "הרצאה", "lecture", "transcribe")
+            await lecture_run._run_step_unlocked(
+                "קורס", "הרצאה", "lecture", "transcribe"
+            )
 
     asyncio.run(go())
-    runner.engine.errors.pop(runner._skey("קורס", "הרצאה", "lecture"), None)
+    run_state.engine.errors.pop(run_state.skey("קורס", "הרצאה", "lecture"), None)
 
     events = reload_main.transport.events()
     assert len(events) == 1
@@ -201,11 +203,11 @@ def test_pipeline_step_failures_group_by_step_and_code(reload_main, monkeypatch)
             return {"status": "error", "message": f"{code} happened", "code": code}
 
         with (
-            patch.object(runner, "_call_step", fake_call),
+            patch.object(lecture_run, "_call_step", fake_call),
             patch.object(runner.db_client, "notify"),
         ):
-            await runner._run_step_unlocked("c", "l", "lecture", step)
-        runner.engine.errors.pop(runner._skey("c", "l", "lecture"), None)
+            await lecture_run._run_step_unlocked("c", "l", "lecture", step)
+        run_state.engine.errors.pop(run_state.skey("c", "l", "lecture"), None)
 
     for step, code in [
         ("pdf", "pdf_missing_font"),
@@ -249,10 +251,10 @@ def test_drive_not_connected_is_not_reported(
             patch.object(executors.google_auth, "get_credentials", get_credentials),
             patch.object(runner.db_client, "notify"),
         ):
-            await runner._run_step_unlocked("c", "l", "lecture", "drive")
+            await lecture_run._run_step_unlocked("c", "l", "lecture", "drive")
 
     asyncio.run(go())
-    error = runner.engine.errors.pop(runner._skey("c", "l", "lecture"))
+    error = run_state.engine.errors.pop(run_state.skey("c", "l", "lecture"))
     assert error["step"] == "drive"
     assert (error["code"] == "drive_not_connected") is not reported
     assert len(reload_main.transport.events()) == int(reported)

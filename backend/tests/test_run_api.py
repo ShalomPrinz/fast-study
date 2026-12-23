@@ -237,12 +237,16 @@ class TestRunAll:
         """Mid-run, the in-flight lecture is skipped and the rest join the drain — no second one."""
         r = backend_main.runner
         monkeypatch.setattr(
-            r,
-            "_runner_status",
+            backend_main.run_state,
+            "runner_status",
             {"running": True, "total": 1, "done": 0, "last_error": None},
         )
-        monkeypatch.setattr(r.engine, "live", {r._skey("C", "A", "lecture"): {}})
-        monkeypatch.setattr(r, "_queue", [])
+        monkeypatch.setattr(
+            backend_main.run_state.engine,
+            "live",
+            {backend_main.run_state.skey("C", "A", "lecture"): {}},
+        )
+        monkeypatch.setattr(backend_main.run_state, "queue", [])
         pending = {"video.mp4": {"exists": True}}
         tree = [
             {
@@ -260,22 +264,30 @@ class TestRunAll:
         ):
             response = client.post("/run-all")
         assert response.json()["status"] == "started"
-        assert [e[:3] for e in r._queue] == [("C", "B", "lecture")]
-        assert r._runner_status["total"] == 2
+        assert [e[:3] for e in backend_main.run_state.queue] == [("C", "B", "lecture")]
+        assert backend_main.run_state.runner_status["total"] == 2
         drain.assert_not_called()
 
     def test_joining_a_live_run_clears_its_provider_blocks(self, monkeypatch):
         """A run-all mid-run lifts the quota blocks, so a swapped key gets tried on what it adds."""
         r = backend_main.runner
         monkeypatch.setattr(
-            r,
-            "_runner_status",
+            backend_main.run_state,
+            "runner_status",
             {"running": True, "total": 1, "done": 0, "last_error": None},
         )
-        monkeypatch.setattr(r.engine, "live", {})
-        monkeypatch.setattr(r, "_queue", [])
-        monkeypatch.setattr(r, "_summarize_block", {"message": "quota", "params": {}})
-        monkeypatch.setattr(r, "_transcribe_block", {"message": "rate", "params": {}})
+        monkeypatch.setattr(backend_main.run_state.engine, "live", {})
+        monkeypatch.setattr(backend_main.run_state, "queue", [])
+        monkeypatch.setattr(
+            backend_main.run_state,
+            "summarize_block",
+            {"message": "quota", "params": {}},
+        )
+        monkeypatch.setattr(
+            backend_main.run_state,
+            "transcribe_block",
+            {"message": "rate", "params": {}},
+        )
         tree = [
             {
                 "name": "C",
@@ -289,9 +301,9 @@ class TestRunAll:
         ):
             response = client.post("/run-all")
         assert response.json()["status"] == "started"
-        assert r._summarize_block is None
-        assert r._transcribe_block is None
-        assert [e[:3] for e in r._queue] == [("C", "B", "lecture")]
+        assert backend_main.run_state.summarize_block is None
+        assert backend_main.run_state.transcribe_block is None
+        assert [e[:3] for e in backend_main.run_state.queue] == [("C", "B", "lecture")]
 
 
 class TestHealth:
@@ -352,14 +364,14 @@ class TestTools:
 
 def test_status_keeps_a_step_error_on_a_lecture_without_a_video():
     """A transcript-only lecture whose summarize failed still shows that error on GET /status."""
-    skey = backend_main.runner._skey("C1", "L1", "lecture")
+    skey = backend_main.run_state.skey("C1", "L1", "lecture")
     tree = [
         {
             "name": "C1",
             "lectures": [{"name": "L1", "files": {"transcript.txt": {"exists": True}}}],
         }
     ]
-    backend_main.runner.engine.errors[skey] = error_record(
+    backend_main.run_state.engine.errors[skey] = error_record(
         "summarize", "boom", code="x"
     )
     try:
@@ -367,7 +379,7 @@ def test_status_keeps_a_step_error_on_a_lecture_without_a_video():
             body = client.get("/status").json()
         assert body["errors"][skey]["step"] == "summarize"
     finally:
-        backend_main.runner.engine.errors.clear()
+        backend_main.run_state.engine.errors.clear()
 
 
 class TestStatus:
@@ -392,16 +404,16 @@ class TestStatus:
             seen["fetch_on_loop"] = on_loop()
             return []
 
-        skey = backend_main.runner._skey("C", "Gone", "lecture")
+        skey = backend_main.run_state.skey("C", "Gone", "lecture")
         errors = LoopOnlyDict({skey: error_record("pdf", "x")})
 
         async def go():
             status = await backend_main.runner_status_endpoint()
-            await backend_main.runner.prune_stale_errors()
+            await backend_main.pipeline_status.prune_stale_errors()
             return status
 
         with (
-            patch.object(backend_main.runner.engine, "errors", errors),
+            patch.object(backend_main.run_state.engine, "errors", errors),
             patch.object(backend_main.runner.db_client, "get_tree", get_tree),
             patch.object(backend_main.runner.db_client, "notify", lambda *_t: None),
         ):
@@ -442,7 +454,7 @@ class TestAutoRemoveApply:
     def test_answers_the_sweeps_counts(self):
         counts = {"removed": 2, "locked": 1, "deferred": 0, "failed": 0}
         with patch.object(
-            backend_main.runner, "apply_auto_remove", return_value=counts
+            backend_main.auto_remove, "apply_auto_remove", return_value=counts
         ):
             response = client.post("/auto-remove/apply")
         assert response.status_code == 200
@@ -450,7 +462,9 @@ class TestAutoRemoveApply:
 
     def test_no_data_root_is_a_409(self):
         error = DbClientError("no data root", "data_root_not_configured")
-        with patch.object(backend_main.runner, "apply_auto_remove", side_effect=error):
+        with patch.object(
+            backend_main.auto_remove, "apply_auto_remove", side_effect=error
+        ):
             response = client.post("/auto-remove/apply")
         assert response.status_code == 409
         assert response.json()["code"] == "data_root_not_configured"

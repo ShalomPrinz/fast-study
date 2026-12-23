@@ -4,7 +4,15 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import summarize as summarize_mod
-from pipeline import assignment_docs, executors, runner
+from pipeline import (
+    assignment_docs,
+    auto_remove,
+    executors,
+    lecture_run,
+    run_state,
+    runner,
+)
+from pipeline import status as pipeline_status
 from services.db_client import DbClientError
 from services.job_engine import error_record
 
@@ -131,8 +139,8 @@ class TestDocStep:
         assert "daily_quota" not in result
 
     def test_run_step_never_sets_the_summarize_block_or_sweeps_records(self):
-        other = runner._skey("C", "L", "lecture")
-        runner.engine.errors[other] = error_record(
+        other = run_state.skey("C", "L", "lecture")
+        run_state.engine.errors[other] = error_record(
             "summarize", "q", code="gemini_quota_exhausted"
         )
 
@@ -147,22 +155,26 @@ class TestDocStep:
 
         async def go():
             with (
-                patch.object(runner, "_call_step", fake_call),
+                patch.object(lecture_run, "_call_step", fake_call),
                 patch.object(runner.db_client, "notify"),
             ):
-                await runner._run_step_unlocked("C", "A1", "assignment", "intuition")
+                await lecture_run._run_step_unlocked(
+                    "C", "A1", "assignment", "intuition"
+                )
 
         try:
             asyncio.run(go())
-            assert runner._summarize_block is None
-            assert other in runner.engine.errors
+            assert run_state.summarize_block is None
+            assert other in run_state.engine.errors
             assert (
-                runner.engine.errors[runner._skey("C", "A1", "assignment")]["provider"]
+                run_state.engine.errors[run_state.skey("C", "A1", "assignment")][
+                    "provider"
+                ]
                 == "gemini"
             )
         finally:
-            runner.engine.errors.clear()
-            runner._summarize_block = None
+            run_state.engine.errors.clear()
+            run_state.summarize_block = None
 
     def test_an_assignment_run_skips_auto_remove_and_the_queue(self):
         async def go():
@@ -172,24 +184,24 @@ class TestDocStep:
                 await release.wait()
 
             with (
-                patch.object(runner, "_run_step_unlocked", held),
-                patch.object(runner, "auto_remove") as remove,
+                patch.object(lecture_run, "_run_step_unlocked", held),
+                patch.object(auto_remove, "auto_remove") as remove,
             ):
                 assert (
                     runner.try_run_assignment_step("C", "A1", "intuition") == "started"
                 )
                 await asyncio.sleep(0)
                 assert runner.try_run_assignment_step("C", "A1", "solution") == "busy"
-                run = set(runner.engine.tasks)
+                run = set(run_state.engine.tasks)
                 release.set()
                 # The run task ending is the point where a non-assignment kind would auto_remove.
                 await asyncio.wait_for(asyncio.gather(*run), 5)
                 remove.assert_not_called()
-                assert runner._queue == []
+                assert run_state.queue == []
 
-        runner.engine.locks.clear()
+        run_state.engine.locks.clear()
         asyncio.run(go())
-        runner.engine.locks.clear()
+        run_state.engine.locks.clear()
 
 
 class TestPdfStep:
@@ -247,17 +259,17 @@ class TestPdfStep:
 
 
 def test_prune_keeps_the_error_of_a_live_assignment_only():
-    live = runner._skey("C", "A1", "assignment")
-    gone = runner._skey("C", "A2", "assignment")
+    live = run_state.skey("C", "A1", "assignment")
+    gone = run_state.skey("C", "A2", "assignment")
     tree = [{"name": "C", "lectures": [], "assignments": [{"name": "A1"}]}]
     try:
         for key in (live, gone):
-            runner.engine.errors[key] = error_record("intuition", "b", code="x")
+            run_state.engine.errors[key] = error_record("intuition", "b", code="x")
         with patch.object(runner.db_client, "get_tree", return_value=tree):
-            asyncio.run(runner.prune_stale_errors())
-        assert list(runner.engine.errors) == [live]
+            asyncio.run(pipeline_status.prune_stale_errors())
+        assert list(run_state.engine.errors) == [live]
     finally:
-        runner.engine.errors.clear()
+        run_state.engine.errors.clear()
 
 
 def test_the_empty_file_hints_cover_both_docs():
