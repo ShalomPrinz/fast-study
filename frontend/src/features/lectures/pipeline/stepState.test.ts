@@ -32,13 +32,13 @@ describe('stepState', () => {
   })
 
   it('marks a removed file removed, over done, running and a stale error', () => {
-    expect(stepState(true, true, false, undefined, null)).toBe('removed')
+    expect(stepState(true, true, false, null, null)).toBe('removed')
     expect(stepState(true, true, false, 'audio', error('audio'))).toBe('removed')
     expect(stepState(true, true, true, 'audio', null)).toBe('removed')
   })
 
   it('never marks a row without a step', () => {
-    expect(stepState(false, false, false, undefined, error('audio'))).toBe('pending')
+    expect(stepState(false, false, false, null, error('audio'))).toBe('pending')
   })
 })
 
@@ -53,7 +53,7 @@ describe('stageControl', () => {
   }
 
   it('gives a removed file only its label, never a run or rotate action', () => {
-    // The markRemoved map reads a removed file as present.
+    // The backend counts a removed file as done.
     expect(stageControl({ ...row, removed: true, exists: true })).toBe('removed')
     expect(stageControl({ ...row, removed: true, exists: true, hasStep: false })).toBe('removed')
     expect(stageControl({ ...row, removed: true, exists: false })).toBe('removed')

@@ -18,12 +18,8 @@ vi.mock('@/shared/contexts/CourseTreeContext', () => ({
 }))
 vi.mock('@/shared/contexts/SettingsContext', () => ({
   useAutoRun: () => 'off',
-  useDriveEnabled: () => false,
 }))
-vi.mock('@/shared/contexts/SupportedMaterialsContext', () => ({
-  useSupportedMaterials: () => ({}),
-}))
-// The tree's file layout is notQueued's own test; here it only has to name one row with work left.
+// Which lectures have work left is notQueued's own test; here it only has to name one row with work left.
 vi.mock('./notQueued', async (orig) => {
   const actual = await orig<typeof import('./notQueued')>()
   return {

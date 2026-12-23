@@ -45,7 +45,7 @@ holds `WIRE`'s keys within `electron/store.js`'s `FIELDS`.
 
 ## `backend.ts` → FastAPI (:8000)
 
-The course tree (`fetchTree`: the database's, with each lecture's `progress` added), pipeline triggers, runner status, timing stats, the tool probe and the course-overview endpoints. The wire is
+The course tree (`fetchTree`: the database's, with each lecture's `progress` added), pipeline triggers, runner status, timing stats, the tool probe and the course-overview endpoints. But for the tree, the wire is
 `snake_case`; camelCase normalization happens here and nowhere else.
 
 ## `database.ts` → database service (:8001)

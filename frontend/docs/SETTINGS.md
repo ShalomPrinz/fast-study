@@ -318,8 +318,8 @@ the next notify. Nothing asks while the Drive toggle is off. `.drive-consent-det
 
 Holds the store's answer for other screens. It fetches nothing: `InitGate` pushes its boot read, the wall
 and `/settings` push each save, so a change reaches every screen without a reload. `useDriveEnabled`
-(unset means off, matching the backend) drives the Drive stage and what counts as a complete lecture
-([LECTURES.md](LECTURES.md)); `useAutoRun` is the other consumer.
+(unset means off, matching the backend) gates "Upload again" and a merged summary's Drive step, while a lecture's Drive stage
+comes with the tree ([LECTURES.md](LECTURES.md)); `useAutoRun` is the other consumer.
 
 **Model fallback notices.** A Gemini 503 that moves on to the next summary model raises a `model_fallback` notice in the
 `notices` of `GET /status` and the overview status. `shared/utils/notices.ts` info-toasts each id once (ids are unique across both

@@ -8,7 +8,7 @@ export function stepState(
   removed: boolean,
   exists: boolean,
   isRunning: boolean,
-  step: string | undefined,
+  step: string | null,
   error: RunError | null,
 ): StatusNodeState {
   if (removed) return 'removed'

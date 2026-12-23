@@ -50,7 +50,8 @@ There are no sub-services under `frontend/` — this is the only CLAUDE.md.
   an outside `href` without `preventDefault()`. Packaged, the first two do nothing; the last loads the site
   in the app window, secret included.
 - A progress bar always gets the full width its row offers, never a column beside other content ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) Styling).
-- Derive steps from `features/lectures/pipeline/pipeline.ts`; build URLs with `shared/utils/url.ts`;
+- Render a lecture's stages and state from its `progress`, never from its files ([docs/LECTURES.md](docs/LECTURES.md)); step wording is in
+  `features/lectures/pipeline/pipeline.ts`; build URLs with `shared/utils/url.ts`;
   route patterns come from `shared/utils/routes.ts`.
 - Every user-facing string goes through a Lingui macro, every direction-sensitive CSS declaration is a
   logical property bar the exceptions listed there, and an input with suggestions takes the UI direction, not `dir="auto"` ([docs/I18N.md](docs/I18N.md)).

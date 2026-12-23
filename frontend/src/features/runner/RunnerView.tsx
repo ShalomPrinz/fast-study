@@ -6,18 +6,16 @@ import { Link } from 'react-router-dom'
 import type { InFlightEntry, Kind, Lecture, QueueEntry } from '@/types'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
-import { useAutoRun, useDriveEnabled } from '@/shared/contexts/SettingsContext'
+import { useAutoRun } from '@/shared/contexts/SettingsContext'
 import { useRemoteInflightState } from '@/features/lectures/pipeline/useRemoteInflightState'
 import {
   FIGURES_RUNNING_LABEL,
-  stageOf,
+  isStageStep,
+  labelsOf,
+  STEP_LABELS,
   stepPosition,
-  visiblePipeline,
 } from '@/features/lectures/pipeline/pipeline'
 import { FIGURES_STEP } from '@/shared/utils/runError'
-import { markRemoved, skippedStage } from '@/shared/utils/lectureProgress'
-import { attachedMaterials } from '@/shared/utils/materials'
-import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
 import PageHeader, { PageHeaderDot } from '@/shared/components/PageHeader'
 import ProgressBar from '@/shared/components/ProgressBar'
 import StatusNode, { type StatusNodeState } from '@/shared/components/StatusNode'
@@ -159,29 +157,20 @@ function ActionRow({ onActivate, ...props }: RowProps & { onActivate?: () => voi
 function FocusCard({ entry }: { entry: LectureRun }) {
   const { t } = useLingui()
   const { courses } = useCourseTreeContext()
-  const driveEnabled = useDriveEnabled()
   const node = findLecture(courses, entry.course, entry.lecture, entry.kind)
-  // Removed files count as present, so the rail and ETA match the backend's next step.
-  const files = node ? markRemoved(node.files, node.removed) : null
-  const materials = attachedMaterials(node?.materials ?? [], useSupportedMaterials())
+  const stages = node?.progress.stages ?? []
   const remote = useRemoteInflightState({
     course: entry.course,
     lecture: entry.lecture,
     kind: entry.kind,
-    files,
-    materials,
-    sourceAudio: node?.sourceAudio ?? null,
-    sourceIsAudio: node?.sourceIsAudio ?? false,
+    files: node?.files ?? null,
+    stages,
     transcribePartial: node?.transcribePartial ?? null,
   })
 
   // The rail is the steps only — `video.mp4` is the input, not a stage the runner walks — minus
   // those a materials-only lecture skips.
-  const steps = files
-    ? visiblePipeline(driveEnabled, files, !!node?.sourceIsAudio).filter(
-        (p) => p.step && !skippedStage(p.file, files, materials, !!node?.sourceIsAudio),
-      )
-    : []
+  const steps = stages.filter((s) => s.step && !s.skipped)
   const position = stepPosition(steps, entry.step)
 
   return (
@@ -204,15 +193,15 @@ function FocusCard({ entry }: { entry: LectureRun }) {
 
       {steps.length > 0 && (
         <div className="stage-rail">
-          {steps.map(({ file, step, stageLabel }, i) => {
-            const done = files?.[file].exists ?? false
+          {steps.map((stage, i) => {
+            const { file, step, done } = stage
             const running = step === entry.step
             return (
               <Fragment key={file}>
                 {i > 0 && <span className="stage-sep" />}
                 <span className={`stage${running ? ' stage--current' : ''}`}>
                   <StatusNode state={done ? 'done' : running ? 'running' : 'pending'} />
-                  {t(stageLabel)}
+                  {t(labelsOf(stage).stageLabel)}
                 </span>
               </Fragment>
             )
@@ -249,7 +238,6 @@ export default function RunnerView() {
   const { t } = useLingui()
   const { status, trigger } = useRunnerStatus()
   const { courses } = useCourseTreeContext()
-  const driveEnabled = useDriveEnabled()
   const autoRun = useAutoRun()
 
   const header = headerState(status)
@@ -260,7 +248,7 @@ export default function RunnerView() {
   const realQueue = status?.queue ?? []
   // A guessed row the real queue or the runner already holds (a status landed mid-call) is not shown twice.
   const queue = [...realQueue, ...unheldGuess(guess, [...realQueue, ...inFlight])]
-  const pending = notQueued(courses, [...queue, ...waiting], inFlight, driveEnabled)
+  const pending = notQueued(courses, [...queue, ...waiting], inFlight)
 
   async function runAllNow() {
     setGuess(optimisticQueue(pending))
@@ -375,7 +363,7 @@ export default function RunnerView() {
                       {(alsoRunning.length > 0 || assignmentRuns.length > 0) && (
                         <div className="pipeline-card runner-also">
                           {alsoRunning.map((entry) => {
-                            const stage = stageOf(entry.step)
+                            const labels = isStageStep(entry.step) ? STEP_LABELS[entry.step] : null
                             return (
                               <LectureRow
                                 key={`${entry.course}||${entry.lecture}||${entry.kind}`}
@@ -385,8 +373,8 @@ export default function RunnerView() {
                                 state="running"
                                 chip={
                                   <span className="chip chip--accent">
-                                    {stage
-                                      ? t(stage.runningLabel ?? stage.stageLabel)
+                                    {labels
+                                      ? t(labels.runningLabel ?? labels.stageLabel)
                                       : entry.step === FIGURES_STEP
                                         ? t(FIGURES_RUNNING_LABEL)
                                         : entry.step}

@@ -3,35 +3,35 @@
 The sidebar, the lectures tree pane and the lecture page (`MainView`). The summary editor is
 [EDITOR.md](EDITOR.md).
 
-## Pipeline steps are declared once
+## The backend decides the pipeline
 
-`pipeline/pipeline.ts`'s `PIPELINE` is the ordered chain (video → audio → transcript → summary.md →
-summary.pdf → drive_url.txt); `STEP_FILE`, `STEP_INPUT_FILE`, `STEP_LABEL` and friends derive from it.
-Never hard-code a step name, its output file or its prerequisite elsewhere.
+Every lecture of the tree carries `progress` ([backend's API.md](../../backend/docs/API.md), `GET /tree`): `complete`, `pending`,
+`hasSource`, `nextStep`, `summaryFromMaterials` and `stages`, the rows to show in order, each with its file, step, input and whether
+it is done, skipped or ready. The frontend renders those and works none of them out: never derive a stage, a prerequisite, a
+completion or the materials-only rule from `files` here. `files` is read for what the page shows of a file: size, date, link, warning.
 
-`visiblePipeline(driveEnabled, files, sourceIsAudio)` shows Prepare audio (`PREPARE_STAGE`, step `prepare`, producing `audio.mp3`) in place of the Video and
-Extract audio rows when the lecture's source is audio (`sourceIsAudio`, true even after "remove audio" deleted the file; `sourceAudio` is only the file's presence), never both; `stageOf(step)` finds a step's row across both. `prepare` is its own
-ETA key (`timingKey` bytes = the original audio's size) and has no prerequisite row. It drops the Drive stage with Drive off, matching the backend, which
-rejects `run/drive` then; a lecture uploaded while Drive was on keeps the row so its link stays reachable.
+`pipeline/pipeline.ts` holds only the wording: `STEP_LABELS` by step, `labelsOf(stage)` for a row. An original audio's lecture shows
+Prepare audio (step `prepare`, producing `audio.mp3`) in place of the Video and Extract audio rows; the Drive row goes with Drive off,
+except on a lecture already uploaded, so its link stays reachable. A Drive toggle refetches the tree, since it changes every `progress`.
 `stepPosition` numbers a step among the visible _steps_ — `video.mp4` is the input, not a step — so the
 lecture header's "step 2 of 5" and the runner rail's chip agree.
 
 Three `msg` label sets: `stageLabel` names the stage pending or done, `runningLabel` replaces it only in
 flight, `actionLabel` is the button. There is deliberately no past-tense form. A step's button needs its
-prereq file and nothing in flight for the lecture; `transcript.partial.txt` without `transcript.txt`
+stage `ready` and nothing in flight for the lecture; `transcript.partial.txt` without `transcript.txt`
 relabels it "Continue transcription".
 
 ## The lecture view
 
 `MainView` is a `PageHeader` (course eyebrow, lecture title, running step or `Complete`, video duration
 when the MP4 header yields one, material count, the `StudyDoneButton` toggle, the single primary `Run Remaining`, offered only when
-`canRunRemaining` says the backend's `next_step` exists and can start) over one
+`progress.nextStep` names one) over one
 `.pipeline-card` holding all stages as rows parted by inset rules. The per-file actions — edit summary,
 open PDF, open in Drive (each once its file exists) and "Add files…" (always; opens Downloads' File tab prefilled, [DOWNLOADS.md](DOWNLOADS.md)) — sit on a second header row, keeping them off a title
 column with no width floor. Below 960px `useCompactHeaderActions` (one `matchMedia` on window width; the
 content pane is always the window less 536) folds them into `LectureActionsMenu` (a thin wrapper of the shared `OverflowMenu`), a ⋮ (its list opens toward the end, since the button sits at the row's start) left of
 `Run Remaining` so the primary button never moves. While a run is in flight `Run Remaining` is disabled and its tooltip says a run is already in progress.
-A complete lecture (`filesComplete`) shows the pipeline as one `Summary ready` row with `N steps` on its `pipeline-file` line and an
+A complete lecture (`progress.complete`) shows the pipeline as one `Summary ready` row with `N steps` on its `pipeline-file` line and an
 `info` button at its end; a click anywhere on the row opens `PipelineStepsModal` (the `info` button is the keyboard target) with the full rows (the same `stepRows` the incomplete page renders)
 and the last-error block. The modal closes on its one floating Close pill, Escape (not while the rotate confirm is above it) or a backdrop
 click; confirming a rotate closes it, since the lecture is then incomplete and the page shows the running step itself. Under the row, in the
@@ -49,8 +49,8 @@ code (`pipeline/stepState.ts`); the row's `data-status` carries the same state.
 `figuresWarning` (`pdf/figuresView.ts`) decides its placement — above the pipeline card while the pipeline is
 collapsed (`.figures-warning--banner`), else under the Summary row's file name (`--row`; the steps modal's rows show it too, whatever the
 placement) — and its state: while the in-flight `step` is `figures` it reads as cropping progress with no button
-(`data-figures-state="cropping"`), and Retry is disabled while any step runs. `figures` is not a `PIPELINE` stage: it is
-in no `STEP_SET`, so `useRemoteInflightState` yields no `remote` for it, and its error record is told apart by
+(`data-figures-state="cropping"`), and Retry is disabled while any step runs. `figures` is no stage (`isStageStep`),
+so `useRemoteInflightState` yields no `remote` for it, and its error record is told apart by
 `isFiguresError` (`shared/utils/runError.ts`). `getError` hides that record, so it never reaches the "Last error" box, a row
 glyph, the editor's error or a toast (`SnapshotProvider` skips it); `getFiguresError` hands it to the line, whose
 tooltip is its reason and which shows the `RetryLine` while an automatic retry waits. `/running` ignores it too
@@ -59,8 +59,8 @@ tooltip is its reason and which shows the `RetryLine` while an automatic retry w
 `StudyDoneButton` marks the lecture studied (`--info`, "Done"); once done it turns `--success` with a ✓ and a
 tooltip saying a click reverts it. Done is manual and independent of the pipeline, so it is always enabled. A click applies at once (local override of the tree's `done`); requests go out in click order, a failure toasts and reverts, and the refreshed tree then takes over.
 
-**Rotate** deletes a file _and every later file in `PIPELINE`_ that exists, then re-runs its step — why
-it derives from `PIPELINE` order rather than a per-step list. A refused delete (`file_locked`, the file open in the
+**Rotate** deletes a file _and every later stage's file_ that exists, then re-runs its step — why
+it follows the order of `stages` rather than a per-step list. A refused delete (`file_locked`, the file open in the
 user's PDF app) toasts and stops before the step, which would only hit the same lock; a material delete
 shares the guard. The editor's re-export instead runs `pdf` with `fresh=true`, so the delete happens under the lecture lock.
 
@@ -85,11 +85,9 @@ loads, and for a type Gemini can't read. "Open with…" shows only where `canOpe
 .docx/.pptx/.xlsx: the backend caps their extracted text, unknowable here, and fails with `material_too_large`.
 
 **Support set.** `GET /materials/supported` is read once after load (`app/supportedMaterials.ts`, beside the
-tool probe) into `SupportedMaterialsContext`. Before it answers every material counts as supported, except
-Run Remaining, which counts none until it is known (a video still enables it); if the read fails only `pdf` does.
-`materialAttached(m, supported)` = supported and `m.attach ?? true`; the lectures' rules below take
-`attachedMaterials(...)`, never the raw list, except `canRunRemaining`, which takes the raw list plus `supported`
-and filters itself.
+tool probe) into `SupportedMaterialsContext`. Before it answers every material counts as supported; if the read fails only `pdf` does.
+`materialAttached(m, supported)` = supported and `m.attach ?? true`; it drives the chips and the indicator below, while the
+materials-only rule is the backend's.
 
 `materialIndicator` drives the Summary row's chip over the attached set: before a summary, `no material found`,
 `no material will be sent` (materials, none attached), `summary with <name>` or `summary with # materials`.
@@ -100,23 +98,17 @@ made before it existed) each material's mtime against the summary's picks all us
 (grey), or `N of M` (amber), and nothing attached gets no chip; **mtime is a proxy for "was fed to the
 model"** — re-downloading an unchanged file reads as unused.
 
-**Materials-only lectures.** No `video.mp4`, no audio source (`sourceIsAudio`), no `audio.mp3` and at least one attached material (`isMaterialsOnly`, mirroring the
-backend) summarizes from the materials alone. `shared/utils/lectureProgress.ts` holds the shared predicates: `skippedStage`
-marks the missing Video, Audio and Transcript rows "skipped (no video)" with no button, and leaves them out
-of "N of M complete", "step N of M" and the runner rail; `stagePrereqMet` lets Summarize start without a
-transcript; `pipeline/canRunRemaining.ts` skips them as `next_step` does. Runs are manual only — `notQueued` and the
-sidebar stay video-only. "summarized from materials only" under the Summary row
-(`.pipeline-materials-note`) is derived from files alone (`summarizedFromMaterials`: summary, no
-transcript, materials-only); there is no marker, and a later video upload takes the usual wipe. So once `video.mp4`, `audio.mp3` and
-`transcript.txt` are deleted by hand, a transcript-based summary reads as "materials only" — accepted, since the note has no
-marker to tell them apart.
+**Materials-only lectures.** A lecture with no source and at least one attached material summarizes from the materials alone (the rule is
+[backend's PIPELINE.md](../../backend/docs/PIPELINE.md)). Its missing Video, Audio and Transcript stages come `skipped`: "skipped (no video)"
+with no button, left out of "N of M complete", "step N of M" and the runner rail. Runs are manual only: it is never `pending`, so
+`notQueued` does not list it. "summarized from materials only" under the Summary row (`.pipeline-materials-note`) is
+`summaryFromMaterials`, derived from files alone: once `video.mp4`, `audio.mp3` and `transcript.txt` are deleted by hand, a
+transcript-based summary reads as "materials only" — accepted, since the note has no marker to tell them apart.
 
 **Removed files.** The tree's `removed` lists a video or audio missing from disk with later evidence
 (video: audio or transcript there; audio: transcript there), whoever deleted it — auto-remove
 ([SETTINGS.md](SETTINGS.md)) or the user by hand.
-`markRemoved` flags them present, mirroring the backend's `_mark_removed`, and every `shared/utils/lectureProgress.ts`
-rule reads that map, so a stripped lecture is never materials-only and resumes where the backend's
-`next_step` does; `notQueued` and the sidebar's drop confirm count a removed video too (`holdsFile`).
+The backend counts them as there, so their stage is `done` and `hasSource` stays true for the sidebar's drop confirm.
 Its row shows the grey `removed` `StatusNode`, a greyed name and "Removed", with no action (`stageControl`);
 a step whose input was removed (rotate, or run) is disabled with a tooltip saying so. `.pipeline-row--removed` marks the row.
 
@@ -228,8 +220,8 @@ not each one run-all then stopped at summarize.
 `useRemoteInflightState` turns the open lecture's entry into a render descriptor; progress comes from the
 entry, else from `transcript.partial.txt` for a transcribe step. `useTimingStats(step, bytes)` fetches the
 backend's regression estimate for the step's _input_ size and drops answers for a key the caller left.
-`timingKey` picks the key: a materials-only summarize with no transcript reads the backend's own
-`summarize_materials` bucket over the summed attached-material bytes, so materials-only runs never borrow the transcript ETA.
+The bucket and bytes are the stage's `timing`: a materials-only summarize has its own `summarize_materials` bucket over the summed
+attached-material bytes, so it never borrows the transcript ETA.
 
 ## summary.pdf badges
 
@@ -281,8 +273,7 @@ when the latest load failed, since a stale or empty tree can't prove the target 
 
 When the latest load failed and left the tree empty, three notices show at once by design: the tree pane's `--danger-soft` "Courses failed to load." card, the main pane's `.main-view--failed` card (on `/`, or via `NotFoundPanel` on a route miss), and the top `ServiceBanner` ("Part of FastStudy isn't responding.") when a service is unreachable. Do not dedupe them.
 
-`shared/utils/lectureProgress.ts`'s `isLectureComplete` (the last pipeline output exists, mirroring the backend's
-`final_output()`, whatever earlier file is gone) reads `Complete` on the lecture page; the tree shows study
+`progress.complete` (the last pipeline output exists, whatever earlier file is gone) reads `Complete` on the lecture page; the tree shows study
 progress instead. Lectures, recitations and assignments are three tracks, and `study/studyProgress.ts`'s `trackProgress`
 reads one in the tree's order: the user's manual `done` marks count toward `done/total`, and its current item
 is the first not done, strictly — an earlier gap stays current. The pane is light, each track a timeline: a 2px line

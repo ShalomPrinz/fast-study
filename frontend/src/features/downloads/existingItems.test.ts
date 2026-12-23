@@ -32,7 +32,8 @@ function node(
   has: {
     materials?: string[]
     video?: boolean
-    removedVideo?: boolean
+    // A source no longer on disk, which the backend still reports.
+    held?: boolean
     source?: string
     audio?: boolean
     audioSource?: string
@@ -53,12 +54,12 @@ function node(
     materials: (has.materials ?? []).map(material),
     summaryMaterials: null,
     transcribePartial: null,
-    removed: has.removedVideo ? ['video.mp4'] : [],
+    removed: [],
     done: false,
     figuresPending: false,
     sourceAudio: has.audio ? { name: 'audio.mp3', ext: 'mp3', size: 10, mtime: 1 } : null,
     sourceIsAudio: !!has.audio,
-    progress: NO_PROGRESS,
+    progress: { ...NO_PROGRESS, hasSource: !!(has.video || has.held || has.audio) },
     ...(has.source ? { videoSource: has.source } : {}),
     ...(has.audioSource ? { audioSource: has.audioSource } : {}),
   }
@@ -273,7 +274,7 @@ describe('targetLanded', () => {
 describe('a removed video', () => {
   const courses = tree([
     node('On disk', { video: true }),
-    node('Removed', { removedVideo: true }),
+    node('Removed', { held: true }),
     node('Never had one'),
   ])
 
@@ -294,8 +295,8 @@ describe('a removed video', () => {
 })
 
 describe('holdsSource', () => {
-  it('counts an audio source whose file was removed', () => {
-    const courses = tree([{ ...node('L1'), sourceIsAudio: true }, node('L2')])
+  it('counts a source whose file was removed', () => {
+    const courses = tree([node('L1', { held: true }), node('L2')])
     expect(holdsSource('L1', 'lecture', courses, courses[0].name)).toBe(true)
     expect(holdsSource('L2', 'lecture', courses, courses[0].name)).toBe(false)
   })
@@ -368,7 +369,7 @@ describe('hasResource by video source', () => {
   })
 
   it('still counts a removed video, which keeps its source', () => {
-    const courses = tree([node('Lecture 1', { removedVideo: true, source: 'r1' })])
+    const courses = tree([node('Lecture 1', { held: true, source: 'r1' })])
     expect(hasResource(row, 'Other', 'lecture', courses, 'Algebra')).toBe(true)
   })
 

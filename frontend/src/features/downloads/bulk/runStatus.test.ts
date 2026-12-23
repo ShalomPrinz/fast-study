@@ -47,7 +47,7 @@ function node(name: string, video = false, videoSource?: string): Lecture {
     figuresPending: false,
     sourceAudio: null,
     sourceIsAudio: false,
-    progress: NO_PROGRESS,
+    progress: { ...NO_PROGRESS, hasSource: video },
     ...(videoSource ? { videoSource } : {}),
   }
 }

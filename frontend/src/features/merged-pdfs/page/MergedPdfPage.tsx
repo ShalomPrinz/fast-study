@@ -41,7 +41,7 @@ import Tooltip from '@/shared/components/Tooltip'
 import Icon from '@/shared/components/Icon'
 import PdfHero from '@/features/lectures/pdf/PdfHero'
 import { cacheBustedUrl } from '@/features/lectures/pdf/pdfUrl'
-import { PIPELINE } from '@/features/lectures/pipeline/pipeline'
+import { STEP_LABELS } from '@/features/lectures/pipeline/pipeline'
 import StudyWithAiCard, { type StudyWithAiCopy } from '@/features/lectures/study/StudyWithAiCard'
 import { mergedAiPrompt } from '../mergedAiPrompt'
 import { recreateMerged } from '../recreate'
@@ -218,9 +218,8 @@ function MergedPdfBody({ course, item }: { course: string; item: MergedPdf }) {
                     className={`pipeline-card merged-steps${item.summaryPdf ? ' merged-steps--over' : ''}`}
                   >
                     {rows.map(({ id, state }) => {
-                      const def = PIPELINE.find((p) => p.step === id)
-                      const label =
-                        def && t((state === 'running' && def.runningLabel) || def.stageLabel)
+                      const def = STEP_LABELS[id]
+                      const label = t((state === 'running' && def.runningLabel) || def.stageLabel)
                       const mine = error?.step === id && !run
                       return (
                         <div
