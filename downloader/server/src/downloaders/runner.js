@@ -215,6 +215,7 @@ export async function runDownloadJob(
     // Only an early secret refusal or a dead connection ends the PUT before curl does; an unset root drains the body, then 409s.
     let streamFailure = null;
     let closed = false;
+    let spawnFailed = false;
     if (stream) {
       child.stdout.pipe(stream.input, { end: false });
       stream.outcome.then((failure) => {
@@ -231,6 +232,7 @@ export async function runDownloadJob(
       stopWatch();
       // An abort kills the child and surfaces here as an AbortError; `close` ends it as cancelled.
       if (signal?.aborted) return;
+      spawnFailed = true;
       stream?.abort();
       deregisterDownload(key);
       emitError(`❌ ${downloader.tool} failed: ${err.message}`);
@@ -242,6 +244,8 @@ export async function runDownloadJob(
     });
     child.on('close', async (code) => {
       closed = true;
+      // `error` already ended the job: a retry here would revive it for a tool that cannot start.
+      if (spawnFailed) return;
       stopWatch();
       deregisterDownload(key);
       const finalBytes = freezeJobBytes(jobId); // last measurement before the upload deletes the temp dir

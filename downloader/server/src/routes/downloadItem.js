@@ -3,7 +3,7 @@ import { downloaders } from '../downloaders/index.js';
 import { fetchAssignment } from '../downloaders/fetch.js';
 import { audioCurl, audioFetch } from '../downloaders/audio.js';
 import { audioExtOf } from '../services/database.js';
-import { invalidRequest, storedName, validateKind } from '../validate.js';
+import { invalidRequest, storedName, storedTargetName, validateKind } from '../validate.js';
 import { onAutodl, resolve, resolved, targetUrl } from '../services/autodl.js';
 import { startJob } from './download.js';
 
@@ -146,12 +146,12 @@ export async function downloadItem({
     };
   }
 
-  // The job's lecture is the stored spelling; a zoom split's `.1`/`.2` can push a long base past
-  // the length budget. `reresolve` keeps auto's own name, which is the key into its replay cache.
+  // The job's lecture is the stored spelling; `reresolve` keeps auto's own name, which is the key
+  // into its replay cache.
   const jobIds = runs.map(({ downloader, input, media }, i) =>
     startJob(downloader, input, {
       course,
-      lecture: storedName(targets[i].name),
+      lecture: storedTargetName(targets[i].name),
       kind,
       media,
       ref,

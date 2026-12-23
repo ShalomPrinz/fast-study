@@ -12,6 +12,7 @@ import type { DownloadJob, FolderJob, JobSource, JobsSnapshot } from '@/services
 import { fetchJobs, subscribeJobs } from '@/services/downloadServer'
 import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
 import { sequencedRefresh } from '@/shared/utils/sequencedRefresh'
+import { splitNames } from '@/shared/utils/splitNames'
 
 // One download job as the display atom for a titled ETA bar, whatever started it.
 export interface JobState {
@@ -163,13 +164,13 @@ export function jobsForRef(byRef: JobsByRef, course: string, ref: string): reado
 }
 
 // One target's jobs within a ref bucket: a running job always stays (matched by ref); a settled one
-// must match `name` (or `name.1`/`name.2`) and kind, so a renamed row doesn't inherit the old result.
+// must match `name` (or one of its split names) and kind, so a renamed row doesn't inherit the old result.
 export function jobsForTarget(
   jobs: readonly JobProgress[],
   name: string,
   kind: Kind,
 ): readonly JobProgress[] {
-  const names = new Set([name, `${name}.1`, `${name}.2`])
+  const names = new Set([name, ...splitNames(name)])
   const scoped = jobs.filter((j) => !isTerminal(j) || (j.kind === kind && names.has(j.title)))
   // Keeps the shared identity when nothing is dropped, so an untouched row's snapshot stays stable.
   return scoped.length === jobs.length ? jobs : scoped.length ? scoped : EMPTY_JOBS
@@ -179,6 +180,11 @@ export function jobsForTarget(
 // land in the course just the same.
 export function coursesWithActiveJobs(snapshot: DownloadJob[]): ReadonlySet<string> {
   return new Set(snapshot.filter((j) => !isTerminal(j)).map((j) => j.course))
+}
+
+// Whether any job is still live, one saving into a computer folder included.
+export function anyJobLive(snapshot: DownloadJob[], folders: readonly FolderJob[]): boolean {
+  return [...snapshot, ...folders].some((j) => !isTerminal(j))
 }
 
 export type JobsById = ReadonlyMap<string, DownloadJob>
@@ -234,6 +240,7 @@ export function jobsForCourse(byCourse: JobsByCourse, course: string): readonly 
 // clears it on unmount so no phantom jobs survive.
 let jobsByRef: JobsByRef = new Map()
 let activeCourses: ReadonlySet<string> = new Set()
+let anyLive = false
 let jobsById: JobsById = new Map()
 let jobsByCourse: JobsByCourse = new Map()
 let extensionJobList: readonly ExtensionJob[] = Object.freeze([])
@@ -279,6 +286,7 @@ export function publish(snapshot: DownloadJob[], folders: readonly FolderJob[]) 
   for (const [key, phase] of startingRows) if (phase === 'posted') startingRows.delete(key)
   jobsByRef = groupJobsByRef(snapshot)
   activeCourses = coursesWithActiveJobs(snapshot)
+  anyLive = anyJobLive(snapshot, folders)
   jobsById = indexJobsById(snapshot)
   jobsByCourse = groupJobsByCourse(snapshot, jobsByCourse)
   const live = extensionJobsOf(snapshot, folders)
@@ -346,7 +354,7 @@ export function useCourseJobActive(course: string): boolean {
 // Whether any download job is still live; the restart confirmation reads it.
 export function useAnyJobActive(): boolean {
   useProviderGuard()
-  return useSyncExternalStore(subscribe, () => activeCourses.size > 0)
+  return useSyncExternalStore(subscribe, () => anyLive)
 }
 
 // One job by id, or null while it is not (or no longer) on `/jobs` — a `done` job is evicted after a

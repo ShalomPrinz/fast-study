@@ -402,3 +402,30 @@ def test_title_ending_in_summary_is_reserved_for_writes_only(client, data_root):
     for tail in ("", "/pdf", "/pdf/path", "/summary/markdown"):
         assert client.get(f"/courses/Algo/merged/Old.summary{tail}").status_code == 200
     assert client.get(f"/courses/Algo/merged/{_u('Summary')}").status_code == 200
+
+
+def test_a_lecture_rename_carries_the_merges_parts(client, data_root):
+    _save(client, "Exam")
+    _save(client, "Final")
+    r = client.patch("/courses/Algo/lectures/L1", json={"name": "Graphs"})
+    assert r.status_code == 200
+    pdf = data_root / "Algo" / "Graphs" / "summary.pdf"
+    os.utime(pdf, (2_000_000, 2_000_000))
+
+    for item in client.get("/courses/Algo/merged").json()["merged"]:
+        assert [(p["name"], p["exists"]) for p in item["parts"]] == [
+            ("Graphs", True),
+            ("R1", True),
+        ]
+        assert item["stale"] is True
+
+
+def test_a_rename_leaves_the_other_kinds_part_of_that_name(client, data_root):
+    (data_root / "Algo" / "Recitations" / "L1").mkdir()
+    _save(client, "Exam")
+    r = client.patch(
+        "/courses/Algo/lectures/L1?kind=recitation", json={"name": "Graphs"}
+    )
+    assert r.status_code == 200
+    (item,) = client.get("/courses/Algo/merged").json()["merged"]
+    assert [p["name"] for p in item["parts"]] == ["L1", "R1"]

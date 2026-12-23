@@ -139,10 +139,23 @@ _started: tuple[str, str, str] | None = None
 # True when enqueue refused an arrival because its key is `_started`: that arrival's video is on
 # disk, so a skip decided on a read taken before it would lose it. Reset per started entry.
 _head_arrival_refused = False
+# True when a `full` trigger was refused for the entry run_all is on: an `audio` run then goes on through
+# the whole pipeline instead of stopping at audio.mp3. Reset per started entry.
+_head_wants_full = False
 
 # Lectures whose lock only an auto-remove sweep holds, for one removal call: a trigger finding the
 # lock held so waits for it instead of being refused or skipped (docs/PIPELINE.md, Auto-remove).
 _removing: set[tuple[str, str, str]] = set()
+
+# Lectures whose run a new source replaced, until what that run made is deleted: no run builds on it before.
+_superseded: set[str] = set()
+# Everything a step writes from the source; a run that was mid-step when the new one landed rewrote some.
+_DERIVED_FILES = (
+    *STEP_OUTPUT.values(),
+    ORIGINAL_SUMMARY_FILE,
+    PARTIAL_TXT,
+    PARTIAL_META,
+)
 
 
 def _unqueue(key: tuple[str, str, str]) -> None:
@@ -325,6 +338,7 @@ async def _prune() -> None:
         if skey not in live and skey not in _in_flight and _errors.get(skey) is record:
             _drop_retry(skey)
             del _errors[skey]
+            _superseded.discard(skey)
             removed = True
     live_courses = {c["name"] for c in tree}
     if course_merged.prune_errors(merged_before, live_courses):
@@ -1411,15 +1425,24 @@ def _claim(key: tuple[str, str, str]) -> bool:
 def enqueue(entry: QueueEntry, *, retry: bool = False) -> bool:
     """Add one lecture to the runner queue, starting the run when it is idle. False when the
     lecture is already queued, in flight, or owned by a concurrent trigger — nothing to add.
+    A `full` entry deepens one waiting at `audio` in its place, which counts as added.
     Anything but the lecture's own auto retry supersedes a retry waiting for it."""
 
-    global _head_arrival_refused
-    if any(q[:3] == entry[:3] for q in _queue):
+    global _head_arrival_refused, _head_wants_full
+    if entry[:3] == _started and entry.depth == "full":
+        _head_wants_full = True
+    for i, queued in enumerate(_queue):
+        if queued[:3] != entry[:3]:
+            continue
         if entry[:3] == _started:
             _head_arrival_refused = (
                 True  # _run_entry runs the head instead of skipping it
             )
-        return False
+            return False
+        if entry.depth != "full" or queued.depth == "full":
+            return False
+        _queue[i] = entry
+        return True
     if _skey(entry.course, entry.lecture, entry.kind) in _in_flight:
         return False
     if _busy(_lkey(entry.course, entry.lecture, entry.kind)):
@@ -1441,8 +1464,12 @@ def enqueue(entry: QueueEntry, *, retry: bool = False) -> bool:
 
 def enqueue_arrival(course: str, lecture: str, kind: str) -> str:
     """Act on a source (video or original audio) that just landed on disk. AUTO_RUN is the ceiling: `off` drops the arrival,
-    `audio` stops at audio.mp3, `full` runs the whole pipeline."""
+    `audio` stops at audio.mp3, `full` runs the whole pipeline. A run already on the lecture was reading the
+    replaced source: it drops its output, then a pipeline starts over and a lone step comes back here."""
 
+    if _busy(_lkey(course, lecture, kind)):
+        _superseded.add(_skey(course, lecture, kind))
+        return "queued"
     depth = settings.auto_run()
     if depth == "off":
         log.info(
@@ -1659,6 +1686,13 @@ async def _run_step_unlocked(
 
     result = await _call_step(course, lecture, kind, step, fresh=fresh)
 
+    if skey in _superseded:
+        # Done or failed, it is the old source's outcome: the lock's holder drops it and starts over.
+        _attempts.pop(skey, None)
+        if not keep_in_flight:
+            _in_flight.pop(skey, None)
+            db_client.notify("runner", "tree")
+        return {"status": "superseded"}
     if result["status"] == "done":
         _attempts.pop(skey, None)
         if not keep_in_flight:
@@ -1693,6 +1727,42 @@ async def _run_step_unlocked(
         return result
 
 
+def _delete_derived(course: str, lecture: str, kind: str) -> None:
+    for name in dict.fromkeys(_DERIVED_FILES):
+        db_client.delete_file(course, lecture, kind, name)
+    db_client.delete_figures(course, lecture, kind)
+
+
+async def _drop_old_run(course: str, lecture: str, kind: str) -> bool:
+    """Delete what a superseded run made from the old source. False, with the error recorded, when a
+    file could not go: starting over beside it would pass the old source's text off as the new one's."""
+
+    skey = _skey(course, lecture, kind)
+    log.info(
+        "%s/%s (%s): a new source arrived mid-run, dropping the old one's output",
+        course,
+        lecture,
+        kind,
+    )
+    try:
+        await asyncio.to_thread(_delete_derived, course, lecture, kind)
+    except Exception as e:
+        failed = _failed(e)
+        _errors[skey] = _error_record(
+            "audio",
+            failed["message"],
+            code=failed.get("code"),
+            params=failed.get("params"),
+        )
+        log.warning("%s/%s (%s): old output not dropped: %s", course, lecture, kind, e)
+        db_client.notify("runner", "tree")
+        return False
+    _superseded.discard(skey)
+    _errors.pop(skey, None)
+    db_client.notify("runner", "tree")
+    return True
+
+
 async def _run_figures_unlocked(course: str, lecture: str, kind: str) -> None:
     """The `figures` step, then pdf and drive when the summary changed and their outputs exist,
     under one in-flight entry. The caller holds the lock."""
@@ -1709,9 +1779,11 @@ async def _run_figures_unlocked(course: str, lecture: str, kind: str) -> None:
         )
         if not await exists("summary.pdf"):
             return
-        await _run_step_unlocked(course, lecture, kind, "pdf", keep_in_flight=True)
+        result = await _run_step_unlocked(
+            course, lecture, kind, "pdf", keep_in_flight=True
+        )
         if (
-            skey not in _errors
+            result["status"] == "done"
             and settings.drive_enabled()
             and await exists("drive_url.txt")
         ):
@@ -1749,6 +1821,12 @@ async def _run_pipeline_unlocked(
                     db_client.list_materials, course, lecture, kind
                 )
                 materials_only = is_materials_only(files, materials)
+            # Nothing awaits from here to the step's start, so an arrival is seen here or by the step.
+            if skey in _superseded:
+                figures_failed = None
+                if not await _drop_old_run(course, lecture, kind):
+                    return False
+                continue
             step = next_step(files, materials_only)
             if step is None:
                 held = hand_over and skey in _in_flight
@@ -1785,6 +1863,8 @@ async def _run_pipeline_unlocked(
             result = await _run_step_unlocked(
                 course, lecture, kind, step, keep_in_flight=True, origin="pipeline"
             )
+            if result["status"] == "superseded":
+                continue
             if result["status"] == "done" and step == "summarize":
                 figures_failed = result.get("figures_failed")
             if skey in _errors:
@@ -1800,17 +1880,32 @@ async def run_step(
     course: str, lecture: str, kind: str, step: str, *, fresh: bool = False
 ) -> None:
     """Acquire the per-lecture lock, then run one step to completion (blocking the caller).
-    `fresh` (pdf only) deletes the old summary.pdf under the lock before the render."""
+    `fresh` (pdf only) deletes the old summary.pdf under the lock before the render. A step whose source
+    was replaced meanwhile is dropped, and the new source handled as an arrival."""
 
+    skey = _skey(course, lecture, kind)
+    restart = False
     async with _locks.setdefault(_lkey(course, lecture, kind), asyncio.Lock()):
+        # Left by an earlier run whose files could not go; only a first step has its input after the drop.
+        if skey in _superseded:
+            restart = await _drop_old_run(course, lecture, kind)
+            if restart and step in ("audio", "prepare"):
+                restart = False
+            else:
+                step = None
         if step == "figures":
             await _run_figures_unlocked(course, lecture, kind)
-        else:
+        elif step is not None:
             result = await _run_step_unlocked(course, lecture, kind, step, fresh=fresh)
             if step == "summarize" and result["status"] == "done":
                 _arm_figures_retry(course, lecture, kind, result.get("figures_failed"))
-        if kind != ASSIGNMENT_KIND:
+        # Skipped while superseded: stale output would justify removing the new source.
+        if kind != ASSIGNMENT_KIND and skey not in _superseded:
             await asyncio.to_thread(auto_remove, course, lecture, kind)
+        if step is not None and skey in _superseded:
+            restart = await _drop_old_run(course, lecture, kind)
+    if restart:
+        enqueue_arrival(course, lecture, kind)
 
 
 async def run_pipeline_for(
@@ -1824,12 +1919,19 @@ async def run_pipeline_for(
     """Acquire the per-lecture lock, then advance the lecture through all remaining steps.
     Returns True iff it stopped early on a run-scoped block (run_all only)."""
 
+    skey = _skey(course, lecture, kind)
     async with _locks.setdefault(_lkey(course, lecture, kind), asyncio.Lock()):
-        blocked = await _run_pipeline_unlocked(
-            course, lecture, kind, honor_block=honor_block, hand_over=hand_over
-        )
-        await asyncio.to_thread(auto_remove, course, lecture, kind)
-        return blocked
+        while True:
+            blocked = await _run_pipeline_unlocked(
+                course, lecture, kind, honor_block=honor_block, hand_over=hand_over
+            )
+            # Skipped while superseded: stale output would justify removing the new source.
+            if skey not in _superseded:
+                await asyncio.to_thread(auto_remove, course, lecture, kind)
+            if skey not in _superseded:
+                return blocked
+            if not await _drop_old_run(course, lecture, kind):
+                return False
 
 
 def try_run_step(
@@ -1977,7 +2079,10 @@ async def apply_auto_remove() -> dict:
                     continue
                 lkey = _lkey(node["name"], lec["name"], kind)
                 lock = _locks.setdefault(lkey, asyncio.Lock())
-                if lock.locked():
+                if (
+                    lock.locked()
+                    or _skey(node["name"], lec["name"], kind) in _superseded
+                ):
                     counts["deferred"] += 1
                     continue
                 # A free lock is taken without yielding, so nothing starts in between; _removing
@@ -2045,7 +2150,9 @@ async def _run_entry(entry: QueueEntry) -> bool:
         step = next_step(files)
         if step in ("audio", "prepare"):
             await run_step(entry.course, entry.lecture, entry.kind, step)
-        return False
+        skey = _skey(entry.course, entry.lecture, entry.kind)
+        if not _head_wants_full or skey in _errors:
+            return False
     return await run_pipeline_for(
         entry.course, entry.lecture, entry.kind, honor_block=True, hand_over=True
     )
@@ -2055,7 +2162,8 @@ async def run_all() -> dict:
     """Drain the runner queue sequentially until it is empty, so a lecture enqueued mid-run joins
     this run instead of racing it. The caller enqueues; this never re-scans."""
 
-    global _summarize_block, _transcribe_block, _started, _head_arrival_refused
+    global _summarize_block, _transcribe_block
+    global _started, _head_arrival_refused, _head_wants_full
     log.info(
         "run_all starting with %d queued lecture(s): %s",
         len(_queue),
@@ -2079,6 +2187,7 @@ async def run_all() -> dict:
             course, lecture, kind = entry.course, entry.lecture, entry.kind
             _started = (course, lecture, kind)
             _head_arrival_refused = False
+            _head_wants_full = False
             log.info(
                 "=== starting pipeline %d/%d: %s/%s (%s) at depth %s ===",
                 _runner_status["done"] + 1,

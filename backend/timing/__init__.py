@@ -158,7 +158,9 @@ def get_stats(operation: str, file_size_bytes: int) -> dict:
         if denom != 0:
             slope = (n * sum_xy - sum_x * sum_y) / denom
             intercept = (sum_y - slope * sum_x) / n
-            estimated = max(0.0, slope * file_size_bytes + intercept)
+            line = slope * file_size_bytes + intercept
+            # A small file can fall below the line's zero, where no duration means anything.
+            estimated = line if line > 0 else shortest
         else:
             estimated = average
     else:

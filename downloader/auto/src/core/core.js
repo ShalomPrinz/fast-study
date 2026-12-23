@@ -217,11 +217,11 @@ async function captureTargets(
 
 // Every download target of a whole zoom share resolved from the cache, or null if any is
 // missing — a partial hit still needs a fresh capture (one share sniffs both clips).
-function cachedTargets(course, name, kind) {
-  const single = getCap(course, name, kind, 'video');
+function cachedTargets(course, name, kind, ref) {
+  const single = getCap(course, name, kind, 'video', ref);
   if (single) return [{ name, cap: single.cap }];
-  const c1 = getCap(course, splitName(name, 1), kind, 'video');
-  const c2 = getCap(course, splitName(name, 2), kind, 'video');
+  const c1 = getCap(course, splitName(name, 1), kind, 'video', ref);
+  const c2 = getCap(course, splitName(name, 2), kind, 'video', ref);
   if (c1 && c2)
     return [
       { name: splitName(name, 1), cap: c1.cap },
@@ -260,7 +260,7 @@ export async function resolveMoodleFile({
   // Several files share one lecture/assignment name, so the fileurl tells them apart in the cache.
   const key = `${name}\u001f${recording.fileurl}`;
   const media = moodleFileMedia(recording);
-  let cap = forceCapture ? null : getCap(course, key, kind, media)?.cap;
+  let cap = forceCapture ? null : getCap(course, key, kind, media, ref)?.cap;
   const fromCache = Boolean(cap);
   if (!cap) {
     const size = await assertPluginfileReadable(pluginfileUrl(recording.fileurl, wstoken), signal);
@@ -324,7 +324,7 @@ export async function resolveVideostream({
   ref,
   forceCapture = false,
 }) {
-  let cap = forceCapture ? null : getCap(course, name, kind, 'video')?.cap;
+  let cap = forceCapture ? null : getCap(course, name, kind, 'video', ref)?.cap;
   const fromCache = Boolean(cap);
   if (!cap) {
     const cmid = new URL(recording.pageUrl).searchParams.get('id');
@@ -386,7 +386,7 @@ export async function resolveBiuVideo({
   ref,
   forceCapture = false,
 }) {
-  let cap = forceCapture ? null : getCap(course, name, kind, 'video')?.cap;
+  let cap = forceCapture ? null : getCap(course, name, kind, 'video', ref)?.cap;
   const fromCache = Boolean(cap);
   if (!cap) {
     const url = biuVideoUrl(recording.objectKey);
@@ -406,7 +406,7 @@ export async function resolveBiuVideo({
  * @returns {Promise<object[]>} one download target for server/ to run.
  */
 export async function resolveYtDlp({ recording, course, name, kind, ref, forceCapture = false }) {
-  let cap = forceCapture ? null : getCap(course, name, kind, 'video')?.cap;
+  let cap = forceCapture ? null : getCap(course, name, kind, 'video', ref)?.cap;
   const fromCache = Boolean(cap);
   if (!cap) {
     if (!recording.url) throw new Error('expand the playlist and download a specific entry');
@@ -444,7 +444,7 @@ export async function resolveDriveFile({
       `Google Drive file is a ${ext}, not a video: ${recording.pageUrl}. Open it in a browser and download manually.`,
     );
   }
-  let cap = forceCapture ? null : getCap(course, name, kind, media)?.cap;
+  let cap = forceCapture ? null : getCap(course, name, kind, media, ref)?.cap;
   const fromCache = Boolean(cap);
   if (!cap) {
     // yt-dlp resolves the /file/d/ page itself, so a video cap keeps the page URL; audio is a plain
@@ -563,7 +563,7 @@ export async function resolveDirectUrl({
 }) {
   const url = recording.pageUrl;
   const { media, filename, size, finalUrl } = await probeLink(url, forceCapture);
-  let cap = forceCapture ? null : getCap(course, name, kind, media)?.cap;
+  let cap = forceCapture ? null : getCap(course, name, kind, media, ref)?.cap;
   const fromCache = Boolean(cap);
   if (!cap) {
     // A file on the Moodle host, or one a redirect lands there, is Moodle traffic: auto streams it
@@ -612,7 +612,7 @@ export async function resolveRecording(
   const extractor = resolveExtractorForRecording(recording);
   if (!extractor) throw new Error(`no extractor for strategy ${recording.strategy}`);
 
-  const replayed = replayRecording({ recording, course, name, kind, only, forceCapture });
+  const replayed = replayRecording({ recording, course, name, kind, ref, only, forceCapture });
   if (replayed) return replayed;
   const tool = toolFor(recording.strategy);
 
@@ -648,14 +648,22 @@ export async function resolveRecording(
 
 // A zoom share's targets from the replay cache, or null when it must be captured. `only`: just the
 // one named target (a zoom split name keys the cache directly); else the whole share, every target cached.
-function replayRecording({ recording, course, name, kind, only = false, forceCapture = false }) {
+function replayRecording({
+  recording,
+  course,
+  name,
+  kind,
+  ref,
+  only = false,
+  forceCapture = false,
+}) {
   if (forceCapture) return null;
   const tool = toolFor(recording.strategy);
   if (only) {
-    const hit = getCap(course, name, kind, 'video');
+    const hit = getCap(course, name, kind, 'video', ref);
     return hit ? [toTarget({ name, cap: hit.cap, tool, fromCache: true })] : null;
   }
-  const cached = cachedTargets(course, name, kind);
+  const cached = cachedTargets(course, name, kind, ref);
   return cached
     ? cached.map((t) => toTarget({ name: t.name, cap: t.cap, tool, fromCache: true }))
     : null;

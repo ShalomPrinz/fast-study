@@ -608,3 +608,30 @@ def test_rename_assignment_case_only(client):
     r = client.patch("/courses/Algo/assignments/hw", json={"name": "HW"})
     assert (r.status_code, r.json()) == (200, {"name": "HW"})
     assert [a["name"] for a in _node(client)["assignments"]] == ["HW"]
+
+
+def test_a_lecture_rename_carries_the_assignment_selection(client, data_root):
+    _post(client, name="t")
+    for kind in ("lecture", "recitation"):
+        client.post(f"/courses/Algo/lectures?kind={kind}", json={"name": "L1"})
+    sel = [{"name": "L1", "kind": "recitation"}, {"name": "L1", "kind": "lecture"}]
+    client.put(f"{A}/lectures", json={"lectures": sel})
+    client.patch(f"{A}/files/ex1.pdf", json={"attach": False})
+
+    r = client.patch("/courses/Algo/lectures/L1", json={"name": "Graphs"})
+    assert r.status_code == 200
+
+    (node,) = _node(client)["assignments"]
+    # Order, the same-named recitation and the file switch are untouched.
+    assert node["lectures"] == [sel[0], {"name": "Graphs", "kind": "lecture"}]
+    assert node["files"][0]["attach"] is False
+
+
+def test_a_rename_onto_a_leftover_selected_name_lists_it_once(client, data_root):
+    _post(client, name="t")
+    client.post("/courses/Algo/lectures", json={"name": "L1"})
+    gone, kept = ({"name": n, "kind": "lecture"} for n in ("Graphs", "L1"))
+    client.put(f"{A}/lectures", json={"lectures": [gone, kept]})
+    client.patch("/courses/Algo/lectures/L1", json={"name": "Graphs"})
+    (node,) = _node(client)["assignments"]
+    assert node["lectures"] == [gone]

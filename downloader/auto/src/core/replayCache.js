@@ -15,7 +15,9 @@ export function cacheCap(course, lecture, kind, media, cap, ref) {
   entries.set(keyOf(course, lecture, kind, media), { cap, ref });
 }
 
-// Cached cap for one target, or null.
-export function getCap(course, lecture, kind, media) {
-  return entries.get(keyOf(course, lecture, kind, media)) ?? null;
+// Cached cap for one target, or null; a cap another row resolved under the same name is that row's
+// recording, never this one's.
+export function getCap(course, lecture, kind, media, ref) {
+  const entry = entries.get(keyOf(course, lecture, kind, media));
+  return entry && entry.ref === ref ? entry : null;
 }

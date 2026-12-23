@@ -2,7 +2,7 @@
 // mirror `database/tests/test_paths.py` so a drift between the two shows up here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { storedName } from '../src/validate.js';
+import { storedName, storedTargetName } from '../src/validate.js';
 
 test('drops windows-illegal characters', () => {
   assert.equal(storedName('שיעור 3: מבוא <א>'), 'שיעור 3 מבוא א');
@@ -38,4 +38,19 @@ test('answers null for anything that is not one path segment', () => {
   for (const name of ['a/b', 'a\\b', '..', '.', '', undefined, 42]) {
     assert.equal(storedName(name), null);
   }
+});
+
+test('a zoom split of a long name keeps its two parts apart', () => {
+  const base = 'א'.repeat(80);
+  const [one, two] = ['.1', '.2'].map((part) => storedTargetName(base + part));
+  assert.equal(one, `${'א'.repeat(78)}.1`);
+  assert.equal(two, `${'א'.repeat(78)}.2`);
+  assert.equal(storedName(one), one); // what the database will store
+  const dotted = `${'א'.repeat(77)}.1`; // a base with a part number of its own, still cut
+  assert.equal(storedTargetName(`${dotted}.1`), `${'א'.repeat(77)}..1`);
+});
+
+test('any other target name is stored as storedName spells it', () => {
+  for (const name of ['Lecture 8.1', 'Lecture 8', 'א'.repeat(200), 'a/b', undefined])
+    assert.equal(storedTargetName(name), storedName(name));
 });

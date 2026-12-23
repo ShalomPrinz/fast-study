@@ -32,7 +32,7 @@ while another one's last outcome is a failure; a stopped push clears only on Dis
 probes: there is no timer and no health request, the store learns only from requests the app
 already sends (`nextHealth` is the pure decision). The downloader's own streams and its `fetchJobs`/`fetchRuns`
 resyncs neither report nor answer. Where `services.restart` exists (packaged) the
-banner has a Restart button, which asks first when a pipeline run, overview generation, download job or
+banner has a Restart button, which asks first when a pipeline run, overview generation, download job (into a course or a computer folder) or
 section run is live (`useRunnerStatus`, `useAnyJobActive`, `useAnyRunActive`); without the bridge it only says to restart the app.
 Call sites add no connection handling
 of their own; they ignore the throw or check `isConnectionError`. `shared/utils/failure.ts`'s

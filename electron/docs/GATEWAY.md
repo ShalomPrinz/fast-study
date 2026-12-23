@@ -20,7 +20,7 @@ so the service call graph stays acyclic. It is off until a phone is paired.
 - `stop()` is synchronous and runs on `will-quit` and `process.on('exit')`, which the signal and
   uncaught-exception paths reach through `process.exit`.
 - Binds `0.0.0.0`. The first listen takes an ephemeral port and saves it; later listens reuse it. If
-  the saved port is busy, it takes a new one and saves that, and phones pair again.
+  the saved port is busy, or reserved by Windows (`EACCES`), it takes a new one and saves that, and phones pair again.
 
 ## Pairing and auth
 

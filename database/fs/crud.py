@@ -7,6 +7,7 @@ import sys
 import threading
 from pathlib import Path
 
+from . import assignments, merged
 from .figures import figure_files, wipe_figures
 from .material_meta import forget_meta
 from .paths import (
@@ -201,8 +202,11 @@ def rename_lecture(course: str, old: str, new: str, kind: str) -> str:
     """Rename a lecture or recitation directory in place and return the folder name actually created."""
 
     check_not_reserved(new)
+    source = lecture_dir(course, old, kind)
     target = lecture_dir(course, new, kind)
-    _rename_dir(lecture_dir(course, old, kind), target, old)
+    _rename_dir(source, target, old)
+    assignments.follow_lecture_rename(course, source.name, target.name, kind)
+    merged.follow_lecture_rename(course, source.name, target.name, kind)
     return target.name
 
 

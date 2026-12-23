@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -13,6 +14,8 @@ from .paths import (
     reject_if_locked,
     safe_name,
 )
+
+log = logging.getLogger("db")
 
 
 def merged_name(title: str, for_write: bool = False) -> str:
@@ -86,6 +89,29 @@ def merge_merged_meta(course: str, title: str, entry: dict) -> str:
     d.mkdir(parents=True, exist_ok=True)
     set_meta_entry(d / OVERVIEW_META, name, entry)
     return name
+
+
+def follow_lecture_rename(course: str, old: str, new: str, kind: str) -> None:
+    """Point every merge's parts at a renamed lecture; best-effort, since the rename already happened."""
+
+    meta_path = merged_dir(course) / OVERVIEW_META
+    for name, entry in read_meta_map(meta_path).items():
+        parts = entry.get("parts") if isinstance(entry, dict) else None
+        if not isinstance(parts, list):
+            continue
+        renamed = [
+            {**p, "name": new}
+            if isinstance(p, dict)
+            and (p.get("name"), p.get("kind", "lecture")) == (old, kind)
+            else p
+            for p in parts
+        ]
+        if renamed == parts:
+            continue
+        try:
+            set_meta_entry(meta_path, name, {**entry, "parts": renamed})
+        except OSError as e:
+            log.warning("%s: merged parts not updated: %s", name, e)
 
 
 def _utc(ts: float) -> datetime:

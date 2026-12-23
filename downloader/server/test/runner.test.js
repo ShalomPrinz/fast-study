@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { PassThrough } from 'node:stream';
 
 // A stand-in backend that counts `POST /timing` samples; set before the runner reads its config.
 const samples = [];
@@ -22,7 +23,7 @@ await new Promise((r) => backend.listen(0, '127.0.0.1', r));
 process.env.BACKEND_URL = `http://127.0.0.1:${backend.address().port}`;
 test.after(() => backend.close());
 
-const { runDownloadJob } = await import('../src/downloaders/runner.js');
+const { runDownloadJob, STREAM_RETRY } = await import('../src/downloaders/runner.js');
 const { cancelJob, createJob, listJobs } = await import('../src/jobs.js');
 
 const WRITE_THEN_HANG =
@@ -175,6 +176,32 @@ test('a job cancelled before its spawn never spawns', async () => {
   await until(() => job(id).status === 'cancelled');
   assert.equal(seen.built, false);
   assert.equal(job(id).startedAt, null);
+});
+
+test('a streamed tool that cannot start ends once and is never retried', async () => {
+  let builds = 0;
+  const downloader = {
+    tool: 'curl',
+    measure: 'file',
+    probeSize: async () => 7,
+    streams: () => true,
+    openStream: () => ({
+      input: new PassThrough(),
+      outcome: new Promise(() => {}),
+      abort: () => {},
+      finish: () => {},
+    }),
+    buildCommand: () => {
+      builds += 1;
+      return { command: path.join(import.meta.dirname, 'no-such-tool'), args: [] };
+    },
+  };
+  const id = start(downloader, 'unspawnable');
+  await until(() => job(id).status === 'error');
+  await new Promise((r) => setTimeout(r, STREAM_RETRY.delayMs + 300));
+  assert.equal(builds, 1);
+  assert.equal(job(id).status, 'error');
+  assert.equal(job(id).code, 'download_tool_spawn_failed');
 });
 
 // A child that exits 22 with a 403 on stderr; `fresh` is the re-resolve's replacement downloader.

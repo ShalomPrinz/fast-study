@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import threading
 import time
@@ -19,6 +20,7 @@ from .paths import (
     RECITATIONS_DIR,
     TEXT_DIR,
     AssignmentFileNotFound,
+    CodedError,
     CodedValueError,
     CourseNotFound,
     LectureNotFound,
@@ -30,6 +32,8 @@ from .paths import (
     reject_if_locked,
 )
 from .summary import restore_snapshot, write_snapshotted
+
+log = logging.getLogger("db")
 
 _KINDS = ("lecture", "recitation")
 
@@ -385,6 +389,27 @@ def set_lectures(course: str, name: str, lectures) -> None:
     _write_meta(
         d, _read_attach(d), [{"name": e["name"], "kind": e["kind"]} for e in lectures]
     )
+
+
+def follow_lecture_rename(course: str, old: str, new: str, kind: str) -> None:
+    """Point every assignment's course-material selection at a renamed lecture; best-effort, since the rename already happened."""
+
+    root = course_dir(course) / ASSIGNMENTS_DIR
+    before, after = {"name": old, "kind": kind}, {"name": new, "kind": kind}
+    try:
+        dirs = [d for d in root.iterdir() if d.is_dir()]
+    except OSError:  # no assignments folder
+        return
+    for d in dirs:
+        lectures = _read_lectures(d)
+        if before not in lectures:
+            continue
+        # A leftover entry already under the new name would otherwise be listed twice.
+        kept = [after if e == before else e for e in lectures if e != after]
+        try:
+            _write_meta(d, _read_attach(d), kept)
+        except (OSError, CodedError) as e:
+            log.warning("%s: lecture selection not updated: %s", d.name, e)
 
 
 def _mkdir_generated(g: Path, course: str, name: str) -> None:

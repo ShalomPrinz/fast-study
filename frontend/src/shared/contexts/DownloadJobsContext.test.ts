@@ -3,6 +3,7 @@ import type { DownloadJob, FolderJob, WireJob } from '@/services/downloadServer'
 import { splitJobs } from '@/services/downloadServer'
 import type { ExtensionJob } from './DownloadJobsContext'
 import {
+  anyJobLive,
   coursesWithActiveJobs,
   groupJobsByCourse,
   groupJobsByRef,
@@ -284,6 +285,18 @@ function folderJob(over: Partial<FolderJob> & Pick<FolderJob, 'id'>): FolderJob 
     ...over,
   }
 }
+
+describe('anyJobLive', () => {
+  it('counts a live folder download when no course has one', () => {
+    expect(anyJobLive([], [folderJob({ id: 'a' })])).toBe(true)
+    expect(anyJobLive([job({ id: 'b', status: 'queued' })], [])).toBe(true)
+  })
+
+  it('ignores finished jobs of both kinds', () => {
+    const done = [job({ id: 'a', status: 'done' })]
+    expect(anyJobLive(done, [folderJob({ id: 'b', status: 'error' })])).toBe(false)
+  })
+})
 
 describe('folder jobs', () => {
   const empty = { active: new Map(), vanished: new Map() }
