@@ -14,7 +14,8 @@ export const AI_SITES = [
 ] as const
 
 // `no_text`: the desktop is offline and the phone never saved this summary's text.
-export type HandOver = 'done' | 'no_text' | 'failed'
+// `no_app`: the app it goes straight to is gone, or nothing opens the site.
+export type HandOver = 'done' | 'no_text' | 'no_app' | 'failed'
 
 // A `"` in a name would close the attribute early, so it becomes `'`.
 const attr = (value: string) => value.replace(/"/g, "'")
@@ -33,29 +34,33 @@ async function settle(sent: Promise<void>): Promise<HandOver> {
     await sent
     return 'done'
   } catch (err) {
-    return err instanceof GatewayError && err.code === GATEWAY_OFFLINE ? 'no_text' : 'failed'
+    if (err instanceof GatewayError && err.code === GATEWAY_OFFLINE) return 'no_text'
+    return (err as { code?: unknown } | null)?.code === 'no_app' ? 'no_app' : 'failed'
   }
-}
-
-async function shareFile(bytes: Uint8Array, name: string, type: string) {
-  await Companion.shareFile({ data: base64(bytes), name, type })
 }
 
 export const sharePdf = (pdf: Blob, lecture: string) =>
   settle(
-    pdf
-      .arrayBuffer()
-      .then((buffer) =>
-        shareFile(new Uint8Array(buffer), lectureFileName(lecture, 'pdf'), 'application/pdf'),
-      ),
+    pdf.arrayBuffer().then((buffer) =>
+      Companion.shareFile({
+        data: base64(new Uint8Array(buffer)),
+        name: lectureFileName(lecture, 'pdf'),
+        type: 'application/pdf',
+      }),
+    ),
   )
 
-// A file, since Android caps the text an app can be sent directly; `.txt`, since AI apps take plain text
-// files while not all list Markdown.
-export const shareText = (text: Promise<string>, lecture: string) =>
+// The text as a file, since Android caps the text an app can be sent directly. It is a `.md` shared as plain
+// text, the type more apps accept. To `app`, or through the share sheet, which then reports its pick.
+export const shareText = (text: Promise<string>, lecture: string, app?: string) =>
   settle(
     text.then((value) =>
-      shareFile(new TextEncoder().encode(value), lectureFileName(lecture, 'txt'), 'text/plain'),
+      Companion.shareFile({
+        data: base64(new TextEncoder().encode(value)),
+        name: lectureFileName(lecture, 'md'),
+        type: 'text/plain',
+        ...(app ? { app } : { pick: true }),
+      }),
     ),
   )
 

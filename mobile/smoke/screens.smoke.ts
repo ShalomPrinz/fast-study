@@ -8,13 +8,13 @@ import {
   attach,
   focusedWindow,
   launch,
-  pressBack,
   quietSystemDialogs,
   recentLogcat,
   resetApp,
   screenshot,
   shareFile,
   shareText,
+  tapText,
   type Page,
 } from './device'
 import { startSmokeGateway, type SmokeGateway } from './fakeServer'
@@ -161,7 +161,7 @@ describe.sequential.each([
     await page.waitFor(count('.lecture:not(:disabled)'))
     await page.eval(click('.lecture:not(:disabled)'))
     await page.waitFor(count('.summary-open'), 30_000)
-    await page.eval(click('.button--primary.button--with-icon'))
+    await page.eval(click('.study-open'))
     await page.waitFor(`${count('.screen--study')} && ${count('.study__sites .button')} === 3`)
     await shot('4b-study')
     await page.eval(click('.screen--study .button--primary'))
@@ -171,11 +171,43 @@ describe.sequential.each([
     await new Promise((resolve) => setTimeout(resolve, 2_000))
     await screenshot(SHOTS, `${locale}-4c-share-sheet`)
     expect(await page.eval(count('.notice--danger'))).toBe(0)
-    await pressBack()
+    // Android reports the pick, and the page keeps it.
+    await tapText('Messages')
+    await focusedWindow(/messaging/)
+    await page.waitFor(`localStorage.getItem('studyChoice')?.includes('messaging')`)
+    await launch()
     await focusedWindow(new RegExp(APP_ID))
-    // Back leaves Study with AI for the summary, then the summary for the tabs.
+    // Back leaves Study with AI for the summary, whose one-tap button goes straight to that app.
     await page.eval('(history.back(), true)')
-    await page.waitFor(`${count('.summary-open')} && !${count('.screen--study')}`, 30_000)
+    await page.waitFor(count('.study-again:not(:disabled)'), 30_000)
+    await shot('4d-one-tap-other-app')
+    await page.eval(click('.study-again'))
+    await focusedWindow(/messaging/)
+    await launch()
+    await focusedWindow(new RegExp(APP_ID))
+    await page.eval('(history.back(), true)')
+    await page.waitFor(count('.tabs'))
+  })
+
+  it('names the last study choice on its one-tap button, and forgets an app that is gone', async () => {
+    const remember = async (choice: object) => {
+      await page.eval(
+        `(localStorage.setItem('studyChoice', ${JSON.stringify(JSON.stringify(choice))}), true)`,
+      )
+      await page.waitFor(count('.lecture:not(:disabled)'))
+      await page.eval(click('.lecture:not(:disabled)'))
+      await page.waitFor(count('.study-again:not(:disabled)'), 30_000)
+    }
+    await remember({ kind: 'site', name: 'ChatGPT' })
+    await shot('4e-one-tap-site')
+    await page.eval('(history.back(), true)')
+    await page.waitFor(count('.tabs'))
+    await remember({ kind: 'ai_app', app: 'com.anthropic.claude/.Gone', name: 'Claude' })
+    await shot('4f-one-tap-ai-app')
+    await page.eval(click('.study-again'))
+    await page.waitFor(`${count('.screen--study')} && !localStorage.getItem('studyChoice')`)
+    await page.eval('(history.back(), true)')
+    await page.waitFor(`${count('.study-open')} && !${count('.study-again')}`, 30_000)
     await page.eval('(history.back(), true)')
     await page.waitFor(count('.tabs'))
   })

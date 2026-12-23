@@ -92,6 +92,10 @@ export interface StreamEnd {
   code?: string
 }
 
+// What the user picked in the share sheet: its own Copy, or an app. `target` is the picked entry's own name
+// where it differs from the app's, such as Drive's copy to the clipboard.
+export type SharePicked = { copied: true } | { app: string; name: string; target: string | null }
+
 export interface CompanionPlugin {
   scanQr(): Promise<{ value: string }>
   secureGet(options: { key: string }): Promise<{ value?: string | null }>
@@ -136,8 +140,19 @@ export interface CompanionPlugin {
   // Writes the PDF (base64) to the cache and opens Android's chooser on it; rejects `no_app` when no
   // installed app opens a PDF.
   openPdf(options: { data: string; name: string }): Promise<void>
-  // Writes the file (base64) to the cache and opens Android's share sheet on it, as `type`.
-  shareFile(options: { data: string; name: string; type: string }): Promise<void>
+  // Shares the file (base64) as `type`: straight to `app`, a component (`no_app` once it is gone), else
+  // through Android's share sheet, whose pick comes as a `sharePicked` event when `pick` is set.
+  shareFile(options: {
+    data: string
+    name: string
+    type: string
+    app?: string
+    pick?: boolean
+  }): Promise<void>
+  addListener(
+    event: 'sharePicked',
+    listener: (picked: SharePicked) => void,
+  ): Promise<PluginListenerHandle>
   // Copies the text and, given an https `url`, opens it, in the browser or in the app that claims it.
   copyText(options: { text: string; url?: string }): Promise<void>
   addListener(event: 'uploadJob', listener: (job: UploadJob) => void): Promise<PluginListenerHandle>

@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { Connection } from '@/services/connection'
-import { AI_SITES, copyText, shareText, studyText, type HandOver } from '@/services/handOver'
+import { AI_SITES, copyText, shareText, type HandOver } from '@/services/handOver'
 import type { LibraryLecture } from '@/services/library'
-import { summaryText } from '@/services/summaryText'
+import { saveChoice, savePicks } from '@/services/studyChoice'
 import HandOverNotice from './HandOverNotice'
 import { ShareIcon } from './icons'
+import { useStudyText } from './useStudyText'
 
 interface Props {
   // Read at each hand-over, so the desktop coming or going leaves the screen as it is.
@@ -21,16 +22,20 @@ export default function StudyScreen({ connection, lecture, onBack }: Props) {
   const busy = outcome === 'busy'
   const wait = busy ? t`Preparing the summary…` : undefined
 
-  const text = async () => {
-    const prompt = t`Below is the summary of a lecture I want to study in depth. When I ask about the lecture, answer from the summary and expand where it helps.
+  const text = useStudyText(connection, lecture)
 
-If I haven't asked anything yet, reply with a single sentence — "What do you want to learn first?" — followed by a numbered list of 4–6 topics from the lecture to choose from.`
-    return studyText(prompt, lecture, await summaryText(connection.gateway(), lecture))
-  }
+  // The share sheet's pick becomes the summary page's one-tap button, as an opened site does below.
+  useEffect(savePicks, [])
 
   const run = async (handOver: Promise<HandOver>) => {
     setOutcome('busy')
-    setOutcome(await handOver)
+    const result = await handOver
+    setOutcome(result)
+    return result
+  }
+
+  const openSite = async (name: string, url: string) => {
+    if ((await run(copyText(text(), url))) === 'done') saveChoice({ kind: 'site', name })
   }
 
   return (
@@ -75,7 +80,7 @@ If I haven't asked anything yet, reply with a single sentence — "What do you w
             className="button"
             disabled={busy}
             title={wait}
-            onClick={() => void run(copyText(text(), url))}
+            onClick={() => void openSite(name, url)}
           >
             {name}
           </button>

@@ -177,6 +177,8 @@ function useOpenSummary(readable: boolean) {
       setOpen(lecture)
     },
     study() {
+      // A one-tap study can end after the summary closed.
+      if (!isOpen.current) return
       studyEntry.current?.set(true)
       setStudying(true)
     },

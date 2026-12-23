@@ -3,7 +3,7 @@ import { GATEWAY_OFFLINE, GatewayError } from './gateway'
 import { copyText, sharePdf, shareText, studyText } from './handOver'
 
 const native = vi.hoisted(() => ({
-  shared: [] as { data: string; name: string; type: string }[],
+  shared: [] as { data: string; name: string; type: string; app?: string; pick?: boolean }[],
   copied: [] as { text: string; url?: string }[],
   fail: false,
 }))
@@ -32,10 +32,10 @@ describe('studyText', () => {
 })
 
 describe('handing a summary over', () => {
-  it('shares the text as a UTF-8 plain text file named after the lecture', async () => {
+  it('shares the text as a UTF-8 Markdown file, sent as plain text, through the sheet', async () => {
     expect(await shareText(Promise.resolve('סיכום'), 'הרצאה 3')).toBe('done')
-    const [{ data, name, type }] = native.shared
-    expect([name, type]).toEqual(['הרצאה 3.txt', 'text/plain'])
+    const [{ data, ...rest }] = native.shared
+    expect(rest).toEqual({ name: 'הרצאה 3.md', type: 'text/plain', pick: true })
     expect(Buffer.from(data, 'base64').toString('utf8')).toBe('סיכום')
   })
 

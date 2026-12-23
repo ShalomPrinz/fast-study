@@ -39,12 +39,12 @@ msgstr "Android עצר את ההעלאה. שלח שוב מאוחר יותר."
 msgid "Audio"
 msgstr "שמע"
 
-#: src/screens/StudyScreen.tsx:40
-#: src/screens/SummaryScreen.tsx:83
+#: src/screens/StudyScreen.tsx:45
+#: src/screens/SummaryScreen.tsx:96
 msgid "Back"
 msgstr "חזרה"
 
-#: src/screens/StudyScreen.tsx:25
+#: src/screens/useStudyText.ts:11
 msgid "Below is the summary of a lecture I want to study in depth. When I ask about the lecture, answer from the summary and expand where it helps.\n"
 "\n"
 "If I haven't asked anything yet, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
@@ -74,13 +74,22 @@ msgstr "המחשב מחובר"
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
 
-#: src/screens/SummaryScreen.tsx:115
+#: src/screens/StudyAgain.tsx:11
+#: src/screens/SummaryScreen.tsx:148
 msgid "Copied"
 msgstr "הועתק"
 
-#: src/screens/SummaryScreen.tsx:117
+#: src/screens/SummaryScreen.tsx:150
 msgid "Copy"
 msgstr "העתקה"
+
+#: src/screens/StudyAgain.tsx:20
+msgid "Copy and open the {name} site"
+msgstr "העתקה ופתיחת האתר של {name}"
+
+#: src/screens/StudyAgain.tsx:11
+msgid "Copy for AI"
+msgstr "העתקה בשביל AI"
 
 #: src/screens/OpenNotice.tsx:12
 msgid "Couldn't open the PDF in another app"
@@ -206,7 +215,7 @@ msgstr "הקורסים נטענים…"
 msgid "Loading lectures…"
 msgstr "ההרצאות נטענות…"
 
-#: src/screens/SummaryScreen.tsx:75
+#: src/screens/SummaryScreen.tsx:88
 msgid "Loading the summary…"
 msgstr "הסיכום נטען…"
 
@@ -217,6 +226,10 @@ msgstr "חומר"
 #: src/screens/stepLabels.ts:13
 msgid "Merging PDFs"
 msgstr "ממזג קובצי PDF"
+
+#: src/screens/SummaryScreen.tsx:125
+msgid "More ways to study with AI"
+msgstr "עוד דרכים ללמוד עם AI"
 
 #: src/screens/ShareScreen.tsx:271
 msgid "Name"
@@ -230,7 +243,7 @@ msgstr "צריך לתת שם להרצאה"
 msgid "No app on this phone opens PDFs"
 msgstr "אין בטלפון אפליקציה שפותחת PDF"
 
-#: src/screens/StudyScreen.tsx:68
+#: src/screens/StudyScreen.tsx:73
 msgid "No app? Use the website:"
 msgstr "אין לך אפליקציה? אפשר גם באתר:"
 
@@ -247,7 +260,7 @@ msgid "No lectures yet"
 msgstr "עדיין אין הרצאות"
 
 #: src/screens/CourseList.tsx:47
-#: src/screens/SummaryScreen.tsx:164
+#: src/screens/SummaryScreen.tsx:197
 msgid "No PDF yet"
 msgstr "עדיין אין PDF"
 
@@ -271,7 +284,7 @@ msgstr "לא נשלח: סרטון או קובץ שמע אחד להרצאה"
 msgid "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
 msgstr "במחשב, פתח את FastStudy ← הגדרות ← טלפונים ← חיבור טלפון, ואז סרוק את הקוד."
 
-#: src/screens/SummaryScreen.tsx:142
+#: src/screens/SummaryScreen.tsx:175
 msgid "Open"
 msgstr "פתיחה"
 
@@ -285,11 +298,11 @@ msgid "Open FastStudy on your computer"
 msgstr "פתח את FastStudy במחשב"
 
 #: src/screens/CourseList.tsx:55
-#: src/screens/SummaryScreen.tsx:138
+#: src/screens/SummaryScreen.tsx:171
 msgid "Open in another app"
 msgstr "פתיחה באפליקציה אחרת"
 
-#: src/screens/SummaryScreen.tsx:150
+#: src/screens/SummaryScreen.tsx:183
 msgid "Open the PDF in Drive"
 msgstr "פתיחת ה-PDF ב-Drive"
 
@@ -317,7 +330,7 @@ msgstr "מתחברים…"
 msgid "Pick a course"
 msgstr "צריך לבחור קורס"
 
-#: src/screens/StudyScreen.tsx:61
+#: src/screens/StudyScreen.tsx:66
 msgid "Pick your AI app from the list. The summary arrives as an attached file; add your question and send."
 msgstr "בחר ברשימה את אפליקציית ה-AI שלך. הסיכום יגיע אליה כקובץ מצורף: הוסף שאלה ושלח."
 
@@ -325,8 +338,8 @@ msgstr "בחר ברשימה את אפליקציית ה-AI שלך. הסיכום �
 msgid "Preparing audio"
 msgstr "מכין שמע"
 
-#: src/screens/StudyScreen.tsx:22
-#: src/screens/SummaryScreen.tsx:36
+#: src/screens/StudyScreen.tsx:23
+#: src/screens/SummaryScreen.tsx:39
 msgid "Preparing the summary…"
 msgstr "מכינים את הסיכום…"
 
@@ -368,11 +381,15 @@ msgstr "סריקת קוד חיבור"
 msgid "Send files to the computer"
 msgstr "שליחת קבצים למחשב"
 
-#: src/screens/SummaryScreen.tsx:131
+#: src/screens/StudyAgain.tsx:35
+msgid "Send the file to {name}"
+msgstr "שליחת הקובץ אל {name}"
+
+#: src/screens/SummaryScreen.tsx:164
 msgid "Share"
 msgstr "שיתוף"
 
-#: src/screens/StudyScreen.tsx:58
+#: src/screens/StudyScreen.tsx:63
 msgid "Share to an AI app"
 msgstr "שיתוף לאפליקציית AI"
 
@@ -393,8 +410,12 @@ msgstr "מצב"
 msgid "Status unavailable right now"
 msgstr "מצב העיבוד לא זמין כרגע"
 
-#: src/screens/StudyScreen.tsx:44
-#: src/screens/SummaryScreen.tsx:98
+#: src/screens/StudyAgain.tsx:28
+msgid "Study with {name}"
+msgstr "ללמוד עם {name}"
+
+#: src/screens/StudyScreen.tsx:49
+#: src/screens/SummaryScreen.tsx:129
 msgid "Study with AI"
 msgstr "ללמוד עם AI"
 
@@ -402,7 +423,7 @@ msgstr "ללמוד עם AI"
 msgid "Summarizing"
 msgstr "מסכם"
 
-#: src/screens/SummaryScreen.tsx:170
+#: src/screens/SummaryScreen.tsx:203
 msgid "Summary unavailable right now"
 msgstr "הסיכום לא זמין כרגע"
 
@@ -490,7 +511,7 @@ msgstr "זה כבר קיים. הקבצים יתווספו אליו."
 msgid "This pairing code expired or was already used. Open a new pairing code on the computer."
 msgstr "תוקף קוד החיבור הזה פג, או שכבר השתמשו בו. פתח קוד חיבור חדש במחשב."
 
-#: src/screens/SummaryScreen.tsx:179
+#: src/screens/SummaryScreen.tsx:212
 msgid "This phone can't show the summary here. Open it in another app."
 msgstr "אי אפשר להציג את הסיכום בטלפון הזה. פתח אותו באפליקציה אחרת."
 
@@ -506,7 +527,7 @@ msgstr "מתמלל"
 #: src/screens/LocalNetworkScreen.tsx:17
 #: src/screens/OfflineScreen.tsx:18
 #: src/screens/ShareScreen.tsx:222
-#: src/screens/SummaryScreen.tsx:173
+#: src/screens/SummaryScreen.tsx:206
 msgid "Try again"
 msgstr "לנסות שוב"
 
@@ -572,7 +593,7 @@ msgstr "סרטון"
 msgid "Waiting to download"
 msgstr "ממתין להורדה"
 
-#: src/screens/StudyScreen.tsx:85
+#: src/screens/StudyScreen.tsx:90
 msgid "We copy the summary and open the chat. Paste it there and send."
 msgstr "אנחנו מעתיקים את הסיכום ופותחים את הצ'אט. הדבק אותו שם ושלח."
 

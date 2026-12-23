@@ -58,11 +58,16 @@
         </provider>
     </application>
 
-    <!-- Apps that view a PDF, which Android 11+ hides from openPdf's check otherwise. -->
+    <!-- Apps that view a PDF, and those a text file can be shared to: Android 11+ hides them from openPdf's
+         check and from the name of the app picked in the share sheet otherwise. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="application/pdf" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="text/plain" />
         </intent>
     </queries>
 

@@ -39,12 +39,12 @@ msgstr "Android stopped the upload. Send it again later."
 msgid "Audio"
 msgstr "Audio"
 
-#: src/screens/StudyScreen.tsx:40
-#: src/screens/SummaryScreen.tsx:83
+#: src/screens/StudyScreen.tsx:45
+#: src/screens/SummaryScreen.tsx:96
 msgid "Back"
 msgstr "Back"
 
-#: src/screens/StudyScreen.tsx:25
+#: src/screens/useStudyText.ts:11
 msgid "Below is the summary of a lecture I want to study in depth. When I ask about the lecture, answer from the summary and expand where it helps.\n"
 "\n"
 "If I haven't asked anything yet, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
@@ -74,13 +74,22 @@ msgstr "Computer online"
 msgid "Connecting to your computer…"
 msgstr "Connecting to your computer…"
 
-#: src/screens/SummaryScreen.tsx:115
+#: src/screens/StudyAgain.tsx:11
+#: src/screens/SummaryScreen.tsx:148
 msgid "Copied"
 msgstr "Copied"
 
-#: src/screens/SummaryScreen.tsx:117
+#: src/screens/SummaryScreen.tsx:150
 msgid "Copy"
 msgstr "Copy"
+
+#: src/screens/StudyAgain.tsx:20
+msgid "Copy and open the {name} site"
+msgstr "Copy and open the {name} site"
+
+#: src/screens/StudyAgain.tsx:11
+msgid "Copy for AI"
+msgstr "Copy for AI"
 
 #: src/screens/OpenNotice.tsx:12
 msgid "Couldn't open the PDF in another app"
@@ -206,7 +215,7 @@ msgstr "Loading courses…"
 msgid "Loading lectures…"
 msgstr "Loading lectures…"
 
-#: src/screens/SummaryScreen.tsx:75
+#: src/screens/SummaryScreen.tsx:88
 msgid "Loading the summary…"
 msgstr "Loading the summary…"
 
@@ -217,6 +226,10 @@ msgstr "Material"
 #: src/screens/stepLabels.ts:13
 msgid "Merging PDFs"
 msgstr "Merging PDFs"
+
+#: src/screens/SummaryScreen.tsx:125
+msgid "More ways to study with AI"
+msgstr "More ways to study with AI"
 
 #: src/screens/ShareScreen.tsx:271
 msgid "Name"
@@ -230,7 +243,7 @@ msgstr "Name the lecture"
 msgid "No app on this phone opens PDFs"
 msgstr "No app on this phone opens PDFs"
 
-#: src/screens/StudyScreen.tsx:68
+#: src/screens/StudyScreen.tsx:73
 msgid "No app? Use the website:"
 msgstr "No app? Use the website:"
 
@@ -247,7 +260,7 @@ msgid "No lectures yet"
 msgstr "No lectures yet"
 
 #: src/screens/CourseList.tsx:47
-#: src/screens/SummaryScreen.tsx:164
+#: src/screens/SummaryScreen.tsx:197
 msgid "No PDF yet"
 msgstr "No PDF yet"
 
@@ -271,7 +284,7 @@ msgstr "Not sent: one video or audio file per lecture"
 msgid "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
 msgstr "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
 
-#: src/screens/SummaryScreen.tsx:142
+#: src/screens/SummaryScreen.tsx:175
 msgid "Open"
 msgstr "Open"
 
@@ -285,11 +298,11 @@ msgid "Open FastStudy on your computer"
 msgstr "Open FastStudy on your computer"
 
 #: src/screens/CourseList.tsx:55
-#: src/screens/SummaryScreen.tsx:138
+#: src/screens/SummaryScreen.tsx:171
 msgid "Open in another app"
 msgstr "Open in another app"
 
-#: src/screens/SummaryScreen.tsx:150
+#: src/screens/SummaryScreen.tsx:183
 msgid "Open the PDF in Drive"
 msgstr "Open the PDF in Drive"
 
@@ -317,7 +330,7 @@ msgstr "Pairing…"
 msgid "Pick a course"
 msgstr "Pick a course"
 
-#: src/screens/StudyScreen.tsx:61
+#: src/screens/StudyScreen.tsx:66
 msgid "Pick your AI app from the list. The summary arrives as an attached file; add your question and send."
 msgstr "Pick your AI app from the list. The summary arrives as an attached file; add your question and send."
 
@@ -325,8 +338,8 @@ msgstr "Pick your AI app from the list. The summary arrives as an attached file;
 msgid "Preparing audio"
 msgstr "Preparing audio"
 
-#: src/screens/StudyScreen.tsx:22
-#: src/screens/SummaryScreen.tsx:36
+#: src/screens/StudyScreen.tsx:23
+#: src/screens/SummaryScreen.tsx:39
 msgid "Preparing the summary…"
 msgstr "Preparing the summary…"
 
@@ -368,11 +381,15 @@ msgstr "Scan pairing code"
 msgid "Send files to the computer"
 msgstr "Send files to the computer"
 
-#: src/screens/SummaryScreen.tsx:131
+#: src/screens/StudyAgain.tsx:35
+msgid "Send the file to {name}"
+msgstr "Send the file to {name}"
+
+#: src/screens/SummaryScreen.tsx:164
 msgid "Share"
 msgstr "Share"
 
-#: src/screens/StudyScreen.tsx:58
+#: src/screens/StudyScreen.tsx:63
 msgid "Share to an AI app"
 msgstr "Share to an AI app"
 
@@ -393,8 +410,12 @@ msgstr "Status"
 msgid "Status unavailable right now"
 msgstr "Status unavailable right now"
 
-#: src/screens/StudyScreen.tsx:44
-#: src/screens/SummaryScreen.tsx:98
+#: src/screens/StudyAgain.tsx:28
+msgid "Study with {name}"
+msgstr "Study with {name}"
+
+#: src/screens/StudyScreen.tsx:49
+#: src/screens/SummaryScreen.tsx:129
 msgid "Study with AI"
 msgstr "Study with AI"
 
@@ -402,7 +423,7 @@ msgstr "Study with AI"
 msgid "Summarizing"
 msgstr "Summarizing"
 
-#: src/screens/SummaryScreen.tsx:170
+#: src/screens/SummaryScreen.tsx:203
 msgid "Summary unavailable right now"
 msgstr "Summary unavailable right now"
 
@@ -490,7 +511,7 @@ msgstr "This one already exists. The files are added to it."
 msgid "This pairing code expired or was already used. Open a new pairing code on the computer."
 msgstr "This pairing code expired or was already used. Open a new pairing code on the computer."
 
-#: src/screens/SummaryScreen.tsx:179
+#: src/screens/SummaryScreen.tsx:212
 msgid "This phone can't show the summary here. Open it in another app."
 msgstr "This phone can't show the summary here. Open it in another app."
 
@@ -506,7 +527,7 @@ msgstr "Transcribing"
 #: src/screens/LocalNetworkScreen.tsx:17
 #: src/screens/OfflineScreen.tsx:18
 #: src/screens/ShareScreen.tsx:222
-#: src/screens/SummaryScreen.tsx:173
+#: src/screens/SummaryScreen.tsx:206
 msgid "Try again"
 msgstr "Try again"
 
@@ -572,7 +593,7 @@ msgstr "Video"
 msgid "Waiting to download"
 msgstr "Waiting to download"
 
-#: src/screens/StudyScreen.tsx:85
+#: src/screens/StudyScreen.tsx:90
 msgid "We copy the summary and open the chat. Paste it there and send."
 msgstr "We copy the summary and open the chat. Paste it there and send."
 

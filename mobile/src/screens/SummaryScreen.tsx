@@ -5,12 +5,15 @@ import { copyText, sharePdf, type HandOver } from '@/services/handOver'
 import type { LibraryLecture } from '@/services/library'
 import { openPdfElsewhere, type OpenOutcome } from '@/services/openPdf'
 import { summaryPdf } from '@/services/pdfCache'
+import { repeatChoice, savedChoice, type StudyChoice } from '@/services/studyChoice'
 import { summaryText } from '@/services/summaryText'
 import HandOverNotice from './HandOverNotice'
 import { CopyIcon, DriveIcon, ShareIcon, SparkleIcon } from './icons'
 import OpenIcon from './OpenIcon'
 import OpenNotice from './OpenNotice'
+import StudyAgain from './StudyAgain'
 import { summaryFailure, summaryUnreadable, type Summary } from './summaryLoad'
+import { useStudyText } from './useStudyText'
 
 // pdf.js loads with the first summary opened, not at app start.
 const PdfView = lazy(() => import('./PdfView'))
@@ -29,16 +32,26 @@ export default function SummaryScreen({ connection, lecture, onBack, onStudy }: 
   const [opening, setOpening] = useState<OpenOutcome | 'busy' | null>(null)
 
   const [handed, setHanded] = useState<{
-    action: 'copy' | 'share'
+    action: 'copy' | 'share' | 'study'
     outcome: HandOver | 'busy'
   } | null>(null)
   const busy = opening === 'busy' || handed?.outcome === 'busy'
   const wait = busy ? t`Preparing the summary…` : undefined
 
-  const hand = async (action: 'copy' | 'share', outcome: Promise<HandOver>) => {
+  const hand = async (action: 'copy' | 'share' | 'study', handOver: Promise<HandOver>) => {
     setOpening(null)
     setHanded({ action, outcome: 'busy' })
-    setHanded({ action, outcome: await outcome })
+    const outcome = await handOver
+    setHanded({ action, outcome })
+    return outcome
+  }
+
+  // Picked again on the Study with AI screen, which this page comes back from by mounting anew.
+  const [choice] = useState(savedChoice)
+  const studyText = useStudyText(connection, lecture)
+  const studyAgain = async (chosen: StudyChoice) => {
+    const outcome = await hand('study', repeatChoice(chosen, studyText(), lecture.name))
+    if (outcome === 'no_app') onStudy()
   }
 
   const openElsewhere = async (blob: Blob) => {
@@ -88,14 +101,34 @@ export default function SummaryScreen({ connection, lecture, onBack, onStudy }: 
         </div>
       </div>
 
+      {typeof summary === 'object' && lecture.hasSummary && choice && (
+        <button
+          type="button"
+          className="button button--primary button--with-icon study-again"
+          disabled={busy}
+          title={wait}
+          onClick={() => void studyAgain(choice)}
+        >
+          <StudyAgain
+            choice={choice}
+            done={handed?.action === 'study' && handed.outcome === 'done'}
+          />
+        </button>
+      )}
       {typeof summary === 'object' && lecture.hasSummary && (
         <button
           type="button"
-          className="button button--primary button--with-icon"
+          className={`button button--with-icon study-open ${choice ? '' : 'button--primary'}`}
           onClick={onStudy}
         >
-          <SparkleIcon />
-          <Trans>Study with AI</Trans>
+          {choice ? (
+            <Trans>More ways to study with AI</Trans>
+          ) : (
+            <>
+              <SparkleIcon />
+              <Trans>Study with AI</Trans>
+            </>
+          )}
         </button>
       )}
       {(typeof summary === 'object' || lecture.driveUrl) && (
