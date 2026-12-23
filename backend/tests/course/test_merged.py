@@ -479,7 +479,7 @@ class TestStatusAndPrune:
     def test_prune_drops_the_errors_of_a_course_gone_from_the_tree(self, db):
         merged.engine.errors["C||T||merged"] = {"code": "x"}
         merged.engine.errors["Gone||T||merged"] = {"code": "x"}
-        assert not runner._errors  # the early return must not skip merged errors
+        assert not runner.engine.errors  # the early return must not skip merged errors
         with patch.object(runner.db_client, "get_tree", return_value=[{"name": "C"}]):
             asyncio.run(runner.prune_stale_errors())
         assert list(merged.engine.errors) == ["C||T||merged"]

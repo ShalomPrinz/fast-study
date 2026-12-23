@@ -8,6 +8,7 @@ import pytest
 from pipeline import runner
 from pipeline import summary_figures as sf
 from services.errors import CodedError
+from services.job_engine import error_record
 
 C, L, K = "C1", "L1", "lecture"
 SKEY = runner._skey(C, L, K)
@@ -23,8 +24,13 @@ def _clean(monkeypatch):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(db, "notify", lambda *_t: None)
     yield
-    runner.cancel_all_retries()
-    for state in (runner._errors, runner._attempts, runner._in_flight, runner._retries):
+    runner.engine.cancel_all_retries()
+    for state in (
+        runner.engine.errors,
+        runner.engine.attempts,
+        runner.engine.live,
+        runner.engine.retries,
+    ):
         state.clear()
 
 
@@ -252,7 +258,7 @@ class TestChain:
         calls = self._go(
             plan, {"summary.pdf", "drive_url.txt"}, monkeypatch=monkeypatch
         )
-        assert calls == ["figures", "pdf", "drive"] and SKEY not in runner._in_flight
+        assert calls == ["figures", "pdf", "drive"] and SKEY not in runner.engine.live
 
     def test_no_pdf_means_no_render_and_no_drive_without_url(self, monkeypatch):
         plan = {"figures": self.changed, "pdf": self.ok, "drive": self.ok}
@@ -274,7 +280,9 @@ class TestChain:
         calls = self._go(
             plan, {"summary.pdf", "drive_url.txt"}, monkeypatch=monkeypatch
         )
-        assert calls == ["figures", "pdf"] and runner._errors[SKEY]["step"] == "pdf"
+        assert (
+            calls == ["figures", "pdf"] and runner.engine.errors[SKEY]["step"] == "pdf"
+        )
 
     def test_figures_is_in_no_step_list(self):
         assert (
@@ -292,13 +300,13 @@ class TestAutoRetry:
             r = {"status": "done", "figures_failed": FAILED}
             with _step_results({"summarize": r}, []):
                 await runner.run_step(C, L, K, "summarize")
-            rec = runner._errors[SKEY]
+            rec = runner.engine.errors[SKEY]
             assert rec["step"] == "figures" and rec["code"] == "gemini_overloaded"
             assert (
                 rec["retry"]["attempt"] == 1
-                and runner._retries[SKEY]["step"] == "figures"
+                and runner.engine.retries[SKEY]["step"] == "figures"
             )
-            assert runner._retries[SKEY]["origin"] == "step"
+            assert runner.engine.retries[SKEY]["origin"] == "step"
 
         asyncio.run(go())
 
@@ -322,7 +330,7 @@ class TestAutoRetry:
             )
 
             async def fake_fetch(*_a):
-                seen.append(SKEY in runner._errors)
+                seen.append(SKEY in runner.engine.errors)
                 return next(fetched)
 
             plan = {
@@ -336,8 +344,8 @@ class TestAutoRetry:
                 await runner.run_pipeline_for(C, L, K)
             assert seen == [False, False, False]
             assert (
-                runner._errors[SKEY]["step"] == "figures"
-                and "retry" in runner._errors[SKEY]
+                runner.engine.errors[SKEY]["step"] == "figures"
+                and "retry" in runner.engine.errors[SKEY]
             )
 
         asyncio.run(go())
@@ -353,7 +361,10 @@ class TestAutoRetry:
                 {"summarize": {"status": "done", "figures_failed": bad}}, []
             ):
                 await runner.run_step(C, L, K, "summarize")
-            assert runner._retries == {} and "retry" not in runner._errors[SKEY]
+            assert (
+                runner.engine.retries == {}
+                and "retry" not in runner.engine.errors[SKEY]
+            )
 
         asyncio.run(go())
 
@@ -367,12 +378,12 @@ class TestAutoRetry:
             }
             with _step_results({"figures": err}, []):
                 await runner.run_step(C, L, K, "figures")
-            assert runner._errors[SKEY]["retry"]["attempt"] == 1
+            assert runner.engine.errors[SKEY]["retry"]["attempt"] == 1
 
         asyncio.run(go())
 
     def test_a_figures_error_does_not_make_the_lecture_pending(self):
-        runner._errors[SKEY] = runner._error_record(
+        runner.engine.errors[SKEY] = error_record(
             "figures", "x", code="gemini_overloaded"
         )
         files = _files(

@@ -178,7 +178,7 @@ def test_pipeline_step_failure_reports_a_log_event(reload_main, monkeypatch):
             await runner._run_step_unlocked("קורס", "הרצאה", "lecture", "transcribe")
 
     asyncio.run(go())
-    runner._errors.pop(runner._skey("קורס", "הרצאה", "lecture"), None)
+    runner.engine.errors.pop(runner._skey("קורס", "הרצאה", "lecture"), None)
 
     events = reload_main.transport.events()
     assert len(events) == 1
@@ -205,7 +205,7 @@ def test_pipeline_step_failures_group_by_step_and_code(reload_main, monkeypatch)
             patch.object(runner.db_client, "notify"),
         ):
             await runner._run_step_unlocked("c", "l", "lecture", step)
-        runner._errors.pop(runner._skey("c", "l", "lecture"), None)
+        runner.engine.errors.pop(runner._skey("c", "l", "lecture"), None)
 
     for step, code in [
         ("pdf", "pdf_missing_font"),
@@ -252,7 +252,7 @@ def test_drive_not_connected_is_not_reported(
             await runner._run_step_unlocked("c", "l", "lecture", "drive")
 
     asyncio.run(go())
-    error = runner._errors.pop(runner._skey("c", "l", "lecture"))
+    error = runner.engine.errors.pop(runner._skey("c", "l", "lecture"))
     assert error["step"] == "drive"
     assert (error["code"] == "drive_not_connected") is not reported
     assert len(reload_main.transport.events()) == int(reported)

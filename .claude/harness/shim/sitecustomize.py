@@ -311,8 +311,6 @@ if _HARNESS:
     def _patch_pipeline_runner(module):
         """Each step runs in its own worker thread, so the thread names the lecture its calls are for."""
 
-        _patch_retry_timers(module)
-
         def path_of(course, lecture, kind):
             return (
                 f"{course}/Recitations/{lecture}"

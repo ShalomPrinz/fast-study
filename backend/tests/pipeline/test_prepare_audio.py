@@ -38,8 +38,8 @@ def _with_source(files: dict) -> dict:
 def clean_queue():
     yield
     runner._queue.clear()
-    runner._locks.clear()
-    runner._in_flight.clear()
+    runner.engine.locks.clear()
+    runner.engine.live.clear()
     runner._runner_status["running"] = False
 
 

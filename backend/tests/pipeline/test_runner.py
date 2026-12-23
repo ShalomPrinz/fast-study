@@ -9,6 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from pipeline import runner
+from services.job_engine import error_record
 
 
 def _files(**existing) -> dict:
@@ -845,7 +846,9 @@ def test_run_step_logs_error(caplog):
         asyncio.run(go())
 
     skey = runner._skey("C1", "L1", "lecture")
-    stored = runner._errors.pop(skey, None)  # capture + clean up module-global state
+    stored = runner.engine.errors.pop(
+        skey, None
+    )  # capture + clean up module-global state
     assert stored == {
         "step": "transcribe",
         "message": "boom",
@@ -887,7 +890,7 @@ def test_run_step_keeps_provider_conditions_below_error(caplog, code, level):
 
     with caplog.at_level("WARNING", logger="runner"):
         asyncio.run(go())
-    runner._errors.pop(runner._skey("C1", "L1", "lecture"), None)
+    runner.engine.errors.pop(runner._skey("C1", "L1", "lecture"), None)
 
     [record] = [r for r in caplog.records if "step summarize failed" in r.getMessage()]
     assert record.levelname == level
@@ -925,7 +928,7 @@ def test_run_step_empty_file_warns_only_for_the_gemini_write(caplog, step, file,
 
     with caplog.at_level("WARNING", logger="runner"):
         asyncio.run(go())
-    runner._errors.pop(runner._skey("C1", "L1", "lecture"), None)
+    runner.engine.errors.pop(runner._skey("C1", "L1", "lecture"), None)
 
     [record] = [r for r in caplog.records if f"step {step} failed" in r.getMessage()]
     assert record.levelname == level
@@ -967,7 +970,7 @@ def test_a_lecture_deleted_mid_step_stops_its_run_with_lecture_not_found():
     ):
         asyncio.run(runner.run_pipeline_for("C1", "L1", "lecture"))
 
-    stored = runner._errors.pop(runner._skey("C1", "L1", "lecture"))
+    stored = runner.engine.errors.pop(runner._skey("C1", "L1", "lecture"))
     assert (stored["step"], stored["code"], stored["params"]) == (
         "pdf",
         "lecture_not_found",
@@ -995,7 +998,7 @@ def _run_pipeline_observed(results, *, honor_block=False):
     seen: list[str | None] = []
 
     async def fake_fetch(course, lecture, kind):
-        entry = runner._in_flight.get(_SKEY)
+        entry = runner.engine.live.get(_SKEY)
         seen.append(entry and entry["step"])
         return _STATES[len(seen) - 1]
 
@@ -1017,7 +1020,7 @@ def _run_pipeline_observed(results, *, honor_block=False):
         except RuntimeError:
             pass
         # The last call clears the entry: nothing notifies with it still present after.
-        assert _SKEY not in runner._in_flight
+        assert _SKEY not in runner.engine.live
     return seen, notify.call_count
 
 
@@ -1035,9 +1038,9 @@ def test_a_failed_step_clears_in_flight_and_keeps_its_error():
             [{"status": "done"}, {"status": "error", "message": "boom"}]
         )
         assert seen == [None, "audio"]
-        assert runner._errors[_SKEY]["message"] == "boom"
+        assert runner.engine.errors[_SKEY]["message"] == "boom"
     finally:
-        runner._errors.pop(_SKEY, None)
+        runner.engine.errors.pop(_SKEY, None)
 
 
 def test_an_exception_mid_step_still_clears_in_flight():
@@ -1052,10 +1055,10 @@ def test_an_early_stop_on_the_quota_block_clears_in_flight():
             [{"status": "done"}, {"status": "done"}], honor_block=True
         )
         assert seen == [None, "audio", "transcribe"]
-        assert runner._errors[_SKEY]["code"] == "gemini_quota_blocked"
+        assert runner.engine.errors[_SKEY]["code"] == "gemini_quota_blocked"
     finally:
         runner._summarize_block = None
-        runner._errors.pop(_SKEY, None)
+        runner.engine.errors.pop(_SKEY, None)
 
 
 def test_a_pipeline_with_nothing_to_do_does_not_notify():
@@ -1070,7 +1073,7 @@ def test_a_pipeline_with_nothing_to_do_does_not_notify():
 
 def test_a_lone_step_clears_in_flight_when_it_ends():
     async def fake_call(course, lecture, kind, step, **_opts):
-        assert runner._in_flight[_SKEY]["step"] == "audio"
+        assert runner.engine.live[_SKEY]["step"] == "audio"
         return {"status": "done"}
 
     with (
@@ -1078,7 +1081,7 @@ def test_a_lone_step_clears_in_flight_when_it_ends():
         patch.object(runner.db_client, "notify") as notify,
     ):
         asyncio.run(runner.run_step("C1", "L1", "lecture", "audio"))
-    assert _SKEY not in runner._in_flight
+    assert _SKEY not in runner.engine.live
     assert notify.call_count == 2  # start, then the clear
 
 
@@ -1108,7 +1111,7 @@ def _run_all_observed(plans: dict, *, fetch_error: str | None = None):
         return result
 
     def record(*_topics):
-        snapshots.append(sorted(e["lecture"] for e in runner._in_flight.values()))
+        snapshots.append(sorted(e["lecture"] for e in runner.engine.live.values()))
 
     async def go():
         runner._queue[:] = [_entry(lecture) for lecture in plans]
@@ -1120,7 +1123,7 @@ def _run_all_observed(plans: dict, *, fetch_error: str | None = None):
             await runner.run_all()
 
     asyncio.run(go())
-    assert runner._in_flight == {} and runner._handover is None
+    assert runner.engine.live == {} and runner._handover is None
     return snapshots
 
 
@@ -1131,7 +1134,7 @@ class TestRunAllHandover:
     @pytest.fixture(autouse=True)
     def _clean(self, clean_queue):
         yield
-        runner._errors.clear()
+        runner.engine.errors.clear()
         runner._handover = None
 
     def test_in_flight_is_never_empty_between_lectures(self):
@@ -1151,7 +1154,10 @@ class TestRunAllHandover:
         done, err = {"status": "done"}, {"status": "error", "message": "boom"}
         snaps = _run_all_observed({"L1": [done], "L2": [err], "L3": [done]})
         assert snaps == [["L1"], ["L2"], [], ["L3"], []]
-        assert runner._errors[runner._skey("C1", "L2", "lecture")]["message"] == "boom"
+        assert (
+            runner.engine.errors[runner._skey("C1", "L2", "lecture")]["message"]
+            == "boom"
+        )
 
     def test_an_exception_clears_the_held_lecture(self):
         done = {"status": "done"}
@@ -1312,8 +1318,8 @@ def test_groq_limit_blocks_transcribe_for_later_lectures():
     try:
         asyncio.run(go())
         assert steps_run == [("L1", "transcribe")]
-        first = runner._errors[runner._skey("C1", "L1", "lecture")]
-        second = runner._errors[runner._skey("C1", "L2", "lecture")]
+        first = runner.engine.errors[runner._skey("C1", "L1", "lecture")]
+        second = runner.engine.errors[runner._skey("C1", "L2", "lecture")]
         assert (first["code"], first["blocked"], first["provider"]) == (
             "groq_rate_limited",
             False,
@@ -1326,9 +1332,9 @@ def test_groq_limit_blocks_transcribe_for_later_lectures():
         )
         assert second["params"] == GROQ_PARAMS and second["step"] == "transcribe"
         assert runner._transcribe_block is None  # cleared by run_all's finally
-        assert not runner._locks[runner._lkey("C1", "L1", "lecture")].locked()
+        assert not runner.engine.locks[runner._lkey("C1", "L1", "lecture")].locked()
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
         runner._queue.clear()
         runner._transcribe_block = None
 
@@ -1357,30 +1363,30 @@ def test_groq_blocked_error_carries_stated_retry_after():
 
     try:
         asyncio.run(go())
-        blocked = runner._errors[runner._skey("C1", "L2", "lecture")]
+        blocked = runner.engine.errors[runner._skey("C1", "L2", "lecture")]
         assert blocked["code"] == "groq_rate_limit_blocked"
         assert blocked["params"]["retry_after_seconds"] == 61.25
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
         runner._queue.clear()
         runner._transcribe_block = None
 
 
 def test_transcribe_start_clears_groq_records_and_lifts_block():
     """Any transcribe attempt drops every Groq record and the run's stop; others stay."""
-    runner._errors.update(
+    runner.engine.errors.update(
         {
-            "hit": runner._error_record(
+            "hit": error_record(
                 "transcribe", "r", code="groq_rate_limited", params=GROQ_PARAMS
             ),
-            "stopped": runner._error_record(
+            "stopped": error_record(
                 "transcribe",
                 "r",
                 code="groq_rate_limit_blocked",
                 params=GROQ_PARAMS,
                 blocked=True,
             ),
-            "other": runner._error_record("pdf", "boom", code="pdf_pandoc_failed"),
+            "other": error_record("pdf", "boom", code="pdf_pandoc_failed"),
         }
     )
     runner._transcribe_block = {"message": "r", "params": GROQ_PARAMS}
@@ -1397,10 +1403,10 @@ def test_transcribe_start_clears_groq_records_and_lifts_block():
 
     try:
         asyncio.run(go())
-        assert list(runner._errors) == ["other"]
+        assert list(runner.engine.errors) == ["other"]
         assert runner._transcribe_block is None
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
         runner._transcribe_block = None
 
 
@@ -1457,7 +1463,7 @@ def test_daily_quota_error_record():
             "params": QUOTA_PARAMS,
         }
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
         runner._summarize_block = None
 
 
@@ -1501,7 +1507,7 @@ def test_daily_quota_blocks_summarize_for_later_lectures(caplog):
             "params": QUOTA_PARAMS,
             "provider": "gemini",
         }
-        assert runner._errors == {
+        assert runner.engine.errors == {
             runner._skey("C1", lecture, "lecture"): {
                 **record,
                 # L1 hit the quota; the rest were stopped on it, and say so in the code.
@@ -1517,7 +1523,7 @@ def test_daily_quota_blocks_summarize_for_later_lectures(caplog):
             for r in caplog.records
         )
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
         runner._queue.clear()
         runner._summarize_block = None
 
@@ -1551,7 +1557,7 @@ def test_daily_quota_block_is_cleared_and_bypassed_by_manual_runs():
         asyncio.run(go())
         assert calls == ["summarize", "summarize"]
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
         runner._queue.clear()
         runner._summarize_block = None
 
@@ -1559,19 +1565,19 @@ def test_daily_quota_block_is_cleared_and_bypassed_by_manual_runs():
 def test_summarize_start_clears_quota_records_and_lifts_block():
     """Any summarize attempt drops every lecture's quota record and the run's stop;
     other errors stay."""
-    runner._errors.update(
+    runner.engine.errors.update(
         {
-            "hit": runner._error_record(
+            "hit": error_record(
                 "summarize", "q", code="gemini_quota_exhausted", params=QUOTA_PARAMS
             ),
-            "stopped": runner._error_record(
+            "stopped": error_record(
                 "summarize",
                 "q",
                 code="gemini_quota_blocked",
                 params=QUOTA_PARAMS,
                 blocked=True,
             ),
-            "other": runner._error_record("pdf", "boom", code="pdf_pandoc_failed"),
+            "other": error_record("pdf", "boom", code="pdf_pandoc_failed"),
         }
     )
     runner._summarize_block = {"message": "q", "params": QUOTA_PARAMS}
@@ -1590,10 +1596,10 @@ def test_summarize_start_clears_quota_records_and_lifts_block():
         asyncio.run(go())
         # The sweep tests membership of BOTH quota codes: missing one strands every lecture
         # the run stopped, whose record no later attempt would ever clear.
-        assert list(runner._errors) == ["other"]
+        assert list(runner.engine.errors) == ["other"]
         assert runner._summarize_block is None
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
         runner._summarize_block = None
 
 
@@ -1641,9 +1647,9 @@ def test_manual_summarize_mid_run_lets_queued_lectures_summarize():
     try:
         asyncio.run(go())
         assert calls == ["L1", "M", "L2", "L3"]
-        assert runner._errors == {}  # L1's hit record was cleared by M's attempt
+        assert runner.engine.errors == {}  # L1's hit record was cleared by M's attempt
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
         runner._queue.clear()
         runner._summarize_block = None
 
@@ -1654,8 +1660,8 @@ def clean_queue():
 
     yield
     runner._queue.clear()
-    runner._locks.clear()
-    runner._in_flight.clear()
+    runner.engine.locks.clear()
+    runner.engine.live.clear()
     runner._runner_status["running"] = False
 
 
@@ -1716,7 +1722,7 @@ class TestEnqueue:
     def test_refuses_a_lecture_in_flight(self, clean_queue):
         async def go():
             runner._runner_status["running"] = True
-            runner._in_flight[runner._skey("C1", "L1", "lecture")] = {"step": "audio"}
+            runner.engine.live[runner._skey("C1", "L1", "lecture")] = {"step": "audio"}
             assert runner.enqueue(_entry("L1")) is False
 
         asyncio.run(go())
@@ -1725,7 +1731,7 @@ class TestEnqueue:
     def test_refuses_a_lecture_a_concurrent_trigger_owns(self, clean_queue):
         async def go():
             runner._runner_status["running"] = True
-            held = runner._locks.setdefault(
+            held = runner.engine.locks.setdefault(
                 runner._lkey("C1", "L1", "lecture"), asyncio.Lock()
             )
             async with held:
@@ -1794,7 +1800,7 @@ class TestMoveToFront:
 
     def test_a_lecture_not_in_the_queue_is_not_queued(self, clean_queue):
         runner._queue[:] = [_entry("L1")]
-        runner._in_flight[runner._skey("C1", "L2", "lecture")] = {"step": "audio"}
+        runner.engine.live[runner._skey("C1", "L2", "lecture")] = {"step": "audio"}
         with patch.object(runner.db_client, "notify") as notify:
             assert runner.move_to_front("C1", "L2", "lecture") == "not_queued"
             # Same lecture name, other kind: a different queue entry.
@@ -1863,11 +1869,11 @@ class TestQueueDrain:
             # The step starting takes the entry out of the queue; Run all then finds it in flight.
             skey = runner._skey(course, lecture, kind)
             runner._unqueue((course, lecture, kind))
-            runner._in_flight[skey] = {"step": step}
+            runner.engine.live[skey] = {"step": step}
             assert runner.enqueue(_entry(lecture, "full")) is False
-            del runner._in_flight[skey]
+            del runner.engine.live[skey]
             if lecture == "L2":
-                runner._errors[skey] = runner._error_record(step, "boom")
+                runner.engine.errors[skey] = error_record(step, "boom")
 
         async def go():
             with (
@@ -1882,7 +1888,7 @@ class TestQueueDrain:
         try:
             asyncio.run(go())
         finally:
-            runner._errors.clear()
+            runner.engine.errors.clear()
         # L2's audio step failed and nobody asked for L3 in full, so only L1 goes on.
         assert [c.args[1] for c in pipeline.await_args_list] == ["L1"]
 
@@ -1912,7 +1918,7 @@ class TestRunAllSkipsNoLongerPending:
     @pytest.fixture(autouse=True)
     def _clean(self, clean_queue):
         yield
-        runner._errors.clear()
+        runner.engine.errors.clear()
         runner._handover = None
 
     def _drain(self, states, removed, caplog, materials=(), depth="full"):
@@ -1952,7 +1958,7 @@ class TestRunAllSkipsNoLongerPending:
         steps = self._drain(states, [], caplog)
         assert [lecture for lecture, _ in steps if lecture == "L1"] == []
         assert steps and steps[0][0] == "L2"
-        assert runner._errors == {}
+        assert runner.engine.errors == {}
         assert not [r for r in caplog.records if r.levelname == "ERROR"]
         assert any(
             "L1" in r.getMessage() and "nothing to run" in r.getMessage()
@@ -1965,14 +1971,14 @@ class TestRunAllSkipsNoLongerPending:
         states = {"L1": _files(audio=True)}
         steps = self._drain(states, ["video.mp4"], caplog)
         assert steps and steps[0] == ("L1", "transcribe")
-        assert runner._errors == {}
+        assert runner.engine.errors == {}
 
     def test_materials_only_retry_still_runs_summarize(self, caplog):
         mats = [{"name": "notes.pdf"}]
         with patch.object(runner, "attached_materials", lambda m: m):
             steps = self._drain({"L1": _files()}, [], caplog, materials=mats)
         assert steps and steps[0] == ("L1", "summarize")
-        assert runner._errors == {}
+        assert runner.engine.errors == {}
 
     def _run_all_with_check(self, check):
         notify = Mock()
@@ -2288,17 +2294,17 @@ def test_prune_stale_errors_drops_renamed_and_deleted_lectures():
     ]
     try:
         for tree in (renamed, deleted):
-            runner._errors[keep] = runner._error_record("transcribe", "boom", code="x")
-            runner._errors[old] = runner._error_record("transcribe", "boom", code="x")
+            runner.engine.errors[keep] = error_record("transcribe", "boom", code="x")
+            runner.engine.errors[old] = error_record("transcribe", "boom", code="x")
             with patch.object(runner.db_client, "get_tree", return_value=tree):
                 asyncio.run(runner.prune_stale_errors())
-            assert list(runner._errors) == [keep]
+            assert list(runner.engine.errors) == [keep]
         # The delete's poll already dropped it, so the recreated name has nothing to inherit.
         with patch.object(runner.db_client, "get_tree", return_value=recreated):
             asyncio.run(runner.prune_stale_errors())
-        assert list(runner._errors) == [keep]
+        assert list(runner.engine.errors) == [keep]
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
 
 
 def test_prune_stale_errors_keeps_an_existing_lecture_without_a_video():
@@ -2313,13 +2319,13 @@ def test_prune_stale_errors_keeps_an_existing_lecture_without_a_video():
         }
     ]
     try:
-        runner._errors[skey] = runner._error_record("summarize", "boom", code="x")
-        runner._errors[rkey] = runner._error_record("summarize", "boom", code="x")
+        runner.engine.errors[skey] = error_record("summarize", "boom", code="x")
+        runner.engine.errors[rkey] = error_record("summarize", "boom", code="x")
         with patch.object(runner.db_client, "get_tree", return_value=tree):
             asyncio.run(runner.prune_stale_errors())
-        assert set(runner._errors) == {skey, rkey}
+        assert set(runner.engine.errors) == {skey, rkey}
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
 
 
 def test_prune_stale_errors_keeps_an_error_written_during_the_tree_fetch():
@@ -2328,16 +2334,16 @@ def test_prune_stale_errors_keeps_an_error_written_during_the_tree_fetch():
     fresh = runner._skey("C1", "New", "lecture")
 
     def get_tree():
-        runner._errors[fresh] = runner._error_record("transcribe", "boom", code="x")
+        runner.engine.errors[fresh] = error_record("transcribe", "boom", code="x")
         return [{"name": "C1", "lectures": []}]
 
     try:
-        runner._errors[stale] = runner._error_record("transcribe", "boom", code="x")
+        runner.engine.errors[stale] = error_record("transcribe", "boom", code="x")
         with patch.object(runner.db_client, "get_tree", side_effect=get_tree):
             asyncio.run(runner.prune_stale_errors())
-        assert list(runner._errors) == [fresh]
+        assert list(runner.engine.errors) == [fresh]
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
 
 
 # ---- fresh pdf run: the old summary.pdf goes under the lock, before the render ----
@@ -2418,7 +2424,7 @@ def test_fresh_run_step_records_the_delete_failure(clean_queue):
         patch.object(runner, "convert_to_pdf") as convert,
     ):
         asyncio.run(runner.run_step("C1", "L1", "lecture", "pdf", fresh=True))
-    stored = runner._errors.pop(skey)
+    stored = runner.engine.errors.pop(skey)
     convert.assert_not_called()
     assert (stored["step"], stored["code"], stored["params"]) == (
         "pdf",
@@ -2431,7 +2437,7 @@ def test_a_busy_fresh_pdf_run_leaves_the_old_pdf(clean_queue):
     """The lecture's lock is held by another run: the answer is busy and nothing is deleted."""
 
     async def go():
-        lock = runner._locks.setdefault(
+        lock = runner.engine.locks.setdefault(
             runner._lkey("C1", "L1", "lecture"), asyncio.Lock()
         )
         await lock.acquire()
@@ -2696,7 +2702,7 @@ class TestAutoRemoveHook:
         ):
             asyncio.run(runner.run_step("C1", "L1", "lecture", "pdf"))
             assert runner.auto_remove("C1", "L1", "lecture") == "locked"
-        assert runner._skey("C1", "L1", "lecture") not in runner._errors
+        assert runner._skey("C1", "L1", "lecture") not in runner.engine.errors
 
     def test_a_pipeline_applies_the_rule_once_at_its_end(
         self, monkeypatch, clean_queue
@@ -2739,7 +2745,7 @@ class TestApplyAutoRemove:
         outcomes = {"L1": "removed", "L2": "locked", "L3": "failed"}
 
         async def go():
-            held = runner._locks.setdefault(
+            held = runner.engine.locks.setdefault(
                 runner._lkey("C1", "L4", "lecture"), asyncio.Lock()
             )
             async with held:  # L4 is mid-run: its own hook covers it
@@ -2775,11 +2781,11 @@ class TestApplyAutoRemove:
 
         def removal(course, lecture, kind):
             key = runner._lkey(course, lecture, kind)
-            seen["held"] = runner._locks[key].locked()
+            seen["held"] = runner.engine.locks[key].locked()
             return "removed"
 
         async def fake_run_step(course, lecture, kind, step, **_):
-            async with runner._locks.setdefault(
+            async with runner.engine.locks.setdefault(
                 runner._lkey(course, lecture, kind), asyncio.Lock()
             ):
                 ran.append(step)
@@ -2806,7 +2812,7 @@ class TestApplyAutoRemove:
                 release.set()
                 await asyncio.wait_for(sweep, 5)
             # The started run_step task takes the lock the sweep just released.
-            await asyncio.wait_for(asyncio.gather(*runner._tasks), 5)
+            await asyncio.wait_for(asyncio.gather(*runner.engine.tasks), 5)
 
         with (
             patch.object(runner.db_client, "get_tree", return_value=_sweep_tree("L1")),
@@ -2835,7 +2841,7 @@ class TestApplyAutoRemove:
             # Set just before parking on the lock (no await in between), so the test's wake-up
             # finds run_all already waiting.
             reached.set()
-            async with runner._locks[
+            async with runner.engine.locks[
                 runner._lkey(entry.course, entry.lecture, entry.kind)
             ]:
                 ran.append(entry.lecture)
@@ -2843,7 +2849,7 @@ class TestApplyAutoRemove:
 
         async def go():
             key = runner._lkey("C1", "L1", "lecture")
-            lock = runner._locks.setdefault(key, asyncio.Lock())
+            lock = runner.engine.locks.setdefault(key, asyncio.Lock())
             async with lock:
                 runner._removing.add(key)
                 runner._queue.append(_entry("L1"))
@@ -2936,9 +2942,9 @@ def _drive_sweep(monkeypatch, *, enabled=True, has_pdf=True, lectures=("l1",)):
 
     errors = {f"c||{n}||lecture": {"code": "drive_not_connected"} for n in lectures}
     errors["c||other||lecture"] = {"code": "gemini_overloaded"}
-    monkeypatch.setattr(runner, "_errors", errors)
+    monkeypatch.setattr(runner.engine, "errors", errors)
     monkeypatch.setattr(runner, "_queue", [])
-    monkeypatch.setattr(runner, "_in_flight", {})
+    monkeypatch.setattr(runner.engine, "live", {})
     monkeypatch.setattr(runner, "_busy", lambda _k: False)
     monkeypatch.setattr(_settings, "drive_enabled", lambda: enabled)
 
@@ -2970,7 +2976,7 @@ def test_cleared_drive_lecture_runs_only_the_drive_step(monkeypatch):
     ran = _drive_sweep(monkeypatch)
     _sweep()
     assert ran == [("c", "l1", "lecture", "drive")]
-    assert list(runner._errors) == ["c||other||lecture"]
+    assert list(runner.engine.errors) == ["c||other||lecture"]
 
 
 def test_one_failing_lecture_does_not_drop_the_rest(monkeypatch):
@@ -2994,7 +3000,7 @@ def test_lecture_without_summary_pdf_is_skipped(monkeypatch):
 def test_queued_in_flight_or_busy_lecture_is_skipped(monkeypatch):
     ran = _drive_sweep(monkeypatch, lectures=("q", "f", "b", "ok"))
     runner._queue.append(runner.QueueEntry("c", "q", "lecture", "full"))
-    runner._in_flight["c||f||lecture"] = {}
+    runner.engine.live["c||f||lecture"] = {}
     monkeypatch.setattr(runner, "_busy", lambda k: k[1] == "b")
     _sweep()
     assert ran == [("c", "ok", "lecture", "drive")]
@@ -3009,7 +3015,7 @@ def test_audio_depth_queued_lecture_still_gets_its_drive_upload(monkeypatch):
 
 def test_no_record_runs_nothing(monkeypatch):
     ran = _drive_sweep(monkeypatch)
-    runner._errors.pop("c||l1||lecture")
+    runner.engine.errors.pop("c||l1||lecture")
     _sweep()
     assert ran == []
 

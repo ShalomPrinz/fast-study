@@ -16,9 +16,9 @@ pytestmark = pytest.mark.usefixtures("_clean")
 def _clean():
     yield
     runner._queue.clear()
-    runner._locks.clear()
-    runner._in_flight.clear()
-    runner._errors.clear()
+    runner.engine.locks.clear()
+    runner.engine.live.clear()
+    runner.engine.errors.clear()
     runner._handover = None
     runner._started = None
     runner._head_arrival_refused = False
@@ -174,7 +174,7 @@ def test_a_lock_held_lecture_is_skipped_and_leaves_the_queue():
 
     async def go():
         runner._queue[:] = [_entry("L1")]
-        lock = runner._locks.setdefault(("C1", "L1", "lecture"), asyncio.Lock())
+        lock = runner.engine.locks.setdefault(("C1", "L1", "lecture"), asyncio.Lock())
         async with lock:
             with (
                 patch.object(runner, "_fetch_files", fetch),

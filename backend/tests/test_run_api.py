@@ -6,6 +6,7 @@ from unittest.mock import patch
 import backend_main
 from fastapi.testclient import TestClient
 from services.db_client import DbClientError
+from services.job_engine import error_record
 
 client = TestClient(backend_main.app)
 
@@ -240,7 +241,7 @@ class TestRunAll:
             "_runner_status",
             {"running": True, "total": 1, "done": 0, "last_error": None},
         )
-        monkeypatch.setattr(r, "_in_flight", {r._skey("C", "A", "lecture"): {}})
+        monkeypatch.setattr(r.engine, "live", {r._skey("C", "A", "lecture"): {}})
         monkeypatch.setattr(r, "_queue", [])
         pending = {"video.mp4": {"exists": True}}
         tree = [
@@ -271,7 +272,7 @@ class TestRunAll:
             "_runner_status",
             {"running": True, "total": 1, "done": 0, "last_error": None},
         )
-        monkeypatch.setattr(r, "_in_flight", {})
+        monkeypatch.setattr(r.engine, "live", {})
         monkeypatch.setattr(r, "_queue", [])
         monkeypatch.setattr(r, "_summarize_block", {"message": "quota", "params": {}})
         monkeypatch.setattr(r, "_transcribe_block", {"message": "rate", "params": {}})
@@ -358,7 +359,7 @@ def test_status_keeps_a_step_error_on_a_lecture_without_a_video():
             "lectures": [{"name": "L1", "files": {"transcript.txt": {"exists": True}}}],
         }
     ]
-    backend_main.runner._errors[skey] = backend_main.runner._error_record(
+    backend_main.runner.engine.errors[skey] = error_record(
         "summarize", "boom", code="x"
     )
     try:
@@ -366,7 +367,7 @@ def test_status_keeps_a_step_error_on_a_lecture_without_a_video():
             body = client.get("/status").json()
         assert body["errors"][skey]["step"] == "summarize"
     finally:
-        backend_main.runner._errors.clear()
+        backend_main.runner.engine.errors.clear()
 
 
 class TestStatus:
@@ -392,7 +393,7 @@ class TestStatus:
             return []
 
         skey = backend_main.runner._skey("C", "Gone", "lecture")
-        errors = LoopOnlyDict({skey: backend_main.runner._error_record("pdf", "x")})
+        errors = LoopOnlyDict({skey: error_record("pdf", "x")})
 
         async def go():
             status = await backend_main.runner_status_endpoint()
@@ -400,7 +401,7 @@ class TestStatus:
             return status
 
         with (
-            patch.object(backend_main.runner, "_errors", errors),
+            patch.object(backend_main.runner.engine, "errors", errors),
             patch.object(backend_main.runner.db_client, "get_tree", get_tree),
             patch.object(backend_main.runner.db_client, "notify", lambda *_t: None),
         ):

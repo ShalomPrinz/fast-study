@@ -24,8 +24,13 @@ def _clean(monkeypatch):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(runner.db_client, "notify", lambda *_t: None)
     yield
-    runner.cancel_all_retries()
-    for state in (runner._errors, runner._attempts, runner._in_flight, runner._retries):
+    runner.engine.cancel_all_retries()
+    for state in (
+        runner.engine.errors,
+        runner.engine.attempts,
+        runner.engine.live,
+        runner.engine.retries,
+    ):
         state.clear()
     runner._queue.clear()
     runner._summarize_block = None
@@ -64,7 +69,7 @@ class TestScheduling:
             assert (retry["attempt"], retry["of"]) == (1, 3)
             at = datetime.fromisoformat(retry["at"])
             assert 590 < (at - datetime.now(timezone.utc)).total_seconds() <= 600
-            assert SKEY not in runner._in_flight
+            assert SKEY not in runner.engine.live
 
         asyncio.run(go())
 
@@ -73,7 +78,7 @@ class TestScheduling:
         async def go():
             with _fail(_quota(scope)):
                 await runner.run_step(C, L, "lecture", "summarize")
-            assert "retry" in runner._errors[SKEY]
+            assert "retry" in runner.engine.errors[SKEY]
 
         asyncio.run(go())
 
@@ -92,9 +97,9 @@ class TestScheduling:
         async def go():
             with _fail(result):
                 await runner.run_step(C, L, "lecture", "summarize")
-            assert SKEY in runner._errors
-            assert "retry" not in runner._errors[SKEY]
-            assert runner._retries == {}
+            assert SKEY in runner.engine.errors
+            assert "retry" not in runner.engine.errors[SKEY]
+            assert runner.engine.retries == {}
 
         asyncio.run(go())
 
@@ -102,7 +107,7 @@ class TestScheduling:
         async def go():
             with _fail():
                 await runner.run_step(C, L, "lecture", "transcribe")
-            assert runner._retries == {}
+            assert runner.engine.retries == {}
 
         asyncio.run(go())
 
@@ -112,7 +117,7 @@ class TestScheduling:
         async def go():
             with _fail():
                 await runner.run_step(C, L, "lecture", "summarize")
-            assert runner._retries == {}
+            assert runner.engine.retries == {}
 
         asyncio.run(go())
 
@@ -124,10 +129,10 @@ class TestScheduling:
                 await runner.run_step(C, L, "lecture", "summarize")
             monkeypatch.setenv("AUTO_RETRY_COUNT", "5")
             monkeypatch.setenv("AUTO_RETRY_MINUTES", "1")
-            assert runner._errors[SKEY]["retry"]["of"] == 3
-            runner._fire_retry(SKEY)
+            assert runner.engine.errors[SKEY]["retry"]["of"] == 3
+            runner.engine._fire_retry(SKEY)
             await _drain()
-            retry = runner._errors[SKEY]["retry"]
+            retry = runner.engine.errors[SKEY]["retry"]
             assert (retry["attempt"], retry["of"]) == (2, 5)
             at = datetime.fromisoformat(retry["at"])
             assert (at - datetime.now(timezone.utc)).total_seconds() <= 60
@@ -145,12 +150,12 @@ class TestFiring:
             with _fail(calls=calls):
                 await runner.run_step(C, L, "lecture", "summarize")
             with _fail({"status": "done"}, calls):
-                runner._fire_retry(SKEY)
-                assert "retry" not in runner._errors[SKEY]
+                runner.engine._fire_retry(SKEY)
+                assert "retry" not in runner.engine.errors[SKEY]
                 await _drain()
             assert calls == ["summarize", "summarize"]
-            assert SKEY not in runner._errors
-            assert runner._attempts == {} and runner._retries == {}
+            assert SKEY not in runner.engine.errors
+            assert runner.engine.attempts == {} and runner.engine.retries == {}
 
         asyncio.run(go())
 
@@ -159,18 +164,18 @@ class TestFiring:
             calls = []
             with _fail(calls=calls):
                 await runner.run_step(C, L, "lecture", "summarize")
-                seen = [runner._errors[SKEY]["retry"]["attempt"]]
+                seen = [runner.engine.errors[SKEY]["retry"]["attempt"]]
                 for _ in range(2):
-                    runner._fire_retry(SKEY)
+                    runner.engine._fire_retry(SKEY)
                     await _drain()
-                    seen.append(runner._errors[SKEY]["retry"]["attempt"])
-                runner._fire_retry(SKEY)
+                    seen.append(runner.engine.errors[SKEY]["retry"]["attempt"])
+                runner.engine._fire_retry(SKEY)
                 await _drain()
             assert seen == [1, 2, 3]
             assert len(calls) == 4  # the original plus 3 retries
-            assert runner._errors[SKEY]["code"] == "gemini_overloaded"
-            assert "retry" not in runner._errors[SKEY]
-            assert runner._retries == {} and runner._attempts == {}
+            assert runner.engine.errors[SKEY]["code"] == "gemini_overloaded"
+            assert "retry" not in runner.engine.errors[SKEY]
+            assert runner.engine.retries == {} and runner.engine.attempts == {}
 
         asyncio.run(go())
 
@@ -189,12 +194,12 @@ class TestFiring:
         async def go():
             with patch.object(runner, "_fetch_files", fake_fetch), _fail():
                 await runner.run_pipeline_for(C, L, "lecture")
-            assert runner._retries[SKEY]["origin"] == "pipeline"
+            assert runner.engine.retries[SKEY]["origin"] == "pipeline"
             with patch.object(runner, "run_all", AsyncMock()):
-                runner._fire_retry(SKEY)
+                runner.engine._fire_retry(SKEY)
                 await _drain()
             assert runner._queue == [runner.QueueEntry(C, L, "lecture", "full")]
-            assert runner._attempts[SKEY] == 1
+            assert runner.engine.attempts[SKEY] == 1
 
         asyncio.run(go())
 
@@ -204,11 +209,11 @@ class TestFiring:
         async def go():
             with _fail():
                 await runner.run_step(C, "A1", "assignment", "intuition")
-            assert "retry" in runner._errors[key]
+            assert "retry" in runner.engine.errors[key]
             with patch.object(
                 runner, "try_run_assignment_step", return_value="started"
             ) as run:
-                runner._fire_retry(key)
+                runner.engine._fire_retry(key)
             run.assert_called_once_with(C, "A1", "intuition", retry=True)
 
         asyncio.run(go())
@@ -218,9 +223,9 @@ class TestFiring:
             with _fail():
                 await runner.run_step(C, L, "lecture", "summarize")
             with patch.object(runner, "try_run_step", return_value="busy"):
-                runner._fire_retry(SKEY)
-            assert "retry" not in runner._errors[SKEY]
-            assert runner._attempts == {} and runner._retries == {}
+                runner.engine._fire_retry(SKEY)
+            assert "retry" not in runner.engine.errors[SKEY]
+            assert runner.engine.attempts == {} and runner.engine.retries == {}
 
         asyncio.run(go())
 
@@ -237,8 +242,8 @@ class TestFiring:
 
             with patch.object(runner, "_fetch_files", fake_fetch):
                 await runner.run_pipeline_for(C, L, "lecture", honor_block=True)
-            assert runner._errors[SKEY]["blocked"] is True
-            assert runner._retries == {}
+            assert runner.engine.errors[SKEY]["blocked"] is True
+            assert runner.engine.retries == {}
 
         asyncio.run(go())
 
@@ -249,20 +254,20 @@ class TestRunNow:
             calls = []
             with _fail(calls=calls):
                 await runner.run_step(C, L, "lecture", "summarize")
-            handle = runner._retries[SKEY]["handle"]
+            handle = runner.engine.retries[SKEY]["handle"]
             with _fail(calls=calls):
-                assert runner.run_retry_now(C, L, "lecture") is True
-                assert handle.cancelled() and runner._retries == {}
+                assert runner.engine.run_retry_now(SKEY) is True
+                assert handle.cancelled() and runner.engine.retries == {}
                 await _drain()
             assert calls == ["summarize", "summarize"]
             # still transient: the next retry is armed as attempt 2
-            assert runner._retries[SKEY]["attempt"] == 2
+            assert runner.engine.retries[SKEY]["attempt"] == 2
 
         asyncio.run(go())
 
     def test_false_when_none_waits(self):
         async def go():
-            assert runner.run_retry_now(C, L, "lecture") is False
+            assert runner.engine.run_retry_now(SKEY) is False
 
         asyncio.run(go())
 
@@ -272,16 +277,16 @@ class TestCancelAndSupersede:
     async def _armed():
         with _fail():
             await runner.run_step(C, L, "lecture", "summarize")
-        return runner._retries[SKEY]["handle"]
+        return runner.engine.retries[SKEY]["handle"]
 
     def test_cancel_drops_the_timer_and_the_field_but_keeps_the_error(self):
         async def go():
             handle = await self._armed()
-            assert runner.cancel_retry(C, L, "lecture") is True
+            assert runner.engine.cancel_retry(SKEY) is True
             assert handle.cancelled()
-            assert "retry" not in runner._errors[SKEY]
-            assert runner._errors[SKEY]["code"] == "gemini_overloaded"
-            assert runner.cancel_retry(C, L, "lecture") is False
+            assert "retry" not in runner.engine.errors[SKEY]
+            assert runner.engine.errors[SKEY]["code"] == "gemini_overloaded"
+            assert runner.engine.cancel_retry(SKEY) is False
 
         asyncio.run(go())
 
@@ -289,7 +294,7 @@ class TestCancelAndSupersede:
         async def go():
             await self._armed()
             with patch.object(runner.db_client, "notify") as notify:
-                runner.cancel_retry(C, L, "lecture")
+                runner.engine.cancel_retry(SKEY)
             notify.assert_called_once()
 
         asyncio.run(go())
@@ -313,17 +318,17 @@ class TestCancelAndSupersede:
                 manual()
                 await _drain()
             assert handle.cancelled()
-            assert runner._retries == {} and runner._attempts == {}
-            assert "retry" not in runner._errors[SKEY]
+            assert runner.engine.retries == {} and runner.engine.attempts == {}
+            assert "retry" not in runner.engine.errors[SKEY]
 
         asyncio.run(go())
 
     def test_switching_off_drops_every_pending_retry(self):
         async def go():
             handle = await self._armed()
-            runner.cancel_all_retries()
-            assert handle.cancelled() and runner._retries == {}
-            assert "retry" not in runner._errors[SKEY]
+            runner.engine.cancel_all_retries()
+            assert handle.cancelled() and runner.engine.retries == {}
+            assert "retry" not in runner.engine.errors[SKEY]
 
         asyncio.run(go())
 
@@ -333,13 +338,13 @@ class TestCancelAndSupersede:
             with patch.object(runner.db_client, "get_tree", return_value=[]):
                 await runner.prune_stale_errors()
             assert handle.cancelled()
-            assert SKEY not in runner._errors and runner._retries == {}
+            assert SKEY not in runner.engine.errors and runner.engine.retries == {}
 
         asyncio.run(go())
 
     def test_a_prune_that_removed_an_error_notifies(self):
         async def go():
-            runner._errors[SKEY] = {"code": "unknown_error", "params": {}}
+            runner.engine.errors[SKEY] = {"code": "unknown_error", "params": {}}
             ping = []
             with (
                 patch.object(runner.db_client, "get_tree", return_value=[]),
@@ -354,7 +359,7 @@ class TestCancelAndSupersede:
 
     def test_concurrent_prunes_share_one_tree_fetch(self):
         async def go():
-            runner._errors[SKEY] = {"code": "unknown_error", "params": {}}
+            runner.engine.errors[SKEY] = {"code": "unknown_error", "params": {}}
             calls = []
 
             def tree():
@@ -400,7 +405,7 @@ class TestCancelAndSupersede:
                 await asyncio.gather(first, *joins)
             assert len(calls) == 2
             assert handle.cancelled()
-            assert SKEY not in runner._errors and runner._retries == {}
+            assert SKEY not in runner.engine.errors and runner.engine.retries == {}
 
         asyncio.run(go())
 
@@ -410,20 +415,23 @@ class TestRetryVsErrorRecord:
         async def go():
             with _fail(_quota("per_minute")):
                 await runner.run_step(C, L, "lecture", "summarize")
-            assert "retry" in runner._errors[SKEY]
+            assert "retry" in runner.engine.errors[SKEY]
             with _fail(calls=[]):
                 await runner.run_step("C2", "L2", "lecture", "summarize")
-            assert "retry" in runner._errors[SKEY]
-            assert SKEY in runner._retries
+            assert "retry" in runner.engine.errors[SKEY]
+            assert SKEY in runner.engine.retries
 
         asyncio.run(go())
 
     def test_a_summarize_start_still_sweeps_a_quota_record_without_retry(self):
         async def go():
-            runner._errors[SKEY] = {"code": "gemini_quota_exhausted", "params": {}}
+            runner.engine.errors[SKEY] = {
+                "code": "gemini_quota_exhausted",
+                "params": {},
+            }
             with _fail(calls=[]):
                 await runner.run_step("C2", "L2", "lecture", "summarize")
-            assert SKEY not in runner._errors
+            assert SKEY not in runner.engine.errors
 
         asyncio.run(go())
 
@@ -432,12 +440,12 @@ class TestRetryVsErrorRecord:
             calls = []
             with _fail(calls=calls):
                 await runner.run_step(C, L, "lecture", "summarize")
-                del runner._errors[SKEY]
-                runner._fire_retry(SKEY)
+                del runner.engine.errors[SKEY]
+                runner.engine._fire_retry(SKEY)
                 await _drain()
             assert calls == ["summarize"]
-            assert SKEY not in runner._retries
-            assert SKEY not in runner._attempts
+            assert SKEY not in runner.engine.retries
+            assert SKEY not in runner.engine.attempts
 
         asyncio.run(go())
 
@@ -448,7 +456,7 @@ def test_status_answers_before_a_slow_prune_finishes():
     import backend_main
 
     async def go():
-        runner._errors[SKEY] = {"code": "unknown_error", "params": {}}
+        runner.engine.errors[SKEY] = {"code": "unknown_error", "params": {}}
         release = threading.Event()
         ping = []
 
@@ -464,6 +472,6 @@ def test_status_answers_before_a_slow_prune_finishes():
             assert SKEY in status["errors"] and ping == []
             release.set()
             await runner.prune_stale_errors()
-        assert SKEY not in runner._errors and ping == [1]
+        assert SKEY not in runner.engine.errors and ping == [1]
 
     asyncio.run(go())

@@ -7,7 +7,6 @@ import logging
 import os
 import tempfile
 from contextlib import contextmanager
-from datetime import datetime, timezone
 from functools import partial
 from pathlib import Path
 from typing import NamedTuple, Optional
@@ -17,13 +16,16 @@ from course import assignment_text
 from course import merged as course_merged
 from course import merged_summary as course_merged_summary
 from course import runner as course_runner
-from services import auto_retry, db_client, google_auth, notices, settings
+from services import db_client, google_auth, notices, settings
 from services.errors import (
     CONDITION_CODES,
+    GEMINI_QUOTA_CODES,
+    GROQ_LIMIT_CODES,
     CodedError,
     app_files_blocked,
     own_fields,
 )
+from services.job_engine import JobEngine, error_record, now_iso
 from services.llm_client import GeminiRateLimitError
 
 from pipeline.extract_text import extract_text
@@ -79,21 +81,9 @@ PDF_BUILD_TEX_FILE = ".pdf_build.tex"
 FIGURES_PENDING_FILE = ".figures_pending"
 ORIGINAL_SUMMARY_FILE = "original_summary.md"
 
-# Strong refs: the loop holds tasks weakly, so an unreferenced one can be collected mid-run.
-_tasks: set[asyncio.Task] = set()
-
-_locks: dict[
-    tuple[str, str, str], asyncio.Lock
-] = {}  # per-lecture; created lazily via setdefault
-_in_flight: dict[
-    str, dict
-] = {}  # skey → entry; cleared at a pipeline's end (run_all: at the handover) or a lone step's
-# run_all's finished lecture, left in _in_flight so /status never reads empty between lectures;
+# run_all's finished lecture, left in engine.live so /status never reads empty between lectures;
 # the next step start replaces it in the same update, and run_all clears it when nothing does.
 _handover: str | None = None
-_errors: dict[
-    str, dict
-] = {}  # skey → last error record (see _error_record); survives after _in_flight clears
 # The `scope` of notices.recent() that GET /status returns.
 NOTICE_SCOPE = "pipeline"
 _runner_status: dict = {"running": False, "total": 0, "done": 0, "last_error": None}
@@ -103,21 +93,9 @@ _summarize_block: dict | None = None
 # Same shape for Groq's rate limit, which stops run_all before it transcribes further lectures.
 _transcribe_block: dict | None = None
 
-# The two codes a Gemini daily quota produces: the lecture that hit it, and every lecture run_all
-# then stopped. Membership — not equality with one string — is what lifts the block on a retry.
-_GEMINI_QUOTA_CODES = frozenset({"gemini_quota_exhausted", "gemini_quota_blocked"})
-_GROQ_LIMIT_CODES = frozenset({"groq_rate_limited", "groq_rate_limit_blocked"})
-
-
 # The steps that call Gemini, the only ones auto retry re-runs. `figures` runs only on request or
 # retry: it is in no step list, so no pipeline or run-all reaches it.
 _GEMINI_STEPS = frozenset({"summarize", "intuition", "solution", "figures"})
-# skey → the waiting retry: the lecture, the failed step, the `origin` to replay ("step" for a lone
-# step, "pipeline" for a pipeline/queue run), its `attempt` number and the timer handle.
-_retries: dict[str, dict] = {}
-# skey → retries already fired for the failure being retried; kept while one runs, so the next
-# failure knows which attempt it is. Cleared by success, a non-transient failure or a manual run.
-_attempts: dict[str, int] = {}
 
 
 class QueueEntry(NamedTuple):
@@ -134,7 +112,7 @@ _queue: list[
 ] = []  # drained in order by run_all; in memory only, a restart empties it
 
 # The key of the head entry run_all has begun but whose first step has not yet started: it stays
-# in _queue until _run_step_unlocked puts it in _in_flight, so /status never shows it in neither.
+# in _queue until _run_step_unlocked puts it in engine.live, so /status never shows it in neither.
 _started: tuple[str, str, str] | None = None
 # True when enqueue refused an arrival because its key is `_started`: that arrival's video is on
 # disk, so a skip decided on a read taken before it would lose it. Reset per started entry.
@@ -160,7 +138,7 @@ _DERIVED_FILES = (
 
 def _unqueue(key: tuple[str, str, str]) -> None:
     """Drop every queue entry for this lecture; the run's own entry leaves with no await between
-    this and the _in_flight write that follows."""
+    this and the engine.live write that follows."""
 
     _queue[:] = [q for q in _queue if q[:3] != key]
 
@@ -172,42 +150,15 @@ def _drop_entry(entry: QueueEntry) -> None:
 
 
 def _lkey(course: str, lecture: str, kind: str) -> tuple[str, str, str]:
-    """Tuple key into _locks — the dict holds Lock objects, not serialisable data."""
+    """Tuple key into engine.locks — the dict holds Lock objects, not serialisable data."""
 
     return (course, lecture, kind)
 
 
 def _skey(course: str, lecture: str, kind: str) -> str:
-    """String key into _in_flight and _errors; appears verbatim in /status output."""
+    """String key into engine.live and engine.errors; appears verbatim in /status output."""
 
     return f"{course}||{lecture}||{kind}"
-
-
-def _error_record(
-    step: str,
-    message: str,
-    *,
-    code: str | None = None,
-    params: dict | None = None,
-    blocked: bool = False,
-) -> dict:
-    """One /status error: the failed step, its machine code and named params beside the
-    developer-facing message, `provider` for a Gemini quota or Groq rate limit, and `blocked`
-    when run_all stopped this lecture on another's limit rather than it hitting one."""
-
-    code = code or "unknown_error"
-    return {
-        "step": step,
-        "message": message,
-        "code": code,
-        "params": params or {},
-        "provider": "gemini"
-        if code in _GEMINI_QUOTA_CODES
-        else "groq"
-        if code in _GROQ_LIMIT_CODES
-        else None,
-        "blocked": blocked,
-    }
 
 
 def _missing_prerequisite(message: str, file: str, step: str) -> dict:
@@ -232,23 +183,19 @@ def _failed(exc: Exception) -> dict:
     return result
 
 
-def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
-
-
 def get_status() -> dict:
     """Snapshot of all live state; returned verbatim by GET /status."""
 
     return {
         "runner": dict(_runner_status),
         "in_flight": [
-            *_in_flight.values(),
+            *engine.in_flight(),
             *course_merged.engine.in_flight(),
             *course_merged_summary.engine.in_flight(),
             *assignment_text.engine.in_flight(),
         ],
         "errors": {
-            **_errors,
+            **engine.errors,
             **course_merged.engine.errors,
             **course_merged_summary.engine.errors,
             **assignment_text.engine.errors,
@@ -275,12 +222,6 @@ def schedule_prune() -> asyncio.Task:
     return _prune_task
 
 
-def _spawn(coro) -> None:
-    task = asyncio.create_task(coro)
-    _tasks.add(task)
-    task.add_done_callback(_tasks.discard)
-
-
 async def _prune_until_clean() -> None:
     global _prune_dirty
     while True:
@@ -302,14 +243,14 @@ async def _prune() -> None:
     Pings SSE when it removed something, so clients refetch a /status that was built before it."""
 
     if (
-        not _errors
+        not engine.errors
         and not course_merged.engine.errors
         and not course_merged_summary.engine.errors
         and not assignment_text.engine.errors
     ):
         return
     # A record written while the tree is fetched postdates it, so only earlier ones may go.
-    before = dict(_errors)
+    before = dict(engine.errors)
     merged_before = dict(course_merged.engine.errors)
     summary_before = dict(course_merged_summary.engine.errors)
     text_before = dict(assignment_text.engine.errors)
@@ -333,24 +274,19 @@ async def _prune() -> None:
         for a in c.get("assignments") or []
         for f in a.get("files") or []
     }
-    removed = False
-    for skey, record in before.items():
-        if skey not in live and skey not in _in_flight and _errors.get(skey) is record:
-            _drop_retry(skey)
-            del _errors[skey]
-            _superseded.discard(skey)
-            removed = True
     live_courses = {c["name"] for c in tree}
     course_gone = lambda key, _record: key.split("||", 1)[0] not in live_courses
-    if course_merged.engine.prune_errors(merged_before, course_gone):
-        removed = True
-    if course_merged_summary.engine.prune_errors(summary_before, course_gone):
-        removed = True
-    if assignment_text.engine.prune_errors(
-        text_before,
-        lambda _key, r: (r["course"], r["lecture"], r["file"]) not in live_files,
-    ):
-        removed = True
+    gone_lectures = engine.prune_errors(before, lambda skey, _record: skey not in live)
+    _superseded.difference_update(gone_lectures)
+    removed = [
+        *gone_lectures,
+        *course_merged.engine.prune_errors(merged_before, course_gone),
+        *course_merged_summary.engine.prune_errors(summary_before, course_gone),
+        *assignment_text.engine.prune_errors(
+            text_before,
+            lambda _key, r: (r["course"], r["lecture"], r["file"]) not in live_files,
+        ),
+    ]
     if removed:
         db_client.notify("runner")
 
@@ -358,95 +294,11 @@ async def _prune() -> None:
 # ---- Gemini auto retry (docs/PIPELINE.md#auto-retry) ----
 
 
-def _drop_retry(skey: str) -> bool:
-    """Forget a lecture's waiting retry and its attempt count, leaving its error; True iff one
-    was waiting. Pings nothing: callers either notify or are about to."""
+def _replay(entry: dict) -> bool:
+    """Start a waiting retry's original request through the normal entry point: `origin` "pipeline" for a
+    pipeline or queue run, "step" for a lone step. False when the lecture is busy."""
 
-    _attempts.pop(skey, None)
-    entry = _retries.pop(skey, None)
-    if entry is None:
-        return False
-    entry["handle"].cancel()
-    record = _errors.get(skey)
-    if record is not None:
-        record.pop("retry", None)
-    return True
-
-
-def cancel_retry(course: str, lecture: str, kind: str) -> bool:
-    """Cancel the waiting retry of one lecture/assignment step; its error stays. False when none waits."""
-
-    dropped = _drop_retry(_skey(course, lecture, kind))
-    if dropped:
-        db_client.notify("runner")
-    return dropped
-
-
-def run_retry_now(course: str, lecture: str, kind: str) -> bool:
-    """Fire the waiting retry now, as if its timer elapsed. False when none waits."""
-
-    skey = _skey(course, lecture, kind)
-    entry = _retries.get(skey)
-    if entry is None:
-        return False
-    entry["handle"].cancel()
-    _fire_retry(skey)
-    return True
-
-
-def cancel_all_retries() -> None:
-    """Drop every waiting retry, e.g. when the auto-retry switch goes off."""
-
-    dropped = [_drop_retry(skey) for skey in list(_retries)]
-    if any(dropped):
-        db_client.notify("runner")
-
-
-def _schedule_retry(
-    course: str, lecture: str, kind: str, step: str, origin: str
-) -> None:
-    """After a Gemini failure just recorded in _errors: arm the next retry if the failure is
-    transient and the count is not spent, else forget the attempts."""
-
-    skey = _skey(course, lecture, kind)
-    record = _errors[skey]
-    nxt = (
-        auto_retry.next_retry(_attempts.get(skey, 0))
-        if step in _GEMINI_STEPS
-        and auto_retry.is_transient(record["code"], record["params"])
-        else None
-    )
-    if nxt is None:
-        _attempts.pop(skey, None)
-        return
-    field, delay = nxt
-    _retries[skey] = {
-        "course": course,
-        "lecture": lecture,
-        "kind": kind,
-        "step": step,
-        "origin": origin,
-        "attempt": field["attempt"],
-        "handle": asyncio.get_running_loop().call_later(delay, _fire_retry, skey),
-    }
-    record["retry"] = field
-
-
-def _fire_retry(skey: str) -> None:
-    """Timer callback: replay the original request through the normal entry point. A lecture
-    that cannot start (busy, vanished from the queue's view) keeps its plain error."""
-
-    entry = _retries.pop(skey, None)
-    if entry is None:
-        return
     course, lecture, kind = entry["course"], entry["lecture"], entry["kind"]
-    record = _errors.get(skey)
-    if record is None:  # the error was dropped (rename/delete): nothing to retry
-        _attempts.pop(skey, None)
-        db_client.notify("runner")
-        return
-    _attempts[skey] = entry["attempt"]
-    record.pop("retry", None)
     if entry["origin"] == "pipeline":
         started = enqueue(QueueEntry(course, lecture, kind, "full"), retry=True)
     elif kind == ASSIGNMENT_KIND:
@@ -459,11 +311,31 @@ def _fire_retry(skey: str) -> None:
             try_run_step(course, lecture, kind, entry["step"], retry=True) == "started"
         )
     if not started:
-        _attempts.pop(skey, None)
         log.info(
             "%s/%s (%s): retry skipped, the lecture is busy", course, lecture, kind
         )
-    db_client.notify("runner")
+    return started
+
+
+# Entries and errors by skey, locks by lkey, one per lecture or assignment. An entry leaves at a pipeline's
+# end (run_all: at the handover) or a lone step's; an error is dropped when that lecture next starts a step.
+engine = JobEngine(_replay)
+
+
+def _schedule_retry(
+    course: str, lecture: str, kind: str, step: str, origin: str
+) -> None:
+    """Arm the auto retry of a failure just recorded; `origin` ("step"|"pipeline") is what it replays."""
+
+    engine.schedule_retry(
+        _skey(course, lecture, kind),
+        retryable=step in _GEMINI_STEPS,
+        course=course,
+        lecture=lecture,
+        kind=kind,
+        step=step,
+        origin=origin,
+    )
 
 
 def _arm_figures_retry(
@@ -473,9 +345,9 @@ def _arm_figures_retry(
     `figures` error and arm its retry; a run that ended on another error keeps that one."""
 
     skey = _skey(course, lecture, kind)
-    if failed is None or skey in _errors:
+    if failed is None or skey in engine.errors:
         return
-    _errors[skey] = _error_record(
+    engine.errors[skey] = error_record(
         "figures", failed["message"], code=failed["code"], params=failed["params"]
     )
     _schedule_retry(course, lecture, kind, "figures", "step")
@@ -1412,8 +1284,7 @@ async def scan_pending() -> list[tuple[str, str, str]]:
 def _busy(key: tuple[str, str, str]) -> bool:
     """True when a run owns this lecture's lock; a sweep's removal holding it does not count."""
 
-    lock = _locks.get(key)
-    return lock is not None and lock.locked() and key not in _removing
+    return engine.lock(key).locked() and key not in _removing
 
 
 def _claim(key: tuple[str, str, str]) -> bool:
@@ -1447,19 +1318,19 @@ def enqueue(entry: QueueEntry, *, retry: bool = False) -> bool:
             return False
         _queue[i] = entry
         return True
-    if _skey(entry.course, entry.lecture, entry.kind) in _in_flight:
+    if _skey(entry.course, entry.lecture, entry.kind) in engine.live:
         return False
     if _busy(_lkey(entry.course, entry.lecture, entry.kind)):
         return False
     if not retry:
-        _drop_retry(_skey(entry.course, entry.lecture, entry.kind))
+        engine.drop_retry(_skey(entry.course, entry.lecture, entry.kind))
     _queue.append(entry)
     if not _runner_status["running"]:
         # Flipped here rather than in run_all: the task only starts at the next await, so a burst
         # of arrivals in one callback would otherwise each start a drain of their own.
         # Counters reset here too, so a snapshot taken before the task starts is not last run's.
         _runner_status.update(running=True, done=0, total=1, last_error=None)
-        _spawn(run_all())
+        engine.spawn(run_all())
     else:
         # Counted now, so "lecture N of M" grows the moment a lecture joins a live run.
         _runner_status["total"] += 1
@@ -1502,14 +1373,16 @@ def clear_drive_not_connected() -> None:
     """Drop every `drive_not_connected` record — a landed Drive token is what they were waiting on —
     and queue the lectures that held one for their upload."""
 
-    cleared = [k for k, e in _errors.items() if e["code"] == "drive_not_connected"]
+    cleared = [
+        k for k, e in engine.errors.items() if e["code"] == "drive_not_connected"
+    ]
     for key in cleared:
-        del _errors[key]
+        del engine.errors[key]
     # Assignments never join the runner queue.
     cleared = [k for k in cleared if not k.endswith(f"||{ASSIGNMENT_KIND}")]
     if cleared and settings.drive_enabled():
         # A task, not awaited: the consent thread waits on this call and the file checks are I/O.
-        _spawn(_queue_drive_uploads(cleared))
+        engine.spawn(_queue_drive_uploads(cleared))
 
 
 async def _queue_drive_uploads(skeys: list[str]) -> None:
@@ -1528,7 +1401,7 @@ async def _queue_drive_uploads(skeys: list[str]) -> None:
                     q[:3] == (course, lecture, kind) and q.depth == "full"
                     for q in _queue
                 )
-                or skey in _in_flight
+                or skey in engine.live
                 or _busy(_lkey(course, lecture, kind))
             ):
                 continue
@@ -1608,11 +1481,11 @@ def _apply_tree_node(files: dict, course: str, lecture: str, kind: str) -> dict:
 
 
 def _drop_handover() -> bool:
-    """Clear run_all's held finished lecture out of _in_flight; True iff an entry was removed."""
+    """Clear run_all's held finished lecture out of engine.live; True iff an entry was removed."""
 
     global _handover
     key, _handover = _handover, None
-    return key is not None and _in_flight.pop(key, None) is not None
+    return key is not None and engine.live.pop(key, None) is not None
 
 
 def _with_notices(fn, course: str, lecture: str, kind: str, *args, **opts) -> dict:
@@ -1655,35 +1528,37 @@ async def _run_step_unlocked(
     origin: str = "step",
 ) -> dict:
     """Run one step once; returns the executor's result. The caller holds the lecture's lock.
-    keep_in_flight leaves the end-of-step clear to it; `origin` ("step"|"pipeline") is what a retry replays."""
+    keep_in_flight leaves the end-of-step clear to it; `origin` is `_schedule_retry`'s."""
 
     global _summarize_block, _transcribe_block
     skey = _skey(course, lecture, kind)
     _drop_handover()  # the held lecture leaves in the same notify this one arrives in
     _unqueue((course, lecture, kind))  # queue -> in flight in one synchronous block
-    _in_flight[skey] = {
+    engine.live[skey] = {
         "course": course,
         "lecture": lecture,
         "kind": kind,
         "step": step,
-        "started_at": _now_iso(),
+        "started_at": now_iso(),
     }
-    _errors.pop(skey, None)  # clear any stale error from a previous attempt
+    engine.errors.pop(skey, None)  # clear any stale error from a previous attempt
     if step == "summarize":
         # Any summarize attempt re-tests Gemini's quota: drop every quota record and lift the
         # run's stop, so lectures still queued retry; a fresh hit re-sets both below. A record
         # with a waiting retry stays, so its countdown and cancel remain visible.
         for key in [
             k
-            for k, e in _errors.items()
-            if e["code"] in _GEMINI_QUOTA_CODES and "retry" not in e
+            for k, e in engine.errors.items()
+            if e["code"] in GEMINI_QUOTA_CODES and "retry" not in e
         ]:
-            del _errors[key]
+            del engine.errors[key]
         _summarize_block = None
     elif step == "transcribe":
         # Likewise for Groq: a transcribe attempt re-tests the rate limit.
-        for key in [k for k, e in _errors.items() if e["code"] in _GROQ_LIMIT_CODES]:
-            del _errors[key]
+        for key in [
+            k for k, e in engine.errors.items() if e["code"] in GROQ_LIMIT_CODES
+        ]:
+            del engine.errors[key]
         _transcribe_block = None
     # tree too: a keep_in_flight step before this one wrote without a notify of its own.
     db_client.notify("runner", "tree")
@@ -1692,16 +1567,14 @@ async def _run_step_unlocked(
 
     if skey in _superseded:
         # Done or failed, it is the old source's outcome: the lock's holder drops it and starts over.
-        _attempts.pop(skey, None)
+        engine.attempts.pop(skey, None)
         if not keep_in_flight:
-            _in_flight.pop(skey, None)
-            db_client.notify("runner", "tree")
+            engine.finish(skey)
         return {"status": "superseded"}
     if result["status"] == "done":
-        _attempts.pop(skey, None)
+        engine.attempts.pop(skey, None)
         if not keep_in_flight:
-            _in_flight.pop(skey, None)
-            db_client.notify("runner", "tree")
+            engine.finish(skey)
         return result
     else:  # error
         msg = result.get("message") or result.get("status") or "unknown error"
@@ -1711,7 +1584,9 @@ async def _run_step_unlocked(
             _summarize_block = {"message": msg, "params": params}
         if result.get("groq_limit"):
             _transcribe_block = {"message": msg, "params": params}
-        _errors[skey] = _error_record(step, msg, code=result.get("code"), params=params)
+        engine.errors[skey] = error_record(
+            step, msg, code=result.get("code"), params=params
+        )
         # ERROR becomes a Sentry event; a provider's availability or the user's setup is not ours to report.
         level = (
             logging.WARNING
@@ -1720,14 +1595,17 @@ async def _run_step_unlocked(
         )
         # One Sentry issue per (step, code): the shared template alone would merge every failure.
         with sentry_sdk.new_scope() as scope:
-            scope.fingerprint = ["pipeline-step-failed", step, _errors[skey]["code"]]
+            scope.fingerprint = [
+                "pipeline-step-failed",
+                step,
+                engine.errors[skey]["code"],
+            ]
             log.log(
                 level, "%s/%s (%s) step %s failed: %s", course, lecture, kind, step, msg
             )
         _schedule_retry(course, lecture, kind, step, origin)
         if not keep_in_flight:
-            _in_flight.pop(skey, None)
-            db_client.notify("runner", "tree")
+            engine.finish(skey)
         return result
 
 
@@ -1752,7 +1630,7 @@ async def _drop_old_run(course: str, lecture: str, kind: str) -> bool:
         await asyncio.to_thread(_delete_derived, course, lecture, kind)
     except Exception as e:
         failed = _failed(e)
-        _errors[skey] = _error_record(
+        engine.errors[skey] = error_record(
             "audio",
             failed["message"],
             code=failed.get("code"),
@@ -1762,7 +1640,7 @@ async def _drop_old_run(course: str, lecture: str, kind: str) -> bool:
         db_client.notify("runner", "tree")
         return False
     _superseded.discard(skey)
-    _errors.pop(skey, None)
+    engine.errors.pop(skey, None)
     db_client.notify("runner", "tree")
     return True
 
@@ -1795,7 +1673,7 @@ async def _run_figures_unlocked(course: str, lecture: str, kind: str) -> None:
                 course, lecture, kind, "drive", keep_in_flight=True
             )
     finally:
-        if _in_flight.pop(skey, None) is not None:
+        if engine.live.pop(skey, None) is not None:
             db_client.notify("runner", "tree")
 
 
@@ -1814,7 +1692,7 @@ async def _run_pipeline_unlocked(
     skey = _skey(course, lecture, kind)
     held = False
     figures_failed = None
-    # The lecture stays in _in_flight from its first step to here, so /status never shows
+    # The lecture stays in engine.live from its first step to here, so /status never shows
     # it idle between steps; this finally clears it unless hand_over leaves it to the next one.
     try:
         while True:
@@ -1833,7 +1711,7 @@ async def _run_pipeline_unlocked(
                 continue
             step = next_step(files, materials_only)
             if step is None:
-                held = hand_over and skey in _in_flight
+                held = hand_over and skey in engine.live
                 if held:
                     _handover = skey
                 return False
@@ -1843,7 +1721,7 @@ async def _run_pipeline_unlocked(
             }.get(step)
             if honor_block and block is not None:
                 # Same record as the lecture that hit the limit, so this one doesn't look pending.
-                _errors[skey] = _error_record(
+                engine.errors[skey] = error_record(
                     step,
                     block["message"],
                     code="gemini_quota_blocked"
@@ -1853,8 +1731,7 @@ async def _run_pipeline_unlocked(
                     blocked=True,
                 )
                 _drop_handover()
-                _in_flight.pop(skey, None)
-                db_client.notify("runner", "tree")
+                engine.finish(skey)
                 log.info(
                     "%s/%s (%s): %s blocked (%s), stopping here",
                     course,
@@ -1871,12 +1748,12 @@ async def _run_pipeline_unlocked(
                 continue
             if result["status"] == "done" and step == "summarize":
                 figures_failed = result.get("figures_failed")
-            if skey in _errors:
+            if skey in engine.errors:
                 return False  # a step error halts the whole pipeline for this lecture
     finally:
         _arm_figures_retry(course, lecture, kind, figures_failed)
         # No notify when nothing ran: run_all's per-lecture pings must not burst (PIPELINE.md).
-        if not held and _in_flight.pop(skey, None) is not None:
+        if not held and engine.live.pop(skey, None) is not None:
             db_client.notify("runner", "tree")
 
 
@@ -1889,7 +1766,7 @@ async def run_step(
 
     skey = _skey(course, lecture, kind)
     restart = False
-    async with _locks.setdefault(_lkey(course, lecture, kind), asyncio.Lock()):
+    async with engine.lock(_lkey(course, lecture, kind)):
         # Left by an earlier run whose files could not go; only a first step has its input after the drop.
         if skey in _superseded:
             restart = await _drop_old_run(course, lecture, kind)
@@ -1924,7 +1801,7 @@ async def run_pipeline_for(
     Returns True iff it stopped early on a run-scoped block (run_all only)."""
 
     skey = _skey(course, lecture, kind)
-    async with _locks.setdefault(_lkey(course, lecture, kind), asyncio.Lock()):
+    async with engine.lock(_lkey(course, lecture, kind)):
         while True:
             blocked = await _run_pipeline_unlocked(
                 course, lecture, kind, honor_block=honor_block, hand_over=hand_over
@@ -1954,9 +1831,9 @@ def try_run_step(
     if not _claim(_lkey(course, lecture, kind)):
         return "busy"
     if not retry:
-        _drop_retry(_skey(course, lecture, kind))
+        engine.drop_retry(_skey(course, lecture, kind))
     _queue[:] = [q for q in _queue if q[:3] != (course, lecture, kind)]
-    _spawn(run_step(course, lecture, kind, step, fresh=fresh))
+    engine.spawn(run_step(course, lecture, kind, step, fresh=fresh))
     return "started"
 
 
@@ -1975,8 +1852,8 @@ def try_run_assignment_step(
     if not _claim(key):
         return "busy"
     if not retry:
-        _drop_retry(_skey(course, assignment, ASSIGNMENT_KIND))
-    _spawn(run_step(course, assignment, ASSIGNMENT_KIND, step, fresh=fresh))
+        engine.drop_retry(_skey(course, assignment, ASSIGNMENT_KIND))
+    engine.spawn(run_step(course, assignment, ASSIGNMENT_KIND, step, fresh=fresh))
     return "started"
 
 
@@ -1986,9 +1863,9 @@ def try_run_pipeline(course: str, lecture: str, kind: str) -> str:
 
     if not _claim(_lkey(course, lecture, kind)):
         return "busy"
-    _drop_retry(_skey(course, lecture, kind))
+    engine.drop_retry(_skey(course, lecture, kind))
     _queue[:] = [q for q in _queue if q[:3] != (course, lecture, kind)]
-    _spawn(run_pipeline_for(course, lecture, kind))
+    engine.spawn(run_pipeline_for(course, lecture, kind))
     return "started"
 
 
@@ -2082,7 +1959,7 @@ async def apply_auto_remove() -> dict:
                 if not removal_targets(_with_source_audio(lec.get("files") or {}, lec)):
                     continue
                 lkey = _lkey(node["name"], lec["name"], kind)
-                lock = _locks.setdefault(lkey, asyncio.Lock())
+                lock = engine.lock(lkey)
                 if (
                     lock.locked()
                     or _skey(node["name"], lec["name"], kind) in _superseded
@@ -2155,7 +2032,7 @@ async def _run_entry(entry: QueueEntry) -> bool:
         if step in ("audio", "prepare"):
             await run_step(entry.course, entry.lecture, entry.kind, step)
         skey = _skey(entry.course, entry.lecture, entry.kind)
-        if not _head_wants_full or skey in _errors:
+        if not _head_wants_full or skey in engine.errors:
             return False
     return await run_pipeline_for(
         entry.course, entry.lecture, entry.kind, honor_block=True, hand_over=True
@@ -2180,7 +2057,7 @@ async def run_all() -> dict:
     _runner_status["done"] = 0
     _runner_status["total"] = len(_queue)
     _runner_status["last_error"] = None
-    # No notify: with _in_flight still empty these burst, and their parallel refreshes
+    # No notify: with engine.live still empty these burst, and their parallel refreshes
     # can reorder and overwrite the fresher snapshot. Same for the per-lecture done below.
     try:
         while _queue:

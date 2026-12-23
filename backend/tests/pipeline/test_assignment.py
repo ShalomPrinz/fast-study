@@ -6,6 +6,7 @@ import pytest
 import summarize as summarize_mod
 from pipeline import runner
 from services.db_client import DbClientError
+from services.job_engine import error_record
 
 PDF = {"name": "hw.pdf", "size": 10}
 
@@ -131,7 +132,7 @@ class TestDocStep:
 
     def test_run_step_never_sets_the_summarize_block_or_sweeps_records(self):
         other = runner._skey("C", "L", "lecture")
-        runner._errors[other] = runner._error_record(
+        runner.engine.errors[other] = error_record(
             "summarize", "q", code="gemini_quota_exhausted"
         )
 
@@ -154,13 +155,13 @@ class TestDocStep:
         try:
             asyncio.run(go())
             assert runner._summarize_block is None
-            assert other in runner._errors
+            assert other in runner.engine.errors
             assert (
-                runner._errors[runner._skey("C", "A1", "assignment")]["provider"]
+                runner.engine.errors[runner._skey("C", "A1", "assignment")]["provider"]
                 == "gemini"
             )
         finally:
-            runner._errors.clear()
+            runner.engine.errors.clear()
             runner._summarize_block = None
 
     def test_an_assignment_run_skips_auto_remove_and_the_queue(self):
@@ -179,16 +180,16 @@ class TestDocStep:
                 )
                 await asyncio.sleep(0)
                 assert runner.try_run_assignment_step("C", "A1", "solution") == "busy"
-                run = set(runner._tasks)
+                run = set(runner.engine.tasks)
                 release.set()
                 # The run task ending is the point where a non-assignment kind would auto_remove.
                 await asyncio.wait_for(asyncio.gather(*run), 5)
                 remove.assert_not_called()
                 assert runner._queue == []
 
-        runner._locks.clear()
+        runner.engine.locks.clear()
         asyncio.run(go())
-        runner._locks.clear()
+        runner.engine.locks.clear()
 
 
 class TestPdfStep:
@@ -249,12 +250,12 @@ def test_prune_keeps_the_error_of_a_live_assignment_only():
     tree = [{"name": "C", "lectures": [], "assignments": [{"name": "A1"}]}]
     try:
         for key in (live, gone):
-            runner._errors[key] = runner._error_record("intuition", "b", code="x")
+            runner.engine.errors[key] = error_record("intuition", "b", code="x")
         with patch.object(runner.db_client, "get_tree", return_value=tree):
             asyncio.run(runner.prune_stale_errors())
-        assert list(runner._errors) == [live]
+        assert list(runner.engine.errors) == [live]
     finally:
-        runner._errors.clear()
+        runner.engine.errors.clear()
 
 
 def test_the_empty_file_hints_cover_both_docs():

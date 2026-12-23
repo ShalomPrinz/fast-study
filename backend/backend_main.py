@@ -545,7 +545,9 @@ async def cancel_retry(
     """Cancel a step's waiting auto retry (`lecture` carries the assignment name for kind=assignment);
     its error stays. `cancelled` is false when none waited."""
 
-    return {"cancelled": runner.cancel_retry(course, lecture, kind)}
+    return {
+        "cancelled": runner.engine.cancel_retry(runner._skey(course, lecture, kind))
+    }
 
 
 @app.post("/retry/now")
@@ -556,7 +558,7 @@ async def retry_now(
 ):
     """Fire a step's waiting auto retry now, as if its timer elapsed. `fired` is false when none waited."""
 
-    return {"fired": runner.run_retry_now(course, lecture, kind)}
+    return {"fired": runner.engine.run_retry_now(runner._skey(course, lecture, kind))}
 
 
 @app.get("/status")
@@ -633,7 +635,7 @@ async def config_update(update: ConfigUpdate):
         applied = []
     applied += settings.apply_config(values)
     if values.get("auto_retry") is False:
-        runner.cancel_all_retries()
+        runner.engine.cancel_all_retries()
         course_runner.engine.cancel_all_retries()
         course_merged_summary.engine.cancel_all_retries()
         assignment_text.engine.cancel_all_retries()

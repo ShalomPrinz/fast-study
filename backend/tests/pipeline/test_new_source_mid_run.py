@@ -48,7 +48,12 @@ def clean(monkeypatch):
     monkeypatch.setenv("AUTO_RUN", "full")
     monkeypatch.setenv("DRIVE_ENABLED", "false")
     yield
-    for state in (runner._queue, runner._locks, runner._in_flight, runner._errors):
+    for state in (
+        runner._queue,
+        runner.engine.locks,
+        runner.engine.live,
+        runner.engine.errors,
+    ):
         state.clear()
     runner._superseded.clear()
     runner._runner_status["running"] = False
@@ -68,8 +73,8 @@ def _run(lecture, coro):
             patch.object(runner.db_client, "notify"),
         ):
             await coro()
-            while runner._tasks:
-                await asyncio.gather(*runner._tasks)
+            while runner.engine.tasks:
+                await asyncio.gather(*runner.engine.tasks)
 
     asyncio.run(go())
 
@@ -81,7 +86,7 @@ def test_a_pipeline_starts_over_on_the_new_source(error):
     assert lecture.steps == ["transcribe", "audio", "transcribe", "summarize", "pdf"]
     assert set(lecture.files.values()) == {"new"}
     assert lecture.statuses == ["queued"]
-    assert runner._errors == {} and runner._in_flight == {}
+    assert runner.engine.errors == {} and runner.engine.live == {}
     assert runner._superseded == set()
 
 
@@ -119,7 +124,7 @@ def test_old_output_that_cannot_go_stops_the_run_with_its_error():
     with patch.object(runner, "auto_remove") as auto_remove:
         _run(lecture, lambda: runner.run_pipeline_for(*KEY))
     assert lecture.steps == ["transcribe"]
-    assert runner._errors[SKEY]["code"] == "file_locked"
+    assert runner.engine.errors[SKEY]["code"] == "file_locked"
     auto_remove.assert_not_called()
 
 
@@ -153,7 +158,7 @@ def test_the_next_run_drops_what_an_earlier_one_could_not(rerun, steps):
     assert lecture.steps == steps
     assert set(lecture.files.values()) == {"new"}
     assert all(set(files.values()) == {"new"} for files in seen)
-    assert runner._errors == {} and runner._superseded == set()
+    assert runner.engine.errors == {} and runner._superseded == set()
 
 
 def test_a_queued_lecture_is_still_answered_busy():
