@@ -1,5 +1,5 @@
 """The shared rules of Gemini auto retry: which failures retry and when the next re-run is due.
-The schedulers (pipeline/runner.py, course/runner.py) own the timers and state."""
+The timers and their state live in services/job_engine.py."""
 
 from datetime import datetime, timedelta, timezone
 
