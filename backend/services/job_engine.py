@@ -43,8 +43,8 @@ def error_record(
 
 
 class JobEngine:
-    """The state of one family of runs, under whatever keys its owner picks. Mutated on the event loop,
-    except that a worker thread may replace an entry of its own run."""
+    """The state of one family of runs, under whatever keys its owner picks. Mutated on the event loop; a
+    worker thread only ever stores, replaces or drops a single entry or error."""
 
     def __init__(
         self,
