@@ -167,6 +167,9 @@ describe.sequential.each([
     await page.eval(click('.screen--study .button--primary'))
     // Android's sheet, over the app; its window name differs between Android versions.
     await focusedWindow(/chooser|resolver/i)
+    // Not `shot`, which waits on paints of the page the sheet covers; the pause lets the sheet slide in.
+    await new Promise((resolve) => setTimeout(resolve, 2_000))
+    await screenshot(SHOTS, `${locale}-4c-share-sheet`)
     expect(await page.eval(count('.notice--danger'))).toBe(0)
     await pressBack()
     await focusedWindow(new RegExp(APP_ID))

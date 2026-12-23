@@ -80,6 +80,8 @@ function lecture(name: string, summary: boolean, pdf: boolean) {
         size: pdf ? SUMMARY_PDF.byteLength : null,
         mtime: pdf ? PDF_MTIME : null,
       },
+      // Never opened: it only gives the summary page its Drive button.
+      'drive_url.txt': { exists: pdf, url: pdf ? 'https://drive.google.com/file/d/smoke' : null },
     },
     materials: [],
   }
