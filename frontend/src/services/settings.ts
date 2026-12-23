@@ -1,3 +1,9 @@
+import type {
+  ConfigOptions as ConfigOptionsReply,
+  GeminiModel,
+  KeyVerdict,
+} from '@/generated/backend'
+import type { StoredSettings } from '@/generated/database'
 import { createClient, failureError, isMoodleBusyError } from './http'
 import { AUTO_DOWNLOADER_URL, BACKEND_URL, DATABASE_URL, runtimeBridge } from './runtime'
 import { applyErrorReports } from './sentry'
@@ -155,28 +161,7 @@ const BACKEND_FIELDS: SettingsField[] = [
 const DATABASE_FIELDS: SettingsField[] = ['dataRoot', 'courseStructure']
 const AUTO_FIELDS: SettingsField[] = ['moodleSite']
 
-interface RawSettings {
-  data_root: string | null
-  gemini_api_key_set: boolean | null
-  groq_api_key_set: boolean | null
-  gemini_model: string | null
-  gemini_auto_fallback?: boolean | null
-  gemini_fallback_models?: string[] | null
-  summary_figures?: boolean | null
-  auto_retry?: boolean | null
-  auto_retry_count?: number | null
-  auto_retry_minutes?: number | null
-  drive_enabled: boolean | null
-  gdrive_root_folder: string | null
-  auto_run: string | null
-  auto_remove: string | null
-  auto_remove_after: string | null
-  moodle_site: string | null
-  course_structure: string | null
-  ai_provider: string | null
-}
-
-function normalize(raw: RawSettings): Settings {
+function normalize(raw: StoredSettings): Settings {
   return {
     dataRoot: raw.data_root,
     geminiApiKeySet: raw.gemini_api_key_set ?? false,
@@ -242,9 +227,9 @@ export interface SettingsBacking {
 }
 
 const browserBacking: SettingsBacking = {
-  read: async () => normalize(await database.get<RawSettings>('/settings')),
+  read: async () => normalize(await database.get<StoredSettings>('/settings')),
   write: async (patch) =>
-    normalize(await database.put<RawSettings>('/settings', { json: storeBody(patch) })),
+    normalize(await database.put<StoredSettings>('/settings', { json: storeBody(patch) })),
 }
 
 /** The single place the two backings are chosen between: the preload bridge exposes this exact
@@ -311,19 +296,10 @@ export interface ConfigOptions {
   geminiModels: GeminiModel[]
 }
 
-/** `id` is what is stored and sent; `name` is what the user reads. */
-export interface GeminiModel {
-  id: string
-  name: string
-}
-
-interface RawOptions {
-  providers: { id: string; display_name: string; key_prefix: string; console_url: string }[]
-  gemini_models: { id: string; name: string }[]
-}
+export type { GeminiModel }
 
 export async function fetchConfigOptions(): Promise<ConfigOptions> {
-  const raw = await backend.get<RawOptions>('/config/options')
+  const raw = await backend.get<ConfigOptionsReply>('/config/options')
   const geminiModels = raw.gemini_models.map((m) => ({ id: m.id, name: m.name }))
   modelNames = new Map(geminiModels.map((m) => [m.id, m.name]))
   return {
@@ -345,13 +321,13 @@ export function modelDisplayName(id: string): string {
   return modelNames.get(id) ?? id
 }
 
-export type ProbeResult = 'valid' | 'rejected' | 'unverified'
+export type ProbeResult = KeyVerdict['result']
 
 /** Asks the backend to authenticate one key against its provider. Anything short of a verdict is
  *  `unverified` — an unreachable provider must never report a good key as bad. */
 export async function probeKey(provider: string, key: string): Promise<ProbeResult> {
   try {
-    const raw = await backend.post<{ result?: ProbeResult }>('/config/probe-key', {
+    const raw = await backend.post<KeyVerdict>('/config/probe-key', {
       json: { provider, key },
     })
     return raw.result ?? 'unverified'

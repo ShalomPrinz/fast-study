@@ -5,10 +5,23 @@ import type {
   CourseSummary,
   AssignmentDocName,
   AssignmentLecture,
-  OverviewMetaRaw,
   OverviewMeta,
   MergedPdf,
 } from '@/types'
+import type {
+  CourseFiles,
+  CourseHeadings,
+  CourseSummaries,
+  CreatedName,
+  EditableText,
+  FigureList,
+  FileText,
+  ImportedMaterial,
+  LiveCourseStructure,
+  MergeList,
+  OverviewMetaMap,
+  SkippedRefs,
+} from '@/generated/database'
 import {
   path,
   kindQuery,
@@ -102,20 +115,16 @@ export async function fetchAssignmentFileText(
   course: string,
   assignment: string,
   file: string,
-): Promise<{ content: string }> {
-  return database.get<{ content: string }>(
-    assignmentBase(course, assignment) + path`/files/${file}/text`,
-  )
+): Promise<FileText> {
+  return database.get<FileText>(assignmentBase(course, assignment) + path`/files/${file}/text`)
 }
 
 export async function fetchAssignmentDoc(
   course: string,
   assignment: string,
   doc: AssignmentDocName,
-): Promise<{ content: string; hasOriginal: boolean }> {
-  return database.get<{ content: string; hasOriginal: boolean }>(
-    assignmentBase(course, assignment) + path`/docs/${doc}`,
-  )
+): Promise<EditableText> {
+  return database.get<EditableText>(assignmentBase(course, assignment) + path`/docs/${doc}`)
 }
 
 export async function saveAssignmentDoc(
@@ -140,7 +149,7 @@ export async function revertAssignmentDoc(
 
 // The live course-structure mode, never null; only what a course the tree lacks yet would be.
 export async function fetchCourseStructure(): Promise<string> {
-  const raw = await database.get<{ course_structure: string }>('/course_structure')
+  const raw = await database.get<LiveCourseStructure>('/course_structure')
   return raw.course_structure
 }
 
@@ -155,7 +164,7 @@ export async function updateSkipped(
   course: string,
   change: { add?: string[]; remove?: string[] },
 ): Promise<string[]> {
-  const { refs } = await database.post<{ refs: string[] }>(path`/courses/${course}/skipped`, {
+  const { refs } = await database.post<SkippedRefs>(path`/courses/${course}/skipped`, {
     json: change,
   })
   return refs
@@ -163,7 +172,7 @@ export async function updateSkipped(
 
 /** Answers the folder name the create made, which the database may have sanitized. */
 export async function createCourse(name: string, source_url?: string | null): Promise<string> {
-  const res = await database.post<{ name: string }>('/courses', {
+  const res = await database.post<CreatedName>('/courses', {
     json: { name, source_url: source_url || null },
   })
   return res.name
@@ -233,8 +242,8 @@ export async function importMaterial(
   lecture: string,
   request: { path: string; mode: 'copy' | 'move' },
   kind: Kind,
-): Promise<{ name: string; originalKept: boolean }> {
-  return database.post<{ name: string; originalKept: boolean }>(
+): Promise<ImportedMaterial> {
+  return database.post<ImportedMaterial>(
     `${lectureBase(course, lecture)}/materials/import${kindQuery(kind)}`,
     { json: request },
   )
@@ -298,7 +307,7 @@ export async function uploadVideoWithProgress(
 
 /** Answers the folder name the rename created, which the database may have sanitized. */
 export async function renameCourse(oldName: string, newName: string): Promise<string> {
-  const { name } = await database.patch<{ name: string }>(path`/courses/${oldName}`, {
+  const { name } = await database.patch<CreatedName>(path`/courses/${oldName}`, {
     json: { name: newName },
   })
   return name
@@ -327,7 +336,7 @@ export async function setAssignmentDone(
 
 /** Answers the folder name the create made, which the database may have sanitized. */
 export async function createLecture(course: string, name: string, kind?: Kind): Promise<string> {
-  const { name: created } = await database.post<{ name: string }>(
+  const { name: created } = await database.post<CreatedName>(
     path`/courses/${course}/lectures` + kindQuery(kind),
     { json: { name } },
   )
@@ -371,7 +380,7 @@ export async function renameLecture(
   newName: string,
   kind?: Kind,
 ): Promise<string> {
-  const { name } = await database.patch<{ name: string }>(
+  const { name } = await database.patch<CreatedName>(
     `${lectureBase(course, oldName)}${kindQuery(kind)}`,
     { json: { name: newName } },
   )
@@ -384,7 +393,7 @@ export async function renameAssignment(
   oldName: string,
   newName: string,
 ): Promise<string> {
-  const { name } = await database.patch<{ name: string }>(assignmentBase(course, oldName), {
+  const { name } = await database.patch<CreatedName>(assignmentBase(course, oldName), {
     json: { name: newName },
   })
   return name
@@ -403,10 +412,8 @@ export async function fetchSummaryContent(
   course: string,
   lecture: string,
   kind?: Kind,
-): Promise<{ content: string; hasOriginal: boolean }> {
-  return database.get<{ content: string; hasOriginal: boolean }>(
-    `${lectureBase(course, lecture)}/summary${kindQuery(kind)}`,
-  )
+): Promise<EditableText> {
+  return database.get<EditableText>(`${lectureBase(course, lecture)}/summary${kindQuery(kind)}`)
 }
 
 // The names in the lecture's `figures/` folder, the only images the PDF render keeps.
@@ -415,7 +422,7 @@ export async function fetchFigureNames(
   lecture: string,
   kind?: Kind,
 ): Promise<string[]> {
-  const res = await database.get<{ figures: string[] }>(
+  const res = await database.get<FigureList>(
     `${lectureBase(course, lecture)}/figures${kindQuery(kind)}`,
   )
   return res.figures
@@ -438,17 +445,17 @@ export async function revertSummary(course: string, lecture: string, kind?: Kind
 }
 
 export async function fetchCourseSummaries(course: string): Promise<CourseSummary[]> {
-  const raw = await database.get<{ summaries: CourseSummary[] }>(path`/courses/${course}/summaries`)
+  const raw = await database.get<CourseSummaries>(path`/courses/${course}/summaries`)
   return raw.summaries
 }
 
 export async function fetchCourseFiles(course: string): Promise<CourseFile[]> {
-  const raw = await database.get<{ files: CourseFile[] }>(courseOverviewBase(course) + '/files')
+  const raw = await database.get<CourseFiles>(courseOverviewBase(course) + '/files')
   return raw.files
 }
 
 export async function fetchCourseMeta(course: string): Promise<OverviewMeta> {
-  const raw = await database.get<{ meta: OverviewMetaRaw }>(courseOverviewBase(course) + '/meta')
+  const raw = await database.get<OverviewMetaMap>(courseOverviewBase(course) + '/meta')
   const meta: OverviewMeta = {}
   for (const [slug, entry] of Object.entries(raw.meta)) {
     meta[slug] = {
@@ -464,26 +471,14 @@ export function overviewFileUrl(course: string, file: string): string {
   return database.url(courseOverviewBase(course) + path`/files/${file}`)
 }
 
-interface RawMergedPdf {
-  name: string
-  title: string
-  created_at: string
-  stale: boolean
-  has_markdown: boolean
-  summary_pdf: boolean
-  summary_mtime: number | null
-  summary_stale: boolean
-  parts: { name: string; kind: Kind; pdf_mtime: string; exists: boolean }[]
-}
-
 /** Each lecture's and recitation's first summary heading, keyed `kind:name` like `partKey`; items without one are absent. */
 export async function fetchCourseHeadings(course: string): Promise<Record<string, string>> {
-  return (await database.get<{ headings: Record<string, string> }>(headingsBase(course))).headings
+  return (await database.get<CourseHeadings>(headingsBase(course))).headings
 }
 
 /** A course's merged PDFs, newest first; only those whose PDF exists. */
 export async function fetchMergedPdfs(course: string): Promise<MergedPdf[]> {
-  const raw = await database.get<{ merged: RawMergedPdf[] }>(mergedBase(course))
+  const raw = await database.get<MergeList>(mergedBase(course))
   return raw.merged.map((m) => ({
     name: m.name,
     title: m.title,

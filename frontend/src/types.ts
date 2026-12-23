@@ -1,8 +1,61 @@
 // Imports nothing from `@/`: `mobile/` imports this file type-only under its own tsconfig.
 import type { RefObject } from 'react'
+import type {
+  CoursePhase,
+  ErrorParams,
+  LectureProgress,
+  QueuedLecture as QueueEntry,
+  RetryInfo,
+  StatusKind,
+  TimingOperation,
+  ToolsReply,
+} from './generated/backend'
+import type {
+  AssignmentDocs,
+  FileStatus,
+  Kind,
+  MaterialInfo,
+  OverviewSpan,
+  RemovableFile,
+  StoredCourse,
+  StoredLecture,
+  TranscribePartial,
+} from './generated/database'
 
-// A flat bag of named values; the protocol allows no nesting and no prose (docs/ERROR-CODES.md).
-export type ErrorParams = Record<string, string | number | boolean | null>
+// The services' own shapes, generated from what each declares (docs/SERVICES.md §Wire types). Below them, by hand,
+// are the window's own: the camelCase views `services/` builds, and what a Node service or the UI alone knows.
+export type {
+  CoursePhase,
+  ErrorParams,
+  ExtractorInfo as OverviewExtractor,
+  LectureProgress,
+  MovedToFront as MoveToFrontResult,
+  QueuedLecture as QueueEntry,
+  RetryInfo,
+  RunStarted as RunInitResult,
+  Stage,
+  StatusKind,
+  Step,
+  TimingOperation,
+  TimingStats,
+  ToolStatus,
+} from './generated/backend'
+export type {
+  Assignment,
+  AssignmentDocInfo,
+  AssignmentFile,
+  AssignmentLecture,
+  CourseFile,
+  CourseSummary,
+  FileInfo,
+  FileStatus,
+  Kind,
+  MaterialInfo,
+  RemovableFile,
+  SourceAudio,
+  StoredLecture,
+  TranscribePartial,
+} from './generated/database'
 
 // A failure exactly as any of the services reports it: English prose plus the machine code and
 // params the protocol carries beside it.
@@ -20,41 +73,7 @@ export interface InlineEdit {
   ref: RefObject<HTMLInputElement>
 }
 
-export type FileName =
-  | 'video.mp4'
-  | 'audio.mp3'
-  | 'transcript.txt'
-  | 'transcript.partial.txt'
-  | 'summary.md'
-  | 'summary.pdf'
-  | 'drive_url.txt'
-
-// The intermediates a lecture can lose once a later stage is made from them.
-export type RemovableFile = 'video.mp4' | 'audio.mp3'
-
-export type FileInfo = {
-  exists: boolean
-  size: number | null
-  mtime: number | null
-  url?: string
-  warning?: string
-  // `video.mp4` only: seconds read from the MP4 header, omitted while absent, mid-download or unreadable.
-  duration?: number
-}
-export type FileStatus = Record<FileName, FileInfo>
-
-// A lecture's `material.<ext>` / `material.2.<ext>` file of any type; names are never reused. `filename`
-// is the original name, `source` the discovery row's `ref`; `attach` is present only once set (absent = attached).
-export type MaterialInfo = {
-  name: string
-  size: number
-  mtime: number
-  source?: string
-  filename?: string
-  attach?: boolean
-}
-
-export type TranscribePartial = { completed: number; total: number }
+export type FileName = keyof FileStatus
 
 export type LectureDerived = {
   files: FileStatus | null
@@ -63,143 +82,26 @@ export type LectureDerived = {
   removed: RemovableFile[]
 }
 
-export type TimingStats =
-  | { message: 'not-enough-data' }
-  | { shortest: number; longest: number; average: number; estimated: number }
-
-// The lecture's uploaded original audio (`source_audio.<ext>`), a peer of `video.mp4`.
-export type SourceAudio = { name: string; ext: string; size: number; mtime: number }
-
-// One row of a lecture's pipeline, as the backend worked it out (backend/docs/API.md, `GET /tree`).
-export interface Stage {
-  file: FileName
-  // Null on the video's row, the input no step makes; `input` and `timing` are null with it.
-  step: Step | null
-  input: FileName | 'source_audio' | null
-  // The file exists, or was removed once a later stage was made from it.
-  done: boolean
-  // A materials-only lecture goes without it.
-  skipped: boolean
-  // The step's input is on disk; a materials-only summarize needs none.
-  ready: boolean
-  // What to ask `/timing` with for the step's ETA.
-  timing: { operation: TimingOperation; bytes: number } | null
-}
-
-// Where a lecture stands, decided by the backend alone; the frontend only renders it.
-export interface LectureProgress {
-  // A video or original audio, on disk or removed.
-  hasSource: boolean
-  complete: boolean
-  // It has a source and is not complete: what Run-all would pick up.
-  pending: boolean
-  // What Run Remaining would start with; null when nothing can run.
-  nextStep: Step | null
-  summaryFromMaterials: boolean
-  // The rows to show, in order.
-  stages: Stage[]
-}
-
-// A lecture as the database's own `/tree` lists it, which is what the phone reads.
-export interface StoredLecture {
-  name: string
-  files: FileStatus
-  // Always present, [] when none, ordered by material index ascending.
-  materials: MaterialInfo[]
-  // Disk names attached at the last Summarize (supported, attach not false), even if skipped as empty; null when none recorded.
-  summaryMaterials: string[] | null
-  transcribePartial: TranscribePartial | null
-  // The video/audio missing from disk while a later stage's file is there, whoever deleted it; [] otherwise.
-  removed: RemovableFile[]
-  // The user marked it studied; always present.
-  done: boolean
-  // The summary's graphs wait to be cropped (the `.figures_pending` marker); always present.
-  figuresPending: boolean
-  // The discovery row's `ref` its video came from; absent for a hand-placed video. Kept after the video is removed.
-  videoSource?: string
-  // The original audio source; always present, null when none.
-  sourceAudio: SourceAudio | null
-  // The lecture's source is an original audio, even after the file was removed; always present.
-  sourceIsAudio: boolean
-  // The discovery row's `ref` its audio came from; absent for a hand-placed one.
-  audioSource?: string
-}
-
+// A lecture as the backend's `/tree` serves it: the database's, which the phone reads bare, plus where it stands.
 export interface Lecture extends StoredLecture {
   progress: LectureProgress
 }
 
-// One file of a course assignment; `source` is the discovery row's `ref`, absent on a hand-placed file.
-export type AssignmentFile = {
-  name: string
-  size: number
-  mtime: number
-  source?: string
-  // Whether the file goes to Gemini when a doc is generated; true unless the user switched it off.
-  attach: boolean
-  // When its Markdown transcription was written; null while there is none (a file from before the feature never gets one).
-  text_mtime: number | null
-}
+export type AssignmentDocName = keyof AssignmentDocs
 
-export type AssignmentDocName = 'intuition' | 'solution'
-// One generated doc's files; the tree holds null for a doc with no md yet.
-export type AssignmentDocInfo = {
-  md_mtime: number
-  pdf_mtime: number | null
-  pdf_warning: string | null
-}
-// A chosen course-material entry, by the name and kind that locate its summary.
-export type AssignmentLecture = { name: string; kind: Kind }
-
-export interface Assignment {
-  name: string
-  // Marked studied by the user; a downloaded file never changes it.
-  done: boolean
-  files: AssignmentFile[]
-  // The chosen course material, existing entries only, in selection order.
-  lectures: AssignmentLecture[]
-  docs: Record<AssignmentDocName, AssignmentDocInfo | null>
-}
-
-export interface Course<L extends StoredLecture = Lecture> {
-  name: string
-  source_url: string | null
-  // The database's resolved course-structure flag: its recitations list among its lectures.
-  lectures_only: boolean
+export interface Course<L extends StoredLecture = Lecture> extends Omit<
+  StoredCourse,
+  'lectures' | 'recitations'
+> {
   lectures: L[]
   recitations: L[]
-  // Always present, [] when none; never folded into lectures, whatever `lectures_only` says.
-  assignments: Assignment[]
-  // Discovery `ref`s the user marked irrelevant (or the downloader refused); always present.
-  skipped: string[]
 }
-
-export type Kind = 'lecture' | 'recitation'
-
-export type Step = 'audio' | 'prepare' | 'transcribe' | 'summarize' | 'pdf' | 'drive'
 
 // The runner also runs assignments, keyed by name in the lecture slot; they are never queued.
 export type RunKind = Kind | 'assignment'
-// What `/status` keys and in-flight entries can name: a merged-PDF run and a merge's summary run are course-level, so they are not a `RunKind`.
-export type StatusKind = RunKind | 'merged' | 'merged_summary' | 'assignment_file'
 export type AssignmentStep = 'intuition' | 'solution' | 'intuition_pdf' | 'solution_pdf'
 
-export interface CourseSummary {
-  name: string
-  kind: Kind
-  content: string
-}
-
-export type DownloadOperation = 'download:curl' | 'download:ytdlp' | 'download:material'
-export type TimingOperation =
-  | Step
-  | 'summarize_materials'
-  | 'assignment_intuition'
-  | 'assignment_solution'
-  | 'assignment_file_text'
-  | 'merge_pdf'
-  | 'merged_summarize'
-  | DownloadOperation
+export type DownloadOperation = Extract<TimingOperation, `download:${string}`>
 
 export interface RateLimitInfo {
   limit: number | null
@@ -212,11 +114,6 @@ export interface RateLimitProgress {
   completed: number | null
   total: number | null
 }
-
-export type RunInitResult = { status: 'started' } | { status: 'busy' }
-
-// `not_queued`: the lecture started or left the queue before the move landed.
-export type MoveToFrontResult = { status: 'moved' } | { status: 'not_queued' }
 
 export interface Selected {
   course: string
@@ -231,26 +128,19 @@ export interface InFlightEntry {
   kind: StatusKind
   step: string
   startedAt: string
-  // Merged runs only: another merge of the course holds the lock, so this one has not started.
+  // Merge and merge-summary runs only: another run of the course holds the lock, so this one has not started.
   waiting?: boolean
-  // Merged runs only: the parts' summed summary.pdf bytes the merge is sized by; null until the backend has fetched them.
+  // The bytes the run's ETA is sized by; null until they are known, and for a lecture's or assignment's run.
   size?: number | null
-  // Merged-summary runs only: the chain's step ids (`drive` absent when Drive is off) and the timing operation the current step is sized by.
+  // Merge-summary runs only: the chain's step ids, `drive` absent when Drive is off.
   steps?: string[]
+  // The timing bucket of the current step, where the step's name is not one.
   operation?: TimingOperation | null
   // `assignment_file` runs only: the file being transcribed (the assignment's name is in `lecture`).
   file?: string
 }
 
-// How far an entry's trigger may take it: `full` is every remaining step, `audio` stops at audio.mp3.
-export type RunDepth = 'full' | 'audio'
-
-export interface QueueEntry {
-  course: string
-  lecture: string
-  kind: Kind
-  depth: RunDepth
-}
+export type RunDepth = QueueEntry['depth']
 
 // A heads-up from the backend that is not a failure (docs/ERROR-CODES.md `model_fallback`). `id`
 // is unique across both status endpoints and increases.
@@ -287,21 +177,6 @@ export interface RunError {
   retry: RetryInfo | null
 }
 
-// A waiting auto retry: `attempt` of `of`, firing at the UTC instant `at` (ISO).
-export interface RetryInfo {
-  attempt: number
-  of: number
-  at: string
-}
-
-export type CoursePhase = 'extract' | 'analyze' | 'topics' | 'compile' | 'to_pdf'
-
-export interface OverviewExtractor {
-  slug: string
-  title: string
-  phases: CoursePhase[]
-}
-
 export interface CourseExtractorState {
   status: 'pending' | 'running' | 'done' | 'skipped' | 'error'
   message?: string
@@ -319,32 +194,17 @@ export interface CourseStatus {
   notices: Notice[]
 }
 
-export interface CourseFile {
-  name: string
-  size: number
-  mtime: number
-  // Set on {slug}.pdf when it rendered despite LaTeX errors but is still usable.
-  warning?: string
-}
-
 // Non-fatal marker shown on a rendered PDF: bad render, or out of sync with its source.
 export type PdfBadge = { kind: 'warning' | 'stale'; title: string }
 
-export type OverviewRange = { start: string; end: string } | null
-
-export type OverviewMetaRaw = Record<
-  string /* slug */,
-  { lectures: OverviewRange; recitations: OverviewRange; generated_at: string }
->
+export type OverviewRange = OverviewSpan | null
 
 export type OverviewMeta = Record<
   string /* slug */,
   { lectures: OverviewRange; recitations: OverviewRange; generatedAt: string }
 >
 
-// One external binary as a service's `GET /tools` reports it: usable, or why not (docs/ERROR-CODES.md §lib/tools).
-export type ToolStatus = 'ok' | { code: string; state: string; params: ErrorParams }
-export type ToolReport = Record<string, ToolStatus>
+export type ToolReport = ToolsReply['tools']
 
 // One part of a merged PDF, by the name and kind that locate its summary.
 export interface MergedPart {

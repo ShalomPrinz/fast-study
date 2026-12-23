@@ -7,20 +7,29 @@ import type {
   TimingOperation,
   Kind,
   RunKind,
-  StatusKind,
   AssignmentStep,
   RunnerStatus,
-  RunError,
-  QueueEntry,
   OverviewExtractor,
   CoursePhase,
-  CourseExtractorState,
   CourseStatus,
   ToolReport,
   Notice,
   MergedPart,
 } from '@/types'
-import type { ErrorParams, ServiceFailure } from '@/shared/i18n/serviceErrors'
+import type {
+  AutoRemoveSweep,
+  ExtractorList,
+  FileTextStarted,
+  OverviewStatus,
+  RetryCancelled,
+  RetryFired,
+  RunAllIdle,
+  RunAllStarted,
+  RunNotice,
+  StatusReply,
+  SupportedMaterials,
+  ToolsReply,
+} from '@/generated/backend'
 import {
   kindQuery,
   path,
@@ -76,7 +85,7 @@ export async function transcribeAssignmentFile(
   assignment: string,
   file: string,
   force?: boolean,
-): Promise<{ status: 'started' | 'busy' | 'skipped' | 'done' }> {
+): Promise<FileTextStarted> {
   return backend.post(
     assignmentFileTranscribePath(course, assignment, file) + (force ? '?force=true' : ''),
   )
@@ -124,12 +133,12 @@ export async function reportVideoArrived(
 
 // Waits for the backend's boot probe of ffmpeg, pandoc and tectonic, so it may take a second or more.
 export async function fetchBackendTools(): Promise<ToolReport> {
-  return (await backend.get<{ tools: ToolReport }>('/tools')).tools
+  return (await backend.get<ToolsReply>('/tools')).tools
 }
 
 // The file extensions Gemini can read, lower-case and dot-less.
 export async function fetchSupportedMaterials(): Promise<string[]> {
-  return (await backend.get<{ extensions: string[] }>('/materials/supported')).extensions
+  return (await backend.get<SupportedMaterials>('/materials/supported')).extensions
 }
 
 export async function fetchTimingStats(
@@ -139,39 +148,11 @@ export async function fetchTimingStats(
   return backend.get<TimingStats>(`/timing/${operation}?file_size_bytes=${fileSizeBytes}`)
 }
 
-interface RawNotice {
-  id: number
-  code: string
-  params?: ErrorParams | null
-}
-
-function normalizeNotices(raw: RawNotice[] | undefined): Notice[] {
+function normalizeNotices(raw: RunNotice[] | undefined): Notice[] {
   return (raw ?? []).map((n) => ({ id: n.id, code: n.code, params: n.params ?? {} }))
 }
 
-interface RawInFlightEntry {
-  course: string
-  lecture: string
-  kind: StatusKind
-  step: string
-  started_at: string
-  waiting?: boolean
-  size?: number | null
-  steps?: string[]
-  operation?: TimingOperation | null
-  file?: string
-}
-
-interface RawRunnerStatus {
-  runner: { running: boolean; total: number; done: number; last_error: ServiceFailure | null }
-  in_flight?: RawInFlightEntry[]
-  queue?: QueueEntry[]
-  overview_running?: string[]
-  errors?: Record<string, Pick<RunError, 'step' | 'message'> & Partial<RunError>>
-  notices?: RawNotice[]
-}
-
-function normalizeRunner(raw: RawRunnerStatus): RunnerStatus {
+function normalizeRunner(raw: StatusReply): RunnerStatus {
   return {
     runner: {
       running: raw.runner.running,
@@ -212,20 +193,14 @@ function normalizeRunner(raw: RawRunnerStatus): RunnerStatus {
 }
 
 export async function runAll(): Promise<RunnerStatus | 'empty_queue' | 'all_in_flight'> {
-  const raw = await backend.post<RawRunnerStatus & { status?: string }>('/run-all')
-  if (raw.status === 'empty_queue') return 'empty_queue'
-  if (raw.status === 'all_in_flight') return 'all_in_flight'
+  const raw = await backend.post<RunAllStarted | RunAllIdle>('/run-all')
+  if (raw.status !== 'started') return raw.status
   return normalizeRunner(raw)
 }
 
 // Lecture counts from one auto-remove sweep: files deleted, skipped over a file open elsewhere,
 // left to their own run's end (mid-run), and failed otherwise.
-export interface AutoRemoveSweep {
-  removed: number
-  locked: number
-  deferred: number
-  failed: number
-}
+export type { AutoRemoveSweep }
 
 /** Applies the live auto-remove rule to every existing lecture; awaited, so it answers the counts. */
 export async function applyAutoRemove(): Promise<AutoRemoveSweep> {
@@ -233,7 +208,7 @@ export async function applyAutoRemove(): Promise<AutoRemoveSweep> {
 }
 
 export async function fetchRunnerStatus(): Promise<RunnerStatus> {
-  return normalizeRunner(await backend.get<RawRunnerStatus>('/status'))
+  return normalizeRunner(await backend.get<StatusReply>('/status'))
 }
 
 /** Drops a waiting auto retry and leaves the error; `lecture` is the assignment name for that kind. */
@@ -241,16 +216,16 @@ export async function cancelRetry(
   course: string,
   lecture: string,
   kind: RunKind,
-): Promise<{ cancelled: boolean }> {
-  return backend.delete<{ cancelled: boolean }>(retryPath(course, lecture, kind))
+): Promise<RetryCancelled> {
+  return backend.delete<RetryCancelled>(retryPath(course, lecture, kind))
 }
 
 /** Drops an overview extractor's waiting auto retry. */
 export async function cancelOverviewRetry(
   course: string,
   extractor: string,
-): Promise<{ cancelled: boolean }> {
-  return backend.delete<{ cancelled: boolean }>(overviewRetryPath(course, extractor))
+): Promise<RetryCancelled> {
+  return backend.delete<RetryCancelled>(overviewRetryPath(course, extractor))
 }
 
 /** Fires a waiting auto retry immediately; `lecture` is the assignment name for that kind. */
@@ -258,26 +233,17 @@ export async function runRetryNow(
   course: string,
   lecture: string,
   kind: RunKind,
-): Promise<{ fired: boolean }> {
-  return backend.post<{ fired: boolean }>(retryNowPath(course, lecture, kind))
+): Promise<RetryFired> {
+  return backend.post<RetryFired>(retryNowPath(course, lecture, kind))
 }
 
 /** Fires an overview extractor's waiting auto retry immediately. */
-export async function runOverviewRetryNow(
-  course: string,
-  extractor: string,
-): Promise<{ fired: boolean }> {
-  return backend.post<{ fired: boolean }>(overviewRetryNowPath(course, extractor))
-}
-
-interface RawOverviewExtractor {
-  slug: string
-  title: string
-  phases?: CoursePhase[]
+export async function runOverviewRetryNow(course: string, extractor: string): Promise<RetryFired> {
+  return backend.post<RetryFired>(overviewRetryNowPath(course, extractor))
 }
 
 export async function fetchOverviewExtractors(): Promise<OverviewExtractor[]> {
-  const raw = await backend.get<{ extractors: RawOverviewExtractor[] }>('/overview/extractors')
+  const raw = await backend.get<ExtractorList>('/overview/extractors')
   return raw.extractors.map((e) => ({ slug: e.slug, title: e.title, phases: e.phases ?? [] }))
 }
 
@@ -294,18 +260,8 @@ export async function runOverview(
   )
 }
 
-type RawCourseExtractorState = Omit<CourseExtractorState, 'startedAt'> & {
-  started_at?: string | null
-}
-
-interface RawCourseStatus {
-  running: boolean
-  extractors?: Record<string, RawCourseExtractorState>
-  notices?: RawNotice[]
-}
-
 export async function fetchCourseStatus(course: string): Promise<CourseStatus> {
-  const raw = await backend.get<RawCourseStatus>(courseOverviewBase(course) + '/status')
+  const raw = await backend.get<OverviewStatus>(courseOverviewBase(course) + '/status')
   return {
     running: raw.running,
     notices: normalizeNotices(raw.notices),
@@ -327,16 +283,13 @@ export async function summarizeMerged(course: string, name: string): Promise<Run
 export async function cancelMergedSummaryRetry(
   course: string,
   name: string,
-): Promise<{ cancelled: boolean }> {
-  return backend.delete<{ cancelled: boolean }>(mergedBase(course) + path`/${name}/summarize/retry`)
+): Promise<RetryCancelled> {
+  return backend.delete<RetryCancelled>(mergedBase(course) + path`/${name}/summarize/retry`)
 }
 
 /** Fires a merge summary's waiting auto retry immediately. */
-export async function runMergedSummaryRetryNow(
-  course: string,
-  name: string,
-): Promise<{ fired: boolean }> {
-  return backend.post<{ fired: boolean }>(mergedBase(course) + path`/${name}/summarize/retry/now`)
+export async function runMergedSummaryRetryNow(course: string, name: string): Promise<RetryFired> {
+  return backend.post<RetryFired>(mergedBase(course) + path`/${name}/summarize/retry/now`)
 }
 
 /** Starts a merge of the chosen parts, in order, into the course's merged PDF `title`; refusals throw coded. */
