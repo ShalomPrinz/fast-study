@@ -231,7 +231,10 @@ cost is that the Windows job waits for it, which only a cold build (minutes) mak
 under `ffmpeg-windows-x64-<ffmpeg>-lame<lame>-zlib<zlib>-<hash of the script>`, saved only after the
 Linux checks pass. LAME and zlib are built static first (tarballs pinned by sha256, zlib from its
 GitHub release); the toolchain is the runner image's `gcc-mingw-w64-x86-64-win32`, so there is no
-`libwinpthread` or `libgcc_s` to ship, and `-static` leaves only Windows' own DLLs. The configure
+`libwinpthread` or `libgcc_s` to ship, and `-static` leaves only Windows' own DLLs. LAME 3.100's
+shipped configure recognises no gcc version (its pattern lost its brackets) and would compile it unoptimised (an mp3 encode then
+takes about 2.5 times as long), so the script passes `CFLAGS="-O3 -fomit-frame-pointer -ffast-math"`
+and fails if LAME's Makefile carries no optimisation level. The configure
 line is the table below with `--arch=x86_64 --target-os=mingw32 --cross-prefix=x86_64-w64-mingw32-
 --pkg-config=false --enable-static`, `--enable-schannel` in place of `--enable-securetransport` (TLS
 through Windows' own SChannel) and `-static` in the link flags. `ffmpeg-win` checks the PE imports with
