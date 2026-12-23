@@ -70,5 +70,3 @@ export const JOURNEY = {
 export const HERO = { course: 'מבני נתונים', lecture: 'הרצאה 2 — סיבוכיות' };
 export const OVERVIEW = 'אלגוריתמים';
 export const EDITOR = { course: 'מבוא למדעי המחשב', lecture: 'הרצאה 1 — משתנים וטיפוסים' };
-// Shot after the journey, so its lecture is among the hits.
-export const SEARCH = { course: 'מבני נתונים', query: 'חיפוש לרוחב' };

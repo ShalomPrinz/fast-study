@@ -11,7 +11,7 @@ import {
 } from 'remotion';
 import enShots from '../public/footage/en/manifest.json';
 import heShots from '../public/footage/he/manifest.json';
-import { EndCard, PosterCard, TitleCard } from './Cards.jsx';
+import { EndCard, TitleCard } from './Cards.jsx';
 import { Backdrop, Caption, ChapterRail } from './Chrome.jsx';
 import { Download, Drive, Pdf, Pipeline } from './Scenes.jsx';
 import en from './strings/en.json';
@@ -50,12 +50,6 @@ function useHeebo() {
       ),
     ).then(() => continueRender(handle));
   }, [handle]);
-}
-
-// The still the page shows before the video plays.
-export function Poster({ lang }) {
-  useHeebo();
-  return <PosterCard strings={LANGS[lang].strings} />;
 }
 
 export function Demo({ lang }) {

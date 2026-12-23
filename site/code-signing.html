@@ -15,32 +15,33 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header class="nav">
-      <div class="wrap nav-inner">
-        <a class="logo" href="./">
-          <img src="img/icon.svg" alt="" width="26" height="26" />FastStudy
-        </a>
-        <button type="button" class="lang-toggle" id="lang-toggle">
-          <span class="he" lang="en">English</span><span class="en" lang="he">עברית</span>
-        </button>
-      </div>
+    <header class="nav wrap">
+      <a class="brand" href="./"
+        ><img src="img/icon.svg" alt="" width="30" height="30" />FastStudy</a
+      >
+      <button type="button" class="lang" id="lang-toggle">
+        <span class="he" lang="en">English</span><span class="en" lang="he">עברית</span>
+      </button>
     </header>
 
     <main>
-      <section class="section">
+      <section class="title-band">
         <div class="wrap narrow">
-          <h1 class="policy-title">
+          <h1>
             <span class="he">מדיניות חתימת קוד (<bdi lang="en">Code signing policy</bdi>)</span
             ><span class="en">Code signing policy</span>
           </h1>
-
+        </div>
+      </section>
+      <section class="policy">
+        <div class="wrap narrow">
           <h2><span class="he">צוות</span><span class="en">Team</span></h2>
-          <ul class="privacy">
+          <ul class="roles">
             <li>
               <b lang="en">Committers and reviewers</b>
               <a href="https://github.com/ShalomPrinz">Shalom Prinz</a>
@@ -51,7 +52,7 @@
             </li>
           </ul>
 
-          <section class="policy" id="privacy">
+          <section id="privacy">
             <h2><span class="he">מדיניות פרטיות</span><span class="en">Privacy policy</span></h2>
             <p>
               <span class="he"
@@ -235,14 +236,14 @@
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="wrap footer-inner">
+    <div class="last">
+      <footer class="wrap">
         <a href="./">FastStudy</a>
         <a href="https://github.com/ShalomPrinz/fast-study"
           ><span class="he">קוד פתוח ב־GitHub</span><span class="en">Open source on GitHub</span></a
         >
-      </div>
-    </footer>
+      </footer>
+    </div>
 
     <script src="main.js"></script>
     <script
