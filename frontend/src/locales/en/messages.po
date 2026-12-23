@@ -2170,10 +2170,6 @@ msgstr "Full Solution"
 msgid "Full Solution — {assignment}"
 msgstr "Full Solution — {assignment}"
 
-#: src/app/HydrogenPrompt.tsx:66
-msgid "Gemini 4 Hydrogen is now the default model. You can change the model any time in Settings."
-msgstr "Gemini 4 Hydrogen is now the default model. You can change the model any time in Settings."
-
 #: src/features/lectures/assignment/AssignmentView.tsx:225
 #: src/features/lectures/materials/MaterialChip.tsx:97
 msgid "Gemini can't read this file type"
@@ -2198,6 +2194,10 @@ msgstr "Gemini didn't say where the images are in the slides, so they were not c
 #: src/features/settings/privacy/PrivacyPolicyModal.tsx:123
 msgid "Gemini gets the transcript and any materials you add, to write the summary."
 msgstr "Gemini gets the transcript and any materials you add, to write the summary."
+
+#: src/app/HeliumPrompt.tsx:66
+msgid "Gemini Helium is now the default model. You can change the model any time in Settings."
+msgstr "Gemini Helium is now the default model. You can change the model any time in Settings."
 
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:113
 msgid "Gemini is writing…"
@@ -3998,7 +3998,7 @@ msgstr "Switch course"
 msgid "Switch on a file or choose course material first"
 msgstr "Switch on a file or choose course material first"
 
-#: src/app/HydrogenPrompt.tsx:63
+#: src/app/HeliumPrompt.tsx:63
 msgid "Switch to the new Gemini model?"
 msgstr "Switch to the new Gemini model?"
 

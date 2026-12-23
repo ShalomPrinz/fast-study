@@ -23,8 +23,12 @@ tar -xzf "$work/src/zlib.tar.gz" -C "$work/src"
 tar -xJf "$work/src/ffmpeg.tar.xz" -C "$work/src"
 
 cd "$work/src/lame-$LAME_VERSION"
-./configure --host=$host --prefix="$prefix" --enable-static --disable-shared --disable-frontend --disable-dependency-tracking \
+# LAME 3.100's shipped configure recognises no gcc version (its pattern lost its brackets) and builds -O0,
+# so pass the flags its configure.in intends.
+CFLAGS="-O3 -fomit-frame-pointer -ffast-math" ./configure --host=$host --prefix="$prefix" --enable-static --disable-shared --disable-frontend --disable-dependency-tracking \
   || { tail -n 60 config.log; exit 1; }
+grep -Eq '^CFLAGS =.*[[:space:]]-O(2|3|fast)([[:space:]]|$)' Makefile \
+  || { echo "::error::LAME is configured without optimisation: $(grep '^CFLAGS =' Makefile)"; exit 1; }
 make -j"$jobs"
 make install
 

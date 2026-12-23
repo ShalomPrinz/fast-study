@@ -22,7 +22,7 @@ const STORED: Settings = {
   moodleSite: 'https://lemida.biu.ac.il',
   errorReports: null,
   privacyConfirmed: false,
-  hydrogenPrompted: true,
+  heliumPrompted: true,
   aiProvider: null,
   courseStructure: null,
 }
