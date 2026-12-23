@@ -21,13 +21,16 @@ function read() {
 }
 
 /**
- * Resolve the passcode for a zoom share. A per-lecture (`course/name`) override wins
- * over the per-course default; null when neither is stored.
+ * Resolve the passcode for a zoom share. A per-lecture (`course/name`) override wins over the
+ * per-course default, the first of `names` that has one deciding; null when nothing is stored.
+ * @param {string} course
+ * @param {string[]} names
  * @returns {string|null}
  */
-export function lookup(course, name) {
+export function lookup(course, names) {
   const store = read();
-  return store.lectures[`${course}/${name}`] ?? store.courses[course] ?? null;
+  const overrides = names.map((name) => store.lectures[`${course}/${name}`]);
+  return overrides.find((passcode) => passcode != null) ?? store.courses[course] ?? null;
 }
 
 /**

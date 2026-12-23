@@ -132,9 +132,10 @@ export class ZoomExtractor extends VideoExtractor {
   async resolve(recording, request) {
     if (!recording.pageUrl) throw new BadRefError();
     const session = getSession(this.browserProfile);
-    // Per-course default with an optional per-lecture override; null → the gate throws
-    // PasscodeError('missing') so the page can prompt.
-    const passcode = passcodes.lookup(request.course, request.name);
+    // `only` may name one half of a split pair, whose passcode was saved under the lecture's own name.
+    // null → the gate throws PasscodeError('missing') so the page can prompt.
+    const { course, name, only } = request;
+    const passcode = passcodes.lookup(course, only ? [name, baseName(name)] : [name]);
     // Rides on this one answer, so a resolve queued behind the wait never claims it.
     let captchaSolved = false;
     const onCaptchaSolved = () => {

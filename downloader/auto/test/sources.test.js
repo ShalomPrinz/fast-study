@@ -445,3 +445,21 @@ test('zoom: the stored passcode reaches the gate, and a refused one is 409 with 
   });
   assert.deepEqual(res.logged, ['↳ /resolve → passcode incorrect (409)']);
 });
+
+test('zoom: refreshing one half of a split pair uses the passcode saved for its lecture', async (t) => {
+  passcodes.save({ course: 'C', passcode: 'course-code', scope: 'course' });
+  passcodes.save({ course: 'C', name: 'S1', passcode: 'lecture-code', scope: 'lecture' });
+  t.after(() => fs.rmSync(statePath('auth', 'zoom-passcodes.json'), { force: true }));
+  const captures = zoomShare(t, () => [clip(1), clip(2)]);
+  const refresh = { name: 'S1.2', only: true, forceCapture: true };
+  const res = await resolve(t, ZOOM, refresh);
+  assert.deepEqual(res.body.targets, [clipTarget('S1.2', 2, false)]);
+  // One saved from this half's own 409 prompt wins, and a whole share named like a half is no half.
+  passcodes.save({ course: 'C', name: 'S1.2', passcode: 'half-code', scope: 'lecture' });
+  await resolve(t, ZOOM, refresh);
+  await resolve(t, ZOOM, { name: 'S1.1', forceCapture: true });
+  assert.deepEqual(
+    captures.map((o) => o.passcode),
+    ['lecture-code', 'half-code', 'course-code'],
+  );
+});
