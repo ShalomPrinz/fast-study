@@ -117,6 +117,18 @@ export async function shareFile(path: string, type: string): Promise<void> {
   )
 }
 
+// Waits until the window in front matches `name`.
+export async function focusedWindow(name: RegExp): Promise<void> {
+  await until(`a focused window like ${name}`, 15_000, async () => {
+    const windows = await adb('shell', 'dumpsys', 'window')
+    return name.test(/mCurrentFocus=.*/.exec(windows)?.[0] ?? '') || null
+  })
+}
+
+export async function pressBack(): Promise<void> {
+  await adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+}
+
 export async function screenshot(dir: string, name: string): Promise<void> {
   await mkdir(dir, { recursive: true })
   const { stdout } = await run('adb', ['exec-out', 'screencap', '-p'], {

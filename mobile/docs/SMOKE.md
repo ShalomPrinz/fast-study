@@ -9,15 +9,16 @@ of `.github/workflows/mobile.yml` on every PR that touches `mobile/`; the screen
 
 Each fact stays at the cheapest layer that proves it: what a module decides is a unit test, and the
 smoke proves only what needs the real app on a device: the native transport pinned to a real
-self-signed cert, the plugin's share intents, the WebView rendering the bundle and pdf.js, the locale.
-It never walks a flow past opening a screen.
+self-signed cert, the plugin's share intents, in and out, the WebView rendering the bundle and pdf.js, the locale.
+It never walks a flow past opening a screen, or the share sheet.
 
 | Screen        | How it is reached                                                                | It shows                                                                                                             |
 | ------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Pair          | a fresh install (`pm clear`)                                                     | `.screen--pair`, the app's `lang`/`dir`                                                                              |
 | Status        | the scanner's answer replaced by the pairing QR's text, then a real `POST /pair` | the in-flight run, its progress and a download                                                                       |
 | Lectures      | the Lectures tab                                                                 | three courses, closed, then open with their lecture rows                                                             |
-| Summary       | the first lecture with a PDF                                                     | a page drawn by pdf.js, or, where the WebView lacks what pdf.js calls, the can't-show notice and Open in another app |
+| Summary       | the first lecture with a PDF                                                     | a page drawn by pdf.js, or, where the WebView lacks what pdf.js calls, the can't-show notice and Open |
+| Study with AI | its button on that summary                                                       | the share button and three sites, then Android's share sheet over the app                                            |
 | Share a link  | `am start` `SEND` `text/plain`                                                   | the link and the course form                                                                                         |
 | Share a file  | `am start` `SEND` of one `file://` video (am has no URI-list extra)              | the file listed for review                                                                                           |
 | Reconnecting  | the fake stops its heartbeats, then resumes them                                 | `.topbar--reconnecting`, then none                                                                                   |
@@ -31,7 +32,7 @@ The API 36 image's WebView (Chrome 133) lacks `Math.sumPrecise` and `Uint8Array.
 pdf.js's modern build calls, so there the summary check proves the fallback instead; phones update their WebView
 through Play.
 
-Not covered: the real camera scan (Play services' scanner), the desktop's real gateway and network,
+Not covered: the real camera scan (Play services' scanner), what an AI app does with a shared summary, the copy and the site it opens, the desktop's real gateway and network,
 an upload's bytes (a shared `file://` URI is never readable by the app), and the update install
 screen, which needs a person's tap.
 

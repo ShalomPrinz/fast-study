@@ -6,7 +6,9 @@ import {
   adb,
   APP_ID,
   attach,
+  focusedWindow,
   launch,
+  pressBack,
   quietSystemDialogs,
   recentLogcat,
   resetApp,
@@ -134,7 +136,7 @@ describe.sequential.each([
       .map(([name]) => name)
     if (missing.length > 0) {
       await page.waitFor(
-        `${count('.summary-unreadable')} && ${count('.button--with-icon:not(:disabled)')}`,
+        `${count('.summary-unreadable')} && ${count('.summary-open:not(:disabled)')}`,
         30_000,
       )
     } else {
@@ -152,6 +154,27 @@ describe.sequential.each([
       await page.eval('(history.back(), true)')
       await page.waitFor(count('.tabs'))
     }
+  })
+
+  it('offers Study with AI, whose share opens the share sheet', async () => {
+    // The list reloads once a summary closes.
+    await page.waitFor(count('.lecture:not(:disabled)'))
+    await page.eval(click('.lecture:not(:disabled)'))
+    await page.waitFor(count('.summary-open'), 30_000)
+    await page.eval(click('.button--primary.button--with-icon'))
+    await page.waitFor(`${count('.screen--study')} && ${count('.study__sites .button')} === 3`)
+    await shot('4b-study')
+    await page.eval(click('.screen--study .button--primary'))
+    // Android's sheet, over the app; its window name differs between Android versions.
+    await focusedWindow(/chooser|resolver/i)
+    expect(await page.eval(count('.notice--danger'))).toBe(0)
+    await pressBack()
+    await focusedWindow(new RegExp(APP_ID))
+    // Back leaves Study with AI for the summary, then the summary for the tabs.
+    await page.eval('(history.back(), true)')
+    await page.waitFor(`${count('.summary-open')} && !${count('.screen--study')}`, 30_000)
+    await page.eval('(history.back(), true)')
+    await page.waitFor(count('.tabs'))
   })
 
   it('opens the download form for a shared link', async () => {

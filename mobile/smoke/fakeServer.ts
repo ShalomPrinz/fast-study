@@ -205,18 +205,18 @@ export async function startSmokeGateway(): Promise<SmokeGateway> {
       'GET /database/tree': authed(() => json(TREE())),
       'GET /downloader/jobs': authed(() => json({ jobs: JOBS() })),
       'GET /downloader/events': authed(stream),
-      // Every lecture's summary.pdf answers with the same small PDF.
+      // Every lecture's summary answers with the same small PDF and text.
       ...Object.fromEntries(
         TREE().flatMap((course) =>
-          [...course.lectures, ...course.recitations].map((l) => [
-            `GET /database/courses/${encodeURIComponent(course.name)}/lectures/${encodeURIComponent(l.name)}/files/summary.pdf`,
-            authed(
-              () =>
-                new Response(SUMMARY_PDF, {
-                  headers: { 'Content-Type': 'application/pdf' },
-                }),
-            ),
-          ]),
+          [...course.lectures, ...course.recitations].flatMap((l) => {
+            const base = `GET /database/courses/${encodeURIComponent(course.name)}/lectures/${encodeURIComponent(l.name)}`
+            const pdf = () =>
+              new Response(SUMMARY_PDF, { headers: { 'Content-Type': 'application/pdf' } })
+            return [
+              [`${base}/files/summary.pdf`, authed(pdf)],
+              [`${base}/summary`, authed(() => json({ content: '# Summary', hasOriginal: false }))],
+            ]
+          }),
         ),
       ),
     },

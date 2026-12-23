@@ -4,6 +4,8 @@ import android.content.Context;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Intent;
 import android.database.Cursor;
@@ -70,7 +72,7 @@ import org.json.JSONObject;
 
 // The app's native side: the QR scanner, Keystore-backed storage, HTTPS pinned to the desktop's cert,
 // what is shared into the app (a text, or files the page uploads by id, sent by UploadService),
-// installing the desktop's APK, and opening a summary PDF in another app.
+// installing the desktop's APK, and opening, sharing or copying a summary into another app.
 @CapacitorPlugin(
     name = "Companion",
     permissions = {
@@ -87,7 +89,7 @@ public class CompanionPlugin extends Plugin {
     // Downloaded APKs, under the cache dir file_paths.xml exposes to the installer.
     private static final String UPDATES_DIR = "updates";
     private static final String APK_TYPE = "application/vnd.android.package-archive";
-    // The summary PDF handed to another app, under the cache dir file_paths.xml exposes; one at a time.
+    // The summary handed to another app, under the cache dir file_paths.xml exposes; one file at a time.
     private static final String SHARED_DIR = "shared";
     private static final String PDF_TYPE = "application/pdf";
 
@@ -798,15 +800,7 @@ public class CompanionPlugin extends Plugin {
         }
         io.execute(() -> {
             try {
-                File dir = new File(getContext().getCacheDir(), SHARED_DIR);
-                if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create " + dir);
-                File[] old = dir.listFiles();
-                if (old != null) for (File file : old) file.delete();
-                File pdf = new File(dir, name);
-                try (OutputStream out = new FileOutputStream(pdf)) {
-                    out.write(Base64.decode(data, Base64.DEFAULT));
-                }
-                Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", pdf);
+                Uri uri = writeShared(name, Base64.decode(data, Base64.DEFAULT));
                 Intent view = new Intent(Intent.ACTION_VIEW)
                     .setDataAndType(uri, PDF_TYPE)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -826,6 +820,81 @@ public class CompanionPlugin extends Plugin {
                 });
             } catch (Exception e) {
                 call.reject(String.valueOf(e.getMessage()), "open_failed");
+            }
+        });
+    }
+
+    // Replaces the file in cache/shared and returns the URI another app reads it by.
+    private Uri writeShared(String name, byte[] bytes) throws IOException {
+        File dir = new File(getContext().getCacheDir(), SHARED_DIR);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create " + dir);
+        File[] old = dir.listFiles();
+        if (old != null) for (File file : old) file.delete();
+        File shared = new File(dir, name);
+        try (OutputStream out = new FileOutputStream(shared)) {
+            out.write(bytes);
+        }
+        return FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", shared);
+    }
+
+    // Opens Android's share sheet on a file of the page's bytes.
+    @PluginMethod
+    public void shareFile(PluginCall call) {
+        String data = call.getString("data");
+        String type = call.getString("type");
+        String name = new File(call.getString("name", "")).getName();
+        if (data == null || type == null || name.isEmpty()) {
+            call.reject("No file to share", "bad_request");
+            return;
+        }
+        io.execute(() -> {
+            try {
+                Uri uri = writeShared(name, Base64.decode(data, Base64.DEFAULT));
+                Intent send = new Intent(Intent.ACTION_SEND)
+                    .setType(type)
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                // Lets the sheet itself read the file, for its preview.
+                send.setClipData(ClipData.newRawUri(null, uri));
+                // FastStudy takes shares itself, so it would list itself.
+                ComponentName[] self = { new ComponentName(getContext(), MainActivity.class) };
+                Intent chooser = Intent.createChooser(send, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, self);
+                startAndSettle(call, chooser, "share_failed");
+            } catch (Exception e) {
+                call.reject(String.valueOf(e.getMessage()), "share_failed");
+            }
+        });
+    }
+
+    // Copies a text and, given `url`, opens that https page to paste it into: in the browser, or in the
+    // app that claims the address.
+    @PluginMethod
+    public void copyText(PluginCall call) {
+        String text = call.getString("text");
+        String url = call.getString("url");
+        if (text == null || (url != null && !url.startsWith("https://"))) {
+            call.reject("No text to copy or page to open", "bad_request");
+            return;
+        }
+        try {
+            ClipboardManager clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(ClipData.newPlainText(null, text));
+        } catch (RuntimeException e) {
+            // A text over Android's limit for one transfer, about 1 MB.
+            call.reject(String.valueOf(e.getMessage()), "copy_failed");
+            return;
+        }
+        if (url == null) call.resolve();
+        else startAndSettle(call, new Intent(Intent.ACTION_VIEW, Uri.parse(url)), "open_failed");
+    }
+
+    private void startAndSettle(PluginCall call, Intent intent, String failCode) {
+        getActivity().runOnUiThread(() -> {
+            try {
+                getActivity().startActivity(intent);
+                call.resolve();
+            } catch (RuntimeException e) {
+                call.reject(String.valueOf(e.getMessage()), failCode);
             }
         });
     }

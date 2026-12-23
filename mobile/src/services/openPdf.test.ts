@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { NO_PDF_APP, openPdfElsewhere, pdfFileName } from './openPdf'
+import { lectureFileName, NO_PDF_APP, openPdfElsewhere } from './openPdf'
 
 const native = vi.hoisted(() => ({
   calls: [] as { data: string; name: string }[],
@@ -19,17 +19,17 @@ beforeEach(() => {
   native.reject = null
 })
 
-describe('pdfFileName', () => {
+describe('lectureFileName', () => {
   it('names the file after the lecture', () => {
-    expect(pdfFileName('הרצאה 3')).toBe('הרצאה 3.pdf')
+    expect(lectureFileName('הרצאה 3', 'pdf')).toBe('הרצאה 3.pdf')
   })
 
   it('drops characters a file name cannot hold', () => {
-    expect(pdfFileName(' a/b\\c:d*e?f"g<h>i|j\u0001 ')).toBe('abcdefghij.pdf')
+    expect(lectureFileName(' a/b\\c:d*e?f"g<h>i|j\u0001 ', 'pdf')).toBe('abcdefghij.pdf')
   })
 
   it('falls back to a plain name when nothing is left', () => {
-    expect(pdfFileName(' /?. ')).toBe('summary.pdf')
+    expect(lectureFileName(' /?. ', 'pdf')).toBe('summary.pdf')
   })
 })
 

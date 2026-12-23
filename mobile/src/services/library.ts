@@ -85,6 +85,9 @@ export function lecturePath(lecture: LibraryLecture, suffix: string): string {
 // The summary PDF, which the gateway serves by this one file name.
 export const pdfPath = (lecture: LibraryLecture) => lecturePath(lecture, 'files/summary.pdf')
 
+// The summary's Markdown, answered as `{content}`.
+export const textPath = (lecture: LibraryLecture) => lecturePath(lecture, 'summary')
+
 const LECTURE_PATH = /^\/database\/courses\/([^/]+)\/lectures\/([^/]+)\/[^?]+(\?kind=recitation)?$/
 
 // The lecture a `lecturePath` was built from, or null for any other path.

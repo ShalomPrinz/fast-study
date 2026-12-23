@@ -2,8 +2,8 @@ import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 
 // The app's own Android plugin (android/…/CompanionPlugin.java): QR scan, Keystore-backed storage,
 // HTTPS pinned to the desktop's certificate, what is shared into the app, uploads run by a foreground
-// service (UploadService.java), and installing the desktop's APK and opening a summary PDF in another
-// app. Rejections carry a `code`.
+// service (UploadService.java), installing the desktop's APK, and opening, sharing or copying a summary
+// into another app. Rejections carry a `code`.
 
 // `scanQr`'s and `pickFiles`' rejection when the user backs out.
 export const SCAN_CANCELLED = 'cancelled'
@@ -136,6 +136,10 @@ export interface CompanionPlugin {
   // Writes the PDF (base64) to the cache and opens Android's chooser on it; rejects `no_app` when no
   // installed app opens a PDF.
   openPdf(options: { data: string; name: string }): Promise<void>
+  // Writes the file (base64) to the cache and opens Android's share sheet on it, as `type`.
+  shareFile(options: { data: string; name: string; type: string }): Promise<void>
+  // Copies the text and, given an https `url`, opens it, in the browser or in the app that claims it.
+  copyText(options: { text: string; url?: string }): Promise<void>
   addListener(event: 'uploadJob', listener: (job: UploadJob) => void): Promise<PluginListenerHandle>
   addListener(
     event: 'streamData',
