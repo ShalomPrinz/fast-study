@@ -164,10 +164,9 @@ if _HARNESS:
             token_file.parent.mkdir(parents=True, exist_ok=True)
             token_file.write_text(json.dumps({"fake": True}), encoding="utf-8")
             module._set_consent_needed(False)
-            from pipeline import runner  # local: runner imports this module
 
             async def sweep():
-                runner.clear_drive_not_connected()
+                module._on_connected()
 
             # Same loop-side hand-off as the real consent thread: the error map belongs to the loop.
             asyncio.run_coroutine_threadsafe(sweep(), module._loop).result(timeout=5)
