@@ -27,7 +27,9 @@ The graph must stay acyclic: `frontend/` and `downloader/` call `backend/` and `
 
 So never add an outbound call from `database/` to a peer, and treat a proposal to add one as a packaging blocker, not a style preference. If `database/` needs to tell a peer something, either the peer calls in or the fact rides the existing SSE `/events` channel peers already subscribe to.
 
-The rule is about _outbound HTTP calls_, so `lib/` is outside it entirely: services depend on a shared module at build time, never over the wire, and a build-time dependency can no more create a cycle than an import can.
+Assume every service is up. When one is down the remedy is restarting the app, which the frontend's service banner offers ([`electron/docs/BOOT.md`](electron/docs/BOOT.md)), so never add a fallback that keeps a feature working without a peer, and a feature lost while one is down is not a bug: with the backend down the frontend's course tree does not load, by design. Fallbacks already documented stay. A brief gap while a service starts or restarts must still recover by itself.
+
+The acyclic rule is about _outbound HTTP calls_, so `lib/` is outside it entirely: services depend on a shared module at build time, never over the wire, and a build-time dependency can no more create a cycle than an import can.
 
 ## Packaged launch contract
 
