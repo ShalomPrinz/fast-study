@@ -2,7 +2,6 @@ import type { Course, InFlightEntry, Kind, QueueEntry, RunError } from '@/types'
 import type { StatusNodeState } from '@/shared/components/StatusNode'
 import { isFiguresError, isQuotaError } from '@/shared/utils/runError'
 import { serviceErrorText } from '@/shared/i18n/serviceErrors'
-import { holdsFile, isLectureComplete } from '@/shared/utils/lectureProgress'
 import { inFlightKey } from '@/shared/utils/inFlightKey'
 
 export interface PendingLecture {
@@ -11,13 +10,11 @@ export interface PendingLecture {
   kind: Kind
 }
 
-/** Lectures with a video (on disk or removed) and no final output that nothing is scheduled to pick up. The backend
- *  never reports these — the tree is already in memory, and the queue is what it lacks. */
+/** Lectures with work left (the backend's `pending`) that nothing is scheduled to pick up: neither the queue nor a run. */
 export function notQueued(
   courses: Course[],
   queue: Pick<QueueEntry, 'course' | 'lecture' | 'kind'>[],
   inFlight: InFlightEntry[],
-  driveEnabled: boolean,
 ): PendingLecture[] {
   const spokenFor = new Set(
     [...queue, ...inFlight].map((e) => inFlightKey(e.course, e.lecture, e.kind)),
@@ -30,9 +27,7 @@ export function notQueued(
     ]
     for (const [kind, lectures] of groups) {
       for (const lecture of lectures) {
-        // A removed video or an original audio still counts, as the backend's `scan_pending` reads it.
-        if (!holdsFile(lecture, 'video.mp4') && !lecture.sourceIsAudio) continue
-        if (isLectureComplete(lecture, driveEnabled)) continue
+        if (!lecture.progress.pending) continue
         if (spokenFor.has(inFlightKey(course.name, lecture.name, kind))) continue
         out.push({ course: course.name, lecture: lecture.name, kind })
       }

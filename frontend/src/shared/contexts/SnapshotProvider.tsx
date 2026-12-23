@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { t } from '@lingui/core/macro'
 import type { Course, RunnerStatus, InFlightEntry, Kind, RunError, RunKind } from '@/types'
-import { runAll, fetchRunnerStatus } from '@/services/backend'
-import { fetchTree } from '@/services/database'
+import { runAll, fetchRunnerStatus, fetchTree } from '@/services/backend'
 import { isConnectionError } from '@/services/http'
 import { toast } from '@/services/toaster'
 import { inFlightKey, parseInFlightKey } from '@/shared/utils/inFlightKey'
@@ -154,7 +153,7 @@ export function SnapshotProvider({ sendUpdate, children }: ProviderProps) {
       setLoadFailed(false)
     } else if (c.status === 'rejected') {
       // Only the newest tree fetch's failure reaches here, or routes would flash "not found" before a newer
-      // tree lands; settling it beats spinning forever behind a database service that is down.
+      // tree lands; settling it beats spinning forever behind a service that is down.
       setLoaded(true)
       setLoadFailed(true)
     }

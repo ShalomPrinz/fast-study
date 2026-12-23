@@ -4,6 +4,7 @@ import { renderHook } from '@testing-library/react'
 import { useReportOnce } from '@/shared/hooks/useReportOnce'
 import { MISSING_CHARS_WARNING } from '@/shared/utils/pdfWarningText'
 import type { Course, FileInfo, FileStatus, Lecture } from '@/types'
+import { NO_PROGRESS } from '@/test-progress'
 import type { ReportOnce } from '@/shared/hooks/useReportOnce'
 let shown = 'English'
 vi.mock('@/shared/utils/pdfWarningText', async (orig) => ({
@@ -36,6 +37,7 @@ function lecture(name: string, warning?: string): Lecture {
     figuresPending: false,
     sourceAudio: null,
     sourceIsAudio: false,
+    progress: NO_PROGRESS,
   }
 }
 

@@ -5,9 +5,7 @@ import { useParams } from 'react-router-dom'
 import { routeParam } from '@/shared/utils/routes'
 import { useReportOnce } from '@/shared/hooks/useReportOnce'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
-import { useDriveEnabled } from '@/shared/contexts/SettingsContext'
 import { courseNotFound, routeMiss } from '@/shared/utils/notFound'
-import { isLectureComplete } from '@/shared/utils/lectureProgress'
 import { lectureTrack, recitationTrack } from '@/shared/utils/courseTree'
 import NotFoundPanel from '@/shared/components/NotFoundPanel'
 import PageHeader, { PageHeaderDot } from '@/shared/components/PageHeader'
@@ -29,7 +27,6 @@ function CourseOverviewBody() {
   const { t } = useLingui()
   const { course, extractors, files, status } = useCourseOverview()
   const { courses } = useCourseTreeContext()
-  const driveEnabled = useDriveEnabled()
   // Reporting rides the send, so only a failure that actually toasts (past the repeat-removal) is reported.
   const { report: reportError, prune: pruneErrors } = useReportOnce<{
     node: ReactNode
@@ -80,9 +77,7 @@ function CourseOverviewBody() {
   // A lectures-only course counts and studies its recitations as lectures, in the sidebar's order.
   const lectures = treeEntry ? lectureTrack(treeEntry) : []
   const recitations = treeEntry && !treeEntry.lectures_only ? recitationTrack(treeEntry) : null
-  const processed = [...lectures, ...(recitations ?? [])].filter((l) =>
-    isLectureComplete(l, driveEnabled),
-  ).length
+  const processed = [...lectures, ...(recitations ?? [])].filter((l) => l.progress.complete).length
 
   // Several slugs can run at once; the header names the first, the rows carry the rest.
   const runningSlug = Object.entries(status?.extractors ?? {}).find(

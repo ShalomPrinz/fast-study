@@ -14,8 +14,7 @@ const { fetchRunnerStatus, fetchTree, notify } = vi.hoisted(() => ({
   fetchTree: vi.fn(),
   notify: { cb: (_m?: string[]) => {} },
 }))
-vi.mock('@/services/backend', () => ({ fetchRunnerStatus, runAll: vi.fn() }))
-vi.mock('@/services/database', () => ({ fetchTree }))
+vi.mock('@/services/backend', () => ({ fetchRunnerStatus, fetchTree, runAll: vi.fn() }))
 vi.mock('@/services/toaster', () => ({ toast: vi.fn() }))
 vi.mock('@/services/events', () => ({
   subscribeNotify: (cb: (m: string[]) => void, topics?: string[]) => {

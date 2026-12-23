@@ -17,7 +17,7 @@ A hook whose logic is its async ordering or its providers is tested with `render
 `// @vitest-environment jsdom` docblock, providers built with `createElement` so the file stays `.ts`.
 A page whose decision is which controls a bridge shape renders is rendered whole the same way
 (`ExtensionGuide.test.ts`), asserting by selector, never copy. Everything else runs in `node`, where `window` does not exist — why `runtimeBridge()` guards it. The only
-shared setup is `src/test-setup.ts`, which activates the English catalog.
+shared setup is `src/test-setup.ts`, which activates the English catalog. A `Lecture` fixture takes `NO_PROGRESS` from `src/test-progress.ts`.
 
 ## Verifying layout against the real page
 

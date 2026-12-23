@@ -13,7 +13,6 @@ import {
 } from '@/shared/utils/courseTree'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { isLectureRunning } from '@/features/lectures/rename/renameLock'
-import { holdsFile } from '@/shared/utils/lectureProgress'
 import { trackProgress } from '@/features/lectures/study/studyProgress'
 import Icon from '@/shared/components/Icon'
 import InlineEditInput from '@/features/lectures/inline-edit/InlineEditInput'
@@ -81,7 +80,7 @@ export default function LectureItem({
     }
     const found = findLecture(courses, course.name, lecture.name, kind)
     // A removed video, or an audio source (even removed), still confirms: the upload wipes the transcript and summary made from it.
-    if (found && (holdsFile(found, 'video.mp4') || found.sourceIsAudio)) {
+    if (found?.progress.hasSource) {
       upload.confirm(course.name, lecture.name, file, kind)
     } else {
       upload.trigger(course.name, lecture.name, file, kind)

@@ -66,7 +66,7 @@ def test_prepare_output_present_moves_on():
 
 def test_audio_only_lecture_is_pending_and_not_materials_only():
     files = _with_source(_files())
-    assert step_rules._lecture_pending(files) is True
+    assert step_rules.lecture_pending(files) is True
     assert step_rules.is_materials_only(files, [{"name": "a.pdf"}]) is False
 
 

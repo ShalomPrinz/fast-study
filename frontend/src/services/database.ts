@@ -1,6 +1,5 @@
 import type {
   FileName,
-  Course,
   Kind,
   CourseFile,
   CourseSummary,
@@ -137,10 +136,6 @@ export async function revertAssignmentDoc(
   doc: AssignmentDocName,
 ): Promise<void> {
   await database.delete(assignmentBase(course, assignment) + path`/docs/${doc}`)
-}
-
-export async function fetchTree(): Promise<Course[]> {
-  return database.get<Course[]>('/tree')
 }
 
 // The live course-structure mode, never null; only what a course the tree lacks yet would be.

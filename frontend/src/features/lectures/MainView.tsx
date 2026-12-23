@@ -4,7 +4,7 @@ import { Fragment, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { useNavigate } from 'react-router-dom'
-import type { Step, FileName, MaterialInfo } from '@/types'
+import type { Step, FileName, MaterialInfo, Stage } from '@/types'
 import { serviceErrorText } from '@/shared/i18n/serviceErrors'
 import ServiceError from '@/shared/components/ServiceError'
 import { deleteFile, deleteMaterial, fetchSummaryContent, fileUrl } from '@/services/database'
@@ -17,7 +17,7 @@ import { useLectureRoute } from '@/features/lectures/navigation/useLectureRoute'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { useDriveEnabled } from '@/shared/contexts/SettingsContext'
-import { visiblePipeline, stepPosition, STEP_FILE } from '@/features/lectures/pipeline/pipeline'
+import { labelsOf, stepPosition } from '@/features/lectures/pipeline/pipeline'
 import { kindQuery } from '@/shared/utils/url'
 import { FileSize } from '@/shared/components/FileSize'
 import { formatDuration } from '@/shared/utils/format'
@@ -25,24 +25,15 @@ import { toastInitResult } from '@/services/toaster'
 import { toastFailure } from '@/shared/utils/failure'
 import PdfWarningBadge from '@/shared/components/PdfWarningBadge'
 import { driveBadge, pdfBadge } from '@/features/lectures/pdf/pdfBadge'
-import { stageControl, stepState } from '@/features/lectures/pipeline/stepState'
+import { stageControl, stepBlocker, stepState } from '@/features/lectures/pipeline/stepState'
 import { claimStart } from '@/features/lectures/pipeline/startGuard'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
-import { attachedMaterials, displayName } from '@/shared/utils/materials'
+import { displayName } from '@/shared/utils/materials'
 import PdfHero from '@/features/lectures/pdf/PdfHero'
 import PipelineStepsModal from '@/features/lectures/pipeline/PipelineStepsModal'
 import MaterialChip from '@/features/lectures/materials/MaterialChip'
 import { clipboardText } from '@/shared/utils/aiChat'
 import { materialIndicator } from '@/features/lectures/materials/materialIndicator'
-import { canRunRemaining } from '@/features/lectures/pipeline/canRunRemaining'
-import {
-  filesComplete,
-  showsPdfHero,
-  markRemoved,
-  skippedStage,
-  stagePrereqMet,
-  summarizedFromMaterials,
-} from '@/shared/utils/lectureProgress'
 import { lectureNotFound, routeMiss } from '@/shared/utils/notFound'
 import NotFoundPanel from '@/shared/components/NotFoundPanel'
 import FiguresWarning from '@/features/lectures/pdf/FiguresWarning'
@@ -119,21 +110,15 @@ export default function MainView() {
     course,
     lecture,
     kind,
-    files: onDisk,
+    files,
+    progress,
     materials,
     summaryMaterials,
     transcribePartial,
     removed,
     done,
     figuresPending,
-    sourceAudio,
-    sourceIsAudio,
   } = useLectureRoute()
-  const supported = useSupportedMaterials()
-  // Only what Summarize would send counts toward the materials-only rule and the ETA.
-  const attached = attachedMaterials(materials, supported)
-  // Every rule reads removed files as present; `onDisk` is only for what can be deleted.
-  const files = onDisk && markRemoved(onDisk, removed)
   const { courses, loaded, loadFailed, refreshCourses } = useCourseTreeContext()
   const driveEnabled = useDriveEnabled()
   const compactActions = useCompactHeaderActions()
@@ -161,9 +146,7 @@ export default function MainView() {
     lecture,
     kind,
     files,
-    materials: attached,
-    sourceAudio,
-    sourceIsAudio,
+    stages: progress?.stages ?? [],
     transcribePartial,
   })
 
@@ -180,25 +163,22 @@ export default function MainView() {
   const miss = routeMiss(lectureNotFound(courses, course, lecture, kind), loadFailed)
   if (miss) return <NotFoundPanel {...miss} />
 
-  // The tree has this lecture, so files is set; the guard is for the type only.
-  if (!files || !onDisk) return null
+  // The tree has this lecture, so both are set; the guard is for the type only.
+  if (!files || !progress) return null
 
-  const stages = visiblePipeline(driveEnabled, files, sourceIsAudio)
+  const { stages, complete } = progress
   // A materials-only lecture's skipped stages are left out of every count and step number.
-  const counted = stages.filter(({ file }) => !skippedStage(file, files, attached, sourceIsAudio))
-  const runningFile = remote ? STEP_FILE[remote.step] : null
-  const hasAnyStepFile = stages.some(({ file, step }) => step && files[file].exists)
+  const counted = stages.filter((s) => !s.skipped)
+  const hasAnyStepFile = stages.some((s) => s.step && s.done)
   const pdfExists = files['summary.pdf'].exists
   const pdfUploaded = files['drive_url.txt'].exists
   const summaryExists = files['summary.md'].exists
-  const hasActions = canRunRemaining(files, materials, driveEnabled, supported, sourceIsAudio)
-  const complete = filesComplete(files, driveEnabled)
   // An outside rotate drops `complete`; close the modal so it never reopens by itself.
   if (!complete && stepsOpen) setStepsOpen(false)
 
   const summaryMtime = files['summary.md'].mtime
   const stageCount = counted.length
-  const doneCount = counted.filter(({ file }) => files[file].exists).length
+  const doneCount = counted.filter((s) => s.done).length
   const videoDuration = files['video.mp4'].duration
 
   // Runs the step without taking the start guard; the caller holds it.
@@ -274,7 +254,7 @@ export default function MainView() {
     const toDelete = stages
       .slice(idx)
       .map((p) => p.file)
-      .filter((f) => onDisk![f].exists)
+      .filter((f) => files![f].exists)
     setRotateTarget({ file, step, toDelete })
   }
 
@@ -310,13 +290,11 @@ export default function MainView() {
   const stepRows = (
     <>
       {stages.map((stage) => {
-        const { file, step, stageLabel, runningLabel, actionLabel } = stage
-        const exists = files[file].exists
-        const isRunning = runningFile === file
-        const skipped = skippedStage(file, files, attached, sourceIsAudio)
+        const { file, step, input, done: exists, skipped } = stage
+        const { stageLabel, runningLabel, actionLabel } = labelsOf(stage)
+        const isRunning = step !== null && remote?.step === step
         const isRemoved = (removed as FileName[]).includes(file)
         const state = stepState(isRemoved, exists, isRunning, step, lectureError)
-        const prereqMet = stagePrereqMet(stage, files, attached, sourceIsAudio)
         const control = stageControl({
           removed: isRemoved,
           exists,
@@ -325,10 +303,17 @@ export default function MainView() {
           hasStep: !!step,
           canRotate: hasAnyStepFile,
         })
-        // A step whose input was removed cannot run again until a new video arrives.
-        const input = stage.prereq
-        const inputRemoved =
-          input && (removed as FileName[]).includes(input) ? t`${input} was removed` : undefined
+        const blocker = stepBlocker(stage, removed, driveEnabled)
+        const blockedReason =
+          blocker === 'drive-off'
+            ? t`Drive is turned off in Settings`
+            : blocker === 'removed'
+              ? t`${input} was removed`
+              : blocker === 'original-removed'
+                ? t`The original audio was removed`
+                : blocker === 'missing'
+                  ? t`Create ${input} first`
+                  : undefined
         const isResumeTranscribe =
           file === 'transcript.txt' && !exists && files['transcript.partial.txt'].exists
         const buttonLabel = isResumeTranscribe
@@ -344,7 +329,7 @@ export default function MainView() {
             key={file}
             className={`pipeline-row${isRunning ? ' pipeline-row--running' : ''}${isRemoved ? ' pipeline-row--removed' : ''}`}
             data-testid={step ? 'step-status' : undefined}
-            data-step={step}
+            data-step={step ?? undefined}
             data-status={step ? state : undefined}
           >
             <StatusNode
@@ -373,7 +358,7 @@ export default function MainView() {
                 {file === 'summary.pdf' && <PdfWarningBadge badge={pdfBadge(files)} />}
                 {file === 'drive_url.txt' && <PdfWarningBadge badge={driveBadge(files)} />}
               </div>
-              {file === 'summary.md' && summarizedFromMaterials(files, attached, sourceIsAudio) && (
+              {file === 'summary.md' && progress.summaryFromMaterials && (
                 <p className="pipeline-materials-note">
                   <Trans>summarized from materials only</Trans>
                 </p>
@@ -430,13 +415,13 @@ export default function MainView() {
               )}
             {control === 'rotate' && step && (
               <Tooltip
-                content={inputRemoved ?? (inflight ? t`Step already running` : t`Rotate ${file}`)}
+                content={blockedReason ?? (inflight ? t`Step already running` : t`Rotate ${file}`)}
               >
                 <button
                   className="pipeline-icon-btn"
                   aria-label={t`Rotate ${file}`}
                   onClick={() => openRotateModal(file, step)}
-                  disabled={inflight || !!inputRemoved}
+                  disabled={inflight || !!blockedReason}
                 >
                   <Icon icon="rotate" />
                 </button>
@@ -448,20 +433,11 @@ export default function MainView() {
               </span>
             )}
             {control === 'run' && step && (
-              <Tooltip
-                content={
-                  inputRemoved ??
-                  (prereqMet
-                    ? inflight
-                      ? t`Step already running`
-                      : undefined
-                    : t`Create ${input} first`)
-                }
-              >
+              <Tooltip content={blockedReason ?? (inflight ? t`Step already running` : undefined)}>
                 <button
                   className="btn btn--ghost"
                   onClick={() => handleStep(step)}
-                  disabled={inflight || !prereqMet || !!inputRemoved}
+                  disabled={inflight || !!blockedReason}
                 >
                   {buttonLabel}
                 </button>
@@ -515,8 +491,9 @@ To start, reply with a single sentence â€” "What do you want to learn first?" â€
     handleRotate(step, toDelete)
   }
 
-  function runningStateText(entry: (typeof stages)[number]): string {
-    const stage = t(entry.runningLabel ?? entry.stageLabel)
+  function runningStateText(entry: Stage): string {
+    const labels = labelsOf(entry)
+    const stage = t(labels.runningLabel ?? labels.stageLabel)
     const position = entry.step && stepPosition(counted, entry.step)
     if (!position) return stage
     const { number: stepNumber, count: stepCount } = position
@@ -612,7 +589,9 @@ To start, reply with a single sentence â€” "What do you want to learn first?" â€
               kind={kind}
               done={done}
             />
-            {hasActions && <RunRemainingButton inflight={inflight} onClick={handleRunRemaining} />}
+            {progress.nextStep && (
+              <RunRemainingButton inflight={inflight} onClick={handleRunRemaining} />
+            )}
           </>
         }
         secondaryActions={
@@ -682,7 +661,7 @@ To start, reply with a single sentence â€” "What do you want to learn first?" â€
               </div>
             </div>
 
-            {showsPdfHero(files, driveEnabled) && (
+            {complete && pdfExists && (
               <div className="lecture-split-pdf">
                 <PdfHero
                   src={cacheBustedUrl(

@@ -1,4 +1,4 @@
-import type { RunError } from '@/types'
+import type { RemovableFile, RunError, Stage } from '@/types'
 import type { StatusNodeState } from '@/shared/components/StatusNode'
 import { isQuotaError } from '@/shared/utils/runError'
 
@@ -8,7 +8,7 @@ export function stepState(
   removed: boolean,
   exists: boolean,
   isRunning: boolean,
-  step: string | undefined,
+  step: string | null,
   error: RunError | null,
 ): StatusNodeState {
   if (removed) return 'removed'
@@ -34,4 +34,19 @@ export function stageControl(row: {
   if (row.skipped) return row.running ? null : 'skipped'
   if (!row.hasStep) return 'not-provided'
   return row.running ? null : 'run'
+}
+
+export type StepBlocker = 'drive-off' | 'removed' | 'original-removed' | 'missing' | null
+
+// Why a row's step would be refused; blocks Run and Rotate alike, which deletes first.
+export function stepBlocker(
+  stage: Pick<Stage, 'step' | 'input' | 'ready'>,
+  removed: RemovableFile[],
+  driveEnabled: boolean,
+): StepBlocker {
+  if (stage.step === 'drive' && !driveEnabled) return 'drive-off'
+  if (stage.ready) return null
+  if ((removed as string[]).includes(stage.input ?? '')) return 'removed'
+  // The original audio is never listed in `removed`, and its row shows only if there is or was one.
+  return stage.input === 'source_audio' ? 'original-removed' : 'missing'
 }

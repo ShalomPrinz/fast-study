@@ -1,6 +1,5 @@
-import type { Step, TimingStats, Kind, FileStatus, MaterialInfo, SourceAudio } from '@/types'
-import { STEP_SET } from './pipeline'
-import { timingKey } from './timingKey'
+import type { Step, TimingStats, Kind, FileStatus, Stage } from '@/types'
+import { isStageStep } from './pipeline'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useTimingStats } from '@/shared/hooks/useTimingStats'
 
@@ -16,9 +15,7 @@ interface Args {
   lecture: string
   kind: Kind
   files: FileStatus | null
-  materials: MaterialInfo[]
-  sourceAudio: SourceAudio | null
-  sourceIsAudio: boolean
+  stages: Stage[]
   transcribePartial: { completed: number; total: number } | null
 }
 
@@ -28,17 +25,15 @@ export function useRemoteInflightState({
   lecture,
   kind,
   files,
-  materials,
-  sourceAudio,
-  sourceIsAudio,
+  stages,
   transcribePartial,
 }: Args): RemoteInflight | null {
   const { getInFlight } = useRunnerStatus()
   const entry = getInFlight(course, lecture, kind)
-  const step = entry && STEP_SET.has(entry.step) ? (entry.step as Step) : null
+  const step = entry && isStageStep(entry.step) ? entry.step : null
 
-  const key = step && files ? timingKey(step, files, materials, sourceAudio, sourceIsAudio) : null
-  const timingStats = useTimingStats(key?.operation ?? null, key?.bytes ?? 0)
+  const timing = step && stages.find((s) => s.step === step)?.timing
+  const timingStats = useTimingStats(timing?.operation ?? null, timing?.bytes ?? 0)
 
   if (!step || !entry) return null
 

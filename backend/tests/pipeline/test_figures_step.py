@@ -392,7 +392,7 @@ class TestAutoRetry:
         files = _files(
             video=True, audio=True, transcript=True, summary=True, pdf=True, drive=True
         )
-        assert not step_rules._lecture_pending(files)
+        assert not step_rules.lecture_pending(files)
         assert step_rules.next_step(files) is None
 
 

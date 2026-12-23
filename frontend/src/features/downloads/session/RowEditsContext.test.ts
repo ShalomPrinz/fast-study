@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import type { Course, FileInfo, FileStatus, Lecture } from '@/types'
+import { NO_PROGRESS } from '@/test-progress'
 import type { Item, Media } from '@/services/autoDownloader'
 import { resolveRow, useRowLocks } from './RowEditsContext'
 
@@ -28,6 +29,7 @@ function node(name: string): Lecture {
     figuresPending: false,
     sourceAudio: null,
     sourceIsAudio: false,
+    progress: NO_PROGRESS,
   }
 }
 

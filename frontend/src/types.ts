@@ -70,7 +70,38 @@ export type TimingStats =
 // The lecture's uploaded original audio (`source_audio.<ext>`), a peer of `video.mp4`.
 export type SourceAudio = { name: string; ext: string; size: number; mtime: number }
 
-export interface Lecture {
+// One row of a lecture's pipeline, as the backend worked it out (backend/docs/API.md, `GET /tree`).
+export interface Stage {
+  file: FileName
+  // Null on the video's row, the input no step makes; `input` and `timing` are null with it.
+  step: Step | null
+  input: FileName | 'source_audio' | null
+  // The file exists, or was removed once a later stage was made from it.
+  done: boolean
+  // A materials-only lecture goes without it.
+  skipped: boolean
+  // The step's input is on disk; a materials-only summarize needs none.
+  ready: boolean
+  // What to ask `/timing` with for the step's ETA.
+  timing: { operation: TimingOperation; bytes: number } | null
+}
+
+// Where a lecture stands, decided by the backend alone; the frontend only renders it.
+export interface LectureProgress {
+  // A video or original audio, on disk or removed.
+  hasSource: boolean
+  complete: boolean
+  // It has a source and is not complete: what Run-all would pick up.
+  pending: boolean
+  // What Run Remaining would start with; null when nothing can run.
+  nextStep: Step | null
+  summaryFromMaterials: boolean
+  // The rows to show, in order.
+  stages: Stage[]
+}
+
+// A lecture as the database's own `/tree` lists it, which is what the phone reads.
+export interface StoredLecture {
   name: string
   files: FileStatus
   // Always present, [] when none, ordered by material index ascending.
@@ -92,6 +123,10 @@ export interface Lecture {
   sourceIsAudio: boolean
   // The discovery row's `ref` its audio came from; absent for a hand-placed one.
   audioSource?: string
+}
+
+export interface Lecture extends StoredLecture {
+  progress: LectureProgress
 }
 
 // One file of a course assignment; `source` is the discovery row's `ref`, absent on a hand-placed file.
@@ -126,13 +161,13 @@ export interface Assignment {
   docs: Record<AssignmentDocName, AssignmentDocInfo | null>
 }
 
-export interface Course {
+export interface Course<L extends StoredLecture = Lecture> {
   name: string
   source_url: string | null
   // The database's resolved course-structure flag: its recitations list among its lectures.
   lectures_only: boolean
-  lectures: Lecture[]
-  recitations: Lecture[]
+  lectures: L[]
+  recitations: L[]
   // Always present, [] when none; never folded into lectures, whatever `lectures_only` says.
   assignments: Assignment[]
   // Discovery `ref`s the user marked irrelevant (or the downloader refused); always present.

@@ -22,8 +22,7 @@ export function useLectureRoute() {
     removed,
     done,
     figuresPending,
-    sourceAudio,
-    sourceIsAudio,
+    progress,
   } = useMemo(() => {
     if (!course || !lecture)
       return {
@@ -34,8 +33,7 @@ export function useLectureRoute() {
         removed: [],
         done: false,
         figuresPending: false,
-        sourceAudio: null,
-        sourceIsAudio: false,
+        progress: null,
       }
     const found = findLecture(courses, course, lecture, kind)
     return {
@@ -46,8 +44,7 @@ export function useLectureRoute() {
       removed: found?.removed ?? [],
       done: found?.done ?? false,
       figuresPending: found?.figuresPending ?? false,
-      sourceAudio: found?.sourceAudio ?? null,
-      sourceIsAudio: found?.sourceIsAudio ?? false,
+      progress: found?.progress ?? null,
     }
   }, [courses, course, lecture, kind])
 
@@ -62,7 +59,6 @@ export function useLectureRoute() {
     removed,
     done,
     figuresPending,
-    sourceAudio,
-    sourceIsAudio,
+    progress,
   }
 }

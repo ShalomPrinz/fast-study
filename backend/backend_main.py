@@ -16,7 +16,7 @@ from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from logging_setup import setup_logging
-from pipeline import auto_remove, executors, run_state, runner, step_rules
+from pipeline import auto_remove, executors, progress, run_state, runner, step_rules
 from pipeline import status as pipeline_status
 from pipeline.material_types import supported_extensions
 from pipeline.run_state import QueueEntry
@@ -154,15 +154,15 @@ def materials_supported():
     return {"extensions": supported_extensions()}
 
 
-# Per step: the file it reads, the step that produces it, and the English prose for the fix (a step
+# Per step: the step that produces its input (`STEP_INPUT`), and the English prose for the fix (a step
 # label, or for `prepare` the action phrase). The id is what the wire carries.
-_STEP_CONFIG: dict[str, tuple[str, str, str]] = {
-    "audio": ("video.mp4", "download", "Download"),
-    "prepare": ("source_audio", "prepare", "add the lecture's audio file"),
-    "transcribe": ("audio.mp3", "audio", "Extract Audio"),
-    "summarize": ("transcript.txt", "transcribe", "Transcribe"),
-    "pdf": ("summary.md", "summarize", "Summarize"),
-    "drive": ("summary.pdf", "pdf", "PDF"),
+_STEP_CONFIG: dict[str, tuple[str, str]] = {
+    "audio": ("download", "Download"),
+    "prepare": ("prepare", "add the lecture's audio file"),
+    "transcribe": ("audio", "Extract Audio"),
+    "summarize": ("transcribe", "Transcribe"),
+    "pdf": ("summarize", "Summarize"),
+    "drive": ("pdf", "PDF"),
 }
 
 
@@ -228,7 +228,8 @@ async def run_step(
 
     # Each step depends on the previous step's output file.
     # Summarize also runs off materials alone when the lecture has no video.
-    required_file, prev_step, prev_label = _STEP_CONFIG[step]
+    required_file = step_rules.STEP_INPUT[step]
+    prev_step, prev_label = _STEP_CONFIG[step]
     if step == "summarize":
         ready = await asyncio.to_thread(
             executors.summarize_ready, course, lecture, kind
@@ -569,6 +570,20 @@ async def retry_now(
     }
 
 
+@app.get("/tree")
+def course_tree():
+    """The database's course tree with each lecture's `progress` on it: files and state as one snapshot."""
+
+    try:
+        tree = db_client.get_tree()
+    except db_client.DbClientError as e:
+        if not _is_user_actionable(e):
+            raise
+        return _error(failure(str(e), e.code, **e.params), 409)
+    # Plain JSON already, so it skips FastAPI's encoder, which walks every value of a large tree.
+    return JSONResponse(progress.with_progress(tree))
+
+
 @app.get("/status")
 async def runner_status_endpoint():
     """Live status snapshot for the runner. Cheap; refetched by the UI on each SSE notify."""
@@ -641,7 +656,11 @@ async def config_update(update: ConfigUpdate):
         applied = ["error_reports"]
     else:
         applied = []
+    drive_was_on = settings.drive_enabled()
     applied += settings.apply_config(values)
+    if settings.drive_enabled() != drive_was_on:
+        # Drive decides every lecture's `progress`, so `/tree` changed with no write on disk.
+        await asyncio.to_thread(db_client.notify, "tree")
     if values.get("auto_retry") is False:
         run_state.engine.cancel_all_retries()
         course_runner.engine.cancel_all_retries()

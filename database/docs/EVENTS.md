@@ -14,7 +14,7 @@ names against the vocabulary.
 | Topic      | Means                                                          |
 | ---------- | -------------------------------------------------------------- |
 | `runner`   | the backend's live state: `/status`, course `/status`, notices |
-| `tree`     | disk state: `/tree`, course files, course meta                 |
+| `tree`     | disk state and what derives from it: `/tree`, course files, course meta |
 | `settings` | `/config` changed (data root, course-structure mode)           |
 | `drive`    | Drive consent or connection changed                            |
 
@@ -27,7 +27,7 @@ itself: every mutation route tags `tree` on success except the raw file writes a
 broadcast nothing: `PUT …/video`, `PUT …/audio`, `POST …/materials`, `PUT …/files/{name}`, `DELETE …/files/{name}`,
 `PUT …/figures/{name}`, `DELETE …/figures`, `PUT …/overview/files/{name}` and
 `PATCH …/overview/meta`. Their caller writes several files per job, so it sends its
-own `tree` notify once its writes are done and a multi-file write pings once. `POST …/video/import` and `POST …/audio/import` are the only writers of their job, so each tags `tree` itself, once, whenever the wipe started (success, or a failure after it). `POST …/materials/{name}/source` tags `tree` on success.
+own `tree` notify once its writes are done and a multi-file write pings once. The backend also sends `tree` when Drive is switched, which changes every lecture's `progress` on its own `/tree`. `POST …/video/import` and `POST …/audio/import` are the only writers of their job, so each tags `tree` itself, once, whenever the wipe started (success, or a failure after it). `POST …/materials/{name}/source` tags `tree` on success.
 `PATCH /courses/{course}/source_url` broadcasts nothing and nobody notifies for it: its only caller is the
 frontend, which refetches the course tree itself after the call. `POST /config` tags
 `settings` + `tree` when it applies a new `data_root` or `course_structure`.

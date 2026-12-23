@@ -1,6 +1,5 @@
 import type { AssignmentFile, Course, Kind, Lecture, MaterialInfo } from '@/types'
 import { findByName } from '@/shared/utils/courseTree'
-import { holdsFile } from '@/shared/utils/lectureProgress'
 import { splitNames } from '@/shared/utils/splitNames'
 import type { Media, ResolvedMedia } from '@/services/autoDownloader'
 
@@ -166,7 +165,7 @@ export function hasResource(
 // Whether the named node holds a source of either kind: a video, or an original audio (a fresh one replaces the other).
 export function holdsSource(name: string, kind: Kind, courses: Course[], course: string): boolean {
   const node = findByName(existingNodes(kind, courses, course), name)
-  return node ? holdsFile(node, 'video.mp4') || node.sourceIsAudio : false
+  return node?.progress.hasSource ?? false
 }
 
 // Whether downloading this row could replace a stored source (video or audio) — the overwrite confirm's and the bulk
