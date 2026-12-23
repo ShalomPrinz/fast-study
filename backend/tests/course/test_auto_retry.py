@@ -22,14 +22,14 @@ def _clean(monkeypatch):
     for var in ("AUTO_RETRY", "AUTO_RETRY_COUNT", "AUTO_RETRY_MINUTES"):
         monkeypatch.delenv(var, raising=False)
     yield
-    course_runner.cancel_all_retries()
-    course_runner._attempts.clear()
+    course_runner.engine.cancel_all_retries()
+    course_runner.engine.attempts.clear()
 
 
 async def _fired():
     """Fire the waiting retry and settle: the replay task first, then the run it starts."""
 
-    course_runner._fire_retry(COURSE, SLUG)
+    course_runner.engine._fire_retry((COURSE, SLUG))
     await _wait_done()
     return await _wait_done()
 
@@ -70,7 +70,7 @@ class TestOverviewRetry:
             course_runner.db_client,
             "notify",
             lambda *_t: pings.append(
-                dict(course_runner._status.get(COURSE, {}).get(SLUG, {}))
+                dict(course_runner.engine.live.get((COURSE, SLUG), {}))
             ),
         )
 
@@ -97,7 +97,7 @@ class TestOverviewRetry:
             _generate()
             status = await _wait_done()
             assert "retry" not in status["extractors"][SLUG]
-            assert course_runner._retries == {}
+            assert course_runner.engine.retries == {}
 
         asyncio.run(go())
 
@@ -114,7 +114,10 @@ class TestOverviewRetry:
             )
             status = await _fired()
             assert status["extractors"][SLUG]["status"] == "done"
-            assert course_runner._attempts == {} and course_runner._retries == {}
+            assert (
+                course_runner.engine.attempts == {}
+                and course_runner.engine.retries == {}
+            )
 
         asyncio.run(go())
 
@@ -128,7 +131,7 @@ class TestOverviewRetry:
                 status = await _fired()
             entry = status["extractors"][SLUG]
             assert entry["code"] == "gemini_overloaded" and "retry" not in entry
-            assert course_runner._attempts == {}
+            assert course_runner.engine.attempts == {}
 
         asyncio.run(go())
 
@@ -138,12 +141,12 @@ class TestOverviewRetry:
         async def go():
             _generate()
             await _wait_done()
-            handle = course_runner._retries[(COURSE, SLUG)]["handle"]
-            assert course_runner.cancel_retry(COURSE, SLUG) is True
+            handle = course_runner.engine.retries[(COURSE, SLUG)]["handle"]
+            assert course_runner.engine.cancel_retry((COURSE, SLUG)) is True
             assert handle.cancelled()
             entry = course_runner.get_status(COURSE)["extractors"][SLUG]
             assert entry["status"] == "error" and "retry" not in entry
-            assert course_runner.cancel_retry(COURSE, SLUG) is False
+            assert course_runner.engine.cancel_retry((COURSE, SLUG)) is False
 
         asyncio.run(go())
 
@@ -153,13 +156,13 @@ class TestOverviewRetry:
         async def go():
             _generate()
             await _wait_done()
-            handle = course_runner._retries[(COURSE, SLUG)]["handle"]
-            assert course_runner.run_retry_now(COURSE, SLUG) is True
-            assert handle.cancelled() and course_runner._retries == {}
+            handle = course_runner.engine.retries[(COURSE, SLUG)]["handle"]
+            assert course_runner.engine.run_retry_now((COURSE, SLUG)) is True
+            assert handle.cancelled() and course_runner.engine.retries == {}
             await _wait_done()
             await _wait_done()
-            assert course_runner._retries[(COURSE, SLUG)]["attempt"] == 2
-            assert course_runner.run_retry_now(COURSE, "nope") is False
+            assert course_runner.engine.retries[(COURSE, SLUG)]["attempt"] == 2
+            assert course_runner.engine.run_retry_now((COURSE, "nope")) is False
 
         asyncio.run(go())
 
@@ -169,13 +172,13 @@ class TestOverviewRetry:
         async def go():
             _generate()
             await _wait_done()
-            handle = course_runner._retries[(COURSE, SLUG)]["handle"]
+            handle = course_runner.engine.retries[(COURSE, SLUG)]["handle"]
             monkeypatch.setattr(
                 course_analyze, "analyze", lambda ext, report, course: "ok"
             )
             _generate()
             await _wait_done()
-            assert handle.cancelled() and course_runner._retries == {}
+            assert handle.cancelled() and course_runner.engine.retries == {}
 
         asyncio.run(go())
 
@@ -185,8 +188,8 @@ class TestOverviewRetry:
         async def go():
             _generate()
             await _wait_done()
-            course_runner.cancel_all_retries()
-            assert course_runner._retries == {}
+            course_runner.engine.cancel_all_retries()
+            assert course_runner.engine.retries == {}
             entry = course_runner.get_status(COURSE)["extractors"][SLUG]
             assert "retry" not in entry
 

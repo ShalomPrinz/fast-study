@@ -320,7 +320,11 @@ async def transcribe_assignment_file(
 async def assignment_text_cancel_retry(course: str, assignment: str, file: str):
     """Cancel a file transcription's waiting auto retry; its error stays. `cancelled` is false when none waited."""
 
-    return {"cancelled": assignment_text.cancel_retry(course, assignment, file)}
+    return {
+        "cancelled": assignment_text.engine.cancel_retry(
+            assignment_text.skey(course, assignment, file)
+        )
+    }
 
 
 @app.post(
@@ -329,7 +333,11 @@ async def assignment_text_cancel_retry(course: str, assignment: str, file: str):
 async def assignment_text_retry_now(course: str, assignment: str, file: str):
     """Fire a file transcription's waiting auto retry now. `fired` is false when none waited."""
 
-    return {"fired": assignment_text.run_retry_now(course, assignment, file)}
+    return {
+        "fired": assignment_text.engine.run_retry_now(
+            assignment_text.skey(course, assignment, file)
+        )
+    }
 
 
 @app.post("/courses/{course}/merged")
@@ -366,14 +374,22 @@ async def summarize_merged_pdf(course: str, name: str):
 async def merged_summary_cancel_retry(course: str, name: str):
     """Cancel a merge summary's waiting auto retry; its error stays. `cancelled` is false when none waited."""
 
-    return {"cancelled": course_merged_summary.cancel_retry(course, name)}
+    return {
+        "cancelled": course_merged_summary.engine.cancel_retry(
+            course_merged_summary.skey(course, name)
+        )
+    }
 
 
 @app.post("/courses/{course}/merged/{name}/summarize/retry/now")
 async def merged_summary_retry_now(course: str, name: str):
     """Fire a merge summary's waiting auto retry now. `fired` is false when none waited."""
 
-    return {"fired": course_merged_summary.run_retry_now(course, name)}
+    return {
+        "fired": course_merged_summary.engine.run_retry_now(
+            course_merged_summary.skey(course, name)
+        )
+    }
 
 
 @app.post("/courses/{course}/lectures/{lecture}/pipeline")
@@ -461,14 +477,14 @@ async def overview_status(course: str):
 async def overview_cancel_retry(course: str, extractor: str = Query(...)):
     """Cancel an extractor's waiting auto retry; its error stays. `cancelled` is false when none waited."""
 
-    return {"cancelled": course_runner.cancel_retry(course, extractor)}
+    return {"cancelled": course_runner.engine.cancel_retry((course, extractor))}
 
 
 @app.post("/courses/{course}/overview/retry/now")
 async def overview_retry_now(course: str, extractor: str = Query(...)):
     """Fire an extractor's waiting auto retry now. `fired` is false when none waited."""
 
-    return {"fired": course_runner.run_retry_now(course, extractor)}
+    return {"fired": course_runner.engine.run_retry_now((course, extractor))}
 
 
 @app.get("/overview/extractors")
@@ -618,9 +634,9 @@ async def config_update(update: ConfigUpdate):
     applied += settings.apply_config(values)
     if values.get("auto_retry") is False:
         runner.cancel_all_retries()
-        course_runner.cancel_all_retries()
-        course_merged_summary.cancel_all_retries()
-        assignment_text.cancel_all_retries()
+        course_runner.engine.cancel_all_retries()
+        course_merged_summary.engine.cancel_all_retries()
+        assignment_text.engine.cancel_all_retries()
     return {"status": "ok", "applied": applied}
 
 

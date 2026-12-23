@@ -2,95 +2,36 @@
 modules. Lock, collision and failure-isolation model: docs/OVERVIEW.md."""
 
 import asyncio
-from datetime import datetime, timezone
 
 import sentry_sdk
-from services import auto_retry, db_client, notices
+from services import db_client, notices
 from services.errors import (
     CONDITION_CODES,
     CodedError,
     error_fields,
     failure,
 )
+from services.job_engine import JobEngine, now_iso
 
 from course import analyze, collect, extract, merge, overview, to_pdf
 from course.overview import Phase
 
-# Strong refs: the loop holds tasks weakly, so an unreferenced one can be collected mid-run.
-_tasks: set[asyncio.Task] = set()
 
-# Per-(course, slug); created lazily via setdefault, persists across runs so same-slug triggers serialize.
-_locks: dict[tuple[str, str], asyncio.Lock] = {}
-# course → { slug → entry }; entry = {"status", "phase"?, "message"?, "code"?, "params"?,
-# "started_at"?}. The lock-holder
-# is the only writer of a given slug's entry; survives after the run finishes so `get_status` can read it.
-_status: dict[str, dict[str, dict]] = {}
-# (course, slug) → the waiting analyze retry {attempt, handle}; its {attempt, of, at} also rides
-# the slug's errored entry as `retry`. _attempts counts the retries already fired for a failure.
-_retries: dict[tuple[str, str], dict] = {}
-_attempts: dict[tuple[str, str], int] = {}
+def _replay(entry: dict) -> None:
+    """A fired retry reads the tree first, so whether it starts is settled in its own task."""
+
+    engine.spawn(_replay_analyze(entry["course"], entry["slug"]))
 
 
-def _drop_retry(course: str, slug: str) -> bool:
-    """Forget a slug's waiting retry and attempt count, leaving its error; True iff one waited."""
-
-    _attempts.pop((course, slug), None)
-    entry = _retries.pop((course, slug), None)
-    if entry is None:
-        return False
-    entry["handle"].cancel()
-    _status.get(course, {}).get(slug, {}).pop("retry", None)
-    return True
+# Keyed by (course, slug), entries and locks alike. An entry is {"status", "phase"?, "message"?, "code"?,
+# "params"?, "started_at"?, "retry"?}; the lock-holder is its only writer, and it survives the run so
+# `get_status` can read it. Locks persist across runs so same-slug triggers serialize.
+engine = JobEngine(_replay, errors_stay_live=True)
 
 
-def cancel_retry(course: str, slug: str) -> bool:
-    """Cancel an extractor's waiting analyze retry; its error stays. False when none waits."""
-
-    dropped = _drop_retry(course, slug)
-    if dropped:
-        db_client.notify("runner")
-    return dropped
-
-
-def run_retry_now(course: str, slug: str) -> bool:
-    """Fire the waiting analyze retry now, as if its timer elapsed. False when none waits."""
-
-    entry = _retries.get((course, slug))
-    if entry is None:
-        return False
-    entry["handle"].cancel()
-    _fire_retry(course, slug)
-    return True
-
-
-def cancel_all_retries() -> None:
-    """Drop every waiting retry, e.g. when the auto-retry switch goes off."""
-
-    if any([_drop_retry(c, slug) for c, slug in list(_retries)]):
-        db_client.notify("runner")
-
-
-def _fire_retry(course: str, slug: str) -> None:
-    """Timer callback: replay the analyze phase for that extractor through the normal entry point."""
-
-    entry = _retries.pop((course, slug), None)
-    if entry is None:
-        return
-    _status.get(course, {}).get(slug, {}).pop("retry", None)
-    _attempts[(course, slug)] = entry["attempt"]
-    _spawn(_replay(course, slug))
-
-
-def _spawn(coro) -> None:
-    task = asyncio.create_task(coro)
-    _tasks.add(task)
-    task.add_done_callback(_tasks.discard)
-
-
-async def _replay(course: str, slug: str) -> None:
+async def _replay_analyze(course: str, slug: str) -> None:
     """Re-run `slug` from the analyze phase; a vanished course or a busy slug keeps the plain error."""
 
-    key = (course, slug)
     try:
         tree = await asyncio.to_thread(db_client.get_tree)
         node = next((c for c in tree if c.get("name") == course), None)
@@ -102,18 +43,14 @@ async def _replay(course: str, slug: str) -> None:
     except Exception:
         started = False
     if not started:
-        _attempts.pop(key, None)
+        engine.attempts.pop((course, slug), None)
         db_client.notify("runner")
 
 
-def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
-
-
 def get_status(course: str) -> dict:
-    """Aggregate the shared per-slug store for a course; `running` is derived from the entries."""
+    """Aggregate the course's slug entries; `running` is derived from the entries."""
 
-    entries = _status.get(course, {})
+    entries = {slug: e for (c, slug), e in list(engine.live.items()) if c == course}
     return {
         "running": any(e.get("status") == "running" for e in entries.values()),
         "extractors": entries,
@@ -126,13 +63,11 @@ def active_courses() -> list[str]:
     would break. The lock covers the gap between phases, when the entry briefly reads "done"."""
 
     # Snapshot each dict: _run_slug_phase writes entries from a worker thread (asyncio.to_thread).
-    held = {c for (c, _slug), lock in list(_locks.items()) if lock.locked()}
+    held = {c for (c, _slug), lock in list(engine.locks.items()) if lock.locked()}
     seeded = {
         c
-        for c, entries in list(_status.items())
-        if any(
-            e.get("status") in ("pending", "running") for e in list(entries.values())
-        )
+        for (c, _slug), entry in list(engine.live.items())
+        if entry.get("status") in ("pending", "running")
     }
     return sorted(held | seeded)
 
@@ -180,20 +115,18 @@ def try_run_generate(
     poll sees it. Returns "busy" iff every requested slug's lock is already held. Anything but a
     slug's own auto retry supersedes that slug's waiting retry."""
 
-    entries = _status.setdefault(course, {})
     seeded_any = False
     for slug in slugs:
-        lock = _locks.get((course, slug))
-        if lock is not None and lock.locked():
+        if engine.lock((course, slug)).locked():
             continue  # another run is actively driving this slug — leave its entry alone
         if not retry:
-            _drop_retry(course, slug)
-        entries[slug] = {"status": "pending"}
+            engine.drop_retry((course, slug))
+        engine.live[course, slug] = {"status": "pending"}
         seeded_any = True
     if not seeded_any:
         return "busy"  # all requested slugs already in flight
     run = OverviewRun(course, course_node, slugs, from_phase, skip_existing)
-    _spawn(run.execute())
+    engine.spawn(run.execute())
     db_client.notify(
         "runner"
     )  # the seeded pending entries put the course in `/status` overview_running
@@ -246,14 +179,14 @@ class OverviewRun:
         existing = self._existing_outputs() if self.skip_existing else set()
         for slug in self.slugs:
             extractor = overview.EXTRACTORS_BY_SLUG[slug]
-            lock = _locks.setdefault((self.course, slug), asyncio.Lock())
+            lock = engine.lock((self.course, slug))
             # An un-held asyncio.Lock acquires without yielding, so with no await between this
             # check and the `async with` below, skip-on-collision is atomic.
             if lock.locked():
                 continue  # another run owns this slug right now — skip, don't touch its entry
             async with lock:
                 # Stamped once for the whole chain: the UI times the branch, not each phase.
-                self._entry(slug)["started_at"] = _now_iso()
+                self._entry(slug)["started_at"] = now_iso()
                 for phase in extractor.phases_from(self.from_phase):
                     self._set_phase(slug, phase)
 
@@ -276,34 +209,20 @@ class OverviewRun:
         """After the analyze phase: arm the next retry if it failed transiently on Gemini and the
         count is not spent, else forget the attempts."""
 
-        key = (self.course, slug)
-        entry = self._entry(slug)
-        nxt = (
-            auto_retry.next_retry(_attempts.get(key, 0))
-            if entry.get("status") == "error"
-            and auto_retry.is_transient(entry.get("code"), entry.get("params") or {})
-            else None
+        engine.schedule_retry(
+            (self.course, slug),
+            retryable=self._entry(slug).get("status") == "error",
+            course=self.course,
+            slug=slug,
         )
-        if nxt is None:
-            _attempts.pop(key, None)
-            return
-        field, delay = nxt
-        _retries[key] = {
-            "attempt": field["attempt"],
-            "handle": asyncio.get_running_loop().call_later(
-                delay, _fire_retry, self.course, slug
-            ),
-        }
-        entry["retry"] = field
 
     def _fail_pending(self, e: Exception) -> None:
         """Mark this run's still-pending slugs as errored, as a phase failure would."""
 
         code, params = error_fields(e, "internal_error")
-        entries = _status.setdefault(self.course, {})
         for slug in self.slugs:
-            if entries.get(slug, {}).get("status") == "pending":
-                entries[slug] = {
+            if self._entry(slug).get("status") == "pending":
+                engine.live[self.course, slug] = {
                     "status": "error",
                     "message": str(e),
                     "code": code,
@@ -318,7 +237,7 @@ class OverviewRun:
     def _entry(self, slug: str) -> dict:
         """The shared status entry for this run's slug, created on demand."""
 
-        return _status.setdefault(self.course, {}).setdefault(slug, {})
+        return engine.live.setdefault((self.course, slug), {})
 
     def _set_phase(self, slug: str, phase: Phase) -> None:
         """Mark the slug's current phase in the shared store as the STRING `phase.id` —
@@ -343,25 +262,25 @@ class OverviewRun:
         if it raised or skipped, since either wrote no output for the next phase to read. The
         caller pings SSE."""
 
-        entries = _status.setdefault(self.course, {})
+        key = (self.course, slug)
         # Fresh dict so a prior phase's message can't linger; `phase` and `started_at` carry over
         # so the UI's spinner and the branch's elapsed clock stay correct.
         carried = {
             "phase": phase.id,
-            "started_at": entries.get(slug, {}).get("started_at"),
+            "started_at": self._entry(slug).get("started_at"),
         }
-        entries[slug] = {"status": "running", **carried}
+        engine.live[key] = {"status": "running", **carried}
         try:
             with notices.record_fallbacks(f"course:{self.course}"):
-                entries[slug] = {**self._phase_worker(slug, phase), **carried}
-            stop = entries[slug]["status"] == "skipped"
+                engine.live[key] = {**self._phase_worker(slug, phase), **carried}
+            stop = engine.live[key]["status"] == "skipped"
         except Exception as e:
             code, params = error_fields(e, "internal_error")
             # Nothing logs a phase failure, so this is the only way it reaches Sentry; a no-op
             # without a DSN. A provider's own availability (Gemini 503/429) is not reported.
             if code not in CONDITION_CODES:
                 sentry_sdk.capture_exception(e)
-            entries[slug] = {
+            engine.live[key] = {
                 "status": "error",
                 "message": str(e),
                 "code": code,

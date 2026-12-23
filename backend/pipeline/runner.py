@@ -243,15 +243,15 @@ def get_status() -> dict:
         "runner": dict(_runner_status),
         "in_flight": [
             *_in_flight.values(),
-            *course_merged.in_flight(),
-            *course_merged_summary.in_flight(),
-            *assignment_text.in_flight(),
+            *course_merged.engine.in_flight(),
+            *course_merged_summary.engine.in_flight(),
+            *assignment_text.engine.in_flight(),
         ],
         "errors": {
             **_errors,
-            **course_merged.errors(),
-            **course_merged_summary.errors(),
-            **assignment_text.errors(),
+            **course_merged.engine.errors,
+            **course_merged_summary.engine.errors,
+            **assignment_text.engine.errors,
         },
         "queue": [entry._asdict() for entry in _queue],
         "overview_running": course_runner.active_courses(),
@@ -303,16 +303,16 @@ async def _prune() -> None:
 
     if (
         not _errors
-        and not course_merged.errors()
-        and not course_merged_summary.errors()
-        and not assignment_text.errors()
+        and not course_merged.engine.errors
+        and not course_merged_summary.engine.errors
+        and not assignment_text.engine.errors
     ):
         return
     # A record written while the tree is fetched postdates it, so only earlier ones may go.
     before = dict(_errors)
-    merged_before = course_merged.errors()
-    summary_before = course_merged_summary.errors()
-    text_before = assignment_text.errors()
+    merged_before = dict(course_merged.engine.errors)
+    summary_before = dict(course_merged_summary.engine.errors)
+    text_before = dict(assignment_text.engine.errors)
     try:
         tree = await asyncio.to_thread(db_client.get_tree)
     except Exception:
@@ -341,11 +341,15 @@ async def _prune() -> None:
             _superseded.discard(skey)
             removed = True
     live_courses = {c["name"] for c in tree}
-    if course_merged.prune_errors(merged_before, live_courses):
+    course_gone = lambda key, _record: key.split("||", 1)[0] not in live_courses
+    if course_merged.engine.prune_errors(merged_before, course_gone):
         removed = True
-    if course_merged_summary.prune_errors(summary_before, live_courses):
+    if course_merged_summary.engine.prune_errors(summary_before, course_gone):
         removed = True
-    if assignment_text.prune_errors(text_before, live_files):
+    if assignment_text.engine.prune_errors(
+        text_before,
+        lambda _key, r: (r["course"], r["lecture"], r["file"]) not in live_files,
+    ):
         removed = True
     if removed:
         db_client.notify("runner")

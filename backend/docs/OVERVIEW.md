@@ -1,6 +1,6 @@
 # Course overview
 
-`course/` aggregates across a whole course's lectures; the per-lecture side is [PIPELINE.md](PIPELINE.md). It mirrors `pipeline/` in shape (registry + workers + runner) but is keyed by `(course, slug)` instead of `(course, lecture, kind)`, so it needs its own state store rather than the per-lecture `_in_flight` map.
+`course/` aggregates across a whole course's lectures; the per-lecture side is [PIPELINE.md](PIPELINE.md). It mirrors `pipeline/` in shape (registry + workers + runner) but is keyed by `(course, slug)` instead of `(course, lecture, kind)`, so it runs on a job engine of its own rather than the per-lecture one.
 
 Outputs land in `{DATA_ROOT}/{course}/overview/` via the database service's overview endpoints.
 
@@ -44,10 +44,10 @@ Each worker is pure work returning a `"done"`/`"skipped"` status dict, raising o
 
 One `generate` trigger is one `OverviewRun`. The run owns its selection (slugs, `from_phase`, `skip_existing`) and the transcript `sources` — fetched ONCE, lazily on the first slug entering extract, memoized on the instance. It does **not** own status.
 
-Module-level state in `course/runner.py`:
+State is the `engine` in `course/runner.py`, a [job engine](PIPELINE.md#job-engine) built with `errors_stay_live`: an entry outlives its run and carries the run's error itself.
 
-- `_locks[(course, slug)]` — persists across runs so same-slug triggers serialize.
-- `_status[course][slug]` — the shared store runs write into; entry is `{"status", "phase"?, "message"?, "code"?, "params"?, "started_at"?}`; `code` and flat `params` sit beside `message` on every skipped or errored entry ([docs/ERROR-CODES.md](../../docs/ERROR-CODES.md)). It survives after a run finishes so `get_status` can read it. `running` is DERIVED (any entry running); `phase` is per-entry and is always the **string** `phase.id` — a `Phase` object must never reach the JSON-serialized store. `started_at` is stamped once when a slug enters its chain and carried across every phase's entry rebuild, so the UI clocks the branch rather than the phase.
+- `engine.locks[(course, slug)]` — persists across runs so same-slug triggers serialize.
+- `engine.live[(course, slug)]` — the shared store runs write into; entry is `{"status", "phase"?, "message"?, "code"?, "params"?, "started_at"?}`; `code` and flat `params` sit beside `message` on every skipped or errored entry ([docs/ERROR-CODES.md](../../docs/ERROR-CODES.md)). It survives after a run finishes so `get_status` can read it. `running` is DERIVED (any entry running); `phase` is per-entry and is always the **string** `phase.id` — a `Phase` object must never reach the JSON-serialized store. `started_at` is stamped once when a slug enters its chain and carried across every phase's entry rebuild, so the UI clocks the branch rather than the phase.
 
 `execute` is slug-by-slug in declaration order. For each slug it does a non-blocking `lock.locked()` check then `async with lock`; an un-held `asyncio.Lock` acquires without yielding, so with no await in between the skip-on-collision is atomic.
 

@@ -1,5 +1,5 @@
 """The course-level merged PDF run: validate a request, then join the chosen parts' summary.pdf under
-one title, with its own in-flight/error store and per-course lock. See docs/PIPELINE.md#merged-pdf."""
+one title, one merge at a time per course. See docs/PIPELINE.md#merged-pdf."""
 
 import asyncio
 import logging
@@ -14,6 +14,7 @@ import timing
 from pydantic import BaseModel
 from services import db_client
 from services.errors import CodedError, failure, own_fields
+from services.job_engine import JobEngine, error_record, now_iso
 
 from course.merge import join_entries
 from course.merged_pdf import join_pdfs
@@ -26,16 +27,8 @@ KIND = "merged"
 # Runner `kind` slot → the tree key that lists those parts.
 _TREE_KEYS = {"lecture": "lectures", "recitation": "recitations"}
 
-_in_flight: dict[
-    str, dict
-] = {}  # skey → {course, lecture, kind, step, started_at, waiting, size}
-_errors: dict[
-    str, dict
-] = {}  # skey → last error record; cleared when a merge of that name starts
-# Strong refs: the loop holds tasks weakly, so an unreferenced one can be collected mid-run.
-_tasks: set[asyncio.Task] = set()
-
-_locks: dict[str, asyncio.Lock] = {}  # per course: one merge at a time
+# Entries and errors by skey. Locks by course, shared with the merge's summary so the two never interleave.
+engine = JobEngine()
 
 
 class Part(BaseModel):
@@ -66,36 +59,6 @@ def clean_title(title: str) -> str:
     """Drop the path separators, which no stored name may hold and `%2F` could not route anyway."""
 
     return re.sub(r"[/\\]", "", title).strip()
-
-
-def lock(course: str) -> asyncio.Lock:
-    """The course's run lock, shared with the merge's summary so the two never interleave."""
-
-    return _locks.setdefault(course, asyncio.Lock())
-
-
-def in_flight() -> list[dict]:
-    return list(_in_flight.values())
-
-
-def errors() -> dict[str, dict]:
-    return dict(_errors)
-
-
-def prune_errors(before: dict[str, dict], live_courses: set[str]) -> bool:
-    """Drop the errors in `before` whose course left the tree; True iff one went. Only a record
-    the tree fetch predates may go, and a running merge keeps its course."""
-
-    removed = False
-    for key, record in before.items():
-        if (
-            key.split("||", 1)[0] not in live_courses
-            and key not in _in_flight
-            and _errors.get(key) is record
-        ):
-            del _errors[key]
-            removed = True
-    return removed
 
 
 def _part_missing(name: str, kind: str, file: str = "summary.pdf") -> CodedError:
@@ -180,45 +143,34 @@ def validate(req: MergeRequest, course: str) -> tuple[str, str]:
 def try_start(course: str, title: str, name: str, parts: list[Part]) -> str:
     """Fire-and-forget one merge unless that (course, name) is waiting or running. 'busy' or 'started'."""
 
-    key = skey(course, name)
-    if key in _in_flight:
-        return "busy"
-    _in_flight[key] = {
+    entry = {
         "course": course,
         "lecture": name,
         "kind": KIND,
         "step": STEP,
-        "started_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": now_iso(),
         "waiting": True,
         "size": None,  # the parts' total bytes, set once they are fetched
     }
-    _errors.pop(key, None)  # a re-run's failure must not look like the old one
-    db_client.notify("runner")
-    _spawn(_run(course, title, name, parts))
+    if not engine.begin(skey(course, name), entry):
+        return "busy"
+    engine.spawn(_run(course, title, name, parts))
     return "started"
-
-
-def _spawn(coro) -> None:
-    task = asyncio.create_task(coro)
-    _tasks.add(task)
-    task.add_done_callback(_tasks.discard)
 
 
 async def _run(course: str, title: str, name: str, parts: list[Part]) -> None:
     key = skey(course, name)
     try:
-        async with lock(course):
-            _in_flight[key]["waiting"] = False
-            _in_flight[key]["started_at"] = datetime.now(timezone.utc).isoformat()
+        async with engine.lock(course):
+            engine.live[key].update(waiting=False, started_at=now_iso())
             db_client.notify("runner")
             try:
                 await asyncio.to_thread(_merge, course, title, name, parts)
-                _errors.pop(key, None)
+                engine.errors.pop(key, None)
             except Exception as e:
-                _errors[key] = _error_record(e)
+                engine.errors[key] = _error_record(e)
     finally:
-        _in_flight.pop(key, None)
-        db_client.notify("runner", "tree")
+        engine.finish(key)
 
 
 def _error_record(e: Exception) -> dict:
@@ -231,14 +183,7 @@ def _error_record(e: Exception) -> dict:
     else:
         log.warning("merge failed: %s", e)
     code, params = fields
-    return {
-        "step": STEP,
-        "message": str(e),
-        "code": code,
-        "params": params,
-        "provider": None,
-        "blocked": False,
-    }
+    return error_record(STEP, str(e), code=code, params=params)
 
 
 def _part_summary(part: Part, course: str) -> str:
@@ -275,7 +220,7 @@ def _merge(course: str, title: str, name: str, parts: list[Part]) -> None:
         snapshot = join_entries(
             [(p.name, p.kind, _part_summary(p, course)) for p in parts]
         )
-        record = _in_flight.get(skey(course, name))  # gone if the run was torn down
+        record = engine.live.get(skey(course, name))  # gone if the run was torn down
         if record is not None:
             record["size"] = size  # one atomic store; the loop only reads the dict
             db_client.notify("runner")
@@ -290,7 +235,7 @@ def _merge(course: str, title: str, name: str, parts: list[Part]) -> None:
     db_client.put_merged_markdown(course, name, snapshot)
     entry = {
         "title": title,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": now_iso(),
         "parts": [
             {
                 "name": p.name,

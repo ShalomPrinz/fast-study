@@ -460,7 +460,7 @@ if _HARNESS:
         "pipeline.runner": _patch_pipeline_runner,
         "pipeline.transcribe": _patch_transcribe,
         "course.analyze": _patch_course_analyze,
-        "course.runner": _patch_retry_timers,
+        "services.job_engine": _patch_retry_timers,
         "httpx": _patch_httpx,
     }
 

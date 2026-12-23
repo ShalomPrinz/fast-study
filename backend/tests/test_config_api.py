@@ -218,7 +218,9 @@ class TestAutoRetryConfig:
         assert (settings.auto_retry_count(), settings.auto_retry_minutes()) == (5, 2)
         with (
             patch.object(backend_main.runner, "cancel_all_retries") as lecture,
-            patch.object(backend_main.course_runner, "cancel_all_retries") as overview,
+            patch.object(
+                backend_main.course_runner.engine, "cancel_all_retries"
+            ) as overview,
         ):
             client.post("/config", json={"auto_retry": True})
             lecture.assert_not_called()
@@ -245,13 +247,13 @@ class TestCancelRetryRoutes:
 
     def test_overview_route(self):
         with patch.object(
-            backend_main.course_runner, "cancel_retry", return_value=True
+            backend_main.course_runner.engine, "cancel_retry", return_value=True
         ) as f:
             r = client.delete(
                 "/courses/C/overview/retry", params={"extractor": "pitfalls"}
             )
         assert r.json() == {"cancelled": True}
-        f.assert_called_once_with("C", "pitfalls")
+        f.assert_called_once_with(("C", "pitfalls"))
 
 
 class TestRetryNowRoutes:
@@ -263,13 +265,13 @@ class TestRetryNowRoutes:
 
     def test_overview_route(self):
         with patch.object(
-            backend_main.course_runner, "run_retry_now", return_value=False
+            backend_main.course_runner.engine, "run_retry_now", return_value=False
         ) as f:
             r = client.post(
                 "/courses/C/overview/retry/now", params={"extractor": "pitfalls"}
             )
         assert r.json() == {"fired": False}
-        f.assert_called_once_with("C", "pitfalls")
+        f.assert_called_once_with(("C", "pitfalls"))
 
 
 class TestFallbackModelsConfig:

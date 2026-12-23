@@ -4,6 +4,7 @@ from unittest.mock import patch
 import pytest
 from course import assignment_text as at
 from pipeline import runner
+from services import settings
 from services.db_client import DbClientError
 from services.errors import CodedError
 
@@ -17,7 +18,7 @@ def _entry(*files):
 
 @pytest.fixture(autouse=True)
 def clean():
-    stores = (at._in_flight, at._errors, at._retries, at._attempts)
+    stores = (at.engine.live, at.engine.errors, at.engine.retries, at.engine.attempts)
     for d in stores:
         d.clear()
     yield
@@ -46,7 +47,7 @@ def env():
 def _go(*files):
     async def run():
         statuses = [at.try_start("C", "A1", f) for f in files or ("hw.pdf",)]
-        await asyncio.wait_for(asyncio.gather(*at._tasks), 5)
+        await asyncio.wait_for(asyncio.gather(*at.engine.tasks), 5)
         return statuses
 
     return asyncio.run(run())
@@ -84,7 +85,7 @@ class TestSwitchedOff:
         )
         assert _go() == ["started"]
         gem.assert_not_called()
-        assert puts == [] and at.errors() == {}
+        assert puts == [] and at.engine.errors == {}
 
 
 class TestReplacedMidRun:
@@ -102,7 +103,7 @@ class TestReplacedMidRun:
         gem.side_effect = transcribe
         assert _go() == ["started"]
         assert puts == [("C", "A1", "hw.pdf", "text of new")]
-        assert at.errors() == {}
+        assert at.engine.errors == {}
 
 
 class TestConvert:
@@ -145,7 +146,7 @@ class TestConvert:
         self._file("a.docx", b"not a zip", env)
         assert at.request("C", "A1", "a.docx", force=False) == "done"
         assert puts == []
-        err = at.errors()[at.skey("C", "A1", "a.docx")]
+        err = at.engine.errors[at.skey("C", "A1", "a.docx")]
         assert err["code"] == "file_text_unreadable" and err["params"] == {
             "file": "a.docx"
         }
@@ -153,10 +154,10 @@ class TestConvert:
     def test_a_later_success_clears_the_error(self, env):
         self._file("a.txt", b"", env)
         at.request("C", "A1", "a.txt", force=False)
-        assert at.errors()
+        assert at.engine.errors
         at.db_client.get_assignment_file_bytes.return_value = b"x"
         at.request("C", "A1", "a.txt", force=True)
-        assert at.errors() == {}
+        assert at.engine.errors == {}
 
     def test_an_image_is_skipped_even_forced(self, env):
         puts, _ = env
@@ -178,10 +179,10 @@ class TestConvert:
 class TestForcedPdf:
     def test_force_starts_fresh_after_a_failed_retry(self, env):
         key = at.skey("C", "A1", "hw.pdf")
-        at._errors[key] = {"code": "gemini_overloaded"}
-        at._attempts[key] = 3
+        at.engine.errors[key] = {"code": "gemini_overloaded"}
+        at.engine.attempts[key] = 3
         assert _go() == ["started"]
-        assert at.errors() == {} and key not in at._attempts
+        assert at.engine.errors == {} and key not in at.engine.attempts
 
 
 class TestRun:
@@ -189,13 +190,13 @@ class TestRun:
         puts, gem = env
         assert _go() == ["started"]
         assert puts == [("C", "A1", "hw.pdf", "# Q1")]
-        assert at.in_flight() == [] and at.errors() == {}
+        assert at.engine.in_flight() == [] and at.engine.errors == {}
         assert gem.call_args.args[1] == "application/pdf"
 
     def test_in_flight_names_the_file(self, env):
         seen = []
         at.transcribe_assignment_file.side_effect = lambda p, m: (
-            seen.append(dict(at._in_flight[at.skey("C", "A1", "hw.pdf")])) or "# Q"
+            seen.append(dict(at.engine.live[at.skey("C", "A1", "hw.pdf")])) or "# Q"
         )
         _go()
         item = seen[0]
@@ -217,7 +218,7 @@ class TestRun:
             first = at.try_start("C", "A1", "hw.pdf")
             again = at.try_start("C", "A1", "hw.pdf")
             other = at.try_start("C", "A1", "b.pdf")
-            await asyncio.gather(*at._tasks)
+            await asyncio.gather(*at.engine.tasks)
             return first, again, other
 
         assert asyncio.run(run()) == ("started", "busy", "started")
@@ -228,7 +229,7 @@ class TestRun:
         gem.return_value = "  "
         _go()
         assert puts == []
-        rec = at.errors()[at.skey("C", "A1", "hw.pdf")]
+        rec = at.engine.errors[at.skey("C", "A1", "hw.pdf")]
         assert (rec["code"], rec["params"], rec["file"]) == (
             "empty_file",
             {"file": "hw.pdf"},
@@ -238,7 +239,7 @@ class TestRun:
     def test_an_empty_upload_is_unreadable(self, env):
         at.db_client.get_assignment_file_bytes.return_value = b""
         _go()
-        rec = at.errors()[at.skey("C", "A1", "hw.pdf")]
+        rec = at.engine.errors[at.skey("C", "A1", "hw.pdf")]
         assert rec["code"] == "file_text_unreadable"
 
     def test_a_file_over_the_cap_is_material_too_large(self, env):
@@ -246,26 +247,26 @@ class TestRun:
             {"name": "big.pdf", "size": 11 * 1024 * 1024}
         )
         _go("big.pdf")
-        rec = at.errors()[at.skey("C", "A1", "big.pdf")]
+        rec = at.engine.errors[at.skey("C", "A1", "big.pdf")]
         assert rec["code"] == "material_too_large"
 
     @pytest.mark.parametrize("code", ["file_not_found", "lecture_not_found"])
     def test_a_gone_file_ends_quietly_on_the_put(self, env, code):
         at.db_client.put_assignment_file_text.side_effect = DbClientError("x", code)
         _go()
-        assert at.errors() == {} and at.in_flight() == []
+        assert at.engine.errors == {} and at.engine.in_flight() == []
 
     def test_a_locked_file_is_an_error(self, env):
         at.db_client.put_assignment_file_text.side_effect = DbClientError(
             "locked", "file_locked"
         )
         _go()
-        assert at.errors()[at.skey("C", "A1", "hw.pdf")]["code"] == "file_locked"
+        assert at.engine.errors[at.skey("C", "A1", "hw.pdf")]["code"] == "file_locked"
 
     def test_a_new_run_clears_the_old_error(self, env):
-        at._errors[at.skey("C", "A1", "hw.pdf")] = {"code": "x"}
+        at.engine.errors[at.skey("C", "A1", "hw.pdf")] = {"code": "x"}
         _go()
-        assert at.errors() == {}
+        assert at.engine.errors == {}
 
 
 class TestRetry:
@@ -278,17 +279,17 @@ class TestRetry:
 
         async def run():
             at.try_start("C", "A1", "hw.pdf")
-            await asyncio.gather(*at._tasks)
+            await asyncio.gather(*at.engine.tasks)
             key = at.skey("C", "A1", "hw.pdf")
-            rec = dict(at._errors[key])
-            assert key in at._retries
-            at.cancel_all_retries()
+            rec = dict(at.engine.errors[key])
+            assert key in at.engine.retries
+            at.engine.cancel_all_retries()
             return rec
 
         with (
-            patch.object(at.auto_retry.settings, "auto_retry", return_value=True),
-            patch.object(at.auto_retry.settings, "auto_retry_count", return_value=3),
-            patch.object(at.auto_retry.settings, "auto_retry_minutes", return_value=1),
+            patch.object(settings, "auto_retry", return_value=True),
+            patch.object(settings, "auto_retry_count", return_value=3),
+            patch.object(settings, "auto_retry_minutes", return_value=1),
         ):
             rec = asyncio.run(run())
         assert rec["code"] == "gemini_overloaded"
@@ -298,7 +299,7 @@ class TestRetry:
         _, gem = env
         gem.side_effect = RuntimeError("boom")
         _go()
-        assert at._retries == {}
+        assert at.engine.retries == {}
 
     def test_firing_reruns_and_success_clears(self, env):
         puts, gem = env
@@ -306,33 +307,42 @@ class TestRetry:
 
         async def run():
             at.try_start("C", "A1", "hw.pdf")
-            await asyncio.gather(*at._tasks)
-            assert at.run_retry_now("C", "A1", "hw.pdf")
-            await asyncio.gather(*at._tasks)
+            await asyncio.gather(*at.engine.tasks)
+            assert at.engine.run_retry_now(at.skey("C", "A1", "hw.pdf"))
+            await asyncio.gather(*at.engine.tasks)
 
         with (
-            patch.object(at.auto_retry.settings, "auto_retry", return_value=True),
-            patch.object(at.auto_retry.settings, "auto_retry_count", return_value=3),
-            patch.object(at.auto_retry.settings, "auto_retry_minutes", return_value=1),
+            patch.object(settings, "auto_retry", return_value=True),
+            patch.object(settings, "auto_retry_count", return_value=3),
+            patch.object(settings, "auto_retry_minutes", return_value=1),
         ):
             asyncio.run(run())
-        assert puts and at.errors() == {} and at._attempts == {}
+        assert puts and at.engine.errors == {} and at.engine.attempts == {}
 
 
 class TestPrune:
     def test_errors_live_while_the_file_exists(self):
         key = at.skey("C", "A1", "hw.pdf")
-        at._errors[key] = {"course": "C", "lecture": "A1", "file": "hw.pdf"}
-        before = at.errors()
-        assert at.prune_errors(before, {("C", "A1", "hw.pdf")}) is False
-        assert at.prune_errors(before, {("C", "A1", "other.pdf")}) is True
-        assert at.errors() == {}
+        at.engine.errors[key] = {"course": "C", "lecture": "A1", "file": "hw.pdf"}
+
+        def prune(file):
+            tree = [{"name": "C", "assignments": [_entry({"name": file})]}]
+            with (
+                patch.object(runner.db_client, "get_tree", return_value=tree),
+                patch.object(runner.db_client, "notify") as notify,
+            ):
+                asyncio.run(runner.prune_stale_errors())
+            return notify.called
+
+        assert prune("hw.pdf") is False and key in at.engine.errors
+        assert prune("other.pdf") is True
+        assert at.engine.errors == {}
 
 
 def test_status_carries_the_transcription_state():
     key = at.skey("C", "A1", "hw.pdf")
-    at._errors[key] = {"kind": "assignment_file"}
-    at._in_flight["k2"] = {"kind": "assignment_file"}
+    at.engine.errors[key] = {"kind": "assignment_file"}
+    at.engine.live["k2"] = {"kind": "assignment_file"}
     status = runner.get_status()
     assert status["errors"][key] == {"kind": "assignment_file"}
     assert {"kind": "assignment_file"} in status["in_flight"]
