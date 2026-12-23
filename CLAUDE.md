@@ -145,13 +145,21 @@ The repo-root `.env` is permission-denied — it holds the Groq/Gemini keys, so 
 
 ## When to ask
 
-Whether to ask is decided before the work starts, by how the task arrives (a handoff is the exception: its skill asks nothing and defers every question to the prompt file):
+Whether to ask is decided before the work starts, by how the task arrives (two exceptions: a handoff's skill asks nothing and defers every question to the prompt file, and a [review and fix](#review-and-fix) asks at the end):
 
 - **A plain task**, any request not structured like a Markdown file: before starting, ask about every architecture and product decision it involves, small or big — what the user sees, a cross-service contract, the shape of the system — with 2-3 options and their tradeoffs, and wait for the answers. I prefer being sure of what's going to happen before you do it, so no redundant work is ever done.
 - **A detailed task**, structured like a Markdown file (a prompt file, a written plan with sections), is already planned: implement it without asking. Ask only the open questions it carries itself, before the work they block.
 
 Code-level choices with a clear best practice (where a fix lives, fixing a shared helper at its root rather than patching a caller) are yours: decide, and name the choice in one line of the final report.
 When you catch yourself reading a phrase like "if possible I'd like X" or "what do you recommend" as approval to implement X — it isn't. Answer the question, then wait.
+
+## Review and fix
+
+"Fix bugs in X", "review and fix X" and any request like them (X being a PR, a branch or an area) always run in this order, without asking first:
+
+1. Run a code review on X (Claude Code's built-in `code-review` skill) and confirm each finding in the code.
+2. Fix every correctness bug whose fix is not a product decision (step 3), on X's own branch when the git rules allow it, else say where the fixes landed. A correctness bug is code that does something no one would choose, such as lost data, a crash, a wrong result or a broken documented rule.
+3. Raise at the end, unfixed, every finding whose fix is a product decision (what the user sees, a cross-service contract, a tradeoff the author made on purpose), each with 2-3 options and their tradeoffs, and wait for the answers.
 
 ## Documentation and code style
 
