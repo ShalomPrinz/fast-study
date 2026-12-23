@@ -1,5 +1,5 @@
 // The codes a provider's quota or rate limit produces: the lecture that hit the limit, and every lecture
-// run-all then stopped at that step without calling the provider. `backend/pipeline/runner.py` spells the
+// run-all then stopped at that step without calling the provider. `backend/services/errors.py` spells the
 // same sets, and membership — not equality with one string — is what marks the quota glyph.
 const QUOTA_CODES = new Set([
   'gemini_quota_exhausted',

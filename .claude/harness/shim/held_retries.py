@@ -1,4 +1,4 @@
-"""Held Gemini auto-retry timers: the backend's runners arm a retry with `loop.call_later`; here the
+"""Held Gemini auto-retry timers: the backend's job engine arms a retry with `loop.call_later`; here the
 handle never fires on its own and a harness-only route fires it. No import side effects."""
 
 HELD: list = []
@@ -23,8 +23,8 @@ class HeldHandle:
     def key(self):
         """`course/lecture/kind` for a lecture step, `course/slug` for an overview analyze."""
 
-        parts = self.args[0].split("||") if len(self.args) == 1 else list(self.args)
-        return "/".join(parts)
+        key = self.args[0]
+        return "/".join(key.split("||") if isinstance(key, str) else key)
 
 
 class _Loop:
@@ -33,7 +33,7 @@ class _Loop:
         self._held = held
 
     def call_later(self, _delay, callback, *args):
-        # Only the runners' `_fire_retry` timers are held; any other timer keeps its real delay.
+        # Only the engine's `_fire_retry` timers are held; any other timer keeps its real delay.
         if getattr(callback, "__name__", "") != "_fire_retry":
             return self._loop.call_later(_delay, callback, *args)
         handle = HeldHandle(callback, args)

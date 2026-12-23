@@ -6,7 +6,8 @@ from unittest.mock import patch
 import pytest
 import timing
 from course import merged
-from pipeline import runner
+from pipeline import run_state, runner
+from pipeline import status as pipeline_status
 from pypdf import PdfReader, PdfWriter
 from services.db_client import DbClientError
 from tests.gate import Gate
@@ -60,10 +61,10 @@ def _pdf_bytes(pages=1) -> bytes:
 
 @pytest.fixture(autouse=True)
 def clean():
-    for d in (merged._in_flight, merged._errors, merged._locks):
+    for d in (merged.engine.live, merged.engine.errors, merged.engine.locks):
         d.clear()
     yield
-    for d in (merged._in_flight, merged._errors, merged._locks):
+    for d in (merged.engine.live, merged.engine.errors, merged.engine.locks):
         d.clear()
 
 
@@ -211,7 +212,7 @@ class TestValidate:
 
 async def _finished():
     """Await every merge task started so far."""
-    tasks = set(merged._tasks)
+    tasks = set(merged.engine.tasks)
     if tasks:
         await asyncio.wait_for(asyncio.gather(*tasks), 5)
 
@@ -244,7 +245,7 @@ class TestRun:
                 "pdf_mtime": datetime.fromtimestamp(300.0, timezone.utc).isoformat(),
             },
         ]
-        assert merged.errors() == {}
+        assert merged.engine.errors == {}
 
     def test_the_snapshot_joins_the_summaries_in_the_requests_order(self, db):
         _start_and_wait(("T", [PARTS[1], PARTS[0]]))
@@ -267,12 +268,12 @@ class TestRun:
         )
         _start_and_wait(("T", PARTS))
         assert "entry" not in db.get("T", {})
-        assert merged.errors()
+        assert merged.engine.errors
 
     def test_a_part_without_summary_md_is_merged_part_missing(self, db):
         merged.db_client.get_summary.side_effect = lambda *a: "  \n"
         _start_and_wait(("T", PARTS))
-        record = merged.errors()[merged.skey("C", "T")]
+        record = merged.engine.errors[merged.skey("C", "T")]
         assert record["code"] == "merged_part_missing"
         assert "summary.md" in record["message"]
         assert record["params"]["file"] == "summary.md"
@@ -309,10 +310,10 @@ class TestRun:
     def test_the_running_task_is_held_until_it_is_done(self, db):
         async def go():
             merged.try_start("C", "T", "T", PARTS)
-            held = len(merged._tasks)
+            held = len(merged.engine.tasks)
             await _finished()
             await asyncio.sleep(0)  # let the done callback run
-            return held, len(merged._tasks)
+            return held, len(merged.engine.tasks)
 
         assert asyncio.run(go()) == (1, 0)
 
@@ -329,7 +330,7 @@ class TestRun:
             merged.try_start("C", "A", "A", PARTS)
             merged.try_start("C", "B", "B", PARTS)
             await gate.reached()  # A holds the course lock, so B is queued behind it
-            seen = {i["lecture"]: i["waiting"] for i in merged.in_flight()}
+            seen = {i["lecture"]: i["waiting"] for i in merged.engine.in_flight()}
             gate.open()
             await _finished()
             return seen
@@ -352,7 +353,7 @@ class TestRun:
         async def go():
             merged.try_start("C", "A", "A", PARTS)
             merged.try_start("C", "B", "B", PARTS)
-            b = merged._in_flight[merged.skey("C", "B")]
+            b = merged.engine.live[merged.skey("C", "B")]
             queued_at = b["started_at"]
             await gate.reached()
             assert b["waiting"]
@@ -372,7 +373,7 @@ class TestRun:
     def test_in_flight_item_shape(self, db):
         async def go():
             merged.try_start("C", "T", "T", PARTS)
-            item = merged.in_flight()[0]
+            item = merged.engine.in_flight()[0]
             await _finished()
             return item
 
@@ -390,12 +391,12 @@ class TestRun:
         seen = {}
 
         def join(inputs, labels, title, out):
-            seen["size"] = merged.in_flight()[0]["size"]
+            seen["size"] = merged.engine.in_flight()[0]["size"]
             return merged.join_pdfs(inputs, labels, title, out)
 
         async def go():
             merged.try_start("C", "T", "T", PARTS)
-            seen["before"] = merged.in_flight()[0]["size"]
+            seen["before"] = merged.engine.in_flight()[0]["size"]
             await _finished()
 
         with patch.object(merged, "join_pdfs", side_effect=join):
@@ -408,7 +409,7 @@ class TestRun:
             "x", "file_not_found", file="summary.pdf"
         )
         _start_and_wait(("T", PARTS))
-        record = merged.errors()[merged.skey("C", "T")]
+        record = merged.engine.errors[merged.skey("C", "T")]
         assert record["code"] == "merged_part_missing"
         assert record["params"] == {
             "name": "Lecture 1",
@@ -422,7 +423,7 @@ class TestRun:
     def test_a_pypdf_failure_carries_its_text_verbatim(self, db):
         merged.db_client.get_file_bytes.side_effect = lambda *a: b"not a pdf"
         _start_and_wait(("T", PARTS))
-        record = merged.errors()[merged.skey("C", "T")]
+        record = merged.engine.errors[merged.skey("C", "T")]
         assert record["code"] == "merge_pdf_failed"
         assert record["params"]["detail"]
         assert record["params"]["detail"] in record["message"]
@@ -432,64 +433,68 @@ class TestRun:
             "locked", "file_locked", file="T.pdf"
         )
         _start_and_wait(("T", PARTS))
-        record = merged.errors()[merged.skey("C", "T")]
+        record = merged.engine.errors[merged.skey("C", "T")]
         assert (record["code"], record["params"]) == ("file_locked", {"file": "T.pdf"})
         assert "entry" not in db.get("T", {})
 
     def test_a_later_success_clears_the_error(self, db):
         merged.db_client.get_file_bytes.side_effect = lambda *a: b"junk"
         _start_and_wait(("T", PARTS))
-        assert merged.errors()
+        assert merged.engine.errors
         merged.db_client.get_file_bytes.side_effect = lambda *a: _pdf_bytes()
         _start_and_wait(("T", PARTS))
-        assert merged.errors() == {}
+        assert merged.engine.errors == {}
 
     def test_accepting_a_new_merge_clears_the_old_error_at_once(self, db):
         merged.db_client.get_file_bytes.side_effect = lambda *a: b"junk"
         _start_and_wait(("T", PARTS))
-        assert merged.errors()
+        assert merged.engine.errors
 
         async def go():
             assert merged.try_start("C", "T", "T", PARTS) == "started"
-            cleared = merged.errors() == {}
+            cleared = merged.engine.errors == {}
             await _finished()
             return cleared
 
         assert asyncio.run(go())
-        assert list(merged.errors()) == [merged.skey("C", "T")]  # failed again, fresh
+        assert list(merged.engine.errors) == [
+            merged.skey("C", "T")
+        ]  # failed again, fresh
 
     def test_another_names_success_keeps_the_error(self, db):
         merged.db_client.get_file_bytes.side_effect = lambda *a: b"junk"
         _start_and_wait(("T", PARTS))
         merged.db_client.get_file_bytes.side_effect = lambda *a: _pdf_bytes()
         _start_and_wait(("U", PARTS))
-        assert list(merged.errors()) == [merged.skey("C", "T")]
+        assert list(merged.engine.errors) == [merged.skey("C", "T")]
 
 
 class TestStatusAndPrune:
     def test_status_carries_merged_items_beside_the_runners(self, db):
-        merged._in_flight["C||T||merged"] = {"kind": "merged"}
-        merged._errors["C||T||merged"] = {"code": "x"}
-        status = runner.get_status()
+        merged.engine.live["C||T||merged"] = {"kind": "merged"}
+        merged.engine.errors["C||T||merged"] = {"code": "x"}
+        status = pipeline_status.get_status()
         assert {"kind": "merged"} in status["in_flight"]
         assert status["errors"]["C||T||merged"] == {"code": "x"}
 
     def test_prune_drops_the_errors_of_a_course_gone_from_the_tree(self, db):
-        merged._errors["C||T||merged"] = {"code": "x"}
-        merged._errors["Gone||T||merged"] = {"code": "x"}
-        assert not runner._errors  # the early return must not skip merged errors
+        merged.engine.errors["C||T||merged"] = {"code": "x"}
+        merged.engine.errors["Gone||T||merged"] = {"code": "x"}
+        assert (
+            not run_state.engine.errors
+        )  # the early return must not skip merged errors
         with patch.object(runner.db_client, "get_tree", return_value=[{"name": "C"}]):
-            asyncio.run(runner.prune_stale_errors())
-        assert list(merged._errors) == ["C||T||merged"]
+            asyncio.run(pipeline_status.prune_stale_errors())
+        assert list(merged.engine.errors) == ["C||T||merged"]
 
     def test_prune_keeps_an_error_written_during_the_tree_fetch(self, db):
         old = {"code": "x"}
-        merged._errors["Gone||T||merged"] = old
+        merged.engine.errors["Gone||T||merged"] = old
 
         def tree():
-            merged._errors["Gone||T||merged"] = {"code": "new"}
+            merged.engine.errors["Gone||T||merged"] = {"code": "new"}
             return []
 
         with patch.object(runner.db_client, "get_tree", side_effect=tree):
-            asyncio.run(runner.prune_stale_errors())
-        assert merged._errors["Gone||T||merged"] == {"code": "new"}
+            asyncio.run(pipeline_status.prune_stale_errors())
+        assert merged.engine.errors["Gone||T||merged"] == {"code": "new"}

@@ -5,7 +5,7 @@ import logging
 import sys
 
 import pytest
-from pipeline import runner
+from pipeline import executors
 from services.errors import CodedError, app_files_blocked, error_fields
 
 EXE = sys.executable
@@ -54,7 +54,7 @@ def test_it_is_found_through_an_implicit_context(frozen):
 
 
 def test_the_step_result_carries_the_code_and_no_detail(frozen):
-    result = runner._failed(_audio_failure(_blocked()))
+    result = executors.error_result(_audio_failure(_blocked()))
     assert (result["code"], result["params"]) == ("app_files_blocked", {})
 
 
@@ -79,8 +79,8 @@ def test_not_frozen_keeps_the_wrapper_code(monkeypatch):
 def test_another_file_keeps_the_wrapper_code(frozen, tmp_path):
     wrapped = _audio_failure(_blocked(str(tmp_path / "video.mp4")))
     assert error_fields(wrapped, "internal_error")[0] == "audio_extraction_failed"
-    assert runner._failed(wrapped)["code"] == "audio_extraction_failed"
+    assert executors.error_result(wrapped)["code"] == "audio_extraction_failed"
 
 
 def test_an_uncoded_unrelated_step_failure_still_names_no_code(frozen):
-    assert "code" not in runner._failed(ValueError("boom"))
+    assert "code" not in executors.error_result(ValueError("boom"))

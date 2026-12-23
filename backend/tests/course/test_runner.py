@@ -10,8 +10,8 @@ wiring) are covered via the pure `resolve_slugs` / `backend_main._find_course`.
 Locks are per-(course, slug): a run holds ONLY the current slug's lock, so a
 SEPARATE trigger can run a DIFFERENT slug of the same course in parallel, and a
 trigger reaching a slug whose lock is already held by another run SKIPS it
-(first-come keeps it). Status lives in the shared `_status` store (course →
-{slug → entry}); `get_status` aggregates it (`running` = any entry running).
+(first-come keeps it). Status lives in `engine.live` ((course, slug) →
+entry); `get_status` aggregates it (`running` = any entry running).
 Within one run it is SLUG-BY-SLUG: each extractor runs its own phase chain
 (extract → analyze → to_pdf, or topics → to_pdf) to completion before the next
 starts. The in-memory `db` fixture chains phases by returning from
@@ -75,11 +75,11 @@ def _course_node_for(name):
 
 @pytest.fixture(autouse=True)
 def reset_course_runner_state():
-    course_runner._locks.clear()
-    course_runner._status.clear()
+    course_runner.engine.locks.clear()
+    course_runner.engine.live.clear()
     yield
-    course_runner._locks.clear()
-    course_runner._status.clear()
+    course_runner.engine.locks.clear()
+    course_runner.engine.live.clear()
 
 
 @pytest.fixture
@@ -322,7 +322,7 @@ class TestPhaseTransitions:
                 await gate.reached()
                 st = course_runner.get_status(COURSE)
                 ext = st["extractors"].get("exam-hints", {})
-                assert course_runner._locks[(COURSE, "exam-hints")].locked()
+                assert course_runner.engine.locks[(COURSE, "exam-hints")].locked()
                 assert ext.get("phase") == "extract" and st["running"] is True
             finally:
                 gate.open()
@@ -861,7 +861,7 @@ class TestConcurrency:
             try:
                 # The run holds the (course, slug) lock, parked in extract.
                 await gate.reached()
-                assert course_runner._locks[(COURSE, "exam-hints")].locked()
+                assert course_runner.engine.locks[(COURSE, "exam-hints")].locked()
                 assert _phase(COURSE, "exam-hints") == "extract"
 
                 # Same course + same (only) slug while it's in flight → every requested slug held → busy.
@@ -915,8 +915,8 @@ class TestConcurrency:
             )
             try:
                 await gate.reached(2)
-                la = course_runner._locks[(COURSE, "exam-hints")]
-                lp = course_runner._locks[(COURSE, "pitfalls")]
+                la = course_runner.engine.locks[(COURSE, "exam-hints")]
+                lp = course_runner.engine.locks[(COURSE, "pitfalls")]
                 # Both slug locks held at the same instant → genuinely parallel, neither skipped.
                 assert la.locked() and lp.locked()
                 st = course_runner.get_status(COURSE)
@@ -949,7 +949,7 @@ class TestConcurrency:
             # Wait until Run1 holds exam-hints and is parked in analyze.
             await gate.reached()
             try:
-                assert course_runner._locks[(COURSE, "exam-hints")].locked()
+                assert course_runner.engine.locks[(COURSE, "exam-hints")].locked()
                 holder = dict(_entry(COURSE, "exam-hints"))
                 assert holder == {"status": "running", "phase": "analyze"}
 
@@ -999,8 +999,8 @@ class TestConcurrency:
             )
             try:
                 await gate.reached(2)
-                l1 = course_runner._locks[(COURSE, "exam-hints")]
-                l2 = course_runner._locks[(COURSE2, "exam-hints")]
+                l1 = course_runner.engine.locks[(COURSE, "exam-hints")]
+                l2 = course_runner.engine.locks[(COURSE2, "exam-hints")]
                 assert l1.locked() and l2.locked()  # different keys → both live at once
             finally:
                 gate.open()
@@ -1027,7 +1027,7 @@ class TestConcurrency:
             )
             await gate.reached()
             try:
-                assert course_runner._locks[(COURSE, "exam-hints")].locked()
+                assert course_runner.engine.locks[(COURSE, "exam-hints")].locked()
                 # All requested slugs (just exam-hints) held → busy.
                 assert (
                     course_runner.try_run_generate(
@@ -1270,17 +1270,19 @@ class TestStatusAndListing:
         }
 
     def test_active_courses_counts_pending_running_and_held_lock(self):
-        course_runner._status.update(
+        course_runner.engine.live.update(
             {
-                "א": {"topics": {"status": "pending"}},
-                "ב": {"topics": {"status": "running", "phase": "topics"}},
-                "ג": {"topics": {"status": "done"}, "pitfalls": {"status": "error"}},
-                "ד": {"topics": {"status": "done"}},  # between phases: lock still held
+                ("א", "topics"): {"status": "pending"},
+                ("ב", "topics"): {"status": "running", "phase": "topics"},
+                ("ג", "topics"): {"status": "done"},
+                ("ג", "pitfalls"): {"status": "error"},
+                # between phases: lock still held
+                ("ד", "topics"): {"status": "done"},
             }
         )
 
         async def go():
-            lock = course_runner._locks.setdefault(("ד", "topics"), asyncio.Lock())
+            lock = course_runner.engine.lock(("ד", "topics"))
             async with lock:
                 return course_runner.active_courses()
 
@@ -1290,18 +1292,19 @@ class TestStatusAndListing:
         # Simulates another thread inserting keys mid-iteration.
         class InsertingLock:
             def locked(self):
-                course_runner._locks[("new", str(len(course_runner._locks)))] = None
+                course_runner.engine.locks[
+                    ("new", str(len(course_runner.engine.locks)))
+                ] = None
                 return True
 
         class InsertingEntry(dict):
             def get(self, key, default=None):
-                course_runner._status[f"new{len(course_runner._status)}"] = {}
-                entries[f"s{len(entries)}"] = {}
+                live[f"new{len(live)}", "topics"] = {}
                 return super().get(key, default)
 
-        entries = {"topics": InsertingEntry(status="pending")}
-        course_runner._locks[("א", "topics")] = InsertingLock()
-        course_runner._status["ב"] = entries
+        live = course_runner.engine.live
+        course_runner.engine.locks[("א", "topics")] = InsertingLock()
+        live["ב", "topics"] = InsertingEntry(status="pending")
         assert course_runner.active_courses() == ["א", "ב"]
 
     def test_failure_before_slug_walk_marks_pending_slugs_failed(self, db, monkeypatch):
@@ -1323,7 +1326,7 @@ class TestStatusAndListing:
         assert course_runner.active_courses() == []
 
     def test_status_snapshot_lists_course_for_whole_generation(self, db, monkeypatch):
-        from pipeline import runner as pipeline_runner
+        from pipeline import status as pipeline_status
 
         gate = Gate()
 
@@ -1336,16 +1339,16 @@ class TestStatusAndListing:
         async def go():
             course_runner.try_run_generate(COURSE, _course_node(), ["exam-hints"])
             # Seeded synchronously and announced over SSE, before the task has run at all.
-            assert pipeline_runner.get_status()["overview_running"] == [COURSE]
+            assert pipeline_status.get_status()["overview_running"] == [COURSE]
             assert db.notifies == 1
             try:
                 await gate.reached()
                 assert _phase(COURSE, "exam-hints") == "analyze"
-                assert pipeline_runner.get_status()["overview_running"] == [COURSE]
+                assert pipeline_status.get_status()["overview_running"] == [COURSE]
             finally:
                 gate.open()
             await _wait_done()
-            return pipeline_runner.get_status()["overview_running"]
+            return pipeline_status.get_status()["overview_running"]
 
         assert asyncio.run(go()) == []
 

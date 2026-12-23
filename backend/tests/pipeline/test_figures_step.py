@@ -5,12 +5,13 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-from pipeline import runner
+from pipeline import executors, lecture_run, run_state, runner, step_rules
 from pipeline import summary_figures as sf
 from services.errors import CodedError
+from services.job_engine import error_record
 
 C, L, K = "C1", "L1", "lecture"
-SKEY = runner._skey(C, L, K)
+SKEY = run_state.skey(C, L, K)
 DECK = Path(__file__).parent.parent / "fixtures" / "econ-slides.pdf"
 LINE = "![גרף](slides.pdf#page=1)"
 BOX = [200, 30, 960, 500]
@@ -23,8 +24,13 @@ def _clean(monkeypatch):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(db, "notify", lambda *_t: None)
     yield
-    runner.cancel_all_retries()
-    for state in (runner._errors, runner._attempts, runner._in_flight, runner._retries):
+    run_state.engine.cancel_all_retries()
+    for state in (
+        run_state.engine.errors,
+        run_state.engine.attempts,
+        run_state.engine.live,
+        run_state.engine.retries,
+    ):
         state.clear()
 
 
@@ -91,7 +97,7 @@ def _run(store, boxes, monkeypatch, summary_exists=True, materials=("slides.pdf"
         return {i: boxes for i, *_ in wanted}
 
     with patch.object(sf, "request_boxes", fake_boxes):
-        return runner._exec_figures(C, L, K)
+        return executors._exec_figures(C, L, K)
 
 
 class TestExecFigures:
@@ -189,7 +195,7 @@ class TestMarker:
         monkeypatch.setattr(db, "list_materials", lambda *a: [])
         monkeypatch.setattr(db, "get_file_bytes", lambda *a: b"t")
         sources = sf.FigureSources() if setting_on else None
-        monkeypatch.setattr(runner, "_figure_sources", lambda k: sources)
+        monkeypatch.setattr(executors, "_figure_sources", lambda k: sources)
 
         def fake(transcript, paths, figures=None):
             if figures is not None and failed:
@@ -198,8 +204,8 @@ class TestMarker:
                 )
             return "# s"
 
-        monkeypatch.setattr(runner, "summarize", fake)
-        return runner._exec_summarize(C, L, kind), put, delete
+        monkeypatch.setattr(executors, "summarize", fake)
+        return executors._exec_summarize(C, L, kind), put, delete
 
     def test_a_failed_box_call_writes_the_marker_and_reports_it(self, monkeypatch):
         result, put, delete = self._summarize(monkeypatch, True)
@@ -218,13 +224,13 @@ class TestMarker:
     def test_a_marker_failure_never_fails_the_step(self, monkeypatch):
         put = MagicMock(side_effect=RuntimeError("db"))
         monkeypatch.setattr(db, "put_file_bytes", put)
-        assert runner._set_figures_pending(C, L, K, True) is False
+        assert executors._set_figures_pending(C, L, K, True) is False
 
     def test_a_marker_failure_arms_no_retry(self, monkeypatch):
         monkeypatch.setattr(
             db, "put_file_bytes", MagicMock(side_effect=RuntimeError("x"))
         )
-        assert runner._set_figures_pending(C, L, K, True) is False
+        assert executors._set_figures_pending(C, L, K, True) is False
 
 
 def _step_results(plan, calls):
@@ -232,7 +238,7 @@ def _step_results(plan, calls):
         calls.append(step)
         return plan[step]
 
-    return patch.object(runner, "_call_step", fake_call)
+    return patch.object(lecture_run, "_call_step", fake_call)
 
 
 class TestChain:
@@ -252,7 +258,9 @@ class TestChain:
         calls = self._go(
             plan, {"summary.pdf", "drive_url.txt"}, monkeypatch=monkeypatch
         )
-        assert calls == ["figures", "pdf", "drive"] and SKEY not in runner._in_flight
+        assert (
+            calls == ["figures", "pdf", "drive"] and SKEY not in run_state.engine.live
+        )
 
     def test_no_pdf_means_no_render_and_no_drive_without_url(self, monkeypatch):
         plan = {"figures": self.changed, "pdf": self.ok, "drive": self.ok}
@@ -274,12 +282,15 @@ class TestChain:
         calls = self._go(
             plan, {"summary.pdf", "drive_url.txt"}, monkeypatch=monkeypatch
         )
-        assert calls == ["figures", "pdf"] and runner._errors[SKEY]["step"] == "pdf"
+        assert (
+            calls == ["figures", "pdf"]
+            and run_state.engine.errors[SKEY]["step"] == "pdf"
+        )
 
     def test_figures_is_in_no_step_list(self):
         assert (
-            "figures" not in runner.enabled_steps()
-            and "figures" not in runner.STEP_ORDER
+            "figures" not in step_rules.enabled_steps()
+            and "figures" not in step_rules.STEP_ORDER
         )
 
 
@@ -292,13 +303,13 @@ class TestAutoRetry:
             r = {"status": "done", "figures_failed": FAILED}
             with _step_results({"summarize": r}, []):
                 await runner.run_step(C, L, K, "summarize")
-            rec = runner._errors[SKEY]
+            rec = run_state.engine.errors[SKEY]
             assert rec["step"] == "figures" and rec["code"] == "gemini_overloaded"
             assert (
                 rec["retry"]["attempt"] == 1
-                and runner._retries[SKEY]["step"] == "figures"
+                and run_state.engine.retries[SKEY]["step"] == "figures"
             )
-            assert runner._retries[SKEY]["origin"] == "step"
+            assert run_state.engine.retries[SKEY]["origin"] == "step"
 
         asyncio.run(go())
 
@@ -322,7 +333,7 @@ class TestAutoRetry:
             )
 
             async def fake_fetch(*_a):
-                seen.append(SKEY in runner._errors)
+                seen.append(SKEY in run_state.engine.errors)
                 return next(fetched)
 
             plan = {
@@ -330,14 +341,14 @@ class TestAutoRetry:
                 "pdf": {"status": "done"},
             }
             with (
-                patch.object(runner, "_fetch_files", fake_fetch),
+                patch.object(step_rules, "fetch_files", fake_fetch),
                 _step_results(plan, []),
             ):
-                await runner.run_pipeline_for(C, L, K)
+                await lecture_run.run_pipeline_for(C, L, K)
             assert seen == [False, False, False]
             assert (
-                runner._errors[SKEY]["step"] == "figures"
-                and "retry" in runner._errors[SKEY]
+                run_state.engine.errors[SKEY]["step"] == "figures"
+                and "retry" in run_state.engine.errors[SKEY]
             )
 
         asyncio.run(go())
@@ -353,7 +364,10 @@ class TestAutoRetry:
                 {"summarize": {"status": "done", "figures_failed": bad}}, []
             ):
                 await runner.run_step(C, L, K, "summarize")
-            assert runner._retries == {} and "retry" not in runner._errors[SKEY]
+            assert (
+                run_state.engine.retries == {}
+                and "retry" not in run_state.engine.errors[SKEY]
+            )
 
         asyncio.run(go())
 
@@ -367,19 +381,19 @@ class TestAutoRetry:
             }
             with _step_results({"figures": err}, []):
                 await runner.run_step(C, L, K, "figures")
-            assert runner._errors[SKEY]["retry"]["attempt"] == 1
+            assert run_state.engine.errors[SKEY]["retry"]["attempt"] == 1
 
         asyncio.run(go())
 
     def test_a_figures_error_does_not_make_the_lecture_pending(self):
-        runner._errors[SKEY] = runner._error_record(
+        run_state.engine.errors[SKEY] = error_record(
             "figures", "x", code="gemini_overloaded"
         )
         files = _files(
             video=True, audio=True, transcript=True, summary=True, pdf=True, drive=True
         )
-        assert not runner._lecture_pending(files)
-        assert runner.next_step(files) is None
+        assert not step_rules._lecture_pending(files)
+        assert step_rules.next_step(files) is None
 
 
 def _files(**kw):

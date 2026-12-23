@@ -16,8 +16,10 @@ from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from logging_setup import setup_logging
-from pipeline import runner
+from pipeline import auto_remove, executors, run_state, runner, step_rules
+from pipeline import status as pipeline_status
 from pipeline.material_types import supported_extensions
+from pipeline.run_state import QueueEntry
 from pydantic import BaseModel
 from sentry_sdk.integrations.google_genai import GoogleGenAIIntegration
 from sentry_sdk.transport import HttpTransport
@@ -219,7 +221,7 @@ async def run_step(
         return await _run_figures(course, lecture, kind)
     if step not in _STEP_CONFIG:
         return _error(failure(f"Unknown step: {step}", "unknown_step", step=step), 404)
-    if (step if step != "prepare" else "audio") not in runner.enabled_steps():
+    if (step if step != "prepare" else "audio") not in step_rules.enabled_steps():
         return _error(
             failure(f"{step} is disabled in settings", "step_disabled", step=step), 409
         )
@@ -228,7 +230,9 @@ async def run_step(
     # Summarize also runs off materials alone when the lecture has no video.
     required_file, prev_step, prev_label = _STEP_CONFIG[step]
     if step == "summarize":
-        ready = await asyncio.to_thread(runner.summarize_ready, course, lecture, kind)
+        ready = await asyncio.to_thread(
+            executors.summarize_ready, course, lecture, kind
+        )
     elif step == "prepare":
         ready = await asyncio.to_thread(
             runner.db_client.get_source_audio, course, lecture, kind
@@ -320,7 +324,11 @@ async def transcribe_assignment_file(
 async def assignment_text_cancel_retry(course: str, assignment: str, file: str):
     """Cancel a file transcription's waiting auto retry; its error stays. `cancelled` is false when none waited."""
 
-    return {"cancelled": assignment_text.cancel_retry(course, assignment, file)}
+    return {
+        "cancelled": assignment_text.engine.cancel_retry(
+            assignment_text.skey(course, assignment, file)
+        )
+    }
 
 
 @app.post(
@@ -329,7 +337,11 @@ async def assignment_text_cancel_retry(course: str, assignment: str, file: str):
 async def assignment_text_retry_now(course: str, assignment: str, file: str):
     """Fire a file transcription's waiting auto retry now. `fired` is false when none waited."""
 
-    return {"fired": assignment_text.run_retry_now(course, assignment, file)}
+    return {
+        "fired": assignment_text.engine.run_retry_now(
+            assignment_text.skey(course, assignment, file)
+        )
+    }
 
 
 @app.post("/courses/{course}/merged")
@@ -366,14 +378,22 @@ async def summarize_merged_pdf(course: str, name: str):
 async def merged_summary_cancel_retry(course: str, name: str):
     """Cancel a merge summary's waiting auto retry; its error stays. `cancelled` is false when none waited."""
 
-    return {"cancelled": course_merged_summary.cancel_retry(course, name)}
+    return {
+        "cancelled": course_merged_summary.engine.cancel_retry(
+            course_merged_summary.skey(course, name)
+        )
+    }
 
 
 @app.post("/courses/{course}/merged/{name}/summarize/retry/now")
 async def merged_summary_retry_now(course: str, name: str):
     """Fire a merge summary's waiting auto retry now. `fired` is false when none waited."""
 
-    return {"fired": course_merged_summary.run_retry_now(course, name)}
+    return {
+        "fired": course_merged_summary.engine.run_retry_now(
+            course_merged_summary.skey(course, name)
+        )
+    }
 
 
 @app.post("/courses/{course}/lectures/{lecture}/pipeline")
@@ -461,14 +481,14 @@ async def overview_status(course: str):
 async def overview_cancel_retry(course: str, extractor: str = Query(...)):
     """Cancel an extractor's waiting auto retry; its error stays. `cancelled` is false when none waited."""
 
-    return {"cancelled": course_runner.cancel_retry(course, extractor)}
+    return {"cancelled": course_runner.engine.cancel_retry((course, extractor))}
 
 
 @app.post("/courses/{course}/overview/retry/now")
 async def overview_retry_now(course: str, extractor: str = Query(...)):
     """Fire an extractor's waiting auto retry now. `fired` is false when none waited."""
 
-    return {"fired": course_runner.run_retry_now(course, extractor)}
+    return {"fired": course_runner.engine.run_retry_now((course, extractor))}
 
 
 @app.get("/overview/extractors")
@@ -489,7 +509,7 @@ async def run_all_endpoint():
     the full pipeline — AUTO_RUN caps automatic work, never a run the user asked for."""
 
     try:
-        pending = await runner.scan_pending()
+        pending = await step_rules.scan_pending()
     except db_client.DbClientError as e:
         if not _is_user_actionable(e):
             raise
@@ -498,13 +518,13 @@ async def run_all_endpoint():
         return {"status": "empty_queue"}
     runner.clear_provider_blocks()
     queued = [
-        runner.enqueue(runner.QueueEntry(course, lecture, kind, "full"))
+        runner.enqueue(QueueEntry(course, lecture, kind, "full"))
         for course, lecture, kind in pending
     ]
     if not any(queued):
         return {"status": "all_in_flight"}
     runner.db_client.notify("runner")
-    return {"status": "started", **runner.get_status()}
+    return {"status": "started", **pipeline_status.get_status()}
 
 
 @app.post("/auto-remove/apply")
@@ -513,7 +533,7 @@ async def auto_remove_apply():
     counts {removed, locked, deferred, failed} of lectures (docs/PIPELINE.md, Auto-remove)."""
 
     try:
-        return await runner.apply_auto_remove()
+        return await auto_remove.apply_auto_remove()
     except db_client.DbClientError as e:
         if not _is_user_actionable(e):
             raise
@@ -529,7 +549,11 @@ async def cancel_retry(
     """Cancel a step's waiting auto retry (`lecture` carries the assignment name for kind=assignment);
     its error stays. `cancelled` is false when none waited."""
 
-    return {"cancelled": runner.cancel_retry(course, lecture, kind)}
+    return {
+        "cancelled": run_state.engine.cancel_retry(
+            run_state.skey(course, lecture, kind)
+        )
+    }
 
 
 @app.post("/retry/now")
@@ -540,7 +564,9 @@ async def retry_now(
 ):
     """Fire a step's waiting auto retry now, as if its timer elapsed. `fired` is false when none waited."""
 
-    return {"fired": runner.run_retry_now(course, lecture, kind)}
+    return {
+        "fired": run_state.engine.run_retry_now(run_state.skey(course, lecture, kind))
+    }
 
 
 @app.get("/status")
@@ -549,8 +575,8 @@ async def runner_status_endpoint():
 
     # Async so runner state is read on the loop that mutates it, never a threadpool. The snapshot is
     # built before the prune, which runs behind it and pings SSE if it removed anything.
-    status = runner.get_status()
-    runner.schedule_prune()
+    status = pipeline_status.get_status()
+    pipeline_status.schedule_prune()
     return status
 
 
@@ -617,10 +643,10 @@ async def config_update(update: ConfigUpdate):
         applied = []
     applied += settings.apply_config(values)
     if values.get("auto_retry") is False:
-        runner.cancel_all_retries()
-        course_runner.cancel_all_retries()
-        course_merged_summary.cancel_all_retries()
-        assignment_text.cancel_all_retries()
+        run_state.engine.cancel_all_retries()
+        course_runner.engine.cancel_all_retries()
+        course_merged_summary.engine.cancel_all_retries()
+        assignment_text.engine.cancel_all_retries()
     return {"status": "ok", "applied": applied}
 
 
@@ -668,7 +694,7 @@ async def drive_connect():
     """Start the Google consent flow and answer with its URL, without waiting for the user.
     The backend opens the browser itself, so the URL is the UI's 'didn't open?' fallback."""
 
-    google_auth.bind_loop(asyncio.get_running_loop())
+    google_auth.bind_loop(asyncio.get_running_loop(), runner.clear_drive_not_connected)
     try:
         auth_url = await asyncio.to_thread(google_auth.start_consent)
     except CodedError as e:

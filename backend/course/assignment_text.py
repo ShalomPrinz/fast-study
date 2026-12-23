@@ -1,18 +1,19 @@
-"""One assignment file's text: a PDF transcribed to Markdown with Gemini, other types converted by code, run per file with its own in-flight/error
-store and auto retry. See docs/PIPELINE.md#file-transcription."""
+"""One assignment file's text: a PDF transcribed to Markdown with Gemini, other types converted by code, run per file
+with auto retry. See docs/PIPELINE.md#file-transcription."""
 
 import asyncio
 import codecs
 import logging
 import tempfile
-from datetime import datetime, timezone
 from pathlib import Path
 
+from pipeline import material_files
 from pipeline.extract_text import extract_text
 from pipeline.material_types import file_ext, gemini_mime
 from pipeline.summarize import transcribe_assignment_file
-from services import auto_retry, db_client, notices
+from services import db_client, notices
 from services.errors import CONDITION_CODES, CodedError, own_fields
+from services.job_engine import JobEngine, error_record, now_iso
 
 log = logging.getLogger("assignment_text")
 
@@ -24,36 +25,9 @@ _NOT_THERE = ("file_not_found", "lecture_not_found")
 _IMAGES = {"png", "jpg", "jpeg", "webp", "heic", "heif"}
 _EXTRACTED = {"docx", "pptx", "xlsx"}
 
-_in_flight: dict[str, dict] = {}
-_errors: dict[str, dict] = {}
-_retries: dict[str, dict] = {}  # key → {course, assignment, file, attempt, handle}
-_attempts: dict[str, int] = {}
-_tasks: set[asyncio.Task] = set()
-
 
 def skey(course: str, assignment: str, file: str) -> str:
     return f"{course}||{assignment}||{KIND}||{file}"
-
-
-def in_flight() -> list[dict]:
-    return [dict(r) for r in _in_flight.values()]
-
-
-def errors() -> dict[str, dict]:
-    return dict(_errors)
-
-
-def prune_errors(before: dict[str, dict], live: set[tuple[str, str, str]]) -> bool:
-    """Drop the errors in `before` whose (course, assignment, file) left the tree; True iff one went."""
-
-    removed = False
-    for key, record in before.items():
-        gone = (record["course"], record["lecture"], record["file"]) not in live
-        if gone and key not in _in_flight and _errors.get(key) is record:
-            _drop_retry(key)
-            del _errors[key]
-            removed = True
-    return removed
 
 
 def request(course: str, assignment: str, file: str, *, force: bool) -> str | None:
@@ -115,22 +89,17 @@ def _convert(course: str, assignment: str, file: str, ext: str) -> None:
             e = CodedError(
                 f"{file} is empty or unreadable: {e}", "file_text_unreadable", file=file
             )
-        _errors[key] = _error_record(course, assignment, file, e)
+        engine.errors[key] = _error_record(course, assignment, file, e)
     else:
-        _errors.pop(key, None)
+        engine.errors.pop(key, None)
     db_client.notify("runner", "tree")
 
 
-def try_start(course: str, assignment: str, file: str) -> str:
+def try_start(course: str, assignment: str, file: str, *, retry: bool = False) -> str:
     """Fire-and-forget one transcription unless that file's is already running. A manual or
     new-file trigger supersedes the file's waiting auto retry and its old error."""
 
-    key = skey(course, assignment, file)
-    if key in _in_flight:
-        return "busy"
-    _drop_retry(key)
-    _errors.pop(key, None)
-    _in_flight[key] = {
+    entry = {
         "course": course,
         "lecture": assignment,
         "kind": KIND,
@@ -138,36 +107,40 @@ def try_start(course: str, assignment: str, file: str) -> str:
         "step": STEP,
         "operation": OPERATION,
         "size": None,
-        "started_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": now_iso(),
     }
-    db_client.notify("runner")
-    _spawn(_run(course, assignment, file))
+    if not engine.begin(skey(course, assignment, file), entry, retry=retry):
+        return "busy"
+    engine.spawn(_run(course, assignment, file))
     return "started"
 
 
-def _spawn(coro) -> None:
-    task = asyncio.create_task(coro)
-    _tasks.add(task)
-    task.add_done_callback(_tasks.discard)
+def _replay(entry: dict) -> bool:
+    return (
+        try_start(entry["course"], entry["assignment"], entry["file"], retry=True)
+        == "started"
+    )
+
+
+engine = JobEngine(_replay)
 
 
 async def _run(course: str, assignment: str, file: str) -> None:
     key = skey(course, assignment, file)
     try:
-        await asyncio.to_thread(_transcribe, course, assignment, file, _in_flight[key])
-        _attempts.pop(key, None)
+        await asyncio.to_thread(_transcribe, course, assignment, file, engine.live[key])
+        engine.attempts.pop(key, None)
     except Exception as e:
         if getattr(e, "code", None) in _NOT_THERE:
             log.info(
                 "%s/%s/%s: gone before it was transcribed", course, assignment, file
             )
-            _attempts.pop(key, None)
+            engine.attempts.pop(key, None)
         else:
-            _errors[key] = _error_record(course, assignment, file, e)
-            _schedule_retry(course, assignment, file)
+            engine.errors[key] = _error_record(course, assignment, file, e)
+            engine.schedule_retry(key, course=course, assignment=assignment, file=file)
     finally:
-        _in_flight.pop(key, None)
-        db_client.notify("runner", "tree")
+        engine.finish(key)
 
 
 def _error_record(course: str, assignment: str, file: str, e: Exception) -> dict:
@@ -182,32 +155,26 @@ def _error_record(course: str, assignment: str, file: str, e: Exception) -> dict
     else:
         log.error("%s/%s/%s: transcription failed: %s", course, assignment, file, e)
     code, params = fields
-    return {
-        "course": course,
-        "lecture": assignment,
-        "kind": KIND,
-        "file": file,
-        "step": STEP,
-        "message": str(e),
-        "code": code,
-        "params": params,
-        "provider": "gemini" if code == "gemini_quota_exhausted" else None,
-        "blocked": False,
-    }
+    return error_record(
+        STEP,
+        str(e),
+        code=code,
+        params=params,
+        course=course,
+        lecture=assignment,
+        kind=KIND,
+        file=file,
+    )
 
 
 def _transcribe(course: str, assignment: str, file: str, record: dict) -> None:
     """Blocking body: prepare the file as the assignment docs do, transcribe it, store the text."""
 
-    from pipeline import (
-        runner,
-    )  # the material helpers live there, which imports this module
-
     entry = db_client.get_assignment(course, assignment)
     found = next((f for f in entry.get("files") or [] if f["name"] == file), None)
     if found is None or not found.get("attach", True):
         return
-    runner._check_sizes([found])
+    material_files.check_sizes([found])
     data = db_client.get_assignment_file_bytes(course, assignment, file)
     text, failure = "", None
     try:
@@ -227,15 +194,13 @@ def _read_text(
 ) -> str:
     """Gemini's Markdown for one PDF's bytes; raises when the file or the answer is empty."""
 
-    from pipeline import runner
-
     with tempfile.TemporaryDirectory() as tmp:
-        path = runner._prepare_material(
+        path = material_files.prepare_material(
             Path(tmp),
             file,
             data,
             f"{course}/{assignment} (assignment)",
-            runner._display_name(found),
+            material_files.display_name(found),
         )
         if path is None:
             raise CodedError(
@@ -249,87 +214,3 @@ def _read_text(
     if not text.strip():
         raise CodedError("Gemini returned no text", "empty_file", file=file)
     return text
-
-
-# ---- Gemini auto retry (docs/PIPELINE.md#auto-retry) ----
-
-
-def _drop_retry(key: str) -> bool:
-    """Forget a waiting retry and its attempt count, leaving the error; True iff one waited."""
-
-    _attempts.pop(key, None)
-    entry = _retries.pop(key, None)
-    if entry is None:
-        return False
-    entry["handle"].cancel()
-    record = _errors.get(key)
-    if record is not None:
-        record.pop("retry", None)
-    return True
-
-
-def _schedule_retry(course: str, assignment: str, file: str) -> None:
-    """After a failure just recorded: arm the next retry if it is a transient Gemini one."""
-
-    key = skey(course, assignment, file)
-    record = _errors[key]
-    nxt = (
-        auto_retry.next_retry(_attempts.get(key, 0))
-        if auto_retry.is_transient(record["code"], record["params"])
-        else None
-    )
-    if nxt is None:
-        _attempts.pop(key, None)
-        return
-    field, delay = nxt
-    _retries[key] = {
-        "course": course,
-        "assignment": assignment,
-        "file": file,
-        "attempt": field["attempt"],
-        "handle": asyncio.get_running_loop().call_later(delay, _fire_retry, key),
-    }
-    record["retry"] = field
-
-
-def _fire_retry(key: str) -> None:
-    """Timer callback: start the run again; one already running keeps the plain error."""
-
-    entry = _retries.pop(key, None)
-    if entry is None:
-        return
-    if key not in _errors:
-        _attempts.pop(key, None)
-        db_client.notify("runner")
-        return
-    if try_start(entry["course"], entry["assignment"], entry["file"]) == "started":
-        _attempts[key] = entry["attempt"]  # try_start dropped the old count and error
-    db_client.notify("runner")
-
-
-def cancel_retry(course: str, assignment: str, file: str) -> bool:
-    """Cancel the waiting retry; the error stays. False when none waits."""
-
-    dropped = _drop_retry(skey(course, assignment, file))
-    if dropped:
-        db_client.notify("runner")
-    return dropped
-
-
-def run_retry_now(course: str, assignment: str, file: str) -> bool:
-    """Fire the waiting retry now, as if its timer elapsed. False when none waits."""
-
-    key = skey(course, assignment, file)
-    entry = _retries.get(key)
-    if entry is None:
-        return False
-    entry["handle"].cancel()
-    _fire_retry(key)
-    return True
-
-
-def cancel_all_retries() -> None:
-    """Drop every waiting retry, e.g. when the auto-retry switch goes off."""
-
-    if any([_drop_retry(k) for k in list(_retries)]):
-        db_client.notify("runner")

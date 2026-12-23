@@ -25,6 +25,11 @@ CONDITION_CODES = frozenset(
     }
 )
 
+# The two codes each provider limit produces: the lecture that hit it, and every lecture run_all then
+# stopped. Membership, not equality with one string, is what lifts the block on a retry.
+GEMINI_QUOTA_CODES = frozenset({"gemini_quota_exhausted", "gemini_quota_blocked"})
+GROQ_LIMIT_CODES = frozenset({"groq_rate_limited", "groq_rate_limit_blocked"})
+
 
 class CodedError(RuntimeError):
     """A failure naming itself: a stable `code` and flat `params` beside the developer-facing

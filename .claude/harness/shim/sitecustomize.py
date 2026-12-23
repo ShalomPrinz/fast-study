@@ -164,10 +164,9 @@ if _HARNESS:
             token_file.parent.mkdir(parents=True, exist_ok=True)
             token_file.write_text(json.dumps({"fake": True}), encoding="utf-8")
             module._set_consent_needed(False)
-            from pipeline import runner  # local: runner imports this module
 
             async def sweep():
-                runner.clear_drive_not_connected()
+                module._on_connected()
 
             # Same loop-side hand-off as the real consent thread: the error map belongs to the loop.
             asyncio.run_coroutine_threadsafe(sweep(), module._loop).result(timeout=5)
@@ -308,10 +307,8 @@ if _HARNESS:
 
         return wrapped
 
-    def _patch_pipeline_runner(module):
+    def _patch_executors(module):
         """Each step runs in its own worker thread, so the thread names the lecture its calls are for."""
-
-        _patch_retry_timers(module)
 
         def path_of(course, lecture, kind):
             return (
@@ -320,12 +317,14 @@ if _HARNESS:
                 else f"{course}/{lecture}"
             )
 
-        for step, fn in module._EXECUTORS.items():
-            module._EXECUTORS[step] = _targeting(fn, path_of)
+        for step, fn in module.EXECUTORS.items():
+            module.EXECUTORS[step] = _targeting(fn, path_of)
 
-        # An assignment's calls name `course/Assignments/name`, so a rule can target them alone.
-        for step, fn in module._ASSIGNMENT_EXECUTORS.items():
-            module._ASSIGNMENT_EXECUTORS[step] = _targeting(
+    def _patch_assignment_docs(module):
+        """An assignment's calls name `course/Assignments/name`, so a rule can target them alone."""
+
+        for step, fn in module.EXECUTORS.items():
+            module.EXECUTORS[step] = _targeting(
                 fn, lambda course, assignment, **_: f"{course}/Assignments/{assignment}"
             )
 
@@ -457,10 +456,11 @@ if _HARNESS:
         "services.google_auth": _patch_google_auth,
         "settings": _patch_settings,
         "googleapiclient.discovery": _patch_discovery,
-        "pipeline.runner": _patch_pipeline_runner,
+        "pipeline.executors": _patch_executors,
+        "pipeline.assignment_docs": _patch_assignment_docs,
         "pipeline.transcribe": _patch_transcribe,
         "course.analyze": _patch_course_analyze,
-        "course.runner": _patch_retry_timers,
+        "services.job_engine": _patch_retry_timers,
         "httpx": _patch_httpx,
     }
 

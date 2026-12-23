@@ -7,7 +7,14 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from pipeline import runner
+from pipeline import (
+    auto_remove,
+    lecture_run,
+    run_state,
+    runner,
+    step_rules,
+)
+from pipeline import status as pipeline_status
 
 pytestmark = pytest.mark.usefixtures("_clean")
 
@@ -15,18 +22,18 @@ pytestmark = pytest.mark.usefixtures("_clean")
 @pytest.fixture
 def _clean():
     yield
-    runner._queue.clear()
-    runner._locks.clear()
-    runner._in_flight.clear()
-    runner._errors.clear()
-    runner._handover = None
-    runner._started = None
-    runner._head_arrival_refused = False
-    runner._runner_status.update(running=False, done=0, total=0, last_error=None)
+    run_state.queue.clear()
+    run_state.engine.locks.clear()
+    run_state.engine.live.clear()
+    run_state.engine.errors.clear()
+    run_state.handover = None
+    run_state.started = None
+    run_state.head_arrival_refused = False
+    run_state.runner_status.update(running=False, done=0, total=0, last_error=None)
 
 
-def _entry(lecture: str, depth: str = "full") -> runner.QueueEntry:
-    return runner.QueueEntry("C1", lecture, "lecture", depth)
+def _entry(lecture: str, depth: str = "full") -> run_state.QueueEntry:
+    return run_state.QueueEntry("C1", lecture, "lecture", depth)
 
 
 def _where(status: dict, lecture: str) -> tuple[bool, bool]:
@@ -40,12 +47,12 @@ def _drain(queue, *, fetch, call=None):
         return {"status": "done"}
 
     async def go():
-        runner._queue[:] = queue
+        run_state.queue[:] = queue
         with (
-            patch.object(runner, "_fetch_files", fetch),
-            patch.object(runner, "_call_step", call or default_call),
+            patch.object(step_rules, "fetch_files", fetch),
+            patch.object(lecture_run, "_call_step", call or default_call),
             patch.object(runner.db_client, "notify"),
-            patch.object(runner, "auto_remove"),
+            patch.object(auto_remove, "auto_remove"),
         ):
             await runner.run_all()
 
@@ -64,7 +71,7 @@ def test_a_starting_lecture_is_never_in_neither_status_list():
     done_steps = {"L1": 1, "L2": 1}
 
     def snap(lecture):
-        seen[lecture].append(_where(runner.get_status(), lecture))
+        seen[lecture].append(_where(pipeline_status.get_status(), lecture))
 
     async def fetch(course, lecture, kind):
         snap(lecture)
@@ -81,7 +88,7 @@ def test_a_starting_lecture_is_never_in_neither_status_list():
 
     for lec, wheres in seen.items():
         assert (False, False) not in wheres, (lec, wheres)
-    assert runner._queue == [] and runner._started is None
+    assert run_state.queue == [] and run_state.started is None
 
 
 def test_the_started_head_leaves_the_queue_with_its_first_step():
@@ -91,7 +98,7 @@ def test_the_started_head_leaves_the_queue_with_its_first_step():
         return _states(6 if at_step else 1)
 
     async def call(course, lecture, kind, step, **_):
-        at_step[lecture] = _where(runner.get_status(), lecture)
+        at_step[lecture] = _where(pipeline_status.get_status(), lecture)
         return {"status": "done"}
 
     _drain([_entry("L1")], fetch=fetch, call=call)
@@ -103,7 +110,7 @@ def test_the_head_is_listed_in_queue_while_its_files_are_fetched():
 
     async def fetch(course, lecture, kind):
         if lecture == "L1" and not seen:
-            seen.append(runner.get_status()["queue"])
+            seen.append(pipeline_status.get_status()["queue"])
         return _states(6)  # nothing left
 
     _drain([_entry("L1"), _entry("L2")], fetch=fetch)
@@ -117,7 +124,9 @@ def test_move_to_front_leaves_a_started_head_first():
         if lecture == "L1":
             result["head"] = runner.move_to_front("C1", "L1", "lecture")
             result["moved"] = runner.move_to_front("C1", "L3", "lecture")
-            result["order"] = [q["lecture"] for q in runner.get_status()["queue"]]
+            result["order"] = [
+                q["lecture"] for q in pipeline_status.get_status()["queue"]
+            ]
         return _states(6)
 
     _drain([_entry("L1"), _entry("L2"), _entry("L3")], fetch=fetch)
@@ -132,12 +141,16 @@ def test_total_counts_the_started_head_once():
     totals = []
 
     async def fetch(course, lecture, kind):
-        totals.append((runner._runner_status["done"], runner._runner_status["total"]))
+        totals.append(
+            (run_state.runner_status["done"], run_state.runner_status["total"])
+        )
         return _states(6)
 
     _drain([_entry("L1"), _entry("L2")], fetch=fetch)
     assert totals[0] == (0, 2)
-    assert runner._runner_status["done"] == 2 and runner._runner_status["total"] == 2
+    assert (
+        run_state.runner_status["done"] == 2 and run_state.runner_status["total"] == 2
+    )
 
 
 def test_enqueue_still_refuses_the_starting_head():
@@ -156,7 +169,7 @@ def test_a_run_that_reaches_no_step_leaves_the_queue_clean():
         return _states(6)
 
     _drain([_entry("L1"), _entry("L2")], fetch=fetch)
-    assert runner._queue == [] and runner._started is None
+    assert run_state.queue == [] and run_state.started is None
 
 
 def test_a_crashed_run_leaves_the_queue_clean():
@@ -164,8 +177,8 @@ def test_a_crashed_run_leaves_the_queue_clean():
         raise RuntimeError("db down")
 
     _drain([_entry("L1")], fetch=fetch)
-    assert runner._queue == [] and runner._started is None
-    assert runner._runner_status["last_error"]["code"] == "run_crashed"
+    assert run_state.queue == [] and run_state.started is None
+    assert run_state.runner_status["last_error"]["code"] == "run_crashed"
 
 
 def test_a_lock_held_lecture_is_skipped_and_leaves_the_queue():
@@ -173,17 +186,19 @@ def test_a_lock_held_lecture_is_skipped_and_leaves_the_queue():
         return _states(6)
 
     async def go():
-        runner._queue[:] = [_entry("L1")]
-        lock = runner._locks.setdefault(("C1", "L1", "lecture"), asyncio.Lock())
+        run_state.queue[:] = [_entry("L1")]
+        lock = run_state.engine.locks.setdefault(
+            ("C1", "L1", "lecture"), asyncio.Lock()
+        )
         async with lock:
             with (
-                patch.object(runner, "_fetch_files", fetch),
+                patch.object(step_rules, "fetch_files", fetch),
                 patch.object(runner.db_client, "notify"),
             ):
                 await runner.run_all()
 
     asyncio.run(go())
-    assert runner._queue == [] and runner._started is None
+    assert run_state.queue == [] and run_state.started is None
 
 
 def test_a_run_blocked_before_its_first_step_notifies_after_leaving_the_queue():
@@ -193,24 +208,24 @@ def test_a_run_blocked_before_its_first_step_notifies_after_leaving_the_queue():
     async def fetch(course, lecture, kind):
         if lecture == "L2":
             before_second.extend(queue_at_notify)
-        runner._summarize_block = {
+        run_state.summarize_block = {
             "message": "quota",
             "params": {},
         }  # run_all resets it at start
         return _states(3)  # summarize is next
 
     async def go():
-        runner._queue[:] = [_entry("L1"), _entry("L2")]
+        run_state.queue[:] = [_entry("L1"), _entry("L2")]
         with (
-            patch.object(runner, "_fetch_files", fetch),
+            patch.object(step_rules, "fetch_files", fetch),
             patch.object(
                 runner.db_client,
                 "notify",
                 side_effect=lambda *_t: queue_at_notify.append(
-                    [q[1] for q in runner._queue]
+                    [q[1] for q in run_state.queue]
                 ),
             ),
-            patch.object(runner, "auto_remove"),
+            patch.object(auto_remove, "auto_remove"),
         ):
             await runner.run_all()
 

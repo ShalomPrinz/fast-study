@@ -24,7 +24,7 @@ already had.
 | --------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | HTTP body       | `{error, code, params}` on every non-2xx                                   | all four services                                            |
 | NDJSON stream line | `{error: {code, params, message}}` as the last line of a `200` stream | `database/database_main.py` `POST …/video/import`, `POST …/audio/import` |
-| Pipeline error  | `{step, message, code, params, provider, blocked}` per lecture on `/status` | `backend/pipeline/runner.py`                                 |
+| Pipeline error  | `{step, message, code, params, provider, blocked}` per lecture on `/status` | `backend/pipeline/lecture_run.py`                            |
 | Runner crash    | `runner.last_error` — `{message, code, params}` or `null`                   | `backend/pipeline/runner.py`                                 |
 | Overview status | `{status, phase, message, code, params, started_at}` per extractor          | `backend/course/runner.py`                                   |
 | Download job    | `{…, message, code, params}` per job on `GET /jobs`                        | `downloader/server/src/jobs.js`                              |
@@ -52,7 +52,7 @@ frontend's — Hebrew puts the same values in a different order, and
 seen from the other end.
 
 That forbids the tempting shortcut of shipping the English clause as a param. `EMPTY_FILE_ISSUES`
-(`backend/pipeline/runner.py`) holds six explanatory hints, one per file; they stay in the English
+(`backend/pipeline/executors.py`) holds six explanatory hints, one per file; they stay in the English
 prose, where a service's wording always may, and reach no param. `empty_file` carries only `{file}`,
 off which the frontend keys its own clause.
 
@@ -135,11 +135,11 @@ failures it was given, so a refusal the user can act on is caught by the route i
 
 | origin                                  | code                        | params                          | reach |
 | --------------------------------------- | --------------------------- | ------------------------------- | ----- |
-| `pipeline/runner.py` step guards        | `missing_prerequisite`      | `file`, `step`                  | user  |
-| `pipeline/runner.py` `_require_nonempty`| `empty_file`                | `file`                          | user  |
-| `pipeline/runner.py` summarize materials | `materials_empty`          | —                               | user  |
-| `pipeline/runner.py` assignment step   | `assignment_inputs_empty`   | —                               | user  |
-| `pipeline/runner.py` `_check_sizes`, `_prepare_material`| `material_too_large`        | `files`, `limit_mb`, `size_mb`  | user  |
+| `pipeline/executors.py` step guards     | `missing_prerequisite`      | `file`, `step`                  | user  |
+| `pipeline/executors.py` `require_nonempty`| `empty_file`                | `file`                          | user  |
+| `pipeline/executors.py` summarize materials | `materials_empty`          | —                               | user  |
+| `pipeline/assignment_docs.py` step     | `assignment_inputs_empty`   | —                               | user  |
+| `pipeline/material_files.py`           | `material_too_large`        | `files`, `limit_mb`, `size_mb`  | user  |
 | `services/errors.py` `own_fields`       | `app_files_blocked`         | —                               | user  |
 | `pipeline/strip_audio.py`               | `audio_extraction_failed`   | `detail`                        | user  |
 | `pipeline/strip_audio.py` `prepare_audio`| `prepare_audio_failed`     | `detail`                        | user  |
@@ -149,13 +149,13 @@ failures it was given, so a refusal the user can act on is caught by the route i
 | `pipeline/transcribe.py`, `llm_client.py`| `missing_api_key`          | `provider`                      | user  |
 | `pipeline/transcribe.py`, `llm_client.py`| `api_key_rejected`         | `provider`                      | user  |
 | `services/llm_client.py`                | `gemini_quota_exhausted`    | `scope`, `model`, `limit`, `tier`| user |
-| `pipeline/runner.py` blocked record     | `gemini_quota_blocked`      | `scope`, `model`, `limit`, `tier`| user |
+| `pipeline/lecture_run.py` blocked record | `gemini_quota_blocked`      | `scope`, `model`, `limit`, `tier`| user |
 | `services/llm_client.py`                | `gemini_overloaded`         | `model`                         | user  |
 | `services/llm_client.py`                | `gemini_timeout`            | `model`, `seconds`              | user  |
 | `services/llm_client.py`                | `gemini_unreachable`        | `model`, `detail`               | user  |
 | `services/notices.py`                   | `model_fallback`            | `from`, `to`                    | user  |
 | `pipeline/transcribe.py`                | `groq_rate_limited`         | `retry_after_seconds`           | user  |
-| `pipeline/runner.py` blocked record     | `groq_rate_limit_blocked`   | same as `groq_rate_limited`     | user  |
+| `pipeline/lecture_run.py` blocked record | `groq_rate_limit_blocked`   | same as `groq_rate_limited`     | user  |
 | `pipeline/transcribe.py`                | `groq_unreachable`          | `provider`, `detail`            | user  |
 | `pipeline/summarize.py`                 | `summarization_failed`      | `detail`                        | user  |
 | `pipeline/summary_figures.py` box call  | `figure_boxes_failed`       | `detail`                        | user  |
@@ -174,7 +174,7 @@ failures it was given, so a refusal the user can act on is caught by the route i
 | `services/google_auth.py`               | `drive_unreachable`         | `detail`                        | user  |
 | `pipeline/upload_to_drive.py`           | `drive_folder_not_configured`| —                              | user  |
 | `services/google_auth.py`               | `internal_unknown_scope`    | `scope`                         | dev   |
-| `pipeline/runner.py` fold               | `unknown_error`             | —                               | dev   |
+| `services/job_engine.py` `error_record` | `unknown_error`             | —                               | dev   |
 | `pipeline/runner.py` `last_error`       | `run_crashed`               | `course`, `lecture`, `detail`   | user  |
 | `course/merged.py` run                  | `merged_part_missing`       | `name`, `kind`, `file`          | user  |
 | `course/merged.py` run                  | `merge_pdf_failed`          | `detail`                        | user  |
@@ -196,7 +196,7 @@ which is also what carries `file_locked` through to a pipeline step error, a hop
 HTTP status entirely.
 
 `gemini_quota_exhausted` and `gemini_quota_blocked` replace the literal `code: "quota"`. The
-run-scoped clearing sweep in `pipeline/runner.py` tests membership of those two rather than equality
+run-scoped clearing sweep in `pipeline/lecture_run.py` tests membership of those two rather than equality
 with one string, and `provider` and `blocked` stay on the record — the frontend pins both.
 `groq_rate_limited` and `groq_rate_limit_blocked` mirror that pair for Groq (`provider: "groq"`);
 `retry_after_seconds` is read from the 429's `retry-after` header (seconds) and is `null` when the

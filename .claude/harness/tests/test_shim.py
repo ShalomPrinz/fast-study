@@ -243,17 +243,17 @@ def test_fire_runs_the_callback_and_returns_the_keys():
     module, _ = make(bag)
     _fire_retry.calls.clear()
     arm(module, _fire_retry, "c||l||lecture")
-    arm(module, _fire_retry, "c", "slug")
+    arm(module, _fire_retry, ("c", "slug"))
     assert held().fire(None, bag) == ["c/l/lecture", "c/slug"]
-    assert _fire_retry.calls == [("c||l||lecture",), ("c", "slug")]
+    assert _fire_retry.calls == [("c||l||lecture",), (("c", "slug"),)]
     assert held().fire(None, bag) == []
 
 
 def test_fire_filter_matches_a_lecture_with_or_without_kind_and_an_overview():
     bag = []
     module, _ = make(bag)
-    for args in (("c||l||lecture",), ("c||l2||lecture",), ("c", "slug")):
-        arm(module, _fire_retry, *args)
+    for key in ("c||l||lecture", "c||l2||lecture", ("c", "slug")):
+        arm(module, _fire_retry, key)
     assert held().fire("c/l/lecture", bag) == ["c/l/lecture"]
     assert held().fire("c/slug", bag) == ["c/slug"]
     assert held().fire("c/l", bag) == []

@@ -4,11 +4,11 @@ import asyncio
 from unittest.mock import patch
 
 import pytest
-from pipeline import runner
+from pipeline import auto_remove, lecture_run, run_state, runner, step_rules
 from services.db_client import DbClientError
 
 KEY = ("C1", "L1", "lecture")
-SKEY = runner._skey(*KEY)
+SKEY = run_state.skey(*KEY)
 
 
 class Lecture:
@@ -34,7 +34,7 @@ class Lecture:
             await asyncio.sleep(0)
             if self.error:
                 return {"status": "error", "message": "boom", "code": "x"}
-        self.files[runner.STEP_OUTPUT[step]] = made_from
+        self.files[step_rules.STEP_OUTPUT[step]] = made_from
         return {"status": "done"}
 
     def delete(self, course, lecture, kind, name):
@@ -48,16 +48,21 @@ def clean(monkeypatch):
     monkeypatch.setenv("AUTO_RUN", "full")
     monkeypatch.setenv("DRIVE_ENABLED", "false")
     yield
-    for state in (runner._queue, runner._locks, runner._in_flight, runner._errors):
+    for state in (
+        run_state.queue,
+        run_state.engine.locks,
+        run_state.engine.live,
+        run_state.engine.errors,
+    ):
         state.clear()
-    runner._superseded.clear()
-    runner._runner_status["running"] = False
+    run_state.superseded.clear()
+    run_state.runner_status["running"] = False
 
 
 def _run(lecture, coro):
     async def go():
         with (
-            patch.object(runner, "_call_step", lecture.call_step),
+            patch.object(lecture_run, "_call_step", lecture.call_step),
             patch.object(
                 runner.db_client, "file_exists", lambda c, l, k, n: n in lecture.files
             ),
@@ -68,8 +73,8 @@ def _run(lecture, coro):
             patch.object(runner.db_client, "notify"),
         ):
             await coro()
-            while runner._tasks:
-                await asyncio.gather(*runner._tasks)
+            while run_state.engine.tasks:
+                await asyncio.gather(*run_state.engine.tasks)
 
     asyncio.run(go())
 
@@ -77,12 +82,12 @@ def _run(lecture, coro):
 @pytest.mark.parametrize("error", [False, True])
 def test_a_pipeline_starts_over_on_the_new_source(error):
     lecture = Lecture(["video.mp4", "audio.mp3"], "transcribe", error)
-    _run(lecture, lambda: runner.run_pipeline_for(*KEY))
+    _run(lecture, lambda: lecture_run.run_pipeline_for(*KEY))
     assert lecture.steps == ["transcribe", "audio", "transcribe", "summarize", "pdf"]
     assert set(lecture.files.values()) == {"new"}
     assert lecture.statuses == ["queued"]
-    assert runner._errors == {} and runner._in_flight == {}
-    assert runner._superseded == set()
+    assert run_state.engine.errors == {} and run_state.engine.live == {}
+    assert run_state.superseded == set()
 
 
 @pytest.mark.parametrize(
@@ -105,10 +110,10 @@ def test_a_stale_pdf_never_lets_auto_remove_take_the_new_source():
     lecture = Lecture(["video.mp4", "transcript.txt", "summary.md"], "pdf")
     seen = []
 
-    def auto_remove(*_key):
+    def record(*_key):
         seen.append(dict(lecture.files))
 
-    with patch.object(runner, "auto_remove", auto_remove):
+    with patch.object(auto_remove, "auto_remove", record):
         _run(lecture, lambda: runner.run_step(*KEY, "pdf"))
     assert all(files.get("summary.pdf") != "old" for files in seen)
 
@@ -116,18 +121,18 @@ def test_a_stale_pdf_never_lets_auto_remove_take_the_new_source():
 def test_old_output_that_cannot_go_stops_the_run_with_its_error():
     lecture = Lecture(["video.mp4", "audio.mp3"], "transcribe")
     lecture.locked = "transcript.txt"
-    with patch.object(runner, "auto_remove") as auto_remove:
-        _run(lecture, lambda: runner.run_pipeline_for(*KEY))
+    with patch.object(auto_remove, "auto_remove") as removal:
+        _run(lecture, lambda: lecture_run.run_pipeline_for(*KEY))
     assert lecture.steps == ["transcribe"]
-    assert runner._errors[SKEY]["code"] == "file_locked"
-    auto_remove.assert_not_called()
+    assert run_state.engine.errors[SKEY]["code"] == "file_locked"
+    removal.assert_not_called()
 
 
 @pytest.mark.parametrize(
     "rerun,steps",
     [
         (
-            lambda: runner.run_pipeline_for(*KEY),
+            lambda: lecture_run.run_pipeline_for(*KEY),
             ["audio", "transcribe", "summarize", "pdf"],
         ),
         (
@@ -142,18 +147,18 @@ def test_the_next_run_drops_what_an_earlier_one_could_not(rerun, steps):
     lecture.locked = "transcript.txt"
     seen = []
 
-    def auto_remove(*_key):
+    def record(*_key):
         seen.append(dict(lecture.files))
 
-    with patch.object(runner, "auto_remove", auto_remove):
-        _run(lecture, lambda: runner.run_pipeline_for(*KEY))
+    with patch.object(auto_remove, "auto_remove", record):
+        _run(lecture, lambda: lecture_run.run_pipeline_for(*KEY))
         lecture.locked = None
         lecture.steps.clear()
         _run(lecture, rerun)
     assert lecture.steps == steps
     assert set(lecture.files.values()) == {"new"}
     assert all(set(files.values()) == {"new"} for files in seen)
-    assert runner._errors == {} and runner._superseded == set()
+    assert run_state.engine.errors == {} and run_state.superseded == set()
 
 
 def test_a_queued_lecture_is_still_answered_busy():
@@ -164,4 +169,4 @@ def test_a_queued_lecture_is_still_answered_busy():
             await asyncio.sleep(0)
 
     asyncio.run(go())
-    assert runner._superseded == set()
+    assert run_state.superseded == set()

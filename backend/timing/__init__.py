@@ -6,6 +6,7 @@ from contextlib import closing
 from pathlib import Path
 
 import runtime
+from pipeline.step_rules import STEP_OUTPUT
 from services.errors import CodedError
 
 DB_PATH = runtime.state_path("timing.db")
@@ -27,9 +28,6 @@ MERGE_OPERATIONS = frozenset({"merge_pdf", "merged_summarize"})
 
 def _allowed_operations() -> frozenset:
     """Valid buckets: the pipeline's own steps, the assignment and merge runs, and the downloader's operations."""
-
-    # Importing here to avoid import cycle
-    from pipeline.runner import STEP_OUTPUT
 
     return (
         frozenset(STEP_OUTPUT)

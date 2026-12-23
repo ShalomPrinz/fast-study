@@ -9,7 +9,7 @@ const STATUS_KINDS: string[] = [
   'assignment_file',
 ]
 
-// Must mirror backend `_skey` in backend/pipeline/runner.py — same delimiter, same order.
+// Must mirror backend `skey` in backend/pipeline/run_state.py — same delimiter, same order.
 export function inFlightKey(course: string, lecture: string, kind: StatusKind) {
   return `${course}||${lecture}||${kind}`
 }

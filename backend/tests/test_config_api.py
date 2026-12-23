@@ -53,9 +53,9 @@ class TestPostConfig:
 
     def test_drive_toggle_reaches_the_runner_with_no_restart(self):
         client.post("/config", json={"drive_enabled": False})
-        assert backend_main.runner.enabled_steps()[-1] == "pdf"
+        assert backend_main.step_rules.enabled_steps()[-1] == "pdf"
         client.post("/config", json={"drive_enabled": True})
-        assert backend_main.runner.enabled_steps()[-1] == "drive"
+        assert backend_main.step_rules.enabled_steps()[-1] == "drive"
 
     def test_the_auto_remove_rule_applies_with_no_restart(self):
         body = client.post(
@@ -194,7 +194,7 @@ class TestDriveRoutes:
     def test_a_drive_step_with_no_token_leaves_one_state_for_the_ui(self, monkeypatch):
         monkeypatch.setattr(google_auth.db_client, "file_exists", lambda *a: True)
         # The step gives up before the workspace download, so nothing else has to be faked.
-        result = backend_main.runner._exec_drive("Course", "Lec", "lecture")
+        result = backend_main.executors._exec_drive("Course", "Lec", "lecture")
         assert result["status"] == "error"
         assert result["message"] == google_auth.NOT_CONNECTED_MESSAGE
         assert client.get("/config/drive/status").json()["consent_needed"] is True
@@ -217,8 +217,12 @@ class TestAutoRetryConfig:
         ]
         assert (settings.auto_retry_count(), settings.auto_retry_minutes()) == (5, 2)
         with (
-            patch.object(backend_main.runner, "cancel_all_retries") as lecture,
-            patch.object(backend_main.course_runner, "cancel_all_retries") as overview,
+            patch.object(
+                backend_main.run_state.engine, "cancel_all_retries"
+            ) as lecture,
+            patch.object(
+                backend_main.course_runner.engine, "cancel_all_retries"
+            ) as overview,
         ):
             client.post("/config", json={"auto_retry": True})
             lecture.assert_not_called()
@@ -230,46 +234,52 @@ class TestAutoRetryConfig:
 
 class TestCancelRetryRoutes:
     def test_lecture_route(self):
-        with patch.object(backend_main.runner, "cancel_retry", return_value=True) as f:
+        with patch.object(
+            backend_main.run_state.engine, "cancel_retry", return_value=True
+        ) as f:
             r = client.delete("/retry", params={"course": "C", "lecture": "L"})
         assert r.json() == {"cancelled": True}
-        f.assert_called_once_with("C", "L", "lecture")
+        f.assert_called_once_with("C||L||lecture")
 
     def test_assignment_kind_and_nothing_waiting(self):
-        with patch.object(backend_main.runner, "cancel_retry", return_value=False) as f:
+        with patch.object(
+            backend_main.run_state.engine, "cancel_retry", return_value=False
+        ) as f:
             r = client.delete(
                 "/retry", params={"course": "C", "lecture": "A", "kind": "assignment"}
             )
         assert r.json() == {"cancelled": False}
-        f.assert_called_once_with("C", "A", "assignment")
+        f.assert_called_once_with("C||A||assignment")
 
     def test_overview_route(self):
         with patch.object(
-            backend_main.course_runner, "cancel_retry", return_value=True
+            backend_main.course_runner.engine, "cancel_retry", return_value=True
         ) as f:
             r = client.delete(
                 "/courses/C/overview/retry", params={"extractor": "pitfalls"}
             )
         assert r.json() == {"cancelled": True}
-        f.assert_called_once_with("C", "pitfalls")
+        f.assert_called_once_with(("C", "pitfalls"))
 
 
 class TestRetryNowRoutes:
     def test_lecture_route(self):
-        with patch.object(backend_main.runner, "run_retry_now", return_value=True) as f:
+        with patch.object(
+            backend_main.run_state.engine, "run_retry_now", return_value=True
+        ) as f:
             r = client.post("/retry/now", params={"course": "C", "lecture": "L"})
         assert r.json() == {"fired": True}
-        f.assert_called_once_with("C", "L", "lecture")
+        f.assert_called_once_with("C||L||lecture")
 
     def test_overview_route(self):
         with patch.object(
-            backend_main.course_runner, "run_retry_now", return_value=False
+            backend_main.course_runner.engine, "run_retry_now", return_value=False
         ) as f:
             r = client.post(
                 "/courses/C/overview/retry/now", params={"extractor": "pitfalls"}
             )
         assert r.json() == {"fired": False}
-        f.assert_called_once_with("C", "pitfalls")
+        f.assert_called_once_with(("C", "pitfalls"))
 
 
 class TestFallbackModelsConfig:

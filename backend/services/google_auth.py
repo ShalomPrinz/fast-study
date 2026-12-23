@@ -7,6 +7,7 @@ import subprocess
 import sys
 import threading
 import webbrowser
+from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 from wsgiref.simple_server import WSGIRequestHandler, make_server
@@ -197,13 +198,17 @@ def _open_browser(url: str) -> None:
 
 
 _loop: asyncio.AbstractEventLoop | None = None
+_on_connected: Callable[[], None] | None = None
 
 
-def bind_loop(loop: asyncio.AbstractEventLoop) -> None:
-    """Record the app's event loop, which the consent thread hands its runner sweep to."""
+def bind_loop(
+    loop: asyncio.AbstractEventLoop, on_connected: Callable[[], None]
+) -> None:
+    """Record the app's event loop and what the consent thread runs on it once a token has landed: the
+    sweep of the runner's state, passed in because the runner is built on this module."""
 
-    global _loop
-    _loop = loop
+    global _loop, _on_connected
+    _loop, _on_connected = loop, on_connected
 
 
 def start_consent() -> str:
@@ -266,10 +271,9 @@ def _await_consent(flow, server, redirect_app: _RedirectApp) -> None:
         )
         _write_token("drive", flow.credentials)
         _set_consent_needed(False)
-        from pipeline import runner  # local: runner imports this module
 
         async def sweep() -> None:
-            runner.clear_drive_not_connected()
+            _on_connected()
 
         # The runner's error map belongs to the loop; waiting here keeps the finally's notify
         # behind the sweep, so the refetch it triggers sees the records gone.

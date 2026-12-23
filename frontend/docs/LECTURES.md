@@ -192,8 +192,8 @@ hidden, while the provider half still opens its menu. A pick there saves `aiProv
 `RunnerStatusContext` holds `GET /status`, refreshed by `SnapshotProvider` (in `Layout`) on mount and
 a `runner` (or untagged) notify, never polled. `inFlight` covers active steps from any trigger;
 `errors` keeps a lecture's last failure after it leaves; `runner.lastError` is an exception that aborted a sweep, distinct from per-step failures. Keys are
-`course||lecture||kind` (`shared/utils/inFlightKey.ts`) and **must mirror `_skey` in
-`backend/pipeline/runner.py`**. `/running` is the whole surface for the queue, the in-flight entries and
+`course||lecture||kind` (`shared/utils/inFlightKey.ts`) and **must mirror `skey` in
+`backend/pipeline/run_state.py`**. `/running` is the whole surface for the queue, the in-flight entries and
 the lectures nothing will pick up; the sidebar row reads only `runner` for its badge. "Run these now" moves the not-queued rows into the queue optimistically (`RunnerView`'s `guess`, `optimisticQueue`); the `/run-all` answer or its failure drops the guess, and a row a status already queued shows once.
 An assignment run (`kind: "assignment"`, the name in the `lecture` slot, keyed `course||name||assignment`) is
 never queued: `/running` lists it as a link row after the lecture rows, never as the focus card, with the step
@@ -208,7 +208,7 @@ moves to the front (the head row's text is inert). Either way the reorder arrive
 the toast both render it through `ServiceError` ([I18N.md](I18N.md)), the toast led by `LectureLead`, the lecture and course
 `parseInFlightKey` reads off the key, since it shows on any page. A transient Gemini code (`gemini_overloaded`, `gemini_timeout`, `gemini_unreachable`, `gemini_quota_exhausted`, daily quota included) toasts
 instead as one sentence from `failedRunSentence` naming the failed `step`, the lecture or assignment, the course and the reason, with no advice so a waiting retry never contradicts it; `isQuotaError` (`shared/utils/runError.ts`)
-tests the four quota codes (two Gemini, two Groq) `backend/pipeline/runner.py` spells, which is also what marks the row's glyph.
+tests the four quota codes (two Gemini, two Groq) `backend/services/errors.py` spells, which is also what marks the row's glyph.
 
 **A waiting Gemini auto retry** is `errors[key].retry = { attempt, of, at }`; the lecture is then in neither
 `in_flight` nor `queue`. `RetryLine` (`shared/components/`) renders it everywhere a failed Gemini step shows:

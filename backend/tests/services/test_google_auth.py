@@ -204,11 +204,11 @@ class TestOpenBrowser:
 
 
 def test_landed_consent_sweeps_only_drive_not_connected_records(monkeypatch):
-    from pipeline import runner
+    from pipeline import run_state, runner
 
     monkeypatch.setattr(
-        runner,
-        "_errors",
+        run_state.engine,
+        "errors",
         {
             "c||l1||drive": {"code": "drive_not_connected"},
             "c||l2||summarize": {"code": "gemini_overloaded"},
@@ -219,12 +219,14 @@ def test_landed_consent_sweeps_only_drive_not_connected_records(monkeypatch):
     redirect = MagicMock(request_uri="http://localhost/?code=x")
 
     async def go():
-        google_auth.bind_loop(asyncio.get_running_loop())
+        google_auth.bind_loop(
+            asyncio.get_running_loop(), runner.clear_drive_not_connected
+        )
         await asyncio.to_thread(google_auth._await_consent, flow, MagicMock(), redirect)
 
     asyncio.run(go())
 
-    assert list(runner._errors) == ["c||l2||summarize"]
+    assert list(run_state.engine.errors) == ["c||l2||summarize"]
 
 
 def _expired_token(monkeypatch, error):
