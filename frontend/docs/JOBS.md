@@ -96,7 +96,9 @@ recitation list it will land in (a lectures-only course's lecture list takes bot
 job (`media: 'assignment'`, its name in `lecture`) shows only in the Assignments group, which renders for
 it even before the course's first assignment is listed. An audio job (`media: 'audio'`) is the lecture's source like a video one and shows in the same lecture or recitation list. It is derived
 from the `/jobs` snapshot (`placeholderJobs`, `useCourseJobs`) with nothing created early on disk, and
-gives way to the real lecture or assignment when the tree SSE brings it. An `error` or `cancelled` job leaves none; the
+gives way to the real lecture or assignment when the tree SSE brings it. A `done` job bridges only until
+the tree has listed its target once (at once for one already `done` in a load's first snapshot): the store
+then drops it from `useCourseJobs`, so a rename or delete within the server's bridge leaves no row. An `error` or `cancelled` job leaves none; the
 failure toast is the signal. The Running pipelines page does not list downloads.
 
 ## Manual jobs
