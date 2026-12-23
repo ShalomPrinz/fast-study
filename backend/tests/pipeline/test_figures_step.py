@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-from pipeline import runner
+from pipeline import executors, runner, step_rules
 from pipeline import summary_figures as sf
 from services.errors import CodedError
 from services.job_engine import error_record
@@ -97,7 +97,7 @@ def _run(store, boxes, monkeypatch, summary_exists=True, materials=("slides.pdf"
         return {i: boxes for i, *_ in wanted}
 
     with patch.object(sf, "request_boxes", fake_boxes):
-        return runner._exec_figures(C, L, K)
+        return executors._exec_figures(C, L, K)
 
 
 class TestExecFigures:
@@ -195,7 +195,7 @@ class TestMarker:
         monkeypatch.setattr(db, "list_materials", lambda *a: [])
         monkeypatch.setattr(db, "get_file_bytes", lambda *a: b"t")
         sources = sf.FigureSources() if setting_on else None
-        monkeypatch.setattr(runner, "_figure_sources", lambda k: sources)
+        monkeypatch.setattr(executors, "_figure_sources", lambda k: sources)
 
         def fake(transcript, paths, figures=None):
             if figures is not None and failed:
@@ -204,8 +204,8 @@ class TestMarker:
                 )
             return "# s"
 
-        monkeypatch.setattr(runner, "summarize", fake)
-        return runner._exec_summarize(C, L, kind), put, delete
+        monkeypatch.setattr(executors, "summarize", fake)
+        return executors._exec_summarize(C, L, kind), put, delete
 
     def test_a_failed_box_call_writes_the_marker_and_reports_it(self, monkeypatch):
         result, put, delete = self._summarize(monkeypatch, True)
@@ -224,13 +224,13 @@ class TestMarker:
     def test_a_marker_failure_never_fails_the_step(self, monkeypatch):
         put = MagicMock(side_effect=RuntimeError("db"))
         monkeypatch.setattr(db, "put_file_bytes", put)
-        assert runner._set_figures_pending(C, L, K, True) is False
+        assert executors._set_figures_pending(C, L, K, True) is False
 
     def test_a_marker_failure_arms_no_retry(self, monkeypatch):
         monkeypatch.setattr(
             db, "put_file_bytes", MagicMock(side_effect=RuntimeError("x"))
         )
-        assert runner._set_figures_pending(C, L, K, True) is False
+        assert executors._set_figures_pending(C, L, K, True) is False
 
 
 def _step_results(plan, calls):
@@ -286,8 +286,8 @@ class TestChain:
 
     def test_figures_is_in_no_step_list(self):
         assert (
-            "figures" not in runner.enabled_steps()
-            and "figures" not in runner.STEP_ORDER
+            "figures" not in step_rules.enabled_steps()
+            and "figures" not in step_rules.STEP_ORDER
         )
 
 
@@ -338,7 +338,7 @@ class TestAutoRetry:
                 "pdf": {"status": "done"},
             }
             with (
-                patch.object(runner, "_fetch_files", fake_fetch),
+                patch.object(step_rules, "fetch_files", fake_fetch),
                 _step_results(plan, []),
             ):
                 await runner.run_pipeline_for(C, L, K)
@@ -389,8 +389,8 @@ class TestAutoRetry:
         files = _files(
             video=True, audio=True, transcript=True, summary=True, pdf=True, drive=True
         )
-        assert not runner._lecture_pending(files)
-        assert runner.next_step(files) is None
+        assert not step_rules._lecture_pending(files)
+        assert step_rules.next_step(files) is None
 
 
 def _files(**kw):

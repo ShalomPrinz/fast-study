@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import summarize as summarize_mod
-from pipeline import runner
+from pipeline import assignment_docs, executors, runner
 from services.db_client import DbClientError
 from services.job_engine import error_record
 
@@ -32,7 +32,7 @@ def _inputs(entry, summaries=None, tmp_path=None):
         ) as fetch,
         patch.object(runner.db_client, "get_summary", side_effect=get_summary),
     ):
-        return runner._assignment_inputs("C", entry, tmp_path), fetch
+        return assignment_docs._assignment_inputs("C", entry, tmp_path), fetch
 
 
 class TestInputs:
@@ -55,7 +55,7 @@ class TestInputs:
 
     def test_a_file_over_the_cap_is_material_too_large(self, tmp_path):
         entry = _entry(files=[{"name": "big.pdf", "size": 11 * 1024 * 1024}])
-        with pytest.raises(runner.CodedError) as exc:
+        with pytest.raises(executors.CodedError) as exc:
             _inputs(entry, tmp_path=tmp_path)
         assert exc.value.code == "material_too_large"
 
@@ -87,7 +87,7 @@ class TestInputs:
             files=[{"name": "b.pdf", "size": 1, "attach": False}],
             lectures=[{"name": "bare", "kind": "lecture"}],
         )
-        with pytest.raises(runner.CodedError) as exc:
+        with pytest.raises(executors.CodedError) as exc:
             _inputs(entry, {"bare": DbClientError("x", "file_not_found")}, tmp_path)
         assert exc.value.code == "assignment_inputs_empty"
 
@@ -97,13 +97,13 @@ def _run_doc(**patches):
     with (
         patch.object(runner.db_client, "get_assignment", return_value=_entry()),
         patch.object(runner.db_client, "get_assignment_file_bytes", return_value=b"d"),
-        patch.object(runner, "generate_assignment_doc", fake_gemini),
+        patch.object(assignment_docs, "generate_assignment_doc", fake_gemini),
         patch.object(runner.db_client, "put_assignment_doc") as put,
         patch.object(
-            runner, "_exec_assignment_pdf", return_value={"status": "done"}
+            assignment_docs, "_exec_assignment_pdf", return_value={"status": "done"}
         ) as pdf,
     ):
-        result = runner._ASSIGNMENT_EXECUTORS["intuition"]("C", "A1")
+        result = assignment_docs.EXECUTORS["intuition"]("C", "A1")
     return result, put, pdf
 
 
@@ -203,12 +203,14 @@ class TestPdfStep:
 
         with (
             patch.object(runner.db_client, "get_assignment_doc", return_value="# x"),
-            patch.object(runner, "convert_to_pdf", fake_convert),
+            patch.object(assignment_docs, "convert_to_pdf", fake_convert),
             patch.object(runner.db_client, "delete_generated") as delete,
             patch.object(runner.db_client, "put_generated") as put,
             patch.object(runner.db_client, "notify"),
         ):
-            result = runner._exec_assignment_pdf("C", "A1", doc="solution", fresh=fresh)
+            result = assignment_docs._exec_assignment_pdf(
+                "C", "A1", doc="solution", fresh=fresh
+            )
         return result, delete, put
 
     def test_fresh_deletes_the_old_pdf_first(self):
@@ -239,7 +241,7 @@ class TestPdfStep:
             "get_assignment_doc",
             side_effect=DbClientError("x", "file_not_found"),
         ):
-            result = runner._exec_assignment_pdf("C", "A1", doc="solution")
+            result = assignment_docs._exec_assignment_pdf("C", "A1", doc="solution")
         assert result["code"] == "missing_prerequisite"
         assert result["params"] == {"file": "solution.md", "step": "solution"}
 
@@ -260,7 +262,7 @@ def test_prune_keeps_the_error_of_a_live_assignment_only():
 
 def test_the_empty_file_hints_cover_both_docs():
     for name in ("intuition.md", "solution.md"):
-        assert runner.EMPTY_FILE_ISSUES[name] == "Gemini returned no text"
+        assert executors.EMPTY_FILE_ISSUES[name] == "Gemini returned no text"
 
 
 class TestGenerateAssignmentDoc:

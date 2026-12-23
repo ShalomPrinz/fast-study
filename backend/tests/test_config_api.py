@@ -53,9 +53,9 @@ class TestPostConfig:
 
     def test_drive_toggle_reaches_the_runner_with_no_restart(self):
         client.post("/config", json={"drive_enabled": False})
-        assert backend_main.runner.enabled_steps()[-1] == "pdf"
+        assert backend_main.step_rules.enabled_steps()[-1] == "pdf"
         client.post("/config", json={"drive_enabled": True})
-        assert backend_main.runner.enabled_steps()[-1] == "drive"
+        assert backend_main.step_rules.enabled_steps()[-1] == "drive"
 
     def test_the_auto_remove_rule_applies_with_no_restart(self):
         body = client.post(
@@ -194,7 +194,7 @@ class TestDriveRoutes:
     def test_a_drive_step_with_no_token_leaves_one_state_for_the_ui(self, monkeypatch):
         monkeypatch.setattr(google_auth.db_client, "file_exists", lambda *a: True)
         # The step gives up before the workspace download, so nothing else has to be faked.
-        result = backend_main.runner._exec_drive("Course", "Lec", "lecture")
+        result = backend_main.executors._exec_drive("Course", "Lec", "lecture")
         assert result["status"] == "error"
         assert result["message"] == google_auth.NOT_CONNECTED_MESSAGE
         assert client.get("/config/drive/status").json()["consent_needed"] is True

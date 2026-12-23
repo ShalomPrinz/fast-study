@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from pipeline import runner
+from pipeline import runner, step_rules
 
 pytestmark = pytest.mark.usefixtures("_clean")
 
@@ -42,7 +42,7 @@ def _drain(queue, *, fetch, call=None):
     async def go():
         runner._queue[:] = queue
         with (
-            patch.object(runner, "_fetch_files", fetch),
+            patch.object(step_rules, "fetch_files", fetch),
             patch.object(runner, "_call_step", call or default_call),
             patch.object(runner.db_client, "notify"),
             patch.object(runner, "auto_remove"),
@@ -177,7 +177,7 @@ def test_a_lock_held_lecture_is_skipped_and_leaves_the_queue():
         lock = runner.engine.locks.setdefault(("C1", "L1", "lecture"), asyncio.Lock())
         async with lock:
             with (
-                patch.object(runner, "_fetch_files", fetch),
+                patch.object(step_rules, "fetch_files", fetch),
                 patch.object(runner.db_client, "notify"),
             ):
                 await runner.run_all()
@@ -202,7 +202,7 @@ def test_a_run_blocked_before_its_first_step_notifies_after_leaving_the_queue():
     async def go():
         runner._queue[:] = [_entry("L1"), _entry("L2")]
         with (
-            patch.object(runner, "_fetch_files", fetch),
+            patch.object(step_rules, "fetch_files", fetch),
             patch.object(
                 runner.db_client,
                 "notify",

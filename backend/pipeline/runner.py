@@ -2,84 +2,27 @@
 All pipeline state, logic and scheduling lives here. See docs/PIPELINE.md."""
 
 import asyncio
-import json
 import logging
-import os
-import tempfile
-from contextlib import contextmanager
-from functools import partial
-from pathlib import Path
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 import sentry_sdk
 from course import assignment_text
 from course import merged as course_merged
 from course import merged_summary as course_merged_summary
 from course import runner as course_runner
-from services import db_client, google_auth, notices, settings
+from services import db_client, notices, settings
 from services.errors import (
     CONDITION_CODES,
     GEMINI_QUOTA_CODES,
     GROQ_LIMIT_CODES,
-    CodedError,
     app_files_blocked,
-    own_fields,
 )
 from services.job_engine import JobEngine, error_record, now_iso
-from services.llm_client import GeminiRateLimitError
 
-from pipeline.extract_text import extract_text
-from pipeline.material_types import (
-    MAX_GEMINI_FILE_BYTES,
-    attached_materials,
-    gemini_mime,
-    needs_extraction,
-)
-from pipeline.strip_audio import prepare_audio, strip_audio
-from pipeline.summarize import (
-    generate_assignment_doc,
-    summarize,
-    summarize_materials,
-)
-from pipeline.summary_figures import (
-    FigureSources,
-    apply_replacements,
-    crop_pdf_links,
-    next_figure_number,
-    raw_pdf_links,
-)
-from pipeline.to_pdf import PdfRenderError, convert_to_pdf
-from pipeline.transcribe import (
-    PARTIAL_META,
-    PARTIAL_TXT,
-    TranscribeRateLimitError,
-    transcribe_audio,
-)
-from pipeline.upload_to_drive import upload_to_drive
+from pipeline import assignment_docs, executors, step_rules
+from pipeline.transcribe import PARTIAL_META, PARTIAL_TXT
 
 log = logging.getLogger("runner")
-
-RECITATIONS_DIR = "Recitations"
-# The kinds whose summary may carry the slides' graphs; an assignment's documents never do.
-FIGURE_KINDS = ("lecture", "recitation")
-# `audio` is the first slot for a lecture's video; for an uploaded original audio `next_step`
-# puts `prepare` (same output, its own timing key) in that slot, so it is in STEP_OUTPUT only.
-STEP_ORDER = ["audio", "transcribe", "summarize", "pdf", "drive"]
-STEP_OUTPUT = {
-    "audio": "audio.mp3",
-    "prepare": "audio.mp3",
-    "transcribe": "transcript.txt",
-    "summarize": "summary.md",
-    "pdf": "summary.pdf",
-    "drive": "drive_url.txt",
-}
-# Dotfiles beside summary.pdf: the classified non-fatal warning (rides the tree as the
-# summary.pdf entry's `warning`), and the generated LaTeX kept only on a hard failure.
-PDF_WARNING_FILE = ".pdf_warning"
-PDF_BUILD_TEX_FILE = ".pdf_build.tex"
-# Empty marker: summary.md still holds uncropped PDF figure links (a failed box call).
-FIGURES_PENDING_FILE = ".figures_pending"
-ORIGINAL_SUMMARY_FILE = "original_summary.md"
 
 # run_all's finished lecture, left in engine.live so /status never reads empty between lectures;
 # the next step start replaces it in the same update, and run_all clears it when nothing does.
@@ -129,8 +72,8 @@ _removing: set[tuple[str, str, str]] = set()
 _superseded: set[str] = set()
 # Everything a step writes from the source; a run that was mid-step when the new one landed rewrote some.
 _DERIVED_FILES = (
-    *STEP_OUTPUT.values(),
-    ORIGINAL_SUMMARY_FILE,
+    *step_rules.STEP_OUTPUT.values(),
+    executors.ORIGINAL_SUMMARY_FILE,
     PARTIAL_TXT,
     PARTIAL_META,
 )
@@ -159,28 +102,6 @@ def _skey(course: str, lecture: str, kind: str) -> str:
     """String key into engine.live and engine.errors; appears verbatim in /status output."""
 
     return f"{course}||{lecture}||{kind}"
-
-
-def _missing_prerequisite(message: str, file: str, step: str) -> dict:
-    """An executor whose input file is not there yet — one code whichever step asked."""
-
-    return {
-        "status": "error",
-        "message": message,
-        "code": "missing_prerequisite",
-        "params": {"file": file, "step": step},
-    }
-
-
-def _failed(exc: Exception) -> dict:
-    """An executor's error result, carrying the exception's own code and params when it names
-    itself; an untyped one falls back to `unknown_error` in `_error_record`."""
-
-    result = {"status": "error", "message": str(exc)}
-    fields = own_fields(exc)
-    if fields:
-        result["code"], result["params"] = fields
-    return result
 
 
 def get_status() -> dict:
@@ -301,7 +222,7 @@ def _replay(entry: dict) -> bool:
     course, lecture, kind = entry["course"], entry["lecture"], entry["kind"]
     if entry["origin"] == "pipeline":
         started = enqueue(QueueEntry(course, lecture, kind, "full"), retry=True)
-    elif kind == ASSIGNMENT_KIND:
+    elif kind == assignment_docs.ASSIGNMENT_KIND:
         started = (
             try_run_assignment_step(course, lecture, entry["step"], retry=True)
             == "started"
@@ -354,37 +275,6 @@ def _arm_figures_retry(
     db_client.notify("runner", "tree")
 
 
-# ---- empty-file guard ----
-
-# A 0-byte pipeline file means the producing tool returned success with no content
-# and raised nothing, so map each file to its likely cause for the error message.
-EMPTY_FILE_ISSUES: dict[str, str] = {
-    "video.mp4": "the source video is empty or was not fully uploaded",
-    "source_audio": "the original audio is empty or was not fully uploaded",
-    "audio.mp3": "ffmpeg produced no audio — the video may have no audio track or be corrupt",
-    "transcript.txt": "Whisper returned no text — the audio may be silent or corrupt",
-    "summary.md": "Gemini returned no text",
-    "intuition.md": "Gemini returned no text",
-    "solution.md": "Gemini returned no text",
-    "summary.pdf": "pandoc produced an empty PDF — summary.md may be empty or malformed",
-    "drive_url.txt": "the Drive upload returned no share URL",
-}
-
-
-def _require_nonempty(filename: str, data: bytes | int) -> None:
-    """Reject a 0-byte pipeline file (bytes or a size) at every read and write — advancing on one
-    (`next_step` counts it as "exists") surfaces a misleading downstream error."""
-
-    if not (data if isinstance(data, int) else len(data)):
-        hint = EMPTY_FILE_ISSUES.get(filename)
-        # The hint is prose, so it rides the message only: `file` is what a renderer keys off.
-        raise CodedError(
-            f"{filename} is empty" + (f" — {hint}" if hint else ""),
-            "empty_file",
-            file=filename,
-        )
-
-
 # The one file each step's Gemini call writes; an empty one is an HTTP 200 with no text.
 _GEMINI_STEP_FILES = {
     "summarize": "summary.md",
@@ -400,885 +290,6 @@ def _is_condition(step: str, code: str | None, params: dict) -> bool:
     return code in CONDITION_CODES or (
         code == "empty_file" and _GEMINI_STEP_FILES.get(step) == params.get("file")
     )
-
-
-# ---- db_workspace ----
-
-
-@contextmanager
-def _db_workspace(course: str, lecture: str, kind: str, *, download=(), upload=()):
-    """Tempdir scoped to one pipeline step: downloads named inputs and uploads named
-    outputs on clean exit, guarding both ends against 0-byte files."""
-
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
-        paths = {name: tmp_path / name for name in set(download) | set(upload)}
-        for name in download:
-            size = db_client.download_file(course, lecture, kind, name, paths[name])
-            _require_nonempty(name, size)
-        yield paths
-        for name in upload:
-            _require_nonempty(name, paths[name].stat().st_size)
-            db_client.upload_file(course, lecture, kind, name, paths[name])
-
-
-# ---- Step executors ----
-
-
-def _exec_audio(course: str, lecture: str, kind: str) -> dict:
-    """Strip audio from video.mp4 → audio.mp3 via ffmpeg. Returns {status: done|error}."""
-
-    try:
-        if not db_client.file_exists(course, lecture, kind, "video.mp4"):
-            return _missing_prerequisite(
-                "video.mp4 is required", "video.mp4", "download"
-            )
-        # ffmpeg reads the stored video in place: a multi-GB copy into RAM is the cost avoided.
-        video = db_client.get_video_path(course, lecture, kind)
-        if video.is_file() and video.stat().st_size == 0:
-            _require_nonempty("video.mp4", b"")
-        with _db_workspace(course, lecture, kind, upload=["audio.mp3"]) as ws:
-            strip_audio(str(video), str(ws["audio.mp3"]))
-        return {"status": "done"}
-    except Exception as e:
-        return _failed(e)
-
-
-def _exec_prepare(course: str, lecture: str, kind: str) -> dict:
-    """Re-encode the original audio → audio.mp3 via ffmpeg. Returns {status: done|error}."""
-
-    try:
-        source = db_client.get_source_audio(course, lecture, kind)
-        if source is None:
-            return _missing_prerequisite(
-                "source_audio is required — add the lecture's audio file first",
-                "source_audio",
-                "prepare",
-            )
-        # Read in place like the video: a long recording is never copied through RAM.
-        path = source["path"]
-        if path.is_file() and path.stat().st_size == 0:
-            _require_nonempty("source_audio", b"")
-        with _db_workspace(course, lecture, kind, upload=["audio.mp3"]) as ws:
-            prepare_audio(str(path), str(ws["audio.mp3"]))
-        return {"status": "done"}
-    except Exception as e:
-        return _failed(e)
-
-
-def _persist_transcribe_partial(
-    course: str, lecture: str, kind: str, tmp: Path
-) -> None:
-    """Persist transcription partial state. Runs on any transcribe mid-run failure."""
-
-    for name in (PARTIAL_TXT, PARTIAL_META):
-        p = tmp / name
-        if p.exists():
-            db_client.put_file_bytes(course, lecture, kind, name, p.read_bytes())
-
-
-def _exec_transcribe(course: str, lecture: str, kind: str) -> dict:
-    """Transcribe audio.mp3 → transcript.txt via Groq Whisper, resuming from partial state if present.
-    A Groq 429 is an error flagged `groq_limit`, its partial transcript kept for the next run."""
-
-    try:
-        if not db_client.file_exists(course, lecture, kind, "audio.mp3"):
-            return _missing_prerequisite(
-                "audio.mp3 is required — run Extract Audio first", "audio.mp3", "audio"
-            )
-
-        with tempfile.TemporaryDirectory() as tmp:
-            audio_path = Path(tmp) / "audio.mp3"
-            _require_nonempty(
-                "audio.mp3",
-                db_client.download_file(course, lecture, kind, "audio.mp3", audio_path),
-            )
-
-            # Resume validates audio mtime+size against the meta, and re-downloading gives
-            # audio a fresh mtime — so restore the recorded mtime or resume restarts from 0.
-            partial_meta_bytes = None
-            if db_client.file_exists(course, lecture, kind, PARTIAL_META):
-                partial_meta_bytes = db_client.get_file_bytes(
-                    course, lecture, kind, PARTIAL_META
-                )
-                (Path(tmp) / PARTIAL_META).write_bytes(partial_meta_bytes)
-            if db_client.file_exists(course, lecture, kind, PARTIAL_TXT):
-                (Path(tmp) / PARTIAL_TXT).write_bytes(
-                    db_client.get_file_bytes(course, lecture, kind, PARTIAL_TXT)
-                )
-            if partial_meta_bytes is not None:
-                try:
-                    meta = json.loads(partial_meta_bytes.decode("utf-8"))
-                    mtime = meta.get("audio_mtime")
-                    if isinstance(mtime, (int, float)):
-                        os.utime(audio_path, (mtime, mtime))
-                except (json.JSONDecodeError, OSError):
-                    pass
-
-            try:
-                transcript = transcribe_audio(str(audio_path))
-            except TranscribeRateLimitError as e:
-                _persist_transcribe_partial(course, lecture, kind, Path(tmp))
-                return {**_failed(e), "groq_limit": True}
-            except Exception as e:
-                _persist_transcribe_partial(course, lecture, kind, Path(tmp))
-                return _failed(e)
-
-            transcript_bytes = transcript.encode("utf-8")
-            _require_nonempty("transcript.txt", transcript_bytes)
-            db_client.put_file_bytes(
-                course, lecture, kind, "transcript.txt", transcript_bytes
-            )
-            db_client.delete_file(course, lecture, kind, PARTIAL_TXT)
-            db_client.delete_file(course, lecture, kind, PARTIAL_META)
-            return {"status": "done"}
-    except Exception as e:
-        return _failed(e)
-
-
-def _display_name(entry: dict) -> str:
-    return entry.get("filename") or entry["name"]
-
-
-def _too_large(files: str, size: int) -> CodedError:
-    limit_mb = MAX_GEMINI_FILE_BYTES // (1024 * 1024)
-    return CodedError(
-        f"attached materials over {limit_mb} MB: {files} — turn them off",
-        "material_too_large",
-        files=files,
-        limit_mb=limit_mb,
-        size_mb=round(size / (1024 * 1024), 1),
-    )
-
-
-def _check_sizes(entries: list[dict]) -> None:
-    """Refuse a selection holding a file over Gemini's cap, before anything is downloaded.
-    Office files are exempt: only their extracted text is sent, and `_prepare_material` caps that."""
-
-    big = [
-        e
-        for e in entries
-        if e.get("size", 0) > MAX_GEMINI_FILE_BYTES and not needs_extraction(e["name"])
-    ]
-    if big:
-        raise _too_large(
-            ", ".join(_display_name(e) for e in big), max(e["size"] for e in big)
-        )
-
-
-def _prepare_material(
-    dest: Path, name: str, data: bytes, label: str, display: str | None = None
-) -> Path | None:
-    """Write one material into `dest` as the file to send: an Office file as its extracted text,
-    refused `material_too_large` past the cap. None, with a log line naming `label`, for an empty or unreadable one."""
-
-    if not data:
-        log.warning("%s: skipping empty material %s", label, name)
-        return None
-    path = dest / name
-    path.write_bytes(data)
-    if needs_extraction(name):
-        try:
-            text = extract_text(path, name.rsplit(".", 1)[-1].lower())
-        except Exception as e:
-            log.warning("%s: skipping unreadable material %s: %s", label, name, e)
-            return None
-        if not text.strip():
-            log.warning("%s: skipping material %s with no text", label, name)
-            return None
-        encoded = text.encode("utf-8")
-        if len(encoded) > MAX_GEMINI_FILE_BYTES:
-            raise _too_large(display or name, len(encoded))
-        path = dest / f"{name}.txt"
-        path.write_bytes(encoded)
-    return path
-
-
-def _download_materials(
-    course: str, lecture: str, kind: str, dest: Path, entries: list[dict] | None = None
-) -> list[tuple[str, Path]]:
-    """Fetch the attached materials (or the given selection) into `dest` as (name, file to send);
-    an Office file is sent as extracted text. An empty or unreadable one is skipped, not fatal."""
-
-    if entries is None:
-        entries = attached_materials(db_client.list_materials(course, lecture, kind))
-    sent: list[tuple[str, Path]] = []
-    for entry in entries:
-        name = entry["name"]
-        data = db_client.get_file_bytes(course, lecture, kind, name)
-        path = _prepare_material(
-            dest, name, data, f"{course}/{lecture} ({kind})", _display_name(entry)
-        )
-        if path is not None:
-            sent.append((name, path))
-    return sent
-
-
-def _figure_sources(kind: str) -> FigureSources | None:
-    """An empty source bag when this summary should carry the slides' graphs, else None."""
-
-    if settings.summary_figures() and kind in FIGURE_KINDS:
-        return FigureSources()
-    return None
-
-
-def _store_figures(
-    course: str, lecture: str, kind: str, files: dict[str, bytes]
-) -> None:
-    """Write the new summary's figures, each best-effort: a failed write is logged and skipped, its
-    link vanishing at render. The old ones were cleared before the summary was written."""
-
-    for name, data in files.items():
-        try:
-            db_client.put_figure(course, lecture, kind, name, data)
-        except Exception as e:
-            log.warning(
-                "%s/%s (%s): could not store %s: %s", course, lecture, kind, name, e
-            )
-
-
-def _summarize_from_materials(
-    course: str,
-    lecture: str,
-    kind: str,
-    entries: list[dict],
-    figures: FigureSources | None = None,
-) -> tuple[str, list[str]]:
-    """Summarize a materials-only lecture from its attached files alone; every one empty is a
-    step error. Returns the summary and the names sent."""
-
-    with tempfile.TemporaryDirectory() as tmp:
-        sent = _download_materials(course, lecture, kind, Path(tmp), entries)
-        if not sent:
-            raise CodedError("every attached material is empty", "materials_empty")
-        log.info("Summarize: no transcript — %d materials only", len(sent))
-        paths = [p for _, p in sent]
-        if figures is None:
-            return summarize_materials(paths), [n for n, _ in sent]
-        figures.add_materials(
-            sent, {e["name"]: _display_name(e) for e in entries}, Path(tmp)
-        )
-        return summarize_materials(paths, figures), [n for n, _ in sent]
-
-
-def _summarize_source(course: str, lecture: str, kind: str) -> list[dict] | None:
-    """The single summarize readiness rule: [] for the transcript path, the attached material
-    listing for a lecture with no video.mp4/original audio/audio.mp3, or None when there is no
-    input yet."""
-
-    if db_client.file_exists(course, lecture, kind, "transcript.txt"):
-        return []
-    if (
-        db_client.file_exists(course, lecture, kind, "video.mp4")
-        or db_client.file_exists(course, lecture, kind, "audio.mp3")
-        or db_client.get_source_audio(course, lecture, kind) is not None
-    ):
-        return None
-    return attached_materials(db_client.list_materials(course, lecture, kind)) or None
-
-
-def _record_used_materials(course: str, lecture: str, kind: str, names: list[str]):
-    """Record the attached selection (skipped files included, so it matches what the UI has
-    attached). Best-effort: the summary is already written, so a failed record never fails the run."""
-
-    try:
-        db_client.put_summary_materials(course, lecture, kind, names)
-    except Exception as e:
-        log.warning(
-            "%s/%s (%s): could not record summary materials: %s",
-            course,
-            lecture,
-            kind,
-            e,
-        )
-
-
-def _set_figures_pending(course: str, lecture: str, kind: str, pending: bool) -> bool:
-    """Write (`pending`) or drop the `.figures_pending` marker, best-effort: the summary is already
-    stored, so a failing marker call is logged, never the step's failure. True iff a write landed."""
-
-    try:
-        if pending:
-            db_client.put_file_bytes(course, lecture, kind, FIGURES_PENDING_FILE, b"")
-        else:
-            db_client.delete_file(course, lecture, kind, FIGURES_PENDING_FILE)
-        return pending
-    except Exception as e:
-        log.warning(
-            "%s/%s (%s): could not %s %s: %s",
-            course,
-            lecture,
-            kind,
-            "write" if pending else "drop",
-            FIGURES_PENDING_FILE,
-            e,
-        )
-        return False
-
-
-def _exec_summarize(course: str, lecture: str, kind: str) -> dict:
-    """Summarize transcript.txt → summary.md via Gemini, passing every attached material;
-    a materials-only lecture summarizes from them alone. A daily Gemini 429 is flagged."""
-
-    try:
-        entries = _summarize_source(course, lecture, kind)
-        if entries is None:
-            return _missing_prerequisite(
-                "transcript.txt is required — run Transcribe first",
-                "transcript.txt",
-                "transcribe",
-            )
-        figures = _figure_sources(kind)
-        if entries:
-            _check_sizes(entries)
-            summary, used = _summarize_from_materials(
-                course, lecture, kind, entries, figures
-            )
-            recorded = [e["name"] for e in entries]
-            # A video or audio that landed mid-summarize supersedes the materials: write nothing and
-            # fail, so the run stops and the transcribe path is what runs next.
-            if (
-                db_client.file_exists(course, lecture, kind, "video.mp4")
-                or db_client.get_source_audio(course, lecture, kind) is not None
-            ):
-                log.info(
-                    "Summarize: source arrived mid-run — discarding materials summary"
-                )
-                return _missing_prerequisite(
-                    "the source arrived during summarize — run Transcribe first",
-                    "transcript.txt",
-                    "transcribe",
-                )
-        else:
-            selected = attached_materials(
-                db_client.list_materials(course, lecture, kind)
-            )
-            _check_sizes(selected)
-            with _db_workspace(
-                course, lecture, kind, download=["transcript.txt"]
-            ) as ws:
-                transcript = ws["transcript.txt"]
-                sent = _download_materials(
-                    course, lecture, kind, transcript.parent, selected
-                )
-                log.info(
-                    "Summarize: %s",
-                    f"{len(sent)} materials found — passing to Gemini"
-                    if sent
-                    else "no materials found — transcript only",
-                )
-                paths = [p for _, p in sent]
-                if figures is None:
-                    summary = summarize(transcript, paths)
-                else:
-                    figures.add_materials(
-                        sent,
-                        {e["name"]: _display_name(e) for e in selected},
-                        transcript.parent,
-                    )
-                    summary = summarize(transcript, paths, figures)
-                used = [n for n, _ in sent]
-                recorded = [e["name"] for e in selected]
-        # Gemini can return HTTP 200 with no text (e.g. finish_reason MALFORMED_RESPONSE).
-        _require_nonempty("summary.md", summary.encode("utf-8"))
-        # With the setting on, clear the old figures first: a failed clear then fails the step having
-        # written nothing, so the pdf step never renders old figN files under new links.
-        if figures is not None:
-            db_client.delete_figures(course, lecture, kind)
-        db_client.put_summary(course, lecture, kind, summary, fresh=True)
-        if kind in FIGURE_KINDS and figures is not None:
-            _store_figures(course, lecture, kind, figures.files)
-        _record_used_materials(course, lecture, kind, recorded)
-        result = {"status": "done", "usedMaterial": bool(used)}
-        if kind in FIGURE_KINDS:
-            failed = figures.boxes_failed if figures is not None else None
-            marked = _set_figures_pending(course, lecture, kind, failed is not None)
-            if failed is not None and marked:
-                result["figures_failed"] = {
-                    "message": str(failed),
-                    "code": failed.code,
-                    "params": failed.params,
-                }
-        return result
-    except GeminiRateLimitError as e:
-        return {**_failed(e), "daily_quota": e.info["is_daily"]}
-    except Exception as e:
-        return _failed(e)
-
-
-def _exec_figures(course: str, lecture: str, kind: str) -> dict:
-    """Crop the raw PDF figure links a failed box call left in summary.md and rewrite only those
-    lines. `changed` means the PDF is stale; a failed box call changes nothing and fails."""
-
-    try:
-        if not db_client.file_exists(course, lecture, kind, "summary.md"):
-            _drop_pending_marker(course, lecture, kind)
-            return {"status": "done", "changed": False}
-        summary = db_client.get_summary(course, lecture, kind)
-        links = raw_pdf_links(summary)
-        if not links:
-            _drop_pending_marker(course, lecture, kind)
-            return {"status": "done", "changed": False}
-        wanted = {link.material for link in links}
-        entries = [
-            e
-            for e in db_client.list_materials(course, lecture, kind)
-            if e["name"] in wanted and e["name"].lower().endswith(".pdf")
-        ]
-        sources = FigureSources()
-        with tempfile.TemporaryDirectory() as tmp:
-            for name, path in _download_materials(
-                course, lecture, kind, Path(tmp), entries
-            ):
-                sources.pdfs[name] = path
-            first = next_figure_number(
-                db_client.list_figures(course, lecture, kind), summary
-            )
-            pairs = crop_pdf_links(summary, sources, first)
-        # Figures first, so a link never points at a figure that is not stored yet.
-        for name, data in sources.files.items():
-            db_client.put_figure(course, lecture, kind, name, data)
-        if sources.files:
-            db_client.notify("tree")
-        # Re-read right before the write so a mid-call edit survives. A crop is no user edit: plain
-        # file writes (no `put_summary`) take no revert snapshot and keep .summary_materials.json.
-        current = db_client.get_summary(course, lecture, kind)
-        rewritten = apply_replacements(current, pairs)
-        if db_client.file_exists(course, lecture, kind, ORIGINAL_SUMMARY_FILE):
-            original = db_client.get_file_bytes(
-                course, lecture, kind, ORIGINAL_SUMMARY_FILE
-            ).decode("utf-8")
-            cropped = apply_replacements(original, pairs)
-            if cropped != original and cropped.strip():
-                db_client.put_file_bytes(
-                    course, lecture, kind, ORIGINAL_SUMMARY_FILE, cropped.encode()
-                )
-        if rewritten != current:
-            _require_nonempty("summary.md", rewritten.encode("utf-8"))
-            db_client.put_file_bytes(
-                course, lecture, kind, "summary.md", rewritten.encode("utf-8")
-            )
-        db_client.notify("tree")
-        # Kept while a raw line is left (an edited caption); best-effort, since a later run's
-        # no-links path clears it and this run must still refresh the PDF.
-        if not raw_pdf_links(rewritten):
-            try:
-                db_client.delete_file(course, lecture, kind, FIGURES_PENDING_FILE)
-            except Exception as e:
-                log.warning(
-                    "%s/%s (%s): could not drop the marker: %s",
-                    course,
-                    lecture,
-                    kind,
-                    e,
-                )
-            db_client.notify("tree")
-        return {"status": "done", "changed": True}
-    except Exception as e:
-        return _failed(e)
-
-
-def _drop_pending_marker(course: str, lecture: str, kind: str) -> None:
-    """Drop the marker when there is nothing left to crop; a failing delete fails the step."""
-
-    db_client.delete_file(course, lecture, kind, FIGURES_PENDING_FILE)
-    db_client.notify("tree")
-
-
-def _drop_marker(course: str, lecture: str, kind: str, name: str) -> None:
-    """Best-effort delete of a render marker: it runs after the render's real outcome is
-    already persisted, so a failing cleanup call must not restate that outcome."""
-
-    try:
-        db_client.delete_file(course, lecture, kind, name)
-    except Exception:
-        log.exception("failed to delete %s", name)
-
-
-def _download_figures(course: str, lecture: str, kind: str, dest: Path) -> None:
-    """Fetch the summary's figures into `dest/figures/`, beside the markdown that links them."""
-
-    names = db_client.list_figures(course, lecture, kind)
-    if not names:
-        return
-    (dest / "figures").mkdir()
-    for name in names:
-        (dest / "figures" / name).write_bytes(
-            db_client.get_figure(course, lecture, kind, name)
-        )
-
-
-def _exec_pdf(course: str, lecture: str, kind: str, *, fresh: bool = False) -> dict:
-    """Render summary.md → summary.pdf via pandoc/tectonic. A render that errored but still
-    produced a usable PDF is `done` with the warning persisted to .pdf_warning."""
-
-    try:
-        if not db_client.file_exists(course, lecture, kind, "summary.md"):
-            return _missing_prerequisite(
-                "summary.md is required — run Summarize first",
-                "summary.md",
-                "summarize",
-            )
-        if fresh:
-            # A PDF the database cannot delete (a viewer holds it) is one the upload cannot
-            # overwrite either, so fail with its code before the render rather than after.
-            db_client.delete_file(course, lecture, kind, "summary.pdf")
-        with _db_workspace(course, lecture, kind, upload=["summary.pdf"]) as ws:
-            # summary.md comes from get_summary (envelope-wrapped), not get_file_bytes.
-            md_path = ws["summary.pdf"].parent / "summary.md"
-            md = db_client.get_summary(course, lecture, kind)
-            _require_nonempty("summary.md", md.encode("utf-8"))
-            md_path.write_text(md, encoding="utf-8")
-            _download_figures(course, lecture, kind, md_path.parent)
-            _, warning = convert_to_pdf(str(md_path))
-        # After the workspace uploaded the PDF, so a warning never exists without it.
-        # A clean render clears any stale warning (delete_file is a no-op when missing).
-        if warning:
-            db_client.put_file_bytes(
-                course, lecture, kind, PDF_WARNING_FILE, warning.encode("utf-8")
-            )
-        else:
-            _drop_marker(course, lecture, kind, PDF_WARNING_FILE)
-        # The .tex a PREVIOUS hard failure left behind: any `l.<N>` now on offer indexes
-        # this build, so a stale file would send the reader to the wrong line.
-        _drop_marker(course, lecture, kind, PDF_BUILD_TEX_FILE)
-        db_client.notify("tree")
-        return {"status": "done"}
-    except PdfRenderError as e:
-        # Keep the generated .tex so the `l.<N>` in the message is lookup-able; it lives
-        # in the render's tempdir, so the exception is what carries it out.
-        stored_tex = False
-        if e.tex_source:
-            try:
-                db_client.put_file_bytes(
-                    course,
-                    lecture,
-                    kind,
-                    PDF_BUILD_TEX_FILE,
-                    e.tex_source.encode("utf-8"),
-                )
-                stored_tex = True
-            except Exception:
-                log.exception("failed to store %s", PDF_BUILD_TEX_FILE)
-        # Any old summary.pdf survives, but overwriting the .tex just invalidated its
-        # warning's `l.<N>`. Only that overwrite does — otherwise the old pair still agrees.
-        if stored_tex:
-            _drop_marker(course, lecture, kind, PDF_WARNING_FILE)
-        return _failed(e)
-    except Exception as e:
-        return _failed(e)
-
-
-def _exec_drive(course: str, lecture: str, kind: str) -> dict:
-    """Upload summary.pdf to Google Drive and write the share URL to drive_url.txt."""
-
-    try:
-        if not db_client.file_exists(course, lecture, kind, "summary.pdf"):
-            return _missing_prerequisite(
-                "summary.pdf is required — run PDF first", "summary.pdf", "pdf"
-            )
-        # Checked before the workspace download: an unconnected Drive fails every queued
-        # lecture, and each one would otherwise fetch its PDF first.
-        google_auth.get_credentials("drive")
-        # Recitations live under a Recitations/ subfolder of the course folder in Drive.
-        subfolder = RECITATIONS_DIR if kind == "recitation" else None
-        with _db_workspace(
-            course, lecture, kind, download=["summary.pdf"], upload=["drive_url.txt"]
-        ) as ws:
-            url = upload_to_drive(
-                str(ws["summary.pdf"]),
-                course,
-                f"{lecture}.pdf",
-                subfolder=subfolder,
-            )
-            ws["drive_url.txt"].write_bytes(url.encode("utf-8"))
-        return {"status": "done", "url": url}
-    except Exception as e:
-        return _failed(e)
-
-
-# ---- Assignment docs ----
-
-ASSIGNMENT_KIND = "assignment"
-_NOT_THERE = ("file_not_found", "lecture_not_found")
-
-
-def _assignment_inputs(
-    course: str, entry: dict, dest: Path
-) -> tuple[list[tuple[Path, str]], list[tuple[str, str, str]]]:
-    """What Gemini gets for one assignment: supported attached files as (path, mime) and each chosen
-    lecture's summary as (kind, name, text); gone or summary-less lectures are skipped, none left is `assignment_inputs_empty`."""
-
-    name = entry["name"]
-    chosen = [
-        f
-        for f in entry.get("files") or []
-        if f.get("attach", True) and gemini_mime(f["name"])
-    ]
-    _check_sizes(chosen)
-    files: list[tuple[Path, str]] = []
-    for f in chosen:
-        data = db_client.get_assignment_file_bytes(course, name, f["name"])
-        path = _prepare_material(
-            dest, f["name"], data, f"{course}/{name} (assignment)", _display_name(f)
-        )
-        if path is not None:
-            files.append((path, gemini_mime(path.name)))
-    summaries: list[tuple[str, str, str]] = []
-    for lec in entry.get("lectures") or []:
-        try:
-            text = db_client.get_summary(course, lec["name"], lec["kind"])
-        except db_client.DbClientError as e:
-            if e.code not in _NOT_THERE:
-                raise
-            text = ""
-        if not text.strip():
-            log.info(
-                "%s/%s (assignment): skipping %s %s, it has no summary",
-                course,
-                name,
-                lec["kind"],
-                lec["name"],
-            )
-            continue
-        summaries.append((lec["kind"], lec["name"], text))
-    if not files and not summaries:
-        raise CodedError(
-            "no attached file and no lecture summary to send", "assignment_inputs_empty"
-        )
-    return files, summaries
-
-
-def _exec_assignment_doc(course: str, assignment: str, *, doc: str, **_opts) -> dict:
-    """Generate `{doc}.md` from the assignment's inputs with Gemini, then render its PDF. `fresh`
-    (in `_opts`) is ignored: the markdown is always new AI output. A quota hit is a plain error, never a block."""
-
-    try:
-        entry = db_client.get_assignment(course, assignment)
-        with tempfile.TemporaryDirectory() as tmp:
-            files, summaries = _assignment_inputs(course, entry, Path(tmp))
-            text = generate_assignment_doc(doc, files, summaries)
-        # Gemini can return HTTP 200 with no text.
-        _require_nonempty(f"{doc}.md", text.encode("utf-8"))
-        db_client.put_assignment_doc(course, assignment, doc, text, fresh=True)
-    except Exception as e:
-        return _failed(e)
-    return _exec_assignment_pdf(course, assignment, doc=doc)
-
-
-def _drop_generated(course: str, assignment: str, name: str) -> None:
-    """`_drop_marker` for a `.generated/` file."""
-
-    try:
-        db_client.delete_generated(course, assignment, name)
-    except Exception:
-        log.exception("failed to delete %s", name)
-
-
-def _exec_assignment_pdf(
-    course: str, assignment: str, *, doc: str, fresh: bool = False
-) -> dict:
-    """Render `{doc}.md` → `{doc}.pdf` like `_exec_pdf`, keeping its warning and build-tex markers
-    in `.generated/`."""
-
-    pdf, warning_name, tex_name = (
-        f"{doc}.pdf",
-        f"{doc}.pdf_warning",
-        f"{doc}.pdf_build.tex",
-    )
-    try:
-        try:
-            md = db_client.get_assignment_doc(course, assignment, doc)
-        except db_client.DbClientError as e:
-            if e.code != "file_not_found":
-                raise
-            return _missing_prerequisite(
-                f"{doc}.md is required — generate it first", f"{doc}.md", doc
-            )
-        _require_nonempty(f"{doc}.md", md.encode("utf-8"))
-        if fresh:
-            db_client.delete_generated(course, assignment, pdf)
-        with tempfile.TemporaryDirectory() as tmp:
-            md_path = Path(tmp) / f"{doc}.md"
-            md_path.write_text(md, encoding="utf-8")
-            pdf_path, warning = convert_to_pdf(str(md_path))
-            data = Path(pdf_path).read_bytes()
-        _require_nonempty(pdf, data)
-        db_client.put_generated(course, assignment, pdf, data)
-        if warning:
-            db_client.put_generated(
-                course, assignment, warning_name, warning.encode("utf-8")
-            )
-        else:
-            _drop_generated(course, assignment, warning_name)
-        _drop_generated(course, assignment, tex_name)
-        db_client.notify("tree")
-        return {"status": "done"}
-    except PdfRenderError as e:
-        stored_tex = False
-        if e.tex_source:
-            try:
-                db_client.put_generated(
-                    course, assignment, tex_name, e.tex_source.encode("utf-8")
-                )
-                stored_tex = True
-            except Exception:
-                log.exception("failed to store %s", tex_name)
-        if stored_tex:
-            _drop_generated(course, assignment, warning_name)
-        return _failed(e)
-    except Exception as e:
-        return _failed(e)
-
-
-_ASSIGNMENT_EXECUTORS = {
-    "intuition": partial(_exec_assignment_doc, doc="intuition"),
-    "solution": partial(_exec_assignment_doc, doc="solution"),
-    "intuition_pdf": partial(_exec_assignment_pdf, doc="intuition"),
-    "solution_pdf": partial(_exec_assignment_pdf, doc="solution"),
-}
-
-
-_EXECUTORS = {
-    "audio": _exec_audio,
-    "prepare": _exec_prepare,
-    "transcribe": _exec_transcribe,
-    "summarize": _exec_summarize,
-    "pdf": _exec_pdf,
-    "drive": _exec_drive,
-    "figures": _exec_figures,
-}
-
-
-def execute_step(course: str, lecture: str, kind: str, step: str) -> dict:
-    """Public dispatch: called by backend_main.py route handlers."""
-
-    return _EXECUTORS[step](course, lecture, kind)
-
-
-# ---- Pipeline utilities ----
-
-
-def enabled_steps() -> list[str]:
-    """STEP_ORDER minus the steps their setting switches off. Read at call time, so
-    POST /config flips a step for the running process."""
-
-    if settings.drive_enabled():
-        return list(STEP_ORDER)
-    return [step for step in STEP_ORDER if step != "drive"]
-
-
-def final_output() -> str:
-    """The file that marks a lecture complete — drive_url.txt, or summary.pdf with Drive
-    off. Completion stays pure file existence, so there is no marker file to keep in sync."""
-
-    return STEP_OUTPUT[enabled_steps()[-1]]
-
-
-# The files-map key for the uploaded original audio; its entry's `name` is `source_audio.<ext>`.
-SOURCE_AUDIO = "source_audio"
-
-
-def _has(files: dict, name: str) -> bool:
-    entry = files.get(name)
-    return bool(entry and entry.get("exists"))
-
-
-def _present(files: dict, name: str) -> bool:
-    """On disk, or reported removed by the tree: either way the step that produces it is done."""
-
-    entry = files.get(name)
-    return bool(entry and (entry.get("exists") or entry.get("removed")))
-
-
-def _mark_removed(files: dict, removed: list[str]) -> dict:
-    """Flag the names the tree's `removed` reports (absent, later artifact on disk) on a files map."""
-
-    marked = dict(files)
-    for name in removed:
-        marked[name] = {**(marked.get(name) or {"exists": False}), "removed": True}
-    return marked
-
-
-def _has_source(files: dict) -> bool:
-    """A video or an original audio (on disk, or reported removed) to start from."""
-
-    return _present(files, "video.mp4") or _present(files, SOURCE_AUDIO)
-
-
-def _with_source_audio(files: dict, node: dict) -> dict:
-    """A tree node's files map plus its `sourceAudio` under SOURCE_AUDIO, which the tree keeps apart;
-    an audio-sourced lecture whose original is gone (`sourceIsAudio`) gets it flagged removed."""
-
-    source = node.get("sourceAudio")
-    if source:
-        return {**files, SOURCE_AUDIO: {"exists": True, "name": source["name"]}}
-    if node.get("sourceIsAudio"):
-        return {**files, SOURCE_AUDIO: {"exists": False, "removed": True}}
-    return files
-
-
-def is_materials_only(files: dict, materials: list) -> bool:
-    """A lecture with attached materials and no video.mp4, original audio or audio.mp3, none
-    removed — summarized from the materials alone."""
-
-    return (
-        not _has_source(files)
-        and not _present(files, "audio.mp3")
-        and bool(attached_materials(materials))
-    )
-
-
-def next_step(files: dict, materials_only: bool = False) -> Optional[str]:
-    """The first enabled step whose output file is missing, or None once the final output
-    exists; a materials-only lecture skips audio and transcribe. A removed output counts. The
-    audio slot is `prepare` for an original audio, `audio` for a video (which wins if both)."""
-
-    if _has(files, final_output()):
-        return None
-    for step in enabled_steps():
-        if materials_only and step in ("audio", "transcribe"):
-            continue
-        if not _present(files, STEP_OUTPUT[step]):
-            if (
-                step == "audio"
-                and not _has(files, "video.mp4")
-                and _has(files, SOURCE_AUDIO)
-            ):
-                return "prepare"
-            return step
-    return None
-
-
-def summarize_ready(course: str, lecture: str, kind: str) -> bool:
-    """True when summarize has an input — see _summarize_source."""
-
-    return _summarize_source(course, lecture, kind) is not None
-
-
-def _lecture_pending(files: dict) -> bool:
-    """A lecture is pending iff it has a video or original audio (or removed it) but not the
-    final output."""
-
-    return _has_source(files) and not _has(files, final_output())
-
-
-async def scan_pending() -> list[tuple[str, str, str]]:
-    """Walk the full tree for every pending lecture/recitation as (course, lecture, kind)."""
-
-    tree = await asyncio.to_thread(db_client.get_tree)
-    pending: list[tuple[str, str, str]] = []
-    for course in tree:
-        course_name = course["name"]
-        for kind, key in (("lecture", "lectures"), ("recitation", "recitations")):
-            for lec in course.get(key) or []:
-                files = _mark_removed(
-                    _with_source_audio(lec.get("files") or {}, lec),
-                    lec.get("removed") or [],
-                )
-                if _lecture_pending(files):
-                    pending.append((course_name, lec["name"], kind))
-    return pending
 
 
 def _busy(key: tuple[str, str, str]) -> bool:
@@ -1379,7 +390,9 @@ def clear_drive_not_connected() -> None:
     for key in cleared:
         del engine.errors[key]
     # Assignments never join the runner queue.
-    cleared = [k for k in cleared if not k.endswith(f"||{ASSIGNMENT_KIND}")]
+    cleared = [
+        k for k in cleared if not k.endswith(f"||{assignment_docs.ASSIGNMENT_KIND}")
+    ]
     if cleared and settings.drive_enabled():
         # A task, not awaited: the consent thread waits on this call and the file checks are I/O.
         engine.spawn(_queue_drive_uploads(cleared))
@@ -1392,7 +405,7 @@ async def _queue_drive_uploads(skeys: list[str]) -> None:
     for skey in skeys:
         course, lecture, kind = skey.split("||")
         try:
-            files = await _fetch_files(course, lecture, kind)
+            files = await step_rules.fetch_files(course, lecture, kind)
             if not files["summary.pdf"]["exists"]:
                 continue
             # Nothing awaits between this check and run_step taking the lock.
@@ -1426,57 +439,6 @@ def move_to_front(course: str, lecture: str, kind: str) -> str:
     return "moved"
 
 
-async def _fetch_files(course: str, lecture: str, kind: str) -> dict:
-    """Build a {filename: {exists}} mapping for one lecture via parallel HEAD calls."""
-
-    names = [
-        "video.mp4",
-        "audio.mp3",
-        "transcript.txt",
-        "summary.md",
-        "summary.pdf",
-        "drive_url.txt",
-    ]
-    results = await asyncio.gather(
-        *[
-            asyncio.to_thread(db_client.file_exists, course, lecture, kind, name)
-            for name in names
-        ]
-    )
-    files = {
-        name: {"exists": exists} for name, exists in zip(names, results, strict=True)
-    }
-    if not results[0]:
-        source = await asyncio.to_thread(
-            db_client.get_source_audio, course, lecture, kind
-        )
-        if source is not None:
-            files[SOURCE_AUDIO] = {
-                "exists": True,
-                "name": f"source_audio.{source['ext']}",
-            }
-    no_source = not results[0] and not _has(files, SOURCE_AUDIO)
-    if not results[1] and (no_source or results[2]):
-        # audio.mp3 gone and either no source on disk (the tree says whether an audio source was
-        # removed) or the transcript kept (the tree's `removed` names the gone files).
-        files = await asyncio.to_thread(_apply_tree_node, files, course, lecture, kind)
-    return files
-
-
-def _apply_tree_node(files: dict, course: str, lecture: str, kind: str) -> dict:
-    """A files map with the tree's `removed` names and audio-source flag for one lecture applied."""
-
-    key = "recitations" if kind == "recitation" else "lectures"
-    for node in db_client.get_tree():
-        if node.get("name") == course:
-            for lec in node.get(key) or []:
-                if lec.get("name") == lecture:
-                    if not _has(files, SOURCE_AUDIO):
-                        files = _with_source_audio(files, lec)
-                    return _mark_removed(files, lec.get("removed") or [])
-    return files
-
-
 # ---- Async step/pipeline runners ----
 
 
@@ -1503,17 +465,17 @@ async def _call_step(
     """Run one executor in a worker thread so the event loop stays free during blocking I/O."""
 
     opts = {"fresh": True} if fresh else {}
-    if kind == ASSIGNMENT_KIND:
+    if kind == assignment_docs.ASSIGNMENT_KIND:
         return await asyncio.to_thread(
             _with_notices,
-            _ASSIGNMENT_EXECUTORS[step],
+            assignment_docs.EXECUTORS[step],
             course,
             lecture,
             kind,
             **opts,
         )
     return await asyncio.to_thread(
-        _with_notices, _EXECUTORS[step], course, lecture, kind, kind, **opts
+        _with_notices, executors.EXECUTORS[step], course, lecture, kind, kind, **opts
     )
 
 
@@ -1580,7 +542,7 @@ async def _run_step_unlocked(
         msg = result.get("message") or result.get("status") or "unknown error"
         params = result.get("params") or {}
         # Belt and braces: an assignment run is manual, so no run-all waits on its quota.
-        if result.get("daily_quota") and kind != ASSIGNMENT_KIND:
+        if result.get("daily_quota") and kind != assignment_docs.ASSIGNMENT_KIND:
             _summarize_block = {"message": msg, "params": params}
         if result.get("groq_limit"):
             _transcribe_block = {"message": msg, "params": params}
@@ -1629,7 +591,7 @@ async def _drop_old_run(course: str, lecture: str, kind: str) -> bool:
     try:
         await asyncio.to_thread(_delete_derived, course, lecture, kind)
     except Exception as e:
-        failed = _failed(e)
+        failed = executors.error_result(e)
         engine.errors[skey] = error_record(
             "audio",
             failed["message"],
@@ -1696,20 +658,22 @@ async def _run_pipeline_unlocked(
     # it idle between steps; this finally clears it unless hand_over leaves it to the next one.
     try:
         while True:
-            files = await _fetch_files(course, lecture, kind)
+            files = await step_rules.fetch_files(course, lecture, kind)
             materials_only = False
-            if not _has_source(files) and not _present(files, "audio.mp3"):
+            if not step_rules.has_source(files) and not step_rules.present(
+                files, "audio.mp3"
+            ):
                 materials = await asyncio.to_thread(
                     db_client.list_materials, course, lecture, kind
                 )
-                materials_only = is_materials_only(files, materials)
+                materials_only = step_rules.is_materials_only(files, materials)
             # Nothing awaits from here to the step's start, so an arrival is seen here or by the step.
             if skey in _superseded:
                 figures_failed = None
                 if not await _drop_old_run(course, lecture, kind):
                     return False
                 continue
-            step = next_step(files, materials_only)
+            step = step_rules.next_step(files, materials_only)
             if step is None:
                 held = hand_over and skey in engine.live
                 if held:
@@ -1781,7 +745,7 @@ async def run_step(
             if step == "summarize" and result["status"] == "done":
                 _arm_figures_retry(course, lecture, kind, result.get("figures_failed"))
         # Skipped while superseded: stale output would justify removing the new source.
-        if kind != ASSIGNMENT_KIND and skey not in _superseded:
+        if kind != assignment_docs.ASSIGNMENT_KIND and skey not in _superseded:
             await asyncio.to_thread(auto_remove, course, lecture, kind)
         if step is not None and skey in _superseded:
             restart = await _drop_old_run(course, lecture, kind)
@@ -1848,12 +812,14 @@ def try_run_assignment_step(
     """Fire-and-forget one assignment step if its lock is free. Returns 'busy' or 'started'; it
     never joins the runner queue, and no run-all or AUTO_RUN pass starts one."""
 
-    key = _lkey(course, assignment, ASSIGNMENT_KIND)
+    key = _lkey(course, assignment, assignment_docs.ASSIGNMENT_KIND)
     if not _claim(key):
         return "busy"
     if not retry:
-        engine.drop_retry(_skey(course, assignment, ASSIGNMENT_KIND))
-    engine.spawn(run_step(course, assignment, ASSIGNMENT_KIND, step, fresh=fresh))
+        engine.drop_retry(_skey(course, assignment, assignment_docs.ASSIGNMENT_KIND))
+    engine.spawn(
+        run_step(course, assignment, assignment_docs.ASSIGNMENT_KIND, step, fresh=fresh)
+    )
     return "started"
 
 
@@ -1872,10 +838,10 @@ def try_run_pipeline(course: str, lecture: str, kind: str) -> str:
 # ---- Auto-remove ----
 
 # `audio` is the user's "the audio" whether the lecture came from a video or an original audio,
-# so it takes the original audio too (SOURCE_AUDIO resolves to its `source_audio.<ext>` name).
+# so it takes the original audio too (step_rules.SOURCE_AUDIO resolves to its `source_audio.<ext>` name).
 _REMOVE_TARGETS = {
     "video": ["video.mp4"],
-    "audio": ["video.mp4", SOURCE_AUDIO, "audio.mp3"],
+    "audio": ["video.mp4", step_rules.SOURCE_AUDIO, "audio.mp3"],
 }
 _REMOVE_CONDITION = {"pdf": "summary.pdf", "drive": "drive_url.txt"}
 
@@ -1900,9 +866,11 @@ def removal_targets(files: dict) -> list[str]:
     if rule is None:
         return []
     targets, condition = rule
-    if not _has(files, condition):
+    if not step_rules.has(files, condition):
         return []
-    return [files[name].get("name", name) for name in targets if _has(files, name)]
+    return [
+        files[name].get("name", name) for name in targets if step_rules.has(files, name)
+    ]
 
 
 def auto_remove(course: str, lecture: str, kind: str) -> str:
@@ -1917,12 +885,12 @@ def auto_remove(course: str, lecture: str, kind: str) -> str:
         files = {
             name: {"exists": db_client.file_exists(course, lecture, kind, name)}
             for name in [condition, *targets]
-            if name != SOURCE_AUDIO
+            if name != step_rules.SOURCE_AUDIO
         }
-        if SOURCE_AUDIO in targets:
+        if step_rules.SOURCE_AUDIO in targets:
             source = db_client.get_source_audio(course, lecture, kind)
             if source is not None:
-                files[SOURCE_AUDIO] = {
+                files[step_rules.SOURCE_AUDIO] = {
                     "exists": True,
                     "name": f"source_audio.{source['ext']}",
                 }
@@ -1956,7 +924,9 @@ async def apply_auto_remove() -> dict:
     for node in tree:
         for kind, key in (("lecture", "lectures"), ("recitation", "recitations")):
             for lec in node.get(key) or []:
-                if not removal_targets(_with_source_audio(lec.get("files") or {}, lec)):
+                if not removal_targets(
+                    step_rules.with_source_audio(lec.get("files") or {}, lec)
+                ):
                     continue
                 lkey = _lkey(node["name"], lec["name"], kind)
                 lock = engine.lock(lkey)
@@ -1988,13 +958,13 @@ async def _nothing_to_run(entry: QueueEntry) -> tuple[bool, dict]:
     """True when the lecture has no video.mp4, original audio or audio.mp3 (each on disk or
     removed) and no attached materials; also returns the files map read."""
 
-    files = await _fetch_files(entry.course, entry.lecture, entry.kind)
-    if _has_source(files) or _present(files, "audio.mp3"):
+    files = await step_rules.fetch_files(entry.course, entry.lecture, entry.kind)
+    if step_rules.has_source(files) or step_rules.present(files, "audio.mp3"):
         return False, files
     materials = await asyncio.to_thread(
         db_client.list_materials, entry.course, entry.lecture, entry.kind
     )
-    return not is_materials_only(files, materials), files
+    return not step_rules.is_materials_only(files, materials), files
 
 
 async def pipeline_refusal(course: str, lecture: str, kind: str) -> dict | None:
@@ -2004,7 +974,7 @@ async def pipeline_refusal(course: str, lecture: str, kind: str) -> dict | None:
     empty, _ = await _nothing_to_run(QueueEntry(course, lecture, kind, "full"))
     if not empty:
         return None
-    return _missing_prerequisite(
+    return executors.missing_prerequisite(
         "video.mp4 is required — run download first", "video.mp4", "download"
     )
 
@@ -2028,7 +998,7 @@ async def _run_entry(entry: QueueEntry) -> bool:
         )
         return False
     if entry.depth == "audio":
-        step = next_step(files)
+        step = step_rules.next_step(files)
         if step in ("audio", "prepare"):
             await run_step(entry.course, entry.lecture, entry.kind, step)
         skey = _skey(entry.course, entry.lecture, entry.kind)

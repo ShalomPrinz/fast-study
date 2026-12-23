@@ -11,7 +11,7 @@ from material_types import (
     gemini_mime,
     needs_extraction,
 )
-from pipeline import runner
+from pipeline import executors, material_files, runner, step_rules
 from services.errors import CodedError
 
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
@@ -54,9 +54,9 @@ def test_attached_materials_rules():
 
 def test_materials_only_ignores_unsupported_and_switched_off():
     files = {}
-    assert not runner.is_materials_only(files, [{"name": "material.zip"}])
-    assert not runner.is_materials_only(files, [{"name": "m.pdf", "attach": False}])
-    assert runner.is_materials_only(files, [{"name": "m.pdf"}])
+    assert not step_rules.is_materials_only(files, [{"name": "material.zip"}])
+    assert not step_rules.is_materials_only(files, [{"name": "m.pdf", "attach": False}])
+    assert step_rules.is_materials_only(files, [{"name": "m.pdf"}])
 
 
 # ---- extraction ----
@@ -148,11 +148,11 @@ def _exec(listing, blobs, *, summary="# s", transcript=True):
             "get_file_bytes",
             side_effect=lambda c, l, k, n: blobs.get(n, b"transcript"),
         ),
-        patch.object(runner, "summarize", side_effect=lambda t, m: summary) as s,
-        patch.object(runner, "summarize_materials", return_value="# s"),
+        patch.object(executors, "summarize", side_effect=lambda t, m: summary) as s,
+        patch.object(executors, "summarize_materials", return_value="# s"),
         patch.object(runner.db_client, "put_summary") as put,
     ):
-        result = runner._exec_summarize("C", "L", "lecture")
+        result = executors._exec_summarize("C", "L", "lecture")
     return result, s, put, uploads
 
 
@@ -216,7 +216,7 @@ def test_corrupt_office_file_skipped_and_all_empty_is_materials_empty():
 
 def test_check_sizes_reports_largest():
     with pytest.raises(CodedError) as ei:
-        runner._check_sizes(
+        material_files.check_sizes(
             [
                 {"name": "a.pdf", "size": 12 * 1024 * 1024},
                 {"name": "b.pdf", "size": 11 * 1024 * 1024},
@@ -226,20 +226,20 @@ def test_check_sizes_reports_largest():
 
 
 def test_office_file_over_cap_is_not_refused_by_source_size():
-    runner._check_sizes([{"name": "deck.pptx", "size": BIG}])
+    material_files.check_sizes([{"name": "deck.pptx", "size": BIG}])
 
 
 def test_large_pptx_with_small_text_is_sent_as_text(tmp_path):
-    with patch.object(runner, "extract_text", return_value="slide text"):
-        path = runner._prepare_material(tmp_path, "deck.pptx", b"x" * 5, "L")
+    with patch.object(material_files, "extract_text", return_value="slide text"):
+        path = material_files.prepare_material(tmp_path, "deck.pptx", b"x" * 5, "L")
     assert path == tmp_path / "deck.pptx.txt"
     assert path.read_text(encoding="utf-8") == "slide text"
 
 
 def test_oversized_extracted_text_is_material_too_large(tmp_path):
     huge = "a" * BIG
-    with patch.object(runner, "extract_text", return_value=huge):
+    with patch.object(material_files, "extract_text", return_value=huge):
         with pytest.raises(CodedError) as ei:
-            runner._prepare_material(tmp_path, "m.docx", b"x", "L", "Big.docx")
+            material_files.prepare_material(tmp_path, "m.docx", b"x", "L", "Big.docx")
     assert ei.value.code == "material_too_large"
     assert ei.value.params == {"files": "Big.docx", "limit_mb": 10, "size_mb": 10.0}

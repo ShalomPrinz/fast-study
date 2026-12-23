@@ -64,7 +64,7 @@ Also in the suite: an instrumented copy of `text_direction.lua` wraps every top-
 | any other `! …`, PDF exists and non-empty | accepted, returned with the classified warning                  |
 | no `! …` but non-zero exit                | accepted, warned with tectonic's own `error:` lines             |
 | a `Missing character` in the log          | accepted, warned with a fixed marker; characters go to the log |
-| no PDF, or a 0-byte PDF                   | `PdfRenderError`; `_require_nonempty` agrees                    |
+| no PDF, or a 0-byte PDF                   | `PdfRenderError`; `require_nonempty` agrees                    |
 | either tool times out                     | `PdfRenderError`, carrying the `.tex` if pandoc produced one    |
 
 A damaged region renders wrong or blank while the rest is fine — far more robust than guessing which source line to excise.

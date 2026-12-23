@@ -10,7 +10,7 @@ import pytest
 import sentry_policy
 import sentry_sdk
 from fastapi.testclient import TestClient
-from pipeline import runner
+from pipeline import executors, runner
 from sentry_sdk.transport import HttpTransport, Transport
 from services import google_auth
 
@@ -246,7 +246,7 @@ def test_drive_not_connected_is_not_reported(
     async def go():
         with (
             patch.object(runner.db_client, "file_exists", return_value=True),
-            patch.object(runner.google_auth, "get_credentials", get_credentials),
+            patch.object(executors.google_auth, "get_credentials", get_credentials),
             patch.object(runner.db_client, "notify"),
         ):
             await runner._run_step_unlocked("c", "l", "lecture", "drive")

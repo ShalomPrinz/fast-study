@@ -4,7 +4,7 @@ import asyncio
 from unittest.mock import patch
 
 import pytest
-from pipeline import runner
+from pipeline import runner, step_rules
 from services.db_client import DbClientError
 
 KEY = ("C1", "L1", "lecture")
@@ -34,7 +34,7 @@ class Lecture:
             await asyncio.sleep(0)
             if self.error:
                 return {"status": "error", "message": "boom", "code": "x"}
-        self.files[runner.STEP_OUTPUT[step]] = made_from
+        self.files[step_rules.STEP_OUTPUT[step]] = made_from
         return {"status": "done"}
 
     def delete(self, course, lecture, kind, name):

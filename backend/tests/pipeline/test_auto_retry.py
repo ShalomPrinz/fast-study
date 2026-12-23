@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pipeline import runner
+from pipeline import runner, step_rules
 
 C, L = "C1", "L1"
 SKEY = runner._skey(C, L, "lecture")
@@ -192,7 +192,7 @@ class TestFiring:
             return states[0]
 
         async def go():
-            with patch.object(runner, "_fetch_files", fake_fetch), _fail():
+            with patch.object(step_rules, "fetch_files", fake_fetch), _fail():
                 await runner.run_pipeline_for(C, L, "lecture")
             assert runner.engine.retries[SKEY]["origin"] == "pipeline"
             with patch.object(runner, "run_all", AsyncMock()):
@@ -240,7 +240,7 @@ class TestFiring:
                     "transcript.txt": {"exists": True},
                 }
 
-            with patch.object(runner, "_fetch_files", fake_fetch):
+            with patch.object(step_rules, "fetch_files", fake_fetch):
                 await runner.run_pipeline_for(C, L, "lecture", honor_block=True)
             assert runner.engine.errors[SKEY]["blocked"] is True
             assert runner.engine.retries == {}

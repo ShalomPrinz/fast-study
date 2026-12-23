@@ -7,6 +7,7 @@ import logging
 import tempfile
 from pathlib import Path
 
+from pipeline import material_files
 from pipeline.extract_text import extract_text
 from pipeline.material_types import file_ext, gemini_mime
 from pipeline.summarize import transcribe_assignment_file
@@ -169,15 +170,11 @@ def _error_record(course: str, assignment: str, file: str, e: Exception) -> dict
 def _transcribe(course: str, assignment: str, file: str, record: dict) -> None:
     """Blocking body: prepare the file as the assignment docs do, transcribe it, store the text."""
 
-    from pipeline import (
-        runner,
-    )  # the material helpers live there, which imports this module
-
     entry = db_client.get_assignment(course, assignment)
     found = next((f for f in entry.get("files") or [] if f["name"] == file), None)
     if found is None or not found.get("attach", True):
         return
-    runner._check_sizes([found])
+    material_files.check_sizes([found])
     data = db_client.get_assignment_file_bytes(course, assignment, file)
     text, failure = "", None
     try:
@@ -197,15 +194,13 @@ def _read_text(
 ) -> str:
     """Gemini's Markdown for one PDF's bytes; raises when the file or the answer is empty."""
 
-    from pipeline import runner
-
     with tempfile.TemporaryDirectory() as tmp:
-        path = runner._prepare_material(
+        path = material_files.prepare_material(
             Path(tmp),
             file,
             data,
             f"{course}/{assignment} (assignment)",
-            runner._display_name(found),
+            material_files.display_name(found),
         )
         if path is None:
             raise CodedError(

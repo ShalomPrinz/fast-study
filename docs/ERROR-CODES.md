@@ -52,7 +52,7 @@ frontend's — Hebrew puts the same values in a different order, and
 seen from the other end.
 
 That forbids the tempting shortcut of shipping the English clause as a param. `EMPTY_FILE_ISSUES`
-(`backend/pipeline/runner.py`) holds six explanatory hints, one per file; they stay in the English
+(`backend/pipeline/executors.py`) holds six explanatory hints, one per file; they stay in the English
 prose, where a service's wording always may, and reach no param. `empty_file` carries only `{file}`,
 off which the frontend keys its own clause.
 
@@ -135,11 +135,11 @@ failures it was given, so a refusal the user can act on is caught by the route i
 
 | origin                                  | code                        | params                          | reach |
 | --------------------------------------- | --------------------------- | ------------------------------- | ----- |
-| `pipeline/runner.py` step guards        | `missing_prerequisite`      | `file`, `step`                  | user  |
-| `pipeline/runner.py` `_require_nonempty`| `empty_file`                | `file`                          | user  |
-| `pipeline/runner.py` summarize materials | `materials_empty`          | —                               | user  |
-| `pipeline/runner.py` assignment step   | `assignment_inputs_empty`   | —                               | user  |
-| `pipeline/runner.py` `_check_sizes`, `_prepare_material`| `material_too_large`        | `files`, `limit_mb`, `size_mb`  | user  |
+| `pipeline/executors.py` step guards     | `missing_prerequisite`      | `file`, `step`                  | user  |
+| `pipeline/executors.py` `require_nonempty`| `empty_file`                | `file`                          | user  |
+| `pipeline/executors.py` summarize materials | `materials_empty`          | —                               | user  |
+| `pipeline/assignment_docs.py` step     | `assignment_inputs_empty`   | —                               | user  |
+| `pipeline/material_files.py`           | `material_too_large`        | `files`, `limit_mb`, `size_mb`  | user  |
 | `services/errors.py` `own_fields`       | `app_files_blocked`         | —                               | user  |
 | `pipeline/strip_audio.py`               | `audio_extraction_failed`   | `detail`                        | user  |
 | `pipeline/strip_audio.py` `prepare_audio`| `prepare_audio_failed`     | `detail`                        | user  |

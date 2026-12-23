@@ -23,9 +23,11 @@ def no_figures_marker(request, monkeypatch):
         return
     from unittest.mock import MagicMock
 
-    from pipeline import runner
+    from pipeline import executors
 
-    monkeypatch.setattr(runner, "_set_figures_pending", MagicMock(return_value=False))
+    monkeypatch.setattr(
+        executors, "_set_figures_pending", MagicMock(return_value=False)
+    )
 
 
 # Runner tests fake the bytes helpers; the streaming pair delegates to them so those fakes still

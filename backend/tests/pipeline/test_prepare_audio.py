@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import pytest
-from pipeline import runner
+from pipeline import executors, runner, step_rules
 from strip_audio import prepare_audio
 
 _SRC = {"exists": True, "name": "source_audio.m4a"}
@@ -49,25 +49,25 @@ def _drive_on(monkeypatch):
 
 
 def test_audio_only_lecture_starts_at_prepare():
-    assert runner.next_step(_with_source(_files())) == "prepare"
+    assert step_rules.next_step(_with_source(_files())) == "prepare"
 
 
 def test_video_wins_when_both_exist():
     files = _with_source(_files())
     files["video.mp4"] = {"exists": True}
-    assert runner.next_step(files) == "audio"
+    assert step_rules.next_step(files) == "audio"
 
 
 def test_prepare_output_present_moves_on():
     files = _with_source(_files())
     files["audio.mp3"] = {"exists": True}
-    assert runner.next_step(files) == "transcribe"
+    assert step_rules.next_step(files) == "transcribe"
 
 
 def test_audio_only_lecture_is_pending_and_not_materials_only():
     files = _with_source(_files())
-    assert runner._lecture_pending(files) is True
-    assert runner.is_materials_only(files, [{"name": "a.pdf"}]) is False
+    assert step_rules._lecture_pending(files) is True
+    assert step_rules.is_materials_only(files, [{"name": "a.pdf"}]) is False
 
 
 def test_scan_pending_picks_up_audio_only_lecture_and_recitation():
@@ -80,7 +80,7 @@ def test_scan_pending_picks_up_audio_only_lecture_and_recitation():
         }
     ]
     with patch.object(runner.db_client, "get_tree", return_value=tree):
-        result = asyncio.run(runner.scan_pending())
+        result = asyncio.run(step_rules.scan_pending())
     assert sorted(result) == [("C1", "L1", "lecture"), ("C1", "R1", "recitation")]
 
 
@@ -89,16 +89,16 @@ def test_fetch_files_reports_the_original_audio_only_without_a_video():
     with (
         patch.object(runner.db_client, "file_exists", return_value=False),
         patch.object(runner.db_client, "get_source_audio", probe),
-        patch.object(runner, "_apply_tree_node", lambda files, *_a: files),
+        patch.object(step_rules, "_apply_tree_node", lambda files, *_a: files),
     ):
-        files = asyncio.run(runner._fetch_files("C1", "L1", "lecture"))
+        files = asyncio.run(step_rules.fetch_files("C1", "L1", "lecture"))
     assert files["source_audio"] == _SRC
     probe.reset_mock()
     with (
         patch.object(runner.db_client, "file_exists", return_value=True),
         patch.object(runner.db_client, "get_source_audio", probe),
     ):
-        files = asyncio.run(runner._fetch_files("C1", "L1", "lecture"))
+        files = asyncio.run(step_rules.fetch_files("C1", "L1", "lecture"))
     assert "source_audio" not in files
     probe.assert_not_called()
 
@@ -106,7 +106,7 @@ def test_fetch_files_reports_the_original_audio_only_without_a_video():
 def test_nothing_to_run_is_false_for_an_audio_only_lecture():
     entry = runner.QueueEntry("C1", "L1", "lecture", "full")
     files = _with_source(_files())
-    with patch.object(runner, "_fetch_files", return_value=files):
+    with patch.object(step_rules, "fetch_files", return_value=files):
         empty, _ = asyncio.run(runner._nothing_to_run(entry))
     assert empty is False
 
@@ -172,7 +172,7 @@ class TestArrival:
 
         files = _with_source(_files())
         with (
-            patch.object(runner, "_fetch_files", return_value=files),
+            patch.object(step_rules, "fetch_files", return_value=files),
             patch.object(runner, "run_step", fake_run_step),
         ):
             asyncio.run(runner._run_entry(entry))
@@ -181,7 +181,7 @@ class TestArrival:
 
 class TestExecPrepare:
     def test_missing_original_is_a_missing_prerequisite(self):
-        r = runner._exec_prepare("C1", "L1", "lecture")
+        r = executors._exec_prepare("C1", "L1", "lecture")
         assert r["code"] == "missing_prerequisite"
         assert r["params"] == {"file": "source_audio", "step": "prepare"}
 
@@ -201,14 +201,14 @@ class TestExecPrepare:
                 "get_source_audio",
                 return_value={"path": src, "ext": "mp3"},
             ),
-            patch.object(runner, "prepare_audio", fake_prepare),
+            patch.object(executors, "prepare_audio", fake_prepare),
             patch.object(
                 runner.db_client,
                 "upload_file",
                 lambda c, lc, k, n, p: uploaded.update({n: p.read_bytes()}),
             ),
         ):
-            assert runner._exec_prepare("C1", "L1", "lecture") == {"status": "done"}
+            assert executors._exec_prepare("C1", "L1", "lecture") == {"status": "done"}
         assert seen["source"] == str(src)  # an mp3 original is re-encoded too
         assert uploaded == {"audio.mp3": b"mp3"}
 
@@ -220,7 +220,7 @@ class TestExecPrepare:
             "get_source_audio",
             return_value={"path": src, "ext": "wav"},
         ):
-            r = runner._exec_prepare("C1", "L1", "lecture")
+            r = executors._exec_prepare("C1", "L1", "lecture")
         assert r["code"] == "empty_file"
         assert r["params"] == {"file": "source_audio"}
 

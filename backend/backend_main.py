@@ -16,7 +16,7 @@ from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from logging_setup import setup_logging
-from pipeline import runner
+from pipeline import executors, runner, step_rules
 from pipeline.material_types import supported_extensions
 from pydantic import BaseModel
 from sentry_sdk.integrations.google_genai import GoogleGenAIIntegration
@@ -219,7 +219,7 @@ async def run_step(
         return await _run_figures(course, lecture, kind)
     if step not in _STEP_CONFIG:
         return _error(failure(f"Unknown step: {step}", "unknown_step", step=step), 404)
-    if (step if step != "prepare" else "audio") not in runner.enabled_steps():
+    if (step if step != "prepare" else "audio") not in step_rules.enabled_steps():
         return _error(
             failure(f"{step} is disabled in settings", "step_disabled", step=step), 409
         )
@@ -228,7 +228,9 @@ async def run_step(
     # Summarize also runs off materials alone when the lecture has no video.
     required_file, prev_step, prev_label = _STEP_CONFIG[step]
     if step == "summarize":
-        ready = await asyncio.to_thread(runner.summarize_ready, course, lecture, kind)
+        ready = await asyncio.to_thread(
+            executors.summarize_ready, course, lecture, kind
+        )
     elif step == "prepare":
         ready = await asyncio.to_thread(
             runner.db_client.get_source_audio, course, lecture, kind
@@ -505,7 +507,7 @@ async def run_all_endpoint():
     the full pipeline — AUTO_RUN caps automatic work, never a run the user asked for."""
 
     try:
-        pending = await runner.scan_pending()
+        pending = await step_rules.scan_pending()
     except db_client.DbClientError as e:
         if not _is_user_actionable(e):
             raise
