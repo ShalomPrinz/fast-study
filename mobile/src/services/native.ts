@@ -1,13 +1,14 @@
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 
 // The app's own Android plugin (android/…/CompanionPlugin.java): QR scan, Keystore-backed storage,
-// HTTPS pinned to the desktop's certificate, what is shared into the app, and installing the desktop's
-// APK and opening a summary PDF in another app. Rejections carry a `code`.
+// HTTPS pinned to the desktop's certificate, what is shared into the app, uploads run by a foreground
+// service (UploadService.java), and installing the desktop's APK and opening a summary PDF in another
+// app. Rejections carry a `code`.
 
-// `scanQr`'s and `pickFiles`' rejection when the user backs out, and `upload`'s once cancelled.
+// `scanQr`'s and `pickFiles`' rejection when the user backs out.
 export const SCAN_CANCELLED = 'cancelled'
 
-// A file the user shared or picked; the page holds only its id, which `upload` sends by.
+// A file the user shared or picked; the page holds only its id, which an upload step sends by.
 export interface PhoneFile {
   id: string
   name: string | null
@@ -16,9 +17,49 @@ export interface PhoneFile {
   type: string | null
 }
 
-export interface UploadProgress {
+// One pinned request of an upload job: a file's bytes as the body, `body` as text, or none.
+export interface JobStep {
+  url: string
+  method: 'PUT' | 'POST'
+  headers: Record<string, string>
+  fileId?: string
+  body?: string
+  // A failure is ignored; `always` runs after an earlier failure or a cancel too.
+  optional?: boolean
+  always?: boolean
+}
+
+// The notification's words, in the app's language; Android shows them while the app is closed.
+export interface JobNotice {
+  channel: string
+  uploading: string
+  done: string
+  failed: string
+  cancel: string
+}
+
+export interface UploadJobStart {
   id: string
+  steps: JobStep[]
+  // Bytes, for the notification's bar; null draws it without one.
+  total: number | null
+  // The page's own, handed back as is.
+  meta: string
+  notice: JobNotice
+}
+
+// A job as the service holds it. A failed one carries the failing step's answer, or the transport's
+// `code` (`offline`, `pin_mismatch`) when none came.
+export interface UploadJob {
+  id: string
+  meta: string
+  status: 'uploading' | 'done' | 'failed' | 'cancelled'
   sent: number
+  total: number | null
+  // Every file byte is sent: a cancel is ignored from here on.
+  committed?: boolean
+  answer?: { status: number; body: string }
+  code?: string
 }
 
 export interface NativeResponse {
@@ -86,18 +127,16 @@ export interface CompanionPlugin {
   addListener(event: 'shared', listener: () => void): Promise<PluginListenerHandle>
   // Android's file picker, several files allowed.
   pickFiles(): Promise<{ files: PhoneFile[] }>
-  // Streams the file as the request's chunked body; resolves like `request`.
-  upload(
-    options: Omit<NativeRequest, 'body' | 'binary'> & { id: string; fileId: string },
-  ): Promise<NativeResponse>
-  cancelUpload(options: { id: string }): Promise<void>
+  // Starts the job in the foreground service once it holds its files (asking for notifications first on
+  // Android 13+); its steps run in order, a file streamed as a chunked body. `uploadJob` events follow.
+  startUploadJob(options: UploadJobStart & { pin: string }): Promise<void>
+  cancelUploadJob(options: { id: string }): Promise<void>
+  // Every job this run of the process started, oldest first, ended ones included.
+  uploadJobs(): Promise<{ jobs: UploadJob[] }>
   // Writes the PDF (base64) to the cache and opens Android's chooser on it; rejects `no_app` when no
   // installed app opens a PDF.
   openPdf(options: { data: string; name: string }): Promise<void>
-  addListener(
-    event: 'uploadProgress',
-    listener: (data: UploadProgress) => void,
-  ): Promise<PluginListenerHandle>
+  addListener(event: 'uploadJob', listener: (job: UploadJob) => void): Promise<PluginListenerHandle>
   addListener(
     event: 'streamData',
     listener: (data: StreamData) => void,

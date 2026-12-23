@@ -133,7 +133,7 @@ function UploadRow({ entry, onCancel }: { entry: UploadEntry; onCancel(): void }
       {entry.status === 'failed' && (
         <span className="screen__hint">{t(uploadFailure(entry.code))}</span>
       )}
-      {entry.status === 'uploading' && (
+      {entry.status === 'uploading' && entry.cancellable && (
         <button type="button" className="button button--quiet" onClick={onCancel}>
           <Trans>Cancel upload</Trans>
         </button>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { PHONE_UPLOAD_CODES } from '@/services/gateway'
 import { GENERIC_UPLOAD_FAILURE, UPLOAD_FAILURES, uploadFailure, uploadShare } from './statusRows'
 
 describe('uploadShare', () => {
@@ -19,5 +20,11 @@ describe('uploadFailure', () => {
     expect(uploadFailure('something_new')).toBe(GENERIC_UPLOAD_FAILURE)
     expect(uploadFailure(null)).toBe(GENERIC_UPLOAD_FAILURE)
     expect(uploadFailure('constructor')).toBe(GENERIC_UPLOAD_FAILURE)
+  })
+
+  it("has a sentence for each of the phone's own upload codes", () => {
+    for (const code of PHONE_UPLOAD_CODES) {
+      expect(uploadFailure(code)).not.toBe(GENERIC_UPLOAD_FAILURE)
+    }
   })
 })

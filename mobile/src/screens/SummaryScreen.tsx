@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Trans } from '@lingui/react/macro'
-import type { Gateway } from '@/services/gateway'
+import type { Connection } from '@/services/connection'
 import type { LibraryLecture } from '@/services/library'
 import { openPdfElsewhere, type OpenOutcome } from '@/services/openPdf'
 import { summaryPdf } from '@/services/pdfCache'
@@ -12,12 +12,13 @@ import { summaryFailure, summaryUnreadable, type Summary } from './summaryLoad'
 const PdfView = lazy(() => import('./PdfView'))
 
 interface Props {
-  gateway: Gateway
+  // Read at each load, so the desktop coming or going leaves an open summary as it is.
+  connection: Connection
   lecture: LibraryLecture
   onBack(): void
 }
 
-export default function SummaryScreen({ gateway, lecture, onBack }: Props) {
+export default function SummaryScreen({ connection, lecture, onBack }: Props) {
   const [summary, setSummary] = useState<Summary>('loading')
   const [opening, setOpening] = useState<OpenOutcome | 'busy' | null>(null)
 
@@ -31,12 +32,12 @@ export default function SummaryScreen({ gateway, lecture, onBack }: Props) {
     if (!pdf) return setSummary('missing')
     setSummary('loading')
     try {
-      const blob = await summaryPdf(gateway, { ...lecture, pdf })
+      const blob = await summaryPdf(connection.gateway(), { ...lecture, pdf })
       setSummary({ blob })
     } catch (err) {
       setSummary(summaryFailure(err))
     }
-  }, [gateway, lecture])
+  }, [connection, lecture])
 
   useEffect(() => {
     void load()

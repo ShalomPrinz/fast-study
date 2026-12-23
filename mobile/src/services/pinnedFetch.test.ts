@@ -6,7 +6,7 @@ import {
   PIN_MISMATCH,
   type GatewayEvent,
 } from './gateway'
-import type { StreamData, StreamEnd } from './native'
+import type { StreamData, StreamEnd, UploadJobStart } from './native'
 import { createPinnedFetch, createPinnedUpload } from './pinnedFetch'
 
 type Listener = (data: StreamData & StreamEnd) => void
@@ -17,8 +17,7 @@ const plugin = vi.hoisted(() => ({
   openStream: vi.fn(),
   closeStream: vi.fn(async (_options: { id: string }) => {}),
   closeAllStreams: vi.fn(async () => {}),
-  upload: vi.fn(),
-  cancelUpload: vi.fn(async (_options: { id: string }) => {}),
+  startUploadJob: vi.fn(),
 }))
 
 vi.mock('./native', () => ({
@@ -28,8 +27,7 @@ vi.mock('./native', () => ({
     openStream: plugin.openStream,
     closeStream: plugin.closeStream,
     closeAllStreams: plugin.closeAllStreams,
-    upload: plugin.upload,
-    cancelUpload: plugin.cancelUpload,
+    startUploadJob: plugin.startUploadJob,
     addListener: async (event: string, listener: (data: never) => void) => {
       const entry = { event, listener, removed: false }
       plugin.listeners.push(entry)
@@ -52,8 +50,7 @@ beforeEach(() => {
   plugin.request.mockReset()
   plugin.openStream.mockReset()
   plugin.closeStream.mockClear()
-  plugin.upload.mockReset()
-  plugin.cancelUpload.mockClear()
+  plugin.startUploadJob.mockReset()
 })
 
 describe('createPinnedFetch', () => {
@@ -204,53 +201,22 @@ describe('createPinnedFetch', () => {
 })
 
 describe('createPinnedUpload', () => {
-  const FILE = { id: 'f1', size: 42 }
+  const JOB: UploadJobStart = {
+    id: 'j',
+    steps: [{ url: 'https://pc/x', method: 'PUT', headers: { A: 'b' }, fileId: 'f1' }],
+    total: 42,
+    meta: '{}',
+    notice: { channel: 'c', uploading: 'u', done: 'd', failed: 'f', cancel: 'x' },
+  }
 
-  it("sends the file by id with its size and reports only its own upload's progress", async () => {
-    plugin.upload.mockImplementation(async ({ id }: { id: string }) => {
-      for (const entry of plugin.listeners)
-        if (entry.event === 'uploadProgress') {
-          ;(entry.listener as (d: unknown) => void)({ id: 'other', sent: 1 })
-          ;(entry.listener as (d: unknown) => void)({ id, sent: 42 })
-        }
-      return { status: 200, headers: { 'content-type': 'application/json' }, body: '{"name":"m"}' }
-    })
-    const seen: number[] = []
-    const res = await createPinnedUpload(PIN)({
-      url: 'https://pc/x',
-      method: 'POST',
-      headers: { A: 'b' },
-      file: FILE,
-      onProgress: (n) => seen.push(n),
-    })
-    expect(await res.json()).toEqual({ name: 'm' })
-    expect(seen).toEqual([42])
-    expect(plugin.upload.mock.calls[0][0]).toMatchObject({
-      fileId: 'f1',
-      pin: PIN,
-      method: 'POST',
-      headers: { A: 'b' },
-    })
-    expect(plugin.listeners.every((l) => l.removed)).toBe(true)
+  it('starts the job in the native service with the pin', async () => {
+    plugin.startUploadJob.mockResolvedValue(undefined)
+    await createPinnedUpload(PIN)(JOB)
+    expect(plugin.startUploadJob).toHaveBeenCalledWith({ ...JOB, pin: PIN })
   })
 
-  it('cancels natively on abort and rejects with the reason', async () => {
-    let cancel = () => {}
-    plugin.upload.mockImplementation(
-      () => new Promise((_, reject) => (cancel = () => reject({ code: 'cancelled' }))),
-    )
-    plugin.cancelUpload.mockImplementation(async () => cancel())
-    const controller = new AbortController()
-    const sending = createPinnedUpload(PIN)({
-      url: 'https://pc/x',
-      method: 'PUT',
-      headers: {},
-      file: { id: 'f1', size: null },
-      signal: controller.signal,
-    })
-    await vi.waitFor(() => expect(plugin.upload).toHaveBeenCalled())
-    controller.abort('stop')
-    await expect(sending).rejects.toBe('stop')
-    expect(plugin.cancelUpload).toHaveBeenCalledWith({ id: plugin.upload.mock.calls[0][0].id })
+  it("rejects with the plugin's code when the job cannot start", async () => {
+    plugin.startUploadJob.mockRejectedValue({ message: 'Unknown file', code: 'file_unknown' })
+    await expect(createPinnedUpload(PIN)(JOB)).rejects.toMatchObject({ code: 'file_unknown' })
   })
 })

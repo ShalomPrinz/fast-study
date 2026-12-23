@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Trans } from '@lingui/react/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 import {
   createConnection,
   HEARTBEAT_TIMING,
   RESUBSCRIBE_DELAYS_MS,
   useConnectionState,
   type Connection,
+  type ConnectionState,
   type WireStatus,
 } from '@/services/connection'
 import type { LibraryLecture } from '@/services/library'
@@ -17,15 +18,17 @@ import {
   createPinnedUpload,
 } from '@/services/pinnedFetch'
 import { onShared, pickFiles, type Share } from '@/services/share'
-import { createUploads, useUploads, type Uploads } from '@/services/upload'
+import { createUploads, useUploads, type UploadTarget, type Uploads } from '@/services/upload'
 import LecturesScreen from '@/screens/LecturesScreen'
 import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
+import SavedLectures from '@/screens/SavedLectures'
 import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
 import SummaryScreen from '@/screens/SummaryScreen'
 import TopBar from '@/screens/TopBar'
+import { createBackEntry, type BackEntry } from '@/screens/backEntry'
 import brandIcon from '@/assets/brand-icon.svg'
 import UpdateNotice from '@/screens/UpdateNotice'
 import './App.css'
@@ -50,6 +53,18 @@ export default function App() {
   const [uploads] = useState(createUploads)
   // Downloads this phone started, listed on Status whatever became of them; for this run of the app.
   const [mine, setMine] = useState<ReadonlySet<string>>(() => new Set())
+
+  const summary = useOpenSummary(READABLE.includes(state.kind))
+  // A share's form covers an open summary while online, and gives it back once done.
+  const covering = state.kind === 'online' && shared !== null && summary.open !== null
+  const reading = covering ? null : summary.open
+  // Back closes that form first, leaving the summary open.
+  const formEntry = useBackEntry('shareForm', () => setShared(null))
+  useEffect(() => formEntry.current?.set(covering), [formEntry, covering])
+
+  // Offline until something else than another try shows, so the saved list stays put through a retry.
+  const offline = useRef(false)
+  if (state.kind !== 'connecting') offline.current = state.kind === 'offline'
 
   useEffect(() => onShared(setShared), [])
 
@@ -77,16 +92,19 @@ export default function App() {
       {state.kind === 'repair' && (
         <PairScreen notice={state.reason} onPaired={(p) => void connection.paired(p)} />
       )}
-      {state.kind === 'connecting' && (
+      {state.kind === 'connecting' && !reading && (
         <p className="app__lead">
           <Trans>Connecting to your computer…</Trans>
         </p>
       )}
-      {state.kind === 'offline' && (
+      {state.kind === 'offline' && !reading && (
         <OfflineScreen
           onRetry={() => void connection.connect()}
           onPairAgain={() => connection.pairAgain()}
         />
+      )}
+      {offline.current && !reading && (
+        <SavedLectures connection={connection} onOpen={summary.show} />
       )}
       {state.kind === 'local_network_denied' && (
         <LocalNetworkScreen onRetry={() => void connection.connect()} />
@@ -99,6 +117,8 @@ export default function App() {
           shared={shared}
           mine={mine}
           uploads={uploads}
+          reading={reading !== null}
+          onOpen={summary.show}
           onShare={setShared}
           onShareDone={(id, jobId) => {
             // A newer share that arrived meanwhile keeps its form.
@@ -107,35 +127,58 @@ export default function App() {
           }}
         />
       )}
+      {reading && (
+        <SummaryScreen connection={connection} lecture={reading} onBack={summary.close} />
+      )}
     </main>
   )
 }
 
 type Tab = 'status' | 'lectures'
 
-// The open summary is a history entry, so Android's back button closes it.
-function useOpenSummary() {
+// Where an open summary stays: the desktop going offline or coming back does not close it.
+const READABLE: ConnectionState['kind'][] = ['online', 'connecting', 'offline']
+
+// The open summary is a history entry, so Android's back button closes it; so does `readable` ending.
+function useOpenSummary(readable: boolean) {
   const [open, setOpen] = useState<LibraryLecture | null>(null)
   const isOpen = useRef(false)
   isOpen.current = open !== null
+  const entry = useBackEntry('summary', () => setOpen(null))
   useEffect(() => {
-    const onPop = () => setOpen(null)
-    window.addEventListener('popstate', onPop)
-    return () => {
-      window.removeEventListener('popstate', onPop)
-      // Leaving the online screens with a summary open drops its entry, so back is not spent on it.
-      if (isOpen.current) window.history.back()
-    }
-  }, [])
+    // Its entry goes too, so back is not spent on it.
+    if (readable || !isOpen.current) return
+    entry.current?.set(false)
+    setOpen(null)
+  }, [entry, readable])
   return {
-    open,
+    open: readable ? open : null,
     show(lecture: LibraryLecture) {
       if (isOpen.current) return
-      window.history.pushState({ summary: true }, '')
+      entry.current?.set(true)
       setOpen(lecture)
     },
-    close: () => window.history.back(),
+    close() {
+      entry.current?.set(false)
+      setOpen(null)
+    },
   }
+}
+
+// A back-closable layer (backEntry.ts) for this component's life; `onBack` may change between renders.
+function useBackEntry(key: string, onBack: () => void) {
+  const back = useRef(onBack)
+  back.current = onBack
+  const entry = useRef<BackEntry | null>(null)
+  useEffect(() => {
+    const created = createBackEntry(window, key, () => back.current())
+    entry.current = created
+    return () => {
+      created.dispose()
+      entry.current = null
+    }
+  }, [key])
+  return entry
 }
 
 // The desktop's download jobs while online, re-read on every change it pushes.
@@ -157,6 +200,8 @@ function Online({
   shared,
   mine,
   uploads,
+  reading,
+  onOpen,
   onShare,
   onShareDone,
 }: {
@@ -166,16 +211,27 @@ function Online({
   shared: Share | null
   mine: ReadonlySet<string>
   uploads: Uploads
+  // A summary is open, shown below the top bar in place of the tabs.
+  reading: boolean
+  onOpen(lecture: LibraryLecture): void
   // Files picked in the app, for the same form as a share.
   onShare(share: Share): void
   // The share's id and its started download's job id, or null when none started.
   onShareDone(id: string, jobId: string | null): void
 }) {
   const [tab, setTab] = useState<Tab>('status')
-  const summary = useOpenSummary()
   const gateway = connection.gateway()
   const downloads = visibleJobs(useDownloads(gateway), mine)
   const sending = useUploads(uploads)
+  const { t } = useLingui()
+  // The notification's words; Android shows them while the app is closed, so they are set here.
+  const noticeOf = ({ lecture }: UploadTarget) => ({
+    channel: t`Uploads`,
+    uploading: t`Uploading ${lecture}`,
+    done: t`Uploaded ${lecture}`,
+    failed: t`${lecture} failed to upload`,
+    cancel: t`Cancel`,
+  })
 
   return (
     <>
@@ -192,15 +248,13 @@ function Online({
           onUpload={(target, plan) => {
             // Offline in between: the form stays, and Upload works again once the desktop is back.
             if (!gateway) return
-            uploads.start(gateway, target, plan)
+            uploads.start(gateway, target, plan, noticeOf(target))
             onShareDone(shared.id, null)
             setTab('status')
           }}
           onClose={() => onShareDone(shared.id, null)}
         />
-      ) : summary.open && gateway ? (
-        <SummaryScreen gateway={gateway} lecture={summary.open} onBack={summary.close} />
-      ) : (
+      ) : reading ? null : (
         <>
           <nav className="tabs">
             <button
@@ -234,7 +288,7 @@ function Online({
               }
             />
           ) : (
-            <LecturesScreen connection={connection} onOpen={summary.show} />
+            <LecturesScreen connection={connection} onOpen={onOpen} />
           )}
         </>
       )}

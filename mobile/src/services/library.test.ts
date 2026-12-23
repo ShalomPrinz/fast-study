@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Course, Lecture } from '@/types'
-import { lecturePath, libraryOf, pdfPath, type LibraryLecture } from './library'
+import { groupByCourse, lecturePath, libraryOf, pdfPath, type LibraryLecture } from './library'
 
 function lecture(name: string, files: Partial<Record<string, object>> = {}): Lecture {
   return {
@@ -93,5 +93,22 @@ describe('lecturePath', () => {
     expect(pdfPath({ ...base, kind: 'recitation' })).toMatch(
       /\/files\/summary\.pdf\?kind=recitation$/,
     )
+  })
+})
+
+describe('groupByCourse', () => {
+  it('groups lectures under their course, in the tree’s order', () => {
+    const one = (course: string, name: string, kind: LibraryLecture['kind'] = 'lecture') =>
+      ({ course, name, kind }) as LibraryLecture
+    const [a, b, ...rest] = groupByCourse([
+      one('Course 10', 'Lecture 1'),
+      one('Course 2', 'Lecture 9'),
+      one('Course 2', 'Recitation 1', 'recitation'),
+      one('Course 2', 'Lecture 10'),
+    ])
+    expect(rest).toEqual([])
+    expect([a.name, b.name]).toEqual(['Course 2', 'Course 10'])
+    expect(a.lectures.map((l) => l.name)).toEqual(['Lecture 10', 'Lecture 9'])
+    expect(a.recitations.map((l) => l.name)).toEqual(['Recitation 1'])
   })
 })

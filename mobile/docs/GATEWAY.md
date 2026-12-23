@@ -35,7 +35,7 @@ quietly, never as `gateway_offline`.
 ## Transport
 
 The app passes `createGateway` the `fetch` from `src/services/pinnedFetch.ts`, which runs every request
-natively through the `Companion` plugin (`android/…/CompanionPlugin.java`), never the WebView's `fetch`:
+natively through the `Companion` plugin ([NATIVE.md](NATIVE.md)), never the WebView's `fetch`:
 
 - The gateway's cert is self-signed with no SAN, so the plugin trusts a server only when the SHA-256 of
   its leaf cert equals the paired fingerprint, and skips the hostname check; anything else is rejected,
@@ -45,12 +45,11 @@ natively through the `Companion` plugin (`android/…/CompanionPlugin.java`), ne
   emits `streamData` (UTF-8 text) and one `streamEnd` per stream id; the `Response` body is fed from them
   and the stream is closed natively when the signal aborts or the reader cancels. A non-2xx stream
   resolves with its whole body instead.
-- Stream ids are `crypto.randomUUID()`. The plugin registers a stream before its io thread connects, so a
-  close that lands first still stops it, and a closed stream emits nothing more. Native streams outlive
-  a WebView reload, so each page calls `closeAllStreams` once before its first stream.
+- Stream ids are `crypto.randomUUID()`; a closed stream emits nothing more. Native streams outlive a
+  WebView reload, so each page calls `closeAllStreams` once before its first stream.
 - A request with `Accept: image/*` or `application/pdf` asks the plugin for a 2xx body as base64 (`binary: true`), decoded
   back to bytes; any other body is UTF-8 text.
-- Timeouts: connect 5 s, read 15 s; a stream has no read timeout.
+- Timeouts are the plugin's ([NATIVE.md](NATIVE.md#pinned-https)).
 
 ## Events
 
@@ -71,8 +70,8 @@ first that answers is kept; an address that fails in transit or serves another c
 other error stops there, and none answering is `gateway_offline`.
 
 The pairing `{port, addresses, fingerprint, token, deviceId}` is one JSON value under the key
-`pairing` in the plugin's secure storage: AES-256-GCM under an Android Keystore key, so a value whose
-key is gone (a restored backup) reads as unpaired.
+`pairing` in the plugin's secure storage ([NATIVE.md](NATIVE.md)); a value whose Keystore key is gone
+(a restored backup) reads as unpaired.
 
 ### Local-network permission
 
@@ -122,6 +121,11 @@ tree's `size` and `mtime` for the file, 100 at most, the least recently opened d
 opening a lecture compares its copy with the latest tree, so a PDF is fetched once per version and a
 newer one replaces it. The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
 
+A key names its course, lecture, kind and version, so while offline `src/screens/SavedLectures.tsx`
+lists the saved lectures from the keys alone, and opens them from their copies with no Drive link and no
+write to the cache. The list stays through a retry, and an open summary through the desktop going offline
+or coming back. Unpairing keeps the copies.
+
 ## Updates
 
 `GET /gateway/hello` is `{version, language}`; `connection.hello()` holds the one that opened the
@@ -129,9 +133,8 @@ session. On each connect `src/services/update.ts` compares the app's `versionNam
 with `version`; when the desktop's is newer (Android refuses a lower versionCode) and the app is not the dev `0.0.0`, `installApp()` fetches
 `GET /gateway/app.apk` (token required; 200 `application/vnd.android.package-archive`, or 404
 `gateway_app_unavailable` when the desktop bundles no APK, which stays silent). The plugin's
-`installApk` downloads it over the same pin and headers as `request` into `cache/updates/` (a short body
-fails; earlier files are cleared, and again at each launch) and opens Android's installer through the
-FileProvider. Without the "install unknown apps" grant it opens that setting instead and reports
+`installApk` downloads it over the same pin and headers as `request` (a short body fails) and opens
+Android's installer ([NATIVE.md](NATIVE.md)). Without the "install unknown apps" grant it reports
 `permission_needed`, and the next connect or return to the foreground tries again. Each desktop version
 is tried once per launch; a banner shows while downloading, on failure and while the grant is missing.
 `createGateway`'s `install` option is the transport (`createPinnedInstaller`); without one,
@@ -149,7 +152,8 @@ form serves both: it picks a course from `/database/tree` (the last used one, ke
 preselected), a kind (Lecture or Recitation; a lectures-only course offers no choice, and a name matching an existing recitation's, with no lecture's, is sent as that recitation, `kind=recitation`, replacing its source) and suggests the next
 name in the course's own numbering for that kind, editable. A link posts
 `/downloader/download-url` `{url, course, lecture, kind}`; a name matching an existing item (exact first, else ignoring case) is sent in that item's spelling. Files are listed for review first (video,
-material, or not sent and why) and nothing is sent until Upload. A pending share waits through
+material, or not sent and why) and nothing is sent until Upload. A form over an open summary is a history entry of its own (`src/screens/backEntry.ts`), so
+Android's back closes the form first and leaves the summary open. A pending share waits through
 pairing and offline. The desktop's auto-run setting alone decides whether the pipeline then runs.
 
 ## Uploads
@@ -161,11 +165,16 @@ first, so a locked target refuses before any byte; then `POST …/materials?file
 `PUT …/video` (or `PUT …/audio?ext=`, with that type's mime; materials first, so a run the source's
 arrival starts finds them), `POST /backend/…/video-arrived` (for either source; its failure ignored, as the
 desktop's own upload does) and `POST /database/notify` `{topics: ['tree']}` when materials went,
-since a material upload broadcasts nothing. Bodies never pass through the page: `gateway.upload`
-hands the file id to the pinned native transport (`createPinnedUpload`), which streams it from the
-content provider as a chunked body (a provider's size can be stale) and emits `uploadProgress {id, sent}` every
-256 KiB; aborting the signal cancels it natively. Uploads live in the app's memory for its run,
-listed on Status with progress and Cancel.
+since a material upload broadcasts nothing (it runs after a failure or a cancel too). The check runs
+in the page; `stepsOf` lists the rest, and `gateway.startUpload` hands them, URLs and auth set, to the
+native transport (`createPinnedUpload`), which starts them as one job in `UploadService`, so the upload
+goes on once the app is closed; how the service runs it is in [NATIVE.md](NATIVE.md#upload-service).
+Bodies never pass through the page, and a file body is chunked (a provider's size can be stale). A
+Cancel once every byte is sent is ignored, since the computer may already hold the files, so the
+row and the notification stop offering it. Each job's
+notification (progress and Cancel, then Uploaded or failed) is in the page's words. A reopened app
+lists the service's jobs (`uploadJobs`, then `uploadJob` events) on Status with progress and Cancel. A failed job carries its failing
+answer or transport code, read like a request's (`jobFailure`); the phone's own codes (`PHONE_UPLOAD_CODES`: a file it cannot read, Android refusing the service or ending its daily time, which fails the job rather than cancelling it) are kept, not read as offline.
 
 ## Downloads
 
