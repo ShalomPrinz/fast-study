@@ -80,6 +80,8 @@ function lecture(name: string, summary: boolean, pdf: boolean) {
         size: pdf ? SUMMARY_PDF.byteLength : null,
         mtime: pdf ? PDF_MTIME : null,
       },
+      // Never opened: it only gives the summary page its Drive button.
+      'drive_url.txt': { exists: pdf, url: pdf ? 'https://drive.google.com/file/d/smoke' : null },
     },
     materials: [],
   }
@@ -205,18 +207,18 @@ export async function startSmokeGateway(): Promise<SmokeGateway> {
       'GET /database/tree': authed(() => json(TREE())),
       'GET /downloader/jobs': authed(() => json({ jobs: JOBS() })),
       'GET /downloader/events': authed(stream),
-      // Every lecture's summary.pdf answers with the same small PDF.
+      // Every lecture's summary answers with the same small PDF and text.
       ...Object.fromEntries(
         TREE().flatMap((course) =>
-          [...course.lectures, ...course.recitations].map((l) => [
-            `GET /database/courses/${encodeURIComponent(course.name)}/lectures/${encodeURIComponent(l.name)}/files/summary.pdf`,
-            authed(
-              () =>
-                new Response(SUMMARY_PDF, {
-                  headers: { 'Content-Type': 'application/pdf' },
-                }),
-            ),
-          ]),
+          [...course.lectures, ...course.recitations].flatMap((l) => {
+            const base = `GET /database/courses/${encodeURIComponent(course.name)}/lectures/${encodeURIComponent(l.name)}`
+            const pdf = () =>
+              new Response(SUMMARY_PDF, { headers: { 'Content-Type': 'application/pdf' } })
+            return [
+              [`${base}/files/summary.pdf`, authed(pdf)],
+              [`${base}/summary`, authed(() => json({ content: '# Summary', hasOriginal: false }))],
+            ]
+          }),
         ),
       ),
     },
