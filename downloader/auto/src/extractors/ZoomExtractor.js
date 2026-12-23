@@ -141,14 +141,21 @@ export class ZoomExtractor extends VideoExtractor {
     const onCaptchaSolved = () => {
       captchaSolved = true;
     };
-    // open() runs under the lock, so a browser the user closed while an earlier call held it is relaunched.
+    // The cache is read under the lock, so a share an earlier call just captured needs no browser; open()
+    // too, so a browser the user closed while that call held it is relaunched.
     const targets = await session.withLock(async () => {
+      const cached = request.forceCapture ? null : cachedClips(request);
+      if (cached) return cached.map((clip) => clipTarget(clip, true));
       let page = null;
       try {
         // Inside the try: a window closed during the launch itself maps the same way.
         await session.open();
         page = session.page;
-        return await this.resolveOn(page, recording, { ...request, passcode, onCaptchaSolved });
+        return await this.#captureTargets(page, recording, {
+          ...request,
+          passcode,
+          onCaptchaSolved,
+        });
       } catch (e) {
         if (browserClosed(e, page)) throw windowClosed(e);
         throw e;
@@ -157,19 +164,10 @@ export class ZoomExtractor extends VideoExtractor {
     return { media: 'video', targets, ...(captchaSolved && { captchaSolved: true }) };
   }
 
-  /**
-   * The share's targets, replayed from the cache or captured on `page`. `only`: just the one named
-   * target, whose `name` may be a split pair's `<base>.1`/`<base>.2`.
-   * @param {import('playwright-core').Page} page
-   * @param {import('./VideoExtractor.js').Recording} recording
-   * @param {import('./VideoExtractor.js').ResolveRequest & { passcode?: string|null,
-   *           onCaptchaSolved?: () => void }} request
-   * @returns {Promise<object[]>}
-   */
-  async resolveOn(page, recording, request) {
-    const { name, only, forceCapture } = request;
-    const cached = forceCapture ? null : cachedClips(request);
-    if (cached) return cached.map((clip) => clipTarget(clip, true));
+  // The share's targets captured on `page`. `only`: just the one named target, whose `name` may be a
+  // split pair's `<base>.1`/`<base>.2`.
+  async #captureTargets(page, recording, request) {
+    const { name, only } = request;
     if (!only) {
       const clips = await this.#captureClips(page, recording, request);
       return clips.map((clip) => clipTarget(clip, false));
@@ -196,7 +194,7 @@ export class ZoomExtractor extends VideoExtractor {
 
   /**
    * DOWNLOAD PHASE: open the share, clear the passcode gate, sniff the `.mp4`(s).
-   * Returns 1-or-2 captures (a share can hold two recordings); resolveOn splits the name.
+   * Returns 1-or-2 captures (a share can hold two recordings); #captureClips splits the name.
    * @param {import('playwright-core').Page} page
    * @param {import('./VideoExtractor.js').Recording} rec
    * @param {{ passcode?: string|null, onCaptchaSolved?: () => void }} [opts]  passcode resolved per
