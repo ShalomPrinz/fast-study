@@ -57,6 +57,14 @@ class TestPostConfig:
         client.post("/config", json={"drive_enabled": True})
         assert backend_main.step_rules.enabled_steps()[-1] == "drive"
 
+    def test_only_a_drive_flip_notifies_the_tree_it_changed(self, monkeypatch):
+        monkeypatch.setenv("DRIVE_ENABLED", "false")
+        with patch.object(backend_main.db_client, "notify") as notify:
+            client.post("/config", json={"drive_enabled": False, "groq_api_key": "k"})
+            notify.assert_not_called()
+            client.post("/config", json={"drive_enabled": True})
+            notify.assert_called_once_with("tree")
+
     def test_the_auto_remove_rule_applies_with_no_restart(self):
         body = client.post(
             "/config", json={"auto_remove": "audio", "auto_remove_after": "pdf"}

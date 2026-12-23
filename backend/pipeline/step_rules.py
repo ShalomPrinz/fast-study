@@ -19,6 +19,17 @@ STEP_OUTPUT = {
     "pdf": "summary.pdf",
     "drive": "drive_url.txt",
 }
+# The file each step reads; `summarize` also runs off a materials-only lecture's materials.
+STEP_INPUT = {
+    "audio": "video.mp4",
+    "prepare": "source_audio",
+    "transcribe": "audio.mp3",
+    "summarize": "transcript.txt",
+    "pdf": "summary.md",
+    "drive": "summary.pdf",
+}
+# The steps a materials-only lecture goes without.
+MATERIALS_ONLY_SKIPS = ("audio", "transcribe")
 
 
 def enabled_steps() -> list[str]:
@@ -80,6 +91,14 @@ def with_source_audio(files: dict, node: dict) -> dict:
     return files
 
 
+def tree_files(node: dict) -> dict:
+    """The files map every rule here reads, off one lecture's tree node: its files, its original audio
+    and the names the tree reports removed."""
+
+    files = with_source_audio(node.get("files") or {}, node)
+    return _mark_removed(files, node.get("removed") or [])
+
+
 def is_materials_only(files: dict, materials: list) -> bool:
     """A lecture with attached materials and no video.mp4, original audio or audio.mp3, none
     removed — summarized from the materials alone."""
@@ -99,7 +118,7 @@ def next_step(files: dict, materials_only: bool = False) -> Optional[str]:
     if has(files, final_output()):
         return None
     for step in enabled_steps():
-        if materials_only and step in ("audio", "transcribe"):
+        if materials_only and step in MATERIALS_ONLY_SKIPS:
             continue
         if not present(files, STEP_OUTPUT[step]):
             if (
@@ -112,7 +131,7 @@ def next_step(files: dict, materials_only: bool = False) -> Optional[str]:
     return None
 
 
-def _lecture_pending(files: dict) -> bool:
+def lecture_pending(files: dict) -> bool:
     """A lecture is pending iff it has a video or original audio (or removed it) but not the
     final output."""
 
@@ -128,11 +147,7 @@ async def scan_pending() -> list[tuple[str, str, str]]:
         course_name = course["name"]
         for kind, key in (("lecture", "lectures"), ("recitation", "recitations")):
             for lec in course.get(key) or []:
-                files = _mark_removed(
-                    with_source_audio(lec.get("files") or {}, lec),
-                    lec.get("removed") or [],
-                )
-                if _lecture_pending(files):
+                if lecture_pending(tree_files(lec)):
                     pending.append((course_name, lec["name"], kind))
     return pending
 

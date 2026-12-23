@@ -210,6 +210,32 @@ class TestOverviewGenerate:
         }
 
 
+class TestTree:
+    def test_carries_each_lectures_progress(self):
+        lecture = {"name": "L1", "files": {}, "materials": []}
+        tree = [{"name": "C", "lectures": [lecture], "recitations": []}]
+        with (
+            patch.object(backend_main.db_client, "get_tree", return_value=tree),
+            patch.object(
+                backend_main.progress, "lecture_progress", return_value={"stages": []}
+            ),
+        ):
+            [course] = client.get("/tree").json()
+        assert course["lectures"] == [{**lecture, "progress": {"stages": []}}]
+
+    def test_an_unconfigured_data_root_is_a_409_naming_the_refusal(self):
+        with patch.object(
+            backend_main.db_client,
+            "get_tree",
+            side_effect=DbClientError(
+                "No data folder is configured", "data_root_not_configured"
+            ),
+        ):
+            response = client.get("/tree")
+        assert response.status_code == 409
+        assert response.json()["code"] == "data_root_not_configured"
+
+
 class TestRunAll:
     def test_an_unconfigured_data_root_is_a_409_naming_the_refusal(self):
         with patch.object(

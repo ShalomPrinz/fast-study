@@ -65,8 +65,8 @@ class TestDriveDisabled:
 
     def test_lecture_with_pdf_is_not_pending(self):
         files = _files(video=True, audio=True, transcript=True, summary=True, pdf=True)
-        assert step_rules._lecture_pending(files) is False
-        assert step_rules._lecture_pending(_files(video=True, summary=True)) is True
+        assert step_rules.lecture_pending(files) is False
+        assert step_rules.lecture_pending(_files(video=True, summary=True)) is True
 
 
 def test_enabled_steps_includes_drive_when_on():
@@ -2559,10 +2559,8 @@ class TestRemovedCountsAsPresent:
         assert step_rules.is_materials_only(files, [{"name": "m.pdf"}]) is False
 
     def test_still_pending_until_its_final_output_exists(self):
-        assert step_rules._lecture_pending(self._stripped(pdf=True)) is True
-        assert (
-            step_rules._lecture_pending(self._stripped(pdf=True, drive=True)) is False
-        )
+        assert step_rules.lecture_pending(self._stripped(pdf=True)) is True
+        assert step_rules.lecture_pending(self._stripped(pdf=True, drive=True)) is False
 
     def test_scan_pending_reads_the_trees_removed(self):
         tree = [
