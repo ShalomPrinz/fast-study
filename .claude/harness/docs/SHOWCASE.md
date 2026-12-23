@@ -5,4 +5,4 @@ A separate dataset (`dataset.mjs` + `text/`) of realistic Hebrew courses and lec
 - `connect(usage)` reads `--harness`/`HARNESS_DIR`, exits with `usage` if no live stack, returns `{harness, DB, BACKEND, PROVIDERS, SITE, APP}` (also the live binding `env`), and binds `lib/` ports so `appUrl()` and the lib helpers work in that process.
 - `seedShowcase()` reseeds, waits for backend idle, wipes, seeds `COURSES`, notifies.
 - `launchBrowser({viewport, deviceScaleFactor, locale, storage})` returns `{browser, context}`, offline, version tag hidden.
-- Helpers: `call`, `waitFor`, `hasFile`, `lectureVideo`, `runStep`, `writeLecture`, `wipe`, `calibrate`, `openEditor`, `q`, `lecturePath`; it re-exports the dataset (`COURSES`, `HERO`, `EDITOR`, `JOURNEY`, `OVERVIEW`, `SEARCH`).
+- Helpers: `call`, `waitFor`, `hasFile`, `lectureVideo`, `runStep`, `writeLecture`, `wipe`, `calibrate`, `openEditor`, `q`, `lecturePath`; it re-exports the dataset (`COURSES`, `HERO`, `EDITOR`, `JOURNEY`, `OVERVIEW`).
