@@ -1,4 +1,9 @@
 import { VideoExtractor } from './VideoExtractor.js';
+import { replayOr } from '../core/replayCache.js';
+import { toTarget } from '../core/targets.js';
+import { UnsupportedError } from '../lib/errors.js';
+import { proxyCap } from '../moodle/files.js';
+import { assertPluginfileReadable, pluginfileUrl } from '../moodle/wsClient.js';
 import { audioExt, materialTypeRefusal, withAudioExt } from '../lib/fileMedia.js';
 
 /**
@@ -67,5 +72,36 @@ export class MoodleFileExtractor extends VideoExtractor {
         ...(ext ? { audio: true } : {}),
       },
     ];
+  }
+
+  /**
+   * Preflight the file with the WS token, then hand server/ a path on auto that streams it
+   * (`GET /moodle/file/:id`), never the tokened URL. See docs/GATE.md.
+   * @param {import('./VideoExtractor.js').Recording} recording
+   * @param {import('./VideoExtractor.js').ResolveRequest} request
+   * @returns {Promise<import('./VideoExtractor.js').Resolved|null>}
+   */
+  async resolve(recording, request) {
+    const refusal = this.refusalOf(recording);
+    if (refusal)
+      throw new UnsupportedError(
+        refusal.code,
+        refusal.params,
+        `${refusal.params.file}: type not supported`,
+      );
+    const { name, signal, withMoodle } = request;
+    const { fileurl, filename } = recording;
+    const media = this.mediaOf(recording);
+    return withMoodle(fileurl, async ({ token }) => {
+      // Several files share one lecture/assignment name, so the fileurl tells them apart in the cache.
+      const key = { ...request, name: `${name}\u001f${fileurl}` };
+      const { cap, fromCache } = await replayOr(key, media, async () => {
+        const size = await assertPluginfileReadable(pluginfileUrl(fileurl, token.wstoken), signal);
+        return proxyCap({ fileurl, size });
+      });
+      const target = toTarget({ name, cap, tool: 'fetch', fromCache });
+      // The original name rides to server/, which hands it to the database for the disk extension.
+      return { media, targets: [filename ? { ...target, filename } : target] };
+    });
   }
 }

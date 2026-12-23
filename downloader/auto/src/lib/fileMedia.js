@@ -17,6 +17,12 @@ const AUDIO_EXT_BY_MIME = new Map(Object.entries(SOURCE_AUDIO_MIME).map(([e, m])
 
 const extOfName = (filename) => NAMED_FILE.exec(String(filename ?? ''))?.[2]?.toLowerCase();
 
+/** A filename's extension without its dot, as spelled, or null when it has none (a web page). */
+export function extOf(filename) {
+  const dot = filename ? filename.lastIndexOf('.') : -1;
+  return dot > 0 ? filename.slice(dot + 1) : null;
+}
+
 /**
  * The audio extension a file lands under, or null when it is no source audio: a listed filename
  * extension, else a listed `audio/*` type for a name with none. An unlisted audio type (amr) is null.

@@ -2,8 +2,10 @@ import { VideoExtractor } from './VideoExtractor.js';
 import { isRecording } from '../discovery/moodleCourse.js';
 import { UnsupportedError, fetchUpstream } from '../lib/errors.js';
 import { cacheProbe, getProbe } from '../core/probeCache.js';
+import { replayOr } from '../core/replayCache.js';
+import { audioTarget, toTarget } from '../core/targets.js';
 import { PROBE_TIMEOUT_MS } from '../lib/probeUrl.js';
-import { NAMED_FILE, classifyFilename, filenameFromDisposition } from '../lib/fileMedia.js';
+import { NAMED_FILE, classifyFilename, extOf, filenameFromDisposition } from '../lib/fileMedia.js';
 
 // Hosts that serve Google Drive file links. Anything else isn't Drive.
 const DRIVE_HOSTS = new Set(['drive.google.com', 'docs.google.com']);
@@ -191,5 +193,36 @@ export class GoogleDriveExtractor extends VideoExtractor {
         likelyRecording: isRecording(activity.sectionName, activity.title),
       },
     ];
+  }
+
+  /**
+   * Routed by the probed filename: video → yt-dlp, audio → curl, else 422. `forceCapture` also
+   * re-probes. See docs/BROWSING.md.
+   * @param {import('./VideoExtractor.js').Recording} recording
+   * @param {import('./VideoExtractor.js').ResolveRequest} request
+   * @returns {Promise<import('./VideoExtractor.js').Resolved>}
+   */
+  async resolve(recording, request) {
+    const { pageUrl } = recording;
+    const { name, forceCapture } = request;
+    const { filename, media, downloadUrl } = await probeDriveFile(pageUrl, { force: forceCapture });
+    if (!media) {
+      const ext = filename.slice(filename.lastIndexOf('.'));
+      throw new UnsupportedError(
+        'link_not_a_video',
+        { source: 'drive', url: pageUrl, ext: extOf(filename) },
+        `Google Drive file is a ${ext}, not a video: ${pageUrl}. Open it in a browser and download manually.`,
+      );
+    }
+    // yt-dlp resolves the /file/d/ page itself, so a video cap keeps the page URL; audio is a plain
+    // file for curl, `confirm=t` skipping the large-file virus-scan page.
+    const { cap, fromCache } = await replayOr(request, media, () => ({
+      url: media === 'audio' ? `${downloadUrl}&confirm=t` : pageUrl,
+    }));
+    const target =
+      media === 'audio'
+        ? audioTarget({ name, cap, fromCache, filename })
+        : toTarget({ name, cap, tool: 'ytdlp', fromCache });
+    return { media, targets: [target] };
   }
 }

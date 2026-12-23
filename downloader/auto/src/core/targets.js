@@ -1,19 +1,6 @@
-// The shape `/resolve` hands to server/: which of server/'s three downloaders fetches a
-// resolved cap, and the wire object describing one download target.
-
-/**
- * Pick server/'s downloader key for a strategy. A browser-captured .mp4 is only fetchable by
- * replaying its captured headers (curl); yt-dlp owns the pages whose real stream it resolves
- * itself (YouTube, a Drive or direct video); everything else is a plain tokened URL.
- * @param {string} strategy  the Recording strategy
- * @returns {'curl'|'fetch'|'ytdlp'}
- */
-export function toolFor(strategy) {
-  if (strategy === 'moodle-file') return 'fetch';
-  if (strategy === 'youtube-playlist') return 'ytdlp';
-  if (strategy === 'google-drive' || strategy === 'direct-url') return 'ytdlp'; // probed rows are video-only
-  return 'curl'; // videostream (a plain .mp4 URL), zoom (a browser capture)
-}
+// The wire object `/resolve` hands to server/ for one download. `tool` names the server/ downloader
+// that can fetch it: `curl` replays captured headers (none for a plain file), `ytdlp` resolves a
+// page's real stream itself (YouTube, a Drive or direct video), `fetch` takes a plain URL.
 
 /**
  * One resolved cap as a `/resolve` target. `headers` rides only with curl (nothing else replays
@@ -32,4 +19,12 @@ export function toTarget({ name, cap, tool, fromCache }) {
     // A proxied cap is an id in auto's memory, which a restart forgets: always worth a re-resolve.
     fromCache: Boolean(fromCache || cap.proxied),
   };
+}
+
+/**
+ * An audio file as a target: a plain curl fetch whose `filename` (with its extension) rides to server/,
+ * which hands it to the database as the lecture's source audio — an assignment file's shape.
+ */
+export function audioTarget({ name, cap, fromCache, filename }) {
+  return { ...toTarget({ name, cap, tool: 'curl', fromCache }), filename };
 }

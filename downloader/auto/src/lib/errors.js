@@ -23,6 +23,24 @@ export class UnsupportedError extends CodedError {
   }
 }
 
+/** No source takes this row: a strategy this build does not know, or an unexpanded playlist. */
+export function strategyUnsupported(recording) {
+  const strategy = typeof recording.strategy === 'string' ? recording.strategy : null;
+  return new UnsupportedError(
+    'recording_strategy_unsupported',
+    { strategy },
+    `no resolver for recording strategy ${strategy ?? '(none)'}`,
+  );
+}
+
+/** Thrown when a row lacks what its source downloads from — a caller's malformed ref (400). */
+export class BadRefError extends CodedError {
+  constructor() {
+    super('invalid_request', { field: 'ref' }, 'ref is not downloadable');
+    this.name = 'BadRefError';
+  }
+}
+
 /**
  * Thrown when a passcode gate can't be cleared: `reason:'missing'` or `reason:'incorrect'`.
  * The gate knows neither course nor lecture, so the route fills those in on the 409.

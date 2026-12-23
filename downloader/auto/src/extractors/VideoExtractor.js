@@ -20,6 +20,20 @@
  *             strategy: 'videostream'|'youtube-playlist'|'zoom'|'google-drive'|'moodle-file'|'direct-url'|'biu-video',
  *             section: string, likelyRecording?: boolean, videoId?: string, objectKey?: string }} Recording
  *
+ * One `/resolve` of a row: the target it lands as, and what the route lends its source. `ref` is the
+ * row's own ref, the replay cache's owner check; `only` = act on this one named target; `forceCapture`
+ * = bypass the replay and probe caches; `signal` aborts when the caller hangs up.
+ * `withMoodle(url, run)` calls `run({ site, token })` with the login of the configured site, which `url`
+ * must live under; when the login or the call fails it answers the request itself and returns null.
+ * @typedef {{ course: string, name: string, kind: 'lecture'|'recitation', ref: string|null,
+ *             only?: boolean, forceCapture?: boolean, signal?: AbortSignal,
+ *             withMoodle: <T>(url: string, run: (moodle: { site: string, token: { wstoken: string,
+ *               userid: number } }) => Promise<T>) => Promise<T|null> }} ResolveRequest
+ *
+ * What a row resolved to: the file that lands and the targets (core/targets.js) server/ downloads.
+ * @typedef {{ media: 'video'|'audio'|'material'|'assignment', targets: object[],
+ *             captchaSolved?: true }} Resolved
+ *
  * A browser capture resolved for download — url = the sniffed .mp4, headers = its request's
  * headers in server/'s curl shape.
  * @typedef {{ title: string, url: string, headers?: Array<{name: string, value: string}>,
@@ -99,6 +113,17 @@ export class VideoExtractor {
   }
 
   /**
+   * Turn one echoed-back row into download targets, or throw the typed refusal the route answers with.
+   * null = `withMoodle` already answered. See docs/BROWSING.md § Resolving a row.
+   * @param {Recording} _recording
+   * @param {ResolveRequest} _request
+   * @returns {Promise<Resolved|null>}
+   */
+  async resolve(_recording, _request) {
+    throw new Error('not implemented');
+  }
+
+  /**
    * DOWNLOAD PHASE template method (do NOT override; subclasses implement `_captureVideo`):
    * resolve one Recording to a downloadable video, then ALWAYS stop leftover playback.
    * @param {import('playwright-core').Page} page
@@ -115,8 +140,7 @@ export class VideoExtractor {
   }
 
   /**
-   * Resolve one Recording to a downloadable video (per strategy). Not used by
-   * youtube-playlist, which expands via listEntries + /list/expand instead.
+   * Capture one Recording's video on a live page; only a source that needs a browser has one.
    * @param {import('playwright-core').Page} _page
    * @param {Recording} _rec
    * @returns {Promise<VideoCapture|VideoCapture[]>}

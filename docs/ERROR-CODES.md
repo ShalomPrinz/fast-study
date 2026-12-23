@@ -464,30 +464,30 @@ The gateway answers paired phones, never the desktop SPA, so these codes have no
 | `browser/browserChannel.js`     | `browser_missing`             | `detail`                 | user  |
 | `core/registry.js`              | `course_url_unsupported_site` | `url`, `site`            | user  |
 | `core/registry.js`              | `moodle_site_not_configured`  | —                        | user  |
-| `moodle/probe.js`, `auth/moodleToken.js`, `core/core.js` | `moodle_site_unsupported` | `site`, `reason`, `function` | user |
+| `moodle/probe.js`, `auth/moodleToken.js`, `extractors/VideostreamExtractor.js` | `moodle_site_unsupported` | `site`, `reason`, `function` | user |
 | `moodle/wsClient.js`            | `course_url_no_id`            | `url`                    | user  |
 | `http/server.js` `/list`, `/resolve` | `material_type_unsupported` | `file`, `ext`       | user  |
 | `http/server.js` `/list`, `/resolve` | `material_extension_missing` | `file`, `ext`      | user  |
 | `http/server.js` `/courses/check` | `course_url_not_course_page` | `url`                  | user  |
 | `http/server.js` `/list`, `/courses/check` | `course_not_accessible` | `url`, `detail`       | user  |
-| `core/core.js`                  | `link_not_a_video`            | `source`, `url`, `ext`   | user  |
-| `core/core.js`                  | `link_dead`                   | `url`                    | user  |
-| `core/core.js`                  | `link_probe_inconclusive`     | `url`                    | user  |
-| `core/core.js`                  | `zoom_clip_missing`           | `name`                   | uncertain |
+| `extractors/DirectUrlExtractor.js`, `extractors/GoogleDriveExtractor.js` | `link_not_a_video`            | `source`, `url`, `ext`   | user  |
+| `extractors/DirectUrlExtractor.js` | `link_dead`                   | `url`                    | user  |
+| `extractors/DirectUrlExtractor.js` | `link_probe_inconclusive`     | `url`                    | user  |
+| `extractors/ZoomExtractor.js`   | `zoom_clip_missing`           | `name`                   | uncertain |
 | `extractors/GoogleDriveExtractor.js` | `drive_not_shared`       | `url`                    | user  |
 | `extractors/GoogleDriveExtractor.js` | `drive_link_malformed`   | `url`                    | user  |
 | `extractors/YoutubePlaylistExtractor.js` | `expand_unsupported_host` | `host`             | user  |
 | `extractors/YoutubePlaylistExtractor.js` | `playlist_list_failed` | `detail`              | user  |
 | `extractors/YoutubePlaylistExtractor.js` | `playlist_empty`     | `url`                    | user  |
-| `core/core.js` `resolveVideostream` | `videostream_no_mp4`   | `url`                    | user  |
-| `core/core.js` `resolveBiuVideo` | `biu_video_missing`          | `url`                    | user  |
+| `extractors/VideostreamExtractor.js` | `videostream_no_mp4`   | `url`                    | user  |
+| `extractors/BiuVideoExtractor.js` | `biu_video_missing`          | `url`                    | user  |
 | `extractors/ZoomExtractor.js`, `browser/zoomCaptcha.js` | `zoom_no_media_request` | `url` | user |
-| `http/server.js` `/resolve`     | `zoom_browser_closed`         | `detail`                 | user  |
+| `extractors/ZoomExtractor.js`   | `zoom_browser_closed`         | `detail`                 | user  |
 | `browser/zoomCaptcha.js`        | `zoom_captcha_unsupported`    | `url`                    | user  |
 | `browser/zoomCaptcha.js`        | `zoom_captcha_timeout`        | `url`                    | user  |
 | `browser/zoomBrowser.js`        | `xvfb_unavailable`            | `detail`                 | user  |
 | `http/server.js` `/window/show` | `no_window_waiting`           | —                        | user  |
-| `http/server.js` `resolveItem`  | `recording_strategy_unsupported` | `strategy`            | user  |
+| `lib/errors.js` `strategyUnsupported` | `recording_strategy_unsupported` | `strategy`            | user  |
 | `auth/moodleToken.js`           | `moodle_login_timeout`        | —                        | user  |
 | `auth/moodleToken.js`           | `moodle_login_abandoned`      | —                        | user  |
 | `auth/moodleToken.js`           | `moodle_login_not_pending`    | —                        | user  |
@@ -497,7 +497,7 @@ The gateway answers paired phones, never the desktop SPA, so these codes have no
 | `http/server.js` `/moodle/file` | `moodle_file_unknown`         | —                        | dev   |
 | `moodle/gate.js`                | `moodle_call_ungated`         | `target`                 | dev   |
 | `app.js` backstop               | `internal_error`              | `detail`                 | user  |
-| `http/server.js`, request checks| `invalid_request`             | `field`                  | user  |
+| `http/server.js`, request checks; `lib/errors.js` `BadRefError` | `invalid_request`             | `field`                  | user  |
 
 These codes ride `/auth/events` as `error: {code, params}` (the last failed login or verification, set by a login, `complete()`, `verifyAfterSolve()` or a WS route's lazy verification; cleared by `connect()`, `disconnect()`, `abandonLogin()` and any successful verification): `moodle_login_abandoned`, `moodle_login_timeout`, `moodle_reconnect_required`, `moodle_site_unsupported`, `site_blocked`, `site_captcha_timeout`, `moodle_upstream_error`, `moodle_ws_error`, plus `internal_error` for any uncoded throw (a raw `fetch failed`, a malformed JSON reply).
 

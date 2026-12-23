@@ -308,7 +308,7 @@ crashes the handler (`rawurlencode(): Argument #1 ($string) must be of type stri
 `cmid` is `module.url`'s `id`; `courseid` rides on the listed row (`courseId`), and a row listed
 before it did is resolved with one `core_course_get_course_module(cmid)` call → `cm.course` first.
 
-`resolveVideostream` (`core/core.js`) takes the first `<source … type="video/mp4">` of the templates'
+`VideostreamExtractor`'s `resolve` takes the first `<source … type="video/mp4">` of the templates'
 HTML (`&amp;` decoded, an https URL whose path ends `.mp4`). The plugin also has HLS, Vimeo and
 symlink templates; a player with no MP4 source is `videostream_no_mp4 {url}`, the types it did find
 named in the prose only. A replay-cache hit answers with no call (`forceCapture` bypasses it).

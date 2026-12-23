@@ -10,7 +10,9 @@ process.env.FASTSTUDY_STATE_DIR = STATE_DIR;
 process.on('exit', () => fs.rmSync(STATE_DIR, { recursive: true, force: true }));
 
 import { setCurrentSite } from '../src/moodle/site.js';
-import { listRecordings, resolveDriveFile, resolveDirectUrl } from '../src/core/core.js';
+import { listRecordings } from '../src/core/core.js';
+import { DirectUrlExtractor } from '../src/extractors/DirectUrlExtractor.js';
+import { GoogleDriveExtractor } from '../src/extractors/GoogleDriveExtractor.js';
 import { toItem } from '../src/http/server.js';
 import { MoodleFileExtractor } from '../src/extractors/MoodleFileExtractor.js';
 import { gated } from './gated.js';
@@ -106,13 +108,15 @@ function driveStub(t, disposition) {
 
 test('a Drive audio file resolves as a curl target with its filename', async (t) => {
   driveStub(t, 'attachment; filename="lecture.m4a"');
-  const { media, targets } = await resolveDriveFile({
-    recording: { pageUrl: `https://drive.google.com/file/d/${ID}/view`, strategy: 'google-drive' },
-    course: 'C',
-    name: 'L1',
-    kind: 'lecture',
-    forceCapture: true,
-  });
+  const { media, targets } = await new GoogleDriveExtractor().resolve(
+    { pageUrl: `https://drive.google.com/file/d/${ID}/view`, strategy: 'google-drive' },
+    {
+      course: 'C',
+      name: 'L1',
+      kind: 'lecture',
+      forceCapture: true,
+    },
+  );
   assert.equal(media, 'audio');
   assert.deepEqual(targets, [
     {
@@ -129,16 +133,18 @@ test('a Drive audio file resolves as a curl target with its filename', async (t)
 test('a Drive file that is neither video nor audio is still link_not_a_video', async (t) => {
   driveStub(t, 'attachment; filename="notes.zip"');
   await assert.rejects(
-    resolveDriveFile({
-      recording: {
+    new GoogleDriveExtractor().resolve(
+      {
         pageUrl: `https://drive.google.com/file/d/${ID}z/view`,
         strategy: 'google-drive',
       },
-      course: 'C',
-      name: 'L1',
-      kind: 'lecture',
-      forceCapture: true,
-    }),
+      {
+        course: 'C',
+        name: 'L1',
+        kind: 'lecture',
+        forceCapture: true,
+      },
+    ),
     (e) => e.code === 'link_not_a_video' && e.params.ext === 'zip',
   );
 });
@@ -150,13 +156,15 @@ test('a direct-url audio link resolves off-site as a plain curl target with its 
     async () => new Response(null, { status: 200, headers: { 'content-type': 'audio/mpeg' } }),
   );
   const url = 'https://cdn.example.test/files/rec.mp3';
-  const { media, targets } = await resolveDirectUrl({
-    recording: { pageUrl: url, strategy: 'direct-url', kind: 'lecture' },
-    course: 'C',
-    name: 'L1',
-    kind: 'lecture',
-    forceCapture: true,
-  });
+  const { media, targets } = await new DirectUrlExtractor().resolve(
+    { pageUrl: url, strategy: 'direct-url', kind: 'lecture' },
+    {
+      course: 'C',
+      name: 'L1',
+      kind: 'lecture',
+      forceCapture: true,
+    },
+  );
   assert.equal(media, 'audio');
   assert.deepEqual(targets, [
     { name: 'L1', tool: 'curl', url, headers: [], fromCache: false, filename: 'rec.mp3' },
@@ -170,13 +178,15 @@ test('a direct-url audio link redirecting onto the Moodle host is proxied, throu
   };
   t.mock.method(globalThis, 'fetch', async (url) => new Response(null, answers[String(url)]));
   const { targets } = await gated(() =>
-    resolveDirectUrl({
-      recording: { pageUrl: 'https://short.test/a', strategy: 'direct-url', kind: 'lecture' },
-      course: 'C',
-      name: 'L2',
-      kind: 'lecture',
-      forceCapture: true,
-    }),
+    new DirectUrlExtractor().resolve(
+      { pageUrl: 'https://short.test/a', strategy: 'direct-url', kind: 'lecture' },
+      {
+        course: 'C',
+        name: 'L2',
+        kind: 'lecture',
+        forceCapture: true,
+      },
+    ),
   );
   assert.match(targets[0].url, /^\/moodle\/file\//);
   assert.equal(targets[0].filename, 'a.flac');
@@ -189,13 +199,15 @@ test('a direct-url PDF stays link_not_a_video', async (t) => {
     async () => new Response(null, { status: 200, headers: { 'content-type': 'application/pdf' } }),
   );
   await assert.rejects(
-    resolveDirectUrl({
-      recording: { pageUrl: 'https://cdn.example.test/n.pdf', strategy: 'direct-url' },
-      course: 'C',
-      name: 'L3',
-      kind: 'lecture',
-      forceCapture: true,
-    }),
+    new DirectUrlExtractor().resolve(
+      { pageUrl: 'https://cdn.example.test/n.pdf', strategy: 'direct-url' },
+      {
+        course: 'C',
+        name: 'L3',
+        kind: 'lecture',
+        forceCapture: true,
+      },
+    ),
     (e) => e.code === 'link_not_a_video',
   );
 });

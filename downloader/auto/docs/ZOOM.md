@@ -122,5 +122,5 @@ neither course nor lecture, so the route fills those two in. No gate means alrea
 
 One share can hold two recordings. `captureVideo` sniffs a second `.mp4` only when
 `.vjs-multiple-clip-control` reports "Total N Recordings" (N>1) and the next-clip control yields a
-distinct stream. `core/core.js` then names them `<name>.1`/`<name>.2` (`lib/naming.js`); a lone
+distinct stream. `ZoomExtractor` then names them `<name>.1`/`<name>.2` (`lib/naming.js`); a lone
 recording keeps `<name>`.

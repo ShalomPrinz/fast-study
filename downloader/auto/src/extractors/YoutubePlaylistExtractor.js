@@ -2,7 +2,9 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { VideoExtractor } from './VideoExtractor.js';
 import { isRecording } from '../discovery/moodleCourse.js';
-import { CodedError, UnsupportedError } from '../lib/errors.js';
+import { replayOr } from '../core/replayCache.js';
+import { toTarget } from '../core/targets.js';
+import { CodedError, UnsupportedError, strategyUnsupported } from '../lib/errors.js';
 import { statePath } from '@faststudy/runtime';
 import { NO_WINDOW, toolPath } from '@faststudy/tools';
 
@@ -134,5 +136,18 @@ export class YoutubePlaylistExtractor extends VideoExtractor {
         `no playlist entries found at ${finalUrl}`,
       );
     return entries;
+  }
+
+  /**
+   * One expanded entry, handed to yt-dlp by its own `url`; the playlist itself is refused.
+   * @param {import('./VideoExtractor.js').Recording} recording
+   * @param {import('./VideoExtractor.js').ResolveRequest} request
+   * @returns {Promise<import('./VideoExtractor.js').Resolved>}
+   */
+  async resolve(recording, request) {
+    if (this.isExpandable(recording)) throw strategyUnsupported(recording);
+    const { cap, fromCache } = await replayOr(request, 'video', () => ({ url: recording.url }));
+    const target = toTarget({ name: request.name, cap, tool: 'ytdlp', fromCache });
+    return { media: 'video', targets: [target] };
   }
 }

@@ -1,22 +1,7 @@
-// The pure halves of /resolve: strategy → server/'s downloader key, and cap → wire target.
+// The pure half of /resolve: a resolved cap → its wire target.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toolFor, toTarget } from '../src/core/targets.js';
-
-test('browser-capture strategies replay their headers via curl', () => {
-  assert.equal(toolFor('videostream'), 'curl');
-  assert.equal(toolFor('zoom'), 'curl');
-});
-
-test('the browserless strategies map to fetch / ytdlp', () => {
-  assert.equal(toolFor('moodle-file'), 'fetch');
-  assert.equal(toolFor('youtube-playlist'), 'ytdlp');
-});
-
-test('probed rows are video-only, so yt-dlp', () => {
-  assert.equal(toolFor('google-drive'), 'ytdlp');
-  assert.equal(toolFor('direct-url'), 'ytdlp');
-});
+import { toTarget } from '../src/core/targets.js';
 
 // The array shape is load-bearing: server/'s curl iterates it as `[{name, value}]`, the same
 // shape the extension's webRequest capture produces.
