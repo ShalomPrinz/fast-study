@@ -135,7 +135,7 @@ export function buildPatch(
   return patch
 }
 
-/** The init wall's save: the changed fields, `errorReports` stored explicitly, and `hydrogenPrompted`
+/** The init wall's save: the changed fields, `errorReports` stored explicitly, and `heliumPrompted`
  *  so a new install never gets the Gemini model offer. Both launcher-only fields wait on the launcher. */
 export function wallPatch(
   form: SettingsForm,
@@ -146,7 +146,7 @@ export function wallPatch(
   const patch = buildPatch(form, stored, canSetErrorReports, options)
   if (canSetErrorReports) {
     patch.errorReports = form.errorReports
-    patch.hydrogenPrompted = true
+    patch.heliumPrompted = true
   }
   return patch
 }

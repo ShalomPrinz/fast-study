@@ -185,6 +185,7 @@ def test_fallback_models_absent_derives_from_the_legacy_switch(monkeypatch):
     monkeypatch.delenv("GEMINI_AUTO_FALLBACK", raising=False)
     assert settings.gemini_fallback_models() == [
         settings.GEMINI_MODELS[2],
+        settings.GEMINI_MODELS[3],
         settings.GEMINI_MODELS[0],
     ]
     monkeypatch.setenv("GEMINI_AUTO_FALLBACK", "false")

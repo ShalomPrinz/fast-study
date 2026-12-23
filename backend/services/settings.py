@@ -6,6 +6,7 @@ import os
 # Curated, in fallback order: a model id the free tier does not serve fails minutes into a
 # run, so the frontend picks from this table. API id -> the name the user sees.
 GEMINI_MODEL_NAMES = {
+    "gemini-helium": "Gemini Helium",
     "gemini-4-hydrogen": "Gemini Hydrogen",
     "gemini-3.8-flash": "Gemini 3.8 Flash",
     "gemini-3.6-flash": "Gemini 3.6 Flash",

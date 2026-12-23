@@ -99,7 +99,7 @@ describe('ownerBodies', () => {
       ownerBodies({
         errorReports: false,
         privacyConfirmed: true,
-        hydrogenPrompted: true,
+        heliumPrompted: true,
         aiProvider: 'chatgpt',
       }),
     ).toEqual({

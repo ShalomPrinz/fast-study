@@ -29,7 +29,7 @@ const STORED: Settings = {
   moodleSite: 'https://lemida.biu.ac.il',
   errorReports: null,
   privacyConfirmed: false,
-  hydrogenPrompted: true,
+  heliumPrompted: true,
   aiProvider: null,
   courseStructure: null,
 }
@@ -337,12 +337,12 @@ describe('wallPatch', () => {
   it('stores errorReports explicitly and marks the Gemini offer answered', () => {
     const patch = wallPatch({ ...UNCHANGED, errorReports: true }, STORED, true, OPTIONS)
     expect(patch.errorReports).toBe(true)
-    expect(patch.hydrogenPrompted).toBe(true)
+    expect(patch.heliumPrompted).toBe(true)
   })
 
   it('sends neither launcher-only field without the launcher', () => {
     const patch = wallPatch(UNCHANGED, STORED, false, OPTIONS)
     expect('errorReports' in patch).toBe(false)
-    expect('hydrogenPrompted' in patch).toBe(false)
+    expect('heliumPrompted' in patch).toBe(false)
   })
 })

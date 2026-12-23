@@ -13,7 +13,7 @@ import { toastCaptchaSolved } from '@/features/downloads/captcha/zoomCaptcha'
 import { toastSiteCaptchaSolved } from '@/features/downloads/captcha/siteCaptcha'
 import Sidebar from '@/shared/sidebar'
 import DriveConsentPrompt from './DriveConsentPrompt'
-import HydrogenPrompt from './HydrogenPrompt'
+import HeliumPrompt from './HeliumPrompt'
 import { warnBrokenTools } from './toolWarnings'
 import { loadSupportedMaterials } from './supportedMaterials'
 import { SupportedMaterialsProvider } from '@/shared/contexts/SupportedMaterialsContext'
@@ -57,7 +57,7 @@ export default function Layout() {
                       user is on. */}
                     <DriveConsentPrompt />
                     {/* Under the gate, so never over the init wall or its privacy modal. */}
-                    <HydrogenPrompt />
+                    <HeliumPrompt />
                     <Tour />
                   </div>
                 </SectionRunsProvider>
