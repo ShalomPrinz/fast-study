@@ -60,7 +60,8 @@ tooltip is its reason and which shows the `RetryLine` while an automatic retry w
 tooltip saying a click reverts it. Done is manual and independent of the pipeline, so it is always enabled. A click applies at once (local override of the tree's `done`); requests go out in click order, a failure toasts and reverts, and the refreshed tree then takes over.
 
 **Rotate** deletes a file _and every later stage's file_ that exists, then re-runs its step — why
-it follows the order of `stages` rather than a per-step list. A refused delete (`file_locked`, the file open in the
+it follows the order of `stages` rather than a per-step list. That includes `drive_url.txt` when an earlier row is rotated with Drive off,
+though nothing uploads again until Drive is on: intended, since the uploaded PDF no longer matches, and the confirm lists the file. A refused delete (`file_locked`, the file open in the
 user's PDF app) toasts and stops before the step, which would only hit the same lock; a material delete
 shares the guard. The editor's re-export instead runs `pdf` with `fresh=true`, so the delete happens under the lecture lock.
 
