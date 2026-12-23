@@ -365,7 +365,7 @@ describe('fetchConfigOptions model names', () => {
         ok({
           providers: [],
           gemini_models: [
-            { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen' },
+            { id: 'gemini-4-hydrogen', name: 'Gemini Hydrogen' },
             { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash' },
           ],
         }),
@@ -373,7 +373,7 @@ describe('fetchConfigOptions model names', () => {
     )
     const opts = await fetchConfigOptions()
     expect(opts.geminiModels).toEqual([
-      { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen' },
+      { id: 'gemini-4-hydrogen', name: 'Gemini Hydrogen' },
       { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash' },
     ])
     expect(modelDisplayName('gemini-3.8-flash')).toBe('Gemini 3.8 Flash')
