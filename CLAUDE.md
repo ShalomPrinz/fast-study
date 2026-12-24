@@ -97,6 +97,12 @@ Each Python service declares what its JSON routes answer in `<service>_replies.p
 
 The declarations describe a reply and never touch it: a route passes its shape as `responses=answers(X)`, never `response_model=`, which would filter fields, convert values and walk the whole tree on every read. What keeps them true is each service's `tests/conftest.py`, which checks every JSON reply any test reads against its route's shape, extra fields included. The Node services have no spec, so their types stay by hand in `frontend/src/services/`.
 
+## Settings rules
+
+`scripts/settings-schema.mjs` is the one place a setting's name, type, choices, range, default and owning service are written. `npm run types` (`scripts/settings-generate.mjs`) writes it out as a table for each reader: `electron/settingsSchema.js`, `database/settings_schema.py`, `backend/services/settings_schema.py` and `frontend/src/generated/settings.ts`. Change a rule there, run it and commit the tables with it; the `api-types` job fails on a stale one. The tables are generated, not read from one shared file at run time, so nothing extra has to ship in the frozen bundle or the installer.
+
+What a service does with a rule stays its own: the launcher's store refuses an integer outside its range, the browser-dev store keeps any integer, and the backend clamps it.
+
 ## Error codes
 
 Every failure a service reports carries a stable machine `code` and a flat `params` object beside its

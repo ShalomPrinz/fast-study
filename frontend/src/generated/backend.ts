@@ -16,17 +16,17 @@ export type ConfigUpdate = {
   gemini_api_key?: string | null
   groq_api_key?: string | null
   gemini_model?: string | null
-  gemini_auto_fallback?: boolean | null
   gemini_fallback_models?: string[] | null
+  gemini_auto_fallback?: boolean | null
+  summary_figures?: boolean | null
+  auto_retry?: boolean | null
+  auto_retry_count?: number | null
+  auto_retry_minutes?: number | null
   drive_enabled?: boolean | null
   gdrive_root_folder?: string | null
   auto_run?: string | null
   auto_remove?: string | null
   auto_remove_after?: string | null
-  auto_retry?: boolean | null
-  auto_retry_count?: number | null
-  auto_retry_minutes?: number | null
-  summary_figures?: boolean | null
   error_reports?: boolean | null
 }
 

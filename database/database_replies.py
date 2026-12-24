@@ -2,7 +2,7 @@
 `responses=`, so FastAPI never filters or converts a reply. `npm run types` turns these into the window's types."""
 
 from fs.paths import ASSIGNMENT_DOCS, PREDEFINED_FILES
-from settings import AI_PROVIDERS, CHOICE_FIELDS, COURSE_STRUCTURES
+from settings_schema import SETTINGS
 from typing_extensions import Literal, NotRequired, TypeAliasType, TypedDict
 
 
@@ -341,32 +341,26 @@ class FoundMerge(TypedDict):
     entry: StoredMerge | None
 
 
-class StoredSettings(TypedDict):
-    """The browser-dev settings store; null means nothing stored, and the client owns every default."""
+def _stored(field: str, rule: dict) -> tuple[str, object]:
+    """One setting as the store reports it; a key is reported as set or unset, never by value."""
 
-    data_root: str | None
-    gemini_model: str | None
-    gdrive_root_folder: str | None
-    auto_run: str | None
-    moodle_site: str | None
-    drive_enabled: bool | None
-    gemini_auto_fallback: bool | None
-    auto_retry: bool | None
-    summary_figures: bool | None
-    auto_retry_count: int | None
-    auto_retry_minutes: int | None
-    ai_provider: Literal[AI_PROVIDERS] | None
-    auto_remove: Literal[CHOICE_FIELDS["auto_remove"][1]] | None
-    auto_remove_after: Literal[CHOICE_FIELDS["auto_remove_after"][1]] | None
-    course_structure: Literal[COURSE_STRUCTURES] | None
-    # An empty list means no fallback.
-    gemini_fallback_models: list[str] | None
-    # A stored key is reported as set or unset, never by value.
-    gemini_api_key_set: bool
-    groq_api_key_set: bool
+    if rule["type"] == "secret":
+        return f"{field}_set", bool
+    # An unknown auto_run is reported as stored, so its type is any text.
+    if rule["type"] == "choice" and field != "auto_run":
+        return field, Literal[rule["choices"]] | None
+    kinds = {"boolean": bool, "integer": int, "list": list[str]}
+    return field, kinds.get(rule["type"], str) | None
+
+
+StoredSettings = TypedDict(
+    "StoredSettings",
+    dict(_stored(f, r) for f, r in SETTINGS.items() if r["owner"] != "launcher"),
+)
+StoredSettings.__doc__ = "The browser-dev settings store; null means nothing stored, and the client owns every default."
 
 
 class LiveCourseStructure(TypedDict):
     """The mode the running service resolves `lectures_only` against."""
 
-    course_structure: Literal[COURSE_STRUCTURES]
+    course_structure: Literal[SETTINGS["course_structure"]["choices"]]

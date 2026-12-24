@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
+import { SETTINGS } from '@/generated/settings'
 import { toAutoRun, type AutoRun, type Settings } from '@/services/settings'
 import { toAiProvider, type AiProvider } from '@/shared/utils/aiChat'
 
@@ -31,7 +32,7 @@ export function useSettingsContext(): SettingsValue {
 /** Whether Drive is part of the pipeline. Nothing stored means off — the same default the backend's
  *  `settings.drive_enabled()` gives a missing DRIVE_ENABLED, so both ends agree on a fresh install. */
 export function useDriveEnabled(): boolean {
-  return useSettingsContext().settings?.driveEnabled ?? false
+  return useSettingsContext().settings?.driveEnabled ?? SETTINGS.driveEnabled.default
 }
 
 /** The chat "Study with AI" opens. Unset or unrecognised means Claude. */

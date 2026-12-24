@@ -98,7 +98,7 @@ one-line comment pointing at this file.
 ## Gemini Helium prompt
 
 - **Code:** `frontend/` — the one-time Helium confirm modal (`HeliumPrompt`) — and the
-  `helium_prompted` field in `electron/store.js`.
+  `helium_prompted` field in `scripts/settings-schema.mjs`.
 - **Old state:** an install set up before `gemini-helium` became the first listed model saved an
   older model (usually `gemini-4-hydrogen` or `gemini-3.8-flash`), so it keeps using that model.
 - **What it does:** once per user, when the saved model is not `gemini-helium` and
@@ -109,7 +109,7 @@ one-line comment pointing at this file.
   older version is ignored.
 - **Remove when:** most installs have launched once on a version that carries this code. After
   removal, an install that never answered keeps its older model until the user changes it in
-  Settings. Remove `helium_prompted` from the store's field list in the same change; a key left
+  Settings. Remove `helium_prompted` from the settings schema in the same change; a key left
   in a user's settings.json is then ignored and needs no cleanup.
 
 ## Derived summary model fallback list
@@ -124,7 +124,7 @@ one-line comment pointing at this file.
   Settings or a Yes to the Helium prompt (when the backend answers) writes the list explicitly, and the derivation stops applying.
 - **Remove when:** most installs have launched once on a version that carries this code and saved
   Settings since, plus one release of grace. After removal an absent list means `[]`; drop
-  `gemini_auto_fallback` from every store's field list, `_ENV_KEYS` and `ConfigUpdate` in the same change.
+  `gemini_auto_fallback` from the settings schema in the same change.
 
 ## Mac-less release gate
 

@@ -241,7 +241,9 @@ written from both processes would put two writers on one file.
   Codes and params (`field` = the camelCase patch key) are `database/settings.py`'s for the same
   refusals: `unknown_setting`, `setting_must_be_{string,boolean,integer,string_list}`, `setting_invalid_choice`
   (+`value`), plus the launcher's `setting_out_of_range` (+`min`, `max`). The keystore refusal still throws.
-- **Integer fields (`INT_FIELDS`, `{ env, min, max }`) refuse a write outside their range**, and an
+- **Which fields exist, their types, choices and ranges come from `settingsSchema.js`**, generated from the
+  schema every reader shares (root [`CLAUDE.md`](../../CLAUDE.md#settings-rules)).
+- **Integer fields refuse a write outside their range**, and an
   out-of-range stored value reads `null` and stays out of the env.
 - **A stored key the store no longer knows is inert**: neither the read view nor the env lists it.
 - **`gemini_auto_fallback` (`geminiAutoFallback`)** reaches the backend as `GEMINI_AUTO_FALLBACK`
@@ -261,7 +263,7 @@ written from both processes would put two writers on one file.
   answered, and main only stores it.
 - **`helium_prompted` (`heliumPrompted`, unset reads `false`) is launcher-only** too: the renderer's
   record that it asked once about switching to gemini-helium; main only stores it.
-- **`ai_provider` (`aiProvider`) is launcher-only too**: `claude` | `chatgpt` | `gemini`, any other
+- **`ai_provider` (`aiProvider`) reaches no service either**, though browser dev's store holds it too: `claude` | `chatgpt` | `gemini`, any other
   write refused; unset or unknown reads `null` and the renderer applies the `claude` default.
 - **`auto_remove` (`autoRemove`: `off` | `video` | `audio`) and `auto_remove_after`
   (`autoRemoveAfter`: `pdf` | `drive`) are choices like `auto_run`**: lowercased, any other write

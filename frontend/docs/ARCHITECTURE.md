@@ -11,7 +11,7 @@ never add a backend endpoint answering "does file X exist" — that is the datab
 | Dir                      | Rule                                                                                             |
 | ------------------------ | ------------------------------------------------------------------------------------------------ |
 | root (`App`, `types.ts`) | flat, no subdirs                                                                                 |
-| `generated/`             | the Python services' reply types, written by `npm run types` at the repo root, never by hand     |
+| `generated/`             | the services' reply types and the settings rules, written by `npm run types`, never by hand      |
 | `styles/`                | `tokens.css` plus the shared-vocabulary stylesheets — see Styling                                |
 | `app/`                   | the shell: `Layout` (providers, sidebar, captcha banner, outlet, Drive consent prompt), `InitGate`, error boundary |
 | `services/`              | one file per external concern, shared by all features, never split per feature                   |

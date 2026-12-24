@@ -2,6 +2,7 @@
 // the same rule the release smoke suite follows: the layout belongs to that service, and a harness
 // that hand-built paths would hide exactly the bugs it is here to find.
 import { setTimeout as sleep } from 'node:timers/promises';
+import { SETTINGS as SCHEMA } from '../../../scripts/settings-schema.mjs';
 import { PORTS, readPorts } from './env.mjs';
 
 // Live bindings, set by `bindPorts` once the harness root is known: every importer sees the stack's URLs.
@@ -80,23 +81,22 @@ export async function waitForFile(
   throw new Error(`${course}/${lecture}: ${name} never appeared`);
 }
 
+/** The fields of a settings patch that `owner` holds live. */
+export const ownedBy = (owner, patch) =>
+  Object.fromEntries(Object.entries(patch).filter(([field]) => SCHEMA[field]?.owner === owner));
+
+/** Push a settings patch to the live processes, each field to its owner's `/config`; one stored only goes nowhere. */
+export async function pushLive(patch) {
+  for (const [owner, url] of Object.entries({ backend: BACKEND, database: DATABASE, auto: AUTO })) {
+    const live = ownedBy(owner, patch);
+    if (Object.keys(live).length) await json(`${url}/config`, 'POST', live);
+  }
+}
+
 /** Save settings the way the settings screen does: the store first, then the owner's live process. */
 export async function saveSettings(patch) {
-  const {
-    data_root: dataRoot,
-    moodle_site: moodleSite,
-    course_structure: courseStructure,
-    ...both
-  } = patch;
-  // The database alone stores ai_provider; the backend has no field for it or course_structure.
-  const { ai_provider: _a, ...rest } = both;
   const { body } = await json(`${DATABASE}/settings`, 'PUT', patch);
-  if (Object.keys(rest).length) await json(`${BACKEND}/config`, 'POST', rest);
-  const live = {};
-  if (dataRoot !== undefined) live.data_root = dataRoot;
-  if (courseStructure !== undefined) live.course_structure = courseStructure;
-  if (Object.keys(live).length) await json(`${DATABASE}/config`, 'POST', live);
-  if (moodleSite !== undefined) await json(`${AUTO}/config`, 'POST', { moodle_site: moodleSite });
+  await pushLive(patch);
   return body;
 }
 

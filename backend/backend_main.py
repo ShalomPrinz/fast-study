@@ -47,12 +47,13 @@ from pipeline import auto_remove, executors, progress, run_state, runner, step_r
 from pipeline import status as pipeline_status
 from pipeline.material_types import supported_extensions
 from pipeline.run_state import QueueEntry
-from pydantic import BaseModel
+from pydantic import BaseModel, create_model
 from sentry_sdk.integrations.google_genai import GoogleGenAIIntegration
 from sentry_sdk.transport import HttpTransport
 from services import db_client, google_auth, providers, settings
 from services.errors import CodedError, error_fields, failure
 from services.job import join_kill_on_close_job
+from services.settings_schema import SETTINGS
 from timing import get_stats, init_db, record
 from tools import check_tools
 
@@ -671,22 +672,18 @@ def timing_record(sample: TimingSample):
 # ---- Config ----
 
 
-class ConfigUpdate(BaseModel):
-    gemini_api_key: str | None = None
-    groq_api_key: str | None = None
-    gemini_model: str | None = None
-    gemini_auto_fallback: bool | None = None
-    gemini_fallback_models: list[str] | None = None
-    drive_enabled: bool | None = None
-    gdrive_root_folder: str | None = None
-    auto_run: str | None = None
-    auto_remove: str | None = None
-    auto_remove_after: str | None = None
-    auto_retry: bool | None = None
-    auto_retry_count: int | None = None
-    auto_retry_minutes: int | None = None
-    summary_figures: bool | None = None
-    error_reports: bool | None = None
+_CONFIG_TYPES = {"boolean": bool, "integer": int, "list": list[str]}
+
+# Every setting this service owns, each optional, plus the launcher's error-reports switch.
+ConfigUpdate = create_model(
+    "ConfigUpdate",
+    **{
+        field: (_CONFIG_TYPES.get(rule["type"], str) | None, None)
+        for field, rule in SETTINGS.items()
+        if rule["owner"] == "backend"
+    },
+    error_reports=(bool | None, None),
+)
 
 
 class KeyProbe(BaseModel):

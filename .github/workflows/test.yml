@@ -73,7 +73,7 @@ jobs:
       - name: Run tests
         run: uv run pytest tests/ -q
 
-  # The window's types are generated from what the Python services declare; a change to one without the other stops here.
+  # The window's reply types and the settings tables are generated; a change to a source without them stops here.
   api-types:
     runs-on: ubuntu-24.04
     steps:
@@ -241,7 +241,7 @@ jobs:
       - name: Run runtime, tools, sentry and materials (js) tests
         run: npm test --workspaces
 
-      # The harness's own logic, no stack: its tests import only node: builtins and harness files.
+      # The harness's own logic, no stack: its tests import only node: builtins, harness files and the settings schema.
       - name: Run harness (js) tests
         run: node --test '.claude/harness/tests/*.test.mjs'
 

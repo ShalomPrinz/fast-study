@@ -1,5 +1,7 @@
 // The "Study with AI" card's pure half: which chats it can open, and what it puts on the clipboard.
-export const AI_PROVIDER_IDS = ['claude', 'chatgpt', 'gemini'] as const
+import { SETTINGS } from '@/generated/settings'
+
+export const AI_PROVIDER_IDS = SETTINGS.aiProvider.choices
 export type AiProvider = (typeof AI_PROVIDER_IDS)[number]
 
 // Names are brands, the same in every language, so they are not catalog entries. Each URL is the
@@ -10,11 +12,9 @@ export const AI_PROVIDERS: Record<AiProvider, { name: string; url: string }> = {
   gemini: { name: 'Gemini', url: 'https://gemini.google.com/app' },
 }
 
-/** Unset or unknown means Claude. */
+/** Unset or unknown means the default. */
 export function toAiProvider(stored: string | null | undefined): AiProvider {
-  return (AI_PROVIDER_IDS as readonly string[]).includes(stored ?? '')
-    ? (stored as AiProvider)
-    : 'claude'
+  return AI_PROVIDER_IDS.find((id) => id === stored) ?? SETTINGS.aiProvider.default
 }
 
 // A `"` in a name would close the attribute early, so it becomes `'`.

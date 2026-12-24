@@ -13,6 +13,7 @@ store the children's environment comes from, and killing everything on quit.
 | `main.js`     | The launch: secret, child specs, ports, health, window, teardown, log, Sentry  |
 | `protocol.js` | The `app://bundle` scheme and serving `frontend/dist` over it                   |
 | `store.js`    | The settings store — JSON under `userData`, API keys and the gateway key through `safeStorage` |
+| `settingsSchema.js` | Every setting's rules, generated (root [CLAUDE.md](../CLAUDE.md#settings-rules)); never edited by hand |
 | `reports.js`  | The error-reports switch — the child env, the settings write that applies it live |
 | `teardown.js` | Stopping the children — SIGTERM, then SIGKILL after the grace (POSIX)           |
 | `updater.js`  | The update check — electron-updater against GitHub Releases; the app's update state and Restart now |
