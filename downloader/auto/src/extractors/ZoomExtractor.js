@@ -3,7 +3,7 @@ import { cacheCap, getCap } from '../core/replayCache.js';
 import { toTarget } from '../core/targets.js';
 import { browserClosed, getSession } from '../browser/browserSession.js';
 import { BadRefError, CodedError, PasscodeError } from '../lib/errors.js';
-import { splitName } from '../lib/naming.js';
+import { baseName, splitName } from '../lib/naming.js';
 import * as passcodes from '../lib/passcodes.js';
 import {
   awaitCaptchaSolve,
@@ -50,13 +50,6 @@ function windowClosed(err) {
     { detail: err?.message ?? null },
     'the zoom browser window was closed during the capture',
   );
-}
-
-// Invert splitName: '<base>.1'/'<base>.2' -> base; any other name is its own base. Used to
-// recover the whole recording's base name from a single split target on `only` retry.
-function baseName(name) {
-  const m = /^(.*)\.[12]$/.exec(name);
-  return m ? m[1] : name;
 }
 
 // One clip of a share from the replay cache as { name, cap }, or null.

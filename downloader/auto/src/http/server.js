@@ -826,8 +826,8 @@ export const handleMoodleFile = gated('/moodle/file', async (req, res, signal) =
   }
 });
 
-// Persist a zoom passcode for a course (default) or a single lecture (override). The
-// sibling frontend prompt calls this after a 409 `passcode`, then retries the download.
+// Persist a zoom passcode for a course (default) or one lecture (override); the frontend calls this after a
+// 409 `passcode`, then retries. A course save's optional `name` is the lecture that asked.
 export function handleZoomPasscode(req, res) {
   const { course, name, passcode, scope } = req.body;
   logReq('POST', '/zoom/passcode', `${course}${scope === 'lecture' ? `/${name}` : ''} (${scope})`);
@@ -838,7 +838,7 @@ export function handleZoomPasscode(req, res) {
     return send(res, 400, invalid('name', 'name is required for lecture scope'));
   if (typeof passcode !== 'string' || passcode.length === 0)
     return send(res, 400, invalid('passcode', 'passcode is required'));
-  passcodes.save({ course, name, passcode, scope });
+  passcodes.save({ course, name: isSafeName(name) ? name : undefined, passcode, scope });
   logResult('/zoom/passcode', 'ok');
   send(res, 200, {});
 }

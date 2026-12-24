@@ -469,6 +469,31 @@ test('zoom: refreshing one half of a split pair uses the passcode saved for its 
   );
 });
 
+test('zoom: a passcode typed course-wide is the one the retry uses, over a stale override', async (t) => {
+  const store = statePath('auth', 'zoom-passcodes.json');
+  t.after(() => fs.rmSync(store, { force: true }));
+  passcodes.save({ course: 'C', name: 'W1', passcode: 'stale-whole', scope: 'lecture' });
+  passcodes.save({ course: 'C', name: 'H1', passcode: 'stale-base', scope: 'lecture' });
+  let clips = [clip(1), clip(2)];
+  const captures = zoomShare(t, () => clips);
+  await resolve(t, ZOOM, { name: 'H1' });
+  for (const name of ['W1', 'H1.2', 'F1'])
+    passcodes.save({ course: 'C', name, passcode: 'typed', scope: 'course' });
+  await resolve(t, ZOOM, { name: 'H1.2', only: true, forceCapture: true });
+  clips = [clip(1)];
+  await resolve(t, ZOOM, { name: 'W1', forceCapture: true });
+  assert.deepEqual(
+    captures.slice(1).map((o) => o.passcode),
+    ['typed', 'typed'],
+  );
+  // The base's override stays, and a lecture with none gets no entry.
+  assert.deepEqual(JSON.parse(fs.readFileSync(store, 'utf8')).lectures, {
+    'C/W1': 'typed',
+    'C/H1': 'stale-base',
+    'C/H1.2': 'typed',
+  });
+});
+
 test('zoom: a lecture merely named like a half keeps the course passcode, else tries the base one', async (t) => {
   passcodes.save({ course: 'C', name: 'N8', passcode: 'other-lecture', scope: 'lecture' });
   t.after(() => fs.rmSync(statePath('auth', 'zoom-passcodes.json'), { force: true }));
