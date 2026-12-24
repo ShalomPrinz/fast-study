@@ -56,11 +56,17 @@ outside the vocabulary at any notify call site.
 `SnapshotProvider` fetches the backend's `/status` and `/tree` as one pair and applies both in one render, since pages
 combine them — a step's button, the lecture header's state, `/running`'s not-queued list. On mount, every untagged or
 both-topic notify and every `refreshCourses()` it refetches both; a `runner`-only notify refetches `/status` alone and a `tree`-only one `/tree` alone
-(`shared/utils/refreshSides.ts`), with a separate `useNewestRequest()` gate per side so a lone `/status` never drops an older pair's `/tree`.
-A finished step never shows as pending beside a stale listing because senders include `tree` whenever anything was written since
-their last notify on that path, so a `runner`-only notify follows only pure live-state changes and the listing on screen is current
-(rule in [../../database/docs/EVENTS.md](../../database/docs/EVENTS.md)). If one side fails the other still applies; a failed `/tree`
-settles `loaded` and sets `loadFailed` only when no newer `/tree` fetch is in flight; a later success clears `loadFailed`.
+(`shared/utils/refreshSides.ts`). When a read settles, each side is applied unless a newer read's same side already was, so a lone
+`/status` never drops an older pair's `/tree`.
+One `/tree` read is out at a time, since overlapping full reads slow each other several-fold: refreshes that want a tree meanwhile
+share one follow-up sent when its `/tree` settles, whatever its `/status` does, or after 10 s without an answer
+(`shared/utils/treeTurns.ts`). A lone `/status` never waits: a `runner`-only notify sends one at once, and so does `markStarted`,
+beside its pair, so a step this window started shows without waiting for the tree. Running a lecture's remaining steps shows with the
+pair its first step's notify asks for, since the backend lists that run only once it has checked the lecture's files.
+Senders include `tree` whenever anything was written since their last notify on that path
+(rule in [../../database/docs/EVENTS.md](../../database/docs/EVENTS.md)), so a finished step shows as pending only while a lone `/status`
+is ahead of a tree read still out or waiting. If one side fails the other still applies; a failed `/tree`
+settles `loaded` and sets `loadFailed` only when no newer `/tree` fetch has been issued or is waiting; a later success clears `loadFailed`.
 
 The downloader server has its own stream, reflected by `DownloadJobsProvider` and `SectionRunsProvider`
 ([JOBS.md](JOBS.md), [BULK.md](BULK.md)): a contentless ping plus one snapshot fetch per ping and per
@@ -68,9 +74,10 @@ connect, since the stream itself is memoryless.
 
 A fetcher that a notify burst can re-trigger wraps its promise in `useLatestRequest()`, which settles only
 the newest call (superseded ones resolve `undefined`, even on failure) so a late answer cannot overwrite a
-fresher one. The unkeyed status and tree fetches, and the overview's files-and-meta and status halves, each use
-`useNewestRequest()` instead: any answer newer than the one shown lands, since under a steady notify stream
-every answer is overtaken before it arrives and latest-only never settles.
+fresher one. The unkeyed merged-PDF and course-heading fetches, and the overview's files-and-meta and status halves,
+use `useNewestRequest()` instead: any answer newer than the one shown lands, since under a steady notify stream
+an answer can always be overtaken before it arrives, and latest-only would never settle. `SnapshotProvider`
+keeps the same rule itself, judged when a pair is applied rather than when each side answers.
 
 Everything that ticks — `ProgressBar`'s ETA, `RetryLine`'s countdown, the overview's elapsed clock — reads
 `useNow()` (`shared/hooks/`), one module-level 1 s timer that runs only while a component is subscribed,

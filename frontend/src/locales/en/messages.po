@@ -2941,11 +2941,11 @@ msgstr "Nothing running"
 msgid "Nothing selected"
 msgstr "Nothing selected"
 
-#: src/shared/contexts/SnapshotProvider.tsx:191
+#: src/shared/contexts/SnapshotProvider.tsx:201
 msgid "Nothing to run - All pipelines complete"
 msgstr "Nothing to run - All pipelines complete"
 
-#: src/shared/contexts/SnapshotProvider.tsx:195
+#: src/shared/contexts/SnapshotProvider.tsx:205
 msgid "Nothing to run - All remaining pipelines already running"
 msgstr "Nothing to run - All remaining pipelines already running"
 

@@ -6,7 +6,7 @@ from typing import NamedTuple
 from services.job_engine import JobEngine
 
 # Entries and errors by skey, locks by lkey, one per lecture or assignment. An entry leaves at a pipeline's
-# end (run_all: at the handover) or a lone step's; an error is dropped when that lecture next starts a step.
+# end (run_all: at the handover) or a lone step's; an error is dropped when a manual run is accepted or a step starts.
 engine = JobEngine()
 
 # run_all's finished lecture, left in engine.live so /status never reads empty between lectures;
