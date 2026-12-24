@@ -77,7 +77,8 @@ export default function PairScreen({ notice, onPaired }: Props) {
       </h2>
       <p className="screen__lead">
         <Trans>
-          On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code.
+          On your computer, open FastStudy, go to Remote access in the side menu, click Pair a
+          phone, then scan the code.
         </Trans>
       </p>
       <button
