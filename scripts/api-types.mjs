@@ -1,12 +1,10 @@
 // Writes frontend/src/generated/{database,backend}.ts from the shapes each Python service declares in its OpenAPI spec.
-// `--check` writes nothing and fails when a committed file is out of date, which is how CI runs it.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import prettier from 'prettier';
+import { join } from 'node:path';
+import { REPO, emit } from './emit.mjs';
 
-const REPO = resolve(import.meta.dirname, '..');
 // FastAPI's own 422 body, on every route that takes a query.
 const FRAMEWORK = new Set(['HTTPValidationError', 'ValidationError']);
 const SPEC =
@@ -75,15 +73,6 @@ function render(service, schemas) {
   ].join('\n');
 }
 
-const check = process.argv.includes('--check');
 for (const service of ['database', 'backend']) {
-  const file = join(REPO, 'frontend/src/generated', `${service}.ts`);
-  const options = { ...(await prettier.resolveConfig(file)), filepath: file };
-  const text = await prettier.format(render(service, schemasOf(service)), options);
-  if (!check) {
-    writeFileSync(file, text);
-  } else if (readFileSync(file, 'utf8') !== text) {
-    console.error(`${file} is out of date: run \`npm run types\` and commit it.`);
-    process.exitCode = 1;
-  }
+  await emit(`frontend/src/generated/${service}.ts`, render(service, schemasOf(service)));
 }

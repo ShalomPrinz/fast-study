@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/generated/settings'
 import type { ConfigOptions, Settings } from '@/services/settings'
 
 // The model the form shows: a stored one the options no longer list reads as the first, so Save sends
@@ -19,7 +20,7 @@ export function effectiveFallback(stored: Settings, options: ConfigOptions): str
       (id) => curated.includes(id) && id !== main,
     )
   }
-  if (stored.geminiAutoFallback === false) return []
+  if (!(stored.geminiAutoFallback ?? SETTINGS.geminiAutoFallback.default)) return []
   const at = curated.indexOf(main)
   return [...curated.slice(at + 1), ...curated.slice(0, Math.max(at, 0))]
 }

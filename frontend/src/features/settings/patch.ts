@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/generated/settings'
 import {
   toAutoRun,
   toCourseStructure,
@@ -54,11 +55,11 @@ export function formFromStore(stored: Settings, options: ConfigOptions | null): 
     geminiApiKey: '',
     groqApiKey: '',
     dataRoot: stored.dataRoot ?? '',
-    driveEnabled: stored.driveEnabled ?? false,
+    driveEnabled: stored.driveEnabled ?? SETTINGS.driveEnabled.default,
     gdriveRootFolder: stored.gdriveRootFolder ?? '',
     geminiModel: formModel(stored, options),
     geminiFallbackModels: options ? effectiveFallback(stored, options) : null,
-    summaryFigures: stored.summaryFigures ?? false,
+    summaryFigures: stored.summaryFigures ?? SETTINGS.summaryFigures.default,
     autoRetry: autoRetryFromStore(stored),
     autoRun: toAutoRun(stored.autoRun),
     autoRemove: autoRemoveFromStore(stored),
@@ -108,10 +109,11 @@ export function buildPatch(
     patch.geminiModel = form.geminiModel
     if (form.geminiFallbackModels !== null) patch.geminiFallbackModels = form.geminiFallbackModels
   }
-  if (form.summaryFigures !== (stored.summaryFigures ?? false))
+  if (form.summaryFigures !== (stored.summaryFigures ?? SETTINGS.summaryFigures.default))
     patch.summaryFigures = form.summaryFigures
   Object.assign(patch, autoRetryPatch(form.autoRetry, stored))
-  if (form.driveEnabled !== (stored.driveEnabled ?? false)) patch.driveEnabled = form.driveEnabled
+  if (form.driveEnabled !== (stored.driveEnabled ?? SETTINGS.driveEnabled.default))
+    patch.driveEnabled = form.driveEnabled
   // Only while Drive is on, where the field shows: the wall's untouched default is no choice to store.
   if (form.driveEnabled && form.gdriveRootFolder.trim() !== (stored.gdriveRootFolder ?? '')) {
     patch.gdriveRootFolder = form.gdriveRootFolder.trim()

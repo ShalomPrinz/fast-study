@@ -2,78 +2,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomBytes } = require('node:crypto');
 const { app, safeStorage } = require('electron');
-
-// Stored field → the env var the owning service reads. The field names mirror the settings wire
-// format, so the file reads like the settings screen rather than like a service's environment.
-const STRING_FIELDS = {
-  data_root: 'DATA_ROOT',
-  gemini_model: 'GEMINI_MODEL',
-  gdrive_root_folder: 'GDRIVE_ROOT_FOLDER',
-  auto_run: 'AUTO_RUN',
-  moodle_site: 'MOODLE_SITE',
-  auto_remove: 'AUTO_REMOVE',
-  auto_remove_after: 'AUTO_REMOVE_AFTER',
-  course_structure: 'COURSE_STRUCTURE',
-};
-// Fields whose write is refused outside a fixed list. auto_run mirrors AUTO_RUN_MODES in
-// backend/services/settings.py; the auto-remove pair and course_structure mirror database/settings.py.
-const CHOICES = {
-  auto_run: ['off', 'audio', 'full'],
-  // The renderer's chosen AI chat, launcher-only like `privacy_confirmed`; unset or unknown reads null.
-  ai_provider: ['claude', 'chatgpt', 'gemini'],
-  auto_remove: ['off', 'video', 'audio'],
-  auto_remove_after: ['pdf', 'drive'],
-  course_structure: ['split', 'lectures_all', 'lectures_some'],
-};
-const BOOL_FIELDS = {
-  drive_enabled: 'DRIVE_ENABLED',
-  gemini_auto_fallback: 'GEMINI_AUTO_FALLBACK',
-  summary_figures: 'SUMMARY_FIGURES',
-  auto_retry: 'AUTO_RETRY',
-};
-// A list of non-empty model ids; the env var joins them with `,`, and the empty list is the literal
-// `none` because a blank env value reads as unset. No curated-id check: the backend owns the ids.
-const LIST_FIELDS = { gemini_fallback_models: 'GEMINI_FALLBACK_MODELS' };
-// Integers with their env var and inclusive range, mirroring backend/services/settings.py's clamp;
-// a stored value outside it reads as unset.
-const INT_FIELDS = {
-  auto_retry_count: { env: 'AUTO_RETRY_COUNT', min: 1, max: 10 },
-  auto_retry_minutes: { env: 'AUTO_RETRY_MINUTES', min: 1, max: 120 },
-};
-// Booleans no service gets as a settings env var: `error_reports` main turns into each process's
-// Sentry flag itself; `privacy_confirmed` is the renderer's record that the privacy notice was answered.
-// `helium_prompted`: temporary, see docs/MIGRATIONS.md ("Gemini Helium prompt").
-const LAUNCHER_BOOL_FIELDS = ['error_reports', 'privacy_confirmed', 'helium_prompted'];
-// Write-only: these are held as safeStorage ciphertext and reported to the renderer as set/unset.
-const SECRET_FIELDS = { gemini_api_key: 'GEMINI_API_KEY', groq_api_key: 'GROQ_API_KEY' };
-// Every field held as safeStorage ciphertext: what a macOS update carries across (docs/UPDATES.md).
-const CIPHER_FIELDS = [...Object.keys(SECRET_FIELDS), 'token_key', 'gateway_key'];
+const SETTINGS = require('./settingsSchema');
 
 // The renderer's camelCase patch keys → stored fields. Anything else is refused, so a typo in a
 // save is an error rather than a silently ignored setting.
-const FIELDS = {
-  dataRoot: 'data_root',
-  geminiModel: 'gemini_model',
-  gdriveRootFolder: 'gdrive_root_folder',
-  autoRun: 'auto_run',
-  autoRemove: 'auto_remove',
-  autoRemoveAfter: 'auto_remove_after',
-  courseStructure: 'course_structure',
-  moodleSite: 'moodle_site',
-  driveEnabled: 'drive_enabled',
-  geminiAutoFallback: 'gemini_auto_fallback',
-  geminiFallbackModels: 'gemini_fallback_models',
-  summaryFigures: 'summary_figures',
-  autoRetry: 'auto_retry',
-  autoRetryCount: 'auto_retry_count',
-  autoRetryMinutes: 'auto_retry_minutes',
-  errorReports: 'error_reports',
-  privacyConfirmed: 'privacy_confirmed',
-  heliumPrompted: 'helium_prompted',
-  aiProvider: 'ai_provider',
-  geminiApiKey: 'gemini_api_key',
-  groqApiKey: 'groq_api_key',
-};
+const FIELDS = new Map(Object.entries(SETTINGS).map(([field, { key }]) => [key, field]));
+// Every field held as safeStorage ciphertext: what a macOS update carries across (docs/UPDATES.md).
+const CIPHER_FIELDS = [
+  ...Object.keys(SETTINGS).filter((field) => SETTINGS[field].type === 'secret'),
+  'token_key',
+  'gateway_key',
+];
 
 function file() {
   return path.join(app.getPath('userData'), 'settings.json');
@@ -103,7 +42,7 @@ function text(value) {
 // A choice field trimmed and lowercased, or null when unset or outside its list — as database/settings.py reads it.
 function choice(field, value) {
   const picked = typeof value === 'string' ? value.trim().toLowerCase() : null;
-  return CHOICES[field].includes(picked) ? picked : null;
+  return SETTINGS[field].choices.includes(picked) ? picked : null;
 }
 
 // A stored list of non-empty strings free of `,` `'` CR LF (the comma-join and .env quoting cannot hold them), or null when unset or malformed (`[]` is a value).
@@ -124,8 +63,28 @@ function bool(value) {
 
 // An integer field inside its range, or null when unset or outside it.
 function int(field, value) {
-  const { min, max } = INT_FIELDS[field];
+  const { min, max } = SETTINGS[field];
   return Number.isInteger(value) && value >= min && value <= max ? value : null;
+}
+
+// A stored field as its type reads it, null for "nothing stored".
+function readable(field, value) {
+  // auto_run passes through as stored: the backend reads an unknown mode as 'full'.
+  if (field === 'auto_run') return text(value);
+  switch (SETTINGS[field].type) {
+    case 'boolean':
+      return bool(value);
+    case 'flag':
+      return value === true;
+    case 'integer':
+      return int(field, value);
+    case 'list':
+      return list(value);
+    case 'choice':
+      return choice(field, value);
+    default:
+      return text(value);
+  }
 }
 
 // A refused patch, carrying the error-code contract's `code` and flat `params` (docs/ERROR-CODES.md).
@@ -156,30 +115,12 @@ function decrypt(stored) {
 /** The store's read view, in the shape the renderer's `Settings` expects. */
 function read() {
   const stored = load();
-  return {
-    dataRoot: text(stored.data_root),
-    geminiApiKeySet: Boolean(text(stored.gemini_api_key)),
-    groqApiKeySet: Boolean(text(stored.groq_api_key)),
-    geminiModel: text(stored.gemini_model),
-    driveEnabled: bool(stored.drive_enabled),
-    geminiAutoFallback: bool(stored.gemini_auto_fallback),
-    geminiFallbackModels: list(stored.gemini_fallback_models),
-    summaryFigures: bool(stored.summary_figures),
-    autoRetry: bool(stored.auto_retry),
-    autoRetryCount: int('auto_retry_count', stored.auto_retry_count),
-    autoRetryMinutes: int('auto_retry_minutes', stored.auto_retry_minutes),
-    gdriveRootFolder: text(stored.gdrive_root_folder),
-    autoRun: text(stored.auto_run),
-    autoRemove: choice('auto_remove', stored.auto_remove),
-    autoRemoveAfter: choice('auto_remove_after', stored.auto_remove_after),
-    courseStructure: choice('course_structure', stored.course_structure),
-    moodleSite: text(stored.moodle_site),
-    errorReports: bool(stored.error_reports),
-    // Unset reads false: nothing was confirmed until the renderer says so.
-    privacyConfirmed: stored.privacy_confirmed === true,
-    heliumPrompted: stored.helium_prompted === true,
-    aiProvider: choice('ai_provider', stored.ai_provider),
-  };
+  const view = {};
+  for (const [field, { key, type }] of Object.entries(SETTINGS)) {
+    if (type === 'secret') view[`${key}Set`] = Boolean(text(stored[field]));
+    else view[key] = readable(field, stored[field]);
+  }
+  return view;
 }
 
 /** Merge a partial settings object into the store and return the read view, or a refusal as
@@ -203,12 +144,13 @@ function write(patch) {
 function convert(patch) {
   const updates = {};
   for (const [key, value] of Object.entries(patch ?? {})) {
-    const field = FIELDS[key];
+    const field = FIELDS.get(key);
     if (!field)
       throw new SettingRefused(`unknown setting: ${key}`, 'unknown_setting', { field: key });
     // Null means "leave it alone", so echoing back a read (all-null when unset) blanks nothing.
     if (value === null || value === undefined) continue;
-    if (field in BOOL_FIELDS || LAUNCHER_BOOL_FIELDS.includes(field)) {
+    const { type, choices, min, max } = SETTINGS[field];
+    if (type === 'boolean' || type === 'flag') {
       // A bare truth test would let the string "false" store `true`, silently flipping the setting on.
       if (typeof value !== 'boolean') {
         throw new SettingRefused(`${key} must be a boolean`, 'setting_must_be_boolean', {
@@ -216,7 +158,7 @@ function convert(patch) {
         });
       }
       updates[field] = value;
-    } else if (field in LIST_FIELDS) {
+    } else if (type === 'list') {
       if (!isStringList(value)) {
         throw new SettingRefused(
           `${key} must be a list of non-empty strings`,
@@ -225,13 +167,12 @@ function convert(patch) {
         );
       }
       updates[field] = value.map((v) => v.trim());
-    } else if (field in INT_FIELDS) {
+    } else if (type === 'integer') {
       if (!Number.isInteger(value)) {
         throw new SettingRefused(`${key} must be an integer`, 'setting_must_be_integer', {
           field: key,
         });
       }
-      const { min, max } = INT_FIELDS[field];
       if (value < min || value > max) {
         throw new SettingRefused(
           `${key} must be between ${min} and ${max}`,
@@ -246,18 +187,18 @@ function convert(patch) {
           field: key,
         });
       }
-      if (field in CHOICES) {
+      if (type === 'choice') {
         const picked = value.trim().toLowerCase();
-        if (!CHOICES[field].includes(picked)) {
+        if (!choices.includes(picked)) {
           throw new SettingRefused(
-            `${key} must be one of ${CHOICES[field].join(', ')}`,
+            `${key} must be one of ${choices.join(', ')}`,
             'setting_invalid_choice',
             { field: key, value: value.trim() },
           );
         }
         updates[field] = picked;
       } else {
-        updates[field] = field in SECRET_FIELDS ? encrypt(value) : value.trim();
+        updates[field] = type === 'secret' ? encrypt(value) : value.trim();
       }
     }
   }
@@ -269,26 +210,17 @@ function convert(patch) {
 function serviceEnv() {
   const stored = load();
   const env = {};
-  for (const [field, name] of Object.entries(STRING_FIELDS)) {
-    // auto_run passes through as stored: the backend reads an unknown mode as 'full'.
-    const value =
-      field in CHOICES && field !== 'auto_run' ? choice(field, stored[field]) : text(stored[field]);
-    if (value) env[name] = value;
-  }
-  for (const [field, name] of Object.entries(BOOL_FIELDS)) {
-    if (typeof stored[field] === 'boolean') env[name] = stored[field] ? 'true' : 'false';
-  }
-  for (const [field, name] of Object.entries(LIST_FIELDS)) {
-    const value = list(stored[field]);
-    if (value) env[name] = value.length ? value.join(',') : 'none';
-  }
-  for (const [field, { env: name }] of Object.entries(INT_FIELDS)) {
-    const value = int(field, stored[field]);
-    if (value !== null) env[name] = String(value);
-  }
-  for (const [field, name] of Object.entries(SECRET_FIELDS)) {
-    const value = text(stored[field]) && decrypt(stored[field]);
-    if (value) env[name] = value;
+  for (const [field, { env: name, type, owner }] of Object.entries(SETTINGS)) {
+    if (owner === 'launcher' || owner === 'window') continue;
+    if (type === 'secret') {
+      const value = text(stored[field]) && decrypt(stored[field]);
+      if (value) env[name] = value;
+      continue;
+    }
+    const value = readable(field, stored[field]);
+    if (value === null) continue;
+    // The empty list is the literal `none`, because a blank env value reads as unset.
+    env[name] = type === 'list' ? value.join(',') || 'none' : String(value);
   }
   return env;
 }

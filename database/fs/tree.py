@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 from typing import Optional
 
+from settings_schema import SETTINGS
+
 from .assignments import list_assignments
 from .materials import list_materials
 from .mp4 import read_duration
@@ -22,7 +24,7 @@ from .sources import audio_is_source, read_audio_source, read_skipped, read_vide
 from .summary import read_summary_materials
 
 # The live course-structure mode, written only by set_course_structure(); see docs/SETTINGS.md.
-_course_structure = "split"
+_course_structure = SETTINGS["course_structure"]["default"]
 
 
 def set_course_structure(mode: str) -> None:

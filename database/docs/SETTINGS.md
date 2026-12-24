@@ -5,9 +5,8 @@ settings surface in browser dev. `settings.py` resolves it from the module's own
 from the cwd — each service runs with its own directory as cwd.
 
 Under Electron the same fields live in `%APPDATA%` (the API keys in a `safeStorage` blob beside
-it), so the two backings must agree on shape. The field names below are the wire contract: they
-match `backend/services/settings.py` and the frontend's `WIRE` map in
-`frontend/src/services/settings.ts`, and the Electron store holds to the same names.
+it), so the two backings must agree on shape. The fields, their types and their choices come from the
+schema every reader shares, generated into `settings_schema.py` (root [CLAUDE.md](../../CLAUDE.md#settings-rules)).
 
 ## Fields
 
@@ -30,16 +29,15 @@ applies its own defaults, and an absent value has to stay distinguishable from a
 | `auto_remove`, `auto_remove_after`                 | `AUTO_REMOVE`, `AUTO_REMOVE_AFTER`                |
 | `course_structure`                                 | `COURSE_STRUCTURE`                                |
 
-Fields come in three kinds — `STRING_FIELDS`, `BOOL_FIELDS`, `INT_FIELDS` (the two `auto_retry_*` counts) — which is
-all the store knows about a value. It validates the _type_ and nothing else: an integer is stored as
-any integer, and clamping it to a meaningful range is the owning service's job. The backend owns the `auto_retry*` defaults (on, 3, 10) and ranges; the store holds no default and reads `null` when unset. `gemini_fallback_models` is the one list: JSON array on the wire, `,`-joined in the env, `[]` stored as the literal `none` (a blank would read as unset), absent reads `null`; ids must be non-empty strings without `,` or quotes (else `setting_must_be_string_list`), never checked against a catalog. Meaning belongs to the owning service;
-the store stays generic. The one exception is `auto_run`, stored lowercased and refused
+A field's type is all the store knows about a value. It validates the _type_ and nothing else: an integer is stored as
+any integer, and clamping it to a meaningful range is the owning service's job. The backend applies the `auto_retry*` defaults and ranges; the store holds no default and reads `null` when unset. `gemini_fallback_models` is the one list: JSON array on the wire, `,`-joined in the env, `[]` stored as the literal `none` (a blank would read as unset), absent reads `null`; ids must be non-empty strings without `,` or quotes (else `setting_must_be_string_list`), never checked against a catalog. Meaning belongs to the owning service;
+the store stays generic. The exception is a `choice` field. `auto_run` is stored lowercased and refused
 (`setting_invalid_choice`) unless `off`/`audio`/`full`, because the backend silently runs an unknown
-mode as `full`; the list is a deliberate copy of the backend's `AUTO_RUN_MODES`. `ai_provider` follows
-the same rule against `claude`/`chatgpt`/`gemini`, mirroring `electron/store.js`, and reads back `null`
+mode as `full`; it alone reads back as stored, on the list or not. `ai_provider` follows
+the same rule against `claude`/`chatgpt`/`gemini`, and reads back `null`
 when the stored value is not one of them; no service reads it, only the renderer. `auto_remove`
 (`off`/`video`/`audio`, cumulative: `audio` removes the video too) and `auto_remove_after`
-(`pdf`/`drive`) follow the same rule, mirroring `electron/store.js`; the backend owns their defaults. `course_structure`
+(`pdf`/`drive`) follow the same rule. `course_structure`
 (`split`/`lectures_all`/`lectures_some`; the client defaults `null` to `split`) follows it too, and is this
 service's own: see [The course-structure mode](#the-course-structure-mode). An int that is unparsable in
 `.env` reads back as `null`, the same as an absent one, so a hand-edited typo falls back to the

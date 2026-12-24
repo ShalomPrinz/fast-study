@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/generated/settings'
 import type { Settings, SettingsPatch } from '@/services/settings'
 import { autoRetryFromStore, autoRetryPatch } from '@/features/settings/auto-retry/autoRetry'
 import { buildPatch, type SettingsForm } from '@/features/settings/patch'
@@ -52,7 +53,7 @@ export function approvePatch(id: ApproveId, form: SettingsForm, stored: Settings
       if (!form.driveEnabled || !folder) return {}
       const patch: SettingsPatch = {}
       if (folder !== (stored.gdriveRootFolder ?? '')) patch.gdriveRootFolder = folder
-      if (!(stored.driveEnabled ?? false)) patch.driveEnabled = true
+      if (!(stored.driveEnabled ?? SETTINGS.driveEnabled.default)) patch.driveEnabled = true
       return patch
     }
     case 'site':
@@ -87,7 +88,7 @@ export function approveVisible(id: ApproveId, form: SettingsForm, stored: Settin
       return (
         form.driveEnabled &&
         (form.gdriveRootFolder.trim() !== (stored.gdriveRootFolder ?? '') ||
-          !(stored.driveEnabled ?? false))
+          !(stored.driveEnabled ?? SETTINGS.driveEnabled.default))
       )
     case 'site':
       return !!form.moodleSite && form.moodleSite !== (stored.moodleSite ?? '')

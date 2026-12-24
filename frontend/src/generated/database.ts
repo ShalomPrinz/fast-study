@@ -201,23 +201,23 @@ export type StoredMergedPart = {
 /** The browser-dev settings store; null means nothing stored, and the client owns every default. */
 export type StoredSettings = {
   data_root: string | null
-  gemini_model: string | null
-  gdrive_root_folder: string | null
-  auto_run: string | null
-  moodle_site: string | null
-  drive_enabled: boolean | null
-  gemini_auto_fallback: boolean | null
-  auto_retry: boolean | null
-  summary_figures: boolean | null
-  auto_retry_count: number | null
-  auto_retry_minutes: number | null
-  ai_provider: 'claude' | 'chatgpt' | 'gemini' | null
-  auto_remove: 'off' | 'video' | 'audio' | null
-  auto_remove_after: 'pdf' | 'drive' | null
-  course_structure: 'split' | 'lectures_all' | 'lectures_some' | null
-  gemini_fallback_models: string[] | null
   gemini_api_key_set: boolean
   groq_api_key_set: boolean
+  gemini_model: string | null
+  gemini_fallback_models: string[] | null
+  gemini_auto_fallback: boolean | null
+  summary_figures: boolean | null
+  auto_retry: boolean | null
+  auto_retry_count: number | null
+  auto_retry_minutes: number | null
+  drive_enabled: boolean | null
+  gdrive_root_folder: string | null
+  auto_run: string | null
+  auto_remove: 'off' | 'video' | 'audio' | null
+  auto_remove_after: 'pdf' | 'drive' | null
+  moodle_site: string | null
+  course_structure: 'split' | 'lectures_all' | 'lectures_some' | null
+  ai_provider: 'claude' | 'chatgpt' | 'gemini' | null
 }
 
 /** How far a stopped transcription got, in chunks. */

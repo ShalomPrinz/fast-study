@@ -4,11 +4,11 @@ import type {
   KeyVerdict,
 } from '@/generated/backend'
 import type { StoredSettings } from '@/generated/database'
+import { SETTINGS } from '@/generated/settings'
 import { createClient, failureError, isMoodleBusyError } from './http'
 import { AUTO_DOWNLOADER_URL, BACKEND_URL, DATABASE_URL, runtimeBridge } from './runtime'
 import { applyErrorReports } from './sentry'
 import type { ErrorParams, ServiceFailure } from '@/shared/i18n/serviceErrors'
-import type { AiProvider } from '@/shared/utils/aiChat'
 
 // The settings concern, spanning three services by design: a setting's owner is a property of the
 // setting, not of the screen editing it — see docs/SETTINGS.md.
@@ -16,71 +16,48 @@ const backend = createClient(BACKEND_URL, 'backend service')
 const database = createClient(DATABASE_URL, 'database service')
 const autoDownloader = createClient(AUTO_DOWNLOADER_URL, 'auto-downloader service')
 
-// How much of the pipeline an automatic trigger may run. The backend applies the same fallback to
-// an unset or unrecognised value, so both ends agree that a fresh install runs everything.
-export const AUTO_RUN_MODES = ['full', 'audio', 'off'] as const
-export type AutoRun = (typeof AUTO_RUN_MODES)[number]
+type Rules = typeof SETTINGS
 
+// What a save sends for one setting, by its type in the shared schema.
+type Value<K extends keyof Rules> = Rules[K] extends { choices: readonly (infer Choice)[] }
+  ? Choice
+  : {
+      string: string
+      secret: string
+      boolean: boolean
+      flag: boolean
+      integer: number
+      list: string[]
+      choice: never
+    }[Rules[K]['type']]
+
+export type AutoRun = Value<'autoRun'>
+export type AutoRemoveAfter = Value<'autoRemoveAfter'>
+export type CourseStructure = Value<'courseStructure'>
+
+// The backend applies the same fallback to an unset or unrecognised value, so both ends agree that a
+// fresh install runs everything.
 export function toAutoRun(stored: string | null): AutoRun {
-  return (AUTO_RUN_MODES as readonly string[]).includes(stored ?? '') ? (stored as AutoRun) : 'full'
+  const { choices, default: fallback } = SETTINGS.autoRun
+  return choices.find((mode) => mode === stored) ?? fallback
 }
 
-// Auto-remove: which intermediates go (`audio` is cumulative, video too) and once which output exists.
-// The backend reads anything unset or unrecognised as removing nothing.
-export const AUTO_REMOVE_MODES = ['off', 'video', 'audio'] as const
-export type AutoRemove = (typeof AUTO_REMOVE_MODES)[number]
-export const AUTO_REMOVE_AFTER = ['pdf', 'drive'] as const
-export type AutoRemoveAfter = (typeof AUTO_REMOVE_AFTER)[number]
-
-// How a course lists its recitations: apart (`split`), among its lectures in every course, or only
-// in the courses picked. Unset reads as `split`, as the database reads it.
-export const COURSE_STRUCTURES = ['split', 'lectures_all', 'lectures_some'] as const
-export type CourseStructure = (typeof COURSE_STRUCTURES)[number]
-
+// Unset or unrecognised reads as the default, as the database reads it.
 export function toCourseStructure(stored: string | null): CourseStructure {
-  return (COURSE_STRUCTURES as readonly string[]).includes(stored ?? '')
-    ? (stored as CourseStructure)
-    : 'split'
+  const { choices, default: fallback } = SETTINGS.courseStructure
+  return choices.find((mode) => mode === stored) ?? fallback
 }
-
-// The auto retry's defaults and ranges; the backend clamps to the same, the launcher's store refuses beyond.
-export const AUTO_RETRY_DEFAULTS = { on: true, count: 3, minutes: 10 } as const
-export const AUTO_RETRY_COUNT_RANGE = { min: 1, max: 10 } as const
-export const AUTO_RETRY_MINUTES_RANGE = { min: 1, max: 120 } as const
 
 // The store's read view. `null` is "nothing stored", which has to stay distinguishable from a
 // stored value: the client, not the store, owns every default.
-export interface Settings {
-  dataRoot: string | null
-  geminiApiKeySet: boolean
-  groqApiKeySet: boolean
-  geminiModel: string | null
-  // Read only to derive the fallback list for an install that never saved one; unset reads as on.
-  geminiAutoFallback: boolean | null
-  // Rows 2+ of the summary models list; `null` when never saved, `[]` for no fallback.
-  geminiFallbackModels: string[] | null
-  // Unset means off: the summary carries no figures cropped from the lecture's slides.
-  summaryFigures: boolean | null
-  // Unset reads as the backend's defaults: on, 3 retries, 10 minutes apart (`AUTO_RETRY_DEFAULTS`).
-  autoRetry: boolean | null
-  autoRetryCount: number | null
-  autoRetryMinutes: number | null
-  driveEnabled: boolean | null
-  gdriveRootFolder: string | null
-  autoRun: string | null
-  autoRemove: string | null
-  autoRemoveAfter: string | null
-  // The university's Moodle root, always the canonical `wwwroot` the site probe answered.
-  moodleSite: string | null
-  courseStructure: string | null
-  // Launcher-only, like `privacyConfirmed`. Unset means off: nothing is sent before an explicit yes.
-  errorReports: boolean | null
-  // Whether the user answered the privacy policy, either way.
-  privacyConfirmed: boolean
-  // Whether the one-time offer to switch to the new default Gemini model was answered, either way.
-  heliumPrompted: boolean
-  // Launcher-only too: the "Study with AI" chat. The launcher reads an unknown value as null.
-  aiProvider: string | null
+// A stored choice stays text: the `to…` readers above are what narrow it.
+type Stored<K extends keyof Rules> = Rules[K]['type'] extends 'secret' | 'flag'
+  ? boolean
+  : Rules[K]['type'] extends 'choice'
+    ? string | null
+    : Value<K> | null
+export type Settings = {
+  [K in keyof Rules as Rules[K]['type'] extends 'secret' ? `${K}Set` : K]: Stored<K>
 }
 
 // A write's answer: the read view, plus whether some service missed the error-reports switch and
@@ -89,111 +66,30 @@ export interface SavedSettings extends Settings {
   errorReportsRestartNeeded: boolean
 }
 
+// The auto fallback is read only to derive the fallback list for an install that never saved one, never written.
+export type SettingsField = Exclude<keyof Rules, 'geminiAutoFallback'>
+
 // A partial save; omitted fields are left alone. The two keys are write-only — they go out here
 // and never come back through `Settings`.
-export interface SettingsPatch {
-  dataRoot?: string
-  geminiApiKey?: string
-  groqApiKey?: string
-  geminiModel?: string
-  geminiFallbackModels?: string[]
-  summaryFigures?: boolean
-  autoRetry?: boolean
-  autoRetryCount?: number
-  autoRetryMinutes?: number
-  driveEnabled?: boolean
-  gdriveRootFolder?: string
-  autoRun?: AutoRun
-  autoRemove?: AutoRemove
-  autoRemoveAfter?: AutoRemoveAfter
-  moodleSite?: string
-  courseStructure?: CourseStructure
-  errorReports?: boolean
-  privacyConfirmed?: boolean
-  heliumPrompted?: boolean
-  aiProvider?: AiProvider
-}
-
-export type SettingsField = keyof SettingsPatch
-
-const WIRE: Record<SettingsField, string> = {
-  dataRoot: 'data_root',
-  geminiApiKey: 'gemini_api_key',
-  groqApiKey: 'groq_api_key',
-  geminiModel: 'gemini_model',
-  geminiFallbackModels: 'gemini_fallback_models',
-  summaryFigures: 'summary_figures',
-  autoRetry: 'auto_retry',
-  autoRetryCount: 'auto_retry_count',
-  autoRetryMinutes: 'auto_retry_minutes',
-  driveEnabled: 'drive_enabled',
-  gdriveRootFolder: 'gdrive_root_folder',
-  autoRun: 'auto_run',
-  autoRemove: 'auto_remove',
-  autoRemoveAfter: 'auto_remove_after',
-  moodleSite: 'moodle_site',
-  courseStructure: 'course_structure',
-  errorReports: 'error_reports',
-  privacyConfirmed: 'privacy_confirmed',
-  heliumPrompted: 'helium_prompted',
-  aiProvider: 'ai_provider',
-}
-
-// Each setting is owned by exactly one running service, so a save reaches one config endpoint and
-// never another. Every field the store holds is named in one of them, bar four no service owns:
-// `errorReports`, which the launcher itself pushes to every service, and the renderer-only
-// `privacyConfirmed`, `heliumPrompted` and `aiProvider`.
-const BACKEND_FIELDS: SettingsField[] = [
-  'geminiApiKey',
-  'groqApiKey',
-  'geminiModel',
-  'geminiFallbackModels',
-  'summaryFigures',
-  'autoRetry',
-  'autoRetryCount',
-  'autoRetryMinutes',
-  'driveEnabled',
-  'gdriveRootFolder',
-  'autoRun',
-  'autoRemove',
-  'autoRemoveAfter',
-]
-const DATABASE_FIELDS: SettingsField[] = ['dataRoot', 'courseStructure']
-const AUTO_FIELDS: SettingsField[] = ['moodleSite']
+export type SettingsPatch = { [K in SettingsField]?: Value<K> }
 
 function normalize(raw: StoredSettings): Settings {
-  return {
-    dataRoot: raw.data_root,
-    geminiApiKeySet: raw.gemini_api_key_set ?? false,
-    groqApiKeySet: raw.groq_api_key_set ?? false,
-    geminiModel: raw.gemini_model,
-    geminiAutoFallback: raw.gemini_auto_fallback ?? null,
-    geminiFallbackModels: raw.gemini_fallback_models ?? null,
-    summaryFigures: raw.summary_figures ?? null,
-    autoRetry: raw.auto_retry ?? null,
-    autoRetryCount: raw.auto_retry_count ?? null,
-    autoRetryMinutes: raw.auto_retry_minutes ?? null,
-    driveEnabled: raw.drive_enabled,
-    gdriveRootFolder: raw.gdrive_root_folder,
-    autoRun: raw.auto_run,
-    autoRemove: raw.auto_remove ?? null,
-    autoRemoveAfter: raw.auto_remove_after ?? null,
-    moodleSite: raw.moodle_site ?? null,
-    courseStructure: raw.course_structure ?? null,
-    aiProvider: raw.ai_provider ?? null,
-    // The browser-dev store has none of these; the switch and the two answers are Electron-only.
-    // The Gemini offer reads as already answered there, so dev never shows it.
-    errorReports: null,
-    privacyConfirmed: false,
-    heliumPrompted: true,
+  const stored: Record<string, unknown> = raw
+  const view: Record<string, unknown> = {}
+  for (const [key, { wire, type }] of Object.entries(SETTINGS)) {
+    if (type === 'secret') view[`${key}Set`] = stored[`${wire}_set`] ?? false
+    else view[key] = stored[wire] ?? null
   }
+  // The browser-dev store has none of the launcher's; the switch stays null and the answers are fixed.
+  // The Gemini offer reads as already answered there, so dev never shows it.
+  return { ...(view as Settings), privacyConfirmed: false, heliumPrompted: true }
 }
 
 /** The `PUT /settings` body for a patch: every named field, renamed to the store's wire keys. */
 export function storeBody(patch: SettingsPatch): Record<string, unknown> {
   const body: Record<string, unknown> = {}
   for (const [field, value] of Object.entries(patch)) {
-    if (value !== undefined) body[WIRE[field as SettingsField]] = value
+    if (value !== undefined) body[SETTINGS[field as SettingsField].wire] = value
   }
   return body
 }
@@ -204,19 +100,15 @@ export function ownerBodies(patch: SettingsPatch): {
   database: Record<string, unknown> | null
   auto: Record<string, unknown> | null
 } {
-  const pick = (fields: SettingsField[]) => {
-    const body: Record<string, unknown> = {}
-    for (const field of fields) {
-      const value = patch[field]
-      if (value !== undefined) body[WIRE[field]] = value
-    }
+  // Each setting is owned by one running service, so its value reaches one config endpoint and never another.
+  const pick = (owner: string) => {
+    const owned = Object.entries(patch).filter(
+      ([field]) => SETTINGS[field as SettingsField].owner === owner,
+    )
+    const body = storeBody(Object.fromEntries(owned))
     return Object.keys(body).length ? body : null
   }
-  return {
-    backend: pick(BACKEND_FIELDS),
-    database: pick(DATABASE_FIELDS),
-    auto: pick(AUTO_FIELDS),
-  }
+  return { backend: pick('backend'), database: pick('database'), auto: pick('auto') }
 }
 
 /** Reads and writes the settings store. Two backings are permanent, neither is scaffolding: the
