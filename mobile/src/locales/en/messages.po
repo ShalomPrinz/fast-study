@@ -11,7 +11,7 @@ msgstr ""
 msgid "{done} of {total} done"
 msgstr "{done} of {total} done"
 
-#: src/App.tsx:255
+#: src/App.tsx:257
 msgid "{lecture} failed to upload"
 msgstr "{lecture} failed to upload"
 
@@ -52,7 +52,7 @@ msgstr "Below is the summary of a lecture I want to study in depth. When I ask a
 "\n"
 "If I haven't asked anything yet, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
 
-#: src/App.tsx:256
+#: src/App.tsx:258
 #: src/screens/ShareScreen.tsx:335
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
@@ -199,7 +199,7 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "Lecture"
 
-#: src/App.tsx:297
+#: src/App.tsx:299
 msgid "Lectures"
 msgstr "Lectures"
 
@@ -281,15 +281,15 @@ msgid "Not sent: one video or audio file per lecture"
 msgstr "Not sent: one video or audio file per lecture"
 
 #: src/screens/PairScreen.tsx:79
-msgid "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
-msgstr "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
+msgid "On your computer, open FastStudy, go to Remote access in the side menu, click Pair a phone, then scan the code."
+msgstr "On your computer, open FastStudy, go to Remote access in the side menu, click Pair a phone, then scan the code."
 
 #: src/screens/SummaryScreen.tsx:175
 msgid "Open"
 msgstr "Open"
 
 #: src/screens/LocalNetworkScreen.tsx:20
-#: src/screens/PairScreen.tsx:99
+#: src/screens/PairScreen.tsx:100
 msgid "Open app settings"
 msgstr "Open app settings"
 
@@ -318,11 +318,11 @@ msgstr "Pair this phone"
 msgid "Pairing failed. Try again."
 msgstr "Pairing failed. Try again."
 
-#: src/screens/PairScreen.tsx:88
+#: src/screens/PairScreen.tsx:89
 msgid "Pairing is in progress"
 msgstr "Pairing is in progress"
 
-#: src/screens/PairScreen.tsx:90
+#: src/screens/PairScreen.tsx:91
 msgid "Pairing…"
 msgstr "Pairing…"
 
@@ -372,7 +372,7 @@ msgstr "Run progress"
 msgid "Saved on this phone"
 msgstr "Saved on this phone"
 
-#: src/screens/PairScreen.tsx:90
+#: src/screens/PairScreen.tsx:91
 msgid "Scan pairing code"
 msgstr "Scan pairing code"
 
@@ -402,7 +402,7 @@ msgstr "Something went wrong. Try again."
 msgid "Starting the download…"
 msgstr "Starting the download…"
 
-#: src/App.tsx:289
+#: src/App.tsx:291
 msgid "Status"
 msgstr "Status"
 
@@ -560,7 +560,7 @@ msgstr "Upload progress"
 msgid "Uploaded"
 msgstr "Uploaded"
 
-#: src/App.tsx:254
+#: src/App.tsx:256
 msgid "Uploaded {lecture}"
 msgstr "Uploaded {lecture}"
 
@@ -568,7 +568,7 @@ msgstr "Uploaded {lecture}"
 msgid "Uploading"
 msgstr "Uploading"
 
-#: src/App.tsx:253
+#: src/App.tsx:255
 msgid "Uploading {lecture}"
 msgstr "Uploading {lecture}"
 
@@ -580,7 +580,7 @@ msgstr "Uploading {percent}%"
 msgid "Uploading to Drive"
 msgstr "Uploading to Drive"
 
-#: src/App.tsx:252
+#: src/App.tsx:254
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "Uploads"

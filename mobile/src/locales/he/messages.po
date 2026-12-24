@@ -11,7 +11,7 @@ msgstr ""
 msgid "{done} of {total} done"
 msgstr "{done} מתוך {total} הושלמו"
 
-#: src/App.tsx:255
+#: src/App.tsx:257
 msgid "{lecture} failed to upload"
 msgstr "ההעלאה של {lecture} נכשלה"
 
@@ -52,7 +52,7 @@ msgstr "למטה הסיכום של הרצאה שאני רוצה ללמוד לע�
 "\n"
 "אם עוד לא שאלתי כלום, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך ההרצאה לבחירה."
 
-#: src/App.tsx:256
+#: src/App.tsx:258
 #: src/screens/ShareScreen.tsx:335
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
@@ -199,7 +199,7 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "הרצאה"
 
-#: src/App.tsx:297
+#: src/App.tsx:299
 msgid "Lectures"
 msgstr "הרצאות"
 
@@ -281,15 +281,15 @@ msgid "Not sent: one video or audio file per lecture"
 msgstr "לא נשלח: סרטון או קובץ שמע אחד להרצאה"
 
 #: src/screens/PairScreen.tsx:79
-msgid "On your computer, open FastStudy → Settings → Phones → Pair a phone, then scan the code."
-msgstr "במחשב, פתח את FastStudy ← הגדרות ← טלפונים ← חיבור טלפון, ואז סרוק את הקוד."
+msgid "On your computer, open FastStudy, go to Remote access in the side menu, click Pair a phone, then scan the code."
+msgstr "במחשב, פתח את FastStudy, עבור לעמוד \"גישה מרחוק\" בתפריט הצד, לחץ על \"חיבור טלפון\" וסרוק את הקוד."
 
 #: src/screens/SummaryScreen.tsx:175
 msgid "Open"
 msgstr "פתיחה"
 
 #: src/screens/LocalNetworkScreen.tsx:20
-#: src/screens/PairScreen.tsx:99
+#: src/screens/PairScreen.tsx:100
 msgid "Open app settings"
 msgstr "פתח את הגדרות האפליקציה"
 
@@ -318,11 +318,11 @@ msgstr "חיבור הטלפון"
 msgid "Pairing failed. Try again."
 msgstr "החיבור נכשל. נסה שוב."
 
-#: src/screens/PairScreen.tsx:88
+#: src/screens/PairScreen.tsx:89
 msgid "Pairing is in progress"
 msgstr "החיבור מתבצע"
 
-#: src/screens/PairScreen.tsx:90
+#: src/screens/PairScreen.tsx:91
 msgid "Pairing…"
 msgstr "מתחברים…"
 
@@ -372,7 +372,7 @@ msgstr "התקדמות ההרצה"
 msgid "Saved on this phone"
 msgstr "סיכומים שמורים בטלפון"
 
-#: src/screens/PairScreen.tsx:90
+#: src/screens/PairScreen.tsx:91
 msgid "Scan pairing code"
 msgstr "סריקת קוד חיבור"
 
@@ -402,7 +402,7 @@ msgstr "משהו השתבש. נסה שוב."
 msgid "Starting the download…"
 msgstr "ההורדה מתחילה…"
 
-#: src/App.tsx:289
+#: src/App.tsx:291
 msgid "Status"
 msgstr "מצב"
 
@@ -560,7 +560,7 @@ msgstr "התקדמות ההעלאה"
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
-#: src/App.tsx:254
+#: src/App.tsx:256
 msgid "Uploaded {lecture}"
 msgstr "{lecture} הועלה"
 
@@ -568,7 +568,7 @@ msgstr "{lecture} הועלה"
 msgid "Uploading"
 msgstr "מעלה"
 
-#: src/App.tsx:253
+#: src/App.tsx:255
 msgid "Uploading {lecture}"
 msgstr "מעלה את {lecture}"
 
@@ -580,7 +580,7 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/App.tsx:252
+#: src/App.tsx:254
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"
