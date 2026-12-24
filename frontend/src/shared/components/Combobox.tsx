@@ -19,6 +19,8 @@ interface Props {
   dir?: 'auto' | 'ltr' | 'rtl'
   disabled?: boolean
   testId?: string
+  // Focuses the input on mount with the caret after its text, for a field a click just revealed.
+  autoFocus?: boolean
 }
 
 // Free text with the options as an ARIA combobox listbox; unedited since focus it lists every option,
@@ -37,10 +39,12 @@ export default function Combobox({
   dir,
   disabled,
   testId,
+  autoFocus,
 }: Props) {
   const [open, setOpen] = useState(false)
   const [edited, setEdited] = useState(false)
   const [active, setActive] = useState(-1)
+  const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const key = value.trim().toLowerCase()
   const shown = filterOptions(options, value, edited)
@@ -63,6 +67,13 @@ export default function Combobox({
     setOpen(false)
     setEdited(false)
   }
+
+  useEffect(() => {
+    const input = inputRef.current
+    if (!autoFocus || !input) return
+    input.focus()
+    input.setSelectionRange(input.value.length, input.value.length)
+  }, [])
 
   useEffect(() => {
     if (expanded && active >= 0)
@@ -91,6 +102,7 @@ export default function Combobox({
   return (
     <div className={className ? `combobox ${className}` : 'combobox'}>
       <input
+        ref={inputRef}
         id={id}
         data-testid={testId}
         className={inputClassName}

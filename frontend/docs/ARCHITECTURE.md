@@ -150,11 +150,12 @@ reports are sent (`isReporting()`); browser dev, a DSN-less build and a switched
 
 ## Combobox
 
-`shared/components/Combobox({ id, value, options, onChange, onPick?, onBlur?, placeholder?, className?, inputClassName?, ariaLabel?, dir? })`
+`shared/components/Combobox({ id, value, options, onChange, onPick?, onBlur?, placeholder?, className?, inputClassName?, ariaLabel?, dir?, autoFocus? })`
 is the one free-text ARIA combobox: unedited since focus it lists every option (a prefilled value never hides
 the others), typed text filters (`shared/utils/filterOptions`); arrows, Enter and click pick, Escape closes.
 `onPick` fires only for a chosen option. The host passes the input's look (`inputClassName`) and layout
-(`className` on the wrapper).
+(`className` on the wrapper). `autoFocus` focuses it on mount with the caret after its text, which opens the list too;
+a download row's name editor uses it.
 
 ## Select
 
