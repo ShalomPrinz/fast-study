@@ -325,7 +325,7 @@ class TestCancelAndSupersede:
                 await _drain()
             assert handle.cancelled()
             assert run_state.engine.retries == {} and run_state.engine.attempts == {}
-            assert "retry" not in run_state.engine.errors[SKEY]
+            assert "retry" not in run_state.engine.errors.get(SKEY, {})
 
         asyncio.run(go())
 

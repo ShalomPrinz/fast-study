@@ -190,6 +190,14 @@ async def run_step(
         enqueue_arrival(course, lecture, kind)
 
 
+def _drop_old_error(course: str, lecture: str, kind: str) -> None:
+    """Clear the last failure as a manual run is accepted, ahead of its first step: a client takes any error
+    `/status` serves after that answer for the new run's own."""
+
+    if engine.errors.pop(run_state.skey(course, lecture, kind), None) is not None:
+        db_client.notify("runner")
+
+
 def try_run_step(
     course: str,
     lecture: str,
@@ -207,6 +215,7 @@ def try_run_step(
         return "busy"
     if not retry:
         engine.drop_retry(run_state.skey(course, lecture, kind))
+        _drop_old_error(course, lecture, kind)
     run_state.unqueue((course, lecture, kind))
     engine.spawn(run_step(course, lecture, kind, step, fresh=fresh))
     return "started"
@@ -243,6 +252,7 @@ def try_run_pipeline(course: str, lecture: str, kind: str) -> str:
     if not run_state.claim(run_state.lkey(course, lecture, kind)):
         return "busy"
     engine.drop_retry(run_state.skey(course, lecture, kind))
+    _drop_old_error(course, lecture, kind)
     run_state.unqueue((course, lecture, kind))
     engine.spawn(lecture_run.run_pipeline_for(course, lecture, kind))
     return "started"
