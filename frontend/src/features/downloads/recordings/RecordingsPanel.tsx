@@ -15,6 +15,8 @@ interface Props {
   scope: Scope
   onScope: (scope: Scope) => void
   onReconnect: () => void
+  // The user changed what is listed (scope, chips or name), in-list links included.
+  onRefilter: () => void
   // The page's frozen strip above the scroller, which the filter row is portalled into.
   controlsHost: HTMLElement | null
 }
@@ -27,6 +29,7 @@ export default function RecordingsPanel({
   scope,
   onScope,
   onReconnect,
+  onRefilter,
   controlsHost,
 }: Props) {
   const [media, setMedia] = useState(readMediaFilter)
@@ -36,6 +39,15 @@ export default function RecordingsPanel({
   function chooseMedia(next: Set<Media>) {
     setMedia(next)
     writeMediaFilter(next)
+    onRefilter()
+  }
+  function chooseQuery(next: string) {
+    setQuery(next)
+    onRefilter()
+  }
+  function chooseScope(next: Scope) {
+    onScope(next)
+    onRefilter()
   }
   const newCounts = mediaCounts('new', items, groups)
   const counts = mediaCounts(scope, items, groups)
@@ -48,7 +60,7 @@ export default function RecordingsPanel({
         createPortal(
           <ScopeControls
             scope={scope}
-            onScope={onScope}
+            onScope={chooseScope}
             counts={{ new: sum(newCounts), all: items.length }}
             chips={chipMedias(counts).map((m) => ({
               media: m,
@@ -57,7 +69,7 @@ export default function RecordingsPanel({
             }))}
             onToggle={(m) => chooseMedia(toggleMedia(media, m))}
             query={query}
-            onQuery={setQuery}
+            onQuery={chooseQuery}
           />,
           controlsHost,
         )}
@@ -68,8 +80,8 @@ export default function RecordingsPanel({
           onReconnect={onReconnect}
           onShowAll={(m) => {
             chooseMedia(new Set(media).add(m))
-            setQuery('')
-            onScope('all')
+            chooseQuery('')
+            chooseScope('all')
           }}
           filter={{ media, query }}
         />
@@ -82,9 +94,9 @@ export default function RecordingsPanel({
           onReconnect={onReconnect}
           onShowMedia={(m) => {
             chooseMedia(new Set(media).add(m))
-            setQuery('')
+            chooseQuery('')
           }}
-          onShowNew={() => onScope('new')}
+          onShowNew={() => chooseScope('new')}
         />
       )}
     </>

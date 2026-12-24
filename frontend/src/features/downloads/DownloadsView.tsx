@@ -98,6 +98,10 @@ export default function DownloadsView() {
   useLayoutEffect(() => {
     if (!panel && bodyRef.current) bodyRef.current.scrollTop = scrollTop.current
   }, [panel])
+  // A refiltered list is a new list: it starts at its top, not at the old one's offset.
+  function scrollToTop() {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0
+  }
   const [addedName, setAddedName] = useState<string | null>(null)
   // A pick made while discovery was barred loads once the bar lifts; held by name so the load sees
   // the course's source URL as it is then.
@@ -357,6 +361,7 @@ export default function DownloadsView() {
                               scope={scope}
                               onScope={chooseScope}
                               onReconnect={reconnectHint}
+                              onRefilter={scrollToTop}
                               controlsHost={controlsHost}
                             />
                           </RowLocksContext.Provider>

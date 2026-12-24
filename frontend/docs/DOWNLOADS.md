@@ -348,7 +348,7 @@ of that media (the same `mediaNote` kind as `MediaNote`, so the video one follow
 persisted as a JSON list of the _hidden_ media under `fastStudyDownloadsMediaHidden` (`source/scope.ts`), so a media added later shows by default; an empty selection lists nothing and says
 so. The name filter is a case-insensitive contains on the title, in both scopes (`recordings/recordingFilter.ts`); sections
 with no match hide, a playlist header stays for a matching child, and nothing matching says so. The filter is not persisted
-and resets per load with the panel. `showAll(media)` (a paused section run's prompt) switches to All, turns that media's chip on and clears the name filter.
+and resets per load with the panel. Changing the scope, a chip or the name scrolls the list back to its top. `showAll(media)` (a paused section run's prompt) switches to All, turns that media's chip on and clears the name filter.
 The scope persists in `localStorage` as `fastStudyDownloadsScope` (`source/scope.ts`, try/catch, default New). Recordings
 load when a course is picked — on demand, never on launch.
 

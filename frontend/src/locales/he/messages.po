@@ -1162,7 +1162,7 @@ msgstr "בחר את הדפדפן שלך:"
 msgid "Choose your university above to connect its account."
 msgstr "בחר את האוניברסיטה שלך למעלה כדי לחבר את החשבון שלה."
 
-#: src/features/downloads/DownloadsView.tsx:289
+#: src/features/downloads/DownloadsView.tsx:293
 msgid "Choose your university in <0>Settings</0> to download from Moodle."
 msgstr "בחר את האוניברסיטה שלך ב<0>הגדרות</0> כדי להוריד מ-Moodle."
 
@@ -1480,7 +1480,7 @@ msgstr "לא הצלחנו לייבא את קובץ האודיו."
 msgid "Couldn't load entries. Try again."
 msgstr "לא ניתן לטעון את הפריטים. נסה שוב."
 
-#: src/features/downloads/DownloadsView.tsx:330
+#: src/features/downloads/DownloadsView.tsx:334
 msgid "Couldn't load recordings for \"{name}\""
 msgstr "לא ניתן לטעון את ההקלטות של \"{name}\""
 
@@ -1572,7 +1572,7 @@ msgid "Courses and lectures"
 msgstr "קורסים והרצאות"
 
 #: src/App.tsx:43
-#: src/features/downloads/DownloadsView.tsx:298
+#: src/features/downloads/DownloadsView.tsx:302
 #: src/features/lectures/sidebar/LecturesTreePane.tsx:134
 #: src/features/search/SearchView.tsx:221
 #: src/shared/utils/notFound.ts:35
@@ -1816,7 +1816,7 @@ msgstr "מוריד עדכון…"
 msgid "Downloading…"
 msgstr "מוריד…"
 
-#: src/features/downloads/DownloadsView.tsx:183
+#: src/features/downloads/DownloadsView.tsx:187
 #: src/shared/sidebar/Sidebar.tsx:90
 msgid "Downloads"
 msgstr "הורדות"
@@ -2835,7 +2835,7 @@ msgstr "אין תרגולים"
 msgid "No recitations yet"
 msgstr "אין עדיין תרגולים"
 
-#: src/features/downloads/DownloadsView.tsx:313
+#: src/features/downloads/DownloadsView.tsx:317
 msgid "No source URL yet. Use the pencil to choose one."
 msgstr "אין עדיין כתובת מקור. בחרו אותה בעזרת העיפרון."
 
@@ -4576,7 +4576,7 @@ msgid "Transcript"
 msgstr "תמלול"
 
 #: src/features/downloads/account/AccountStatus.tsx:178
-#: src/features/downloads/DownloadsView.tsx:340
+#: src/features/downloads/DownloadsView.tsx:344
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:117
 msgid "Try again"
 msgstr "לנסות שוב"
