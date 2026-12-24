@@ -9,7 +9,7 @@ type Read = (sides: Sides, treeSettled: () => void) => Promise<void>
 // A read out this long stops holding back the next one, so a hung request cannot freeze the view.
 export const STUCK_MS = 10_000
 
-// Runs one tree-carrying read at a time: overlapping full reads slow each other down several-fold. Calls made
+// Runs one tree-carrying read at a time: overlapping full reads slow each other down several-fold. Tree calls made
 // meanwhile share one follow-up, sent once its /tree settles, so it sees every change that asked for it.
 export function createTreeTurns() {
   let current: Promise<void> | null = null
@@ -32,16 +32,13 @@ export function createTreeTurns() {
     waiting: () => queued !== null,
     /** Settles with the read that covers this call: its own, or the shared follow-up. */
     request(sides: Sides, read: Read): Promise<void> {
+      // A lone /status is cheap and never waits, so run progress stays live behind a slow tree.
+      if (!sides.tree) return read(sides, () => {})
       if (queued) {
-        // A lone /status joins too: ahead of the waiting tree it would show beside a stale listing.
-        queued.sides = {
-          runner: queued.sides.runner || sides.runner,
-          tree: true,
-        }
+        queued.sides = { runner: queued.sides.runner || sides.runner, tree: true }
         queued.read = read
         return queued.done
       }
-      if (!sides.tree) return read(sides, () => {})
       if (!current) return start(sides, read)
       const next = { sides, read, done: Promise.resolve() }
       next.done = current.then(() => {

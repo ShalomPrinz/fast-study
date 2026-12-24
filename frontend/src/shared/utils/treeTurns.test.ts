@@ -70,18 +70,26 @@ describe('createTreeTurns', () => {
     expect(sent.map((s) => s.sides)).toEqual([TREE, BOTH])
   })
 
-  it('sends a lone /status at once, but joins it to a follow-up already waiting', async () => {
+  it('sends a lone /status at once, even with a follow-up waiting, which keeps its own sides', async () => {
     const { sent, request } = setup()
+    void request(TREE)
     void request(TREE)
     void request(RUNNER)
     expect(sent.map((s) => s.sides)).toEqual([TREE, RUNNER])
 
-    void request(TREE)
-    void request(RUNNER)
-    expect(sent).toHaveLength(2)
     sent[0].resolve()
     await flush()
-    expect(sent[2].sides).toEqual(BOTH)
+    expect(sent.map((s) => s.sides)).toEqual([TREE, RUNNER, TREE])
+  })
+
+  it('reads both sides in the follow-up when any call sharing it asked for /status', async () => {
+    const { sent, request } = setup()
+    void request(TREE)
+    void request(BOTH)
+    void request(TREE)
+    sent[0].resolve()
+    await flush()
+    expect(sent[1].sides).toEqual(BOTH)
   })
 
   it('still sends the follow-up when the read fails', async () => {

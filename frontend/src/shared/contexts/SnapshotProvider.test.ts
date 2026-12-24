@@ -103,7 +103,6 @@ describe('a notify', () => {
     act(() => {
       notify.cb()
       notify.cb(['tree'])
-      notify.cb(['runner'])
     })
     expect(fetchTree).toHaveBeenCalledTimes(1)
     expect(fetchRunnerStatus).toHaveBeenCalledTimes(1)
@@ -312,6 +311,53 @@ describe('the course tree', () => {
       'אלגברה',
       'בדידה',
     ])
+  })
+})
+
+describe('live state while a tree read is out and another waits', () => {
+  // Booted on 0/v0, with a tree-only read out and a tree-only follow-up behind it.
+  async function busy() {
+    fetchRunnerStatus.mockResolvedValueOnce(status(0))
+    fetchTree.mockResolvedValueOnce(tree(0))
+    const hook = render()
+    await act(async () => {})
+    const t1 = deferred<Course[]>()
+    const t2 = deferred<Course[]>()
+    fetchTree.mockReturnValueOnce(t1.promise).mockReturnValueOnce(t2.promise)
+    act(() => {
+      notify.cb(['tree'])
+      notify.cb(['tree'])
+    })
+    return { ...hook, t1, t2 }
+  }
+
+  it('shows a runner-only notify at once, and the trees after it', async () => {
+    const { seen, t1, t2 } = await busy()
+    fetchRunnerStatus.mockResolvedValueOnce(status(1))
+    await act(async () => notify.cb(['runner']))
+    expect(seen.at(-1)).toBe('1/v0/true')
+
+    await act(async () => t1.resolve(tree(1)))
+    await act(async () => t2.resolve(tree(2)))
+    expect(seen.at(-1)).toBe('1/v2/true')
+    expect(fetchRunnerStatus).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows a run this window started at once, without another tree read beside the one out', async () => {
+    fetchRunnerStatus.mockResolvedValue(status(0))
+    const t1 = deferred<Course[]>()
+    fetchTree.mockResolvedValueOnce(tree(0)).mockReturnValueOnce(t1.promise)
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(SnapshotProvider, { children })
+    const { result } = renderHook(() => useRunnerStatus(), { wrapper })
+    await act(async () => {})
+    act(() => notify.cb(['tree']))
+
+    const entry = { course: 'C', lecture: 'L', kind: 'lecture', step: 'pdf', startedAt: '' }
+    fetchRunnerStatus.mockResolvedValue({ ...status(1), inFlight: [entry] })
+    await act(async () => result.current.markStarted('C', 'L', 'lecture'))
+    expect(result.current.isInFlight('C', 'L', 'lecture')).toBe(true)
+    expect(fetchTree).toHaveBeenCalledTimes(2)
   })
 })
 

@@ -37,8 +37,8 @@ interface ProviderProps {
 
 const BOTH = { runner: true, tree: true }
 
-// Refetches `/status` and `/tree` as one pair in one render; `/status` lands alone only on a `runner`-only
-// notify, which senders send only when nothing was written since their last notify (database/docs/EVENTS.md).
+// Refetches `/status` and `/tree` as one pair in one render. `/status` goes alone, never waiting for a tree read, on
+// a `runner`-only notify and right after a run starts, so a just-finished step may look pending until the tree lands.
 export function SnapshotProvider({ sendUpdate, children }: ProviderProps) {
   const [status, setStatus] = useState<RunnerStatus | null>(null)
   const [courses, setCourses] = useState<Course[]>([])
@@ -219,6 +219,8 @@ export function SnapshotProvider({ sendUpdate, children }: ProviderProps) {
     startedAt.current.set(key, issued.current)
     pruneErrors(new Set(), (k) => k === key)
     setStatus((prev) => prev && withoutError(prev, key))
+    // The pair may wait behind a tree read already out, so the run shows from a /status of its own.
+    void refresh({ runner: true, tree: false })
     void refresh()
   }
 
