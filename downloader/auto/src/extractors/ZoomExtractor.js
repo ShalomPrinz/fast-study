@@ -1,5 +1,10 @@
 import { VideoExtractor } from './VideoExtractor.js';
-import { PasscodeError } from '../lib/errors.js';
+import { cacheCap, getCap } from '../core/replayCache.js';
+import { toTarget } from '../core/targets.js';
+import { browserClosed, getSession } from '../browser/browserSession.js';
+import { BadRefError, CodedError, PasscodeError } from '../lib/errors.js';
+import { baseName, splitName } from '../lib/naming.js';
+import * as passcodes from '../lib/passcodes.js';
 import {
   awaitCaptchaSolve,
   captchaSolveMs,
@@ -37,6 +42,48 @@ const PASSCODE_ATTEMPTS = 2;
 // Pause between passcode attempts, so back-to-back resubmits don't look automated and draw a captcha.
 const PASSCODE_RETRY_PAUSE_MS = 2000;
 
+// The user closed the zoom window mid-capture: a handled 503 (no `status`), never a 500 — the
+// session already forgot that browser, so a retry launches a fresh one. Playwright's text is `detail`.
+function windowClosed(err) {
+  return new CodedError(
+    'zoom_browser_closed',
+    { detail: err?.message ?? null },
+    'the zoom browser window was closed during the capture',
+  );
+}
+
+// One clip of a share from the replay cache as { name, cap }, or null.
+function cachedClip({ course, kind, ref }, name) {
+  const hit = getCap(course, name, kind, 'video', ref);
+  return hit && { name, cap: hit.cap };
+}
+
+// Both halves of the pair split from `base`, or null; a partial pair is a miss, since one share sniffs both.
+function cachedPair(request, base) {
+  const pair = [1, 2].map((part) => cachedClip(request, splitName(base, part)));
+  return pair.every(Boolean) ? pair : null;
+}
+
+// A share's cached clips, or null when it must be captured: the one under `name` itself, else the whole pair.
+function cachedClips(request) {
+  const single = cachedClip(request, request.name);
+  if (single) return [single];
+  return request.only ? null : cachedPair(request, request.name);
+}
+
+// The stored passcode for this resolve. A split half's was saved under its lecture's name, but `<name>.2` may
+// be a lecture of its own: the base name's override outranks the course default only for a pair this row resolved.
+function passcodeOf(request) {
+  const { course, name, only } = request;
+  if (!only) return passcodes.lookup(course, [name]);
+  const base = baseName(name);
+  const names = cachedPair(request, base) ? [name, base] : [name];
+  return passcodes.lookup(course, names) ?? passcodes.lookup(course, [base]);
+}
+
+// A capped clip as its target: only curl can fetch one, by replaying the captured headers.
+const clipTarget = ({ name, cap }, fromCache) => toTarget({ name, cap, tool: 'curl', fromCache });
+
 /**
  * Zoom cloud recording from a passcode-gated `zoom.us/rec/share/…` link (found in a section
  * summary, not a module). Serves a direct `.mp4`; one share can hold two. See docs/ZOOM.md.
@@ -67,7 +114,7 @@ export class ZoomExtractor extends VideoExtractor {
 
   /**
    * One Recording per share link; the passcode is NOT carried in the ref — it's
-   * looked up per course/lecture at the gate (server.js → passcodes.js, docs/ZOOM.md).
+   * looked up per course/lecture at resolve (lib/passcodes.js, docs/ZOOM.md).
    * @param {import('./VideoExtractor.js').Activity} activity
    * @returns {import('./VideoExtractor.js').Recording[]}
    */
@@ -84,8 +131,76 @@ export class ZoomExtractor extends VideoExtractor {
   }
 
   /**
+   * Resolve a share on the shared zoom browser, one target per captured .mp4. A share is gated by a
+   * passcode, not the Moodle login; the gate is cleared on a blank session. See docs/ZOOM.md.
+   * @param {import('./VideoExtractor.js').Recording} recording
+   * @param {import('./VideoExtractor.js').ResolveRequest} request
+   * @returns {Promise<import('./VideoExtractor.js').Resolved>}
+   */
+  async resolve(recording, request) {
+    if (!recording.pageUrl) throw new BadRefError();
+    const session = getSession(this.browserProfile);
+    // null → the gate throws PasscodeError('missing') so the page can prompt.
+    const passcode = passcodeOf(request);
+    // Rides on this one answer, so a resolve queued behind the wait never claims it.
+    let captchaSolved = false;
+    const onCaptchaSolved = () => {
+      captchaSolved = true;
+    };
+    // The cache is read under the lock, so a share an earlier call just captured needs no browser; open()
+    // too, so a browser the user closed while that call held it is relaunched.
+    const targets = await session.withLock(async () => {
+      const cached = request.forceCapture ? null : cachedClips(request);
+      if (cached) return cached.map((clip) => clipTarget(clip, true));
+      let page = null;
+      try {
+        // Inside the try: a window closed during the launch itself maps the same way.
+        await session.open();
+        page = session.page;
+        return await this.#captureTargets(page, recording, {
+          ...request,
+          passcode,
+          onCaptchaSolved,
+        });
+      } catch (e) {
+        if (browserClosed(e, page)) throw windowClosed(e);
+        throw e;
+      }
+    });
+    return { media: 'video', targets, ...(captchaSolved && { captchaSolved: true }) };
+  }
+
+  // The share's targets captured on `page`. `only`: just the one named target, whose `name` may be a
+  // split pair's `<base>.1`/`<base>.2`.
+  async #captureTargets(page, recording, request) {
+    const { name, only } = request;
+    if (!only) {
+      const clips = await this.#captureClips(page, recording, request);
+      return clips.map((clip) => clipTarget(clip, false));
+    }
+    // One share sniffs BOTH clips, so re-capture the whole recording (under the inverted base name so
+    // the split matches) and keep only the clip asked for.
+    const clips = await this.#captureClips(page, recording, { ...request, name: baseName(name) });
+    const chosen =
+      clips.find((clip) => clip.name === name) ?? (clips.length === 1 ? clips[0] : null);
+    if (!chosen)
+      throw new CodedError('zoom_clip_missing', { name }, `captured clips don't include ${name}`);
+    return [clipTarget(chosen, false)];
+  }
+
+  // Capture the share fresh → [{ name, cap }], caching each. `name` is the BASE name: a share with a
+  // distinct second .mp4 yields `<name>.1`/`<name>.2`, anything else one.
+  async #captureClips(page, recording, { course, name, kind, ref, passcode, onCaptchaSolved }) {
+    const caps = await this.captureVideo(page, recording, { passcode, onCaptchaSolved });
+    const names = caps.length === 2 ? [splitName(name, 1), splitName(name, 2)] : [name];
+    const clips = caps.map((cap, i) => ({ name: names[i], cap }));
+    for (const clip of clips) cacheCap(course, clip.name, kind, 'video', clip.cap, ref);
+    return clips;
+  }
+
+  /**
    * DOWNLOAD PHASE: open the share, clear the passcode gate, sniff the `.mp4`(s).
-   * Returns 1-or-2 captures (a share can hold two recordings); core.js splits the name.
+   * Returns 1-or-2 captures (a share can hold two recordings); #captureClips splits the name.
    * @param {import('playwright-core').Page} page
    * @param {import('./VideoExtractor.js').Recording} rec
    * @param {{ passcode?: string|null, onCaptchaSolved?: () => void }} [opts]  passcode resolved per

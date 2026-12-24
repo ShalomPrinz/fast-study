@@ -308,7 +308,7 @@ crashes the handler (`rawurlencode(): Argument #1 ($string) must be of type stri
 `cmid` is `module.url`'s `id`; `courseid` rides on the listed row (`courseId`), and a row listed
 before it did is resolved with one `core_course_get_course_module(cmid)` call → `cm.course` first.
 
-`resolveVideostream` (`core/core.js`) takes the first `<source … type="video/mp4">` of the templates'
+`VideostreamExtractor`'s `resolve` takes the first `<source … type="video/mp4">` of the templates'
 HTML (`&amp;` decoded, an https URL whose path ends `.mp4`). The plugin also has HLS, Vimeo and
 symlink templates; a player with no MP4 source is `videostream_no_mp4 {url}`, the types it did find
 named in the prose only. A replay-cache hit answers with no call (`forceCapture` bypasses it).
@@ -325,8 +325,8 @@ one site-info call decides: a live token whose `functions[]` lacks `tool_mobile_
 {status:'unsupported'}`, `moodle_site_unsupported {site, reason:'videostream_unavailable'}`; anything
 else stays `401 reconnect`.
 
-Only a `videostream` row reaches the handler: `/resolve` refuses any row its earlier branches did not
-take and that is not `zoom` (an unexpanded playlist, a strategy this build does not know) as
+Only a `videostream` row reaches the handler: `/resolve` refuses a row no source
+resolves (an unexpanded playlist, a strategy this build does not know) as
 `422 {status:'unsupported'}`, `recording_strategy_unsupported {strategy}`, before any Moodle call.
 
 ## The BIU video block

@@ -11,3 +11,13 @@
 export function splitName(baseName, part) {
   return `${baseName}.${part}`;
 }
+
+/**
+ * Invert splitName: '<base>.1'/'<base>.2' -> base; any other name is its own base.
+ * @param {string} name
+ * @returns {string}
+ */
+export function baseName(name) {
+  const m = /^(.*)\.[12]$/.exec(name);
+  return m ? m[1] : name;
+}

@@ -45,7 +45,7 @@ still matches `RECORDING_KEYWORDS` over title and heading, but only as the `like
 frontend uses to group a stray link under a synthetic "Other links" heading.
 
 A future share-page extractor (Dropbox `?dl=1`, OneDrive, a Docs export) registers **before**
-`DirectUrlExtractor` with its own resolve branch; until then those pages probe as `text/html` and
+`DirectUrlExtractor` with its own `resolve`; until then those pages probe as `text/html` and
 grey in place as unsupported.
 
 ## Mimetype gating (`resource` files)
@@ -72,7 +72,8 @@ is handled as the contents call's. Folder modules are out of scope.
 ## The `Item` / `ref` contract
 
 The frontend never sees the mechanism. `/list` and `/list/expand` return
-`Item = { ref, title, kind, media, resolvedMedia?, expandable, section, likelyRecording, moodle, origin?, assignment?, filename?, modifiedAt? }`:
+`Item = { ref, title, kind, media, resolvedMedia?, expandable, section, likelyRecording, moodle, origin?, assignment?, filename?, modifiedAt? }`.
+A row's own extractor decides `media`, the probe key behind `resolvedMedia`, `unsupported`, `expandable` and `moodle`:
 
 - `media` — which file lands (`'video'` = `video.mp4`, `'material'` = a lecture material of any file type, `'audio'` = the lecture's source audio, `'assignment'` = an assignment's attached file), never how it is
   fetched. `'unknown'` for every `google-drive` and `direct-url` row (which resolve to `'video'`, `'audio'` or a 422, never `'material'`): the WS payload names no file
@@ -110,18 +111,28 @@ The frontend never sees the mechanism. `/list` and `/list/expand` return
 Expanded playlist children inherit their parent's `section` and `likelyRecording` — one video title
 says nothing on its own.
 
-## Resolve entry points
+## Resolving a row
 
-`core/core.js` exports one function per resolve shape: `resolveRecording(page, …)` (browser capture:
-`zoom`), and the browserless `resolveMoodleFile`, `resolveVideostream`
-([MOODLE.md](MOODLE.md#videostream)), `resolveBiuVideo` (a bucket `HEAD`, then a `curl` target with no headers; never Moodle), `resolveYtDlp`, `resolveDriveFile`, `resolveDirectUrl`, plus `resolvePastedLink` for the manual form's `{url}` body, which shares
-`resolveDirectUrl`'s probe and refusals but never the replay cache ([GATE.md](GATE.md#files)).
-The split is by _needs a browser_: a browserless strategy has no page to carry
-its credential, so it takes one explicitly (`resolveMoodleFile`'s `wstoken`, `resolveVideostream`'s token). The browserless
-ones resolve exactly one target, so `only` doesn't apply; all but the pasted link share the replay cache and stamp
-`fromCache`. Each returns targets (`core/targets.js`), and `toolFor` picks `server/`'s downloader:
-`curl` replays captured headers, `ytdlp` resolves a YouTube/Drive/direct video page, `fetch` takes a
-plain URL (for a Moodle file, a path on auto). A row none of these takes is refused `422`
+`POST /resolve` (`resolveItem` in `http/server.js`) validates the body, finds the extractor by the ref's
+`strategy` (`resolveExtractorForRecording`) and sends what its `resolve(recording, request)` returns,
+`{ media, targets }`. Each source's checks, calls, cache use and `server/` downloader live in its own
+module, so a new source is one extractor plus its line in `core/registry.js`.
+
+- A source never writes the answer: it throws a typed error (`lib/errors.js`) and the route maps it to a
+  status, a ref missing what the source downloads from (`BadRefError`) being the `400`.
+- `moodle-file` and `videostream` make their Moodle call through `request.withMoodle(url, run)`, which hands
+  them the site and token. A missing site or token, a dead token, a wall or a host the call cannot reach is
+  answered there, and `resolve` returns null.
+- `zoom` alone needs a browser, and only to capture: it opens its session, looks up the passcode and maps a closed window itself
+  ([ZOOM.md](ZOOM.md)). The others resolve exactly one target, so `only` doesn't apply to them.
+- All of them share the replay cache and stamp `fromCache`; `replayOr` (`core/replayCache.js`) is the
+  replay-or-build step of a one-target source.
+- `resolvePastedLink` (`core/core.js`) serves the manual form's `{url}` body: `direct-url`'s probe and
+  refusals, never the replay cache ([GATE.md](GATE.md#files)).
+
+A target's `tool` (`core/targets.js`) is `server/`'s downloader: `curl` replays captured headers, `ytdlp`
+resolves a YouTube/Drive/direct video page, `fetch` takes a plain URL (for a Moodle file, a path on auto).
+A strategy no extractor has, or an unexpanded playlist, is refused `422`
 `recording_strategy_unsupported {strategy}`, never sent to a browser.
 
 Only `kind` (`lecture`/`recitation`) picks the folder; the database names the file, so a second material

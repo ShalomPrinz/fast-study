@@ -107,7 +107,7 @@ never missed. The zoom session's `withLock` stays held through the solve, so oth
 Passcodes are stored per course, with an optional per-lecture override, in
 `auth/zoom-passcodes.json` under the state root (`lib/passcodes.js`, plaintext) — never scraped per
 link, never carried in the `ref`. `/resolve` looks one up (lecture override wins) and threads it to
-the gate; the frontend saves one via `POST /zoom/passcode`.
+the gate; the frontend saves one via `POST /zoom/passcode`. An `only` resolve of a split half (`<name>.2`) also looks under `<name>`: before the course default when this row resolved the pair this session, after it otherwise, since a lecture may itself be named `8.2`. A course-wide save also writes the requested lecture's own override when one is stored under it or its base name, since that one could shadow the passcode just typed; the base name's is left alone, as it may be another lecture's.
 
 The form is a Vue SPA whose binding lands a beat after the input appears, so a fill fired too early
 is dropped: fill+click is **tried up to 2×**, 2s apart, until `#passcode` detaches — the pause keeps
@@ -122,5 +122,5 @@ neither course nor lecture, so the route fills those two in. No gate means alrea
 
 One share can hold two recordings. `captureVideo` sniffs a second `.mp4` only when
 `.vjs-multiple-clip-control` reports "Total N Recordings" (N>1) and the next-clip control yields a
-distinct stream. `core/core.js` then names them `<name>.1`/`<name>.2` (`lib/naming.js`); a lone
+distinct stream. `ZoomExtractor` then names them `<name>.1`/`<name>.2` (`lib/naming.js`); a lone
 recording keeps `<name>`.

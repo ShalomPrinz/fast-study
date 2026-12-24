@@ -17,8 +17,8 @@ import { CodedError, PasscodeError, UnsupportedError, failureOf } from '../src/l
 import { siteAuthFor } from '../src/core/registry.js';
 import { setCurrentSite } from '../src/moodle/site.js';
 import { courseIdFrom, getCourseContents, pluginfileUrl } from '../src/moodle/wsClient.js';
-import { resolveDirectUrl, resolveDriveFile } from '../src/core/core.js';
-import { probeDriveFile } from '../src/extractors/GoogleDriveExtractor.js';
+import { DirectUrlExtractor } from '../src/extractors/DirectUrlExtractor.js';
+import { GoogleDriveExtractor, probeDriveFile } from '../src/extractors/GoogleDriveExtractor.js';
 import { YoutubePlaylistExtractor } from '../src/extractors/YoutubePlaylistExtractor.js';
 import {
   handleList,
@@ -183,8 +183,7 @@ test('a pluginfile that serves JSON instead of the file', async (t) => {
 test('a dead link, a non-video file and a web page are three different codes', async (t) => {
   stubFetch(t, async () => ({ ok: false, status: 404, body: { cancel: async () => {} } }));
   const dead = await thrown(() =>
-    resolveDirectUrl({
-      recording: directUrlRecording('https://files.test/e1/gone.mp4'),
+    new DirectUrlExtractor().resolve(directUrlRecording('https://files.test/e1/gone.mp4'), {
       course: 'C',
       name: 'L',
       kind: 'lecture',
@@ -203,8 +202,7 @@ test('a dead link, a non-video file and a web page are three different codes', a
     body: { cancel: async () => {} },
   });
   const slides = await thrown(() =>
-    resolveDirectUrl({
-      recording: directUrlRecording('https://files.test/e2/deck.pptx'),
+    new DirectUrlExtractor().resolve(directUrlRecording('https://files.test/e2/deck.pptx'), {
       course: 'C',
       name: 'L',
       kind: 'lecture',
@@ -224,8 +222,7 @@ test('a dead link, a non-video file and a web page are three different codes', a
     body: { cancel: async () => {} },
   });
   const page = await thrown(() =>
-    resolveDirectUrl({
-      recording: directUrlRecording('https://files.test/e3/watch'),
+    new DirectUrlExtractor().resolve(directUrlRecording('https://files.test/e3/watch'), {
       course: 'C',
       name: 'L',
       kind: 'lecture',
@@ -242,8 +239,7 @@ test('a host that answers nothing useful stays inconclusive, not unsupported', a
     throw new Error('ECONNREFUSED');
   });
   const err = await thrown(() =>
-    resolveDirectUrl({
-      recording: directUrlRecording('https://files.test/e4/opaque'),
+    new DirectUrlExtractor().resolve(directUrlRecording('https://files.test/e4/opaque'), {
       course: 'C',
       name: 'L',
       kind: 'lecture',
@@ -601,20 +597,21 @@ test('a PDF is refused as link_not_a_video, from a Drive link and a plain URL al
   }));
   const driveUrl = 'https://drive.google.com/file/d/1pdf-fixture-id/view';
   const drive = await thrown(() =>
-    resolveDriveFile({
-      recording: { pageUrl: driveUrl, strategy: 'google-drive', kind: 'lecture' },
-      course: 'C',
-      name: 'L',
-      kind: 'lecture',
-    }),
+    new GoogleDriveExtractor().resolve(
+      { pageUrl: driveUrl, strategy: 'google-drive', kind: 'lecture' },
+      {
+        course: 'C',
+        name: 'L',
+        kind: 'lecture',
+      },
+    ),
   );
   assert.deepEqual(codeOf(drive), {
     code: 'link_not_a_video',
     params: { source: 'drive', url: driveUrl, ext: 'pdf' },
   });
   const direct = await thrown(() =>
-    resolveDirectUrl({
-      recording: directUrlRecording('https://files.test/e9/handout.pdf'),
+    new DirectUrlExtractor().resolve(directUrlRecording('https://files.test/e9/handout.pdf'), {
       course: 'C',
       name: 'L',
       kind: 'lecture',
