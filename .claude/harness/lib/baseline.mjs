@@ -4,7 +4,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { AUTO, BACKEND, DATABASE, PROVIDERS, SITE, call, json, saveSettings } from './api.mjs';
+import { SETTINGS as SCHEMA } from '../../../scripts/settings-schema.mjs';
+import {
+  AUTO,
+  BACKEND,
+  DATABASE,
+  PROVIDERS,
+  SITE,
+  call,
+  json,
+  ownedBy,
+  pushLive,
+  saveSettings,
+} from './api.mjs';
 import {
   BANNER,
   FAKE_KEYS,
@@ -17,30 +29,15 @@ import { seed } from './seed.mjs';
 import { snapshot } from './state.mjs';
 import { seedTiming } from './timing.mjs';
 
-// Every setting the store knows, as `ENV name → [settings field, type]`, so `hb set` takes the
-// names the .env uses and the baseline leaves no field at a value a flow left behind.
-export const SETTINGS = {
-  DATA_ROOT: ['data_root', 'string'],
-  GROQ_API_KEY: ['groq_api_key', 'string'],
-  GEMINI_API_KEY: ['gemini_api_key', 'string'],
-  GEMINI_MODEL: ['gemini_model', 'string'],
-  // Ids joined by `,`; `none` is the empty list; absent from the store is the derived default.
-  GEMINI_FALLBACK_MODELS: ['gemini_fallback_models', 'list'],
-  GDRIVE_ROOT_FOLDER: ['gdrive_root_folder', 'string'],
-  DRIVE_ENABLED: ['drive_enabled', 'bool'],
-  AUTO_RUN: ['auto_run', 'string'],
-  MOODLE_SITE: ['moodle_site', 'string'],
-  AUTO_REMOVE: ['auto_remove', 'string'],
-  AUTO_REMOVE_AFTER: ['auto_remove_after', 'string'],
-  SUMMARY_FIGURES: ['summary_figures', 'bool'],
-  GEMINI_AUTO_FALLBACK: ['gemini_auto_fallback', 'bool'],
-  AUTO_RETRY: ['auto_retry', 'bool'],
-  AUTO_RETRY_COUNT: ['auto_retry_count', 'int'],
-  AUTO_RETRY_MINUTES: ['auto_retry_minutes', 'int'],
-  // Renderer-only closed lists the database stores; AI_PROVIDER has no baseline value (a reseed rewrites the .env without it).
-  AI_PROVIDER: ['ai_provider', 'string'],
-  COURSE_STRUCTURE: ['course_structure', 'string'],
-};
+// How `settingsPatch` parses each schema type; any other is text.
+const PARSED_AS = { boolean: 'bool', integer: 'int', list: 'list' };
+
+// Every setting the database's store knows, as `ENV name → [settings field, type]`, the names `hb set` takes.
+export const SETTINGS = Object.fromEntries(
+  Object.entries(SCHEMA)
+    .filter(([, { owner }]) => owner !== 'launcher')
+    .map(([field, { type }]) => [field.toUpperCase(), [field, PARSED_AS[type] ?? 'string']]),
+);
 
 /** The model the running backend offers first — read live, so the baseline never names one it lacks. */
 export async function backendGeminiModel() {
@@ -73,7 +70,7 @@ export function baselineEnv(paths, geminiModel) {
   };
 }
 
-/** A settings patch from ENV name → text, typed the way the store validates each field. */
+/** A settings patch from ENV name → text, typed the way the store validates each field; a list is ids joined by `,`, or `none`. */
 export function settingsPatch(env) {
   const patch = {};
   for (const [name, text] of Object.entries(env)) {
@@ -138,22 +135,12 @@ export async function connectDrive() {
 export async function restore(paths) {
   const geminiModel = await backendGeminiModel();
   writeScratchEnv(paths, geminiModel);
-  // The store is right already; this reaches the processes, which hold what the last save pushed.
-  const {
-    data_root: dataRoot,
-    moodle_site: moodleSite,
-    course_structure: courseStructure,
-    ai_provider: _aiProvider,
-    ...rest
-  } = settingsPatch(baselineEnv(paths, geminiModel));
-  // The env file above no longer holds a fallback list; null unsets the one the backend still holds.
-  await json(`${BACKEND}/config`, 'POST', { ...rest, gemini_fallback_models: null });
-  await json(`${DATABASE}/config`, 'POST', {
-    data_root: dataRoot,
-    course_structure: courseStructure,
+  // The store is right already; this reaches the processes, and before the token is written: switching site deletes it.
+  await pushLive({
+    ...settingsPatch(baselineEnv(paths, geminiModel)),
+    // The env file above no longer holds a fallback list; null unsets the one the backend still holds.
+    gemini_fallback_models: null,
   });
-  // Before the token is written: switching site deletes it.
-  await json(`${AUTO}/config`, 'POST', { moodle_site: moodleSite });
   // Disconnect first: it is the only thing that clears the auto-downloader's in-memory "expired".
   await call(`${AUTO}/auth/disconnect`, { method: 'POST' });
   writeMoodleToken(paths);
@@ -261,12 +248,11 @@ export async function pushSettings(paths, name, overrides) {
   if (name === 'backend') {
     const env = {};
     for (const key of Object.keys(SETTINGS)) {
-      if (key === 'DATA_ROOT' || key === 'MOODLE_SITE' || key in overrides) continue;
+      if (key in overrides) continue;
       if (key in stored) env[key] = stored[key];
       else if (WALLED.includes(key)) env[key] = '';
     }
-    // Neither field exists on the backend's /config; the database holds them.
-    const { ai_provider: _a, course_structure: _c, ...patch } = settingsPatch(env);
+    const patch = ownedBy('backend', settingsPatch(env));
     if (!('GEMINI_FALLBACK_MODELS' in stored) && !('GEMINI_FALLBACK_MODELS' in overrides)) {
       patch.gemini_fallback_models = null;
     }
