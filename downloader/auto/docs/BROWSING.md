@@ -121,8 +121,8 @@ module, so a new source is one extractor plus its line in `core/registry.js`.
 - A source never writes the answer: it throws a typed error (`lib/errors.js`) and the route maps it to a
   status, a ref missing what the source downloads from (`BadRefError`) being the `400`.
 - `moodle-file` and `videostream` make their Moodle call through `request.withMoodle(url, run)`, which hands
-  them the site and token. A missing site or token, a dead token, a wall or an unreachable host is answered
-  there, and `resolve` returns null.
+  them the site and token. A missing site or token, a dead token, a wall or a host the call cannot reach is
+  answered there, and `resolve` returns null.
 - `zoom` alone needs a browser, and only to capture: it opens its session, looks up the passcode and maps a closed window itself
   ([ZOOM.md](ZOOM.md)). The others resolve exactly one target, so `only` doesn't apply to them.
 - All of them share the replay cache and stamp `fromCache`; `replayOr` (`core/replayCache.js`) is the

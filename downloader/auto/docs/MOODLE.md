@@ -325,8 +325,8 @@ one site-info call decides: a live token whose `functions[]` lacks `tool_mobile_
 {status:'unsupported'}`, `moodle_site_unsupported {site, reason:'videostream_unavailable'}`; anything
 else stays `401 reconnect`.
 
-Only a `videostream` row reaches the handler: `/resolve` refuses any row its earlier branches did not
-take and that is not `zoom` (an unexpanded playlist, a strategy this build does not know) as
+Only a `videostream` row reaches the handler: `/resolve` refuses a row no source
+resolves (an unexpanded playlist, a strategy this build does not know) as
 `422 {status:'unsupported'}`, `recording_strategy_unsupported {strategy}`, before any Moodle call.
 
 ## The BIU video block
