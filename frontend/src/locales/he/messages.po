@@ -2941,11 +2941,11 @@ msgstr "אין הרצאות בעיבוד"
 msgid "Nothing selected"
 msgstr "לא נבחר דבר"
 
-#: src/shared/contexts/SnapshotProvider.tsx:191
+#: src/shared/contexts/SnapshotProvider.tsx:201
 msgid "Nothing to run - All pipelines complete"
 msgstr "אין מה להריץ - כל ההרצאות הושלמו"
 
-#: src/shared/contexts/SnapshotProvider.tsx:195
+#: src/shared/contexts/SnapshotProvider.tsx:205
 msgid "Nothing to run - All remaining pipelines already running"
 msgstr "אין מה להריץ - כל ההרצאות הנותרות כבר בעיבוד"
 

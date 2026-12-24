@@ -7,9 +7,20 @@ const BOTH = { runner: true, tree: true }
 
 // Every read sent, in order, each settled by hand.
 function setup() {
-  const sent: { sides: Sides; resolve: () => void; reject: (e: unknown) => void }[] = []
-  const read = (sides: Sides) =>
-    new Promise<void>((resolve, reject) => sent.push({ sides, resolve, reject }))
+  const sent: {
+    sides: Sides
+    treeSettled: () => void
+    resolve: () => void
+    reject: (e: unknown) => void
+  }[] = []
+  const read = (sides: Sides, treeSettled: () => void) => {
+    const done = new Promise<void>((resolve, reject) =>
+      sent.push({ sides, treeSettled, resolve, reject }),
+    )
+    // Unless a test ends the turn itself, the /tree settles with the whole read.
+    done.then(treeSettled, treeSettled)
+    return done
+  }
   const turns = createTreeTurns()
   return { sent, turns, request: (sides: Sides) => turns.request({ ...sides }, read) }
 }
@@ -80,6 +91,21 @@ describe('createTreeTurns', () => {
     sent[0].reject(new Error('backend down'))
     await flush()
     expect(sent).toHaveLength(2)
+  })
+
+  it("ends the turn when the /tree settles, though the read's callers still wait for the rest", async () => {
+    const { sent, request } = setup()
+    const first = vi.fn()
+    void request(BOTH).then(first)
+    void request(TREE)
+    sent[0].treeSettled()
+    await flush()
+    expect(sent).toHaveLength(2)
+    expect(first).not.toHaveBeenCalled()
+
+    sent[0].resolve()
+    await flush()
+    expect(first).toHaveBeenCalled()
   })
 
   it('stops waiting for a hung read, whose late end does not let two later ones overlap', async () => {

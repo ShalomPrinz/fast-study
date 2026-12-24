@@ -25,7 +25,6 @@ import { useReportOnce } from '@/shared/hooks/useReportOnce'
 import { useNotify } from '@/shared/hooks/useNotify'
 import { refreshSides } from '@/shared/utils/refreshSides'
 import { createTreeTurns, type Sides } from '@/shared/utils/treeTurns'
-import { useNewestRequest } from '@/shared/hooks/useLatestRequest'
 import { sortLectures } from '@/shared/utils/lectureSort'
 import { announcePdfWarnings } from '@/shared/utils/pdfWarnings'
 import { CourseTreeContext } from './CourseTreeContext'
@@ -58,13 +57,13 @@ export function SnapshotProvider({ sendUpdate, children }: ProviderProps) {
   // PDF render warnings ride the tree, so they are announced from it rather than from /status.
   const warningReports = useReportOnce((msg) => toast('warning', msg))
 
-  // Per side, any answer newer than the one shown lands, even with a newer fetch in flight: a notify stream would
-  // otherwise drop every /status until it pauses. Separate gates keep a lone /status from dropping a pair's /tree.
-  const newestStatus = useNewestRequest()
-  const newestTree = useNewestRequest()
   // Overlapping /tree reads slow each other several-fold, so a refresh that meets one shares a single follow-up.
   const [treeTurns] = useState(createTreeTurns)
   const issued = useRef(0)
+  // Per side, the read last applied: any newer one lands, even with a newer fetch in flight, or a notify stream
+  // would drop every /status until it pauses. Kept apart so a lone /status never drops a pair's /tree.
+  const applied = useRef({ status: 0, tree: 0 })
+  const lastTreeRead = useRef(0)
   // The first applied status and tree carry errors and warnings from before load: seed-and-suppress them.
   const statusPrimed = useRef(false)
   const treePrimed = useRef(false)
@@ -139,23 +138,29 @@ export function SnapshotProvider({ sendUpdate, children }: ProviderProps) {
 
   // Either side may fail alone (the http client toasted it) and the other still applies; a side a notify
   // did not name is skipped, and both together land in one render.
-  async function read(sides: Sides) {
+  async function read(sides: Sides, treeSettled: () => void) {
     const id = ++issued.current
-    const [s, c] = await Promise.allSettled([
-      sides.runner ? newestStatus(fetchRunnerStatus()) : undefined,
-      sides.tree ? newestTree(fetchTree()) : undefined,
-    ])
-    // The gates settle `undefined` for a side already overtaken by a newer one, and for a side not asked.
-    if (s.status === 'fulfilled' && s.value) applyStatus(s.value, id)
-    if (c.status === 'fulfilled' && c.value) {
+    if (sides.tree) lastTreeRead.current = id
+    const status = sides.runner ? fetchRunnerStatus() : undefined
+    const tree = sides.tree ? fetchTree() : undefined
+    // The turn is the /tree's alone: a slow /status beside it must not hold back the next read.
+    tree?.then(treeSettled, treeSettled)
+    const [s, c] = await Promise.allSettled([status, tree])
+    // Staleness is judged only now: a newer read may have applied this side while the other was still out.
+    if (s.status === 'fulfilled' && s.value && id > applied.current.status) {
+      applied.current.status = id
+      applyStatus(s.value, id)
+    }
+    if (c.status === 'fulfilled' && c.value && id > applied.current.tree) {
+      applied.current.tree = id
       setCourses(c.value)
       for (const w of treeWaiters.current) if (w(c.value)) treeWaiters.current.delete(w)
       announcePdfWarnings(c.value, warningReports, treePrimed.current)
       treePrimed.current = true
       setLoaded(true)
       setLoadFailed(false)
-    } else if (c.status === 'rejected' && !treeTurns.waiting()) {
-      // Only a failure with no newer tree fetch out or waiting reaches here, or routes would flash "not found"
+    } else if (c.status === 'rejected' && id === lastTreeRead.current && !treeTurns.waiting()) {
+      // Only a failure with no newer tree fetch issued or waiting reaches here, or routes would flash "not found"
       // before that tree lands; settling it beats spinning forever behind a service that is down.
       setLoaded(true)
       setLoadFailed(true)

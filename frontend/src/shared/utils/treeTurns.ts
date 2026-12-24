@@ -3,29 +3,28 @@ export interface Sides {
   tree: boolean
 }
 
-type Read = (sides: Sides) => Promise<void>
+// `treeSettled` is how a read ends its turn, ahead of whatever else it still waits for.
+type Read = (sides: Sides, treeSettled: () => void) => Promise<void>
 
 // A read out this long stops holding back the next one, so a hung request cannot freeze the view.
 export const STUCK_MS = 10_000
 
 // Runs one tree-carrying read at a time: overlapping full reads slow each other down several-fold. Calls made
-// meanwhile share one follow-up, sent once the read ends, so it sees every change that asked for it.
+// meanwhile share one follow-up, sent once its /tree settles, so it sees every change that asked for it.
 export function createTreeTurns() {
   let current: Promise<void> | null = null
   let queued: { sides: Sides; read: Read; done: Promise<void> } | null = null
 
   function start(sides: Sides, read: Read): Promise<void> {
-    const done = read(sides)
-    let timer: ReturnType<typeof setTimeout>
-    const turn = Promise.race([
-      done.catch(() => {}),
-      new Promise<void>((resolve) => (timer = setTimeout(resolve, STUCK_MS))),
-    ]).then(() => {
+    let end!: () => void
+    const ended = new Promise<void>((resolve) => (end = resolve))
+    const timer = setTimeout(end, STUCK_MS)
+    const turn = ended.then(() => {
       clearTimeout(timer)
       if (current === turn) current = null
     })
     current = turn
-    return done
+    return read(sides, end)
   }
 
   return {
@@ -42,7 +41,7 @@ export function createTreeTurns() {
         queued.read = read
         return queued.done
       }
-      if (!sides.tree) return read(sides)
+      if (!sides.tree) return read(sides, () => {})
       if (!current) return start(sides, read)
       const next = { sides, read, done: Promise.resolve() }
       next.done = current.then(() => {

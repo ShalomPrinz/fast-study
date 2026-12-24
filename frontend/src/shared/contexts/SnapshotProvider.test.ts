@@ -147,6 +147,73 @@ describe('a notify', () => {
   })
 })
 
+describe('a read with one side still out', () => {
+  // Booted on 0/v0, with a pair out whose two sides are settled by hand.
+  async function pairOut() {
+    fetchRunnerStatus.mockResolvedValueOnce(status(0))
+    fetchTree.mockResolvedValueOnce(tree(0))
+    const hook = render()
+    await act(async () => {})
+    const s = deferred<RunnerStatus>()
+    const t = deferred<Course[]>()
+    fetchRunnerStatus.mockReturnValueOnce(s.promise)
+    fetchTree.mockReturnValueOnce(t.promise)
+    act(() => notify.cb())
+    return { ...hook, s, t }
+  }
+
+  it('sends the next tree read once its /tree answers, and still lands when its /status does', async () => {
+    const { seen, s, t } = await pairOut()
+    await act(async () => t.resolve(tree(1)))
+    fetchTree.mockReturnValueOnce(deferred<Course[]>().promise)
+    await act(async () => notify.cb(['tree']))
+    expect(fetchTree).toHaveBeenCalledTimes(3)
+
+    await act(async () => s.resolve(status(1)))
+    expect(seen.at(-1)).toBe('1/v1/true')
+  })
+
+  it('does not put its older tree over a newer one already applied', async () => {
+    const { seen, s, t } = await pairOut()
+    await act(async () => t.resolve(tree(1)))
+    fetchTree.mockResolvedValueOnce(tree(2))
+    await act(async () => notify.cb(['tree']))
+    expect(seen.at(-1)).toBe('0/v2/true')
+
+    await act(async () => s.resolve(status(1)))
+    expect(seen.at(-1)).toBe('1/v2/true')
+  })
+
+  it('does not put its older status over a newer one already applied', async () => {
+    const { seen, s, t } = await pairOut()
+    await act(async () => s.resolve(status(1)))
+    fetchRunnerStatus.mockResolvedValueOnce(status(2))
+    await act(async () => notify.cb(['runner']))
+    expect(seen.at(-1)).toBe('2/v0/true')
+
+    await act(async () => t.resolve(tree(1)))
+    expect(seen.at(-1)).toBe('2/v1/true')
+  })
+
+  it.each([
+    ['has landed', true],
+    ['is still out', false],
+  ])('ignores its failed /tree when a newer tree read %s', async (_, landed) => {
+    const s1 = deferred<RunnerStatus>()
+    fetchRunnerStatus.mockReturnValueOnce(s1.promise)
+    fetchTree.mockRejectedValueOnce(new Error('database restarting'))
+    fetchTree.mockReturnValueOnce(landed ? Promise.resolve(tree(2)) : deferred().promise)
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(SnapshotProvider, { children })
+    const { result } = renderHook(() => useCourseTreeContext(), { wrapper })
+    await act(async () => {})
+    await act(async () => notify.cb(['tree']))
+    await act(async () => s1.resolve(status(1)))
+    expect(result.current.loadFailed).toBe(false)
+    expect(result.current.loaded).toBe(landed)
+  })
+})
+
 describe('one side failing', () => {
   it('still applies the tree when /status fails', async () => {
     fetchRunnerStatus.mockRejectedValueOnce(new Error('backend down'))
