@@ -460,6 +460,7 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
               value={value}
               options={material || assignment ? attachable : []}
               onChange={setName}
+              autoFocus
               placeholder={suggestion}
               ariaLabel={
                 assignment ? t`Assignment` : material ? t`Attach material to` : t`Lecture name`

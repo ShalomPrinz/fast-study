@@ -99,6 +99,17 @@ describe('Combobox', () => {
     expect(onBlur).toHaveBeenCalled()
   })
 
+  it('takes focus on mount only with autoFocus, the caret after the text and the list open', () => {
+    const props = { value: 'Calculus', options: COURSES, onChange: vi.fn() }
+    render(createElement(Combobox, { ...props, id: 'plain' }))
+    expect(document.activeElement).toBe(document.body)
+    render(createElement(Combobox, { ...props, id: 'auto', autoFocus: true }))
+    const input = document.activeElement as HTMLInputElement
+    expect(input.id).toBe('auto')
+    expect([input.selectionStart, input.selectionEnd]).toEqual([8, 8])
+    expect(shown()).toEqual(COURSES)
+  })
+
   it('ignores the arrows with no options, leaving the key default alone', () => {
     render(createElement(Combobox, { id: 'e', value: '', options: [], onChange: vi.fn() }))
     const input = screen.getByRole('combobox')
