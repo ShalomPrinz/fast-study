@@ -450,16 +450,36 @@ test('zoom: refreshing one half of a split pair uses the passcode saved for its 
   passcodes.save({ course: 'C', passcode: 'course-code', scope: 'course' });
   passcodes.save({ course: 'C', name: 'S1', passcode: 'lecture-code', scope: 'lecture' });
   t.after(() => fs.rmSync(statePath('auth', 'zoom-passcodes.json'), { force: true }));
-  const captures = zoomShare(t, () => [clip(1), clip(2)]);
+  let clips = [clip(1), clip(2)];
+  const captures = zoomShare(t, () => clips);
   const refresh = { name: 'S1.2', only: true, forceCapture: true };
+  await resolve(t, ZOOM, { name: 'S1' });
   const res = await resolve(t, ZOOM, refresh);
   assert.deepEqual(res.body.targets, [clipTarget('S1.2', 2, false)]);
-  // One saved from this half's own 409 prompt wins, and a whole share named like a half is no half.
+  // A capture that missed the second clip caches `S1` alone; the row still has its pair.
+  clips = [clip(1)];
+  await resolve(t, ZOOM, refresh);
+  await resolve(t, ZOOM, refresh);
+  // One saved from this half's own 409 prompt wins.
   passcodes.save({ course: 'C', name: 'S1.2', passcode: 'half-code', scope: 'lecture' });
   await resolve(t, ZOOM, refresh);
-  await resolve(t, ZOOM, { name: 'S1.1', forceCapture: true });
   assert.deepEqual(
     captures.map((o) => o.passcode),
-    ['lecture-code', 'half-code', 'course-code'],
+    ['lecture-code', 'lecture-code', 'lecture-code', 'lecture-code', 'half-code'],
+  );
+});
+
+test('zoom: a lecture merely named like a half keeps the course passcode, else tries the base one', async (t) => {
+  passcodes.save({ course: 'C', name: 'N8', passcode: 'other-lecture', scope: 'lecture' });
+  t.after(() => fs.rmSync(statePath('auth', 'zoom-passcodes.json'), { force: true }));
+  const captures = zoomShare(t, () => [clip(1)]);
+  const refresh = { name: 'N8.2', only: true, forceCapture: true };
+  await resolve(t, ZOOM, refresh);
+  passcodes.save({ course: 'C', passcode: 'course-code', scope: 'course' });
+  await resolve(t, ZOOM, { name: 'N8.2', forceCapture: true });
+  await resolve(t, ZOOM, refresh);
+  assert.deepEqual(
+    captures.map((o) => o.passcode),
+    ['other-lecture', 'course-code', 'course-code'],
   );
 });

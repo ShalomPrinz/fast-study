@@ -59,18 +59,33 @@ function baseName(name) {
   return m ? m[1] : name;
 }
 
-// A share's clips from the replay cache as [{ name, cap }], or null when it must be captured: the one
-// under `name` itself, else the whole split pair (a partial pair is a miss, since one share sniffs both).
-function cachedClips({ course, name, kind, ref, only }) {
-  const clip = (clipName) => {
-    const hit = getCap(course, clipName, kind, 'video', ref);
-    return hit && { name: clipName, cap: hit.cap };
-  };
-  const single = clip(name);
-  if (single) return [single];
-  if (only) return null;
-  const pair = [clip(splitName(name, 1)), clip(splitName(name, 2))];
+// One clip of a share from the replay cache as { name, cap }, or null.
+function cachedClip({ course, kind, ref }, name) {
+  const hit = getCap(course, name, kind, 'video', ref);
+  return hit && { name, cap: hit.cap };
+}
+
+// Both halves of the pair split from `base`, or null; a partial pair is a miss, since one share sniffs both.
+function cachedPair(request, base) {
+  const pair = [1, 2].map((part) => cachedClip(request, splitName(base, part)));
   return pair.every(Boolean) ? pair : null;
+}
+
+// A share's cached clips, or null when it must be captured: the one under `name` itself, else the whole pair.
+function cachedClips(request) {
+  const single = cachedClip(request, request.name);
+  if (single) return [single];
+  return request.only ? null : cachedPair(request, request.name);
+}
+
+// The stored passcode for this resolve. A split half's was saved under its lecture's name, but `<name>.2` may
+// be a lecture of its own: the base name's override outranks the course default only for a pair this row resolved.
+function passcodeOf(request) {
+  const { course, name, only } = request;
+  if (!only) return passcodes.lookup(course, [name]);
+  const base = baseName(name);
+  const names = cachedPair(request, base) ? [name, base] : [name];
+  return passcodes.lookup(course, names) ?? passcodes.lookup(course, [base]);
 }
 
 // A capped clip as its target: only curl can fetch one, by replaying the captured headers.
@@ -132,10 +147,8 @@ export class ZoomExtractor extends VideoExtractor {
   async resolve(recording, request) {
     if (!recording.pageUrl) throw new BadRefError();
     const session = getSession(this.browserProfile);
-    // `only` may name one half of a split pair, whose passcode was saved under the lecture's own name.
     // null → the gate throws PasscodeError('missing') so the page can prompt.
-    const { course, name, only } = request;
-    const passcode = passcodes.lookup(course, only ? [name, baseName(name)] : [name]);
+    const passcode = passcodeOf(request);
     // Rides on this one answer, so a resolve queued behind the wait never claims it.
     let captchaSolved = false;
     const onCaptchaSolved = () => {
