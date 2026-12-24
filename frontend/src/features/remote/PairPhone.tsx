@@ -1,7 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { installUrl } from '@/services/phones'
-import { openExternalUrl } from '@/services/open'
-import Icon from '@/shared/components/Icon'
 import { failureOf } from '@/shared/utils/failure'
 import ServiceError from '@/shared/components/ServiceError'
 import Tooltip from '@/shared/components/Tooltip'
@@ -17,7 +15,6 @@ import './RemoteView.css'
 export default function PairPhone({ pairing }: { pairing: Pairing }) {
   const { t } = useLingui()
   const { state, left, cancel } = pairing
-  const url = installUrl()
 
   if (state.kind === 'open') {
     const time = countdownText(left ?? 0)
@@ -39,21 +36,10 @@ export default function PairPhone({ pairing }: { pairing: Pairing }) {
 
   return (
     <div className="phones-qr-column phones-install">
-      <QrCode value={url} label={t`QR code to download the FastStudy app`} />
+      <QrCode value={installUrl()} label={t`QR code to download the FastStudy app`} />
       <p className="settings-hint">
         <Trans>Scan with your Android phone to download the FastStudy app</Trans>
       </p>
-      <a
-        className="settings-link phones-install-link"
-        href={url}
-        onClick={(e) => {
-          e.preventDefault()
-          void openExternalUrl(url)
-        }}
-      >
-        <Trans>Download link</Trans>
-        <Icon icon="external-link" />
-      </a>
     </div>
   )
 }

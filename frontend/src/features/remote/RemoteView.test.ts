@@ -52,7 +52,6 @@ function bridge({
     checks: { secureStorage },
     packaged: true,
     version: '1.2.3',
-    open: { file: vi.fn(), external: vi.fn(async () => {}) },
   }
   const push = (next: PairedPhone[]) => act(() => listener?.(next))
   return { phones, push }
@@ -113,14 +112,12 @@ describe('RemoteView', () => {
     expect(document.querySelector('.phones-install')).not.toBeNull()
   })
 
-  it('shows the install QR for this release and opens its link outside the app', async () => {
+  it('shows the install QR for this release', async () => {
     bridge()
     await mount()
     const url =
       'https://github.com/ShalomPrinz/fast-study/releases/download/v1.2.3/FastStudy-Companion.apk'
     expect(qrSvg).toHaveBeenCalledWith(url, expect.objectContaining({ type: 'svg' }))
-    fireEvent.click(document.querySelector('.phones-install-link')!)
-    expect(window.faststudy!.open!.external).toHaveBeenCalledWith(url)
   })
 
   it('shows the pairing QR verbatim with a live countdown', async () => {

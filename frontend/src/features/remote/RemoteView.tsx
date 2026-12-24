@@ -11,7 +11,7 @@ import '@/styles/panel.css'
 import '@/styles/settings-form.css'
 import './RemoteView.css'
 
-// The Remote control page for the Android companion app: what it does, one QR slot (install or pair), the phones
+// The Remote access page for the Android companion app: what it does, one QR slot (install or pair), the phones
 // with access and the Pair button. Without the launcher's gateway (browser dev, older launcher) the route goes home.
 export default function RemoteView() {
   if (!phonesAvailable()) return <Navigate to="/" replace />
@@ -25,7 +25,7 @@ function Remote() {
 
   return (
     <main className="main-view main-view--page">
-      <PageHeader title={t`Remote control`} />
+      <PageHeader title={t`Remote access`} />
       <div className="page-body">
         <div className="page-column">
           <p className="remote-intro">
@@ -38,7 +38,7 @@ function Remote() {
           </p>
           <p className="remote-android-only" role="note">
             <Icon icon="info" />
-            <Trans>Remote control works only with Android phones. iPhones aren't supported.</Trans>
+            <Trans>Remote access works only with Android phones. iPhones aren't supported.</Trans>
           </p>
           <section className="settings-section" id="phones">
             <div className="phones-layout">

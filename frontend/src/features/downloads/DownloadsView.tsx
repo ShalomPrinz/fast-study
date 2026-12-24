@@ -90,12 +90,18 @@ export default function DownloadsView() {
     if ((locationState as { fromDownloads?: boolean } | null)?.fromDownloads) navigate(-1)
     else navigate(ROUTES.downloads, { replace: true })
   }
+  // The frozen strip under the toolbar; state, not a ref, so the panel portals into it once it exists.
+  const [controlsHost, setControlsHost] = useState<HTMLDivElement | null>(null)
   // The scroller's offset, kept while the panel hides it (display:none drops the browser's own).
   const bodyRef = useRef<HTMLDivElement>(null)
   const scrollTop = useRef(0)
   useLayoutEffect(() => {
     if (!panel && bodyRef.current) bodyRef.current.scrollTop = scrollTop.current
   }, [panel])
+  // A refiltered list is a new list: it starts at its top, not at the old one's offset.
+  function scrollToTop() {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0
+  }
   const [addedName, setAddedName] = useState<string | null>(null)
   // A pick made while discovery was barred loads once the bar lifts; held by name so the load sees
   // the course's source URL as it is then.
@@ -221,6 +227,11 @@ export default function DownloadsView() {
           </div>
         )}
 
+        {/* Outside the scroller, so it stays put; empty (and unpainted) until a course loads. */}
+        {tab === 'university' && (
+          <div className="downloads-controls-strip" ref={setControlsHost} hidden={!!panel} />
+        )}
+
         {/* Keyed by tab so each one opens at its own top rather than the last tab's scroll offset. */}
         {panel && (
           <div
@@ -308,7 +319,14 @@ export default function DownloadsView() {
                 )}
                 {loadNote && <p className="downloads-load-note">{loadNote}</p>}
 
-                {pending && <RecordingsSkeleton name={name} media={skeletonMedia} scope={scope} />}
+                {pending && (
+                  <RecordingsSkeleton
+                    name={name}
+                    media={skeletonMedia}
+                    scope={scope}
+                    controlsHost={controlsHost}
+                  />
+                )}
 
                 {!pending && failed && (
                   <div className="recordings-error" role="alert">
@@ -343,6 +361,8 @@ export default function DownloadsView() {
                               scope={scope}
                               onScope={chooseScope}
                               onReconnect={reconnectHint}
+                              onRefilter={scrollToTop}
+                              controlsHost={controlsHost}
                             />
                           </RowLocksContext.Provider>
                         </RowEditsStateContext.Provider>

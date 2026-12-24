@@ -94,7 +94,7 @@ export default function Sidebar() {
         </SidebarLink>
         {phonesAvailable() && (
           <SidebarLink active={onRemote} to={ROUTES.remote}>
-            <NavBody icon="nav-remote" label={t`Remote control`} />
+            <NavBody icon="nav-remote" label={t`Remote access`} />
           </SidebarLink>
         )}
         <SidebarLink active={onSettings} to="/settings">

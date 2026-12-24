@@ -22,9 +22,9 @@ export async function pickCourse(page, course) {
 export async function loadRecordings(page, course) {
   await pickCourse(page, course);
   // ScopeControls.tsx renders the buttons `new`, then `all`; the text is localized, the order is not.
-  // The loading skeleton draws the same classes as inert spans, so only the loaded panel's real buttons count.
+  // The loading skeleton draws the same classes as inert spans, so only real buttons count.
   const all =
-    '.recordings-panel:not([aria-busy="true"]) .downloads-scope-switch button.mode-toggle-btn:nth-child(2)';
+    '.downloads-controls-strip .downloads-scope-switch button.mode-toggle-btn:nth-child(2)';
   await page.locator(all).click();
   await page.locator(`${all}[aria-pressed="true"]`).waitFor();
 }
@@ -39,7 +39,7 @@ export async function showRecording(page, title) {
     );
   if (await shown()) return card;
   // Every selected media is listed at once; a chip left off hides its media, so switch those on.
-  for (const chip of await page.locator('.recordings-panel .downloads-chip').all()) {
+  for (const chip of await page.locator('.downloads-controls-strip button.downloads-chip').all()) {
     if ((await chip.getAttribute('aria-pressed')) === 'true') continue;
     await chip.click();
     if (await shown()) return card;

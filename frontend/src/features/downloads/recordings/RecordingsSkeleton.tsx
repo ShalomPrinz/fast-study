@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { Trans } from '@lingui/react/macro'
 import type { Scope } from '@/features/downloads/source/scope'
 import type { Media } from '@/services/autoDownloader'
@@ -25,41 +26,47 @@ function InertBanner({ name, media }: { name: string; media: Media | null }) {
 // Videos, Materials and Assignments are the chips most courses show; Unknown appears only with content.
 const CHIPS = 3
 
-// The panel while a course loads, built from the loaded panel's own classes: the controls row, the
-// media note, a section head and cards, so its heights follow the same rules at every width.
+// The panel and filter row while a course loads, built from the loaded ones' own classes (controls row,
+// media note, section head, cards), so heights follow the same rules at every width.
 export default function RecordingsSkeleton({
   name,
   media,
   scope,
+  controlsHost,
 }: {
   name: string
   media: Media
   scope: Scope
+  controlsHost: HTMLElement | null
 }) {
   return (
     <div className="recordings-panel" aria-busy="true">
       <span className="visually-hidden">
         <Trans>Loading recordings for {name}</Trans>
       </span>
-      <div className="downloads-controls" aria-hidden="true">
-        <div className="mode-toggle mode-toggle--light downloads-scope-switch">
-          <span className="mode-toggle-btn">
-            <span className="sk-shape sk-text">&nbsp;</span>
-          </span>
-          <span className="mode-toggle-btn">
-            <span className="sk-shape sk-text">&nbsp;</span>
-          </span>
-        </div>
-        <span className="downloads-controls-divider" />
-        {Array.from({ length: CHIPS }, (_, i) => (
-          <span className="downloads-chip" key={i}>
-            <span className="sk-shape sk-text">&nbsp;</span>
-          </span>
-        ))}
-        <span className="downloads-name-filter">
-          <span className="sk-shape sk-text">&nbsp;</span>
-        </span>
-      </div>
+      {controlsHost &&
+        createPortal(
+          <div className="downloads-controls" aria-hidden="true">
+            <div className="mode-toggle mode-toggle--light downloads-scope-switch">
+              <span className="mode-toggle-btn">
+                <span className="sk-shape sk-text">&nbsp;</span>
+              </span>
+              <span className="mode-toggle-btn">
+                <span className="sk-shape sk-text">&nbsp;</span>
+              </span>
+            </div>
+            <span className="downloads-controls-divider" />
+            {Array.from({ length: CHIPS }, (_, i) => (
+              <span className="downloads-chip" key={i}>
+                <span className="sk-shape sk-text">&nbsp;</span>
+              </span>
+            ))}
+            <span className="downloads-name-filter">
+              <span className="sk-shape sk-text">&nbsp;</span>
+            </span>
+          </div>,
+          controlsHost,
+        )}
       {scope === 'new' ? (
         <div className="new-view" aria-hidden="true">
           <InertBanner name={name} media={null} />

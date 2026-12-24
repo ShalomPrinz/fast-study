@@ -7,12 +7,14 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { ReactNode } from 'react'
-import type { DownloadOperation, Kind } from '@/types'
+import type { Course, DownloadOperation, Kind } from '@/types'
 import type { DownloadJob, FolderJob, JobSource, JobsSnapshot } from '@/services/downloadServer'
 import { fetchJobs, subscribeJobs } from '@/services/downloadServer'
 import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
 import { sequencedRefresh } from '@/shared/utils/sequencedRefresh'
 import { splitNames } from '@/shared/utils/splitNames'
+import { isJobListed } from '@/shared/utils/jobTarget'
+import { useCourseTreeContext } from './CourseTreeContext'
 
 // One download job as the display atom for a titled ETA bar, whatever started it.
 export interface JobState {
@@ -248,6 +250,39 @@ let extensionJobList: readonly ExtensionJob[] = Object.freeze([])
 // Session-only, so a reload empties it.
 const recentDone = new Map<string, ExtensionJob>()
 const listeners = new Set<() => void>()
+let appJobs: DownloadJob[] = []
+let courseTree: readonly Course[] = []
+// `done` jobs the tree has listed once: their placeholder bridge is over, so a later rename or delete
+// of the target must not bring the row back.
+const settledJobs = new Set<string>()
+
+// Settles every listed `done` job (every `done` one when `all`), then regroups the rest per course.
+function regroupByCourse(all = false) {
+  const ids = new Set(appJobs.map((j) => j.id))
+  for (const id of settledJobs) if (!ids.has(id)) settledJobs.delete(id)
+  for (const j of appJobs) {
+    if (j.status !== 'done') continue
+    if (
+      all ||
+      isJobListed(
+        j,
+        courseTree.find((c) => c.name === j.course),
+      )
+    )
+      settledJobs.add(j.id)
+  }
+  jobsByCourse = groupJobsByCourse(
+    appJobs.filter((j) => !settledJobs.has(j.id)),
+    jobsByCourse,
+  )
+}
+
+// The newest course tree, which may land before or after the `done` job it lists.
+export function publishTree(courses: readonly Course[]) {
+  courseTree = courses
+  regroupByCourse()
+  for (const listener of listeners) listener()
+}
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
@@ -282,13 +317,15 @@ export function mergeExtensionJobs(
   return [...live.filter((j) => j.job.status !== 'done'), ...[...done.values()].reverse()]
 }
 
-export function publish(snapshot: DownloadJob[], folders: readonly FolderJob[]) {
+// `first` is a load's first snapshot: its `done` jobs finished before this page could show them.
+export function publish(snapshot: DownloadJob[], folders: readonly FolderJob[], first = false) {
   for (const [key, phase] of startingRows) if (phase === 'posted') startingRows.delete(key)
   jobsByRef = groupJobsByRef(snapshot)
   activeCourses = coursesWithActiveJobs(snapshot)
   anyLive = anyJobLive(snapshot, folders)
   jobsById = indexJobsById(snapshot)
-  jobsByCourse = groupJobsByCourse(snapshot, jobsByCourse)
+  appJobs = snapshot
+  regroupByCourse(first)
   const live = extensionJobsOf(snapshot, folders)
   for (const j of live) if (j.job.status === 'done') recentDone.set(j.job.id, j)
   extensionJobList = mergeExtensionJobs(live, recentDone)
@@ -367,13 +404,17 @@ export function useJobById(id: string): DownloadJob | null {
   )
 }
 
-// A course's live named jobs, for the tree's placeholder rows. A course with none reads the shared
+export function getCourseJobs(course: string): readonly DownloadJob[] {
+  return jobsForCourse(jobsByCourse, course)
+}
+
+// A course's named jobs not yet settled, for the tree's placeholder rows. A course with none reads the shared
 // empty constant and never re-renders on a ping.
 export function useCourseJobs(course: string): readonly DownloadJob[] {
   useProviderGuard()
   return useSyncExternalStore(
     subscribe,
-    useCallback(() => jobsForCourse(jobsByCourse, course), [course]),
+    useCallback(() => getCourseJobs(course), [course]),
   )
 }
 
@@ -395,6 +436,8 @@ export function DownloadJobsProvider({
 }) {
   const onFailed = useRef(onJobFailed)
   onFailed.current = onJobFailed
+  const { courses } = useCourseTreeContext()
+  useEffect(() => publishTree(courses), [courses])
   // Ids already toasted, so a failed job toasts once.
   // `primed` guards the first snapshot: its errors are history from before load and must not toast.
   const toastedIds = useRef<Set<string>>(new Set())
@@ -430,8 +473,8 @@ export function DownloadJobsProvider({
           toastedIds.current.add(job.id)
         }
       }
+      publish(snap, folders, !primed.current)
       primed.current = true
-      publish(snap, folders)
     }
     // Sequenced: an older reply landing after the final `done` ping would republish the job as
     // `running` with nothing left to correct it.

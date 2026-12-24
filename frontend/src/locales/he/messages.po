@@ -1004,7 +1004,7 @@ msgstr "אי אפשר להחליף את הווידאו או השמע בזמן ש
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:215
 #: src/features/merged-pdfs/create/MergedNewView.tsx:179
 #: src/features/merged-pdfs/create/OutdatedChip.tsx:60
-#: src/features/remote/PairPhone.tsx:34
+#: src/features/remote/PairPhone.tsx:31
 msgid "Cancel"
 msgstr "ביטול"
 
@@ -1076,7 +1076,7 @@ msgstr "בודק את ההתחברות…"
 msgid "Checking the source address…"
 msgstr "בודק את כתובת המקור…"
 
-#: src/features/settings/InitWall.tsx:341
+#: src/features/settings/InitWall.tsx:342
 msgid "Checking the university site…"
 msgstr "בודק את אתר האוניברסיטה…"
 
@@ -1142,15 +1142,15 @@ msgstr "בחירת תיקייה"
 msgid "Choose when the files are removed."
 msgstr "בחר מתי הקבצים יוסרו."
 
-#: src/features/settings/auto-remove/autoRemove.ts:115
+#: src/features/settings/auto-remove/autoRemove.ts:113
 msgid "Choose when to remove the files first"
 msgstr "בחר קודם מתי להסיר את הקבצים"
 
-#: src/features/settings/auto-remove/autoRemove.ts:113
+#: src/features/settings/auto-remove/autoRemove.ts:111
 msgid "Choose when to remove the video"
 msgstr "בחר מתי להסיר את הוידאו"
 
-#: src/features/settings/auto-remove/autoRemove.ts:114
+#: src/features/settings/auto-remove/autoRemove.ts:112
 msgid "Choose when to remove the video and audio"
 msgstr "בחר מתי להסיר את הוידאו והשמע"
 
@@ -1162,7 +1162,7 @@ msgstr "בחר את הדפדפן שלך:"
 msgid "Choose your university above to connect its account."
 msgstr "בחר את האוניברסיטה שלך למעלה כדי לחבר את החשבון שלה."
 
-#: src/features/downloads/DownloadsView.tsx:282
+#: src/features/downloads/DownloadsView.tsx:293
 msgid "Choose your university in <0>Settings</0> to download from Moodle."
 msgstr "בחר את האוניברסיטה שלך ב<0>הגדרות</0> כדי להוריד מ-Moodle."
 
@@ -1480,7 +1480,7 @@ msgstr "לא הצלחנו לייבא את קובץ האודיו."
 msgid "Couldn't load entries. Try again."
 msgstr "לא ניתן לטעון את הפריטים. נסה שוב."
 
-#: src/features/downloads/DownloadsView.tsx:316
+#: src/features/downloads/DownloadsView.tsx:334
 msgid "Couldn't load recordings for \"{name}\""
 msgstr "לא ניתן לטעון את ההקלטות של \"{name}\""
 
@@ -1572,7 +1572,7 @@ msgid "Courses and lectures"
 msgstr "קורסים והרצאות"
 
 #: src/App.tsx:43
-#: src/features/downloads/DownloadsView.tsx:291
+#: src/features/downloads/DownloadsView.tsx:302
 #: src/features/lectures/sidebar/LecturesTreePane.tsx:134
 #: src/features/search/SearchView.tsx:221
 #: src/shared/utils/notFound.ts:35
@@ -1710,7 +1710,7 @@ msgctxt "close the target editor"
 msgid "Done"
 msgstr "סיום"
 
-#: src/features/settings/InitWall.tsx:62
+#: src/features/settings/InitWall.tsx:63
 msgctxt "section mark"
 msgid "Done"
 msgstr "הושלם"
@@ -1751,10 +1751,6 @@ msgstr "הורדת הכול ({leaves})"
 #: src/features/downloads/manual/ManualDownload.tsx:108
 msgid "Download any open video, or add one from your computer."
 msgstr "הורד כל וידאו פתוח, או הוסף וידאו מהמחשב."
-
-#: src/features/remote/PairPhone.tsx:54
-msgid "Download link"
-msgstr "קישור להורדה"
 
 #: src/features/tour/tourSteps.ts:35
 msgid "Download recordings"
@@ -1806,7 +1802,7 @@ msgstr "מוריד {0}/{1}…"
 msgid "Downloading {active} more…"
 msgstr "מוריד עוד {active}…"
 
-#: src/features/settings/InitWall.tsx:321
+#: src/features/settings/InitWall.tsx:322
 #: src/features/settings/SettingsView.tsx:510
 msgid "Downloading recordings"
 msgstr "הורדת הקלטות"
@@ -1820,7 +1816,7 @@ msgstr "מוריד עדכון…"
 msgid "Downloading…"
 msgstr "מוריד…"
 
-#: src/features/downloads/DownloadsView.tsx:181
+#: src/features/downloads/DownloadsView.tsx:187
 #: src/shared/sidebar/Sidebar.tsx:90
 msgid "Downloads"
 msgstr "הורדות"
@@ -1928,7 +1924,7 @@ msgstr "הזן את קוד הגישה של Zoom להקלטה הזו"
 msgid "Enter whole numbers within the allowed range first"
 msgstr "הזינו תחילה מספרים שלמים בטווח המותר"
 
-#: src/features/settings/InitWall.tsx:298
+#: src/features/settings/InitWall.tsx:299
 #: src/features/settings/privacy/PrivacyPolicyModal.tsx:171
 #: src/features/settings/SettingsView.tsx:646
 msgid "Error reports"
@@ -1979,7 +1975,7 @@ msgstr "טען קודם כל פלייליסט ביחידה הזו"
 msgid "Expand this playlist first"
 msgstr "טען קודם את הפלייליסט"
 
-#: src/features/remote/PairPhone.tsx:31
+#: src/features/remote/PairPhone.tsx:28
 msgid "Expires in {time}"
 msgstr "התוקף יפוג בעוד {time}"
 
@@ -2078,7 +2074,7 @@ msgstr "FastStudy מתחברת ל-<0>{host}</0> עם החשבון הזה כדי 
 msgid "FastStudy uses Google Chrome or Microsoft Edge to fetch recordings from your course site. Turning a video into a summary doesn't need it."
 msgstr "FastStudy משתמשת ב-Google Chrome או ב-Microsoft Edge כדי להוריד הקלטות מאתר הקורס. הפיכת וידאו לסיכום לא דורשת דפדפן."
 
-#: src/features/settings/InitWall.tsx:226
+#: src/features/settings/InitWall.tsx:227
 msgid "FastStudy uses two free services: one turns the recording into text, the other writes the summary. Both need a key of your own, and both are free to create."
 msgstr "FastStudy משתמשת בשני שירותים חינמיים: אחד הופך את ההקלטה לטקסט, והשני כותב את הסיכום. לשניהם צריך מפתח משלך, ואפשר ליצור את שניהם בחינם."
 
@@ -2114,11 +2110,11 @@ msgstr "קבצים לצירוף להרצאה או לתרגול — הם ממתי
 msgid "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
 msgstr "קבצים שאפשר לצרף לכל הרצאה או תרגול. הם ממתינים עד שההקלטה שלה תורד או עד שתריץ את הסיכום."
 
-#: src/features/settings/InitWall.tsx:333
+#: src/features/settings/InitWall.tsx:334
 msgid "Fill in the fields above to continue."
 msgstr "מלא את השדות שלמעלה כדי להמשיך."
 
-#: src/features/settings/InitWall.tsx:345
+#: src/features/settings/InitWall.tsx:346
 msgid "Fill in the required fields first"
 msgstr "מלא קודם את שדות החובה"
 
@@ -2252,7 +2248,7 @@ msgstr "תן לפרויקט שם כלשהו ולחץ על \"Create project\"."
 msgid "Google account"
 msgstr "חשבון Google"
 
-#: src/features/settings/InitWall.tsx:284
+#: src/features/settings/InitWall.tsx:285
 #: src/features/settings/SettingsView.tsx:482
 msgid "Google Drive"
 msgstr "Google Drive"
@@ -2535,7 +2531,7 @@ msgstr "לא נכללו, כי אינם בקורס עוד או שאין להם PD
 msgid "Lemida is responding slowly. Restart could help."
 msgstr "למדה מגיבה לאט. הורדה מחדש יכולה לעזור."
 
-#: src/features/settings/InitWall.tsx:201
+#: src/features/settings/InitWall.tsx:202
 msgid "Let's set things up"
 msgstr "בוא נגדיר כמה דברים"
 
@@ -2559,7 +2555,7 @@ msgstr "טעינת התיקייה של FastStudy"
 msgid "Loading courses…"
 msgstr "טוען קורסים…"
 
-#: src/features/downloads/recordings/RecordingsSkeleton.tsx:42
+#: src/features/downloads/recordings/RecordingsSkeleton.tsx:45
 msgid "Loading recordings for {name}"
 msgstr "טוען את ההקלטות של {name}"
 
@@ -2571,7 +2567,7 @@ msgstr "טוען סיכומים…"
 msgid "Loading the items…"
 msgstr "טוען את הפריטים…"
 
-#: src/features/settings/InitWall.tsx:343
+#: src/features/settings/InitWall.tsx:344
 msgid "Loading the settings options…"
 msgstr "טוען את אפשרויות ההגדרות…"
 
@@ -2839,7 +2835,7 @@ msgstr "אין תרגולים"
 msgid "No recitations yet"
 msgstr "אין עדיין תרגולים"
 
-#: src/features/downloads/DownloadsView.tsx:306
+#: src/features/downloads/DownloadsView.tsx:317
 msgid "No source URL yet. Use the pencil to choose one."
 msgstr "אין עדיין כתובת מקור. בחרו אותה בעזרת העיפרון."
 
@@ -3098,7 +3094,7 @@ msgstr "פותח את חלון הקאפצ'ה…"
 msgid "Opening the chat…"
 msgstr "פותח את הצ'אט…"
 
-#: src/features/settings/InitWall.tsx:67
+#: src/features/settings/InitWall.tsx:68
 msgctxt "section mark"
 msgid "Optional"
 msgstr "לא חובה"
@@ -3143,7 +3139,7 @@ msgstr "סקירה"
 msgid "Overview is already running for this course"
 msgstr "יצירת הסקירה כבר מתבצעת בקורס הזה"
 
-#: src/features/remote/PairPhone.tsx:73
+#: src/features/remote/PairPhone.tsx:59
 msgid "Pair a phone"
 msgstr "חיבור טלפון"
 
@@ -3151,7 +3147,7 @@ msgstr "חיבור טלפון"
 msgid "Paired phones"
 msgstr "טלפונים בעלי גישה"
 
-#: src/features/remote/PairPhone.tsx:26
+#: src/features/remote/PairPhone.tsx:23
 msgid "Pairing QR code"
 msgstr "קוד QR לחיבור טלפון"
 
@@ -3268,7 +3264,7 @@ msgstr "ההתאמה הקודמת"
 msgid "Privacy policy"
 msgstr "מדיניות פרטיות"
 
-#: src/features/remote/PairPhone.tsx:42
+#: src/features/remote/PairPhone.tsx:39
 msgid "QR code to download the FastStudy app"
 msgstr "קוד QR להורדת אפליקציית FastStudy"
 
@@ -3428,12 +3424,12 @@ msgstr "רענון"
 
 #: src/features/remote/RemoteView.tsx:28
 #: src/shared/sidebar/Sidebar.tsx:97
-msgid "Remote control"
-msgstr "שליטה מרחוק"
+msgid "Remote access"
+msgstr "גישה מרחוק"
 
 #: src/features/remote/RemoteView.tsx:41
-msgid "Remote control works only with Android phones. iPhones aren't supported."
-msgstr "השליטה מרחוק עובדת רק עם טלפוני אנדרואיד. אין תמיכה באייפון."
+msgid "Remote access works only with Android phones. iPhones aren't supported."
+msgstr "הגישה מרחוק עובדת רק עם טלפוני אנדרואיד. אין תמיכה באייפון."
 
 #. placeholder {0}: file.name
 #: src/features/downloads/manual/ManualFileSource.tsx:67
@@ -3501,7 +3497,7 @@ msgstr "הפעלה חוזרת של המדריך"
 msgid "Required"
 msgstr "חובה"
 
-#: src/features/settings/InitWall.tsx:57
+#: src/features/settings/InitWall.tsx:58
 msgctxt "section mark"
 msgid "Required"
 msgstr "חובה"
@@ -3650,20 +3646,20 @@ msgstr "שומר את השינוי…"
 msgid "Saving the course source…"
 msgstr "שומר את מקור הקורס…"
 
-#: src/features/settings/InitWall.tsx:339
+#: src/features/settings/InitWall.tsx:340
 msgid "Saving your settings…"
 msgstr "שומר את ההגדרות…"
 
 #: src/features/downloads/source/EditSourcePanel.tsx:97
-#: src/features/settings/InitWall.tsx:355
+#: src/features/settings/InitWall.tsx:356
 msgid "Saving…"
 msgstr "שומר…"
 
-#: src/features/remote/PairPhone.tsx:28
+#: src/features/remote/PairPhone.tsx:25
 msgid "Scan this from inside the FastStudy app"
 msgstr "סרוק את הקוד הזה מתוך אפליקציית FastStudy"
 
-#: src/features/remote/PairPhone.tsx:44
+#: src/features/remote/PairPhone.tsx:41
 msgid "Scan with your Android phone to download the FastStudy app"
 msgstr "סרוק עם טלפון האנדרואיד שלך כדי להוריד את אפליקציית FastStudy"
 
@@ -3853,7 +3849,7 @@ msgstr "מצטערים. חזור לדף הבית כדי להמשיך לעבוד,
 msgid "Source URL (optional)…"
 msgstr "כתובת מקור (לא חובה)…"
 
-#: src/features/settings/InitWall.tsx:355
+#: src/features/settings/InitWall.tsx:356
 msgid "Start using FastStudy"
 msgstr "להתחיל להשתמש ב-FastStudy"
 
@@ -4503,7 +4499,7 @@ msgstr "האיחוד הזה נוצר לפני שאפשר היה לסכם איח�
 msgid "This only changes where the app looks — it never moves your files. The old folder stays as it is, and choosing it again brings everything back."
 msgstr "השינוי קובע רק איפה האפליקציה מחפשת את הקבצים — הוא לא מזיז אותם. התיקייה הישנה נשארת כפי שהיא, ובחירה בה שוב מחזירה את הכול."
 
-#: src/features/settings/InitWall.tsx:204
+#: src/features/settings/InitWall.tsx:205
 msgid "This only needs to be done once."
 msgstr "צריך לעשות את זה רק פעם אחת."
 
@@ -4580,7 +4576,7 @@ msgid "Transcript"
 msgstr "תמלול"
 
 #: src/features/downloads/account/AccountStatus.tsx:178
-#: src/features/downloads/DownloadsView.tsx:326
+#: src/features/downloads/DownloadsView.tsx:344
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:117
 msgid "Try again"
 msgstr "לנסות שוב"
@@ -4812,7 +4808,7 @@ msgstr "מתי להסיר"
 msgid "Where \"Study with AI\" opens a lecture's summary."
 msgstr "הצ'אט שאיתו תלמד את ההרצאה בלחיצה על \"ללמוד עם AI\"."
 
-#: src/features/settings/InitWall.tsx:251
+#: src/features/settings/InitWall.tsx:252
 msgid "Where to keep everything"
 msgstr "איפה לשמור הכול"
 
@@ -4852,7 +4848,7 @@ msgstr "אפשר לחבר את החשבון אחרי שמירת האוניברס
 msgid "You haven't created any merged summaries yet"
 msgstr "עדיין לא יצרת איחודי סיכומים"
 
-#: src/features/settings/InitWall.tsx:308
+#: src/features/settings/InitWall.tsx:309
 msgid "You must read the privacy policy before you continue."
 msgstr "עליך לקרוא את מדיניות הפרטיות לפני שתמשיך."
 
@@ -4868,7 +4864,7 @@ msgstr "אתה מחובר לחשבון ב-{foreignName}. התחברות כאן �
 msgid "You've finished this assignment."
 msgstr "סיימת את המטלה הזו"
 
-#: src/features/settings/InitWall.tsx:232
+#: src/features/settings/InitWall.tsx:233
 msgid "Your keys are kept only on this computer, encrypted by your computer's secure storage. FastStudy has no servers of its own — each key is sent only to the service it belongs to."
 msgstr "המפתחות שלך נשמרים רק במחשב הזה, מוצפנים באמצעות האחסון המאובטח של המחשב. ל-FastStudy אין שרתים משלה — כל מפתח נשלח רק לשירות שהוא שייך אליו."
 
@@ -4876,11 +4872,11 @@ msgstr "המפתחות שלך נשמרים רק במחשב הזה, מוצפני�
 msgid "Your lectures"
 msgstr "ההרצאות שלך"
 
-#: src/features/settings/InitWall.tsx:223
+#: src/features/settings/InitWall.tsx:224
 msgid "Your two API keys"
 msgstr "שני מפתחות ה-API שלך"
 
-#: src/features/settings/InitWall.tsx:262
+#: src/features/settings/InitWall.tsx:263
 msgid "Your university"
 msgstr "האוניברסיטה שלך"
 
