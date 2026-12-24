@@ -1,0 +1,100 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createTreeTurns, STUCK_MS, type Sides } from './treeTurns'
+
+const TREE = { runner: false, tree: true }
+const RUNNER = { runner: true, tree: false }
+const BOTH = { runner: true, tree: true }
+
+// Every read sent, in order, each settled by hand.
+function setup() {
+  const sent: { sides: Sides; resolve: () => void; reject: (e: unknown) => void }[] = []
+  const read = (sides: Sides) =>
+    new Promise<void>((resolve, reject) => sent.push({ sides, resolve, reject }))
+  const turns = createTreeTurns()
+  return { sent, turns, request: (sides: Sides) => turns.request({ ...sides }, read) }
+}
+const flush = () => vi.advanceTimersByTimeAsync(0)
+
+beforeEach(() => void vi.useFakeTimers())
+afterEach(() => void vi.useRealTimers())
+
+describe('createTreeTurns', () => {
+  it('sends one follow-up for every call made during a read, and only once it ends', async () => {
+    const { sent, turns, request } = setup()
+    void request(TREE)
+    const settled = vi.fn()
+    void request(TREE).then(settled)
+    void request(TREE).then(settled)
+    await flush()
+    expect(sent).toHaveLength(1)
+    expect(turns.waiting()).toBe(true)
+
+    sent[0].resolve()
+    await flush()
+    expect(sent).toHaveLength(2)
+    expect(turns.waiting()).toBe(false)
+    expect(settled).not.toHaveBeenCalled()
+
+    sent[1].resolve()
+    await flush()
+    expect(settled).toHaveBeenCalledTimes(2)
+    expect(sent).toHaveLength(2)
+  })
+
+  it('reads again for a call landing in the same tick the read ends', async () => {
+    const { sent, request } = setup()
+    void request(TREE)
+    sent[0].resolve()
+    void request(TREE)
+    await flush()
+    expect(sent).toHaveLength(2)
+  })
+
+  it('reads at once when nothing is out', async () => {
+    const { sent, request } = setup()
+    void request(TREE)
+    sent[0].resolve()
+    await flush()
+    void request(BOTH)
+    expect(sent.map((s) => s.sides)).toEqual([TREE, BOTH])
+  })
+
+  it('sends a lone /status at once, but joins it to a follow-up already waiting', async () => {
+    const { sent, request } = setup()
+    void request(TREE)
+    void request(RUNNER)
+    expect(sent.map((s) => s.sides)).toEqual([TREE, RUNNER])
+
+    void request(TREE)
+    void request(RUNNER)
+    expect(sent).toHaveLength(2)
+    sent[0].resolve()
+    await flush()
+    expect(sent[2].sides).toEqual(BOTH)
+  })
+
+  it('still sends the follow-up when the read fails', async () => {
+    const { sent, request } = setup()
+    request(TREE).catch(() => {})
+    void request(TREE)
+    sent[0].reject(new Error('backend down'))
+    await flush()
+    expect(sent).toHaveLength(2)
+  })
+
+  it('stops waiting for a hung read, whose late end does not let two later ones overlap', async () => {
+    const { sent, request } = setup()
+    void request(TREE)
+    void request(TREE)
+    await vi.advanceTimersByTimeAsync(STUCK_MS - 1)
+    expect(sent).toHaveLength(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(sent).toHaveLength(2)
+
+    sent[0].resolve()
+    await flush()
+    void request(TREE)
+    await flush()
+    expect(sent).toHaveLength(2)
+  })
+})

@@ -5,6 +5,7 @@ import { renderHook, render as renderNode, act } from '@testing-library/react'
 import { I18nProvider } from '@lingui/react'
 import { i18n } from '@lingui/core'
 import type { Course, RunnerStatus } from '@/types'
+import { STUCK_MS } from '@/shared/utils/treeTurns'
 import { SnapshotProvider } from './SnapshotProvider'
 import { useCourseTreeContext } from './CourseTreeContext'
 import { useRunnerStatus } from './RunnerStatusContext'
@@ -92,8 +93,8 @@ describe('a notify', () => {
     expect(seen).not.toContain('1/v2/true')
   })
 
-  it('drops a pair older than the one shown, but lands one newer while a later fetch is in flight', async () => {
-    const pairs = [1, 2, 3].map(() => [deferred<RunnerStatus>(), deferred<Course[]>()] as const)
+  it('waits for the pair in flight, then shows one newer pair for every notify meanwhile', async () => {
+    const pairs = [1, 2].map(() => [deferred<RunnerStatus>(), deferred<Course[]>()] as const)
     for (const [s, c] of pairs) {
       fetchRunnerStatus.mockReturnValueOnce(s.promise)
       fetchTree.mockReturnValueOnce(c.promise)
@@ -101,28 +102,48 @@ describe('a notify', () => {
     const { seen } = render()
     act(() => {
       notify.cb()
+      notify.cb(['tree'])
+      notify.cb(['runner'])
     })
-    act(() => {
-      notify.cb()
-    })
-
-    await act(async () => {
-      pairs[1][0].resolve(status(2))
-      pairs[1][1].resolve(tree(2))
-    })
-    expect(seen.at(-1)).toBe('2/v2/true')
+    expect(fetchTree).toHaveBeenCalledTimes(1)
+    expect(fetchRunnerStatus).toHaveBeenCalledTimes(1)
 
     await act(async () => {
       pairs[0][0].resolve(status(1))
       pairs[0][1].resolve(tree(1))
     })
-    expect(seen.at(-1)).toBe('2/v2/true')
-
+    expect(seen.at(-1)).toBe('1/v1/true')
     await act(async () => {
-      pairs[2][0].resolve(status(3))
-      pairs[2][1].resolve(tree(3))
+      pairs[1][0].resolve(status(2))
+      pairs[1][1].resolve(tree(2))
     })
-    expect(seen.at(-1)).toBe('3/v3/true')
+    expect(seen.at(-1)).toBe('2/v2/true')
+    expect(fetchTree).toHaveBeenCalledTimes(2)
+    expect(fetchRunnerStatus).toHaveBeenCalledTimes(2)
+  })
+
+  it('moves on from a hung pair, and drops it when it lands after a newer one', async () => {
+    vi.useFakeTimers()
+    try {
+      const s1 = deferred<RunnerStatus>()
+      const t1 = deferred<Course[]>()
+      fetchRunnerStatus.mockReturnValueOnce(s1.promise).mockResolvedValueOnce(status(2))
+      fetchTree.mockReturnValueOnce(t1.promise).mockResolvedValueOnce(tree(2))
+      const { seen } = render()
+      act(() => {
+        notify.cb()
+      })
+      await act(async () => vi.advanceTimersByTimeAsync(STUCK_MS))
+      expect(seen.at(-1)).toBe('2/v2/true')
+
+      await act(async () => {
+        s1.resolve(status(1))
+        t1.resolve(tree(1))
+      })
+      expect(seen.at(-1)).toBe('2/v2/true')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
@@ -143,7 +164,7 @@ describe('one side failing', () => {
     expect(seen.at(-1)).toBe('1/-/true')
   })
 
-  it('leaves loaded unset when a newer fetch owns the failure, so no empty tree shows', async () => {
+  it('leaves loaded unset when a waiting fetch owns the outcome, so no empty tree shows', async () => {
     const t2 = deferred<Course[]>()
     fetchRunnerStatus.mockResolvedValue(status(1))
     fetchTree
@@ -162,7 +183,7 @@ describe('one side failing', () => {
 })
 
 describe('refreshUntil', () => {
-  // Booted on tree v1, with a notify's refetch and refreshUntil's own refetch both pending.
+  // Booted on tree v1, with a notify's refetch out and refreshUntil's own waiting behind it.
   async function waitingFor(name: string) {
     fetchRunnerStatus.mockResolvedValue(status(1))
     fetchTree.mockResolvedValueOnce(tree(1))
@@ -185,7 +206,7 @@ describe('refreshUntil', () => {
     return { fromNotify, own, settled: () => settled }
   }
 
-  it('settles at the first applied tree holding the name, though its own refetch is still out', async () => {
+  it('settles at the first applied tree holding the name, though its own refetch has not landed', async () => {
     const { fromNotify, settled } = await waitingFor('v2')
     await act(async () => fromNotify.resolve(tree(2)))
     expect(settled()).toBe(true)
@@ -200,7 +221,8 @@ describe('refreshUntil', () => {
   })
 
   it('settles when its own refetch fails', async () => {
-    const { own, settled } = await waitingFor('v9')
+    const { fromNotify, own, settled } = await waitingFor('v9')
+    await act(async () => fromNotify.resolve(tree(2)))
     await act(async () => own.reject(new Error('database down')))
     expect(settled()).toBe(true)
   })

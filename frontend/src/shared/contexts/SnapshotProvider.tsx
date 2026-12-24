@@ -24,6 +24,7 @@ import { failureNode } from '@/shared/utils/failure'
 import { useReportOnce } from '@/shared/hooks/useReportOnce'
 import { useNotify } from '@/shared/hooks/useNotify'
 import { refreshSides } from '@/shared/utils/refreshSides'
+import { createTreeTurns, type Sides } from '@/shared/utils/treeTurns'
 import { useNewestRequest } from '@/shared/hooks/useLatestRequest'
 import { sortLectures } from '@/shared/utils/lectureSort'
 import { announcePdfWarnings } from '@/shared/utils/pdfWarnings'
@@ -57,10 +58,12 @@ export function SnapshotProvider({ sendUpdate, children }: ProviderProps) {
   // PDF render warnings ride the tree, so they are announced from it rather than from /status.
   const warningReports = useReportOnce((msg) => toast('warning', msg))
 
-  // Per side, any answer newer than the one shown lands, even with a newer fetch in flight: a notify stream
-  // would otherwise drop every answer until it pauses. Separate gates keep a lone /status from dropping a pair's /tree.
+  // Per side, any answer newer than the one shown lands, even with a newer fetch in flight: a notify stream would
+  // otherwise drop every /status until it pauses. Separate gates keep a lone /status from dropping a pair's /tree.
   const newestStatus = useNewestRequest()
   const newestTree = useNewestRequest()
+  // Overlapping /tree reads slow each other several-fold, so a refresh that meets one shares a single follow-up.
+  const [treeTurns] = useState(createTreeTurns)
   const issued = useRef(0)
   // The first applied status and tree carry errors and warnings from before load: seed-and-suppress them.
   const statusPrimed = useRef(false)
@@ -136,7 +139,7 @@ export function SnapshotProvider({ sendUpdate, children }: ProviderProps) {
 
   // Either side may fail alone (the http client toasted it) and the other still applies; a side a notify
   // did not name is skipped, and both together land in one render.
-  async function refresh(sides: { runner: boolean; tree: boolean } = BOTH) {
+  async function read(sides: Sides) {
     const id = ++issued.current
     const [s, c] = await Promise.allSettled([
       sides.runner ? newestStatus(fetchRunnerStatus()) : undefined,
@@ -151,16 +154,18 @@ export function SnapshotProvider({ sendUpdate, children }: ProviderProps) {
       treePrimed.current = true
       setLoaded(true)
       setLoadFailed(false)
-    } else if (c.status === 'rejected') {
-      // Only the newest tree fetch's failure reaches here, or routes would flash "not found" before a newer
-      // tree lands; settling it beats spinning forever behind a service that is down.
+    } else if (c.status === 'rejected' && !treeTurns.waiting()) {
+      // Only a failure with no newer tree fetch out or waiting reaches here, or routes would flash "not found"
+      // before that tree lands; settling it beats spinning forever behind a service that is down.
       setLoaded(true)
       setLoadFailed(true)
     }
   }
 
+  const refresh = (sides: Sides = BOTH) => treeTurns.request(sides, read)
+
   useEffect(() => {
-    refresh()
+    void refresh()
   }, [])
 
   // Settling in the same task as `setCourses` lets the caller's navigation commit in that tree's render,
