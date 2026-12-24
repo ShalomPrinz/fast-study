@@ -4,6 +4,7 @@ import { toAiProvider } from '@/shared/utils/aiChat'
 import { AuthStatusProvider } from '@/features/downloads/account/AuthStatusContext'
 import { failureNode } from '@/shared/utils/failure'
 import { canSetErrorReports, canStoreApiKeys, runtimeBridge } from '@/services/runtime'
+import { SETTINGS } from '@/generated/settings'
 import {
   toAutoRun,
   toCourseStructure,
@@ -86,13 +87,13 @@ export default function InitWall({ stored: initial, onDone }: Props) {
     groqApiKey: '',
     // Packaged, the launcher's default fills the field; browser dev has none, so it starts empty.
     dataRoot: stored.dataRoot ?? runtimeBridge()?.defaultDataRoot ?? '',
-    driveEnabled: stored.driveEnabled ?? false,
+    driveEnabled: stored.driveEnabled ?? SETTINGS.driveEnabled.default,
     // The brand, not copy: the folder lands in the user's Drive under the same name in every locale.
     gdriveRootFolder: stored.gdriveRootFolder ?? 'FastStudy',
     geminiModel: stored.geminiModel ?? '',
     // Only the top model is asked here; the rest follow the stored list or its derived default.
     geminiFallbackModels: null,
-    summaryFigures: stored.summaryFigures ?? false,
+    summaryFigures: stored.summaryFigures ?? SETTINGS.summaryFigures.default,
     autoRetry: autoRetryFromStore(stored),
     // Not asked about here — carried through so the wall's save leaves the default alone.
     autoRun: toAutoRun(stored.autoRun),

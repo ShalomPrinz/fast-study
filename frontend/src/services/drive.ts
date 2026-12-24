@@ -1,3 +1,4 @@
+import type { DriveConsent, DriveStatus as DriveStatusReply } from '@/generated/backend'
 import { createClient } from './http'
 import { BACKEND_URL } from './runtime'
 
@@ -13,21 +14,15 @@ export interface DriveStatus {
   consentNeeded: boolean
 }
 
-interface RawStatus {
-  connected: boolean
-  pending: boolean
-  consent_needed: boolean
-}
-
 export async function fetchDriveStatus(): Promise<DriveStatus> {
-  const raw = await backend.get<RawStatus>('/config/drive/status')
+  const raw = await backend.get<DriveStatusReply>('/config/drive/status')
   return { connected: raw.connected, pending: raw.pending, consentNeeded: raw.consent_needed }
 }
 
 /** Starts the flow and returns the URL the backend has already opened a browser on, so the URL is
  *  only a "didn't open?" fallback. A second call while one is pending answers the same URL. */
 export async function connectDrive(): Promise<string> {
-  const raw = await backend.post<{ auth_url: string }>('/config/drive/connect')
+  const raw = await backend.post<DriveConsent>('/config/drive/connect')
   return raw.auth_url
 }
 

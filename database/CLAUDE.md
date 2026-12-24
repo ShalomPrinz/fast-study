@@ -28,11 +28,13 @@ it backward-compatible or flag the impact.
   values. The code rides on the exception (`CodedError` in `fs/paths.py`), so it survives the frames
   between a raise and the route that catches it; see [docs/API.md](docs/API.md) and the repo-wide
   [docs/ERROR-CODES.md](../docs/ERROR-CODES.md).
+- **A route that answers JSON declares its shape** in `database_replies.py`, through `responses=answers(X)`
+  (root [`CLAUDE.md`](../CLAUDE.md#wire-types)); after a change run `npm run types`.
 - **No outbound HTTP calls, ever** — it only answers requests and fans out SSE, so it holds no peer
   URLs. Why that is a packaging blocker is in the root [`CLAUDE.md`](../CLAUDE.md); a peer that needs
   to hear about something here calls in or subscribes to `/events`.
 - **Frozen with `backend/` into one PyInstaller bundle** ([`delivery/CLAUDE.md`](../delivery/CLAUDE.md#the-frozen-bundles-invariants)). This side owns the
-  top-level names `database_main`, `events`, `fs` and `settings` — any new one must not collide with
+  top-level names `database_main`, `database_replies`, `events`, `fs`, `settings` and `settings_schema` — any new one must not collide with
   backend's or a dependency's (`fs` is a real PyPI package). A new runtime dependency must also go
   into `backend/pyproject.toml`, or the bundle lacks it; test-only extras are exempt.
 - `database_main.DEFAULT_PORT` is the single `8001` default, read by the dev `__main__` path and by

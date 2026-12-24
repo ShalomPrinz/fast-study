@@ -10,8 +10,8 @@ request. Model in `src/browser/browserSession.js`.
   reached over the WS API ([MOODLE.md](MOODLE.md#videostream)).
 - **`withLock(fn)`** serializes only the quick navigate+sniff, so one call's navigation can't abort
   another's; the heavy download runs afterward in `server/`, so downloads still overlap. `/resolve`
-  calls `open()` inside its locked op, so a browser closed while an earlier call held the lock is
-  relaunched; `open()` takes no lock itself, and concurrent callers share one launch.
+  reads the replay cache inside its locked op and calls `open()` there only to capture, so a queued
+  repeat needs no browser and one closed while an earlier call held the lock is relaunched; `open()` takes no lock itself, and concurrent callers share one launch.
 - **A user-closed window.** The browser's `disconnected` (or its page's `close`) drops the session, so
   the next `open()` launches a fresh browser. A capture cut off mid-way — Playwright's
   `TargetClosedError`, its plain-Error `Target page, context or browser has been closed` (wording in `browserSession.js`), or any failure once the page is closed — answers `503 zoom_browser_closed

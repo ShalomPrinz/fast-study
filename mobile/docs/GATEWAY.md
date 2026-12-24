@@ -123,8 +123,27 @@ newer one replaces it. The Drive link is the tree's `drive_url.txt` `url`, kept 
 
 A key names its course, lecture, kind and version, so while offline `src/screens/SavedLectures.tsx`
 lists the saved lectures from the keys alone, and opens them from their copies with no Drive link and no
-write to the cache. The list stays through a retry, and an open summary through the desktop going offline
+write to the PDF cache. The list stays through a retry, and an open summary through the desktop going offline
 or coming back. Unpairing keeps the copies.
+
+The summary's text (`GET …/summary`, `{content}`) is read on opening a summary and again at each use, so
+it is the newest while online; `src/services/summaryText.ts` saves it, 100 at most, for when that read
+fails. A summary saved with no text, offline, says to open it once while the computer is online.
+
+### Handing a summary out
+
+`src/services/handOver.ts`, from the summary page's buttons and its Study with AI screen:
+
+- **Copy** copies the Markdown as it is; **Share** sends the PDF through Android's share sheet.
+- **Study with AI** sends a study prompt and the summary, in the desktop's `<lecture>` tag. To an app, as one
+  `.md` file through the share sheet: a file has no length limit, while a shared text is capped at about
+  1 MB. It is shared as `text/plain`, which more apps list than `text/markdown`. The prompt is in the
+  file, not beside it, since an app given a text and a file may keep only one.
+- With no app, it copies the same text and opens Claude, ChatGPT or Gemini at its fresh-chat page to paste
+  into. A phone whose AI app claims that address opens the app instead, where the paste works the same.
+- **The last way used** (`src/services/studyChoice.ts`, in `localStorage`) is a one-tap button on every summary,
+  worded for what its tap does: Study with an AI app, Send the file to any other app, Copy and open a site, or
+  Copy for AI after the sheet's own Copy. An app that is gone is forgotten and the full screen opens.
 
 ## Updates
 

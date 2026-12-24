@@ -6,7 +6,7 @@ from unittest.mock import patch
 import backend_main
 from fastapi.testclient import TestClient
 from services.db_client import DbClientError
-from services.job_engine import error_record
+from services.job_engine import error_record, now_iso
 
 client = TestClient(backend_main.app)
 
@@ -213,15 +213,23 @@ class TestOverviewGenerate:
 class TestTree:
     def test_carries_each_lectures_progress(self):
         lecture = {"name": "L1", "files": {}, "materials": []}
+        progress = {
+            "hasSource": False,
+            "complete": False,
+            "pending": False,
+            "nextStep": None,
+            "summaryFromMaterials": False,
+            "stages": [],
+        }
         tree = [{"name": "C", "lectures": [lecture], "recitations": []}]
         with (
             patch.object(backend_main.db_client, "get_tree", return_value=tree),
             patch.object(
-                backend_main.progress, "lecture_progress", return_value={"stages": []}
+                backend_main.progress, "lecture_progress", return_value=progress
             ),
         ):
             [course] = client.get("/tree").json()
-        assert course["lectures"] == [{**lecture, "progress": {"stages": []}}]
+        assert course["lectures"] == [{**lecture, "progress": progress}]
 
     def test_an_unconfigured_data_root_is_a_409_naming_the_refusal(self):
         with patch.object(
@@ -270,7 +278,15 @@ class TestRunAll:
         monkeypatch.setattr(
             backend_main.run_state.engine,
             "live",
-            {backend_main.run_state.skey("C", "A", "lecture"): {}},
+            {
+                backend_main.run_state.skey("C", "A", "lecture"): {
+                    "course": "C",
+                    "lecture": "A",
+                    "kind": "lecture",
+                    "step": "audio",
+                    "started_at": now_iso(),
+                }
+            },
         )
         monkeypatch.setattr(backend_main.run_state, "queue", [])
         pending = {"video.mp4": {"exists": True}}

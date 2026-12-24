@@ -3,64 +3,68 @@ time, never at import, so an update applies with no restart."""
 
 import os
 
+from services.settings_schema import SETTINGS
+
 # Curated, in fallback order: a model id the free tier does not serve fails minutes into a
 # run, so the frontend picks from this table. API id -> the name the user sees.
 GEMINI_MODEL_NAMES = {
-    "gemini-4-hydrogen": "Gemini 4 Hydrogen",
+    "gemini-helium": "Gemini Helium",
+    "gemini-4-hydrogen": "Gemini Hydrogen",
     "gemini-3.8-flash": "Gemini 3.8 Flash",
     "gemini-3.6-flash": "Gemini 3.6 Flash",
 }
 GEMINI_MODELS = list(GEMINI_MODEL_NAMES)
-
-# How much of the pipeline an automatic trigger may run. A ceiling, not a schedule: it caps
-# a new video's arrival, and never the user's own run.
-AUTO_RUN_MODES = ["off", "audio", "full"]
-
-# What auto-remove deletes, cumulatively: `audio` takes video.mp4 too.
-AUTO_REMOVE_MODES = ["off", "video", "audio"]
-# The output whose existence makes a lecture's intermediates removable.
-AUTO_REMOVE_AFTER = ["pdf", "drive"]
 
 _TRUTHY = {"1", "true", "yes", "on"}
 _FALSY = {"0", "false", "no", "off"}
 # GEMINI_FALLBACK_MODELS value for an empty list; a blank would read as never saved.
 _NO_FALLBACK = "none"
 
-# Settings field name → the environment variable its consumer reads.
+# This service's settings → the environment variable their getters below read.
 _ENV_KEYS = {
-    "gemini_api_key": "GEMINI_API_KEY",
-    "groq_api_key": "GROQ_API_KEY",
-    "gemini_model": "GEMINI_MODEL",
-    "gemini_auto_fallback": "GEMINI_AUTO_FALLBACK",
-    "gemini_fallback_models": "GEMINI_FALLBACK_MODELS",
-    "drive_enabled": "DRIVE_ENABLED",
-    "gdrive_root_folder": "GDRIVE_ROOT_FOLDER",
-    "auto_run": "AUTO_RUN",
-    "auto_remove": "AUTO_REMOVE",
-    "auto_remove_after": "AUTO_REMOVE_AFTER",
-    "auto_retry": "AUTO_RETRY",
-    "auto_retry_count": "AUTO_RETRY_COUNT",
-    "auto_retry_minutes": "AUTO_RETRY_MINUTES",
-    "summary_figures": "SUMMARY_FIGURES",
+    field: rule["env"] for field, rule in SETTINGS.items() if rule["owner"] == "backend"
 }
 
-# Auto-retry defaults and clamp ranges.
-AUTO_RETRY_COUNT = (3, 1, 10)
-AUTO_RETRY_MINUTES = (10, 1, 120)
+
+def _raw(field: str) -> str:
+    return os.environ.get(_ENV_KEYS[field], "").strip()
+
+
+def _choice(field: str) -> str | None:
+    """A closed-list setting, or its default (None when it has none) when unset or unrecognised."""
+
+    value, rule = _raw(field).lower(), SETTINGS[field]
+    return value if value in rule["choices"] else rule.get("default")
+
+
+def _flag(field: str) -> bool:
+    """A switch: one that defaults on is off only when set false, one that defaults off is on only when set true."""
+
+    value = _raw(field).lower()
+    return value not in _FALSY if SETTINGS[field]["default"] else value in _TRUTHY
+
+
+def _clamped_int(field: str) -> int:
+    rule = SETTINGS[field]
+    try:
+        value = int(_raw(field))
+    except ValueError:
+        return rule["default"]
+    return max(rule["min"], min(rule["max"], value))
 
 
 def gemini_model() -> str:
     """The model every Gemini call uses: GEMINI_MODEL when it is a curated entry, else the first
     one, so a model Google retired that an older install still has saved never reaches the API."""
 
-    model = os.environ.get("GEMINI_MODEL", "").strip()
+    model = _raw("gemini_model")
     return model if model in GEMINI_MODELS else GEMINI_MODELS[0]
 
 
 def gemini_auto_fallback() -> bool:
     """The legacy fallback switch, on unless set false; now only seeds the derived fallback list."""
 
-    return os.environ.get("GEMINI_AUTO_FALLBACK", "").strip().lower() not in _FALSY
+    return _flag("gemini_auto_fallback")
 
 
 def gemini_fallback_models(main: str | None = None) -> list[str]:
@@ -68,7 +72,7 @@ def gemini_fallback_models(main: str | None = None) -> list[str]:
     Read from GEMINI_FALLBACK_MODELS (`,`-joined, `none` = empty); uncurated ids, `main` and duplicates drop."""
 
     main = main or gemini_model()
-    raw = os.environ.get("GEMINI_FALLBACK_MODELS", "").strip()
+    raw = _raw("gemini_fallback_models")
     if raw:
         ids = [] if raw == _NO_FALLBACK else [i.strip() for i in raw.split(",")]
     elif not gemini_auto_fallback():
@@ -88,64 +92,52 @@ def auto_run() -> str:
     """The automatic-work ceiling: AUTO_RUN, else `full`. An unrecognised value means `full` too,
     so a typo can never silently stop every unattended run."""
 
-    mode = os.environ.get("AUTO_RUN", "").strip().lower()
-    return mode if mode in AUTO_RUN_MODES else "full"
+    return _choice("auto_run")
 
 
 def auto_remove() -> str:
     """Which intermediates auto-remove deletes: AUTO_REMOVE, else `off`. Unlike auto_run(), an
     unrecognised value means `off`, since a typo must never delete files."""
 
-    mode = os.environ.get("AUTO_REMOVE", "").strip().lower()
-    return mode if mode in AUTO_REMOVE_MODES else "off"
+    return _choice("auto_remove")
 
 
 def auto_remove_after() -> str | None:
     """The point a lecture's intermediates become removable: AUTO_REMOVE_AFTER, else None,
     which removes nothing."""
 
-    point = os.environ.get("AUTO_REMOVE_AFTER", "").strip().lower()
-    return point if point in AUTO_REMOVE_AFTER else None
+    return _choice("auto_remove_after")
 
 
 def drive_enabled() -> bool:
     """Whether the Drive upload step runs. Opt-in: unset means off, so an install that
     never configured Drive completes each lecture at its PDF."""
 
-    return os.environ.get("DRIVE_ENABLED", "").strip().lower() in _TRUTHY
+    return _flag("drive_enabled")
 
 
 def summary_figures() -> bool:
     """Whether a lecture or recitation summary carries the slides' graphs. Opt-in: unset means off."""
 
-    return os.environ.get("SUMMARY_FIGURES", "").strip().lower() in _TRUTHY
+    return _flag("summary_figures")
 
 
 def auto_retry() -> bool:
     """Whether a step that failed transiently on Gemini re-runs itself. On unless set false."""
 
-    return os.environ.get("AUTO_RETRY", "").strip().lower() not in _FALSY
-
-
-def _clamped_int(key: str, spec: tuple[int, int, int]) -> int:
-    default, low, high = spec
-    try:
-        value = int(os.environ.get(key, "").strip())
-    except ValueError:
-        return default
-    return max(low, min(high, value))
+    return _flag("auto_retry")
 
 
 def auto_retry_count() -> int:
-    """How many re-runs follow the original failure: AUTO_RETRY_COUNT clamped to 1-10, default 3."""
+    """How many re-runs follow the original failure, clamped into its range."""
 
-    return _clamped_int("AUTO_RETRY_COUNT", AUTO_RETRY_COUNT)
+    return _clamped_int("auto_retry_count")
 
 
 def auto_retry_minutes() -> int:
-    """Minutes between re-runs: AUTO_RETRY_MINUTES clamped to 1-120, default 10."""
+    """Minutes between re-runs, clamped into their range."""
 
-    return _clamped_int("AUTO_RETRY_MINUTES", AUTO_RETRY_MINUTES)
+    return _clamped_int("auto_retry_minutes")
 
 
 def apply_config(values: dict) -> list[str]:

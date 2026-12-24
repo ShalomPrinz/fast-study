@@ -18,97 +18,102 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap"
     />
     <link rel="stylesheet" href="style.css" />
+    <noscript
+      ><style>
+        .handset {
+          display: none;
+        }
+      </style></noscript
+    >
   </head>
   <body>
-    <header class="nav">
-      <div class="wrap nav-inner">
-        <a class="logo" href="#top">
-          <img src="img/icon.svg" alt="" width="26" height="26" />FastStudy
-        </a>
-        <nav class="nav-links">
-          <a href="#how"
-            ><span class="he">התהליך בגדול</span><span class="en">The process at a glance</span></a
-          >
-          <a href="#journey"
-            ><span class="he">הרצאה לאורך הדרך</span><span class="en">A lecture's journey</span></a
-          >
-          <a href="#features"
-            ><span class="he">מה מחכה לכם?</span><span class="en">What's waiting for you?</span></a
-          >
-          <a href="#privacy"><span class="he">פרטיות</span><span class="en">Privacy</span></a>
-          <a href="#install"><span class="he">התקנה</span><span class="en">Installation</span></a>
-          <a href="#faq"><span class="he">שאלות נפוצות</span><span class="en">FAQ</span></a>
-        </nav>
-        <button type="button" class="lang-toggle" id="lang-toggle">
-          <span class="he" lang="en">English</span><span class="en" lang="he">עברית</span>
-        </button>
-        <a
-          class="btn btn--small for-win"
-          href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-Setup.exe"
-          data-goatcounter-click="download"
-        >
-          <span class="he">הורדה</span><span class="en">Download</span>
-        </a>
-        <!--mac-only--><a
-          class="btn btn--small for-mac"
-          href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-mac-arm64.dmg"
-          data-goatcounter-click="download"
-        >
-          <span class="he">הורדה</span><span class="en">Download</span> </a
-        ><!--/mac-only-->
-      </div>
+    <header class="nav wrap">
+      <a class="brand" href="#top"
+        ><img src="img/icon.svg" alt="" width="30" height="30" />FastStudy</a
+      >
+      <nav>
+        <a href="#how"><span class="he">איך זה עובד</span><span class="en">How it works</span></a>
+        <a href="#phone"><span class="he">בטלפון</span><span class="en">On your phone</span></a>
+        <a href="#install"><span class="he">התקנה</span><span class="en">Install</span></a>
+        <a href="#faq"><span class="he">שאלות נפוצות</span><span class="en">FAQ</span></a>
+      </nav>
+      <button type="button" class="lang" id="lang-toggle">
+        <span class="he" lang="en">English</span><span class="en" lang="he">עברית</span>
+      </button>
     </header>
 
     <main id="top">
       <section class="hero">
-        <div class="wrap hero-inner">
+        <div class="wrap">
           <div class="hero-copy">
             <h1>
-              <span class="he">מהרצאה מוקלטת <mark>לסיכום כתוב</mark> ומסודר</span>
-              <span class="en"
-                >From a recorded lecture to a <mark>clean written summary</mark></span
-              >
+              <span class="he">מהרצאה מוקלטת לסיכום כתוב</span
+              ><span class="en">From a recorded lecture to a written summary</span>
             </h1>
-            <p class="lead">
+            <p>
               <span class="he"
-                >FastStudy הופכת הרצאה מוקלטת בעברית לסיכום כתוב ומובנה בקובץ PDF. ניתן להעלות את
-                הסיכומים ל־Google Drive.</span
-              >
-              <span class="en"
-                >FastStudy turns a recorded Hebrew lecture into a structured written summary as a
-                PDF. You can also upload the summaries to Google Drive.</span
+                >FastStudy מורידה את ההקלטות מאתר הקורס, מתמללת אותן וכותבת מהן סיכום מסודר בעברית.
+                קוראים אותו במחשב או בטלפון.</span
+              ><span class="en"
+                >FastStudy downloads the recordings from your course site, transcribes them and
+                writes a clear Hebrew summary. Read it on your computer or your phone.</span
               >
             </p>
-            <div class="download">
+            <div class="get">
               <a
-                class="btn btn--large for-win"
+                class="btn for-win"
+                data-goatcounter-click="download"
                 href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-Setup.exe"
-                data-goatcounter-click="download"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg
+                ><span class="he">הורדה ל־Windows</span
+                ><span class="en">Download for Windows</span></a
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                </svg>
-                <span class="he">הורדה ל־Windows</span><span class="en">Download for Windows</span>
-              </a>
               <!--mac-only--><a
-                class="btn btn--large for-mac"
-                href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-mac-arm64.dmg"
+                class="btn for-mac"
                 data-goatcounter-click="download"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                </svg>
-                <span class="he">הורדה ל־Mac</span><span class="en">Download for Mac</span> </a
+                href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-mac-arm64.dmg"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg
+                ><span class="he">הורדה ל־Mac</span><span class="en">Download for Mac</span></a
               ><!--/mac-only-->
-              <p class="download-os for-win">
-                Windows 10/11 · <span class="he">חינם</span><span class="en">Free</span>
+              <p class="under for-win">
+                <span class="he">חינם, ל־Windows 10 ו־11.</span
+                ><span class="en">Free, for Windows 10 and 11.</span><!--mac-only-->
+                <span class="he"
+                  ><a
+                    data-goatcounter-click="download"
+                    href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-mac-arm64.dmg"
+                    >יש גם גרסה ל־Mac</a
+                  ></span
+                ><span class="en"
+                  ><a
+                    data-goatcounter-click="download"
+                    href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-mac-arm64.dmg"
+                    >There is a Mac version too</a
+                  ></span
+                ><!--/mac-only-->
               </p>
               <!--mac-only-->
-              <p class="download-os for-mac">
-                macOS 13+ · Apple Silicon · <span class="he">חינם</span><span class="en">Free</span>
+              <p class="under for-mac">
+                <span class="he">חינם, ל־Mac עם שבב M1 ומעלה.</span
+                ><span class="en">Free, for Macs with an M1 chip or later.</span>
+                <span class="he"
+                  ><a
+                    data-goatcounter-click="download"
+                    href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-Setup.exe"
+                    >יש גם גרסה ל־Windows</a
+                  ></span
+                ><span class="en"
+                  ><a
+                    data-goatcounter-click="download"
+                    href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-Setup.exe"
+                    >There is a Windows version too</a
+                  ></span
+                >
               </p>
               <!--/mac-only-->
               <p class="version" hidden data-stamp>
@@ -119,542 +124,512 @@
                   · __SIZE_MAC__ MB</span
                 ><!--/mac-only-->
               </p>
-              <!--mac-only-->
-              <p class="download-other for-win">
-                <span class="he"
-                  >משתמשים ב־Mac?
-                  <a
-                    href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-mac-arm64.dmg"
-                    data-goatcounter-click="download"
-                    >הורדה ל־Mac (Apple Silicon)</a
-                  ></span
-                >
-                <span class="en"
-                  >On a Mac?
-                  <a
-                    href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-mac-arm64.dmg"
-                    data-goatcounter-click="download"
-                    >Download for Mac (Apple Silicon)</a
-                  ></span
-                >
-              </p>
-              <!--/mac-only-->
-              <!--mac-only-->
-              <p class="download-other for-mac">
-                <span class="he"
-                  >משתמשים ב־Windows?
-                  <a
-                    href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-Setup.exe"
-                    data-goatcounter-click="download"
-                    >הורדה ל־Windows</a
-                  ></span
-                >
-                <span class="en"
-                  >On Windows?
-                  <a
-                    href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-Setup.exe"
-                    data-goatcounter-click="download"
-                    >Download for Windows</a
-                  ></span
-                >
-              </p>
-              <!--/mac-only-->
-              <p class="install-hint for-win">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3.5 2.5 20h19L12 3.5zM12 10v4.5M12 17.4v.1" />
-                </svg>
-                <span class="he">ראו <a href="#install">הוראות התקנה</a> בהמשך</span>
-                <span class="en">See <a href="#install">installation instructions</a> below</span>
-              </p>
-              <!--mac-only-->
-              <p class="install-hint for-mac">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3.5 2.5 20h19L12 3.5zM12 10v4.5M12 17.4v.1" />
-                </svg>
-                <span class="he">ראו <a href="#install-mac">הוראות התקנה ל־Mac</a> בהמשך</span>
-                <span class="en"
-                  >See <a href="#install-mac">installation instructions for Mac</a> below</span
-                >
-              </p>
-              <!--/mac-only-->
             </div>
           </div>
-          <figure class="shot shot--hero">
-            <div class="shot-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="devices">
             <img
+              class="desktop"
               src="img/hero.jpg"
               width="1280"
               height="800"
-              alt="מסך הרצאה ב־FastStudy עם סיכום מוכן"
-              data-alt-en="A lecture in FastStudy with its summary ready"
+              alt="הרצאה ב־FastStudy במחשב, עם הסיכום המוכן"
+              data-alt-en="A lecture in FastStudy on the computer, with its summary ready"
             />
-          </figure>
+            <div class="handset small" aria-hidden="true">
+              <div class="app" data-static inert></div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section class="section demo" id="demo">
+      <section class="film" id="demo">
         <div class="wrap">
           <h2>
-            <span class="he">FastStudy בדקה אחת</span
-            ><span class="en">FastStudy in one minute</span>
+            <span class="he">כך זה נראה, בדקה אחת</span><span class="en">See it in one minute</span>
           </h2>
-          <div class="demo-player">
+          <p class="lead">
+            <span class="he">הרצאה אחת, מההורדה מאתר הקורס ועד לסיכום המוכן.</span
+            ><span class="en">One lecture, from the course site to the finished summary.</span>
+          </p>
+          <div class="player">
             <a class="demo-play" href="video/demo-he.mp4">
-              <noscript>
-                <img
-                  class="demo-poster"
-                  src="video/poster-he.jpg"
-                  width="1920"
-                  height="1080"
-                  loading="lazy"
-                  alt=""
-                />
-              </noscript>
-              <span class="demo-play-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-              </span>
-              <span class="sr-only">
-                <span class="he">הפעלת הסרטון</span><span class="en">Play the video</span>
-              </span>
+              <img
+                class="he"
+                src="video/poster-he.jpg"
+                width="1920"
+                height="1080"
+                loading="lazy"
+                alt=""
+              /><img
+                class="en"
+                src="video/poster-en.jpg"
+                width="1920"
+                height="1080"
+                loading="lazy"
+                alt=""
+              />
+              <span class="go"
+                ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg
+                ><span class="sr"
+                  ><span class="he">הפעלת הסרטון</span><span class="en">Play the video</span></span
+                ></span
+              >
             </a>
           </div>
         </div>
       </section>
 
-      <section class="band" id="how">
+      <section class="how" id="how">
         <div class="wrap">
           <h2>
-            <span class="he">התהליך בגדול</span><span class="en">The process at a glance</span>
+            <span class="he">שלושה צעדים, וזהו</span><span class="en">Three steps, that's it</span>
           </h2>
-          <ol class="steps steps--four">
+          <ol class="rows">
             <li>
-              <b>1</b>
               <div>
-                <h3>
-                  <span class="he">מתחברים לחשבון באוניברסיטה</span
-                  ><span class="en">Sign in to your university account</span>
-                </h3>
+                <h3><span class="he">בוחרים הרצאה</span><span class="en">Pick a lecture</span></h3>
                 <p>
-                  <span class="he">בוחרים את האוניברסיטה ומתחברים לחשבון שלכם.</span
-                  ><span class="en">Pick your university and sign in to your account.</span>
+                  <span class="he"
+                    >מתחברים פעם אחת לאתר הקורסים של המוסד, בוחרים הקלטה ולוחצים על הורדה.</span
+                  ><span class="en"
+                    >Sign in once to your institution's course site, choose a recording and click
+                    Download.</span
+                  >
                 </p>
+              </div>
+              <div class="shot">
+                <div class="crop" style="--x: 62; --y: 184; --w: 920; --h: 522">
+                  <img
+                    src="img/journey-download.jpg"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                    alt="רשימת ההקלטות של הקורס, והרצאה 4 יורדת"
+                    data-alt-en="The course's recordings, with lecture 4 downloading"
+                  />
+                </div>
               </div>
             </li>
             <li>
-              <b>2</b>
               <div>
                 <h3>
-                  <span class="he">הורדת הקלטות</span><span class="en">Download recordings</span>
-                </h3>
-                <p>
-                  <span class="he">ניתן להוריד הרצאות ותרגולים ישירות דרך האפליקציה.</span
-                  ><span class="en">Download lectures and recitations straight from the app.</span>
-                </p>
-              </div>
-            </li>
-            <li>
-              <b>3</b>
-              <div>
-                <h3>
-                  <span class="he">תמלול וסיכום</span><span class="en">Transcript and summary</span>
-                </h3>
-                <p>
-                  <span class="he">כל הרצאה מתומללת ומסוכמת לקובץ PDF.</span
-                  ><span class="en">Each lecture is transcribed and summarised into a PDF.</span>
-                </p>
-              </div>
-            </li>
-            <li>
-              <b>4</b>
-              <div>
-                <h3>
-                  <span class="he">ה־PDF ב־Drive שלכם</span
-                  ><span class="en">The PDF in your Drive</span>
+                  <span class="he">FastStudy מתמללת ומסכמת</span
+                  ><span class="en">FastStudy transcribes and summarises</span>
                 </h3>
                 <p>
                   <span class="he"
-                    >אם מפעילים העלאה לדרייב, הסיכום יעלה אוטומטית לתיקייה של FastStudy בדרייב
-                    שלכם.</span
+                    >בדרך כלל זה לוקח עד 10 דקות. רואים כמה זמן נשאר, ואפשר להתעסק בינתיים במשהו
+                    אחר.</span
                   ><span class="en"
-                    >With Drive upload on, the summary uploads automatically to the FastStudy folder
-                    in your Drive.</span
+                    >It usually takes up to 10 minutes. You can see the time left and do something
+                    else meanwhile.</span
                   >
                 </p>
+              </div>
+              <div class="shot">
+                <div class="crop" style="--x: 0; --y: 219; --w: 744; --h: 433">
+                  <img
+                    src="img/journey-progress.jpg"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                    alt="ההרצאה באמצע התמלול, עם הזמן שנשאר"
+                    data-alt-en="The lecture being transcribed, with the time left"
+                  />
+                </div>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>
+                  <span class="he">קוראים את הסיכום</span><span class="en">Read the summary</span>
+                </h3>
+                <p>
+                  <span class="he"
+                    >קובץ PDF מסודר בעברית, עם כותרות, הגדרות, נוסחאות וטבלאות. אפשר גם לשמור אותו
+                    אוטומטית ב־Google Drive.</span
+                  ><span class="en"
+                    >A tidy Hebrew PDF with headings, definitions, formulas and tables. It can also
+                    be saved to your Google Drive automatically.</span
+                  >
+                </p>
+              </div>
+              <div class="shot">
+                <div class="crop" style="--x: 70; --y: 36; --w: 1200; --h: 700">
+                  <img
+                    src="img/feature-summary.jpg"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                    alt="סיכום של הרצאה עם כותרות, הגדרה ונוסחה"
+                    data-alt-en="A lecture's summary with headings, a definition and a formula"
+                  />
+                </div>
               </div>
             </li>
           </ol>
         </div>
       </section>
 
-      <section class="section" id="journey">
+      <section class="phone" id="phone">
+        <div class="wrap phone-grid">
+          <div>
+            <h2>
+              <span class="he">הסיכומים גם בטלפון</span
+              ><span class="en">Your summaries on your phone</span>
+            </h2>
+            <p class="lead">
+              <span class="he"
+                >אפליקציה לאנדרואיד שמתחברת ל־FastStudy במחשב, כשהשניים באותה רשת Wi‑Fi.</span
+              ><span class="en"
+                >An Android app that connects to FastStudy on your computer when both are on the
+                same Wi‑Fi.</span
+              >
+            </p>
+            <ul class="points">
+              <li>
+                <span class="icon" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path
+                      d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20"
+                    /></svg
+                ></span>
+                <div>
+                  <h3>
+                    <span class="he">קוראים בכל מקום</span><span class="en">Read anywhere</span>
+                  </h3>
+                  <p>
+                    <span class="he"
+                      >סיכום שפתחתם פעם אחת נשמר בטלפון, וזמין גם באוטובוס בלי חיבור למחשב.</span
+                    ><span class="en"
+                      >A summary you opened once stays on the phone, so you can read it on the bus
+                      without the computer.</span
+                    >
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="icon" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24"><path d="M3 12h4l3 7 4-14 3 7h4" /></svg
+                ></span>
+                <div>
+                  <h3>
+                    <span class="he">רואים מה קורה</span
+                    ><span class="en">See what's happening</span>
+                  </h3>
+                  <p>
+                    <span class="he">איזו הרצאה בעיבוד עכשיו ובאיזה שלב היא, בלי לחזור למחשב.</span
+                    ><span class="en"
+                      >Which lecture is being processed and what step it's on, without going back to
+                      the computer.</span
+                    >
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="icon" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M12 15V4M8 8l4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg
+                ></span>
+                <div>
+                  <h3>
+                    <span class="he">שולחים הרצאה למחשב</span
+                    ><span class="en">Send a lecture to the computer</span>
+                  </h3>
+                  <p>
+                    <span class="he">משתפים קישור או קובץ מהטלפון, והוא מגיע ישר ל־FastStudy.</span
+                    ><span class="en"
+                      >Share a link or a file from the phone and it goes straight to
+                      FastStudy.</span
+                    >
+                  </p>
+                </div>
+              </li>
+            </ul>
+            <p class="setup">
+              <span class="he"
+                >להתקנה: פותחים במחשב את FastStudy, נכנסים בתפריט הצד לעמוד "שליטה מרחוק", וסורקים
+                את הקוד.</span
+              ><span class="en"
+                >To install it, open FastStudy on your computer, choose Remote control in the side
+                menu and scan the code.</span
+              >
+            </p>
+          </div>
+          <div class="handset">
+            <div
+              class="app"
+              id="app"
+              tabindex="0"
+              role="region"
+              aria-label="האפליקציה לטלפון, להתנסות"
+              data-en-label="The phone app, to try"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="more" id="features">
         <div class="wrap">
-          <h2 id="journey-title">
-            <span class="he">הרצאה אחת, מההורדה ועד הסיכום</span
-            ><span class="en">One lecture, from download to summary</span>
+          <h2>
+            <span class="he">ואחרי שיש סיכום</span><span class="en">Once you have a summary</span>
           </h2>
-          <p class="section-lead">
-            <span class="he">כך עוברת הרצאה 3 בקורס מבני נתונים דרך FastStudy.</span
-            ><span class="en"
-              >Here's lecture 3 of a Data Structures course on its way through FastStudy.</span
-            >
-          </p>
-          <div class="journey-carousel" role="region" aria-labelledby="journey-title" tabindex="0">
-            <ol class="journey">
-              <li>
-                <div class="journey-head">
-                  <b>1</b>
-                  <h3>
-                    <span class="he">מורידים את ההקלטה</span
-                    ><span class="en">Download the recording</span>
-                  </h3>
-                </div>
-                <p>
-                  <span class="he"
-                    >בוחרים הקלטה מאתר הקורס, נותנים לה שם, והיא נשמרת כהרצאה בקורס.</span
-                  ><span class="en"
-                    >Pick a recording from the course site, give it a name, and it's saved as a
-                    lecture in that course.</span
-                  >
-                </p>
-                <img
-                  src="img/journey-download.jpg"
-                  width="1280"
-                  height="800"
-                  loading="lazy"
-                  alt="עמוד ההורדות, עם הקלטה של הרצאה 3 שיורדת"
-                  data-alt-en="The downloads page, with lecture 3's recording downloading"
-                />
-              </li>
-              <li>
-                <div class="journey-head">
-                  <b>2</b>
-                  <h3>
-                    <span class="he">עוקבים אחרי העיבוד</span
-                    ><span class="en">Follow the processing</span>
-                  </h3>
-                </div>
-                <p>
-                  <span class="he"
-                    >בעמוד ההרצאה רואים כל שלב, משמע ותמלול ועד סיכום ו־PDF, ואת הזמן שנותר לשלב
-                    הנוכחי.</span
-                  ><span class="en"
-                    >The lecture page shows each step, from audio and transcript to summary and PDF,
-                    and the time left on the current one.</span
-                  >
-                </p>
-                <img
-                  src="img/journey-progress.jpg"
-                  width="1280"
-                  height="800"
-                  loading="lazy"
-                  alt="עמוד ההרצאה באמצע התמלול"
-                  data-alt-en="The lecture page midway through transcription"
-                />
-              </li>
-              <li>
-                <div class="journey-head">
-                  <b>3</b>
-                  <h3>
-                    <span class="he">הסיכום מוכן</span><span class="en">The summary is ready</span>
-                  </h3>
-                </div>
-                <p>
-                  <span class="he"
-                    >כל השלבים הושלמו: פותחים את ה־PDF, פותחים אותו ב־Drive (כשההעלאה לדרייב פועלת),
-                    או עוברים לעריכה.</span
-                  ><span class="en"
-                    >Every step is done: open the PDF, open it in Drive (with Drive upload on), or
-                    start editing.</span
-                  >
-                </p>
+          <div class="page-row">
+            <div>
+              <h3>
+                <span class="he">הכול על ההרצאה בעמוד אחד</span
+                ><span class="en">Everything about a lecture on one page</span>
+              </h3>
+              <p>
+                <span class="he"
+                  >לכל הרצאה יש עמוד משלה, והסיכום מוצג בו מיד, בלי לפתוח קובץ. משם פותחים את ה־PDF
+                  במסך מלא או ב־Google Drive, ומוסיפים קבצים מהשיעור.</span
+                ><span class="en"
+                  >Each lecture has its own page, and the summary shows right there with no file to
+                  open. From it you open the PDF full screen or in Google Drive, and add files from
+                  class.</span
+                >
+              </p>
+            </div>
+            <div class="shot">
+              <div class="crop" style="--x: 0; --y: 0; --w: 744; --h: 752">
                 <img
                   src="img/journey-summary.jpg"
                   width="1280"
                   height="800"
                   loading="lazy"
-                  alt="עמוד ההרצאה אחרי שכל השלבים הושלמו"
-                  data-alt-en="The lecture page with every step done"
+                  alt="עמוד של הרצאה: הסיכום מוכן, ותצוגה של ה־PDF מתחתיו"
+                  data-alt-en="A lecture's page: the summary is ready, with its PDF shown below"
                 />
-              </li>
-              <li>
-                <div class="journey-head">
-                  <b>4</b>
-                  <h3>
-                    <span class="he">עורכים ומעדכנים</span><span class="en">Edit and update</span>
-                  </h3>
-                </div>
-                <p>
-                  <span class="he"
-                    >משנים את הסיכום לצד ה־PDF, ו"שמירה ועדכון PDF" מייצרת את ה־PDF מחדש.</span
-                  ><span class="en"
-                    >Change the summary beside its PDF, and "Save &amp; update PDF" renders the PDF
-                    again.</span
-                  >
-                </p>
-                <img
-                  src="img/journey-edit.jpg"
-                  width="1280"
-                  height="800"
-                  loading="lazy"
-                  alt="עורך הסיכום ליד ה־PDF, עם שינויים שלא נשמרו"
-                  data-alt-en="The summary editor beside its PDF, with unsaved changes"
-                />
-              </li>
-            </ol>
-            <div class="journey-nav" hidden>
-              <button type="button" class="journey-arrow" data-step="-1">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-                <span class="sr-only"
-                  ><span class="he">השלב הקודם</span><span class="en">Previous step</span></span
-                >
-              </button>
-              <span class="journey-count" aria-live="polite"
-                ><span class="he"><span data-journey-at>1</span> מתוך 4</span
-                ><span class="en"><span data-journey-at>1</span> of 4</span></span
-              >
-              <button type="button" class="journey-arrow" data-step="1">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-                <span class="sr-only"
-                  ><span class="he">השלב הבא</span><span class="en">Next step</span></span
-                >
-              </button>
+              </div>
             </div>
           </div>
+          <ul class="cards">
+            <li>
+              <div>
+                <h3><span class="he">מתקנים ומוסיפים</span><span class="en">Fix and add</span></h3>
+                <p>
+                  <span class="he"
+                    >אפשר לערוך כל סיכום. משנים את הטקסט, שומרים, וה־PDF מתעדכן לידו.</span
+                  ><span class="en"
+                    >The summary is yours to edit. Change the text, save, and the PDF beside it
+                    updates.</span
+                  >
+                </p>
+              </div>
+              <div class="shot">
+                <div class="crop" style="--x: 0; --y: 0; --w: 1012; --h: 722">
+                  <img
+                    src="img/feature-editor.jpg"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                    alt="עורך הסיכום לצד ה־PDF"
+                    data-alt-en="The summary editor beside the PDF"
+                  />
+                </div>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3><span class="he">שואלים את ה־AI</span><span class="en">Ask an AI</span></h3>
+                <p>
+                  <span class="he"
+                    >לחיצה אחת מעתיקה את הסיכום ופותחת צ'אט חדש. מדביקים, ושואלים על מה שלא היה
+                    ברור.</span
+                  ><span class="en"
+                    >One click copies the summary and opens a new chat. Paste it in and ask about
+                    whatever was unclear.</span
+                  >
+                </p>
+              </div>
+              <div class="shot shot--card">
+                <div class="crop" style="--x: 50; --y: 231; --w: 281; --h: 205">
+                  <img
+                    src="img/feature-ai.jpg"
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                    alt="הכרטיס ללמוד עם AI בעמוד ההרצאה"
+                    data-alt-en="The Study with AI card on a lecture's page"
+                  />
+                </div>
+              </div>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <section class="section" id="features">
+      <section class="privacy" id="privacy">
         <div class="wrap">
           <h2>
-            <span class="he">מה מחכה לכם?</span><span class="en">What's waiting for you?</span>
+            <span class="he">ההרצאות נשארות אצלכם</span
+            ><span class="en">Your lectures stay with you</span>
           </h2>
-          <div class="features">
-            <article class="feature">
-              <div class="icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></svg>
-              </div>
-              <h3>
-                <span class="he">הורדה אוטומטית מאתר האוניברסיטה</span
-                ><span class="en">Auto-download from the university site</span>
-              </h3>
-              <p>
-                <span class="he">הקלטות של הרצאות ותרגולים, כולל Zoom, וקובצי ה־PDF של הקורס.</span>
-                <span class="en"
-                  >Lecture and recitation recordings, Zoom included, and the course's PDF
-                  handouts.</span
-                >
-              </p>
-              <img
-                src="img/feature-download.jpg"
-                width="1280"
-                height="800"
-                loading="lazy"
-                alt="עמוד ההורדות של קורס"
-                data-alt-en="A course's downloads page"
-              />
-            </article>
-            <article class="feature">
-              <div class="icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4" /></svg>
-              </div>
-              <h3>
-                <span class="he">סיכום מובנה בעברית</span
-                ><span class="en">A structured Hebrew summary</span>
-              </h3>
-              <p>
-                <span class="he">כותרות, הגדרות ונוסחאות, בקובץ PDF נקי שמוכן לקריאה ולהדפסה.</span>
-                <span class="en"
-                  >Headings, definitions and formulas, exported as a clean PDF ready to read or
-                  print.</span
-                >
-              </p>
-              <img
-                src="img/feature-summary.jpg"
-                width="1280"
-                height="800"
-                loading="lazy"
-                alt="סיכום PDF של הרצאה"
-                data-alt-en="A lecture's summary PDF"
-              />
-            </article>
-            <article class="feature">
-              <div class="icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10M18 17l2 2 3-4" /></svg>
-              </div>
-              <h3><span class="he">הכנה למבחן</span><span class="en">Exam prep</span></h3>
-              <p>
-                <span class="he"
-                  >רמזים למבחן, שאלות ותשובות של סטודנטים, טעויות נפוצות ורשימת נושאים, וגם כל
-                  ההרצאות בקובץ אחד. הכל באמצעות מעבר AI על תוכן ההרצאות.</span
-                >
-                <span class="en"
-                  >Exam hints, student Q&amp;A, common pitfalls and a topic list, plus every lecture
-                  in one file. All of it from AI going over the lectures' content.</span
-                >
-              </p>
-              <img
-                src="img/feature-overview.jpg"
-                width="1280"
-                height="800"
-                loading="lazy"
-                alt="סקירת הקורס"
-                data-alt-en="The course overview"
-              />
-            </article>
-            <article class="feature">
-              <div class="icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" /></svg>
-              </div>
-              <h3>
-                <span class="he">עריכת סיכומים</span><span class="en">Edit your summaries</span>
-              </h3>
-              <p>
-                <span class="he"
-                  >ניתן לתקן את הסיכום ש Gemini כותב עבורכם, ולראות בלייב את ה PDF המעודכן בכל לחיצה
-                  על "שמירה".</span
-                >
-                <span class="en"
-                  >Fix the summary Gemini writes for you, and watch the updated PDF live every time
-                  you click "Save".</span
-                >
-              </p>
-              <img
-                src="img/feature-editor.jpg"
-                width="1280"
-                height="800"
-                loading="lazy"
-                alt="עורך הסיכום לצד ה־PDF"
-                data-alt-en="The summary editor beside its PDF"
-              />
-            </article>
-            <article class="feature">
-              <div class="icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <circle cx="10.5" cy="10.5" r="6.5" />
-                  <path d="M15.5 15.5 21 21" />
-                </svg>
-              </div>
-              <h3><span class="he">חיפוש מהיר</span><span class="en">Fast search</span></h3>
-              <p>
-                <span class="he">חיפוש מושגים ומילות מפתח בכל הסיכומים בקורס.</span>
-                <span class="en"
-                  >Search for terms and keywords across all of a course's summaries.</span
-                >
-              </p>
-              <img
-                src="img/feature-search.jpg"
-                width="1280"
-                height="800"
-                loading="lazy"
-                alt="תוצאות חיפוש בסיכומים"
-                data-alt-en="Search results across summaries"
-              />
-            </article>
-            <article class="feature">
-              <div class="icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M4 5h16v11H11l-5 4v-4H4z" />
-                </svg>
-              </div>
-              <h3><span class="he">ללמוד עם AI</span><span class="en">Study with AI</span></h3>
-              <p>
-                <span class="he"
-                  >לחיצה אחת מעתיקה את סיכום ההרצאה עם הנחיית לימוד ופותחת צ'אט חדש ב Claude,
-                  ChatGPT או Gemini. נשאר רק להדביק.</span
-                >
-                <span class="en"
-                  >One click copies the lecture's summary with a study prompt and opens a new chat
-                  in Claude, ChatGPT or Gemini. All that's left is to paste.</span
-                >
-              </p>
-              <img
-                src="img/feature-ai.jpg"
-                width="1280"
-                height="800"
-                loading="lazy"
-                alt="כרטיס הלימוד עם AI בעמוד ההרצאה"
-                data-alt-en="The Study with AI card on a lecture's page"
-              />
-            </article>
+          <div class="cols">
+            <p>
+              <span class="he"
+                >ההקלטות, התמלילים והסיכומים נשמרים בתיקייה במחשב שלכם. ל־Google Drive הם עולים רק
+                אם בחרתם בזה.</span
+              ><span class="en"
+                >Recordings, transcripts and summaries are kept in a folder on your computer.
+                Summaries go to Google Drive only if you choose that.</span
+              >
+            </p>
+            <p>
+              <span class="he"
+                >כדי להכין סיכום, השמע נשלח ל־Groq לתמלול. התמליל, וקובצי PDF שבחרתם להוסיף, נשלחים
+                ל־Gemini לסיכום.</span
+              ><span class="en"
+                >To make a summary, the audio goes to Groq to be transcribed. The transcript, and
+                any PDFs you chose to add, go to Gemini to be summarised.</span
+              >
+            </p>
+            <p>
+              <span class="he"
+                >אין מעקב אחרי השימוש שלכם. אם משהו נכשל נשלח דוח שגיאה, בלי שמות ובלי טקסט בעברית,
+                ואפשר לכבות את זה בהגדרות.
+                <a href="code-signing.html#privacy">מדיניות הפרטיות המלאה</a></span
+              ><span class="en"
+                >Your use isn't tracked. If something fails, an error report is sent without names
+                or Hebrew text, and you can turn that off in Settings.
+                <a href="code-signing.html#privacy">Full privacy policy</a></span
+              >
+            </p>
           </div>
         </div>
       </section>
 
-      <section class="section section--split" id="universities">
-        <div class="wrap split">
-          <div>
-            <h2>
-              <span class="he">אוניברסיטאות ומכללות</span
-              ><span class="en">Universities and colleges</span>
-            </h2>
-            <p class="muted">
-              <span class="he"
-                >יש לנו את כתובות האתרים של כמה אוניברסיטאות מובנות באפליקציה. כדי להתחבר ל־Moodle
-                של המוסד שלכם, ייתכן שתצטרכו להזין את הכתובת שלו ידנית.</span
-              >
-              <span class="en"
-                >We have the website addresses of a few universities built into the app. To connect
-                to your institution's Moodle, you may need to enter its address manually.</span
-              >
-            </p>
-            <h3>
-              <span class="he">לא מצליחים להתחבר ישירות למוסד?</span
-              ><span class="en">Can't connect to your institution directly?</span>
-            </h3>
-            <p class="muted">
-              <span class="he"
-                >אפשר להוריד הקלטות עם תוסף FastStudy ל־Chrome או ל־Edge, למשל באוניברסיטת תל אביב.
-                מדריך ההתקנה המלא נמצא בתוך האפליקציה, וההגדרה לוקחת כשתי דקות.</span
-              >
-              <span class="en"
-                >You can download recordings with the FastStudy extension for Chrome or Edge, for
-                example at Tel Aviv University. The full installation guide is inside the app, and
-                setup takes about 2 minutes.</span
-              >
-            </p>
-            <p class="muted">
-              <b
-                ><span class="he">Panopto נתמך כרגע רק דרך תוסף הדפדפן.</span
-                ><span class="en"
-                  >Panopto is currently supported only through the browser extension.</span
-                ></b
-              >
-            </p>
+      <section class="install" id="install">
+        <div class="wrap">
+          <h2><span class="he">התקנה</span><span class="en">Installing</span></h2>
+          <!--mac-only-->
+          <div class="pick" id="os" role="group" aria-label="Windows / Mac">
+            <button type="button" data-os="win" aria-pressed="true">Windows</button
+            ><button type="button" data-os="mac" aria-pressed="false">Mac</button>
           </div>
-          <div id="needs">
-            <h2><span class="he">מה צריך</span><span class="en">What you'll need</span></h2>
-            <ul class="checklist">
+          <!--/mac-only-->
+          <div class="os-win">
+            <p class="lead">
+              <span class="he"
+                >בהפעלה הראשונה Windows יציג אזהרה, כי ל־FastStudy אין תעודה בתשלום. זה צפוי, וקורה
+                פעם אחת בלבד.</span
+              ><span class="en"
+                >On the first run Windows shows a warning, because FastStudy has no paid
+                certificate. That's expected, and happens only once.</span
+              >
+            </p>
+            <ol class="shots">
+              <li>
+                <img
+                  src="img/smartscreen-1.png"
+                  width="1384"
+                  height="1297"
+                  loading="lazy"
+                  alt="חלון האזהרה של Windows עם הקישור More info"
+                  data-alt-en="The Windows warning with its More info link"
+                />
+                <p>
+                  <span class="he">פותחים את הקובץ שהורדתם ולוחצים <b>מידע נוסף</b>.</span
+                  ><span class="en">Open the file you downloaded and click <b>More info</b>.</span>
+                </p>
+              </li>
+              <li>
+                <img
+                  src="img/smartscreen-2.png"
+                  width="1384"
+                  height="1297"
+                  loading="lazy"
+                  alt="אותו חלון עם הכפתור Run anyway"
+                  data-alt-en="The same window with its Run anyway button"
+                />
+                <p>
+                  <span class="he">לוחצים <b>הפעל בכל זאת</b>.</span
+                  ><span class="en">Click <b>Run anyway</b>.</span>
+                </p>
+              </li>
+              <li>
+                <img
+                  class="framed"
+                  src="img/smartscreen-3.png"
+                  width="1035"
+                  height="970"
+                  loading="lazy"
+                  alt="המסך הראשון של FastStudy"
+                  data-alt-en="FastStudy's first screen"
+                />
+                <p>
+                  <span class="he">ממתינים כ־5 דקות, ו־FastStudy נפתחת לבד.</span
+                  ><span class="en">Wait about 5 minutes and FastStudy opens by itself.</span>
+                </p>
+              </li>
+            </ol>
+          </div>
+          <!--mac-only-->
+          <div class="os-mac" id="install-mac">
+            <p class="lead">
+              <span class="he"
+                >בהפעלה הראשונה ה־Mac יחסום את FastStudy, כי Apple לא בדקה אותה. זה צפוי, ומאשרים
+                אותה פעם אחת בלבד.</span
+              ><span class="en"
+                >On the first run your Mac blocks FastStudy, because Apple hasn't reviewed it.
+                That's expected, and you approve it only once.</span
+              >
+            </p>
+            <ol class="moves">
+              <li>
+                <span class="he"
+                  >פותחים את הקובץ שהורדתם וגוררים את FastStudy לתיקיית <b>Applications</b>.</span
+                ><span class="en"
+                  >Open the file you downloaded and drag FastStudy to <b>Applications</b>.</span
+                >
+              </li>
+              <li>
+                <span class="he"
+                  >פותחים את FastStudy וסוגרים את האזהרה. לא לוחצים על "העברה לאשפה" (Move to
+                  Trash).</span
+                ><span class="en"
+                  >Open FastStudy and close the warning. Don't click Move to Trash.</span
+                >
+              </li>
+              <li>
+                <span class="he"
+                  >נכנסים להגדרות המערכת ← פרטיות ואבטחה, גוללים למטה ולוחצים
+                  <b>לפתוח בכל זאת</b> (Open Anyway).</span
+                ><span class="en"
+                  >Go to System Settings → Privacy &amp; Security, scroll down and click
+                  <b>Open Anyway</b>.</span
+                >
+              </li>
+            </ol>
+          </div>
+          <!--/mac-only-->
+          <div class="needs">
+            <h3>
+              <span class="he">מה כדאי שיהיה מוכן</span><span class="en">What to have ready</span>
+            </h3>
+            <ul>
               <li>
                 <!--mac-only--><span class="he"
-                  >Windows 10/11, או Mac עם שבב Apple Silicon (macOS 13 ומעלה).</span
+                  >מחשב עם Windows 10 או 11, או Mac עם שבב M1 ומעלה ו־macOS 13 ומעלה.</span
                 ><span class="en"
-                  >Windows 10/11, or a Mac with Apple Silicon (macOS 13 or later).</span
-                ><!--/mac-only--><!--win-only:<span class="he">Windows</span><span class="en">Windows</span>:win-only-->
+                  >A computer with Windows 10 or 11, or a Mac with an M1 chip or later and macOS 13
+                  or later.</span
+                ><!--/mac-only--><!--win-only:<span class="he">מחשב עם Windows 10 או 11.</span><span class="en">A computer with Windows 10 or 11.</span>:win-only-->
               </li>
               <li>
-                <span class="he"
-                  >הרשאה לשימוש ב Gemini (כותב את הסיכום) והרשאה לשימוש ב Groq (מתמלל את האודיו של
-                  ההקלטות).</span
-                >
-                <span class="en"
-                  >Access to Gemini (writes the summary) and access to Groq (transcribes the
-                  recordings' audio).</span
+                <span class="he">Chrome או Edge, כדי להוריד הקלטות מאתר הקורס.</span
+                ><span class="en"
+                  >Chrome or Edge, to download recordings from the course site.</span
                 >
               </li>
               <li>
-                <span class="he">חשבון Google, רק אם רוצים העלאה ל־Drive.</span
-                ><span class="en">A Google account, only if you want Drive upload.</span>
-              </li>
-              <li>
-                <span class="he">Chrome או Edge, רק בשביל ההורדה האוטומטית.</span
-                ><span class="en">Chrome or Edge, for auto-download only.</span>
-              </li>
-              <li>
                 <span class="he"
-                  >אם המוסד שלכם לא נתמך, תוסף FastStudy עובד ב־Chrome או ב־Edge.</span
+                  >שני קודים אישיים וחינמיים, אחד לתמלול (Groq) ואחד לסיכום (Gemini). מדריך קצר
+                  בתוכנה מראה איך מקבלים אותם.</span
                 ><span class="en"
-                  >If your institution isn't supported, the FastStudy extension works in Chrome or
-                  Edge.</span
+                  >Two free personal codes, one for transcribing (Groq) and one for summarising
+                  (Gemini). A short guide in the app shows how to get them.</span
                 >
               </li>
             </ul>
@@ -662,402 +637,235 @@
         </div>
       </section>
 
-      <section class="section" id="privacy">
-        <div class="wrap narrow">
-          <h2>
-            <span class="he">פרטיות ושמירת המידע</span><span class="en">Privacy and your data</span>
-          </h2>
-          <ul class="privacy">
-            <li>
-              <b><span class="he">אחסון מקומי</span><span class="en">Local storage</span></b>
-              <span class="he">ההקלטות, התמלילים והסיכומים נשמרים בתיקייה מקומית אצלכם במחשב.</span>
-              <span class="en"
-                >Recordings, transcripts and summaries are kept in a local folder on your
-                computer.</span
-              >
-            </li>
-            <li>
-              <b>Groq</b>
-              <span class="he">מקבל את האודיו של ההרצאה בלבד, כדי לתמלל אותו.</span>
-              <span class="en">Receives only the lecture's audio, to transcribe it.</span>
-            </li>
-            <li>
-              <b>Gemini</b>
-              <span class="he"
-                >מקבל את התמליל של Groq, יחד עם קבצי ה־PDF שבחרתם להוסיף (אופציונלי), כדי לכתוב את
-                הסיכום.</span
-              >
-              <span class="en"
-                >Receives Groq's transcript, plus any PDF files you chose to add (optional), to
-                write the summary.</span
-              >
-            </li>
-            <li>
-              <b>Google Drive</b>
-              <span class="he"
-                >ה־PDF עולה לדרייב שלכם בתיקייה פרטית (מאובטח על ידי Google), רק אם הפעלתם את
-                האפשרות הזו.</span
-              >
-              <span class="en"
-                >The PDF is uploaded to a private folder in your own Drive (secured by Google), only
-                if you turned that option on.</span
-              >
-            </li>
-            <li>
-              <b><span class="he">מפתחות API</span><span class="en">API keys</span></b>
-              <span class="he"
-                >על מנת לשלוח ולקבל מידע מ- Groq ומ- Gemini, האפליקציה FastStudy משתמשת ב "מפתחות
-                API" - שורת תווים סודית ואישית לשימוש אישי שלכם (באפליקציה יש מדריך קצר איך לקבל
-                מפתחות כאלה). המפתחות נשמרים במחשב ומוצפנים על ידי
-                <!--mac-only-->מערכת ההפעלה (Windows, או מחזיק המפתחות של macOS)<!--/mac-only--><!--win-only:Windows:win-only-->
-                - אף אחד לא יוכל לקרוא אותם או להשתמש בהם בלי גישה למחשב שלכם.</span
-              >
-              <span class="en"
-                >To send data to and receive it from Groq and Gemini, FastStudy uses "API keys" — a
-                secret string of characters that is yours alone (the app has a short guide on how to
-                get them). The keys are stored on your computer and encrypted by
-                <!--mac-only-->your operating system (Windows, or the macOS Keychain)<!--/mac-only--><!--win-only:Windows:win-only-->,
-                so no one can read or use them without access to your computer.</span
-              >
-            </li>
-            <li>
-              <b><span class="he">דוחות שגיאה</span><span class="en">Error reports</span></b>
-              <span class="he"
-                >כשמשהו נכשל, האפליקציה שולחת דוח שגיאה עם פרטים טכניים. לפני השליחה מוסרים ממנו
-                נתיבי קבצים, טקסט בעברית, שמות ומפתחות. אפשר לכבות את הדוחות בכל רגע בהגדרות, ומאותו
-                רגע לא נשלח שום דבר נוסף. אין שום מעקב אחרי השימוש או התוכן שאתם מעלים
-                ל־FastStudy.</span
-              >
-              <span class="en"
-                >When something fails, the app sends an error report with technical details. File
-                paths, Hebrew text, names and keys are removed before it's sent. You can turn
-                reports off at any time in Settings, and nothing more is sent from that moment on.
-                There is no tracking of your usage or of the content you add to FastStudy.</span
-              >
-            </li>
-          </ul>
-          <p class="policy-link">
-            <a href="code-signing.html#privacy"
-              ><span class="he">למדיניות הפרטיות המלאה</span
-              ><span class="en">Read the full privacy policy</span></a
-            >
-          </p>
+      <section class="faq" id="faq">
+        <div class="wrap">
+          <h2><span class="he">שאלות נפוצות</span><span class="en">Common questions</span></h2>
+          <div>
+            <details open>
+              <summary>
+                <span class="he">כמה זה עולה?</span><span class="en">How much does it cost?</span>
+              </summary>
+              <p>
+                <span class="he"
+                  >כלום. FastStudy חינמית, וגם שירותי התמלול והסיכום שהיא משתמשת בהם חינמיים עד מכסה
+                  מסוימת. אם מגיעים למכסה, ממתינים וממשיכים אחר כך.</span
+                ><span class="en"
+                  >Nothing. FastStudy is free, and so are the transcription and summary services it
+                  uses, up to a limit. If you reach the limit, wait and carry on later.</span
+                >
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span class="he">כמה זמן לוקח עד שיש סיכום?</span
+                ><span class="en">How long until I have a summary?</span>
+              </summary>
+              <p>
+                <span class="he"
+                  >זה תלוי באורך ההרצאה, בדרך כלל עד 10 דקות. כדאי להוריד כמה הרצאות מראש, וכשמגיעים
+                  ללמוד הכול כבר מוכן.</span
+                ><span class="en"
+                  >It depends on the lecture's length, usually up to 10 minutes. Download a few
+                  lectures ahead of time and they will be ready when you sit down to study.</span
+                >
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span class="he">זה עובד עם המוסד שלי?</span
+                ><span class="en">Does it work with my institution?</span>
+              </summary>
+              <p>
+                <span class="he"
+                  >אם הקורסים שלכם נמצאים ב־Moodle, כנראה שכן. כמה אוניברסיטאות כבר מופיעות ברשימה,
+                  ובאחרות מזינים את כתובת האתר. אם החיבור לא מצליח, יש תוסף לדפדפן שמוריד הקלטות, גם
+                  מ־Panopto, ומדריך קצר בתוך התוכנה.</span
+                ><span class="en"
+                  >If your courses are on Moodle, probably yes. A few universities are already
+                  listed, and for others you type the site's address. If it won't connect, a browser
+                  extension can download recordings, from Panopto too, with a short guide inside the
+                  app.</span
+                >
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span class="he">אפשר לסמוך על הסיכום?</span
+                ><span class="en">Can I rely on the summary?</span>
+              </summary>
+              <p>
+                <span class="he"
+                  >הסיכום נכתב על ידי AI, ולכן ייתכנו בו טעויות. כדאי לקרוא אותו לצד חומרי הקורס,
+                  ואפשר לתקן אותו ישר בתוכנה.</span
+                ><span class="en"
+                  >An AI writes the summary, so it can contain mistakes. Read it alongside the
+                  course material, and fix it right in the app.</span
+                >
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span class="he">יש אפליקציה לאייפון?</span
+                ><span class="en">Is there an iPhone app?</span>
+              </summary>
+              <p>
+                <span class="he"
+                  >לא, אפליקציית הטלפון היא לאנדרואיד בלבד. סיכומים שנשמרו ב־Google Drive אפשר לפתוח
+                  מכל טלפון.</span
+                ><span class="en"
+                  >No, the phone app is for Android only. Summaries saved to Google Drive open on
+                  any phone.</span
+                >
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span class="he">איך מקבלים גרסה חדשה?</span
+                ><span class="en">How do I get a new version?</span>
+              </summary>
+              <p>
+                <!--mac-only--><span class="he"
+                  >היא יורדת לבד ברקע. ב־Windows היא מותקנת כשסוגרים את FastStudy, וב־Mac בפעם הבאה
+                  שפותחים אותה.</span
+                ><span class="en"
+                  >It downloads by itself. On Windows it installs when you close FastStudy, and on
+                  Mac the next time you open it.</span
+                ><!--/mac-only--><!--win-only:<span class="he">היא יורדת לבד ברקע, ומותקנת כשסוגרים את FastStudy.</span><span class="en">It downloads by itself and installs when you close FastStudy.</span>:win-only-->
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span class="he">ואם ארצה להסיר?</span
+                ><span class="en">What if I want to remove it?</span>
+              </summary>
+              <p>
+                <!--mac-only--><span class="he"
+                  >מסירים כמו כל תוכנה אחרת: ב־Windows דרך ההגדרות, וב־Mac גוררים אותה לפח.</span
+                ><span class="en"
+                  >Remove it like any other app: through Settings on Windows, or by dragging it to
+                  the Trash on a Mac.</span
+                ><!--/mac-only--><!--win-only:<span class="he">מסירים כמו כל תוכנה אחרת, דרך ההגדרות של Windows.</span><span class="en">Remove it like any other app, through Windows Settings.</span>:win-only-->
+              </p>
+            </details>
+          </div>
         </div>
       </section>
 
-      <section class="band" id="install">
+      <section class="last">
         <div class="wrap">
           <h2>
-            <span class="he">ההתקנה: "Windows הגן על המחשב שלך"</span
-            ><span class="en">Installing: "Windows protected your PC"</span>
+            <span class="he">מנסים על ההרצאה הבאה</span
+            ><span class="en">Try it on your next lecture</span>
           </h2>
-          <p class="muted">
-            <span class="he"
-              >בהפעלה הראשונה Windows מציג אזהרה, כי התוכנה לא חתומה בתעודה בתשלום, ולא כי היא לא
-              בטוחה.</span
+          <div class="get">
+            <a
+              class="btn for-win"
+              data-goatcounter-click="download"
+              href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-Setup.exe"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg
+              ><span class="he">הורדה ל־Windows</span
+              ><span class="en">Download for Windows</span></a
             >
-            <span class="en"
-              >On first run Windows shows a warning because the app isn't signed with a paid
-              certificate, not because it's unsafe.</span
-            >
-            <span class="safe"
-              ><span class="he">זה צפוי, ועושים את זה פעם אחת בלבד.</span
-              ><span class="en">This is expected, and you only do it once.</span></span
-            >
-          </p>
-          <ol class="steps steps--three">
-            <li>
-              <b>1</b>
-              <div>
-                <p>
-                  <span class="he"
-                    >פותחים את <code>FastStudy-Setup.exe</code> (קובץ ההתקנה שהורדתם דרך האתר).
-                    מופיע המסך "Windows הגן על המחשב שלך" (Windows protected your PC), עם כפתור אחד
-                    בלבד: "אל תפעיל" (Don't run).</span
-                  >
-                  <span class="en"
-                    >Open <code>FastStudy-Setup.exe</code> (the installer you downloaded from this
-                    site). The "Windows protected your PC" screen appears, with only one button:
-                    <em>Don't run</em>.</span
-                  >
-                </p>
-                <img
-                  class="step-shot"
-                  src="img/smartscreen-1.png"
-                  width="1384"
-                  height="1297"
-                  loading="lazy"
-                  alt="חלון Windows הגן על המחשב שלך, עם הכפתור אל תפעיל בלבד"
-                  data-alt-en="The Windows protected your PC dialog, with only Don't run"
-                />
-              </div>
-            </li>
-            <li>
-              <b>2</b>
-              <div>
-                <p>
-                  <span class="he"
-                    >לוחצים על "מידע נוסף" (More info), ואז על "הפעל בכל זאת" (Run anyway).</span
-                  >
-                  <span class="en">Click <em>More info</em>, then <em>Run anyway</em>.</span>
-                </p>
-                <img
-                  class="step-shot"
-                  src="img/smartscreen-2.png"
-                  width="1384"
-                  height="1297"
-                  loading="lazy"
-                  alt="אותו חלון אחרי מידע נוסף, עם הכפתור הפעל בכל זאת"
-                  data-alt-en="The same dialog after More info, with Run anyway"
-                />
-              </div>
-            </li>
-            <li>
-              <b>3</b>
-              <div>
-                <p>
-                  <span class="he"
-                    >ההתקנה רצה לבד למשך כ-5 דקות, בלי שאלות, ו־FastStudy נפתחת. על שולחן העבודה
-                    מופיע קיצור דרך בשם FastStudy.</span
-                  >
-                  <span class="en"
-                    >The installer runs on its own for about 5 minutes, with no questions, and
-                    FastStudy opens. A "FastStudy" shortcut appears on your desktop.</span
-                  >
-                </p>
-                <img
-                  class="step-shot"
-                  src="img/smartscreen-3.png"
-                  width="1384"
-                  height="1297"
-                  loading="lazy"
-                  alt="FastStudy נפתחת אחרי ההתקנה"
-                  data-alt-en="FastStudy opening after the install"
-                />
-              </div>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <!--mac-only-->
-      <section class="band" id="install-mac">
-        <div class="wrap">
-          <h2>
-            <span class="he">ההתקנה ב־Mac: "לא ניתן לאמת"</span
-            ><span class="en">Installing on Mac: "cannot be verified"</span>
-          </h2>
-          <p class="muted">
-            <span class="he"
-              >בהפעלה הראשונה macOS חוסם את האפליקציה, כי היא לא נבדקה ולא אושרה על ידי Apple, ולא
-              כי היא לא בטוחה. כדי להמשיך מאשרים אותה פעם אחת בהגדרות המערכת.</span
-            >
-            <span class="en"
-              >On first run macOS blocks the app because Apple hasn't reviewed or approved it, not
-              because it's unsafe. To go on, you approve it once in System Settings.</span
-            >
-            <span class="safe"
-              ><span class="he">זה צפוי, ועושים את זה פעם אחת בלבד.</span
-              ><span class="en">This is expected, and you only do it once.</span></span
-            >
-          </p>
-          <ol class="steps steps--three">
-            <li>
-              <b>1</b>
-              <div>
-                <p>
-                  <span class="he"
-                    >פותחים את <code>FastStudy-mac-arm64.dmg</code> וגוררים את FastStudy לתיקיית
-                    Applications. אם פותחים את האפליקציה ממקום אחר, היא מציעה להעביר את עצמה
-                    ל־Applications, וכדאי להסכים: רק משם היא יכולה להתעדכן לבד.</span
-                  >
-                  <span class="en"
-                    >Open <code>FastStudy-mac-arm64.dmg</code> and drag FastStudy to the
-                    Applications folder. If you open the app from anywhere else, it offers to move
-                    itself to Applications. Say yes: it can only update itself from there.</span
-                  >
-                </p>
-              </div>
-            </li>
-            <li>
-              <b>2</b>
-              <div>
-                <p>
-                  <span class="he"
-                    >פותחים את FastStudy. macOS מציג הודעה שלא ניתן לאמת שהאפליקציה נקייה מתוכנות
-                    זדוניות. סוגרים את ההודעה בלי להעביר את האפליקציה לאשפה (לא לוחצים "העברה לאשפה"
-                    / Move to Trash).</span
-                  >
-                  <span class="en"
-                    >Open FastStudy. macOS says it can't verify the app is free of malware. Close
-                    the warning without moving the app to the Trash (don't click
-                    <em>Move to Trash</em>).</span
-                  >
-                </p>
-              </div>
-            </li>
-            <li>
-              <b>3</b>
-              <div>
-                <p>
-                  <span class="he"
-                    >פותחים את הגדרות המערכת (System Settings) ← פרטיות ואבטחה (Privacy &amp;
-                    Security), גוללים למטה עד "אבטחה" (Security), לוחצים "לפתוח בכל זאת" (Open
-                    Anyway) ליד FastStudy, מזינים סיסמה או Touch ID, ולוחצים "פתיחה" (Open).
-                    FastStudy נפתחת, ובפעמים הבאות לא תופיע שום הודעה.</span
-                  >
-                  <span class="en"
-                    >Open System Settings → Privacy &amp; Security, scroll down to
-                    <em>Security</em>, click <em>Open Anyway</em> next to FastStudy, enter your
-                    password or Touch ID, and click <em>Open</em>. FastStudy opens, and no message
-                    shows on later launches.</span
-                  >
-                </p>
-              </div>
-            </li>
-          </ol>
-          <p class="muted">
-            <span class="he"
-              >המדריך הזה הוא לפי macOS 13 ומעלה, ושמות הכפתורים עשויים להשתנות מעט בין
-              גרסאות.</span
-            >
-            <span class="en"
-              >These steps follow macOS 13 and later; button names can differ slightly between
-              versions.</span
-            >
-          </p>
-        </div>
-      </section>
-      <!--/mac-only-->
-
-      <section class="section" id="faq">
-        <div class="wrap narrow">
-          <h2><span class="he">שאלות נפוצות</span><span class="en">FAQ</span></h2>
-          <details>
-            <summary>
-              <span class="he">כמה זה עולה?</span><span class="en">What does it cost?</span>
-            </summary>
-            <p>
+            <!--mac-only--><a
+              class="btn for-mac"
+              data-goatcounter-click="download"
+              href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-mac-arm64.dmg"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg
+              ><span class="he">הורדה ל־Mac</span><span class="en">Download for Mac</span></a
+            ><!--/mac-only-->
+            <p class="under for-win">
+              <span class="he">חינם, ל־Windows 10 ו־11.</span
+              ><span class="en">Free, for Windows 10 and 11.</span><!--mac-only-->
               <span class="he"
-                >FastStudy חינמית. גם המפתחות של Gemini ו־Groq חינמיים, אבל לשכבה החינמית של כל ספק
-                יש מגבלות שימוש. כדאי לבדוק אותן כשיוצרים את המפתחות, כדי שסמסטר עמוס לא יגיע אליהן
-                בהפתעה.</span
-              >
-              <span class="en"
-                >FastStudy is free. The Gemini and Groq keys are free too, but each provider's free
-                tier has usage limits. Check them when you create the keys, so a busy semester
-                doesn't hit one by surprise.</span
-              >
-            </p>
-          </details>
-          <details>
-            <summary>
-              <span class="he">יש גרסה ל־Mac?</span><span class="en">Is there a Mac version?</span>
-            </summary>
-            <p>
-              <!--mac-only--><span class="he"
-                >כן, ל־Mac עם שבב Apple Silicon (M1 ומעלה) ועם macOS 13 ומעלה. אין גרסה ל־Mac עם
-                מעבד Intel. ראו <a href="#install-mac">הוראות התקנה ל־Mac</a>.</span
+                ><a
+                  data-goatcounter-click="download"
+                  href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-mac-arm64.dmg"
+                  >יש גם גרסה ל־Mac</a
+                ></span
               ><span class="en"
-                >Yes, for Macs with Apple Silicon (M1 or later) running macOS 13 or later. There's
-                no version for Intel Macs. See
-                <a href="#install-mac">installation instructions for Mac</a>.</span
-              ><!--/mac-only--><!--win-only:<span class="he">לא, FastStudy עובדת רק על Windows.</span><span class="en">No, FastStudy runs on Windows only.</span>:win-only-->
+                ><a
+                  data-goatcounter-click="download"
+                  href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-mac-arm64.dmg"
+                  >There is a Mac version too</a
+                ></span
+              ><!--/mac-only-->
             </p>
-          </details>
-          <details>
-            <summary>
-              <span class="he">איך מקבלים עדכונים?</span
-              ><span class="en">How do updates work?</span>
-            </summary>
-            <p>
-              <!--mac-only--><span class="he"
-                >עדכונים יורדים ברקע. ב־Windows הם מותקנים כשסוגרים את האפליקציה. ב־Mac הם מותקנים
-                בפתיחה הבאה, עם הפעלה מחדש אחת שנראית לעין (סמל ה־Dock עשוי להופיע פעמיים). אם
-                התיקייה של האפליקציה לא ניתנת לכתיבה, למשל כשלא הסכמתם להעביר אותה ל־Applications,
-                או כשהיא ב־Applications ואין לכם הרשאות מנהל, העדכון לא מותקן, ואפשר להוריד גרסה
-                חדשה מהדף הזה.</span
-              >
-              <span class="en"
-                >Updates download in the background. On Windows they install when you close the app.
-                On Mac they install the next time you open it, with one visible restart (the Dock
-                icon may appear twice). If the app's folder isn't writable, for example you declined
-                the move to Applications, or it's in Applications and you're not an admin, nothing
-                installs, and you can download the new version from this page.</span
-              ><!--/mac-only--><!--win-only:<span class="he">עדכונים יורדים ברקע ומותקנים בשקט כשסוגרים את האפליקציה. לא צריך לעשות כלום.</span><span class="en">Updates download in the background and install silently when you close the app. There's nothing to do.</span>:win-only-->
-            </p>
-          </details>
-          <details>
-            <summary>
-              <span class="he">איפה היא מותקנת?</span><span class="en">Where does it install?</span>
-            </summary>
-            <p>
-              <!--mac-only--><span class="he"
-                >ב־Windows: בתיקייה <code dir="ltr">%LOCALAPPDATA%\Programs\faststudy</code>, בלי
-                צורך בהרשאות מנהל. ב־Mac: בתיקיית Applications.</span
-              >
-              <span class="en"
-                >On Windows: in <code>%LOCALAPPDATA%\Programs\faststudy</code>, no admin rights
-                needed. On Mac: in the Applications folder.</span
-              ><!--/mac-only--><!--win-only:<span class="he">בתיקייה <code dir="ltr">%LOCALAPPDATA%\Programs\faststudy</code>. לא צריך הרשאות מנהל.</span><span class="en">In <code>%LOCALAPPDATA%\Programs\faststudy</code>. No admin rights needed.</span>:win-only-->
-            </p>
-          </details>
-          <details>
-            <summary>
-              <span class="he">איך מסירים אותה?</span><span class="en">How do I uninstall it?</span>
-            </summary>
-            <p>
-              <!--mac-only--><span class="he"
-                >ב־Windows: בהגדרות ← אפליקציות, בוחרים את FastStudy ולוחצים "הסר התקנה". ב־Mac:
-                גוררים את FastStudy מתיקיית Applications לפח.</span
-              >
-              <span class="en"
-                >On Windows: Settings → Apps, pick FastStudy and choose Uninstall. On Mac: drag
-                FastStudy from the Applications folder to the Trash.</span
-              ><!--/mac-only--><!--win-only:<span class="he">בהגדרות של Windows ← אפליקציות, בוחרים את FastStudy ולוחצים "הסר התקנה".</span><span class="en">In Windows Settings → Apps, pick FastStudy and choose Uninstall.</span>:win-only-->
-            </p>
-          </details>
-          <details>
-            <summary>
-              <span class="he">כמה זמן לוקח מהורדת הקלטה ועד לסיכום המוכן בדרייב?</span
-              ><span class="en"
-                >How long from downloading a recording to the finished summary in Drive?</span
-              >
-            </summary>
-            <p>
+            <!--mac-only-->
+            <p class="under for-mac">
+              <span class="he">חינם, ל־Mac עם שבב M1 ומעלה.</span
+              ><span class="en">Free, for Macs with an M1 chip or later.</span>
               <span class="he"
-                >זה תלוי באורך ההרצאה, בדרך כלל עד 10 דקות. אנחנו ממליצים להוריד כמה שיותר הקלטות
-                מראש כדי לאפשר למידה חלקה בלי לחכות בכל פעם עד שהסיכום מוכן. האפליקציה מציגה הערכת
-                זמן לכל שלב בזמן שהוא רץ.</span
-              >
-              <span class="en"
-                >It depends on the lecture's length, usually up to 10 minutes. We recommend
-                downloading as many recordings as you can ahead of time, so you can study smoothly
-                without waiting for each summary. The app shows an estimate for every step while it
-                runs.</span
+                ><a
+                  data-goatcounter-click="download"
+                  href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-Setup.exe"
+                  >יש גם גרסה ל־Windows</a
+                ></span
+              ><span class="en"
+                ><a
+                  data-goatcounter-click="download"
+                  href="https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-Setup.exe"
+                  >There is a Windows version too</a
+                ></span
               >
             </p>
-          </details>
+            <!--/mac-only-->
+          </div>
         </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <div class="wrap footer-inner">
-        <span>FastStudy</span>
-        <span class="footer-links">
-          <a href="code-signing.html"
-            ><span class="he">מדיניות חתימת קוד (<bdi lang="en">Code signing policy</bdi>)</span
-            ><span class="en">Code signing policy</span></a
-          >
+        <footer class="wrap">
           <a href="https://github.com/ShalomPrinz/fast-study"
             ><span class="he">קוד פתוח ב־GitHub</span
             ><span class="en">Open source on GitHub</span></a
           >
-        </span>
-      </div>
-    </footer>
+          <a href="code-signing.html"
+            ><span class="he">מדיניות חתימת קוד (Code signing policy)</span
+            ><span class="en">Code signing policy</span></a
+          >
+          <a href="code-signing.html#privacy"
+            ><span class="he">מדיניות פרטיות</span><span class="en">Privacy policy</span></a
+          >
+        </footer>
+      </section>
+    </main>
 
+    <template id="graphs"
+      ><article class="sheet" lang="he" dir="rtl">
+        <h4>גרפים וסריקתם</h4>
+        <h5>מה נלמד בשיעור</h5>
+        <ul>
+          <li>גרף מכוון ולא מכוון</li>
+          <li>מטריצת שכנויות מול רשימת שכנויות</li>
+          <li>חיפוש לרוחב וחיפוש לעומק</li>
+        </ul>
+        <h5>הגדרות</h5>
+        <p>גרף הוא קבוצת צמתים <i>V</i> וקבוצת קשתות <i>E</i>.</p>
+        <ul>
+          <li>בגרף מכוון לכל קשת יש כיוון</li>
+          <li>בגרף לא מכוון הקשת עובדת לשני הצדדים</li>
+        </ul>
+        <h5>סריקות</h5>
+        <p>חיפוש לרוחב (BFS) משתמש בתור, ומוצא מסלולים קצרים ביותר במספר קשתות.</p>
+        <p>חיפוש לעומק (DFS) משתמש במחסנית או ברקורסיה, והולך כמה שאפשר לפני שחוזרים אחורה.</p>
+      </article></template
+    >
+    <template id="sorting"
+      ><article class="sheet" lang="he" dir="rtl">
+        <h4>מיון מיזוג ומיון מהיר</h4>
+        <h5>מה נלמד בשיעור</h5>
+        <ul>
+          <li>מיון מיזוג וניתוח זמן הריצה שלו</li>
+          <li>מיון מהיר, בחירת ציר והמקרה הגרוע</li>
+          <li>החסם התחתון למיון מבוסס השוואות</li>
+        </ul>
+        <h5>מיון מהיר</h5>
+        <p>
+          בוחרים ציר, מחלקים לקטנים ולגדולים ממנו וממשיכים ברקורסיה. ציר אקראי הופך את המקרה הגרוע
+          לנדיר מאוד.
+        </p>
+        <p><b>טעות נפוצה:</b> מיון מהיר אינו תמיד מהיר יותר. במקרה הגרוע הוא ריבועי.</p>
+      </article></template
+    >
     <script src="main.js"></script>
     <script
       data-goatcounter="https://faststudy.goatcounter.com/count"

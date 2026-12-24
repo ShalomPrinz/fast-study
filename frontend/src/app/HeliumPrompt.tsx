@@ -12,20 +12,20 @@ import ConfirmModal from '@/shared/components/ConfirmModal'
 import { useSettingsContext } from '@/shared/contexts/SettingsContext'
 import '@/styles/modal.css'
 
-export const HYDROGEN_MODEL = 'gemini-4-hydrogen'
+export const HELIUM_MODEL = 'gemini-helium'
 
-/** A stored non-hydrogen model and no answer yet; an unset model already runs hydrogen. */
-export function offersHydrogen(settings: Settings | null): boolean {
+/** A stored non-Helium model and no answer yet; an unset model already runs Helium. */
+export function offersHelium(settings: Settings | null): boolean {
   return (
     !!settings &&
-    !settings.hydrogenPrompted &&
+    !settings.heliumPrompted &&
     settings.geminiModel !== null &&
-    settings.geminiModel !== HYDROGEN_MODEL
+    settings.geminiModel !== HELIUM_MODEL
   )
 }
 
-// One-time offer to move existing users to the new default model; temporary, see "Gemini hydrogen prompt" in docs/MIGRATIONS.md.
-export default function HydrogenPrompt() {
+// One-time offer to move existing users to the new default model; temporary, see "Gemini Helium prompt" in docs/MIGRATIONS.md.
+export default function HeliumPrompt() {
   const { t } = useLingui()
   const { settings, setSettings } = useSettingsContext()
   // Hides at once and for the session even if the save fails, which is toasted; the next launch asks again.
@@ -34,8 +34,8 @@ export default function HydrogenPrompt() {
   async function answer(switchModel: boolean) {
     setAnswered(true)
     try {
-      // Hydrogen goes on top and the rest of the effective order follows it.
-      let patch: SettingsPatch = { hydrogenPrompted: true }
+      // Helium goes on top and the rest of the effective order follows it.
+      let patch: SettingsPatch = { heliumPrompted: true }
       if (switchModel && settings) {
         // Without options (backend down) the answer still saves; the order is sent only when the stored list gives it.
         const options = await fetchConfigOptions().catch(() => null)
@@ -45,9 +45,9 @@ export default function HydrogenPrompt() {
               ...(settings.geminiModel ? [settings.geminiModel] : []),
               ...settings.geminiFallbackModels,
             ]
-        patch = { geminiModel: HYDROGEN_MODEL, hydrogenPrompted: true }
+        patch = { geminiModel: HELIUM_MODEL, heliumPrompted: true }
         if (order)
-          patch.geminiFallbackModels = [...new Set(order)].filter((id) => id !== HYDROGEN_MODEL)
+          patch.geminiFallbackModels = [...new Set(order)].filter((id) => id !== HELIUM_MODEL)
       }
       const { errorReportsRestartNeeded: _, ...saved } = await saveSettings(patch)
       setSettings(saved)
@@ -56,7 +56,7 @@ export default function HydrogenPrompt() {
     }
   }
 
-  if (answered || !offersHydrogen(settings)) return null
+  if (answered || !offersHelium(settings)) return null
 
   return (
     <ConfirmModal
@@ -64,8 +64,7 @@ export default function HydrogenPrompt() {
       detail={
         <p className="modal-message modal-note">
           <Trans>
-            Gemini 4 Hydrogen is now the default model. You can change the model any time in
-            Settings.
+            Gemini Helium is now the default model. You can change the model any time in Settings.
           </Trans>
         </p>
       }

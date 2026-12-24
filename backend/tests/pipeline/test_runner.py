@@ -1804,6 +1804,36 @@ def test_a_manual_run_pulls_its_lecture_out_of_the_queue(clean_queue, start):
     assert run_state.queue == [_entry("L1"), _entry("L3")]
 
 
+@pytest.mark.parametrize(
+    "start",
+    [
+        lambda: runner.try_run_step("C1", "L1", "lecture", "audio"),
+        lambda: runner.try_run_pipeline("C1", "L1", "lecture"),
+    ],
+    ids=["step", "pipeline"],
+)
+def test_an_accepted_manual_run_clears_the_old_error_before_it_answers(
+    clean_queue, start
+):
+    """A `/status` served right after the answer must not carry the last run's failure."""
+
+    skey = run_state.skey("C1", "L1", "lecture")
+
+    async def go():
+        run_state.engine.errors[skey] = {"step": "audio", "code": "x"}
+        with (
+            patch.object(runner, "run_step", AsyncMock()),
+            patch.object(lecture_run, "run_pipeline_for", AsyncMock()),
+        ):
+            with patch.object(runner.db_client, "notify") as notify:
+                assert start() == "started"
+            assert skey not in run_state.engine.errors
+            notify.assert_called_once_with("runner")
+            await asyncio.sleep(0)
+
+    asyncio.run(go())
+
+
 class TestMoveToFront:
     """Reordering only: the entry keeps its depth, the queue its length, and only a real move
     pushes a notify."""

@@ -26,7 +26,7 @@ import { moodleGate } from '../src/moodle/gate.js';
 import { proxyCap } from '../src/moodle/files.js';
 import { gated } from './gated.js';
 import { probeUrl } from '../src/lib/probeUrl.js';
-import { resolveDirectUrl } from '../src/core/core.js';
+import { DirectUrlExtractor } from '../src/extractors/DirectUrlExtractor.js';
 
 const realFetch = globalThis.fetch;
 const SITE = 'https://moodle.test';
@@ -275,13 +275,15 @@ test('a link that redirects onto the Moodle host is gated at that hop, and proxi
   assert.equal(escaped.code, 'moodle_call_ungated');
 
   const [target] = await gated(() =>
-    resolveDirectUrl({
-      recording: { pageUrl: 'https://short.test/r', strategy: 'direct-url', kind: 'lecture' },
-      course: 'C',
-      name: 'R1',
-      kind: 'lecture',
-      forceCapture: true,
-    }),
+    new DirectUrlExtractor().resolve(
+      { pageUrl: 'https://short.test/r', strategy: 'direct-url', kind: 'lecture' },
+      {
+        course: 'C',
+        name: 'R1',
+        kind: 'lecture',
+        forceCapture: true,
+      },
+    ),
   ).then((r) => r.targets);
   assert.match(target.url, /^\/moodle\/file\//);
   assert.equal(target.tool, 'curl');

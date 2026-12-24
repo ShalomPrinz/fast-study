@@ -8,6 +8,7 @@ from pipeline import status as pipeline_status
 from services import settings
 from services.db_client import DbClientError
 from services.errors import CodedError
+from services.job_engine import error_record, now_iso
 
 PDF = {"name": "hw.pdf", "size": 10}
 OVERLOADED = CodedError("busy", "gemini_overloaded", model="m")
@@ -342,8 +343,16 @@ class TestPrune:
 
 def test_status_carries_the_transcription_state():
     key = at.skey("C", "A1", "hw.pdf")
-    at.engine.errors[key] = {"kind": "assignment_file"}
-    at.engine.live["k2"] = {"kind": "assignment_file"}
+    error = error_record("transcribe", "x", kind="assignment_file", file="hw.pdf")
+    live = {
+        "course": "C",
+        "lecture": "A1",
+        "kind": "assignment_file",
+        "step": "transcribe",
+        "started_at": now_iso(),
+    }
+    at.engine.errors[key] = error
+    at.engine.live["k2"] = live
     status = pipeline_status.get_status()
-    assert status["errors"][key] == {"kind": "assignment_file"}
-    assert {"kind": "assignment_file"} in status["in_flight"]
+    assert status["errors"][key] == error
+    assert live in status["in_flight"]

@@ -9,13 +9,13 @@ on Windows and Apple Silicon Macs. Plain HTML/CSS/JS with no build step and no d
 | `index.html`  | Every section, both languages' copy side by side as `.he` / `.en` spans          |
 | `code-signing.html` | The code signing policy SignPath Foundation requires: its title and team roles on top, the full privacy policy as the last section (`#privacy`) — also the privacy URL Google OAuth brand verification holds, so it keeps the Drive scope, token and Limited Use lines |
 | `style.css`   | The app's own tokens, light only, logical properties for both directions        |
-| `main.js`     | The visitor's OS (`html[data-os="mac"]`, set first; Windows without it) and the language toggle for every page: `?lang=`, then `localStorage`, then Hebrew; English title from `<title data-en>`. Also the demo player (below), the journey carousel, and the zoom overlay every `main img` but the demo poster opens (a `<dialog>`; Esc or a click anywhere but the arrows closes, focus returns). A journey shot's zoom also steps the four shots (edge arrows, ←/→ by reading direction, N of 4 counter, wrapping) by driving the carousel's `show()`, and the carousel and focus end on the last one viewed |
+| `main.js`     | The visitor's OS (`html[data-os="mac"]`, set first; Windows without it) and the language toggle for every page: `?lang=`, then `localStorage`, then Hebrew; English title from `<title data-en>`. The install guide's Windows / Mac switch (`#install-mac` opens the Mac one), the phone demo (below) and the demo player (below). Every part is optional: `code-signing.html` and the Windows-only page lack some |
 | `stamp.sh`    | Writes the latest release's version and both installers' sizes into a staged `index.html`, and applies the Mac-less release gate (below) |
-| `capture.mjs` | Recaptures the eleven app screenshots on a live app-harness stack, using the showcase dataset and helpers in `.claude/harness/showcase/` |
+| `capture.mjs` | Recaptures the seven app screenshots on a live app-harness stack, using the showcase dataset and helpers in `.claude/harness/showcase/` |
 | `img/captured-version` | Release tag whose becoming latest triggered the last capture, taken from main at that time (`v1.2.3`); `pages.yml`'s `capture` job compares it with the latest release and never deploys it |
-| `img/`        | The app screenshots (a 1280×800 layout at 2×, 2560×1600 JPEG, sharp at the carousel's 925px (85% of the 1088px slide) on high-DPI screens: `hero`, six `feature-*`, four `journey-*`), the logo (`icon.svg`, plus `logo-120.png` rendered from it for Google OAuth brand verification), the SmartScreen steps (no Gatekeeper images, see below) |
+| `img/`        | The app screenshots (a 1280×800 layout at 2×, 2560×1600 JPEG: `hero`, three `feature-*`, three `journey-*`), the logo (`icon.svg`, plus `logo-120.png` rendered from it for Google OAuth brand verification), the SmartScreen steps (no Gatekeeper images, see below) |
 | `demo/`       | The demo video's source, never deployed: a Remotion project (`src/`), its footage (`public/footage/`), the music cut and `capture.mjs` |
-| `video/`      | The rendered demo: `demo-he.mp4`, `demo-en.mp4` and a `poster-*.jpg` for each |
+| `video/`      | The rendered demo: `demo-he.mp4`, `demo-en.mp4` and a `poster-*.jpg` for each, a frame of it |
 | `sitemap.xml` | Both page URLs, for Search Console; a new page gets a `<url>` here               |
 
 `index.html`'s `<head>` carries the `google-site-verification` meta for the Search Console property
@@ -29,8 +29,9 @@ visits, no cookies; every download link (both buttons, both OSes, the "other OS"
 
 ## What the page covers
 
-Hero, the demo video (`#demo`), how it works, the lecture journey (`#journey`: a four-step carousel, one `journey-*` shot at a time, wrapping both ways; without JS the four steps stack), six features, universities, what you'll need, privacy (error reports included),
-the SmartScreen install steps (`#install`), the macOS Gatekeeper steps (`#install-mac`) and a short FAQ. The footer links `code-signing.html`, which carries the
+Hero, the demo video (`#demo`), three steps (`#how`), the phone app (`#phone`), the lecture page, editor and
+Study with AI (`#features`), privacy (error reports included), install (`#install`: the SmartScreen steps, the macOS Gatekeeper
+steps in `#install-mac`, and what to have ready) and a short FAQ in everyday words (`#faq`). The footer links `code-signing.html`, which carries the
 policy title and the roles SignPath's conditions require. Its role names (Committers and reviewers, Approvers) and the term "Code signing policy" — shown
 in English in the Hebrew view too — follow [SignPath's conditions](https://signpath.org/terms.html) verbatim. Every claim is the app's current behaviour, checked
 against the owning service's docs. `index.html`'s privacy section is the short version and links the
@@ -45,15 +46,15 @@ installer. Renaming the installer breaks every copy of this link.
 `https://github.com/ShalomPrinz/fast-study/releases/latest/download/FastStudy-mac-arm64.dmg` — the
 same for the `mac` block's `artifactName` (`FastStudy-mac-${arch}.${ext}`); Apple Silicon only, no Intel build.
 
-Every download spot is a pair of elements, `.for-win` and `.for-mac`: the nav button, the hero button, its
-OS line, version size, "other OS" link and install hint. `main.js` sets `data-os="mac"` on `<html>` for a Mac
+Every download spot is a pair of elements, `.for-win` and `.for-mac`: the hero and closing buttons and the line under each, with
+its "other OS" link, and the version size. `main.js` sets `data-os="mac"` on `<html>` for a Mac
 (not iPadOS) and CSS hides the other half; with no JS, Windows shows. Mac minimum is Electron 44.2.0's
 `LSMinimumSystemVersion`, 13.0 (read from its darwin-arm64 zip; re-derive when `electron` is bumped).
 The Mac build is ad-hoc signed, never notarized, and not SignPath-signed (SignPath signs Windows only).
 
 ## The Mac-less release gate
 
-Temporary, removed per `docs/MIGRATIONS.md` ("Mac-less release gate"). Until the latest release carries `FastStudy-mac-arm64.dmg` (no release or an unreadable one counts as none), `stamp.sh` strips the stage down to the Windows-only page: it deletes every `<!--mac-only-->…<!--/mac-only-->` block (Mac buttons, links, `#install-mac`, size span), swaps each `<!--win-only:…:win-only-->` comment's copy in (needs, keys encryption, the FAQ answers) and each `<meta data-win-content>` over its `content` (both pages' descriptions), and drops the ` for-win` class so `data-os="mac"` can never hide a Windows element. With the dmg it only removes the markers and the Windows copy. The unstamped source shows the Mac content.
+Temporary, removed per `docs/MIGRATIONS.md` ("Mac-less release gate"). Until the latest release carries `FastStudy-mac-arm64.dmg` (no release or an unreadable one counts as none), `stamp.sh` strips the stage down to the Windows-only page: it deletes every `<!--mac-only-->…<!--/mac-only-->` block (Mac buttons, links, the guide's switch, `#install-mac`, size span), swaps each `<!--win-only:…:win-only-->` comment's copy in (what to have ready, the FAQ answers) and each `<meta data-win-content>` over its `content` (both pages' descriptions), and drops the ` for-win` class so `data-os="mac"` can never hide a Windows element. With the dmg it only removes the markers and the Windows copy. The unstamped source shows the Mac content.
 
 ## The version line
 
@@ -79,8 +80,15 @@ on the fakes, and rewrites `hero.jpg`, `feature-*.jpg` and `journey-*.jpg` in He
 Every name and text a shot shows comes from the showcase dataset, which is separate from the harness's test fixtures. The journey
 follows `JOURNEY`: downloaded from the fake Moodle course's videostream row `הקלטה 4 — גרפים` on the `וידאו` tab, whose
 probed size gives the download card a bar with time left, its run held on a slow fake Groq, then
-given its dataset text. `feature-search` is shot after it, so the journey lecture is among the hits. `feature-ai` is the lecture view
-of the overview course's first lecture, a finished one other than the hero's, with the Study with AI card in its side column.
+given its dataset text. `feature-ai` is the lecture view of a finished lecture other than the hero's, with the Study with AI card in its side column.
+
+The page shows each shot but the hero through a `.crop`: `--x --y --w --h`, in the 1280×800 layout's pixels, cut to
+whole elements so no text or card is sliced. The boxes are fixed, so after a recapture that follows a layout change
+in the app, look at every crop and move its box.
+
+The phone demo (`#app`, and the still phone in the hero) is no screenshot: `main.js` draws the companion app's Status,
+Lectures and summary screens with its own words (`mobile/src/locales/`) and styles (`mobile/src/screens/screens.css`),
+over text from the showcase dataset. A change to those screens is followed here by hand.
 
 `pages.yml`'s `capture` job runs this before every deploy: when the latest release's tag differs from
 `img/captured-version` (no marker counts as different; no release skips), it sets up the harness
@@ -90,7 +98,8 @@ walk-back over first-parent commits matches. `deploy` follows even when capture 
 main so it ships the new images, and drops the marker from `_site`. Heebo comes from the
 `@fontsource/heebo` npm package (Hebrew subset included), so the runner needs no system Hebrew font.
 
-The SmartScreen steps come from a real Windows install and cannot be captured here.
+The SmartScreen steps come from a real Windows install and cannot be captured here. `smartscreen-1` and `-2` have a
+transparent edge that the page fills black; `-3` gets the same black edge in CSS.
 
 The Gatekeeper steps (`#install-mac`) are text only: no image licensed for reuse exists (Wikimedia
 Commons holds no macOS Gatekeeper or Privacy & Security screenshot, and Apple's UI is its copyright), so
@@ -101,9 +110,8 @@ none is used. Add one only with source URL, licence and attribution recorded her
 A 60-second walk through one lecture in Hebrew and English: a title card, four flows — downloading a
 recording from the course's Moodle, the pipeline's steps completing, the summary PDF, the Drive
 control on the finished lecture — and an end card with the page's own call to action. Each MP4 is
-1920×1080 at 30 fps, H.264 yuv420p + AAC, moov atom first. Each poster is the composition's own
-`Poster` still, not a frame of the video: the title card's logo, wordmark and tagline with the
-wordmark above and the tagline below a centre left clear for the page's play button.
+1920×1080 at 30 fps, H.264 yuv420p + AAC, moov atom first. Each poster is the frame at 32 seconds, the
+finished lecture beside its summary PDF.
 
 `demo/` is the one place in `site/` with a `package.json`: Remotion `4.0.543` (pinned), React and
 `@fontsource/heebo`. The picture is stills of the app animated in code — camera, cursor, crossfades —
@@ -115,7 +123,7 @@ the language as a prop and picks that language's strings and footage.
 node site/demo/capture.mjs --harness DIR   # rewrites demo/public/footage/ on a live app-harness stack
 cd site/demo && npm ci && npm run render   # rewrites the four files in video/
 REMOTION_BROWSER_EXECUTABLE=/path/to/chrome-headless-shell npm run render   # when Remotion cannot download its own Chrome
-cd site/demo && npm run posters            # rewrites the two posters alone, the MP4s untouched
+cd site/demo && npm run posters            # takes the two posters again from the MP4s as they are
 ```
 
 `capture.mjs` seeds the showcase dataset and drives the journey lecture with two pages on one stack,
@@ -127,8 +135,8 @@ block as one sheet. Beside each language's stills, `manifest.json` records every
 The Downloads shots never frame anything under the card below the recording's: the rows further
 down are the fake Moodle's own fixtures, so `Download` in `src/Scenes.jsx` ends every camera rect there.
 
-On the page (`#demo`) nothing of the video loads before the click: `main.js` puts the page
-language's poster, lazy, under a play button in a 16:9 frame, and the click swaps in a
+On the page (`#demo`) nothing of the video loads before the click: the page language's poster, lazy, sits
+under a play button in a 16:9 frame, and the click swaps in a
 `<video controls playsinline>` on `video/demo-<lang>.mp4`, playing with sound; its native controls
 are the mute control. The language toggle swaps the poster, or a loaded video's file at the same
 time and play state — both languages share one timeline. When it ends the poster returns. Without JS

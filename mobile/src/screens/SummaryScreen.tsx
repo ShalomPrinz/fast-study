@@ -1,12 +1,19 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Trans } from '@lingui/react/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 import type { Connection } from '@/services/connection'
+import { copyText, sharePdf, type HandOver } from '@/services/handOver'
 import type { LibraryLecture } from '@/services/library'
 import { openPdfElsewhere, type OpenOutcome } from '@/services/openPdf'
 import { summaryPdf } from '@/services/pdfCache'
+import { repeatChoice, savedChoice, type StudyChoice } from '@/services/studyChoice'
+import { summaryText } from '@/services/summaryText'
+import HandOverNotice from './HandOverNotice'
+import { CopyIcon, DriveIcon, ShareIcon, SparkleIcon } from './icons'
 import OpenIcon from './OpenIcon'
 import OpenNotice from './OpenNotice'
+import StudyAgain from './StudyAgain'
 import { summaryFailure, summaryUnreadable, type Summary } from './summaryLoad'
+import { useStudyText } from './useStudyText'
 
 // pdf.js loads with the first summary opened, not at app start.
 const PdfView = lazy(() => import('./PdfView'))
@@ -16,13 +23,39 @@ interface Props {
   connection: Connection
   lecture: LibraryLecture
   onBack(): void
+  onStudy(): void
 }
 
-export default function SummaryScreen({ connection, lecture, onBack }: Props) {
+export default function SummaryScreen({ connection, lecture, onBack, onStudy }: Props) {
+  const { t } = useLingui()
   const [summary, setSummary] = useState<Summary>('loading')
   const [opening, setOpening] = useState<OpenOutcome | 'busy' | null>(null)
 
+  const [handed, setHanded] = useState<{
+    action: 'copy' | 'share' | 'study'
+    outcome: HandOver | 'busy'
+  } | null>(null)
+  const busy = opening === 'busy' || handed?.outcome === 'busy'
+  const wait = busy ? t`Preparing the summary…` : undefined
+
+  const hand = async (action: 'copy' | 'share' | 'study', handOver: Promise<HandOver>) => {
+    setOpening(null)
+    setHanded({ action, outcome: 'busy' })
+    const outcome = await handOver
+    setHanded({ action, outcome })
+    return outcome
+  }
+
+  // Picked again on the Study with AI screen, which this page comes back from by mounting anew.
+  const [choice] = useState(savedChoice)
+  const studyText = useStudyText(connection, lecture)
+  const studyAgain = async (chosen: StudyChoice) => {
+    const outcome = await hand('study', repeatChoice(chosen, studyText(), lecture.name))
+    if (outcome === 'no_app') onStudy()
+  }
+
   const openElsewhere = async (blob: Blob) => {
+    setHanded(null)
     setOpening('busy')
     setOpening(await openPdfElsewhere(async () => blob, lecture.name))
   }
@@ -42,6 +75,11 @@ export default function SummaryScreen({ connection, lecture, onBack }: Props) {
   useEffect(() => {
     void load()
   }, [load])
+
+  // Saves the text beside the PDF, so Copy and Study with AI work offline; they show a failure.
+  useEffect(() => {
+    if (lecture.hasSummary) summaryText(connection.gateway(), lecture).catch(() => {})
+  }, [connection, lecture])
 
   const unreadable = useCallback(() => setSummary(summaryUnreadable), [])
 
@@ -63,24 +101,95 @@ export default function SummaryScreen({ connection, lecture, onBack }: Props) {
         </div>
       </div>
 
-      {typeof summary === 'object' && (
+      {typeof summary === 'object' && lecture.hasSummary && choice && (
         <button
           type="button"
-          className="button button--with-icon"
-          disabled={opening === 'busy'}
-          onClick={() => void openElsewhere(summary.blob)}
+          className="button button--primary button--with-icon study-again"
+          disabled={busy}
+          title={wait}
+          onClick={() => void studyAgain(choice)}
         >
-          <OpenIcon />
-          <Trans>Open in another app</Trans>
+          <StudyAgain
+            choice={choice}
+            done={handed?.action === 'study' && handed.outcome === 'done'}
+          />
         </button>
       )}
-      <OpenNotice outcome={opening} />
-
-      {lecture.driveUrl && (
-        <a className="button summary-pdf" href={lecture.driveUrl}>
-          <Trans>Open the PDF in Drive</Trans>
-        </a>
+      {typeof summary === 'object' && lecture.hasSummary && (
+        <button
+          type="button"
+          className={`button button--with-icon study-open ${choice ? '' : 'button--primary'}`}
+          onClick={onStudy}
+        >
+          {choice ? (
+            <Trans>More ways to study with AI</Trans>
+          ) : (
+            <>
+              <SparkleIcon />
+              <Trans>Study with AI</Trans>
+            </>
+          )}
+        </button>
       )}
+      {(typeof summary === 'object' || lecture.driveUrl) && (
+        <div className="summary-actions">
+          {typeof summary === 'object' && lecture.hasSummary && (
+            <button
+              type="button"
+              className="button button--tile"
+              disabled={busy}
+              title={wait}
+              onClick={() =>
+                void hand('copy', copyText(summaryText(connection.gateway(), lecture)))
+              }
+            >
+              <CopyIcon />
+              {handed?.action === 'copy' && handed.outcome === 'done' ? (
+                <Trans>Copied</Trans>
+              ) : (
+                <Trans>Copy</Trans>
+              )}
+            </button>
+          )}
+          {typeof summary === 'object' && (
+            <>
+              <button
+                type="button"
+                className="button button--tile"
+                disabled={busy}
+                title={wait}
+                onClick={() => void hand('share', sharePdf(summary.blob, lecture.name))}
+              >
+                <ShareIcon />
+                <Trans>Share</Trans>
+              </button>
+              <button
+                type="button"
+                className="button button--tile summary-open"
+                disabled={busy}
+                title={wait}
+                aria-label={t`Open in another app`}
+                onClick={() => void openElsewhere(summary.blob)}
+              >
+                <OpenIcon />
+                <Trans>Open</Trans>
+              </button>
+            </>
+          )}
+          {lecture.driveUrl && (
+            <a
+              className="button button--tile"
+              href={lecture.driveUrl}
+              aria-label={t`Open the PDF in Drive`}
+            >
+              <DriveIcon />
+              Drive
+            </a>
+          )}
+        </div>
+      )}
+      <OpenNotice outcome={opening} />
+      <HandOverNotice outcome={handed?.outcome ?? null} />
 
       {summary === 'loading' && loading}
       {summary === 'missing' && (

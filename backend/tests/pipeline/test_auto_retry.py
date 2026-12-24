@@ -13,6 +13,7 @@ from pipeline import (
     step_rules,
 )
 from pipeline import status as pipeline_status
+from services.job_engine import error_record
 
 C, L = "C1", "L1"
 SKEY = run_state.skey(C, L, "lecture")
@@ -325,7 +326,7 @@ class TestCancelAndSupersede:
                 await _drain()
             assert handle.cancelled()
             assert run_state.engine.retries == {} and run_state.engine.attempts == {}
-            assert "retry" not in run_state.engine.errors[SKEY]
+            assert "retry" not in run_state.engine.errors.get(SKEY, {})
 
         asyncio.run(go())
 
@@ -469,7 +470,7 @@ def test_status_answers_before_a_slow_prune_finishes():
     import backend_main
 
     async def go():
-        run_state.engine.errors[SKEY] = {"code": "unknown_error", "params": {}}
+        run_state.engine.errors[SKEY] = error_record("pdf", "x")
         release = threading.Event()
         ping = []
 

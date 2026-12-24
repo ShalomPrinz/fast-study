@@ -8,7 +8,6 @@ import {
   JOURNEY,
   OVERVIEW,
   REPO,
-  SEARCH,
   call,
   calibrate,
   connect,
@@ -38,16 +37,6 @@ const AI = { course: OVERVIEW, lecture: COURSES.find((c) => c.name === OVERVIEW)
 const { harness, DB, BACKEND, PROVIDERS, SITE, APP } = connect(
   'usage: node site/capture.mjs --harness DIR (a live app-harness stack)',
 );
-
-async function prepare() {
-  await seedShowcase();
-  await call('POST', `${BACKEND}/courses/${q(OVERVIEW)}/overview/generate`);
-  await new Promise((r) => setTimeout(r, 1000));
-  await waitFor(
-    'the overview',
-    async () => !(await call('GET', `${BACKEND}/courses/${q(OVERVIEW)}/overview/status`)).running,
-  );
-}
 
 // The summary card shows the PDF itself: the text of its first page, margins trimmed, cropped to 16:10.
 function summaryPdfShot() {
@@ -99,9 +88,6 @@ async function capture() {
   await open(lectureRoute(HERO.course, HERO.lecture));
   await shot('hero');
 
-  await open(`/course/${q(OVERVIEW)}/overview`);
-  await shot('feature-overview');
-
   await open(`${lectureRoute(EDITOR.course, EDITOR.lecture)}/edit`);
   await openEditor(page);
   await shot('feature-editor');
@@ -112,19 +98,11 @@ async function capture() {
   await shot('feature-ai');
 
   await journey(page, open, shot, lectureRoute);
-
-  await open('/search');
-  // The course picker is the shared Select: open its trigger, then pick the option (the click closes the panel).
-  await page.click('.search-field .select-trigger');
-  await page.getByRole('option', { name: SEARCH.course }).click();
-  await page.waitForSelector('.select-panel', { state: 'detached' });
-  await page.fill('.search-input', SEARCH.query);
-  await shot('feature-search');
   await browser.close();
 }
 
 // The journey: the recording downloaded from the course's Moodle page, its pipeline held mid-step on
-// the fake Groq, then the finished lecture given its dataset text and opened in the editor.
+// the fake Groq, then the finished lecture given its dataset text.
 async function journey(page, open, shot, lectureRoute) {
   const { course, lecture } = JOURNEY;
   // The fake site serves a 20-second clip; the run starts by hand once a lecture-length video replaces it.
@@ -141,24 +119,6 @@ async function journey(page, open, shot, lectureRoute) {
   await page.waitForTimeout(4000);
   await page.evaluate(() => document.querySelector('.recordings-panel').scrollIntoView());
   await shot('journey-download');
-  await page.click('.recording-playlist [aria-controls]');
-  await page.waitForSelector('.recording-playlist .recording-children .recording-card');
-  // The page's header is a fixed panel above the scrolling body; put the cards just below it.
-  await page.evaluate(() => {
-    const scroller = (function up(e) {
-      for (; e; e = e.parentElement)
-        if (e.scrollHeight > e.clientHeight && /auto|scroll/.test(getComputedStyle(e).overflowY))
-          return e;
-      return document.scrollingElement;
-    })(document.querySelector('.recordings-panel'));
-    const cards = document.querySelector('.recordings-panel .recording-playlist');
-    // The document scroller's rect top is -scrollY, so its viewport top is 0.
-    const scrollerTop =
-      scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top;
-    const delta = cards.getBoundingClientRect().top - scrollerTop - 16;
-    scroller.scrollBy({ top: delta, behavior: 'instant' });
-  });
-  await shot('feature-download');
   await call('POST', `${SITE}/control`, { reset: true });
   await waitFor('the recording', () => hasFile(course, lecture, 'video.mp4'), 60_000);
 
@@ -191,18 +151,8 @@ async function journey(page, open, shot, lectureRoute) {
 
   await open(lectureRoute(course, lecture));
   await shot('journey-summary');
-
-  await open(`${lectureRoute(course, lecture)}/edit`);
-  await openEditor(page);
-  // An edit in progress: a new bullet under the lesson's goals (Enter continues the list), so the
-  // save button reads live.
-  await page.locator('.cm-line', { hasText: 'חיפוש לרוחב וחיפוש לעומק' }).first().click();
-  await page.keyboard.press('End');
-  await page.keyboard.press('Enter');
-  await page.keyboard.type('תרגיל: מתי רשימת שכנויות עדיפה על מטריצה');
-  await shot('journey-edit');
 }
 
-await prepare();
+await seedShowcase();
 summaryPdfShot();
 await capture();

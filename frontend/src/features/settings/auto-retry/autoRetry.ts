@@ -1,9 +1,5 @@
-import {
-  AUTO_RETRY_COUNT_RANGE,
-  AUTO_RETRY_DEFAULTS,
-  AUTO_RETRY_MINUTES_RANGE,
-  type Settings,
-} from '@/services/settings'
+import { SETTINGS } from '@/generated/settings'
+import type { Settings } from '@/services/settings'
 
 // count/minutes are NaN while their box holds text that is not a whole number.
 export interface AutoRetryForm {
@@ -15,9 +11,9 @@ export interface AutoRetryForm {
 /** The form's auto retry as the store has it; anything unset reads as the default. */
 export function autoRetryFromStore(stored: Settings): AutoRetryForm {
   return {
-    on: stored.autoRetry ?? AUTO_RETRY_DEFAULTS.on,
-    count: stored.autoRetryCount ?? AUTO_RETRY_DEFAULTS.count,
-    minutes: stored.autoRetryMinutes ?? AUTO_RETRY_DEFAULTS.minutes,
+    on: stored.autoRetry ?? SETTINGS.autoRetry.default,
+    count: stored.autoRetryCount ?? SETTINGS.autoRetryCount.default,
+    minutes: stored.autoRetryMinutes ?? SETTINGS.autoRetryMinutes.default,
   }
 }
 
@@ -49,5 +45,5 @@ export function enterCommits(
   return key === 'Enter' && parseRetryInt(text, range) !== null
 }
 
-export const COUNT_RANGE = AUTO_RETRY_COUNT_RANGE
-export const MINUTES_RANGE = AUTO_RETRY_MINUTES_RANGE
+export const COUNT_RANGE = SETTINGS.autoRetryCount
+export const MINUTES_RANGE = SETTINGS.autoRetryMinutes

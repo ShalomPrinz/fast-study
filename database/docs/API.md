@@ -3,6 +3,8 @@
 Every other service reaches disk through these routes, so response shapes and paths are a
 cross-service contract: keep changes backward-compatible or flag the impact.
 
+Each JSON reply's exact fields are declared in `database_replies.py`, which the window's types are generated from.
+
 ## Conventions
 
 - Mutations return a bare `204 No Content`, or the failure envelope with a non-2xx status. Two answer

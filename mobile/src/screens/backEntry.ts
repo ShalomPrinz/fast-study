@@ -1,8 +1,9 @@
 // A layer over the screen that Android's back button closes first: a history entry of its own while
-// it shows. `key` marks its entry, so a pop that lands on it, or on any other layer's, is told apart.
+// it shows. An entry carries its own `key` and those of the layers under it, so a pop closes only the
+// layers missing from the entry it lands on.
 
 export interface BackHistory {
-  history: Pick<History, 'pushState' | 'go'>
+  history: Pick<History, 'state' | 'pushState' | 'go'>
   addEventListener(type: 'popstate', listener: (event: PopStateEvent) => void): void
   removeEventListener(type: 'popstate', listener: (event: PopStateEvent) => void): void
 }
@@ -39,13 +40,13 @@ export function createBackEntry(win: BackHistory, key: string, onBack: () => voi
     set(shown) {
       if (shown === pushed) return
       pushed = shown
-      if (shown) win.history.pushState({ [key]: true }, '')
+      if (shown) win.history.pushState({ ...win.history.state, [key]: true }, '')
       else goBack(win.history)
     },
     dispose: () => win.removeEventListener('popstate', onPop),
   }
 }
 
-// Whether a history entry's state is the `key` layer's.
+// Whether the `key` layer shows at a history entry of this state.
 export const isOwn = (state: unknown, key: string): boolean =>
   typeof state === 'object' && state !== null && (state as Record<string, unknown>)[key] === true

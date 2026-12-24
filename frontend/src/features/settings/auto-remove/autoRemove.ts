@@ -1,10 +1,6 @@
 import { t } from '@lingui/core/macro'
-import {
-  AUTO_REMOVE_AFTER,
-  type AutoRemoveAfter,
-  type Settings,
-  type SettingsPatch,
-} from '@/services/settings'
+import { SETTINGS } from '@/generated/settings'
+import type { AutoRemoveAfter, Settings, SettingsPatch } from '@/services/settings'
 
 export type RemoveWhat = 'video' | 'audio'
 
@@ -25,9 +21,7 @@ function toWhat(stored: string | null): RemoveWhat | null {
 }
 
 function toAfter(stored: string | null): AutoRemoveAfter | null {
-  return (AUTO_REMOVE_AFTER as readonly string[]).includes(stored ?? '')
-    ? (stored as AutoRemoveAfter)
-    : null
+  return SETTINGS.autoRemoveAfter.choices.find((after) => after === stored) ?? null
 }
 
 /** The section as the store holds it; anything but `video`/`audio` reads as unchecked. */
@@ -89,7 +83,11 @@ export function autoRemoveApply(
     return saved.on && saved.after !== null ? 'sweep' : 'unchanged'
   }
   if (!autoRemoveComplete(form, driveEnabled)) return null
-  if (form.on && form.after === 'drive' && driveEnabled !== (stored.driveEnabled ?? false)) {
+  if (
+    form.on &&
+    form.after === 'drive' &&
+    driveEnabled !== (stored.driveEnabled ?? SETTINGS.driveEnabled.default)
+  ) {
     return 'drive-unsaved'
   }
   return 'save'

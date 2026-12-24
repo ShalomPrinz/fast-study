@@ -117,6 +117,24 @@ export async function shareFile(path: string, type: string): Promise<void> {
   )
 }
 
+// Waits until the window in front matches `name`.
+export async function focusedWindow(name: RegExp): Promise<void> {
+  await until(`a focused window like ${name}`, 15_000, async () => {
+    const windows = await adb('shell', 'dumpsys', 'window')
+    return name.test(/mCurrentFocus=.*/.exec(windows)?.[0] ?? '') || null
+  })
+}
+
+// Taps the text `label` in any app's window, such as an entry of the share sheet.
+export async function tapText(label: string): Promise<void> {
+  const [x1, y1, x2, y2] = await until(`"${label}" on the screen`, 20_000, async () => {
+    const xml = await adb('exec-out', 'uiautomator', 'dump', '/dev/tty')
+    const node = new RegExp(`text="${label}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`)
+    return node.exec(xml)?.slice(1).map(Number) ?? null
+  })
+  await adb('shell', 'input', 'tap', `${(x1 + x2) / 2}`, `${(y1 + y2) / 2}`)
+}
+
 export async function screenshot(dir: string, name: string): Promise<void> {
   await mkdir(dir, { recursive: true })
   const { stdout } = await run('adb', ['exec-out', 'screencap', '-p'], {

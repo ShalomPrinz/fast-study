@@ -2,22 +2,30 @@ package com.faststudy.companion;
 
 import android.content.Context;
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import android.service.chooser.ChooserResult;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
 import androidx.activity.result.ActivityResult;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -70,7 +78,7 @@ import org.json.JSONObject;
 
 // The app's native side: the QR scanner, Keystore-backed storage, HTTPS pinned to the desktop's cert,
 // what is shared into the app (a text, or files the page uploads by id, sent by UploadService),
-// installing the desktop's APK, and opening a summary PDF in another app.
+// installing the desktop's APK, and opening, sharing or copying a summary into another app.
 @CapacitorPlugin(
     name = "Companion",
     permissions = {
@@ -87,9 +95,10 @@ public class CompanionPlugin extends Plugin {
     // Downloaded APKs, under the cache dir file_paths.xml exposes to the installer.
     private static final String UPDATES_DIR = "updates";
     private static final String APK_TYPE = "application/vnd.android.package-archive";
-    // The summary PDF handed to another app, under the cache dir file_paths.xml exposes; one at a time.
+    // The summary handed to another app, under the cache dir file_paths.xml exposes; one file at a time.
     private static final String SHARED_DIR = "shared";
     private static final String PDF_TYPE = "application/pdf";
+    private static final String SHARE_PICKED = "com.faststudy.companion.SHARE_PICKED";
 
     private final ExecutorService io = Executors.newCachedThreadPool();
     private final Map<String, Stream> streams = new ConcurrentHashMap<>();
@@ -108,15 +117,27 @@ public class CompanionPlugin extends Plugin {
     // Tells this page of each upload job change while it is the open one.
     private final UploadService.Listener jobListener = job -> notifyListeners("uploadJob", job);
 
+    // Android's word on what the user picked in a share sheet `shareFile` opened with `pick`.
+    private final BroadcastReceiver picks = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            JSObject picked = pickedIn(intent);
+            if (picked != null) notifyListeners("sharePicked", picked);
+        }
+    };
+
     // A launch after an update (or a cancelled one) no longer needs the APK.
     @Override
     public void load() {
         io.execute(this::clearUpdates);
         UploadService.listener = jobListener;
+        IntentFilter filter = new IntentFilter(SHARE_PICKED);
+        ContextCompat.registerReceiver(getContext(), picks, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override
     protected void handleOnDestroy() {
+        getContext().unregisterReceiver(picks);
         // Disconnects run on io (a TLS close may hit the network); shutdown() still runs the queued ones.
         for (Stream stream : streams.values()) cancel(stream);
         streams.clear();
@@ -798,15 +819,7 @@ public class CompanionPlugin extends Plugin {
         }
         io.execute(() -> {
             try {
-                File dir = new File(getContext().getCacheDir(), SHARED_DIR);
-                if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create " + dir);
-                File[] old = dir.listFiles();
-                if (old != null) for (File file : old) file.delete();
-                File pdf = new File(dir, name);
-                try (OutputStream out = new FileOutputStream(pdf)) {
-                    out.write(Base64.decode(data, Base64.DEFAULT));
-                }
-                Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", pdf);
+                Uri uri = writeShared(name, Base64.decode(data, Base64.DEFAULT));
                 Intent view = new Intent(Intent.ACTION_VIEW)
                     .setDataAndType(uri, PDF_TYPE)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -826,6 +839,132 @@ public class CompanionPlugin extends Plugin {
                 });
             } catch (Exception e) {
                 call.reject(String.valueOf(e.getMessage()), "open_failed");
+            }
+        });
+    }
+
+    // Replaces the file in cache/shared and returns the URI another app reads it by.
+    private Uri writeShared(String name, byte[] bytes) throws IOException {
+        File dir = new File(getContext().getCacheDir(), SHARED_DIR);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create " + dir);
+        File[] old = dir.listFiles();
+        if (old != null) for (File file : old) file.delete();
+        File shared = new File(dir, name);
+        try (OutputStream out = new FileOutputStream(shared)) {
+            out.write(bytes);
+        }
+        return FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", shared);
+    }
+
+    // Shares a file of the page's bytes: straight to the component `app` (rejecting `no_app` once it is
+    // gone), else through Android's share sheet, whose pick, with `pick`, comes as a `sharePicked` event.
+    @PluginMethod
+    public void shareFile(PluginCall call) {
+        String data = call.getString("data");
+        String type = call.getString("type");
+        String app = call.getString("app");
+        boolean pick = Boolean.TRUE.equals(call.getBoolean("pick", false));
+        String name = new File(call.getString("name", "")).getName();
+        if (data == null || type == null || name.isEmpty()) {
+            call.reject("No file to share", "bad_request");
+            return;
+        }
+        io.execute(() -> {
+            try {
+                Uri uri = writeShared(name, Base64.decode(data, Base64.DEFAULT));
+                Intent send = new Intent(Intent.ACTION_SEND)
+                    .setType(type)
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                // Lets the sheet itself read the file, for its preview.
+                send.setClipData(ClipData.newRawUri(null, uri));
+                if (app != null) {
+                    // A task of its own, as the sheet starts one, so FastStudy stays where it was.
+                    send.setComponent(ComponentName.unflattenFromString(app))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+                    startAndSettle(call, send, "share_failed");
+                    return;
+                }
+                // FastStudy takes shares itself, so it would list itself.
+                ComponentName[] self = { new ComponentName(getContext(), MainActivity.class) };
+                Intent chooser = Intent.createChooser(send, null, pick ? pickSender().getIntentSender() : null)
+                    .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, self);
+                startAndSettle(call, chooser, "share_failed");
+            } catch (Exception e) {
+                call.reject(String.valueOf(e.getMessage()), "share_failed");
+            }
+        });
+    }
+
+    // Mutable, since Android adds the pick to it; held to this app by its package.
+    private PendingIntent pickSender() {
+        int mutable = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
+        Intent picked = new Intent(SHARE_PICKED).setPackage(getContext().getPackageName());
+        return PendingIntent.getBroadcast(getContext(), 0, picked, PendingIntent.FLAG_UPDATE_CURRENT | mutable);
+    }
+
+    // `{copied}` for the sheet's own Copy, which Android reports from 15 on, `{app, name, target}` for an
+    // app, or null for anything else.
+    @SuppressWarnings("deprecation")
+    private JSObject pickedIn(Intent intent) {
+        ComponentName app = intent.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT);
+        if (Build.VERSION.SDK_INT >= 35) {
+            ChooserResult result = intent.getParcelableExtra(Intent.EXTRA_CHOOSER_RESULT, ChooserResult.class);
+            if (result != null) {
+                if (result.getType() == ChooserResult.CHOOSER_RESULT_COPY) return new JSObject().put("copied", true);
+                app = result.getSelectedComponent();
+            }
+        }
+        if (app == null) return null;
+        try {
+            // Both reads need the <queries> entry in the manifest to see the app (Android 11+).
+            PackageManager packages = getContext().getPackageManager();
+            String name = packages.getApplicationInfo(app.getPackageName(), 0).loadLabel(packages).toString();
+            String target = packages.getActivityInfo(app, 0).loadLabel(packages).toString();
+            JSObject picked = new JSObject();
+            picked.put("app", app.flattenToString());
+            picked.put("name", name);
+            // The sheet's second line, where one app offers several things, such as Drive's copy.
+            Intent offers = new Intent(Intent.ACTION_SEND).setType("text/plain").setPackage(app.getPackageName());
+            boolean several = packages.queryIntentActivities(offers, 0).size() > 1;
+            picked.put("target", several && !target.equals(name) ? target : JSONObject.NULL);
+            return picked;
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
+        }
+    }
+
+    // Copies a text and, given `url`, opens that https page to paste it into: in the browser, or in the
+    // app that claims the address.
+    @PluginMethod
+    public void copyText(PluginCall call) {
+        String text = call.getString("text");
+        String url = call.getString("url");
+        if (text == null || (url != null && !url.startsWith("https://"))) {
+            call.reject("No text to copy or page to open", "bad_request");
+            return;
+        }
+        try {
+            ClipboardManager clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(ClipData.newPlainText(null, text));
+        } catch (RuntimeException e) {
+            // A text over Android's limit for one transfer, about 1 MB.
+            call.reject(String.valueOf(e.getMessage()), "copy_failed");
+            return;
+        }
+        if (url == null) call.resolve();
+        else startAndSettle(call, new Intent(Intent.ACTION_VIEW, Uri.parse(url)), "open_failed");
+    }
+
+    private void startAndSettle(PluginCall call, Intent intent, String failCode) {
+        getActivity().runOnUiThread(() -> {
+            try {
+                getActivity().startActivity(intent);
+                call.resolve();
+            } catch (ActivityNotFoundException e) {
+                call.reject(String.valueOf(e.getMessage()), "no_app");
+            } catch (RuntimeException e) {
+                call.reject(String.valueOf(e.getMessage()), failCode);
             }
         });
     }

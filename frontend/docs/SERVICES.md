@@ -40,8 +40,13 @@ of their own; they ignore the throw or check `isConnectionError`. `shared/utils/
 wording; `failureNode` is the same thing for a call site that shows it in place instead of toasting.
 Both read code and params through `failureOf`, which takes them off a `RequestError` or any error with a
 string `code` (a feature's typed refusal, e.g. `UnsupportedError`), or any plain object with one — the shape
-`settings.write` rejects with over the Electron bridge — so no caller special-cases one. `shared/i18n/settingsKeysDrift.test.ts`
-holds `WIRE`'s keys within `electron/store.js`'s `FIELDS`.
+`settings.write` rejects with over the Electron bridge — so no caller special-cases one.
+
+## Wire types
+
+`src/generated/database.ts` and `src/generated/backend.ts` hold what the two Python services answer, generated from the shapes they declare (root [CLAUDE.md](../../CLAUDE.md#wire-types)); a field is explained in the service's `<service>_replies.py`. `services/` names the reply a route gives at the call (`backend.get<StatusReply>('/status')`), and nothing checks that pairing. `src/types.ts` re-exports the shapes features use as they are, and joins the two halves of a lecture: the database's `StoredLecture`, which the phone reads bare, and the backend's `progress`. Written by hand are the camelCase views `services/` builds from a snake_case reply, and every type of a Node service, the launcher's bridge included.
+
+`src/generated/settings.ts` holds every setting's rules, from the schema the services share (root [CLAUDE.md](../../CLAUDE.md#settings-rules)); `Settings`, `SettingsPatch`, the wire names and each save's owner in `services/settings.ts` all derive from it.
 
 ## `backend.ts` → FastAPI (:8000)
 

@@ -25,12 +25,12 @@ report() { jq -n --arg m "$1" '{systemMessage: $m, suppressOutput: true}'; }
 
 [ ${#changed[@]} -eq 0 ] && { report "typecheck -"; exit 0; }
 
-# Each TS package tsc checks: frontend/, and mobile/, which also reads frontend/src/types.ts type-only.
+# Each TS package tsc checks: frontend/, and mobile/, which reads frontend/src/types.ts and the generated/ files it re-exports.
 check=()
 for f in "${changed[@]}"; do
   [ -f "$f" ] || continue
   case "$f" in
-    frontend/src/types.ts) check+=(frontend mobile) ;;
+    frontend/src/types.ts|frontend/src/generated/*.ts) check+=(frontend mobile) ;;
     frontend/*.ts|frontend/*.tsx) check+=(frontend) ;;
     mobile/*.ts|mobile/*.tsx) check+=(mobile) ;;
   esac
@@ -46,7 +46,7 @@ mkdir -p "$cache"
 sources() {   # $1 = package
   case "$1" in
     frontend) echo frontend lib ;;
-    mobile) echo mobile frontend/src/types.ts ;;
+    mobile) echo mobile frontend/src/types.ts frontend/src/generated ;;
   esac
 }
 inputs() {   # $1 = package

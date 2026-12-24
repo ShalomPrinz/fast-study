@@ -10,6 +10,9 @@ function fakeWindow(): BackHistory & { stack: unknown[]; pressBack(): void; move
     moves: 0,
     pressBack: () => win.history.go(-1),
     history: {
+      get state() {
+        return stack.at(-1)
+      },
       pushState: (state: unknown) => void stack.push(state),
       go: (delta = 0) => {
         win.moves++
@@ -39,6 +42,18 @@ describe('createBackEntry', () => {
     win.pressBack()
     expect(summaryOpen).toBe(false)
     expect(win.stack).toEqual([null])
+  })
+
+  it('keeps both layers under a third that back closes', () => {
+    const win = fakeWindow()
+    const closed: string[] = []
+    for (const key of ['summary', 'study', 'form']) {
+      createBackEntry(win, key, () => closed.push(key)).set(true)
+    }
+    win.pressBack()
+    expect(closed).toEqual(['form'])
+    win.pressBack()
+    expect(closed).toEqual(['form', 'study'])
   })
 
   it('takes its entry off when the layer closes another way, without calling back', async () => {

@@ -95,20 +95,21 @@ one-line comment pointing at this file.
   After removal, a still-present `.archived` file is an inert hidden file: it never becomes a tree
   row and changes no behaviour.
 
-## Gemini hydrogen prompt
+## Gemini Helium prompt
 
-- **Code:** `frontend/` — the one-time hydrogen confirm modal — and the `hydrogen_prompted` field
-  in `electron/store.js`.
-- **Old state:** an install set up before `gemini-4-hydrogen` became the first listed model saved
-  an older model (usually `gemini-3.8-flash`) at the init wall, so it keeps using that model.
-- **What it does:** once per user, when the saved model is not `gemini-4-hydrogen` and
-  `hydrogen_prompted` is unset, a confirm modal offers the switch. Yes moves `gemini-4-hydrogen` to
-  the top of the summary model order and keeps the rest of it;
-  No, Esc or a click outside keeps the model. Any answer sets `hydrogen_prompted`, so it never asks
-  again. The init wall sets it too, so a new install never sees the offer.
+- **Code:** `frontend/` — the one-time Helium confirm modal (`HeliumPrompt`) — and the
+  `helium_prompted` field in `scripts/settings-schema.mjs`.
+- **Old state:** an install set up before `gemini-helium` became the first listed model saved an
+  older model (usually `gemini-4-hydrogen` or `gemini-3.8-flash`), so it keeps using that model.
+- **What it does:** once per user, when the saved model is not `gemini-helium` and
+  `helium_prompted` is unset, a confirm modal offers the switch. Yes moves `gemini-helium` to the
+  top of the summary model order and keeps the rest of it; No, Esc or a click outside keeps the
+  model. Any answer sets `helium_prompted`, so it never asks again. The init wall sets it too, so a
+  new install never sees the offer. A `hydrogen_prompted` key left in a user's settings.json by an
+  older version is ignored.
 - **Remove when:** most installs have launched once on a version that carries this code. After
   removal, an install that never answered keeps its older model until the user changes it in
-  Settings. Remove `hydrogen_prompted` from the store's field list in the same change; a key left
+  Settings. Remove `helium_prompted` from the settings schema in the same change; a key left
   in a user's settings.json is then ignored and needs no cleanup.
 
 ## Derived summary model fallback list
@@ -120,10 +121,10 @@ one-line comment pointing at this file.
   possibly `gemini_auto_fallback`.
 - **What it does:** an absent list becomes every other curated model in `GEMINI_MODELS` order after
   the main model, wrapping round — or `[]` when `gemini_auto_fallback` is false. The first Save in
-  Settings or a Hydrogen prompt answer writes the list explicitly, and the derivation stops applying.
+  Settings or a Yes to the Helium prompt (when the backend answers) writes the list explicitly, and the derivation stops applying.
 - **Remove when:** most installs have launched once on a version that carries this code and saved
   Settings since, plus one release of grace. After removal an absent list means `[]`; drop
-  `gemini_auto_fallback` from every store's field list, `_ENV_KEYS` and `ConfigUpdate` in the same change.
+  `gemini_auto_fallback` from the settings schema in the same change.
 
 ## Mac-less release gate
 

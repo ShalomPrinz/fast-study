@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { LibraryLecture } from './library'
-import { createPdfCache, KEEP, type PdfStore } from './pdfCache'
+import { createPdfCache, KEEP, type CopyStore } from './pdfCache'
 
-function memoryStore(): PdfStore & { map: Map<string, Blob> } {
+function memoryStore(): CopyStore & { map: Map<string, Blob> } {
   const map = new Map<string, Blob>()
   return {
     map,
@@ -67,7 +67,7 @@ describe('createPdfCache', () => {
   })
 
   it('still answers when the store fails', async () => {
-    const broken: PdfStore = {
+    const broken: CopyStore = {
       match: () => Promise.reject(new Error('closed')),
       put: () => Promise.reject(new Error('full')),
       keys: async () => [],

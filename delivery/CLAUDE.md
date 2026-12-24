@@ -67,8 +67,8 @@ clean machine, so it has to be added to `backend/pyproject.toml` too.
 
 PyInstaller's module graph is flat, so no top-level module name may appear in both services. That is
 why the entry points are `backend_main.py` and `database_main.py` rather than two `main.py`, and it
-is a live constraint on every new top-level module: `backend/` owns `course`, `pipeline`,
-`services`, `timing`; `database/` owns `events`, `fs`, `settings`. The generic names on the
+is a live constraint on every new top-level module: `backend/` owns `backend_replies`, `course`, `pipeline`,
+`services`, `timing`; `database/` owns `database_replies`, `events`, `fs`, `settings`, `settings_schema`. The generic names on the
 `database/` side are the ones a future dependency could collide with — `fs` is a real PyPI package.
 
 Freezing moves `__file__` inside the bundle, so **every read-only file that ships with the code

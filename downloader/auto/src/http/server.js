@@ -18,32 +18,20 @@ import {
 import { probeSite } from '../moodle/probe.js';
 import { reportUnsupportedSite } from '../../siteReport.js';
 import { setReporting } from '@faststudy/sentry';
-import { getSession, closeAllSessions, browserClosed } from '../browser/browserSession.js';
+import { closeAllSessions } from '../browser/browserSession.js';
 import { resolveBrowserChannel } from '../browser/browserChannel.js';
 import { loadStealthChromium } from '../browser/zoomBrowser.js';
 import { zoomCaptchaEvents, zoomCaptchaState, raiseZoomCaptcha } from '../browser/zoomCaptcha.js';
-import {
-  listRecordings,
-  toCourses,
-  resolveRecording,
-  resolveMoodleFile,
-  resolveVideostream,
-  resolveBiuVideo,
-  resolveYtDlp,
-  resolveDriveFile,
-  resolveDirectUrl,
-  resolvePastedLink,
-  moodleFileMedia,
-} from '../core/core.js';
-import { driveFileId } from '../extractors/GoogleDriveExtractor.js';
+import { listRecordings, toCourses, resolvePastedLink } from '../core/core.js';
 import { getProbedMedia } from '../core/probeCache.js';
-import { probeKeyForUrl } from '../lib/probeUrl.js';
 import { encodeRef, decodeRef } from '../lib/ref.js';
 import {
+  BadRefError,
   CodedError,
   UnsupportedError,
   PasscodeError,
   failureOf,
+  strategyUnsupported,
   unreachable,
 } from '../lib/errors.js';
 import * as passcodes from '../lib/passcodes.js';
@@ -66,58 +54,33 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { moodleGate, MoodleBusyError, WAIT_HEADER } from '../moodle/gate.js';
 import { fileById } from '../moodle/files.js';
-import { materialTypeRefusal } from '../lib/fileMedia.js';
-import { biuVideoUrl } from '../extractors/BiuVideoExtractor.js';
-
-// Strategies whose row type is only knowable from a download-time probe — the WS payload names
-// no file for an off-site link, so 'unknown' is the honest stamp until one runs.
-const PROBED = new Set(['google-drive', 'direct-url']);
-
-// Which file a row lands as, decided with no network call.
-function mediaOf(recording) {
-  if (recording.strategy === 'moodle-file') return moodleFileMedia(recording);
-  return PROBED.has(recording.strategy) ? 'unknown' : 'video';
-}
-
-// The cache key a row's own strategy probes under, or null for a strategy that never probes.
-function probeKeyOf(recording) {
-  if (recording.strategy === 'google-drive') return driveFileId(recording.pageUrl);
-  if (recording.strategy === 'direct-url') return probeKeyForUrl(recording.pageUrl);
-  return null;
-}
 
 // What an 'unknown' row was probed as this session, or undefined when never probed; a cached
 // null media (either unusable flavour) surfaces as 'unsupported'.
-function resolvedMediaOf(recording) {
-  const key = probeKeyOf(recording);
+function resolvedMediaOf(source, recording) {
+  const key = source.probeKeyOf(recording);
   if (!key) return undefined;
   const media = getProbedMedia(key);
   if (media === undefined) return undefined;
   return media ?? 'unsupported';
 }
 
-// A material file whose type the database would refuse: the row stays listed but is never downloaded.
-// Assignment and audio files take another route and are not gated.
-function unsupportedOf(recording) {
-  if (recording.strategy !== 'moodle-file' || recording.assignment || recording.audio) return null;
-  return materialTypeRefusal(recording.filename, recording.mimetype);
-}
-
 // Mechanism-agnostic item; the mechanism hides inside the opaque `ref`. An unexpanded playlist
 // (pageUrl, no url) is expandable. Field meanings in docs/BROWSING.md.
 export function toItem(recording) {
-  const resolvedMedia = resolvedMediaOf(recording);
-  const unsupported = unsupportedOf(recording);
+  const source = resolveExtractorForRecording(recording);
+  const resolvedMedia = resolvedMediaOf(source, recording);
+  const unsupported = source.refusalOf(recording);
   return {
     ref: encodeRef(recording),
     title: recording.title,
     kind: recording.kind,
-    media: mediaOf(recording),
+    media: source.mediaOf(recording),
     ...(resolvedMedia ? { resolvedMedia } : {}),
     ...(unsupported ? { unsupported } : {}),
     likelyRecording: recording.likelyRecording !== false,
     moodle: reachesMoodle(recording),
-    expandable: recording.strategy === 'youtube-playlist' && !recording.url,
+    expandable: source.isExpandable(recording),
     section: recording.section ?? '',
     ...(recording.assignment
       ? {
@@ -509,6 +472,22 @@ async function sentWsFailure(res, e, auth, route, courseUrl) {
   return false;
 }
 
+// Run a source's Moodle call with the login of the configured site, which `url` must live under. A
+// missing login or a failed call the user can act on is answered here, and null comes back.
+async function withMoodle(res, route, url, run) {
+  const found = siteOr(res, url);
+  if (!found) return null;
+  const { site, auth } = found;
+  const token = await tokenOr(res, auth, route);
+  if (!token) return null;
+  try {
+    return await run({ site, token });
+  } catch (e) {
+    if (await sentWsFailure(res, e, auth, route)) return null;
+    throw e;
+  }
+}
+
 // The connected account's enrolled courses — one WS call, or none when the login found the
 // function missing from the token's service (docs/MOODLE.md § The course picker).
 const COURSE_LANGS = new Set(['he', 'en']);
@@ -691,6 +670,7 @@ export const handleResolve = gated('/resolve', async (req, res, signal) => {
       logResult('/resolve', `passcode ${e.reason} (409)`);
       return sendPasscode(res, e, { course, name });
     }
+    if (e instanceof BadRefError) return send(res, 400, failureOf(e));
     const down = unreachable(e);
     if (down) return sendUnreachable(res, '/resolve', down);
     if (e instanceof CodedError && ZOOM_REFUSALS.has(e.code)) {
@@ -708,16 +688,6 @@ const ZOOM_REFUSALS = new Set([
   'zoom_captcha_unsupported',
   'zoom_captcha_timeout',
 ]);
-
-// The user closed the zoom window mid-capture: a handled 503 (no `status`), never a 500 — the
-// session already forgot that browser, so a retry launches a fresh one. Playwright's text is `detail`.
-function zoomBrowserClosed(err) {
-  return new CodedError(
-    'zoom_browser_closed',
-    { detail: err?.message ?? null },
-    'the zoom browser window was closed during the capture',
-  );
-}
 
 // The 400 body for a course/name/kind no target can land under, or null when all three are usable.
 function targetError(course, name, kind) {
@@ -762,191 +732,24 @@ async function resolveItem(req, res, signal) {
   const bad = targetError(course, name, kind);
   if (bad) return send(res, 400, bad);
 
-  // only = act on just this one (course,name,kind) target (a no-op for the single-target
-  // browserless strategies); forceCapture = bypass the replay and probe caches
-  const opts = { only: only === true, forceCapture: forceCapture === true };
-
-  // moodle-file needs no browser either: the ref carries the Moodle fileurl, and the WS
-  // token (query-string auth for pluginfile) makes it a plain fetch for server/.
-  if (recording.strategy === 'moodle-file') {
-    const refusal = unsupportedOf(recording);
-    if (refusal)
-      throw new UnsupportedError(
-        refusal.code,
-        refusal.params,
-        `${refusal.params.file}: type not supported`,
-      );
-    const found = siteOr(res, recording.fileurl);
-    if (!found) return;
-    const { auth } = found;
-    const stored = await tokenOr(res, auth, '/resolve');
-    if (!stored) return;
-    let targets;
-    try {
-      targets = await resolveMoodleFile({
-        recording,
-        course,
-        name,
-        kind,
-        wstoken: stored.wstoken,
-        ref: rowRef,
-        forceCapture: opts.forceCapture,
-        signal,
-      });
-    } catch (e) {
-      if (invalidToken(e)) {
-        auth.markExpired();
-        logResult('/resolve', 'reconnect (401)');
-        return sendReconnect(res);
-      }
-      if (await sentWall(res, '/resolve', e)) return;
-      throw e;
-    }
-    const media = moodleFileMedia(recording);
-    logResult('/resolve', `ok (${targets.length} target, ${media})`);
-    return send(res, 200, { media, targets });
-  }
-
-  // videostream needs no browser either: the plugin's Moodle-app handler names the .mp4 in one WS
-  // call (docs/MOODLE.md § Videostream).
-  if (recording.strategy === 'videostream') {
-    if (!recording.pageUrl) return send(res, 400, invalid('ref', 'ref is not downloadable'));
-    const found = siteOr(res, recording.pageUrl);
-    if (!found) return;
-    const { site, auth } = found;
-    const token = await tokenOr(res, auth, '/resolve');
-    if (!token) return;
-    let targets;
-    try {
-      targets = await resolveVideostream({
-        recording,
-        course,
-        name,
-        kind,
-        site,
-        token,
-        ref: rowRef,
-        forceCapture: opts.forceCapture,
-      });
-    } catch (e) {
-      if (invalidToken(e)) {
-        auth.markExpired();
-        logResult('/resolve', 'reconnect (401)');
-        return sendReconnect(res);
-      }
-      if (await sentWall(res, '/resolve', e)) return;
-      throw e;
-    }
-    logResult('/resolve', `ok (${targets.length} target, video)`);
-    return send(res, 200, { media: 'video', targets });
-  }
-
-  // A BIU video block file is a public object-store file: a HEAD there, never Moodle (docs/MOODLE.md § The BIU video block).
-  if (recording.strategy === 'biu-video') {
-    if (!biuVideoUrl(recording.objectKey))
-      return send(res, 400, invalid('ref', 'ref is not downloadable'));
-    const targets = await resolveBiuVideo({
-      recording,
-      course,
-      name,
-      kind,
-      ref: rowRef,
-      forceCapture: opts.forceCapture,
-    });
-    logResult('/resolve', `ok (${targets.length} target, video)`);
-    return send(res, 200, { media: 'video', targets });
-  }
-
-  // A Drive file needs no browser either: the filename probe resolves it to a video or a 422.
-  if (recording.strategy === 'google-drive') {
-    const { targets, media } = await resolveDriveFile({
-      recording,
-      course,
-      name,
-      kind,
-      ref: rowRef,
-      forceCapture: opts.forceCapture,
-    });
-    logResult('/resolve', `ok (${targets.length} target, ${media})`);
-    return send(res, 200, { media, targets });
-  }
-
-  // Any other off-site link is browserless too, and equally opaque until probed — same shape as
-  // the Drive branch, a different probe behind it.
-  if (recording.strategy === 'direct-url') {
-    const { targets, media } = await resolveDirectUrl({
-      recording,
-      course,
-      name,
-      kind,
-      ref: rowRef,
-      forceCapture: opts.forceCapture,
-    });
-    logResult('/resolve', `ok (${targets.length} target, ${media})`);
-    return send(res, 200, { media, targets });
-  }
-
-  // An expanded youtube entry carries its direct url, so it needs no browser either.
-  if (recording.strategy === 'youtube-playlist' && recording.url) {
-    const targets = await resolveYtDlp({
-      recording,
-      course,
-      name,
-      kind,
-      ref: rowRef,
-      forceCapture: opts.forceCapture,
-    });
-    logResult('/resolve', `ok (${targets.length} target, video)`);
-    return send(res, 200, { media: 'video', targets });
-  }
-  // Strict: only zoom remains, so any other row (an unexpanded playlist, a strategy this build does
-  // not know) is refused here.
-  if (recording.strategy !== 'zoom') {
-    const strategy = typeof recording.strategy === 'string' ? recording.strategy : null;
-    throw new UnsupportedError(
-      'recording_strategy_unsupported',
-      { strategy },
-      `no resolver for recording strategy ${strategy ?? '(none)'}`,
-    );
-  }
-  if (!recording.pageUrl) return send(res, 400, invalid('ref', 'ref is not downloadable'));
-
-  // Zoom shares are gated by a passcode, not the Moodle login — no university and no login; the
-  // extractor picks its own browser profile (DI), captureVideo clears the gate on a blank session.
-  // See docs/ZOOM.md.
-  const session = getSession(resolveExtractorForRecording(recording).browserProfile);
-  // Per-course default with an optional per-lecture override; null → the gate throws
-  // PasscodeError('missing') so the page can prompt. See docs/ZOOM.md.
-  const passcode = passcodes.lookup(course, name);
-  // A zoom share can hold a before/after-break pair → one target per captured .mp4. open() runs
-  // under the lock, so a browser the user closed while an earlier call held it is relaunched.
-  // captchaSolved rides on this one answer, so a resolve queued behind the wait never claims it.
-  let captchaSolved = false;
-  const targets = await session.withLock(async () => {
-    let page = null;
-    try {
-      // Inside the try: a window closed during the launch itself maps the same way.
-      await session.open();
-      page = session.page;
-      return await resolveRecording(page, {
-        recording,
-        course,
-        name,
-        kind,
-        passcode,
-        ref: rowRef,
-        ...opts,
-        onCaptchaSolved: () => {
-          captchaSolved = true;
-        },
-      });
-    } catch (e) {
-      if (browserClosed(e, page)) throw zoomBrowserClosed(e);
-      throw e;
-    }
+  const source = resolveExtractorForRecording(recording);
+  if (!source) throw strategyUnsupported(recording);
+  const resolved = await source.resolve(recording, {
+    course,
+    name,
+    kind,
+    ref: rowRef,
+    only: only === true,
+    forceCapture: forceCapture === true,
+    signal,
+    withMoodle: (moodleUrl, run) => withMoodle(res, '/resolve', moodleUrl, run),
   });
-  logResult('/resolve', `ok (${targets.length} targets, video)`);
-  send(res, 200, { media: 'video', targets, ...(captchaSolved && { captchaSolved: true }) });
+  if (!resolved) return; // withMoodle already answered
+  const { media, targets } = resolved;
+  // Only a browser capture can land several files.
+  const noun = source.browserProfile ? 'targets' : 'target';
+  logResult('/resolve', `ok (${targets.length} ${noun}, ${media})`);
+  send(res, 200, resolved);
 }
 
 // HEAD of a resolved Moodle file, answered from the size its resolve learned — no Moodle call, so
@@ -1023,8 +826,8 @@ export const handleMoodleFile = gated('/moodle/file', async (req, res, signal) =
   }
 });
 
-// Persist a zoom passcode for a course (default) or a single lecture (override). The
-// sibling frontend prompt calls this after a 409 `passcode`, then retries the download.
+// Persist a zoom passcode for a course (default) or one lecture (override); the frontend calls this after a
+// 409 `passcode`, then retries. A course save's optional `name` is the lecture that asked.
 export function handleZoomPasscode(req, res) {
   const { course, name, passcode, scope } = req.body;
   logReq('POST', '/zoom/passcode', `${course}${scope === 'lecture' ? `/${name}` : ''} (${scope})`);
@@ -1035,7 +838,7 @@ export function handleZoomPasscode(req, res) {
     return send(res, 400, invalid('name', 'name is required for lecture scope'));
   if (typeof passcode !== 'string' || passcode.length === 0)
     return send(res, 400, invalid('passcode', 'passcode is required'));
-  passcodes.save({ course, name, passcode, scope });
+  passcodes.save({ course, name: isSafeName(name) ? name : undefined, passcode, scope });
   logResult('/zoom/passcode', 'ok');
   send(res, 200, {});
 }

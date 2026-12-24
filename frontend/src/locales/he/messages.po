@@ -1076,7 +1076,7 @@ msgstr "בודק את ההתחברות…"
 msgid "Checking the source address…"
 msgstr "בודק את כתובת המקור…"
 
-#: src/features/settings/InitWall.tsx:341
+#: src/features/settings/InitWall.tsx:342
 msgid "Checking the university site…"
 msgstr "בודק את אתר האוניברסיטה…"
 
@@ -1142,15 +1142,15 @@ msgstr "בחירת תיקייה"
 msgid "Choose when the files are removed."
 msgstr "בחר מתי הקבצים יוסרו."
 
-#: src/features/settings/auto-remove/autoRemove.ts:115
+#: src/features/settings/auto-remove/autoRemove.ts:113
 msgid "Choose when to remove the files first"
 msgstr "בחר קודם מתי להסיר את הקבצים"
 
-#: src/features/settings/auto-remove/autoRemove.ts:113
+#: src/features/settings/auto-remove/autoRemove.ts:111
 msgid "Choose when to remove the video"
 msgstr "בחר מתי להסיר את הוידאו"
 
-#: src/features/settings/auto-remove/autoRemove.ts:114
+#: src/features/settings/auto-remove/autoRemove.ts:112
 msgid "Choose when to remove the video and audio"
 msgstr "בחר מתי להסיר את הוידאו והשמע"
 
@@ -1710,7 +1710,7 @@ msgctxt "close the target editor"
 msgid "Done"
 msgstr "סיום"
 
-#: src/features/settings/InitWall.tsx:62
+#: src/features/settings/InitWall.tsx:63
 msgctxt "section mark"
 msgid "Done"
 msgstr "הושלם"
@@ -1802,7 +1802,7 @@ msgstr "מוריד {0}/{1}…"
 msgid "Downloading {active} more…"
 msgstr "מוריד עוד {active}…"
 
-#: src/features/settings/InitWall.tsx:321
+#: src/features/settings/InitWall.tsx:322
 #: src/features/settings/SettingsView.tsx:510
 msgid "Downloading recordings"
 msgstr "הורדת הקלטות"
@@ -1924,7 +1924,7 @@ msgstr "הזן את קוד הגישה של Zoom להקלטה הזו"
 msgid "Enter whole numbers within the allowed range first"
 msgstr "הזינו תחילה מספרים שלמים בטווח המותר"
 
-#: src/features/settings/InitWall.tsx:298
+#: src/features/settings/InitWall.tsx:299
 #: src/features/settings/privacy/PrivacyPolicyModal.tsx:171
 #: src/features/settings/SettingsView.tsx:646
 msgid "Error reports"
@@ -2074,7 +2074,7 @@ msgstr "FastStudy מתחברת ל-<0>{host}</0> עם החשבון הזה כדי 
 msgid "FastStudy uses Google Chrome or Microsoft Edge to fetch recordings from your course site. Turning a video into a summary doesn't need it."
 msgstr "FastStudy משתמשת ב-Google Chrome או ב-Microsoft Edge כדי להוריד הקלטות מאתר הקורס. הפיכת וידאו לסיכום לא דורשת דפדפן."
 
-#: src/features/settings/InitWall.tsx:226
+#: src/features/settings/InitWall.tsx:227
 msgid "FastStudy uses two free services: one turns the recording into text, the other writes the summary. Both need a key of your own, and both are free to create."
 msgstr "FastStudy משתמשת בשני שירותים חינמיים: אחד הופך את ההקלטה לטקסט, והשני כותב את הסיכום. לשניהם צריך מפתח משלך, ואפשר ליצור את שניהם בחינם."
 
@@ -2110,11 +2110,11 @@ msgstr "קבצים לצירוף להרצאה או לתרגול — הם ממתי
 msgid "Files you can attach to any lecture or recitation. They wait until its recording is downloaded or you run the summary."
 msgstr "קבצים שאפשר לצרף לכל הרצאה או תרגול. הם ממתינים עד שההקלטה שלה תורד או עד שתריץ את הסיכום."
 
-#: src/features/settings/InitWall.tsx:333
+#: src/features/settings/InitWall.tsx:334
 msgid "Fill in the fields above to continue."
 msgstr "מלא את השדות שלמעלה כדי להמשיך."
 
-#: src/features/settings/InitWall.tsx:345
+#: src/features/settings/InitWall.tsx:346
 msgid "Fill in the required fields first"
 msgstr "מלא קודם את שדות החובה"
 
@@ -2166,10 +2166,6 @@ msgstr "פתרון מלא"
 msgid "Full Solution — {assignment}"
 msgstr "פתרון מלא — {assignment}"
 
-#: src/app/HydrogenPrompt.tsx:66
-msgid "Gemini 4 Hydrogen is now the default model. You can change the model any time in Settings."
-msgstr "Gemini 4 Hydrogen הוא כעת מודל ברירת המחדל. אפשר להחליף מודל בכל עת בהגדרות."
-
 #: src/features/lectures/assignment/AssignmentView.tsx:225
 #: src/features/lectures/materials/MaterialChip.tsx:97
 msgid "Gemini can't read this file type"
@@ -2194,6 +2190,10 @@ msgstr "Gemini לא סימן איפה התמונות בשקפים, ולכן הן
 #: src/features/settings/privacy/PrivacyPolicyModal.tsx:123
 msgid "Gemini gets the transcript and any materials you add, to write the summary."
 msgstr "Gemini מקבל את התמלול ואת כל החומרים שתוסיף, כדי לכתוב את הסיכום."
+
+#: src/app/HeliumPrompt.tsx:66
+msgid "Gemini Helium is now the default model. You can change the model any time in Settings."
+msgstr "Gemini Helium הוא כעת מודל ברירת המחדל. אפשר להחליף מודל בכל עת בהגדרות."
 
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:113
 msgid "Gemini is writing…"
@@ -2248,7 +2248,7 @@ msgstr "תן לפרויקט שם כלשהו ולחץ על \"Create project\"."
 msgid "Google account"
 msgstr "חשבון Google"
 
-#: src/features/settings/InitWall.tsx:284
+#: src/features/settings/InitWall.tsx:285
 #: src/features/settings/SettingsView.tsx:482
 msgid "Google Drive"
 msgstr "Google Drive"
@@ -2531,7 +2531,7 @@ msgstr "לא נכללו, כי אינם בקורס עוד או שאין להם PD
 msgid "Lemida is responding slowly. Restart could help."
 msgstr "למדה מגיבה לאט. הורדה מחדש יכולה לעזור."
 
-#: src/features/settings/InitWall.tsx:201
+#: src/features/settings/InitWall.tsx:202
 msgid "Let's set things up"
 msgstr "בוא נגדיר כמה דברים"
 
@@ -2567,7 +2567,7 @@ msgstr "טוען סיכומים…"
 msgid "Loading the items…"
 msgstr "טוען את הפריטים…"
 
-#: src/features/settings/InitWall.tsx:343
+#: src/features/settings/InitWall.tsx:344
 msgid "Loading the settings options…"
 msgstr "טוען את אפשרויות ההגדרות…"
 
@@ -2937,11 +2937,11 @@ msgstr "אין הרצאות בעיבוד"
 msgid "Nothing selected"
 msgstr "לא נבחר דבר"
 
-#: src/shared/contexts/SnapshotProvider.tsx:191
+#: src/shared/contexts/SnapshotProvider.tsx:201
 msgid "Nothing to run - All pipelines complete"
 msgstr "אין מה להריץ - כל ההרצאות הושלמו"
 
-#: src/shared/contexts/SnapshotProvider.tsx:195
+#: src/shared/contexts/SnapshotProvider.tsx:205
 msgid "Nothing to run - All remaining pipelines already running"
 msgstr "אין מה להריץ - כל ההרצאות הנותרות כבר בעיבוד"
 
@@ -3094,7 +3094,7 @@ msgstr "פותח את חלון הקאפצ'ה…"
 msgid "Opening the chat…"
 msgstr "פותח את הצ'אט…"
 
-#: src/features/settings/InitWall.tsx:67
+#: src/features/settings/InitWall.tsx:68
 msgctxt "section mark"
 msgid "Optional"
 msgstr "לא חובה"
@@ -3497,7 +3497,7 @@ msgstr "הפעלה חוזרת של המדריך"
 msgid "Required"
 msgstr "חובה"
 
-#: src/features/settings/InitWall.tsx:57
+#: src/features/settings/InitWall.tsx:58
 msgctxt "section mark"
 msgid "Required"
 msgstr "חובה"
@@ -3646,12 +3646,12 @@ msgstr "שומר את השינוי…"
 msgid "Saving the course source…"
 msgstr "שומר את מקור הקורס…"
 
-#: src/features/settings/InitWall.tsx:339
+#: src/features/settings/InitWall.tsx:340
 msgid "Saving your settings…"
 msgstr "שומר את ההגדרות…"
 
 #: src/features/downloads/source/EditSourcePanel.tsx:97
-#: src/features/settings/InitWall.tsx:355
+#: src/features/settings/InitWall.tsx:356
 msgid "Saving…"
 msgstr "שומר…"
 
@@ -3849,7 +3849,7 @@ msgstr "מצטערים. חזור לדף הבית כדי להמשיך לעבוד,
 msgid "Source URL (optional)…"
 msgstr "כתובת מקור (לא חובה)…"
 
-#: src/features/settings/InitWall.tsx:355
+#: src/features/settings/InitWall.tsx:356
 msgid "Start using FastStudy"
 msgstr "להתחיל להשתמש ב-FastStudy"
 
@@ -3994,7 +3994,7 @@ msgstr "החלפת קורס"
 msgid "Switch on a file or choose course material first"
 msgstr "קודם סמן קובץ או בחר חומר מהקורס"
 
-#: src/app/HydrogenPrompt.tsx:63
+#: src/app/HeliumPrompt.tsx:63
 msgid "Switch to the new Gemini model?"
 msgstr "לעבור למודל Gemini החדש?"
 
@@ -4499,7 +4499,7 @@ msgstr "האיחוד הזה נוצר לפני שאפשר היה לסכם איח�
 msgid "This only changes where the app looks — it never moves your files. The old folder stays as it is, and choosing it again brings everything back."
 msgstr "השינוי קובע רק איפה האפליקציה מחפשת את הקבצים — הוא לא מזיז אותם. התיקייה הישנה נשארת כפי שהיא, ובחירה בה שוב מחזירה את הכול."
 
-#: src/features/settings/InitWall.tsx:204
+#: src/features/settings/InitWall.tsx:205
 msgid "This only needs to be done once."
 msgstr "צריך לעשות את זה רק פעם אחת."
 
@@ -4808,7 +4808,7 @@ msgstr "מתי להסיר"
 msgid "Where \"Study with AI\" opens a lecture's summary."
 msgstr "הצ'אט שאיתו תלמד את ההרצאה בלחיצה על \"ללמוד עם AI\"."
 
-#: src/features/settings/InitWall.tsx:251
+#: src/features/settings/InitWall.tsx:252
 msgid "Where to keep everything"
 msgstr "איפה לשמור הכול"
 
@@ -4848,7 +4848,7 @@ msgstr "אפשר לחבר את החשבון אחרי שמירת האוניברס
 msgid "You haven't created any merged summaries yet"
 msgstr "עדיין לא יצרת איחודי סיכומים"
 
-#: src/features/settings/InitWall.tsx:308
+#: src/features/settings/InitWall.tsx:309
 msgid "You must read the privacy policy before you continue."
 msgstr "עליך לקרוא את מדיניות הפרטיות לפני שתמשיך."
 
@@ -4864,7 +4864,7 @@ msgstr "אתה מחובר לחשבון ב-{foreignName}. התחברות כאן �
 msgid "You've finished this assignment."
 msgstr "סיימת את המטלה הזו"
 
-#: src/features/settings/InitWall.tsx:232
+#: src/features/settings/InitWall.tsx:233
 msgid "Your keys are kept only on this computer, encrypted by your computer's secure storage. FastStudy has no servers of its own — each key is sent only to the service it belongs to."
 msgstr "המפתחות שלך נשמרים רק במחשב הזה, מוצפנים באמצעות האחסון המאובטח של המחשב. ל-FastStudy אין שרתים משלה — כל מפתח נשלח רק לשירות שהוא שייך אליו."
 
@@ -4872,11 +4872,11 @@ msgstr "המפתחות שלך נשמרים רק במחשב הזה, מוצפני�
 msgid "Your lectures"
 msgstr "ההרצאות שלך"
 
-#: src/features/settings/InitWall.tsx:223
+#: src/features/settings/InitWall.tsx:224
 msgid "Your two API keys"
 msgstr "שני מפתחות ה-API שלך"
 
-#: src/features/settings/InitWall.tsx:262
+#: src/features/settings/InitWall.tsx:263
 msgid "Your university"
 msgstr "האוניברסיטה שלך"
 

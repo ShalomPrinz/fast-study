@@ -4,6 +4,8 @@ All endpoints are in `backend_main.py`. A mutating one never returns its result 
 
 CORS allows `http://localhost:5173` and `app://bundle` (the packaged frontend), plus any `http://localhost:<port>` when `FASTSTUDY_SECRET` is unset (dev), via `runtime.cors_origins`.
 
+Each JSON reply's exact fields are declared in `backend_replies.py`, which the window's types are generated from; the entries below say what they mean.
+
 ## Failures
 
 A refused request answers `{"error": "<message>", "code": "<snake_case>", "params": {...}}` with a non-2xx status, the same shape `database/` uses (`_error` + `failure` in `backend_main.py`) — never a 200 envelope, so the frontend surfaces every failure through the one error its HTTP layer throws. `error` is the developer-facing English; `code` and its flat `params` are what a client renders from ([docs/ERROR-CODES.md](../../docs/ERROR-CODES.md)). A bad query value or request body is FastAPI's own `422 {"detail": [...]}`; `kind` is a `Literal`, so it is validated there rather than in a handler.

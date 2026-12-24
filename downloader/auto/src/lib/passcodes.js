@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { statePath } from '@faststudy/runtime';
+import { baseName } from './naming.js';
 
 // The store sits beside the Moodle token in the state root, plaintext.
 // No per-link scraping / no encryption.
@@ -21,24 +22,30 @@ function read() {
 }
 
 /**
- * Resolve the passcode for a zoom share. A per-lecture (`course/name`) override wins
- * over the per-course default; null when neither is stored.
+ * Resolve the passcode for a zoom share. A per-lecture (`course/name`) override wins over the
+ * per-course default, the first of `names` that has one deciding; null when nothing is stored.
+ * @param {string} course
+ * @param {string[]} names
  * @returns {string|null}
  */
-export function lookup(course, name) {
+export function lookup(course, names) {
   const store = read();
-  return store.lectures[`${course}/${name}`] ?? store.courses[course] ?? null;
+  const overrides = names.map((name) => store.lectures[`${course}/${name}`]);
+  return overrides.find((passcode) => passcode != null) ?? store.courses[course] ?? null;
 }
 
 /**
  * Persist a passcode. `scope:'course'` sets the per-course default (keyed by course);
  * `scope:'lecture'` sets a per-lecture override (keyed by `course/name`). Read-modify-write.
+ * A course save also becomes `name`'s own override when one stored under it or its base would shadow it.
  * @param {{ course: string, name?: string, passcode: string, scope: 'course'|'lecture' }} args
  */
 export function save({ course, name, passcode, scope }) {
   const store = read();
-  if (scope === 'lecture') store.lectures[`${course}/${name}`] = passcode;
-  else store.courses[course] = passcode;
+  const overridden = (lecture) => store.lectures[`${course}/${lecture}`] != null;
+  if (scope === 'course') store.courses[course] = passcode;
+  if (scope === 'lecture' || (name && (overridden(name) || overridden(baseName(name)))))
+    store.lectures[`${course}/${name}`] = passcode;
   fs.mkdirSync(path.dirname(STORE_PATH), { recursive: true });
   fs.writeFileSync(STORE_PATH, JSON.stringify(store));
 }

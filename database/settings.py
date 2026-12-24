@@ -6,34 +6,32 @@ from pathlib import Path
 
 from dotenv import dotenv_values
 from fs.paths import CodedValueError
+from settings_schema import SETTINGS
 
 # Resolved from this file, never from the cwd — each service runs with its own directory as cwd.
 ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 
-# Setting field → the env var the owning service actually reads.
-STRING_FIELDS = {
-    "data_root": "DATA_ROOT",
-    "gemini_model": "GEMINI_MODEL",
-    "gdrive_root_folder": "GDRIVE_ROOT_FOLDER",
-    "auto_run": "AUTO_RUN",
-    "moodle_site": "MOODLE_SITE",
-}
-BOOL_FIELDS = {
-    "drive_enabled": "DRIVE_ENABLED",
-    "gemini_auto_fallback": "GEMINI_AUTO_FALLBACK",
-    "auto_retry": "AUTO_RETRY",
-    "summary_figures": "SUMMARY_FIGURES",
-}
-INT_FIELDS = {
-    "auto_retry_count": "AUTO_RETRY_COUNT",
-    "auto_retry_minutes": "AUTO_RETRY_MINUTES",
+# The fields this store holds: all but the launcher's own. Their rules are scripts/settings-schema.mjs's.
+_STORED = {
+    field: rule for field, rule in SETTINGS.items() if rule["owner"] != "launcher"
 }
 
+
+def _env_names(kind: str) -> dict[str, str]:
+    """The stored fields of one type → the env var the owning service actually reads."""
+
+    return {
+        field: rule["env"] for field, rule in _STORED.items() if rule["type"] == kind
+    }
+
+
+STRING_FIELDS = _env_names("string")
+BOOL_FIELDS = _env_names("boolean")
+INT_FIELDS = _env_names("integer")
+LIST_FIELDS = _env_names("list")
+CHOICE_FIELDS = _env_names("choice")
 # Write-only: the read path reports set/unset only, so a stored key never travels to the client.
-SECRET_FIELDS = {
-    "gemini_api_key": "GEMINI_API_KEY",
-    "groq_api_key": "GROQ_API_KEY",
-}
+SECRET_FIELDS = _env_names("secret")
 
 # Fields a Node service also reads from `.env` (dotenv doesn't unescape single-quoted values); why
 # `DATA_ROOT` is excluded: docs/SETTINGS.md.
@@ -41,9 +39,6 @@ NODE_READ_FIELDS = {"moodle_site", "gemini_api_key", "groq_api_key"}
 # Of those, the ones that never hold a backslash legitimately, so one is refused rather than doubled.
 NODE_PLAIN_FIELDS = {"moodle_site"}
 
-# Wire: a JSON list of model ids; env `GEMINI_FALLBACK_MODELS` joins them with `,`.
-FALLBACK_MODELS_FIELD = "gemini_fallback_models"
-FALLBACK_MODELS_ENV = "GEMINI_FALLBACK_MODELS"
 # The empty list is stored as this literal: a blank would read as unset through `_text`.
 _NO_FALLBACK = "none"
 
@@ -63,24 +58,6 @@ _TRUTHY = {"1", "true", "yes", "on"}
 
 # `C:` alone means "the current directory on drive C", so a drive root keeps its one backslash.
 _DRIVE_ROOT = re.compile(r"^[A-Za-z]:$")
-
-# Duplicated on purpose: the backend's copy is AUTO_RUN_MODES in backend/services/settings.py.
-AUTO_RUN_MODES = ("off", "audio", "full")
-
-# Mirrors electron/store.js's `ai_provider` rule; renderer-only, so no service reads it.
-AI_PROVIDERS = ("claude", "chatgpt", "gemini")
-
-# The course-structure modes; the database resolves them per course into the tree's `lectures_only`.
-COURSE_STRUCTURES = ("split", "lectures_all", "lectures_some")
-
-# Closed-list fields: field → (env var, choices). Stored lowercased; a stored value off the list reads `null`.
-# The auto-remove lists mirror electron/store.js and the backend, which owns their defaults and meaning.
-CHOICE_FIELDS = {
-    "ai_provider": ("AI_PROVIDER", AI_PROVIDERS),
-    "auto_remove": ("AUTO_REMOVE", ("off", "video", "audio")),
-    "auto_remove_after": ("AUTO_REMOVE_AFTER", ("pdf", "drive")),
-    "course_structure": ("COURSE_STRUCTURE", COURSE_STRUCTURES),
-}
 
 
 def _text(value) -> str | None:
@@ -190,9 +167,10 @@ def _incoming(field: str, value) -> str:
     return stripped
 
 
-def _incoming_choice(field: str, value, choices: tuple[str, ...]) -> str:
-    """Validate an incoming value against a closed list and return it normalized to lowercase."""
+def _incoming_choice(field: str, value) -> str:
+    """Validate an incoming value against its field's closed list and return it normalized to lowercase."""
 
+    choices = SETTINGS[field]["choices"]
     text = _incoming(field, value).lower()
     if text not in choices:
         raise CodedValueError(
@@ -204,24 +182,24 @@ def _incoming_choice(field: str, value, choices: tuple[str, ...]) -> str:
     return text
 
 
-def _choice(value, choices: tuple[str, ...]) -> str | None:
+def _choice(field: str, value) -> str | None:
     """Read a stored closed-list value, or None when absent or not in the list — the client defaults."""
 
     text = _text(value)
     text = text.lower() if text else None
-    return text if text in choices else None
+    return text if text in SETTINGS[field]["choices"] else None
 
 
 def stored_course_structure(value) -> str:
-    """Read a course-structure mode from env text, falling back to `split` when absent or invalid."""
+    """Read a course-structure mode from env text, falling back to the default when absent or invalid."""
 
-    return _choice(value, COURSE_STRUCTURES) or "split"
+    return _choice("course_structure", value) or SETTINGS["course_structure"]["default"]
 
 
 def incoming_course_structure(value) -> str:
     """Validate an incoming course-structure mode, refusing anything off the list."""
 
-    return _incoming_choice("course_structure", value, COURSE_STRUCTURES)
+    return _incoming_choice("course_structure", value)
 
 
 def _incoming_flag(field: str, value) -> str:
@@ -352,10 +330,11 @@ def read_settings() -> dict:
     stored |= {field: _flag(values.get(env)) for field, env in BOOL_FIELDS.items()}
     stored |= {field: _int(values.get(env)) for field, env in INT_FIELDS.items()}
     stored |= {
-        field: _choice(values.get(env), choices)
-        for field, (env, choices) in CHOICE_FIELDS.items()
+        field: _choice(field, values.get(env)) for field, env in CHOICE_FIELDS.items()
     }
-    stored[FALLBACK_MODELS_FIELD] = _models(values.get(FALLBACK_MODELS_ENV))
+    # Reported as stored, even off its list: the backend reads an unknown mode as `full`.
+    stored["auto_run"] = _text(values.get("AUTO_RUN"))
+    stored |= {field: _models(values.get(env)) for field, env in LIST_FIELDS.items()}
     stored |= {
         f"{field}_set": _text(values.get(env)) is not None
         for field, env in SECRET_FIELDS.items()
@@ -373,14 +352,10 @@ def write_settings(patch: dict) -> dict:
             continue
         if field == "data_root":
             updates["DATA_ROOT"] = prepare_data_root(value)
-        elif field == "auto_run":
-            # The backend silently runs an unknown mode as `full`, so a typo must be refused here.
-            updates["AUTO_RUN"] = _incoming_choice("auto_run", value, AUTO_RUN_MODES)
-        elif field == FALLBACK_MODELS_FIELD:
-            updates[FALLBACK_MODELS_ENV] = _incoming_models(field, value)
+        elif field in LIST_FIELDS:
+            updates[LIST_FIELDS[field]] = _incoming_models(field, value)
         elif field in CHOICE_FIELDS:
-            env, choices = CHOICE_FIELDS[field]
-            updates[env] = _incoming_choice(field, value, choices)
+            updates[CHOICE_FIELDS[field]] = _incoming_choice(field, value)
         elif field in STRING_FIELDS:
             updates[STRING_FIELDS[field]] = _incoming(field, value)
         elif field in SECRET_FIELDS:

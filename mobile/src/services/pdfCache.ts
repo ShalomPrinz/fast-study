@@ -7,7 +7,8 @@ import { lectureOfPath, pdfPath, type LibraryLecture, type PdfVersion } from './
 // opened going first, so renamed or deleted lectures fall out. A key names its lecture and version, so
 // the keys alone list what the phone can open while the desktop is offline.
 
-export interface PdfStore {
+// A keyed store on the phone; `keys` lists them oldest put first.
+export interface CopyStore {
   match(key: string): Promise<Blob | null>
   put(key: string, blob: Blob): Promise<void>
   keys(): Promise<string[]>
@@ -46,7 +47,7 @@ export interface PdfCache {
   saved(): Promise<SavedLecture[]>
 }
 
-export function createPdfCache(store: PdfStore): PdfCache {
+export function createPdfCache(store: CopyStore): PdfCache {
   return {
     async get(lecture, fetch) {
       const path = pdfPath(lecture)
@@ -86,10 +87,9 @@ const CACHE_NAME = 'summary-pdfs'
 // Cache Storage keys are URLs; this origin never answers, so a key can never be fetched by mistake.
 const ORIGIN = 'https://summary-pdf.invalid'
 
-// The WebView's Cache Storage, which outlives the app's restarts; nothing is kept where it is missing.
-export function cacheStorageStore(): PdfStore {
-  const open = () =>
-    typeof caches === 'undefined' ? Promise.resolve(null) : caches.open(CACHE_NAME)
+// A cache of the WebView's Cache Storage, which outlives the app's restarts; nothing is kept where it is missing.
+export function cacheStorageStore(name = CACHE_NAME): CopyStore {
+  const open = () => (typeof caches === 'undefined' ? Promise.resolve(null) : caches.open(name))
   return {
     async match(key) {
       const res = await (await open())?.match(ORIGIN + key)

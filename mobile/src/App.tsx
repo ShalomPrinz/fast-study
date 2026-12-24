@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
   createConnection,
@@ -26,6 +26,7 @@ import PairScreen from '@/screens/PairScreen'
 import SavedLectures from '@/screens/SavedLectures'
 import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
+import StudyScreen from '@/screens/StudyScreen'
 import SummaryScreen from '@/screens/SummaryScreen'
 import TopBar from '@/screens/TopBar'
 import { createBackEntry, type BackEntry } from '@/screens/backEntry'
@@ -127,8 +128,16 @@ export default function App() {
           }}
         />
       )}
-      {reading && (
-        <SummaryScreen connection={connection} lecture={reading} onBack={summary.close} />
+      {reading && !summary.studying && (
+        <SummaryScreen
+          connection={connection}
+          lecture={reading}
+          onBack={summary.close}
+          onStudy={summary.study}
+        />
+      )}
+      {reading && summary.studying && (
+        <StudyScreen connection={connection} lecture={reading} onBack={summary.closeStudy} />
       )}
     </main>
   )
@@ -139,25 +148,41 @@ type Tab = 'status' | 'lectures'
 // Where an open summary stays: the desktop going offline or coming back does not close it.
 const READABLE: ConnectionState['kind'][] = ['online', 'connecting', 'offline']
 
-// The open summary is a history entry, so Android's back button closes it; so does `readable` ending.
+// The open summary and its Study with AI screen are a history entry each, so Android's back button closes
+// them one at a time; `readable` ending closes both.
 function useOpenSummary(readable: boolean) {
   const [open, setOpen] = useState<LibraryLecture | null>(null)
+  const [studying, setStudying] = useState(false)
   const isOpen = useRef(false)
   isOpen.current = open !== null
   const entry = useBackEntry('summary', () => setOpen(null))
+  const studyEntry = useBackEntry('study', () => setStudying(false))
+  const closeStudy = useCallback(() => {
+    studyEntry.current?.set(false)
+    setStudying(false)
+  }, [studyEntry])
   useEffect(() => {
-    // Its entry goes too, so back is not spent on it.
+    // Their entries go too, so back is not spent on them.
     if (readable || !isOpen.current) return
+    closeStudy()
     entry.current?.set(false)
     setOpen(null)
-  }, [entry, readable])
+  }, [entry, closeStudy, readable])
   return {
     open: readable ? open : null,
+    studying,
     show(lecture: LibraryLecture) {
       if (isOpen.current) return
       entry.current?.set(true)
       setOpen(lecture)
     },
+    study() {
+      // A one-tap study can end after the summary closed.
+      if (!isOpen.current) return
+      studyEntry.current?.set(true)
+      setStudying(true)
+    },
+    closeStudy,
     close() {
       entry.current?.set(false)
       setOpen(null)

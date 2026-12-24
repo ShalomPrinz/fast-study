@@ -1,5 +1,8 @@
+import json
 import sys
+from functools import cache
 from pathlib import Path
+from urllib.parse import unquote
 
 _BACKEND = Path(__file__).parent.parent
 sys.path.insert(0, str(_BACKEND / "pipeline"))
@@ -7,6 +10,9 @@ sys.path.insert(0, str(_BACKEND))
 
 import pytest
 import timing
+from fastapi.routing import APIRoute
+from fastapi.testclient import TestClient
+from pydantic import TypeAdapter
 
 
 # @timed_pipeline writes to the real timing.db — point it at a temp file for isolation.
@@ -178,3 +184,78 @@ def notify_ledger(monkeypatch):
             f"{ledger._dirty} wrote and no notify with 'tree' followed"
         )
     assert not ledger.violations, "\n".join(ledger.violations)
+
+
+@cache
+def _adapter(shape) -> TypeAdapter:
+    return TypeAdapter(shape)
+
+
+def check_reply(app, response) -> None:
+    """Fail on a JSON reply that is not exactly the shape its route declares: a missing, extra or retyped field, or no shape."""
+
+    is_json = response.headers.get("content-type") == "application/json"
+    # FastAPI words its own 422 for a bad query or body; the spec already declares that one.
+    if not is_json or not response.content or response.status_code == 422:
+        return
+    path, method = unquote(response.request.url.path), response.request.method
+    route = next(
+        (
+            r
+            for r in app.routes
+            if isinstance(r, APIRoute)
+            and method in r.methods
+            and r.path_regex.match(path)
+        ),
+        None,
+    )
+    if route is None:  # the framework's own 404 or 405
+        return
+    key = 200 if response.status_code == 200 else "default"
+    assert key in route.responses, f"{method} {route.path} declares no reply shape"
+    # `/tree` passes the database's fields through undeclared; its own are pinned in test_replies.py.
+    extra = "ignore" if route.path == "/tree" else "forbid"
+    _adapter(route.responses[key]["model"]).validate_json(
+        response.content, strict=True, extra=extra
+    )
+
+
+@pytest.fixture(autouse=True)
+def replies_match_their_shapes(monkeypatch):
+    """Check every reply any test gets, so a route and its declared shape cannot drift apart."""
+
+    real = TestClient.request
+
+    def request(self, method, url, **kwargs):
+        """Send as usual, then check the reply."""
+
+        response = real(self, method, url, **kwargs)
+        check_reply(self.app, response)
+        return response
+
+    monkeypatch.setattr(TestClient, "request", request)
+
+
+@pytest.fixture(autouse=True)
+def producers_match_their_shapes(monkeypatch):
+    """The same check on the snapshots most tests read without going through a route."""
+
+    from backend_replies import LectureProgress, OverviewStatus, StatusReply
+    from course import runner as course_runner
+    from pipeline import progress, status
+
+    for module, name, shape in (
+        (status, "get_status", StatusReply),
+        (course_runner, "get_status", OverviewStatus),
+        (progress, "lecture_progress", LectureProgress),
+    ):
+        real = getattr(module, name)
+
+        def checked(*args, _real=real, _shape=shape):
+            reply = _real(*args)
+            _adapter(_shape).validate_json(
+                json.dumps(reply), strict=True, extra="forbid"
+            )
+            return reply
+
+        monkeypatch.setattr(module, name, checked)
