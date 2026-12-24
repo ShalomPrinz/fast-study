@@ -5,8 +5,8 @@
 All four act only on **changed files** — tracked modifications against `HEAD` plus untracked files,
 read NUL-delimited so Hebrew and spaced filenames survive. `typecheck.sh` is the exception in scope:
 it *triggers* on a changed `.ts`/`.tsx` in `frontend/` or `mobile/` but then checks that whole
-project, because `tsc` has no meaningful per-file mode. A change to `frontend/src/types.ts` checks
-both, since `mobile/` imports it type-only; a project with no `node_modules` is skipped and named. `extract.sh` likewise triggers on a changed `frontend/src` `.ts`/`.tsx`
+project, because `tsc` has no meaningful per-file mode. A change to `frontend/src/types.ts` or
+`frontend/src/generated/` checks both, since `mobile/` imports the first type-only and it re-exports the second; a project with no `node_modules` is skipped and named. `extract.sh` likewise triggers on a changed `frontend/src` `.ts`/`.tsx`
 and re-extracts the whole catalog. It runs for `frontend-dev` alone, read from the input's
 `agent_type`: that agent owns the catalogs, and any other would be blocked on files it must not touch.
 
@@ -39,7 +39,7 @@ enforcement.
 ~15s, and an uncommitted `.ts` file would otherwise pay it on every turn. After a pass it stamps a
 hash per project of everything its `tsc` reads that git sees — `HEAD`, the uncommitted diff and
 untracked files under `frontend/` and `lib/` (it links `@faststudy/sentry` from there), or under
-`mobile/` plus `frontend/src/types.ts`, and the project's `node_modules/.package-lock.json` — and an
+`mobile/` plus `frontend/src/types.ts` and `frontend/src/generated/`, and the project's `node_modules/.package-lock.json` — and an
 identical hash skips that project. The stamp, the
 `--incremental` build info and a `flock` live in `$TMPDIR/claude-typecheck-tree-<hash of the tree's
 path>`, shared by every session and subagent on that tree and separate per worktree. The lock keeps

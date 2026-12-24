@@ -91,6 +91,12 @@ A module earns a place there when a second service needs it _and_ divergence bet
 a defect; a helper with one consumer stays in its service. Read [`lib/CLAUDE.md`](lib/CLAUDE.md) and
 the per-module ones before changing anything there — an edit under `lib/` is live in four services at once.
 
+## Wire types
+
+Each Python service declares what its JSON routes answer in `<service>_replies.py`, and `npm run types` (`scripts/api-types.mjs`) turns both OpenAPI specs into `frontend/src/generated/{database,backend}.ts`, which the window and the phone import through `frontend/src/types.ts`. Never edit a generated file: change the declaration, run `npm run types` and commit both, since CI's `api-types` job fails on a stale one.
+
+The declarations describe a reply and never touch it: a route passes its shape as `responses=answers(X)`, never `response_model=`, which would filter fields, convert values and walk the whole tree on every read. What keeps them true is each service's `tests/conftest.py`, which checks every JSON reply any test reads against its route's shape, extra fields included. The Node services have no spec, so their types stay by hand in `frontend/src/services/`.
+
 ## Error codes
 
 Every failure a service reports carries a stable machine `code` and a flat `params` object beside its

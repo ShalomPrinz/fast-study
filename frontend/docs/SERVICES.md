@@ -43,6 +43,10 @@ string `code` (a feature's typed refusal, e.g. `UnsupportedError`), or any plain
 `settings.write` rejects with over the Electron bridge — so no caller special-cases one. `shared/i18n/settingsKeysDrift.test.ts`
 holds `WIRE`'s keys within `electron/store.js`'s `FIELDS`.
 
+## Wire types
+
+`src/generated/database.ts` and `src/generated/backend.ts` hold what the two Python services answer, generated from the shapes they declare (root [CLAUDE.md](../../CLAUDE.md#wire-types)); a field is explained in the service's `<service>_replies.py`. `services/` names the reply a route gives at the call (`backend.get<StatusReply>('/status')`), and nothing checks that pairing. `src/types.ts` re-exports the shapes features use as they are, and joins the two halves of a lecture: the database's `StoredLecture`, which the phone reads bare, and the backend's `progress`. Written by hand are the camelCase views `services/` builds from a snake_case reply, and every type of a Node service, the launcher's bridge included.
+
 ## `backend.ts` → FastAPI (:8000)
 
 The course tree (`fetchTree`: the database's, with each lecture's `progress` added), pipeline triggers, runner status, timing stats, the tool probe and the course-overview endpoints. But for the tree, the wire is

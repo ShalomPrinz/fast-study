@@ -8,6 +8,33 @@ from typing import Literal
 import runtime
 import sentry_policy
 import sentry_sdk
+from backend_replies import (
+    ArrivalQueued,
+    AutoRemoveSweep,
+    ConfigApplied,
+    ConfigOptions,
+    Done,
+    DriveConsent,
+    DriveStatus,
+    ExtractorList,
+    Failure,
+    FileTextStarted,
+    Health,
+    KeyVerdict,
+    MovedToFront,
+    OverviewStatus,
+    RetryCancelled,
+    RetryFired,
+    RunAllIdle,
+    RunAllStarted,
+    RunStarted,
+    StatusReply,
+    SupportedMaterials,
+    TimingStats,
+    ToolsReply,
+    TreeCourse,
+    answers,
+)
 from course import assignment_text, overview
 from course import merged as course_merged
 from course import merged_summary as course_merged_summary
@@ -97,7 +124,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(lifespan=lifespan, responses={"default": {"model": Failure}})
 init_db()
 
 # Added first so the CORS middleware below ends up outside it.
@@ -133,21 +160,21 @@ app.add_middleware(
 )
 
 
-@app.get("/health")
+@app.get("/health", responses=answers(Health))
 def health():
     """Liveness only, answered without waiting on anything: everything else sits behind the secret."""
 
     return {"status": "ok"}
 
 
-@app.get("/tools")
+@app.get("/tools", responses=answers(ToolsReply))
 async def tools_status():
     """The startup tool probe's result, waiting for it to settle if it is still running."""
 
     return {"tools": await asyncio.wrap_future(_tool_probe)}
 
 
-@app.get("/materials/supported")
+@app.get("/materials/supported", responses=answers(SupportedMaterials))
 def materials_supported():
     """The material file extensions a summary can send to Gemini."""
 
@@ -209,7 +236,9 @@ async def _run_figures(course: str, lecture: str, kind: str):
     return {"status": runner.try_run_step(course, lecture, kind, "figures")}
 
 
-@app.post("/courses/{course}/lectures/{lecture}/run/{step}")
+@app.post(
+    "/courses/{course}/lectures/{lecture}/run/{step}", responses=answers(RunStarted)
+)
 async def run_step(
     course: str,
     lecture: str,
@@ -270,7 +299,10 @@ _ASSIGNMENT_STEPS: dict[str, tuple[str, bool]] = {
 }
 
 
-@app.post("/courses/{course}/assignments/{assignment}/run/{step}")
+@app.post(
+    "/courses/{course}/assignments/{assignment}/run/{step}",
+    responses=answers(RunStarted),
+)
 async def run_assignment_step(
     course: str, assignment: str, step: str, fresh: bool = Query(False)
 ):
@@ -303,7 +335,10 @@ async def run_assignment_step(
     }
 
 
-@app.post("/courses/{course}/assignments/{assignment}/files/{file}/transcribe")
+@app.post(
+    "/courses/{course}/assignments/{assignment}/files/{file}/transcribe",
+    responses=answers(FileTextStarted),
+)
 async def transcribe_assignment_file(
     course: str, assignment: str, file: str, force: bool = Query(False)
 ):
@@ -321,7 +356,10 @@ async def transcribe_assignment_file(
     return {"status": skipped or assignment_text.try_start(course, assignment, file)}
 
 
-@app.delete("/courses/{course}/assignments/{assignment}/files/{file}/transcribe/retry")
+@app.delete(
+    "/courses/{course}/assignments/{assignment}/files/{file}/transcribe/retry",
+    responses=answers(RetryCancelled),
+)
 async def assignment_text_cancel_retry(course: str, assignment: str, file: str):
     """Cancel a file transcription's waiting auto retry; its error stays. `cancelled` is false when none waited."""
 
@@ -333,7 +371,8 @@ async def assignment_text_cancel_retry(course: str, assignment: str, file: str):
 
 
 @app.post(
-    "/courses/{course}/assignments/{assignment}/files/{file}/transcribe/retry/now"
+    "/courses/{course}/assignments/{assignment}/files/{file}/transcribe/retry/now",
+    responses=answers(RetryFired),
 )
 async def assignment_text_retry_now(course: str, assignment: str, file: str):
     """Fire a file transcription's waiting auto retry now. `fired` is false when none waited."""
@@ -345,7 +384,7 @@ async def assignment_text_retry_now(course: str, assignment: str, file: str):
     }
 
 
-@app.post("/courses/{course}/merged")
+@app.post("/courses/{course}/merged", responses=answers(RunStarted))
 async def merge_pdfs(course: str, body: course_merged.MergeRequest):
     """Join the chosen parts' summary.pdf under one title. Refusals and the run: docs/PIPELINE.md#merged-pdf."""
 
@@ -360,7 +399,7 @@ async def merge_pdfs(course: str, body: course_merged.MergeRequest):
     return {"status": course_merged.try_start(course, title, name, body.parts)}
 
 
-@app.post("/courses/{course}/merged/{name}/summarize")
+@app.post("/courses/{course}/merged/{name}/summarize", responses=answers(RunStarted))
 async def summarize_merged_pdf(course: str, name: str):
     """Summarize a merge's Markdown snapshot with Gemini → PDF → Drive. Refusals and the run: docs/PIPELINE.md#merged-summary."""
 
@@ -375,7 +414,9 @@ async def summarize_merged_pdf(course: str, name: str):
     return {"status": course_merged_summary.try_start(course, stored)}
 
 
-@app.delete("/courses/{course}/merged/{name}/summarize/retry")
+@app.delete(
+    "/courses/{course}/merged/{name}/summarize/retry", responses=answers(RetryCancelled)
+)
 async def merged_summary_cancel_retry(course: str, name: str):
     """Cancel a merge summary's waiting auto retry; its error stays. `cancelled` is false when none waited."""
 
@@ -386,7 +427,9 @@ async def merged_summary_cancel_retry(course: str, name: str):
     }
 
 
-@app.post("/courses/{course}/merged/{name}/summarize/retry/now")
+@app.post(
+    "/courses/{course}/merged/{name}/summarize/retry/now", responses=answers(RetryFired)
+)
 async def merged_summary_retry_now(course: str, name: str):
     """Fire a merge summary's waiting auto retry now. `fired` is false when none waited."""
 
@@ -397,7 +440,9 @@ async def merged_summary_retry_now(course: str, name: str):
     }
 
 
-@app.post("/courses/{course}/lectures/{lecture}/pipeline")
+@app.post(
+    "/courses/{course}/lectures/{lecture}/pipeline", responses=answers(RunStarted)
+)
 async def run_pipeline(course: str, lecture: str, kind: Kind = Query("lecture")):
     try:
         refusal = await runner.pipeline_refusal(course, lecture, kind)
@@ -412,12 +457,17 @@ async def run_pipeline(course: str, lecture: str, kind: Kind = Query("lecture"))
     return {"status": runner.try_run_pipeline(course, lecture, kind)}
 
 
-@app.post("/courses/{course}/lectures/{lecture}/queue/front")
+@app.post(
+    "/courses/{course}/lectures/{lecture}/queue/front", responses=answers(MovedToFront)
+)
 async def queue_front(course: str, lecture: str, kind: Kind = Query("lecture")):
     return {"status": runner.move_to_front(course, lecture, kind)}
 
 
-@app.post("/courses/{course}/lectures/{lecture}/video-arrived")
+@app.post(
+    "/courses/{course}/lectures/{lecture}/video-arrived",
+    responses=answers(ArrivalQueued),
+)
 async def video_arrived(course: str, lecture: str, kind: Kind = Query("lecture")):
     """A source (video.mp4 or an original audio) landed on disk. The database reports the fact; AUTO_RUN decides how much
     of the pipeline it starts, and the work is queued rather than run inline."""
@@ -435,7 +485,7 @@ async def _find_course(course: str) -> dict | None:
     return next((c for c in tree if c.get("name") == course), None)
 
 
-@app.post("/courses/{course}/overview/generate")
+@app.post("/courses/{course}/overview/generate", responses=answers(RunStarted))
 async def overview_generate(
     course: str,
     extractors: str | None = Query(None),
@@ -471,28 +521,28 @@ async def overview_generate(
     }
 
 
-@app.get("/courses/{course}/overview/status")
+@app.get("/courses/{course}/overview/status", responses=answers(OverviewStatus))
 async def overview_status(course: str):
     """Overview status for a course, aggregated over the shared per-(course, slug) store."""
 
     return course_runner.get_status(course)
 
 
-@app.delete("/courses/{course}/overview/retry")
+@app.delete("/courses/{course}/overview/retry", responses=answers(RetryCancelled))
 async def overview_cancel_retry(course: str, extractor: str = Query(...)):
     """Cancel an extractor's waiting auto retry; its error stays. `cancelled` is false when none waited."""
 
     return {"cancelled": course_runner.engine.cancel_retry((course, extractor))}
 
 
-@app.post("/courses/{course}/overview/retry/now")
+@app.post("/courses/{course}/overview/retry/now", responses=answers(RetryFired))
 async def overview_retry_now(course: str, extractor: str = Query(...)):
     """Fire an extractor's waiting auto retry now. `fired` is false when none waited."""
 
     return {"fired": course_runner.engine.run_retry_now((course, extractor))}
 
 
-@app.get("/overview/extractors")
+@app.get("/overview/extractors", responses=answers(ExtractorList))
 def overview_extractors():
     """Static extractor listing. `slug` is the stable id, `title` is the label."""
 
@@ -504,7 +554,7 @@ def overview_extractors():
     }
 
 
-@app.post("/run-all")
+@app.post("/run-all", responses=answers(RunAllStarted | RunAllIdle))
 async def run_all_endpoint():
     """Scan for pending lectures and queue them, joining a live run when one is draining. Always
     the full pipeline — AUTO_RUN caps automatic work, never a run the user asked for."""
@@ -528,7 +578,7 @@ async def run_all_endpoint():
     return {"status": "started", **pipeline_status.get_status()}
 
 
-@app.post("/auto-remove/apply")
+@app.post("/auto-remove/apply", responses=answers(AutoRemoveSweep))
 async def auto_remove_apply():
     """Apply the live AUTO_REMOVE rule to every existing lecture now; awaited, so the answer is the
     counts {removed, locked, deferred, failed} of lectures (docs/PIPELINE.md, Auto-remove)."""
@@ -541,7 +591,7 @@ async def auto_remove_apply():
         return _error(failure(str(e), e.code, **e.params), 409)
 
 
-@app.delete("/retry")
+@app.delete("/retry", responses=answers(RetryCancelled))
 async def cancel_retry(
     course: str,
     lecture: str,
@@ -557,7 +607,7 @@ async def cancel_retry(
     }
 
 
-@app.post("/retry/now")
+@app.post("/retry/now", responses=answers(RetryFired))
 async def retry_now(
     course: str,
     lecture: str,
@@ -570,7 +620,7 @@ async def retry_now(
     }
 
 
-@app.get("/tree")
+@app.get("/tree", responses=answers(list[TreeCourse]))
 def course_tree():
     """The database's course tree with each lecture's `progress` on it: files and state as one snapshot."""
 
@@ -584,7 +634,7 @@ def course_tree():
     return JSONResponse(progress.with_progress(tree))
 
 
-@app.get("/status")
+@app.get("/status", responses=answers(StatusReply))
 async def runner_status_endpoint():
     """Live status snapshot for the runner. Cheap; refetched by the UI on each SSE notify."""
 
@@ -595,7 +645,7 @@ async def runner_status_endpoint():
     return status
 
 
-@app.get("/timing/{operation}")
+@app.get("/timing/{operation}", responses=answers(TimingStats))
 def timing_stats(operation: str, file_size_bytes: int = Query(...)):
     """Return a calibrated ETA estimate for the given operation and file size."""
 
@@ -608,7 +658,7 @@ class TimingSample(BaseModel):
     duration_seconds: float
 
 
-@app.post("/timing")
+@app.post("/timing", responses=answers(Done))
 def timing_record(sample: TimingSample):
     """Record one duration sample."""
 
@@ -644,7 +694,7 @@ class KeyProbe(BaseModel):
     key: str
 
 
-@app.post("/config")
+@app.post("/config", responses=answers(ConfigApplied))
 async def config_update(update: ConfigUpdate):
     """Apply a partial settings body to the running process; omitted fields are left alone.
     The response names the applied fields only — a key value is never logged or echoed."""
@@ -669,7 +719,7 @@ async def config_update(update: ConfigUpdate):
     return {"status": "ok", "applied": applied}
 
 
-@app.get("/config/options")
+@app.get("/config/options", responses=answers(ConfigOptions))
 def config_options():
     """The choices the settings screens render: the provider table (minus its internal
     base URL and probe) and the curated Gemini models as `{id, name}`."""
@@ -682,7 +732,7 @@ def config_options():
     }
 
 
-@app.post("/config/probe-key")
+@app.post("/config/probe-key", responses=answers(KeyVerdict))
 async def config_probe_key(probe: KeyProbe):
     """Check one API key against its provider. → `{"result": "valid"|"rejected"|"unverified"}`;
     `unverified` means we could not reach the provider, never that the key is bad."""
@@ -700,7 +750,7 @@ async def config_probe_key(probe: KeyProbe):
     return {"result": result}
 
 
-@app.get("/config/drive/status")
+@app.get("/config/drive/status", responses=answers(DriveStatus))
 def drive_status():
     """Whether a Drive token is stored, a consent flow is waiting on the user, and whether a
     pipeline step gave up for want of a token."""
@@ -708,7 +758,7 @@ def drive_status():
     return google_auth.drive_status()
 
 
-@app.post("/config/drive/connect")
+@app.post("/config/drive/connect", responses=answers(DriveConsent))
 async def drive_connect():
     """Start the Google consent flow and answer with its URL, without waiting for the user.
     The backend opens the browser itself, so the URL is the UI's 'didn't open?' fallback."""
@@ -721,7 +771,7 @@ async def drive_connect():
     return {"auth_url": auth_url}
 
 
-@app.post("/config/drive/disconnect")
+@app.post("/config/drive/disconnect", responses=answers(Done))
 def drive_disconnect():
     """Delete the stored Drive token; already disconnected is success."""
 

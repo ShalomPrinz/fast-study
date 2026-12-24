@@ -10,6 +10,7 @@ from pipeline import run_state, runner
 from pipeline import status as pipeline_status
 from pypdf import PdfReader, PdfWriter
 from services.db_client import DbClientError
+from services.job_engine import error_record, now_iso
 from tests.gate import Gate
 
 NODE = {
@@ -471,11 +472,19 @@ class TestRun:
 
 class TestStatusAndPrune:
     def test_status_carries_merged_items_beside_the_runners(self, db):
-        merged.engine.live["C||T||merged"] = {"kind": "merged"}
-        merged.engine.errors["C||T||merged"] = {"code": "x"}
+        live = {
+            "course": "C",
+            "lecture": "T",
+            "kind": "merged",
+            "step": "merge_pdf",
+            "started_at": now_iso(),
+        }
+        error = error_record("merge_pdf", "x")
+        merged.engine.live["C||T||merged"] = live
+        merged.engine.errors["C||T||merged"] = error
         status = pipeline_status.get_status()
-        assert {"kind": "merged"} in status["in_flight"]
-        assert status["errors"]["C||T||merged"] == {"code": "x"}
+        assert live in status["in_flight"]
+        assert status["errors"]["C||T||merged"] == error
 
     def test_prune_drops_the_errors_of_a_course_gone_from_the_tree(self, db):
         merged.engine.errors["C||T||merged"] = {"code": "x"}

@@ -37,13 +37,14 @@ export default [
     ],
   },
 
-  // Node packages (downloader server + auto-downloader) and the Sentry relay Worker, all ESM.
+  // Node packages (downloader server + auto-downloader), the Sentry relay Worker and the repo scripts, all ESM.
   {
     files: [
       'downloader/server/**/*.js',
       'downloader/auto/**/*.js',
       'lib/**/*.js',
       'sentry-relay/**/*.{js,mjs}',
+      'scripts/**/*.mjs',
       'eslint.config.js',
     ],
     languageOptions: {

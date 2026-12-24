@@ -14,6 +14,31 @@ import runtime
 import sentry_policy
 import sentry_sdk
 import settings
+from database_replies import (
+    AudioPath,
+    CourseFiles,
+    CourseHeadings,
+    CourseSummaries,
+    CreatedName,
+    EditableText,
+    Failure,
+    FigureList,
+    FilePath,
+    FileText,
+    FoundMerge,
+    Health,
+    ImportedMaterial,
+    LiveCourseStructure,
+    MaterialList,
+    MergeList,
+    MovedToSource,
+    OverviewMetaMap,
+    SkippedRefs,
+    StoredAssignmentFile,
+    StoredCourse,
+    StoredSettings,
+    answers,
+)
 from events.sse import broadcast_notify, close_all, subscribe
 from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -115,7 +140,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(lifespan=lifespan, responses={"default": {"model": Failure}})
 
 # Added first so CORS ends up outside it, and a 401 still carries the CORS headers the browser needs.
 runtime.install_secret_check(app)
@@ -129,7 +154,7 @@ app.add_middleware(
 )
 
 
-@app.get("/health")
+@app.get("/health", responses=answers(Health))
 def health():
     """Liveness only — what the launcher waits on before opening the window. Reports nothing
     else on purpose: DATA_ROOT and the key-set flags stay on routes that can be refused."""
@@ -172,14 +197,14 @@ def data_root_not_configured(_request: Request, exc: DataRootNotConfigured):
     return _error(str(exc), 409, exc.code, exc.params)
 
 
-@app.get("/tree")
+@app.get("/tree", responses=answers(list[StoredCourse]))
 def get_tree():
     """Return the full course tree."""
 
     return tree.read_tree()
 
 
-@app.post("/courses")
+@app.post("/courses", responses=answers(CreatedName))
 async def post_course(request: Request):
     """Create a new course directory, optionally with a source_url, answering the sanitized folder name actually created."""
 
@@ -194,7 +219,7 @@ async def post_course(request: Request):
         return _failure(e, 400, "create_dir_failed", {"path": name})
 
 
-@app.patch("/courses/{course}")
+@app.patch("/courses/{course}", responses=answers(CreatedName))
 async def patch_course(course: str, request: Request):
     """Rename a course directory, answering the sanitized folder name actually created."""
 
@@ -245,7 +270,7 @@ async def patch_course_lectures_only(course: str, request: Request):
         return _failure(e, 400, "file_write_failed", {"file": LECTURES_ONLY_MARKER})
 
 
-@app.post("/courses/{course}/skipped")
+@app.post("/courses/{course}/skipped", responses=answers(SkippedRefs))
 async def post_course_skipped(course: str, request: Request):
     """Add and/or remove discovery refs in the course's skip set (body: {add?, remove?}); answers the resulting {refs}."""
 
@@ -260,7 +285,7 @@ async def post_course_skipped(course: str, request: Request):
         return _failure(e, 400, "file_write_failed", {"file": SKIPPED_MARKER})
 
 
-@app.post("/courses/{course}/lectures")
+@app.post("/courses/{course}/lectures", responses=answers(CreatedName))
 async def post_lecture(course: str, request: Request, kind: str = Query("lecture")):
     """Create a lecture or recitation, answering the sanitized folder name actually created."""
 
@@ -275,7 +300,7 @@ async def post_lecture(course: str, request: Request, kind: str = Query("lecture
         return _failure(e, 400, "create_dir_failed", {"path": name})
 
 
-@app.patch("/courses/{course}/lectures/{lecture}")
+@app.patch("/courses/{course}/lectures/{lecture}", responses=answers(CreatedName))
 async def patch_lecture(
     course: str, lecture: str, request: Request, kind: str = Query("lecture")
 ):
@@ -561,7 +586,7 @@ def check_audio_placeable(
         return _failure(e, 400, "file_write_failed", {"file": "source_audio"})
 
 
-@app.get("/courses/{course}/lectures/{lecture}/video/path")
+@app.get("/courses/{course}/lectures/{lecture}/video/path", responses=answers(FilePath))
 def get_video_path(course: str, lecture: str, kind: str = Query("lecture")):
     """Return video.mp4's absolute path so the backend's ffmpeg reads it in place instead of copying it through HTTP; video only."""
 
@@ -574,7 +599,9 @@ def get_video_path(course: str, lecture: str, kind: str = Query("lecture")):
     return {"path": str(p.resolve())}
 
 
-@app.get("/courses/{course}/lectures/{lecture}/audio/path")
+@app.get(
+    "/courses/{course}/lectures/{lecture}/audio/path", responses=answers(AudioPath)
+)
 def get_audio_path(course: str, lecture: str, kind: str = Query("lecture")):
     """Return the original audio's absolute path and ext so the backend's ffmpeg reads it in place; the sibling of GET …/video/path."""
 
@@ -638,7 +665,10 @@ async def import_audio(
     return await _import_source(course, lecture, request, kind, True)
 
 
-@app.post("/courses/{course}/lectures/{lecture}/materials/{name}/source")
+@app.post(
+    "/courses/{course}/lectures/{lecture}/materials/{name}/source",
+    responses=answers(MovedToSource),
+)
 async def material_to_source(
     course: str,
     lecture: str,
@@ -659,7 +689,9 @@ async def material_to_source(
         return _failure(e, 400, "file_write_failed", {"file": name})
 
 
-@app.get("/courses/{course}/lectures/{lecture}/materials")
+@app.get(
+    "/courses/{course}/lectures/{lecture}/materials", responses=answers(MaterialList)
+)
 def get_materials(course: str, lecture: str, kind: str = Query("lecture")):
     """List a lecture's materials, index-ordered; [] for an empty or missing lecture, as the tree degrades."""
 
@@ -671,7 +703,9 @@ def get_materials(course: str, lecture: str, kind: str = Query("lecture")):
         return _failure(e, 400, "file_read_failed")
 
 
-@app.post("/courses/{course}/lectures/{lecture}/materials")
+@app.post(
+    "/courses/{course}/lectures/{lecture}/materials", responses=answers(CreatedName)
+)
 async def post_material(
     course: str,
     lecture: str,
@@ -693,7 +727,10 @@ async def post_material(
         return _failure(e, 400, "file_write_failed")
 
 
-@app.post("/courses/{course}/lectures/{lecture}/materials/import")
+@app.post(
+    "/courses/{course}/lectures/{lecture}/materials/import",
+    responses=answers(ImportedMaterial),
+)
 async def import_material(
     course: str, lecture: str, request: Request, kind: str = Query("lecture")
 ):
@@ -889,7 +926,7 @@ def get_figure(course: str, lecture: str, name: str, kind: str = Query("lecture"
     return FileResponse(str(p), media_type=mimetypes.guess_type(name)[0])
 
 
-@app.get("/courses/{course}/lectures/{lecture}/figures")
+@app.get("/courses/{course}/lectures/{lecture}/figures", responses=answers(FigureList))
 def list_figures(course: str, lecture: str, kind: str = Query("lecture")):
     """List the summary figure names in natural order; [] for a missing lecture or folder."""
 
@@ -910,7 +947,9 @@ def delete_figures(course: str, lecture: str, kind: str = Query("lecture")):
         return _failure(e, 400, "file_delete_failed", {"file": "figures"})
 
 
-@app.get("/courses/{course}/lectures/{lecture}/summary")
+@app.get(
+    "/courses/{course}/lectures/{lecture}/summary", responses=answers(EditableText)
+)
 def get_summary(course: str, lecture: str, kind: str = Query("lecture")):
     """Return summary.md content plus a flag for whether an unedited original is preserved."""
 
@@ -967,7 +1006,10 @@ def get_file(course: str, lecture: str, name: str, kind: str = Query("lecture"))
     return FileResponse(str(p), media_type=media_type)
 
 
-@app.get("/courses/{course}/lectures/{lecture}/files/{name}/path")
+@app.get(
+    "/courses/{course}/lectures/{lecture}/files/{name}/path",
+    responses=answers(FilePath),
+)
 def get_file_path(course: str, lecture: str, name: str, kind: str = Query("lecture")):
     """Return a lecture file's absolute on-disk path, so the launcher can open it in the user's own app."""
 
@@ -980,7 +1022,10 @@ def get_file_path(course: str, lecture: str, name: str, kind: str = Query("lectu
     return {"path": str(p)}
 
 
-@app.post("/courses/{course}/assignments/{name}/files")
+@app.post(
+    "/courses/{course}/assignments/{name}/files",
+    responses=answers(StoredAssignmentFile),
+)
 async def post_assignment_file(
     course: str,
     name: str,
@@ -1002,7 +1047,7 @@ async def post_assignment_file(
         return _failure(e, 400, "file_write_failed", {"file": filename})
 
 
-@app.patch("/courses/{course}/assignments/{name}")
+@app.patch("/courses/{course}/assignments/{name}", responses=answers(CreatedName))
 async def patch_assignment(course: str, name: str, request: Request):
     """Rename an assignment folder, answering the sanitized folder name actually used."""
 
@@ -1041,7 +1086,10 @@ async def delete_assignment_done(course: str, name: str):
         return _failure(e, 400, "file_delete_failed", {"file": DONE_MARKER})
 
 
-@app.get("/courses/{course}/assignments/{name}/files/{file}/path")
+@app.get(
+    "/courses/{course}/assignments/{name}/files/{file}/path",
+    responses=answers(FilePath),
+)
 def get_assignment_file_path(course: str, name: str, file: str):
     """Return an assignment file's absolute on-disk path, for the launcher's open, open-with and reveal."""
 
@@ -1081,7 +1129,10 @@ async def patch_assignment_file(course: str, name: str, file: str, request: Requ
         return _failure(e, 400, "file_write_failed", {"file": file})
 
 
-@app.get("/courses/{course}/assignments/{name}/files/{file}/text")
+@app.get(
+    "/courses/{course}/assignments/{name}/files/{file}/text",
+    responses=answers(FileText),
+)
 def get_assignment_file_text(course: str, name: str, file: str):
     """Return an assignment file's Markdown transcription as {content}; 404 file_not_found while absent."""
 
@@ -1118,7 +1169,9 @@ async def put_assignment_lectures(course: str, name: str, request: Request):
         return _failure(e, 400, "file_write_failed", {"file": ".assignment_meta.json"})
 
 
-@app.get("/courses/{course}/assignments/{name}/docs/{doc}")
+@app.get(
+    "/courses/{course}/assignments/{name}/docs/{doc}", responses=answers(EditableText)
+)
 def get_assignment_doc(course: str, name: str, doc: str):
     """Return a generated doc's content plus whether an unedited original is preserved."""
 
@@ -1159,7 +1212,10 @@ async def delete_assignment_doc(course: str, name: str, doc: str):
         return _failure(e, 500, "summary_io_failed")
 
 
-@app.get("/courses/{course}/assignments/{name}/generated/{file}/path")
+@app.get(
+    "/courses/{course}/assignments/{name}/generated/{file}/path",
+    responses=answers(FilePath),
+)
 def get_assignment_generated_path(course: str, name: str, file: str):
     """Return a generated file's absolute on-disk path, for the launcher's open, open-with and reveal."""
 
@@ -1210,7 +1266,7 @@ async def delete_assignment_generated(course: str, name: str, file: str):
         return _failure(e, 400, "file_delete_failed", {"file": file})
 
 
-@app.get("/courses/{course}/summaries")
+@app.get("/courses/{course}/summaries", responses=answers(CourseSummaries))
 def get_course_summaries(course: str):
     """Return every non-empty summary.md in a course so the client can full-text search the whole corpus."""
 
@@ -1236,7 +1292,7 @@ async def put_overview_file(course: str, name: str, request: Request):
         return _failure(e, 400, "file_write_failed", {"file": name})
 
 
-@app.get("/courses/{course}/overview/files")
+@app.get("/courses/{course}/overview/files", responses=answers(CourseFiles))
 def list_overview_files(course: str):
     """List {name, size, mtime} entries in a course's overview dir (empty list if absent)."""
 
@@ -1246,7 +1302,7 @@ def list_overview_files(course: str):
         return _failure(e, 400, "overview_read_failed")
 
 
-@app.get("/courses/{course}/overview/meta")
+@app.get("/courses/{course}/overview/meta", responses=answers(OverviewMetaMap))
 def get_overview_meta(course: str):
     """Return the per-extractor course overview meta map."""
 
@@ -1284,7 +1340,7 @@ def get_overview_file(course: str, name: str):
     return FileResponse(str(p), media_type=media_type)
 
 
-@app.get("/courses/{course}/overview/files/{name}/path")
+@app.get("/courses/{course}/overview/files/{name}/path", responses=answers(FilePath))
 def get_overview_file_path(course: str, name: str):
     """Return an overview file's absolute on-disk path, so the launcher can open it in the user's own app."""
 
@@ -1297,7 +1353,7 @@ def get_overview_file_path(course: str, name: str):
     return {"path": str(p)}
 
 
-@app.get("/courses/{course}/headings")
+@app.get("/courses/{course}/headings", responses=answers(CourseHeadings))
 def get_course_headings(course: str):
     """Return each lecture's and recitation's first summary heading, keyed `<kind>:<name>`; read-only."""
 
@@ -1307,7 +1363,7 @@ def get_course_headings(course: str):
         return _failure(e, 400, "file_read_failed")
 
 
-@app.get("/courses/{course}/merged")
+@app.get("/courses/{course}/merged", responses=answers(MergeList))
 def list_merged(course: str):
     """List a course's merged PDFs newest first, each with per-part exists/current_pdf_mtime and a stale flag."""
 
@@ -1338,7 +1394,7 @@ async def patch_merged_meta(course: str, request: Request):
         return _failure(e, 400, "file_write_failed", {"file": overview.OVERVIEW_META})
 
 
-@app.get("/courses/{course}/merged/{title}")
+@app.get("/courses/{course}/merged/{title}", responses=answers(FoundMerge))
 def get_merged(course: str, title: str):
     """Resolve a title to its sanitized name and enriched entry (entry is null with no meta or no pdf)."""
 
@@ -1392,7 +1448,7 @@ def get_merged_pdf(course: str, title: str):
     return _merged_get(course, title, "pdf", "application/pdf")
 
 
-@app.get("/courses/{course}/merged/{title}/pdf/path")
+@app.get("/courses/{course}/merged/{title}/pdf/path", responses=answers(FilePath))
 def get_merged_pdf_path(course: str, title: str):
     """Return a merged PDF's absolute on-disk path, so the launcher can open it in the user's own app."""
 
@@ -1443,7 +1499,9 @@ def get_merged_summary_pdf(course: str, title: str):
     return _merged_get(course, title, "summary_pdf", "application/pdf")
 
 
-@app.get("/courses/{course}/merged/{title}/summary/pdf/path")
+@app.get(
+    "/courses/{course}/merged/{title}/summary/pdf/path", responses=answers(FilePath)
+)
 def get_merged_summary_pdf_path(course: str, title: str):
     """Return the summary PDF's absolute on-disk path, so the launcher can open it in the user's own app."""
 
@@ -1464,7 +1522,7 @@ def get_merged_summary_warning(course: str, title: str):
     return _merged_get(course, title, "summary_warning", "text/plain; charset=utf-8")
 
 
-@app.get("/settings")
+@app.get("/settings", responses=answers(StoredSettings))
 def get_settings():
     """Return the browser-dev settings store; the two API keys report set/unset, never a value."""
 
@@ -1474,7 +1532,7 @@ def get_settings():
         return _failure(e, 500, "settings_store_io_failed")
 
 
-@app.put("/settings")
+@app.put("/settings", responses=answers(StoredSettings))
 async def put_settings(request: Request):
     """Merge a partial settings object into the repo-root .env and return the stored view."""
 
@@ -1485,14 +1543,14 @@ async def put_settings(request: Request):
         return _failure(e, 400, "settings_store_io_failed")
 
 
-@app.get("/course_structure")
+@app.get("/course_structure", responses=answers(LiveCourseStructure))
 def get_course_structure():
     """Return the live course-structure mode — what POST /config last set, unlike /settings' .env view."""
 
     return {"course_structure": tree.course_structure()}
 
 
-@app.post("/settings/data-root/probe")
+@app.post("/settings/data-root/probe", responses=answers(FilePath))
 async def probe_data_root(request: Request):
     """Judge a candidate {data_root} for the first-run wall without creating or writing anything."""
 

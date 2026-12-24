@@ -43,17 +43,28 @@ def test_checks_a_frontend_change_then_skips_the_same_inputs(repo, typecheck):
     assert code == 2 and "stub-tsc-output" in out
 
 
+@pytest.mark.parametrize("shared", ["types.ts", "generated/backend.ts"])
 def test_checks_mobile_and_reruns_it_when_the_shared_frontend_types_change(
-    repo, typecheck
+    repo, typecheck, shared
 ):
     (repo / "mobile" / "node_modules").mkdir(parents=True)
     (repo / "mobile" / "a.ts").write_text("export const a = 1\n")
     assert typecheck() == (0, "typecheck ✓")
     assert typecheck() == (0, "typecheck ✓ (unchanged)")
-    # mobile/ imports frontend/src/types.ts type-only, so a change there reaches its tsc.
-    (repo / "frontend" / "src").mkdir(parents=True)
+    # mobile/ imports types.ts type-only and it re-exports generated/, so a change to either reaches its tsc.
+    (repo / "frontend" / "src" / "generated").mkdir(parents=True)
     (repo / "frontend" / "node_modules").mkdir()
-    (repo / "frontend" / "src" / "types.ts").write_text("export type T = 1\n")
+    (repo / "frontend" / "src" / shared).write_text("export type T = 1\n")
+    code, out = typecheck(npx_exit=1)
+    assert code == 2 and "[frontend]" in out and "[mobile]" in out
+
+
+@pytest.mark.parametrize("shared", ["types.ts", "generated/backend.ts"])
+def test_a_shared_type_change_alone_checks_both_packages(repo, typecheck, shared):
+    (repo / "mobile" / "node_modules").mkdir(parents=True)
+    (repo / "frontend" / "node_modules").mkdir(parents=True)
+    (repo / "frontend" / "src" / "generated").mkdir(parents=True)
+    (repo / "frontend" / "src" / shared).write_text("export type T = 1\n")
     code, out = typecheck(npx_exit=1)
     assert code == 2 and "[frontend]" in out and "[mobile]" in out
 
