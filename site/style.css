@@ -3,7 +3,6 @@
   color-scheme: light;
   --bg: #fbfbfd;
   --surface: #fff;
-  --sunken: #f7f8ff;
   --text: #17171f;
   --text-2: #55596b;
   --text-3: #6f7385;
@@ -432,6 +431,8 @@ h1 {
   overflow-y: auto;
   scrollbar-width: none;
   padding: 26px 14px 24px;
+  /* Keeps a focused control from landing under the bottom bar. */
+  scroll-padding-bottom: 64px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -489,24 +490,6 @@ h1 {
 }
 .a-top.wait {
   background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-.a-tabs {
-  display: flex;
-  gap: 6px;
-  padding: 4px;
-  border-radius: 9px;
-  background: var(--sunken);
-}
-.a-tabs button {
-  flex: 1;
-  min-height: 38px;
-  border-radius: 9px;
-  font-weight: 600;
-  color: var(--text-2);
-}
-.a-tabs [aria-pressed='true'] {
-  background: #fff;
   color: var(--accent-ink);
 }
 .a-btn {
@@ -647,6 +630,52 @@ h1 {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+/* Stuck to the screen's end; the negative margins take it over the screen's own padding. */
+.a-bar {
+  position: sticky;
+  bottom: -24px;
+  z-index: 1;
+  display: flex;
+  margin: auto -14px -24px;
+  padding-bottom: 6px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.a-bar button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 49px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.a-bar span {
+  display: flex;
+  padding: 2px 14px;
+  border-radius: 99px;
+}
+.a-bar svg {
+  width: 21px;
+  height: 21px;
+}
+.a-bar [aria-current] {
+  color: var(--accent);
+}
+.a-bar [aria-current] span {
+  background: var(--accent-soft);
+}
+.a-bar :focus-visible {
+  outline: 0;
+}
+/* On the pill, as a ring round the whole tab is cut by the phone's corner. */
+.a-bar :focus-visible span {
+  outline: 3px solid var(--accent);
+  outline-offset: -1px;
 }
 
 .sheet {

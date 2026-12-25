@@ -33,6 +33,7 @@
   // The phone app's screens in its own words (mobile/src): two tabs, and a lecture opens its summary.
   const T = {
     he: {
+      main: 'ראשי',
       online: 'המחשב מחובר',
       unpair: 'ביטול גישה',
       status: 'מצב',
@@ -48,6 +49,7 @@
       open: 'פתיחה',
     },
     en: {
+      main: 'Main',
       online: 'Computer online',
       unpair: 'Unpair',
       status: 'Status',
@@ -63,6 +65,14 @@
       open: 'Open',
     },
   };
+  // The bottom bar's tabs with the app's icons (mobile/src/screens/icons.tsx).
+  const TABS = [
+    ['status', 'M3 12h4l3-8 4 16 3-8h4'],
+    [
+      'lectures',
+      'M12 6C10 4.5 7 4 4 4.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14',
+    ],
+  ];
   const UP =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>';
   const OUT =
@@ -86,10 +96,10 @@
     const top = `<div class="a-title"><img src="img/icon.svg" alt="">FastStudy</div><div class="a-top"><span>${t.online}</span><em>${t.unpair}</em></div>`;
     if (view === 'read')
       return `${top}<div class="a-back"><button type="button" class="a-btn" data-go="lectures">${t.back}</button><div><b class="a-h">${open === 'graphs' ? GRAPHS : SORT}</b><p class="a-hint">${open === 'graphs' ? DS : ALG}</p></div></div><div class="a-btn main">${SPARKLE}${t.study}</div><div class="a-tiles"><div class="a-btn">${COPY}${t.copy}</div><div class="a-btn">${SHARE}${t.share}</div><div class="a-btn">${OUT}${t.open}</div><div class="a-btn">${DRIVE}Drive</div></div>${$(open).innerHTML}`;
-    const tabs = `<div class="a-tabs"><button type="button" data-go="status" aria-pressed="${view === 'status'}">${t.status}</button><button type="button" data-go="lectures" aria-pressed="${view === 'lectures'}">${t.lectures}</button></div>`;
+    const bar = `<nav class="a-bar" aria-label="${t.main}">${TABS.map(([id, path]) => `<button type="button" data-go="${id}"${id === view ? ' aria-current="page"' : ''}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></span>${t[id]}</button>`).join('')}</nav>`;
     if (view === 'status')
-      return `${top}${tabs}<div class="a-btn">${UP}${t.send}</div><span class="a-hint">${t.of}</span><div class="a-track"><i style="width:50%"></i></div><div class="a-job"><small>${ALG}</small><b>${NOW}</b><div><span class="a-chip">${t.script}</span><span>1:36</span></div></div>`;
-    return `${top}${tabs}<div class="a-course"><div class="a-name">${DS}</div><button type="button" data-go="read" data-open="graphs"><span>${GRAPHS}</span>${OUT}</button></div><div class="a-course"><div class="a-name">${ALG}</div><p><span>${NOW}</span><small>${t.none}</small></p><button type="button" data-go="read" data-open="sorting"><span>${SORT}</span>${OUT}</button></div>`;
+      return `${top}<div class="a-btn">${UP}${t.send}</div><span class="a-hint">${t.of}</span><div class="a-track"><i style="width:50%"></i></div><div class="a-job"><small>${ALG}</small><b>${NOW}</b><div><span class="a-chip">${t.script}</span><span>1:36</span></div></div>${bar}`;
+    return `${top}<div class="a-course"><div class="a-name">${DS}</div><button type="button" data-go="read" data-open="graphs"><span>${GRAPHS}</span>${OUT}</button></div><div class="a-course"><div class="a-name">${ALG}</div><p><span>${NOW}</span><small>${t.none}</small></p><button type="button" data-go="read" data-open="sorting"><span>${SORT}</span>${OUT}</button></div>${bar}`;
   }
   const app = $('app');
   const still = document.querySelector('[data-static]');
@@ -107,7 +117,9 @@
     view = b.dataset.go;
     open = b.dataset.open || open;
     render();
-    app.focus({ preventScroll: true });
+    // A tab keeps the focus; a screen opened from the content takes it.
+    const tab = b.closest('nav') && app.querySelector('nav [aria-current]');
+    (tab || app).focus({ preventScroll: true });
   });
 
   // Nothing of the video loads before the click; the still returns when it ends.

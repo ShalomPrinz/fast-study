@@ -33,8 +33,8 @@ Hero, the demo video (`#demo`), three steps (`#how`), the phone app (`#phone`), 
 Study with AI (`#features`), privacy (error reports included), install (`#install`: the SmartScreen steps, the macOS Gatekeeper
 steps in `#install-mac`, and what to have ready) and a short FAQ in everyday words (`#faq`). The footer links `code-signing.html`, which carries the
 policy title and the roles SignPath's conditions require. Its role names (Committers and reviewers, Approvers) and the term "Code signing policy" — shown
-in English in the Hebrew view too — follow [SignPath's conditions](https://signpath.org/terms.html) verbatim. Every claim is the app's current behaviour, checked
-against the owning service's docs. `index.html`'s privacy section is the short version and links the
+in English in the Hebrew view too — follow [SignPath's conditions](https://signpath.org/terms.html) verbatim. The site is generally updated ahead of the release
+that ships a change, not after it. Every claim is still checked against the owning service's docs or the change being shipped. `index.html`'s privacy section is the short version and links the
 full policy, whose text mirrors the app's in-app policy plus one website-only GoatCounter line; its one contact channel is the repo's GitHub issues.
 
 ## The download links are frozen
@@ -87,8 +87,8 @@ whole elements so no text or card is sliced. The boxes are fixed, so after a rec
 in the app, look at every crop and move its box.
 
 The phone demo (`#app`, and the still phone in the hero) is no screenshot: `main.js` draws the companion app's Status,
-Lectures and summary screens with its own words (`mobile/src/locales/`) and styles (`mobile/src/screens/screens.css`),
-over text from the showcase dataset. A change to those screens is followed here by hand.
+Lectures and summary screens and the bottom bar under the first two, with the app's words (`mobile/src/locales/`), icons
+(`mobile/src/screens/icons.tsx`) and styles (`mobile/src/screens/screens.css`), over text from the showcase dataset. A change to those screens is followed here by hand.
 
 `pages.yml`'s `capture` job runs this before every deploy: when the latest release's tag differs from
 `img/captured-version` (no marker counts as different; no release skips), it sets up the harness
