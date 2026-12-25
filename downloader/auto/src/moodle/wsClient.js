@@ -550,12 +550,15 @@ async function pluginfileFault(res, url) {
     return new WsBlockedError(`pluginfile: HTTP ${res.status}, ${type}`, ROUTED);
   if (!type.includes('application/json')) return null;
   const body = await res.json().catch(() => null);
-  if (body?.errorcode)
-    return wsFault(body, res, 'pluginfile', [new URL(url).searchParams.get('token')]);
+  const clean = new URL(url);
+  const token = clean.searchParams.get('token');
+  if (body?.errorcode) return wsFault(body, res, 'pluginfile', [token]);
+  // Without the token: the message and params reach the page, the log and Sentry.
+  clean.searchParams.delete('token');
   return new CodedError(
     'moodle_file_unreadable',
-    { url },
-    `pluginfile served JSON, not a file: ${url}`,
+    { url: clean.href },
+    `pluginfile served JSON, not a file: ${clean.href}`,
   );
 }
 

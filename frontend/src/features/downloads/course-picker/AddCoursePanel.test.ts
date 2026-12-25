@@ -91,6 +91,25 @@ describe('AddCoursePanel', () => {
     expect(checkCourseUrl).toHaveBeenCalledTimes(1)
   })
 
+  it('hands back the name the course was created under, not the typed one', async () => {
+    checkCourseUrl.mockResolvedValue(undefined)
+    createCourse.mockResolvedValue('Algebra 1')
+    fetchEnrolledCourses.mockResolvedValue({ available: false })
+    const onDone = vi.fn()
+    const view = mount(onDone)
+    const paste = await waitFor(() => {
+      const el = view.container.querySelector('.course-url-paste-input')
+      if (!el) throw new Error('no paste input')
+      return el
+    })
+    await act(async () => fireEvent.change(paste, { target: { value: PASTED } }))
+    await act(async () => fireEvent.keyDown(paste, { key: 'Enter' }))
+    const name = view.container.querySelector('.source-add-name') as HTMLInputElement
+    fireEvent.change(name, { target: { value: 'Algebra: 1' } })
+    await act(async () => fireEvent.keyDown(name, { key: 'Enter' }))
+    expect(onDone).toHaveBeenCalledWith('Algebra 1')
+  })
+
   it('saves a refused paste anyway and creates unchecked', async () => {
     checkCourseUrl.mockRejectedValue(new Error('refused'))
     createCourse.mockResolvedValue('Algebra')

@@ -23,8 +23,12 @@
     <link rel="stylesheet" href="style.css" />
     <noscript
       ><style>
-        .handset {
+        .handset,
+        .pick {
           display: none;
+        }
+        html:not([data-guide='mac']) .os-mac {
+          display: block;
         }
       </style></noscript
     >
@@ -198,7 +202,7 @@
                 </p>
               </div>
               <div class="shot">
-                <div class="crop" style="--x: 62; --y: 184; --w: 920; --h: 522">
+                <div class="crop" style="--x: 92; --y: 249; --w: 880; --h: 499">
                   <img
                     src="img/journey-download.jpg"
                     width="1280"

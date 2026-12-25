@@ -394,6 +394,8 @@ def set_lectures(course: str, name: str, lectures) -> None:
 def follow_lecture_rename(course: str, old: str, new: str, kind: str) -> None:
     """Point every assignment's course-material selection at a renamed lecture; best-effort, since the rename already happened."""
 
+    if old == new:  # the new name sanitized back to the current one
+        return
     root = course_dir(course) / ASSIGNMENTS_DIR
     before, after = {"name": old, "kind": kind}, {"name": new, "kind": kind}
     try:

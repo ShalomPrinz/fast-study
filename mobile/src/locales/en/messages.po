@@ -259,16 +259,18 @@ msgstr "No courses on the computer yet"
 msgid "No lectures in progress"
 msgstr "No lectures in progress"
 
-#: src/screens/CourseList.tsx:97
+#: src/screens/CourseList.tsx:104
 msgid "No lectures yet"
 msgstr "No lectures yet"
 
 #: src/screens/CourseList.tsx:47
+#: src/screens/CourseList.tsx:53
 #: src/screens/SummaryScreen.tsx:197
 msgid "No PDF yet"
 msgstr "No PDF yet"
 
 #: src/screens/CourseList.tsx:47
+#: src/screens/CourseList.tsx:53
 msgid "No summary yet"
 msgstr "No summary yet"
 
@@ -301,7 +303,7 @@ msgstr "Open app settings"
 msgid "Open FastStudy on your computer"
 msgstr "Open FastStudy on your computer"
 
-#: src/screens/CourseList.tsx:55
+#: src/screens/CourseList.tsx:61
 #: src/screens/SummaryScreen.tsx:171
 msgid "Open in another app"
 msgstr "Open in another app"
@@ -342,6 +344,7 @@ msgstr "Pick your AI app from the list. The summary arrives as an attached file;
 msgid "Preparing audio"
 msgstr "Preparing audio"
 
+#: src/screens/CourseList.tsx:63
 #: src/screens/StudyScreen.tsx:23
 #: src/screens/SummaryScreen.tsx:39
 msgid "Preparing the summary…"
@@ -360,7 +363,7 @@ msgctxt "directory name"
 msgid "Recitation"
 msgstr "Recitation"
 
-#: src/screens/CourseList.tsx:104
+#: src/screens/CourseList.tsx:111
 msgid "Recitations"
 msgstr "Recitations"
 

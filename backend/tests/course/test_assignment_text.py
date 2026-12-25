@@ -108,6 +108,49 @@ class TestReplacedMidRun:
         assert at.engine.errors == {}
 
 
+class TestRereadFails:
+    def _reread(self, code):
+        at.db_client.get_assignment_file_bytes.side_effect = [
+            b"data",
+            DbClientError("x", code),
+        ]
+
+    def test_the_text_is_still_stored(self, env):
+        puts, _ = env
+        self._reread("storage_error")
+        _go()
+        assert puts == [("C", "A1", "hw.pdf", "# Q1")]
+        assert at.engine.errors == {}
+
+    def test_the_runs_own_failure_is_recorded_and_retried(self, env):
+        _, gem = env
+        gem.side_effect = OVERLOADED
+        self._reread("storage_error")
+        key = at.skey("C", "A1", "hw.pdf")
+
+        async def run():
+            at.try_start("C", "A1", "hw.pdf")
+            await asyncio.gather(*at.engine.tasks)
+            assert at.engine.errors[key]["code"] == "gemini_overloaded"
+            assert key in at.engine.retries
+            at.engine.cancel_all_retries()
+
+        with (
+            patch.object(settings, "auto_retry", return_value=True),
+            patch.object(settings, "auto_retry_count", return_value=3),
+            patch.object(settings, "auto_retry_minutes", return_value=1),
+        ):
+            asyncio.run(run())
+
+    def test_a_gone_file_ends_quietly(self, env):
+        puts, gem = env
+        gem.side_effect = OVERLOADED
+        self._reread("file_not_found")
+        _go()
+        assert puts == []
+        assert at.engine.errors == {} and at.engine.retries == {}
+
+
 class TestConvert:
     def _file(self, name, data, env):
         at.db_client.get_assignment.side_effect = lambda c, a: _entry(

@@ -10,9 +10,11 @@ import type { ReactNode } from 'react'
 import type { Course, DownloadOperation, Kind } from '@/types'
 import type { DownloadJob, FolderJob, JobSource, JobsSnapshot } from '@/services/downloadServer'
 import { fetchJobs, subscribeJobs } from '@/services/downloadServer'
+import type { Media, ResolvedMedia } from '@/services/autoDownloader'
 import type { ServiceFailure } from '@/shared/i18n/serviceErrors'
 import { sequencedRefresh } from '@/shared/utils/sequencedRefresh'
 import { splitNames } from '@/shared/utils/splitNames'
+import { sameName } from '@/shared/utils/courseTree'
 import { isJobListed } from '@/shared/utils/jobTarget'
 import { useCourseTreeContext } from './CourseTreeContext'
 
@@ -319,7 +321,7 @@ export function mergeExtensionJobs(
 
 // `first` is a load's first snapshot: its `done` jobs finished before this page could show them.
 export function publish(snapshot: DownloadJob[], folders: readonly FolderJob[], first = false) {
-  for (const [key, phase] of startingRows) if (phase === 'posted') startingRows.delete(key)
+  for (const [key, row] of startingRows) if (row.posted) startingRows.delete(key)
   jobsByRef = groupJobsByRef(snapshot)
   activeCourses = coursesWithActiveJobs(snapshot)
   anyLive = anyJobLive(snapshot, folders)
@@ -345,23 +347,75 @@ export function getJobsByRef(): JobsByRef {
   return jobsByRef
 }
 
-// Rows whose `/download-item` POST is unanswered ('posting') or answered with jobs the store has not
-// yet reflected ('posted'): the server holds the job back until auto resolves the item.
-const startingRows = new Map<string, 'posting' | 'posted'>()
+// What a started download will write: the lecture name and kind it was sent with, and the row's best-known media.
+export interface StartingTarget {
+  name: string
+  kind: Kind
+  media: Media | ResolvedMedia | 'unsupported'
+}
+
+// Rows whose `/download-item` POST is unanswered, or (`posted`) answered with jobs the store has not
+// yet reflected: the server holds the job back until auto resolves the item.
+const startingRows = new Map<
+  string,
+  StartingTarget & { course: string; ref: string; posted: boolean }
+>()
 
 // Marks the row as starting; the returned settle clears it at once, or keeps it until the next `publish`
 // when a returned job id is not yet in the store (a snapshot already carrying them proves the row reflected).
-export function markRowStarting(course: string, ref: string): (jobIds?: readonly string[]) => void {
+export function markRowStarting(
+  course: string,
+  ref: string,
+  target: StartingTarget,
+): (jobIds?: readonly string[]) => void {
   const key = rowKey(course, ref)
-  startingRows.set(key, 'posting')
+  const row = { ...target, course, ref, posted: false }
+  startingRows.set(key, row)
   return (jobIds = []) => {
-    if (jobIds.some((id) => !jobsById.has(id))) startingRows.set(key, 'posted')
-    else startingRows.delete(key)
+    if (jobIds.some((id) => !jobsById.has(id))) row.posted = true
+    // A later clip retry of the same row may own the mark by now.
+    else if (startingRows.get(key) === row) startingRows.delete(key)
   }
 }
 
 export function isRowStarting(course: string, ref: string): boolean {
   return startingRows.has(rowKey(course, ref))
+}
+
+// Whether another row's video or audio download (queued, running or just starting) writes into `name`,
+// or with `splits` into its zoom parts. Jobs no row owns (manual form, extension) count too.
+export function otherDownloadInto(
+  course: string,
+  kind: Kind,
+  name: string,
+  ownRef: string,
+  splits: boolean,
+): boolean {
+  const names = [name, ...(splits ? splitNames(name) : [])]
+  const hits = (other: string) => names.some((n) => sameName(n, other))
+  const running = appJobs.some(
+    (j) =>
+      !isTerminal(j) &&
+      j.course === course &&
+      j.kind === kind &&
+      j.ref !== ownRef &&
+      j.media !== 'assignment' &&
+      j.operation !== 'download:material' &&
+      hits(j.lecture),
+  )
+  // A starting row has no job naming its parts yet, so any of them may be its target.
+  return (
+    running ||
+    [...startingRows.values()].some(
+      (r) =>
+        r.course === course &&
+        r.kind === kind &&
+        r.ref !== ownRef &&
+        r.media !== 'assignment' &&
+        r.media !== 'material' &&
+        (r.media === 'audio' ? [r.name] : [r.name, ...splitNames(r.name)]).some(hits),
+    )
+  )
 }
 
 // One row's jobs, by course and `ref`. A row with none reads the shared `EMPTY_JOBS` and never re-renders on a

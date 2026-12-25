@@ -85,7 +85,11 @@ export function useRecordingDownload({
       return
     }
     // Until the POST settles the row has no job yet, which a section's "Download all" must still see.
-    const settle = markRowStarting(args.course, args.ref)
+    const settle = markRowStarting(args.course, args.ref, {
+      name: args.name,
+      kind: args.kind,
+      media: item.resolvedMedia ?? item.media,
+    })
     let jobIds: readonly string[] = []
     try {
       // The row's `moodle` flag decides, as it does the row's disabled state (`rowLocked`).

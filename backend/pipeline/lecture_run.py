@@ -218,6 +218,7 @@ async def _drop_old_run(course: str, lecture: str, kind: str) -> bool:
         lecture,
         kind,
     )
+    engine.drop_retry(skey)  # armed for the old source's failure
     try:
         await asyncio.to_thread(_delete_derived, course, lecture, kind)
     except Exception as e:

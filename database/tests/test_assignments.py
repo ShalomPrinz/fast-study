@@ -627,6 +627,23 @@ def test_a_lecture_rename_carries_the_assignment_selection(client, data_root):
     assert node["files"][0]["attach"] is False
 
 
+@pytest.mark.parametrize("typed, folder", [("L1?", "L1"), ("l1", "l1")])
+def test_a_rename_to_the_same_or_recased_name_keeps_the_selection(
+    client, data_root, typed, folder
+):
+    _post(client, name="t")
+    client.post("/courses/Algo/lectures", json={"name": "L1"})
+    client.put(f"{A}/lectures", json={"lectures": [{"name": "L1", "kind": "lecture"}]})
+    client.patch(f"{A}/files/ex1.pdf", json={"attach": False})
+
+    r = client.patch("/courses/Algo/lectures/L1", json={"name": typed})
+    assert r.status_code == 200
+
+    (node,) = _node(client)["assignments"]
+    assert node["lectures"] == [{"name": folder, "kind": "lecture"}]
+    assert node["files"][0]["attach"] is False
+
+
 def test_a_rename_onto_a_leftover_selected_name_lists_it_once(client, data_root):
     _post(client, name="t")
     client.post("/courses/Algo/lectures", json={"name": "L1"})
