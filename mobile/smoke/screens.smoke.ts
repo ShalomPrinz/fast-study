@@ -126,6 +126,8 @@ describe.sequential.each([
     )
     expect(await page.eval(count('.lecture'))).toBe(12)
     expect(await page.eval(count('.lecture-row--done'))).toBe(3)
+    // The course with done marks; without a scroll the emulator pictures the courses still closed.
+    await page.eval(`(document.querySelectorAll('details.course')[1].scrollIntoView(), true)`)
     await shot('3b-lectures')
     // The first lecture is not done: a tap and another send the native transport's PUT and DELETE.
     await page.eval(click('.done-toggle'))
