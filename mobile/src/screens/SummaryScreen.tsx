@@ -1,8 +1,18 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { Connection } from '@/services/connection'
 import { copyText, sharePdf, type HandOver } from '@/services/handOver'
 import type { LibraryLecture } from '@/services/library'
+import { lectureState, prepareLecture } from '@/services/offline'
 import { openPdfElsewhere, type OpenOutcome } from '@/services/openPdf'
 import { summaryPdf } from '@/services/pdfCache'
 import { repeatChoice, savedChoice, type StudyChoice } from '@/services/studyChoice'
@@ -81,6 +91,47 @@ export default function SummaryScreen({ connection, lecture, onBack, onStudy }: 
     if (lecture.hasSummary) summaryText(connection.gateway(), lecture).catch(() => {})
   }, [connection, lecture])
 
+  // The phone's saved copy against the computer's; asked beside the load, never ahead of it.
+  const [update, setUpdate] = useState<'offered' | 'busy' | 'failed' | null>(null)
+  const online = connection.gateway() !== null
+  useEffect(() => {
+    if (!online) return
+    let live = true
+    lectureState(lecture).then(
+      (state) => {
+        if (live) setUpdate(state === 'newer' ? 'offered' : null)
+      },
+      () => {},
+    )
+    return () => {
+      live = false
+    }
+  }, [lecture, online])
+
+  const mounted = useRef(false)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
+  const bringUpToDate = async () => {
+    const gateway = connection.gateway()
+    const { pdf } = lecture
+    if (!gateway || !pdf) return setUpdate('failed')
+    setUpdate('busy')
+    try {
+      await prepareLecture(gateway, lecture)
+      const blob = await summaryPdf(gateway, { ...lecture, pdf })
+      if (!mounted.current) return
+      setSummary({ blob })
+      setUpdate(null)
+    } catch {
+      if (mounted.current) setUpdate('failed')
+    }
+  }
+
   const unreadable = useCallback(() => setSummary(summaryUnreadable), [])
 
   const loading = (
@@ -100,6 +151,28 @@ export default function SummaryScreen({ connection, lecture, onBack, onStudy }: 
           <p className="screen__hint">{lecture.course}</p>
         </div>
       </div>
+
+      {update && online && (
+        <div className="summary-update" role="status">
+          <p>
+            <Trans>There is a newer summary on the computer</Trans>
+          </p>
+          {update === 'failed' && (
+            <p className="summary-update__failed">
+              <Trans>The update didn't work. Try again.</Trans>
+            </p>
+          )}
+          <button
+            type="button"
+            className="button"
+            disabled={update === 'busy'}
+            title={update === 'busy' ? t`Updating the summary…` : undefined}
+            onClick={() => void bringUpToDate()}
+          >
+            {update === 'busy' ? <Trans>Updating…</Trans> : <Trans>Update</Trans>}
+          </button>
+        </div>
+      )}
 
       {typeof summary === 'object' && lecture.hasSummary && choice && (
         <button

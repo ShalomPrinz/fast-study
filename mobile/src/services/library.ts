@@ -5,10 +5,13 @@ import type { Course, Kind, Lecture } from '@/types'
 
 export const TREE_PATH = '/database/tree'
 
-export interface PdfVersion {
+// A file as the tree lists it, which tells one write of it from another.
+export interface FileVersion {
   size: number
   mtime: number
 }
+
+export type LectureId = Pick<LibraryLecture, 'course' | 'name' | 'kind'>
 
 export interface LibraryLecture {
   course: string
@@ -16,7 +19,9 @@ export interface LibraryLecture {
   kind: Kind
   hasSummary: boolean
   // The summary PDF's size and modification time, which key its copy on the phone; null while none.
-  pdf: PdfVersion | null
+  pdf: FileVersion | null
+  // The same for `summary.md`, which the desktop's editor saves without rendering the PDF again.
+  text: FileVersion | null
   // The Drive copy of the summary PDF, when one was uploaded and its link is https.
   driveUrl: string | null
 }
@@ -35,8 +40,8 @@ function driveUrlOf(lecture: Lecture): string | null {
   return url && url.startsWith('https://') ? url : null
 }
 
-function pdfOf(lecture: Lecture): PdfVersion | null {
-  const file = lecture.files['summary.pdf']
+function versionOf(lecture: Lecture, name: 'summary.pdf' | 'summary.md'): FileVersion | null {
+  const file = lecture.files[name]
   return file?.exists && file.size !== null && file.mtime !== null
     ? { size: file.size, mtime: file.mtime }
     : null
@@ -48,7 +53,8 @@ function toLecture(course: string, kind: Kind) {
     name: lecture.name,
     kind,
     hasSummary: lecture.files['summary.md']?.exists ?? false,
-    pdf: pdfOf(lecture),
+    pdf: versionOf(lecture, 'summary.pdf'),
+    text: versionOf(lecture, 'summary.md'),
     driveUrl: driveUrlOf(lecture),
   })
 }
@@ -77,23 +83,21 @@ export function libraryOf(tree: Course[]): LibraryCourse[] {
 }
 
 // `/database/courses/{c}/lectures/{l}/<suffix>`, `?kind=recitation` for a recitation.
-export function lecturePath(lecture: LibraryLecture, suffix: string): string {
+export function lecturePath(lecture: LectureId, suffix: string): string {
   const base = `/database/courses/${encodeURIComponent(lecture.course)}/lectures/${encodeURIComponent(lecture.name)}/${suffix}`
   return lecture.kind === 'recitation' ? `${base}?kind=recitation` : base
 }
 
 // The summary PDF, which the gateway serves by this one file name.
-export const pdfPath = (lecture: LibraryLecture) => lecturePath(lecture, 'files/summary.pdf')
+export const pdfPath = (lecture: LectureId) => lecturePath(lecture, 'files/summary.pdf')
 
 // The summary's Markdown, answered as `{content}`.
-export const textPath = (lecture: LibraryLecture) => lecturePath(lecture, 'summary')
+export const textPath = (lecture: LectureId) => lecturePath(lecture, 'summary')
 
 const LECTURE_PATH = /^\/database\/courses\/([^/]+)\/lectures\/([^/]+)\/[^?]+(\?kind=recitation)?$/
 
 // The lecture a `lecturePath` was built from, or null for any other path.
-export function lectureOfPath(
-  path: string,
-): Pick<LibraryLecture, 'course' | 'name' | 'kind'> | null {
+export function lectureOfPath(path: string): LectureId | null {
   const match = LECTURE_PATH.exec(path)
   if (!match) return null
   return {

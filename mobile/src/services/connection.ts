@@ -6,6 +6,7 @@ import {
   GATEWAY_OFFLINE,
   GATEWAY_UNAUTHORIZED,
   GatewayError,
+  SESSION_ENDING,
   type Gateway,
   type Hello,
   type Installer,
@@ -115,13 +116,6 @@ export function touches(data: string, wanted: string): boolean {
 export const touchesRunner = (data: string) => touches(data, 'runner')
 
 // Failures that end the session; other `/backend/status` failures are the backend's, shown inline.
-const SESSION_ENDING: string[] = [
-  GATEWAY_OFFLINE,
-  GATEWAY_UNAUTHORIZED,
-  GATEWAY_CERT_CHANGED,
-  GATEWAY_LOCAL_NETWORK_DENIED,
-]
-
 function endsSession(err: unknown): boolean {
   return !(err instanceof GatewayError) || SESSION_ENDING.includes(err.code)
 }

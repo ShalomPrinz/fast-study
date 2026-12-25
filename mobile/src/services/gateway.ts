@@ -25,6 +25,14 @@ export const PIN_MISMATCH = 'pin_mismatch'
 // The same for a refused local-network permission (Android 17+).
 export const LOCAL_NETWORK_DENIED = 'local_network_denied'
 
+// The desktop cannot be reached or will not serve this phone, whatever was asked of it.
+export const SESSION_ENDING: readonly string[] = [
+  GATEWAY_OFFLINE,
+  GATEWAY_UNAUTHORIZED,
+  GATEWAY_CERT_CHANGED,
+  GATEWAY_LOCAL_NETWORK_DENIED,
+]
+
 export class GatewayError extends Error {
   readonly code: string
   readonly params: ErrorParams
