@@ -29,7 +29,7 @@ _HOME_GENERIC = re.compile(
     re.IGNORECASE,
 )
 _API_KEYS = re.compile(r"gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_\-]{35}")
-_SECRET_PARAM = re.compile(r"([?&]secret=)[^&#\s'\"]+", re.IGNORECASE)
+_SECRET_PARAM = re.compile(r"([?&](?:secret|(?:ws)?token)=)[^&#\s'\"]+", re.IGNORECASE)
 # The rest of a path after a matched root: segments run to a quote, a colon or a line break.
 _PATH_TAIL = r"(?:[\\/]+[^\\/\r\n\t'\"<>|:]*)*"
 _KEY_ENVS = ("GROQ_API_KEY", "GEMINI_API_KEY", "FASTSTUDY_SECRET")

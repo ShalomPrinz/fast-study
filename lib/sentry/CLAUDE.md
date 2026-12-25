@@ -22,7 +22,7 @@ and guards every `process` read.
   `vars` and context lines are free text. Hebrew runs, literal or percent/`\u`/`\x`-escaped →
   `<hebrew>`; the real home → `<home>`, and any `C:\Users\<name>`, `/home/<name>`, `/Users/<name>`
   → `<user>` (prefix kept — the renderer knows no home); `GROQ_API_KEY`, `GEMINI_API_KEY` and
-  `FASTSTUDY_SECRET` values, `gsk_…`/`AIza…` shapes and `secret=` query values → `<key>`.
+  `FASTSTUDY_SECRET` values, `gsk_…`/`AIza…` shapes and `secret=`, `token=`, `wstoken=` (Moodle) query values → `<key>`.
   `server_name` (the hostname) and `user` are deleted.
   Python's also drops an event from the `asyncio` logger whose exception is `ConnectionResetError`,
   `ConnectionAbortedError` or `BrokenPipeError` — a peer hanging up (Windows Proactor), not a fault;
