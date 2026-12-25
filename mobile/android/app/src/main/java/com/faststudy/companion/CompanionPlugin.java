@@ -65,6 +65,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
@@ -628,7 +629,17 @@ public class CompanionPlugin extends Plugin {
         startJob(call);
     }
 
+    // Off the UI and plugin threads: a cloud provider may block an open until it has fetched the file.
     private void startJob(PluginCall call) {
+        try {
+            io.execute(() -> openAndStart(call));
+        } catch (RejectedExecutionException e) {
+            // The plugin was destroyed, and `io` with it.
+            call.reject(String.valueOf(e.getMessage()), "upload_start_failed");
+        }
+    }
+
+    private void openAndStart(PluginCall call) {
         List<UploadService.Step> steps = new ArrayList<>();
         UploadService.Job job = null;
         try {

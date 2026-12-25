@@ -42,11 +42,11 @@ upload step, since the desktop answers only once the whole body is stored.
 
 ## Threads
 
-The plugin runs calls on Capacitor's plugin thread and the network on its own cached pool (`io`); its
-events can come from any thread. A stream is registered before its io thread connects, so a close that
-lands first still stops it. Streams live with the plugin, not the page: a reloaded page calls
-`closeAllStreams` once; destroying the plugin closes them all, and stops it hearing of uploads, but
-leaves the uploads running.
+The plugin runs calls on Capacitor's plugin thread, and the network and an upload's file opens on its own
+cached pool (`io`); its events can come from any thread. A stream is registered before its io thread
+connects, so a close that lands first still stops it. Streams live with the plugin, not the page: a
+reloaded page calls `closeAllStreams` once; destroying the plugin closes them all, and stops it hearing
+of uploads, but leaves the uploads running.
 
 `UploadService` runs each job on a thread of its own pool. Its state (`JOBS`, every job of the process,
 oldest first) and its `listener` (the open page's plugin; cleared only by the plugin that set it) are
@@ -56,8 +56,9 @@ static, so a reopened app lists them.
 
 1. `startUploadJob` asks for `POST_NOTIFICATIONS` first on Android 13+, until granted (Android stops
    showing the prompt after repeated refusals); a refusal still uploads, without a visible notification.
-2. It opens each file's stream at once, while the activity holds the read grant: a shared file's grant
-   ends with the app's task, and an open stream outlives it.
+2. It opens each file's stream at once, on `io` (a cloud provider may block an open), while the
+   activity holds the read grant: a shared file's grant ends with the app's task, and an open stream
+   outlives it.
 3. `UploadService.start` lists the job and calls `startForegroundService`; a refused start (Android 12+
    from the background) unlists it and rejects `upload_start_failed`.
 4. `onStartCommand` puts the job's notification in the foreground (the newest job leads) and holds a
