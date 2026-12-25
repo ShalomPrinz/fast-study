@@ -38,7 +38,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import com.google.mlkit.vision.barcode.common.Barcode;
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
 import java.io.ByteArrayOutputStream;
@@ -151,16 +150,20 @@ public class CompanionPlugin extends Plugin {
         GmsBarcodeScannerOptions options = new GmsBarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
             .build();
-        GmsBarcodeScanner scanner = GmsBarcodeScanning.getClient(getActivity(), options);
-        scanner
-            .startScan()
-            .addOnSuccessListener(barcode -> {
-                JSObject ret = new JSObject();
-                ret.put("value", barcode.getRawValue());
-                call.resolve(ret);
-            })
-            .addOnCanceledListener(() -> call.reject("Scan cancelled", "cancelled"))
-            .addOnFailureListener(e -> call.reject(String.valueOf(e.getMessage()), "scan_failed"));
+        // Capacitor turns anything thrown out of a call into a crash, and the scanner can throw before it starts.
+        try {
+            GmsBarcodeScanning.getClient(getActivity(), options)
+                .startScan()
+                .addOnSuccessListener(barcode -> {
+                    JSObject ret = new JSObject();
+                    ret.put("value", barcode.getRawValue());
+                    call.resolve(ret);
+                })
+                .addOnCanceledListener(() -> call.reject("Scan cancelled", "cancelled"))
+                .addOnFailureListener(e -> call.reject(String.valueOf(e.getMessage()), "scan_failed"));
+        } catch (RuntimeException e) {
+            call.reject(String.valueOf(e.getMessage()), "scan_failed");
+        }
     }
 
     // Android 17 (API 37) blocks sockets to LAN addresses until the nearby-devices permission

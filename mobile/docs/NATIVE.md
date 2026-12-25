@@ -20,7 +20,7 @@ when the user backs out of a scan or a pick, and the ones named below.
 | `request`                           | one pinned request; `binary` returns a 2xx body as base64                                 |
 | `openStream` / `closeStream` / `closeAllStreams` | an SSE stream: resolves on the head, then `streamData` and one `streamEnd` per id |
 | `secureGet` / `secureSet` / `secureRemove` | values sealed with AES-256-GCM under the Keystore key `faststudy_pairing`; one the key cannot open reads as unset |
-| `scanQr`                            | Google's code scanner (Play services, no camera permission)                               |
+| `scanQr`                            | Google's code scanner (Play services, no camera permission); `scan_failed` when it cannot open, a phone still downloading the scanner included |
 | `ensureLocalNetwork` / `openAppSettings` | asks for `ACCESS_LOCAL_NETWORK` on API 37+; the app's settings page                 |
 | `takeShared` / `pickFiles`          | the last share, once (a `shared` event says one came); Android's picker. Files reach the page as `{id, name, size, type}`, ids into a map the plugin keeps |
 | `startUploadJob` / `cancelUploadJob` / `uploadJobs` | hands an upload to `UploadService`; `uploadJob` on every change. Rejects `file_unknown`, `file_unreadable` or `upload_start_failed` |
