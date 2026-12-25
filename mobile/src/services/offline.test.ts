@@ -326,18 +326,6 @@ describe('createOffline', () => {
     expect(offline.state().outcome).toEqual({ saved: 1, failed: 0, reason: 'stopped' })
     expect(offline.state().ticked.size).toBe(2)
   })
-
-  it('removes a lecture being saved once it is in, and drops a waiting one from the run', async () => {
-    const { copies } = setup()
-    const offline = createOffline(online(desktop(lectures).gateway), copies)
-    offline.tick(lectures, true)
-    const done = offline.save(lectures)
-    const removed = [offline.remove(lectures[0]), offline.remove(lectures[2])]
-    await Promise.all([done, ...removed])
-    expect(offline.state().outcome).toEqual({ saved: 2, failed: 0, reason: 'finished' })
-    expect([...readPrepared().keys()]).toEqual([textPath(lectures[1])])
-    expect(offline.state().ticked.size).toBe(0)
-  })
 })
 
 // A promise a test settles by hand.
@@ -464,14 +452,99 @@ describe('a save run and persistent storage', () => {
 })
 
 describe('the last run’s outcome', () => {
-  it('stays through the run’s own unticking and a remove, and goes at the user’s tick', async () => {
+  it('stays through the run’s own unticking, and goes at the user’s tick', async () => {
     const lectures = [lecture('L1'), lecture('L2')]
     const offline = createOffline(online(desktop(lectures).gateway), setup().copies)
     offline.tick(lectures, true)
     await offline.save(lectures)
-    await offline.remove(lectures[0])
     expect(offline.state().outcome).toMatchObject({ saved: 2 })
     offline.tick([lectures[1]], true)
     expect(offline.state().outcome).toBeNull()
+  })
+
+  it('goes as a removal starts', async () => {
+    const lectures = [lecture('L1'), lecture('L2')]
+    const offline = createOffline(online(desktop(lectures).gateway), setup().copies)
+    offline.tick(lectures, true)
+    await offline.save(lectures)
+    const removing = offline.remove([lectures[0]])
+    expect(offline.state().outcome).toBeNull()
+    await removing
+    expect(offline.state().outcome).toBeNull()
+  })
+})
+
+describe('a removal', () => {
+  const lectures = [lecture('L1'), lecture('L2'), lecture('L3')]
+  const saved = async () => {
+    const stores = setup()
+    const offline = createOffline(online(desktop(lectures).gateway), stores.copies)
+    offline.tick(lectures, true)
+    await offline.save(lectures)
+    return { ...stores, offline }
+  }
+  const names = () => [...readPrepared().keys()]
+
+  it('locks out a save and another removal until it ends', async () => {
+    const { offline } = await saved()
+    const removing = offline.remove([lectures[0], lectures[1]])
+    offline.tick([lectures[0]], true)
+    await offline.save(lectures)
+    await offline.remove([lectures[2]])
+    expect(offline.state()).toMatchObject({ removing: true, run: null })
+    await removing
+    expect(offline.state().removing).toBe(false)
+    expect(names()).toEqual([textPath(lectures[2])])
+  })
+
+  it('does nothing while a run is on', async () => {
+    const { offline } = await saved()
+    offline.tick([lectures[0]], true)
+    const done = offline.save(lectures)
+    await offline.remove(lectures)
+    expect(offline.state().removing).toBe(false)
+    await done
+    expect(names()).toHaveLength(3)
+  })
+
+  it('counts a failure and goes on, until a tick, a save or a new removal', async () => {
+    const { offline, pdfStore } = await saved()
+    const drop = pdfStore.delete
+    let calls = 0
+    pdfStore.delete = async (key) => {
+      if (++calls === 2) throw new Error('locked')
+      await drop(key)
+    }
+    await offline.remove(lectures)
+    expect(offline.state()).toMatchObject({ removing: false, notRemoved: 1, changes: 6 })
+    expect(names()).toEqual([textPath(lectures[1])])
+
+    // L2 is still saved, so removing it can fail again.
+    const fail = async () => {
+      pdfStore.delete = () => Promise.reject(new Error('locked'))
+      await offline.remove([lectures[1]])
+      pdfStore.delete = drop
+      expect(offline.state().notRemoved).toBe(1)
+    }
+    offline.tick([lectures[0]], true)
+    expect(offline.state().notRemoved).toBe(0)
+    await fail()
+    const run = offline.save(lectures)
+    expect(offline.state().notRemoved).toBe(0)
+    await run
+    await fail()
+    await offline.remove([lectures[1]])
+    expect(offline.state().notRemoved).toBe(0)
+  })
+
+  it('shows a late subscriber that it is on, then how it ended', async () => {
+    const { offline } = await saved()
+    const removing = offline.remove(lectures)
+    const seen: boolean[] = []
+    offline.subscribe(() => seen.push(offline.state().removing))
+    expect(offline.state().removing).toBe(true)
+    await removing
+    expect(seen.at(-1)).toBe(false)
+    expect(seen.slice(0, -1).every(Boolean)).toBe(true)
   })
 })

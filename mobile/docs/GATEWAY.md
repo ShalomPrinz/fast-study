@@ -140,6 +140,8 @@ WebView's Cache Storage.
 - `createOffline` saves the ticked lectures one at a time, outside any screen. One lecture's failure
   does not end the run; an unreachable or refusing desktop, a full phone and Stop (after the current
   lecture) do.
+  It also removes the ticked ones; a run and a removal never overlap.
+- The newer-summary notice shows for a summary opened from the Lectures list, not one opened from the offline list.
 
 A key names its course, lecture, kind and version, so while offline `src/screens/SavedLectures.tsx`
 lists the saved lectures from the keys alone, and opens them from their copies with no Drive link and no

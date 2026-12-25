@@ -10,6 +10,7 @@ import {
   type WireStatus,
 } from '@/services/connection'
 import type { LibraryLecture } from '@/services/library'
+import { createOffline, type Offline } from '@/services/offline'
 import { visibleJobs, watchDownloads, type WireJob } from '@/services/downloads'
 import type { Gateway } from '@/services/gateway'
 import {
@@ -24,6 +25,7 @@ import LecturesScreen from '@/screens/LecturesScreen'
 import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
+import PrepareScreen from '@/screens/PrepareScreen'
 import SavedLectures from '@/screens/SavedLectures'
 import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
@@ -53,6 +55,7 @@ export default function App() {
   // The newest share waiting for its send form; it waits through pairing and offline too.
   const [shared, setShared] = useState<Share | null>(null)
   const [uploads] = useState(createUploads)
+  const [offlineSaves] = useState(() => createOffline(connection))
   // Downloads this phone started, listed on Status whatever became of them; for this run of the app.
   const [mine, setMine] = useState<ReadonlySet<string>>(() => new Set())
 
@@ -119,6 +122,7 @@ export default function App() {
           shared={shared}
           mine={mine}
           uploads={uploads}
+          offlineSaves={offlineSaves}
           reading={reading !== null}
           onOpen={summary.show}
           onShare={setShared}
@@ -224,6 +228,7 @@ function Online({
   shared,
   mine,
   uploads,
+  offlineSaves,
   reading,
   onOpen,
   onShare,
@@ -235,6 +240,7 @@ function Online({
   shared: Share | null
   mine: ReadonlySet<string>
   uploads: Uploads
+  offlineSaves: Offline
   // A summary is open, shown below the top bar in place of the tab screens and their bar.
   reading: boolean
   onOpen(lecture: LibraryLecture): void
@@ -309,6 +315,7 @@ function Online({
             />
           )}
           {tab === 'lectures' && <LecturesScreen connection={connection} onOpen={onOpen} />}
+          {tab === 'offline' && <PrepareScreen connection={connection} offline={offlineSaves} />}
           <BottomBar current={tab} onSelect={showTab} />
         </>
       )}

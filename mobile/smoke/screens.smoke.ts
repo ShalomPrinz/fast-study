@@ -128,6 +128,26 @@ describe.sequential.each([
     await shot('3b-lectures')
   })
 
+  it('offers lectures to save on the Offline tab', async () => {
+    await page.eval(click('.bottombar__tab:nth-child(3)'))
+    try {
+      await page.waitFor(`${count('.prepare-course')} === 3`)
+      await page.eval(click('.prepare-course__toggle'))
+      await page.waitFor(count('.prepare-row input:not(:disabled)'))
+      await page.eval(click('.prepare-row input:not(:disabled)'))
+      await page.waitFor(
+        `${count('.prepare-row input:checked')} === 1 && ${count('.prepare-save')}`,
+      )
+      await shot('3c-offline-prepare')
+    } finally {
+      // Nothing is saved: the later screens count the saved lectures and start on Lectures.
+      await page.eval(`(document.querySelector('.prepare-row input:checked')?.click(), true)`)
+      await page.waitFor(`${count('.prepare-save')} === 0`)
+      await page.eval(click('.bottombar__tab:nth-child(2)'))
+      await page.waitFor(count('details.course'))
+    }
+  })
+
   // A summary shows drawn, or as the can't-show notice where the WebView is too old for pdf.js.
   const summaryShown = async () => {
     // Phones keep the WebView current through Play; an emulator image's is fixed and can be too old.

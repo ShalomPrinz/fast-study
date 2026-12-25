@@ -124,6 +124,10 @@ export interface OfflineState {
   run: { done: number; total: number; current: LibraryLecture; stopping: boolean } | null
   // The last run's; null before one ends, while one runs and once the user ticks or unticks.
   outcome: { saved: number; failed: number; reason: StopReason } | null
+  // A removal is on.
+  removing: boolean
+  // How many the last removal failed on; 0 once the user ticks, saves or removes again.
+  notRemoved: number
   // Grows whenever saved states may have changed: read `phoneCopies` again.
   changes: number
 }
@@ -132,10 +136,11 @@ export interface Offline {
   state(): OfflineState
   subscribe(listener: () => void): () => void
   tick(lectures: LectureId[], on: boolean): void
-  // Saves the ticked ones among `tree`, one at a time, as the tree lists them now; nothing while a run is on.
+  // Saves the ticked ones among `tree`, one at a time, as the tree lists them now; nothing while a run or removal is on.
   save(tree: LibraryLecture[]): Promise<void>
   stop(): void
-  remove(lecture: LectureId): Promise<void>
+  // Works offline; nothing while a run or removal is on.
+  remove(lectures: LectureId[]): Promise<void>
 }
 
 function stopFor(err: unknown): StopReason | null {
@@ -147,10 +152,15 @@ export function createOffline(
   connection: Pick<Connection, 'gateway'>,
   copies: Copies = APP,
 ): Offline {
-  let state: OfflineState = { ticked: new Set(), run: null, outcome: null, changes: 0 }
+  let state: OfflineState = {
+    ticked: new Set(),
+    run: null,
+    outcome: null,
+    removing: false,
+    notRemoved: 0,
+    changes: 0,
+  }
   const listeners = new Set<() => void>()
-  let queue: LibraryLecture[] = []
-  let current: { key: string; done: Promise<void> } | null = null
   let running = false
 
   function set(patch: Partial<OfflineState>) {
@@ -158,7 +168,7 @@ export function createOffline(
     for (const listener of listeners) listener()
   }
 
-  // The ticking itself, which a run and a remove do without clearing the last outcome.
+  // The ticking itself, which a run and a removal do without clearing the last outcome.
   function mark(lectures: LectureId[], on: boolean, patch?: Partial<OfflineState>) {
     const ticked = new Set(state.ticked)
     for (const lecture of lectures) {
@@ -176,22 +186,21 @@ export function createOffline(
       return () => listeners.delete(listener)
     },
 
-    tick: (lectures, on) => mark(lectures, on, { outcome: null }),
+    tick: (lectures, on) => mark(lectures, on, { outcome: null, notRemoved: 0 }),
 
     async save(tree) {
-      if (running) return
-      queue = tree.filter((lecture) => state.ticked.has(textPath(lecture)))
+      if (running || state.removing) return
+      const queue = tree.filter((lecture) => state.ticked.has(textPath(lecture)))
       if (!queue.length) return
       running = true
       // Saved copies are best-effort storage until this is granted; a refusal changes nothing here.
       void globalThis.navigator?.storage?.persist?.().catch(() => {})
-      set({ outcome: null })
+      set({ outcome: null, notRemoved: 0 })
       let done = 0
       let saved = 0
       let failed = 0
       let reason: StopReason = 'finished'
-      let lecture: LibraryLecture | undefined
-      while ((lecture = queue.shift())) {
+      for (const lecture of queue) {
         if (state.run?.stopping) {
           reason = 'stopped'
           break
@@ -201,10 +210,9 @@ export function createOffline(
           reason = 'offline'
           break
         }
-        set({ run: { done, total: done + 1 + queue.length, current: lecture, stopping: false } })
-        current = { key: textPath(lecture), done: prepareLecture(gateway, lecture, copies) }
+        set({ run: { done, total: queue.length, current: lecture, stopping: false } })
         try {
-          await current.done
+          await prepareLecture(gateway, lecture, copies)
           saved++
           mark([lecture], false)
         } catch (err) {
@@ -215,12 +223,10 @@ export function createOffline(
           }
           failed++
         } finally {
-          current = null
           set({ changes: state.changes + 1 })
         }
         done++
       }
-      queue = []
       running = false
       set({ run: null, outcome: { saved, failed, reason } })
     },
@@ -229,20 +235,20 @@ export function createOffline(
       if (state.run) set({ run: { ...state.run, stopping: true } })
     },
 
-    // A lecture the run has yet to reach leaves it; the one being saved is removed once it is in.
-    async remove(lecture) {
-      const key = textPath(lecture)
-      const waiting = queue.length
-      queue = queue.filter((other) => textPath(other) !== key)
-      const { run } = state
-      if (run) set({ run: { ...run, total: run.total - (waiting - queue.length) } })
-      if (current?.key === key) await current.done.catch(() => {})
-      try {
-        await removeLecture(lecture, copies)
-        mark([lecture], false)
-      } finally {
+    async remove(lectures) {
+      if (running || state.removing || !lectures.length) return
+      set({ removing: true, notRemoved: 0, outcome: null })
+      let failed = 0
+      for (const lecture of lectures) {
+        try {
+          await removeLecture(lecture, copies)
+          mark([lecture], false)
+        } catch {
+          failed++
+        }
         set({ changes: state.changes + 1 })
       }
+      set({ removing: false, notRemoved: failed })
     },
   }
 }
