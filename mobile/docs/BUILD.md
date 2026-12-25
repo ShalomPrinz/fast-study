@@ -43,6 +43,12 @@ keytool -genkeypair -v -keystore faststudy.jks -alias faststudy \
 base64 -w0 faststudy.jks   # → ANDROID_KEYSTORE_BASE64
 ```
 
+## Shrinking
+
+A release build is shrunk by R8 (`minifyEnabled`); a debug build never is. A library that builds its classes
+from names in its manifest breaks only in the first, when R8 drops a constructor nothing calls: the keep rules
+are in `app/proguard-rules.pro`, and `mobile.yml` fails when a class the scanner builds this way has none.
+
 ## `mobile.yml`
 
 Every run does `npm ci`, `npm run build`, `npx cap sync android`, then, with `ANDROID_KEYSTORE_BASE64`

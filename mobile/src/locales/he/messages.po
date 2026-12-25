@@ -364,6 +364,14 @@ msgstr "תרגולים"
 msgid "Reconnecting to your computer…"
 msgstr "מתחברים מחדש למחשב…"
 
+#: src/screens/ErrorBoundary.tsx:33
+msgid "Reload"
+msgstr "רענון"
+
+#: src/screens/ErrorBoundary.tsx:26
+msgid "Reload the app to keep going. This phone stays paired."
+msgstr "רענן את האפליקציה כדי להמשיך. הטלפון יישאר מחובר."
+
 #: src/screens/StatusScreen.tsx:162
 msgid "Run progress"
 msgstr "התקדמות ההרצה"
@@ -392,6 +400,10 @@ msgstr "שיתוף"
 #: src/screens/StudyScreen.tsx:63
 msgid "Share to an AI app"
 msgstr "שיתוף לאפליקציית AI"
+
+#: src/screens/ErrorBoundary.tsx:23
+msgid "Something went wrong"
+msgstr "משהו השתבש"
 
 #: src/screens/HandOverNotice.tsx:15
 msgid "Something went wrong. Try again."
