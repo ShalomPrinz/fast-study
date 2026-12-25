@@ -53,6 +53,8 @@ def clean(monkeypatch):
         run_state.engine.locks,
         run_state.engine.live,
         run_state.engine.errors,
+        run_state.engine.retries,
+        run_state.engine.attempts,
     ):
         state.clear()
     run_state.superseded.clear()
@@ -159,6 +161,58 @@ def test_the_next_run_drops_what_an_earlier_one_could_not(rerun, steps):
     assert set(lecture.files.values()) == {"new"}
     assert all(set(files.values()) == {"new"} for files in seen)
     assert run_state.engine.errors == {} and run_state.superseded == set()
+
+
+@pytest.mark.parametrize("old_failure", ["step", "figures"])
+@pytest.mark.parametrize("new_outcome", ["done", "transient", "cannot_drop"])
+def test_starting_over_drops_the_old_runs_waiting_retry(
+    monkeypatch, old_failure, new_outcome
+):
+    monkeypatch.setenv("AUTO_RETRY", "true")
+    lecture = Lecture(["video.mp4", "audio.mp3", "transcript.txt"], "never")
+    overloaded = {"message": "x", "code": "gemini_overloaded", "params": {}}
+    loops, armed = [], []
+
+    async def step(course, name, kind, step, **opts):
+        old = lecture.source == "old"
+        fails = old and old_failure == "step"
+        fails = fails or (not old and new_outcome == "transient")
+        if step == "summarize" and fails:
+            return {"status": "error", **overloaded}
+        result = await Lecture.call_step(lecture, course, name, kind, step)
+        if step == "summarize" and old:
+            result["figures_failed"] = overloaded
+        return result
+
+    async def arrive():
+        return runner.enqueue_arrival(*KEY)
+
+    def arrive_in_auto_remove(*_key):
+        """The new source lands after the old run armed its retry, the lock still held."""
+
+        if lecture.source == "old":
+            armed.append(run_state.engine.retries[SKEY]["handle"])
+            lecture.files = {"video.mp4": "new"}
+            lecture.source = "new"
+            if new_outcome == "cannot_drop":
+                lecture.files["transcript.txt"] = "old"
+                lecture.locked = "transcript.txt"
+            asyncio.run_coroutine_threadsafe(arrive(), loops[0]).result()
+
+    async def go():
+        loops.append(asyncio.get_running_loop())
+        # As if one retry had already fired for the old source's failure.
+        run_state.engine.attempts[SKEY] = 1
+        await lecture_run.run_pipeline_for(*KEY)
+
+    lecture.call_step = step
+    with patch.object(auto_remove, "auto_remove", arrive_in_auto_remove):
+        _run(lecture, go)
+    assert armed[0].cancelled()  # or it would fire the new run's retry early
+    if new_outcome == "transient":
+        assert run_state.engine.retries[SKEY]["attempt"] == 1
+    else:
+        assert run_state.engine.retries == {} and run_state.engine.attempts == {}
 
 
 def test_a_queued_lecture_is_still_answered_busy():
