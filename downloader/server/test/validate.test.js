@@ -51,6 +51,7 @@ test('a zoom split of a long name keeps its two parts apart', () => {
 });
 
 test('any other target name is stored as storedName spells it', () => {
-  for (const name of ['Lecture 8.1', 'Lecture 8', 'א'.repeat(200), 'a/b', undefined])
+  const fits = ['Lecture 8.1', 'Lecture 8', 'Lecture .1', 'Week ...2', `${'א'.repeat(78)}.1`];
+  for (const name of [...fits, 'א'.repeat(200), 'a/b', null, undefined])
     assert.equal(storedTargetName(name), storedName(name));
 });

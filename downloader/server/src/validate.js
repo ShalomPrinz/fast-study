@@ -26,13 +26,16 @@ const RESERVED_NAMES = new Set([
 ]);
 const MAX_NAME_LEN = 80;
 
-// Port of `database/fs/paths.py::safe_name`, the authority — change one, change the other. Answers
-// '' where the Python raises (no legal characters left); `storedName` maps that to null.
-function canonicalize(name) {
-  const kept = [...name]
+const legalPart = (name) =>
+  [...name]
     .filter((c) => !ILLEGAL_NAME_CHARS.has(c))
     .join('')
     .trim();
+
+// Port of `database/fs/paths.py::safe_name`, the authority — change one, change the other. Answers
+// '' where the Python raises (no legal characters left); `storedName` maps that to null.
+function canonicalize(name) {
+  const kept = legalPart(name);
   // Windows silently strips trailing dots and spaces, which would desync the name from disk.
   const cleaned = [...kept]
     .slice(0, MAX_NAME_LEN)
@@ -52,7 +55,7 @@ export function storedName(name) {
 export function storedTargetName(name) {
   const part = /\.[12]$/.exec(name)?.[0];
   const base = part && storedName(name.slice(0, -part.length));
-  if (!base) return storedName(name);
+  if (!base || [...legalPart(name)].length <= MAX_NAME_LEN) return storedName(name);
   return storedName(`${[...base].slice(0, MAX_NAME_LEN - part.length).join('')}${part}`);
 }
 
