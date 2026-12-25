@@ -101,6 +101,8 @@ export interface GatewayOptions {
 export interface Gateway {
   get<T>(path: string): Promise<T>
   post<T>(path: string, body?: unknown): Promise<T>
+  // A request with no body to send, whose answer's body is not read.
+  send(method: 'PUT' | 'DELETE', path: string): Promise<void>
   // A 2xx body as bytes, asked for as `type` (`Accept`), e.g. `application/pdf`.
   blob(path: string, type: string): Promise<Blob>
   // Resolves when the stream ends or `signal` aborts; `onOpen` runs once a 2xx head is in.
@@ -279,6 +281,10 @@ export function createGateway({
         body: body === undefined ? undefined : JSON.stringify(body),
       })
       return jsonOf<T>(res)
+    },
+
+    async send(method, path) {
+      await request(path, { method })
     },
 
     async blob(path: string, type: string) {

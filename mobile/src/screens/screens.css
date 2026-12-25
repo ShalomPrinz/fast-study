@@ -360,6 +360,16 @@
   font-weight: 600;
 }
 
+/* Beside the disclosure triangle, whose room the 1.5em is. */
+.course__title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  inline-size: calc(100% - 1.5em);
+  vertical-align: top;
+}
+
 .course > .screen__hint,
 .course__group {
   padding-inline: var(--space-4);
@@ -367,6 +377,8 @@
 }
 
 .course__group {
+  display: flex;
+  justify-content: space-between;
   color: var(--text-3);
   font-size: var(--fs-meta);
   font-weight: 500;
@@ -395,6 +407,80 @@
 
 .lecture-row {
   display: flex;
+}
+
+/* The mark holds the row's start, so the name follows it closely. */
+.lecture-row .lecture {
+  padding-inline-start: var(--space-1);
+}
+
+.lecture-row--done .lecture:not(:disabled) .lecture__name {
+  color: var(--text-2);
+}
+
+.done-toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 52px;
+  min-block-size: var(--tap);
+  border: none;
+  background: transparent;
+}
+
+.lecture-row .done-toggle {
+  border-block-start: 1px solid var(--line);
+}
+
+.done-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 2px solid var(--text-3);
+  border-radius: var(--r-pill);
+  color: var(--surface);
+}
+
+.done-mark--on {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+
+.done-mark .button__icon {
+  inline-size: 16px;
+  block-size: 16px;
+  stroke-width: 3;
+}
+
+.done-button[aria-pressed='true'] {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.done-count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.done-count .done-mark {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.done-count .button__icon {
+  inline-size: 10px;
+  block-size: 10px;
 }
 
 .lecture__open {
@@ -430,7 +516,14 @@
 }
 
 .button--back {
+  flex: none;
   padding-inline: var(--space-4);
+}
+
+.summary-head__name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .study__sites {

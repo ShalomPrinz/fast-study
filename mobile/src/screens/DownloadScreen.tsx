@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { Connection } from '@/services/connection'
+import type { DoneMarks } from '@/services/done'
 import { useOffline, type Offline } from '@/services/offline'
 import CleanButton from './CleanButton'
 import DownloadActions from './DownloadActions'
@@ -10,15 +11,17 @@ import { TreeWait, useTree } from './useTree'
 
 interface Props {
   connection: Connection
+  // Not shown here, but its tree read keeps them fresh for when the computer is off.
+  marks: DoneMarks
   // Lives in App, so ticks and a run outlast this screen.
   offline: Offline
   onClean(): void
 }
 
 // The Offline page: picks summaries to download into the phone's library.
-export default function DownloadScreen({ connection, offline, onClean }: Props) {
+export default function DownloadScreen({ connection, marks, offline, onClean }: Props) {
   const { t } = useLingui()
-  const { tree, reload } = useTree(connection)
+  const { tree, reload } = useTree(connection, marks)
   const { ticked, run, outcome, removing } = useOffline(offline)
   const copies = usePhoneCopies()
 

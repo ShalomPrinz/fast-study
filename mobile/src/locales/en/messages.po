@@ -16,6 +16,7 @@ msgstr "{0, plural, one {Remove # summary} other {Remove # summaries}}"
 msgid "{count, plural, one {Download # summary} other {Download # summaries}}"
 msgstr "{count, plural, one {Download # summary} other {Download # summaries}}"
 
+#: src/screens/CourseList.tsx:42
 #: src/screens/StatusScreen.tsx:155
 msgid "{done} of {total} done"
 msgstr "{done} of {total} done"
@@ -28,7 +29,7 @@ msgstr "{failed, plural, one {# summary could not be removed. Try again.} other 
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 
-#: src/App.tsx:311
+#: src/App.tsx:323
 msgid "{lecture} failed to upload"
 msgstr "{lecture} failed to upload"
 
@@ -70,7 +71,7 @@ msgstr "Audio"
 
 #: src/screens/CleanScreen.tsx:49
 #: src/screens/StudyScreen.tsx:45
-#: src/screens/SummaryScreen.tsx:142
+#: src/screens/SummaryScreen.tsx:145
 msgid "Back"
 msgstr "Back"
 
@@ -82,7 +83,7 @@ msgstr "Below is the summary of a lecture I want to study in depth. When I ask a
 "\n"
 "If I haven't asked anything yet, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
 
-#: src/App.tsx:312
+#: src/App.tsx:324
 #: src/screens/ShareScreen.tsx:335
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
@@ -104,16 +105,16 @@ msgstr "Close"
 msgid "Computer online"
 msgstr "Computer online"
 
-#: src/App.tsx:110
+#: src/App.tsx:113
 msgid "Connecting to your computer…"
 msgstr "Connecting to your computer…"
 
 #: src/screens/StudyAgain.tsx:11
-#: src/screens/SummaryScreen.tsx:220
+#: src/screens/SummaryScreen.tsx:224
 msgid "Copied"
 msgstr "Copied"
 
-#: src/screens/SummaryScreen.tsx:222
+#: src/screens/SummaryScreen.tsx:226
 msgid "Copy"
 msgstr "Copy"
 
@@ -149,6 +150,14 @@ msgstr "Cropping the images…"
 msgid "Did the computer's network change?"
 msgstr "Did the computer's network change?"
 
+#: src/screens/DoneToggle.tsx:46
+msgid "Done"
+msgstr "Done"
+
+#: src/screens/DoneToggle.tsx:27
+msgid "Done: {name}"
+msgstr "Done: {name}"
+
 #: src/screens/ShareScreen.tsx:323
 msgid "Download"
 msgstr "Download"
@@ -169,7 +178,7 @@ msgstr "Download failed"
 msgid "Download stalled"
 msgstr "Download stalled"
 
-#: src/screens/DownloadScreen.tsx:41
+#: src/screens/DownloadScreen.tsx:44
 msgid "Download to this phone"
 msgstr "Download to this phone"
 
@@ -254,7 +263,7 @@ msgstr "Lecture"
 msgid "Lectures"
 msgstr "Lectures"
 
-#: src/screens/useTree.tsx:50
+#: src/screens/useTree.tsx:54
 msgid "Lectures unavailable right now"
 msgstr "Lectures unavailable right now"
 
@@ -262,11 +271,11 @@ msgstr "Lectures unavailable right now"
 msgid "Loading courses…"
 msgstr "Loading courses…"
 
-#: src/screens/useTree.tsx:43
+#: src/screens/useTree.tsx:47
 msgid "Loading lectures…"
 msgstr "Loading lectures…"
 
-#: src/screens/SummaryScreen.tsx:134
+#: src/screens/SummaryScreen.tsx:137
 msgid "Loading the summary…"
 msgstr "Loading the summary…"
 
@@ -282,7 +291,7 @@ msgstr "Material"
 msgid "Merging PDFs"
 msgstr "Merging PDFs"
 
-#: src/screens/SummaryScreen.tsx:197
+#: src/screens/SummaryScreen.tsx:201
 msgid "More ways to study with AI"
 msgstr "More ways to study with AI"
 
@@ -302,7 +311,7 @@ msgstr "No app on this phone opens PDFs"
 msgid "No app? Use the website:"
 msgstr "No app? Use the website:"
 
-#: src/screens/LecturesScreen.tsx:26
+#: src/screens/LecturesScreen.tsx:28
 msgid "No courses on the computer yet"
 msgstr "No courses on the computer yet"
 
@@ -310,22 +319,22 @@ msgstr "No courses on the computer yet"
 msgid "No lectures in progress"
 msgstr "No lectures in progress"
 
-#: src/screens/CourseList.tsx:104
+#: src/screens/CourseList.tsx:140
 msgid "No lectures yet"
 msgstr "No lectures yet"
 
-#: src/screens/CourseList.tsx:47
-#: src/screens/CourseList.tsx:53
-#: src/screens/SummaryScreen.tsx:269
+#: src/screens/CourseList.tsx:74
+#: src/screens/CourseList.tsx:80
+#: src/screens/SummaryScreen.tsx:273
 msgid "No PDF yet"
 msgstr "No PDF yet"
 
-#: src/screens/DownloadScreen.tsx:49
+#: src/screens/DownloadScreen.tsx:52
 msgid "No summaries on the computer yet"
 msgstr "No summaries on the computer yet"
 
-#: src/screens/CourseList.tsx:47
-#: src/screens/CourseList.tsx:53
+#: src/screens/CourseList.tsx:74
+#: src/screens/CourseList.tsx:80
 msgid "No summary yet"
 msgstr "No summary yet"
 
@@ -353,7 +362,7 @@ msgstr "Offline"
 msgid "On your computer, open FastStudy, go to Remote access in the side menu, click Pair a phone, then scan the code."
 msgstr "On your computer, open FastStudy, go to Remote access in the side menu, click Pair a phone, then scan the code."
 
-#: src/screens/SummaryScreen.tsx:247
+#: src/screens/SummaryScreen.tsx:251
 msgid "Open"
 msgstr "Open"
 
@@ -366,12 +375,12 @@ msgstr "Open app settings"
 msgid "Open FastStudy on your computer"
 msgstr "Open FastStudy on your computer"
 
-#: src/screens/CourseList.tsx:61
-#: src/screens/SummaryScreen.tsx:243
+#: src/screens/CourseList.tsx:88
+#: src/screens/SummaryScreen.tsx:247
 msgid "Open in another app"
 msgstr "Open in another app"
 
-#: src/screens/SummaryScreen.tsx:255
+#: src/screens/SummaryScreen.tsx:259
 msgid "Open the PDF in Drive"
 msgstr "Open the PDF in Drive"
 
@@ -407,9 +416,9 @@ msgstr "Pick your AI app from the list. The summary arrives as an attached file;
 msgid "Preparing audio"
 msgstr "Preparing audio"
 
-#: src/screens/CourseList.tsx:63
+#: src/screens/CourseList.tsx:90
 #: src/screens/StudyScreen.tsx:23
-#: src/screens/SummaryScreen.tsx:48
+#: src/screens/SummaryScreen.tsx:51
 msgid "Preparing the summary…"
 msgstr "Preparing the summary…"
 
@@ -426,7 +435,7 @@ msgctxt "directory name"
 msgid "Recitation"
 msgstr "Recitation"
 
-#: src/screens/CourseList.tsx:111
+#: src/screens/CourseList.tsx:147
 #: src/screens/PickList.tsx:139
 msgid "Recitations"
 msgstr "Recitations"
@@ -455,7 +464,7 @@ msgstr "Run progress"
 msgid "Saved"
 msgstr "Saved"
 
-#: src/screens/SavedLectures.tsx:23
+#: src/screens/SavedLectures.tsx:25
 msgid "Saved on this phone"
 msgstr "Saved on this phone"
 
@@ -481,7 +490,7 @@ msgstr "Send the file to {name}"
 msgid "Settings"
 msgstr "Settings"
 
-#: src/screens/SummaryScreen.tsx:236
+#: src/screens/SummaryScreen.tsx:240
 msgid "Share"
 msgstr "Share"
 
@@ -523,7 +532,7 @@ msgid "Study with {name}"
 msgstr "Study with {name}"
 
 #: src/screens/StudyScreen.tsx:49
-#: src/screens/SummaryScreen.tsx:201
+#: src/screens/SummaryScreen.tsx:205
 msgid "Study with AI"
 msgstr "Study with AI"
 
@@ -531,7 +540,7 @@ msgstr "Study with AI"
 msgid "Summarizing"
 msgstr "Summarizing"
 
-#: src/screens/SummaryScreen.tsx:275
+#: src/screens/SummaryScreen.tsx:279
 msgid "Summary unavailable right now"
 msgstr "Summary unavailable right now"
 
@@ -591,7 +600,7 @@ msgstr "The phone is full."
 msgid "The summary's text isn't on this phone yet. Open this summary once while the computer is online."
 msgstr "The summary's text isn't on this phone yet. Open this summary once while the computer is online."
 
-#: src/screens/SummaryScreen.tsx:161
+#: src/screens/SummaryScreen.tsx:165
 msgid "The update didn't work. Try again."
 msgstr "The update didn't work. Try again."
 
@@ -599,7 +608,7 @@ msgstr "The update didn't work. Try again."
 msgid "The upload didn't finish. Send the files again."
 msgstr "The upload didn't finish. Send the files again."
 
-#: src/screens/SummaryScreen.tsx:156
+#: src/screens/SummaryScreen.tsx:160
 msgid "There is a newer summary on the computer"
 msgstr "There is a newer summary on the computer"
 
@@ -607,7 +616,7 @@ msgstr "There is a newer summary on the computer"
 msgid "This is not a FastStudy pairing code."
 msgstr "This is not a FastStudy pairing code."
 
-#: src/screens/SummaryScreen.tsx:154
+#: src/screens/SummaryScreen.tsx:158
 msgid "This is the new summary, but it couldn't be saved on this phone."
 msgstr "This is the new summary, but it couldn't be saved on this phone."
 
@@ -639,7 +648,7 @@ msgstr "This one already exists. The files are added to it."
 msgid "This pairing code expired or was already used. Open a new pairing code on the computer."
 msgstr "This pairing code expired or was already used. Open a new pairing code on the computer."
 
-#: src/screens/SummaryScreen.tsx:284
+#: src/screens/SummaryScreen.tsx:288
 msgid "This phone can't show the summary here. Open it in another app."
 msgstr "This phone can't show the summary here. Open it in another app."
 
@@ -654,8 +663,8 @@ msgstr "Transcribing"
 #: src/screens/LocalNetworkScreen.tsx:17
 #: src/screens/OfflineScreen.tsx:18
 #: src/screens/ShareScreen.tsx:222
-#: src/screens/SummaryScreen.tsx:278
-#: src/screens/useTree.tsx:53
+#: src/screens/SummaryScreen.tsx:282
+#: src/screens/useTree.tsx:57
 msgid "Try again"
 msgstr "Try again"
 
@@ -669,15 +678,15 @@ msgid "Unpair this phone? To connect again you will need to scan a new pairing c
 msgstr "Unpair this phone? To connect again you will need to scan a new pairing code."
 
 #: src/screens/PickList.tsx:173
-#: src/screens/SummaryScreen.tsx:171
+#: src/screens/SummaryScreen.tsx:175
 msgid "Update"
 msgstr "Update"
 
-#: src/screens/SummaryScreen.tsx:168
+#: src/screens/SummaryScreen.tsx:172
 msgid "Updating the summary…"
 msgstr "Updating the summary…"
 
-#: src/screens/SummaryScreen.tsx:171
+#: src/screens/SummaryScreen.tsx:175
 msgid "Updating…"
 msgstr "Updating…"
 
@@ -701,7 +710,7 @@ msgstr "Upload progress"
 msgid "Uploaded"
 msgstr "Uploaded"
 
-#: src/App.tsx:310
+#: src/App.tsx:322
 msgid "Uploaded {lecture}"
 msgstr "Uploaded {lecture}"
 
@@ -709,7 +718,7 @@ msgstr "Uploaded {lecture}"
 msgid "Uploading"
 msgstr "Uploading"
 
-#: src/App.tsx:309
+#: src/App.tsx:321
 msgid "Uploading {lecture}"
 msgstr "Uploading {lecture}"
 
@@ -721,7 +730,7 @@ msgstr "Uploading {percent}%"
 msgid "Uploading to Drive"
 msgstr "Uploading to Drive"
 
-#: src/App.tsx:308
+#: src/App.tsx:320
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "Uploads"
@@ -735,12 +744,12 @@ msgid "Video"
 msgstr "Video"
 
 #: src/screens/CleanScreen.tsx:25
-#: src/screens/DownloadScreen.tsx:32
+#: src/screens/DownloadScreen.tsx:35
 msgid "Wait until downloading ends"
 msgstr "Wait until downloading ends"
 
 #: src/screens/CleanScreen.tsx:27
-#: src/screens/DownloadScreen.tsx:34
+#: src/screens/DownloadScreen.tsx:37
 msgid "Wait until removing ends"
 msgstr "Wait until removing ends"
 
