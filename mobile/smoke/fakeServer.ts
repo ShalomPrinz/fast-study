@@ -89,8 +89,26 @@ function lecture(name: string, summary: boolean, pdf: boolean, done = false) {
 }
 
 // Three courses as a semester looks: summaries done, one waiting for its PDF, one not run yet.
-const TREE = (): Course[] =>
+const doneNow = new Map<string, boolean>()
+const TREE = (): Course[] => {
+  const tree = BASE()
+  for (const c of tree)
+    for (const l of [...c.lectures, ...c.recitations]) {
+      const set = doneNow.get(`${c.name}|${l.name}`)
+      if (set !== undefined) l.done = set
+    }
+  return tree
+}
+const BASE = (): Course[] =>
   [
+    {
+      name: 'מבוא להסתברות וסטטיסטיקה למדעי המחשב',
+      lectures_only: false,
+      lectures: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) =>
+        lecture(`הרצאה ${n}${n === 3 ? ' — משתנים מקריים בדידים ותוחלת' : ''}`, true, n !== 10, n < 4),
+      ),
+      recitations: [],
+    },
     {
       name: 'אלגוריתמים',
       lectures_only: false,
@@ -215,7 +233,10 @@ export async function startSmokeGateway(): Promise<SmokeGateway> {
             const base = `GET /database/courses/${encodeURIComponent(course.name)}/lectures/${encodeURIComponent(l.name)}`
             const pdf = () =>
               new Response(SUMMARY_PDF, { headers: { 'Content-Type': 'application/pdf' } })
-            const mark = authed(() => new Response(null, { status: 204 }))
+            const mark = authed((request) => {
+              doneNow.set(`${course.name}|${l.name}`, request.method === 'PUT')
+              return new Response(null, { status: 204 })
+            })
             return [
               [`${base}/done`.replace('GET', 'PUT'), mark],
               [`${base}/done`.replace('GET', 'DELETE'), mark],

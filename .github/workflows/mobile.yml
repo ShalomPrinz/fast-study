@@ -5,167 +5,16 @@ name: mobile
 # the last), else debug-signed with a warning. The desktop release calls this with its version and
 # bundles the `mobile-apk` artifact.
 on:
-  pull_request:
-    paths:
-      - 'mobile/**'
-      - 'lib/materials/js/materials.json'
-      - '.github/workflows/mobile.yml'
-  # A rebuild of the chosen ref at the dev version.
-  workflow_dispatch:
-  workflow_call:
-    inputs:
-      version:
-        description: Version to stamp, MAJOR.MINOR.PATCH (a leading v is dropped), e.g. 0.4.12
-        required: true
-        type: string
-      require-signing:
-        description: Fail instead of falling back to a debug-signed APK when the key is missing
-        required: false
-        type: boolean
-        default: false
-    # The caller passes them with `secrets: inherit`.
-    secrets:
-      ANDROID_KEYSTORE_BASE64:
-        required: false
-      ANDROID_KEYSTORE_PASSWORD:
-        required: false
+  push:
+    branches: ['claude/phone-settings-probe']
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    # A PR from this repo's claude/* branch skips: build.yml's push run already builds the commit through workflow_call.
-    # A call (inputs.version set) always builds, whatever event started its caller.
-    if: inputs.version || github.event_name != 'pull_request' || !startsWith(github.head_ref, 'claude/') || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: mobile
-    steps:
-      # A call builds its caller's ref, the release commit.
-      - uses: actions/checkout@v5
-
-      # 24, not the repo's 22: the Capacitor CLI refuses anything older.
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: mobile/package-lock.json
-
-      # The Capacitor Android library compiles for Java 21; the runner image ships the Android SDK.
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: gradle
-
-      # versionCode packs major.minor.patch; MINOR and PATCH stay under 1000 so codes never collide.
-      - name: Stamp the release version
-        if: inputs.version
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          version=${VERSION#v}
-          if ! [[ $version =~ ^([0-9]+)\.([0-9]{1,3})\.([0-9]{1,3})$ ]]; then
-            echo "version $VERSION is not MAJOR.MINOR.PATCH (MINOR, PATCH: 1-3 digits)" >&2
-            exit 1
-          fi
-          code=$((10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 1000 + 10#${BASH_REMATCH[3]}))
-          echo "APP_VERSION_NAME=$version" >> "$GITHUB_ENV"
-          echo "APP_VERSION_CODE=$code" >> "$GITHUB_ENV"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build the web bundle
-        run: npm run build
-
-      - name: Sync the Android project
-        run: npx cap sync android
-
-      # The key goes to a temp file; Gradle reads it and the passwords from ORG_GRADLE_PROJECT_* env,
-      # never the command line. Secrets are empty on a fork's PR.
-      - name: Decode the signing key
-        id: signing
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          REQUIRE: ${{ inputs.require-signing && 'true' || 'false' }}
-        run: |
-          if [ -z "$KEYSTORE" ]; then
-            if [ "$REQUIRE" = true ]; then
-              echo "::error::ANDROID_KEYSTORE_BASE64 is not set; a release APK must be release-signed."
-              exit 1
-            fi
-            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: debug-signed APK, which won't install over a release-signed one."
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          store="$RUNNER_TEMP/release.jks"
-          printf '%s' "$KEYSTORE" | base64 -d > "$store"
-          echo "ORG_GRADLE_PROJECT_releaseStoreFile=$store" >> "$GITHUB_ENV"
-          echo "signed=true" >> "$GITHUB_OUTPUT"
-
-      # Unset version properties leave the dev 0.0.0 in app/build.gradle.
-      - name: Build the APK
-        working-directory: mobile/android
-        env:
-          SIGNED: ${{ steps.signing.outputs.signed }}
-          # A PKCS12 keystore (keytool's default) has one password for the file and the key.
-          ORG_GRADLE_PROJECT_releaseStorePassword: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ORG_GRADLE_PROJECT_releaseKeyAlias: faststudy
-          ORG_GRADLE_PROJECT_releaseKeyPassword: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: |
-          args=()
-          if [ -n "${APP_VERSION_NAME:-}" ]; then
-            args+=("-PappVersionName=$APP_VERSION_NAME" "-PappVersionCode=$APP_VERSION_CODE")
-          fi
-          if [ "$SIGNED" = true ]; then
-            ./gradlew assembleRelease --no-daemon "${args[@]}"
-            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/FastStudy-Companion.apk"
-          else
-            ./gradlew assembleDebug --no-daemon "${args[@]}"
-            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/FastStudy-Companion.apk"
-          fi
-
-      # What Google's code scanner builds by reflection, from class names in the manifest: R8 can drop
-      # their constructors, and the smoke's debug APK, never shrunk, would not show it.
-      - name: Check R8 kept the scanner's constructors
-        run: |
-          apk="$GITHUB_WORKSPACE/FastStudy-Companion.apk"
-          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/aapt2
-          classes=$("$aapt2" dump xmltree --file AndroidManifest.xml "$apk" \
-            | grep -oP '"(com\.google\.firebase\.components|backend):\K[\w.$]+' | sort -u)
-          [ -n "$classes" ] || { echo "::error::the manifest names none of the scanner's classes"; exit 1; }
-          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" dex packages --defined-only "$apk" > "$RUNNER_TEMP/dex.txt"
-          for class in $classes; do
-            grep -qF "$class <init>()" "$RUNNER_TEMP/dex.txt" \
-              || { echo "::error::$class has no constructor in the APK; see mobile/android/app/proguard-rules.pro"; exit 1; }
-            echo "$class: constructor kept"
-          done
-
-      # The signer's digest in the log: every signed APK must show the same one.
-      - name: Check the signature
-        if: steps.signing.outputs.signed == 'true'
-        run: |
-          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner
-          "$apksigner" verify --print-certs "$GITHUB_WORKSPACE/FastStudy-Companion.apk" | grep SHA-256
-
-      - name: Remove the signing key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/release.jks"
-
-      - uses: actions/upload-artifact@v6
-        with:
-          name: mobile-apk
-          path: FastStudy-Companion.apk
-          if-no-files-found: error
-
   # The emulator smoke (mobile/docs/SMOKE.md), on PRs only. It builds its own debug APK: `build`'s may
   # be release-signed, and only a debuggable app opens its WebView to DevTools, which the smoke drives.
   smoke:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -222,7 +71,8 @@ jobs:
           working-directory: mobile
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            npm run smoke
+            adb shell wm density 480
+            npx vitest run --config smoke/vitest.config.ts smoke/probe.smoke.ts
 
       # A cloud session can read a job's log but not the artifact store, so the screenshots ride here too.
       - name: Print the screenshots
