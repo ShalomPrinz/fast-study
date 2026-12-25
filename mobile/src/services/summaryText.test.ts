@@ -21,6 +21,7 @@ const lecture = (name: string, kind: LibraryLecture['kind'] = 'lecture'): Librar
   kind,
   hasSummary: true,
   pdf: null,
+  text: null,
   driveUrl: null,
 })
 const broken = async (): Promise<string> => {

@@ -20,6 +20,7 @@ const lecture = (name: string, mtime: number, kind: LibraryLecture['kind'] = 'le
   kind,
   hasSummary: true,
   pdf: { size: 10, mtime },
+  text: null,
   driveUrl: null,
 })
 

@@ -64,6 +64,16 @@ describe('libraryOf', () => {
     expect(lectures[0]).toMatchObject({ hasSummary: false, driveUrl: null })
   })
 
+  it('reads the summary.md version, null while there is none', () => {
+    const [{ lectures }] = libraryOf([
+      course('C', [
+        lecture('Lecture 1', { 'summary.md': { exists: true, size: 9, mtime: 3 } }),
+        lecture('Lecture 2'),
+      ]),
+    ])
+    expect(lectures.map((l) => l.text)).toEqual([null, { size: 9, mtime: 3 }])
+  })
+
   it('reads the summary PDF’s size and mtime, null while it is missing', () => {
     const [{ lectures }] = libraryOf([
       course('C', [
@@ -83,6 +93,7 @@ describe('lecturePath', () => {
     kind: 'lecture',
     hasSummary: true,
     pdf: null,
+    text: null,
     driveUrl: null,
   }
 
