@@ -428,6 +428,11 @@ video and a video PUT wipes the transcript and summary — confirms when its tar
 overwrite" confirm. **Material and assignment rows never confirm** — they append, and show the target's material or file
 count instead.
 
+Two video or audio downloads into one lecture replace each other (a zoom part, `8.2`, can also be a lecture's own name), so
+a video or audio row's Download and a clip retry confirm when another row's download is queued (or waiting
+its turn in a bulk run), running or just starting into that course, kind and name (`anyDownloadInto`; a whole-row video also counts the split parts). Manual
+and extension jobs count. It replaces the overwrite confirm, never stacks on it. A bulk run skips such a row instead.
+
 A row whose target lecture — or, for a video row, a `splitSiblings` name — the pipeline is running or
 queued on is disabled with a tooltip, and `useRecordingDownload` re-checks at start (a confirm replays an
 older render): a video PUT would wipe the folder under a run that keeps writing the old video's outputs,

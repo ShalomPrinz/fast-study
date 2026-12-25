@@ -36,7 +36,7 @@ import { useRecordingDownload } from './useRecordingDownload'
 import { useCancelJobs } from './useCancelJobs'
 import { assignmentRoute, lectureRoute } from '@/shared/utils/url'
 import { rowAction } from './rowAction'
-import { useUnsupportedTarget } from '@/features/downloads/bulk/SectionRunsContext'
+import { anyDownloadInto, useUnsupportedTarget } from '@/features/downloads/bulk/SectionRunsContext'
 import { unsupportedReason } from './unsupportedItem'
 import { useMoodleLockState } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { rowLocked } from '@/features/downloads/moodle-lock/moodleLock'
@@ -192,15 +192,23 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
   const locked = rowLocked(item.moodle, useMoodleLockState())
   const lockedTitle = locked ? moodleBusyMessage() : undefined
 
-  // Pending overwrite confirm: `message` is what the modal shows, `run` is what a Yes replays
+  // Pending overwrite or same-lecture confirm: `message` is what the modal shows, `run` is what a Yes replays
   // (the whole-row download or one clip's retry). Null means no modal.
   const [confirm, setConfirm] = useState<{ message: string; run: () => void } | null>(null)
+
+  const otherDownloadMessage = (name: string) =>
+    t`Another download into ${name} in ${course} is already going, and the later one replaces the earlier. Download anyway?`
 
   // A material appends as the next material.N.<ext> and an assignment file lands beside its siblings;
   // lazy zoom splits are a video-only hazard, so neither row confirms — the row's count is the signal.
   const onDownloadClick = () => {
     if (material || assignment) {
       download()
+      return
+    }
+    // Ahead of the overwrite confirm, so a row that would get both asks once.
+    if (anyDownloadInto(course, kind, effectiveName, item.ref, !audio)) {
+      setConfirm({ message: otherDownloadMessage(effectiveName), run: download })
       return
     }
     // Re-downloading overwrites an existing video, so confirm first — an unprobed 'unknown' too, since
@@ -229,15 +237,19 @@ const RecordingRow = memo(function RecordingRow({ item, edit, lock, course, onRe
     } else download()
   }
 
-  // A per-clip button in a split row: a done clip overwrites, so confirm naming that clip; an
-  // errored or cancelled clip left nothing to overwrite, so start it straight away (mirrors the main button).
-  const onClipAction = (job: JobProgress) =>
-    job.status === 'done'
-      ? setConfirm({
-          message: t`${job.title} already exists in ${course}. Download again and overwrite?`,
-          run: () => retryClip(job),
-        })
-      : retryClip(job)
+  // A per-clip button in a split row confirms for a done clip, which it overwrites, or one another download
+  // is writing; an errored or cancelled clip left nothing to overwrite, so it starts straight away.
+  const onClipAction = (job: JobProgress) => {
+    const run = () => retryClip(job)
+    if (anyDownloadInto(job.course, job.kind, job.title, job.ref, false))
+      setConfirm({ message: otherDownloadMessage(job.title), run })
+    else if (job.status === 'done')
+      setConfirm({
+        message: t`${job.title} already exists in ${course}. Download again and overwrite?`,
+        run,
+      })
+    else run()
+  }
 
   const kindLabel = kind === 'recitation' ? t`Recitation` : t`Lecture`
   // The folded chip's lead: a lectures-only course has no kind, an assignment is its own thing.

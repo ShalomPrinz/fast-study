@@ -7,10 +7,13 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { ReactNode } from 'react'
+import type { Kind } from '@/types'
 import type { RunTarget, SectionRun } from '@/services/downloadServer'
 import { fetchRuns, subscribeRuns } from '@/services/downloadServer'
 import { runSectionKey } from '@/features/downloads/recordings/sections'
-import { useCourseJobActive } from '@/shared/contexts/DownloadJobsContext'
+import { otherDownloadInto, useCourseJobActive } from '@/shared/contexts/DownloadJobsContext'
+import { sameName } from '@/shared/utils/courseTree'
+import { splitNames } from '@/shared/utils/splitNames'
 import { sequencedRefresh } from '@/shared/utils/sequencedRefresh'
 import { createCaptchaCatches } from '@/features/downloads/captcha/zoomCaptcha'
 import { useDownloadsActions } from '@/features/downloads/session/DownloadsSessionContext'
@@ -58,6 +61,36 @@ export function engagedRefs(
     byCourse.set(run.course, refs)
   }
   return byCourse
+}
+
+// `otherDownloadInto`, plus the video and audio rows a walking run has yet to reach, which have no job.
+// A row found unsupported before is likely a dead link, so it holds nothing.
+export function anyDownloadInto(
+  course: string,
+  kind: Kind,
+  name: string,
+  ownRef: string,
+  splits: boolean,
+): boolean {
+  if (otherDownloadInto(course, kind, name, ownRef, splits)) return true
+  const names = [name, ...(splits ? splitNames(name) : [])]
+  return [...runsBySection.values()].some(
+    (run) =>
+      run.course === course &&
+      (run.status === 'running' || run.status === 'paused') &&
+      run.targets.some(
+        (t) =>
+          t.disposition === 'pending' &&
+          t.kind === kind &&
+          t.ref !== ownRef &&
+          t.media !== 'material' &&
+          t.media !== 'assignment' &&
+          t.media !== 'unsupported' &&
+          (t.media === 'audio' ? [t.name] : [t.name, ...splitNames(t.name)]).some((other) =>
+            names.some((n) => sameName(n, other)),
+          ),
+      ),
+  )
 }
 
 function publish(snapshot: SectionRun[]) {

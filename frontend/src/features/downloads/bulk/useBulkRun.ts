@@ -13,7 +13,7 @@ import type { JobsByRef } from '@/shared/contexts/DownloadJobsContext'
 import { getJobsByRef, isRowStarting, useJobsByRef } from '@/shared/contexts/DownloadJobsContext'
 import type { RowEdit, RowLock } from '@/features/downloads/session/RowEditsContext'
 import { resolveRow, useRowEditsDispatch } from '@/features/downloads/session/RowEditsContext'
-import { useSectionRun } from './SectionRunsContext'
+import { anyDownloadInto, useSectionRun } from './SectionRunsContext'
 import { useWithMoodleLock } from '@/features/downloads/moodle-lock/MoodleLockContext'
 import { useResolveMedia } from '@/features/downloads/session/ResolvedMediaContext'
 import { hasResource, overwritesSource, splitSiblings } from '@/features/downloads/existingItems'
@@ -205,12 +205,15 @@ function buildTargets(
           ? [name]
           : [name, ...splitSiblings(name, kind, courses, course)]
     // Skipped: a row already stored, overwriting a video, running or just clicked, or on a lecture
-    // the pipeline holds (docs/BULK.md §Submit).
+    // another download or the pipeline holds (docs/BULK.md §Submit).
     const skip =
       hasRunningJob(jobsByRef, course, item.ref) ||
       isRowStarting(course, item.ref) ||
       hasResource(item, name, kind, courses, course) ||
       overwritesSource(item, name, kind, courses, course) ||
+      (media !== 'material' &&
+        media !== 'assignment' &&
+        anyDownloadInto(course, kind, name, item.ref, media !== 'audio')) ||
       lands.some((n) => isLectureRenameLocked(runner, course, n, kind))
     return {
       ...target,
