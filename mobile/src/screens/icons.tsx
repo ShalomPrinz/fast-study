@@ -17,6 +17,9 @@ export const SiteIcon = icon(
 export const DriveIcon = icon('M9 4h6l6 11-3 5H6l-3-5zM9 4l6 11M3 15h18')
 export const StatusIcon = icon('M3 12h4l3-8 4 16 3-8h4')
 export const OfflineIcon = icon('M12 4v11M7 11l5 5 5-5M5 20h14')
+export const SettingsIcon = icon(
+  'M10.1 5.2L10.4 2.5L13.6 2.5L13.9 5.2L15.5 5.8L17.5 4.2L19.8 6.5L18.2 8.5L18.8 10.1L21.5 10.4L21.5 13.6L18.8 13.9L18.2 15.5L19.8 17.5L17.5 19.8L15.5 18.2L13.9 18.8L13.6 21.5L10.4 21.5L10.1 18.8L8.5 18.2L6.5 19.8L4.2 17.5L5.8 15.5L5.2 13.9L2.5 13.6L2.5 10.4L5.2 10.1L5.8 8.5L4.2 6.5L6.5 4.2L8.5 5.8zM12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6',
+)
 export const CheckIcon = icon('M5 13l4 4L19 7')
 export const TrashIcon = icon('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5')
 export const ChevronIcon = icon('M6 9l6 6 6-6')

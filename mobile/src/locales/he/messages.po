@@ -28,7 +28,7 @@ msgstr "{failed, plural, one {לא הצלחנו להסיר סיכום אחד. נ
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {סיכום אחד לא ירד. נסה שוב.} two {# סיכומים לא ירדו. נסה שוב.} other {# סיכומים לא ירדו. נסה שוב.}}"
 
-#: src/App.tsx:315
+#: src/App.tsx:311
 msgid "{lecture} failed to upload"
 msgstr "ההעלאה של {lecture} נכשלה"
 
@@ -82,7 +82,7 @@ msgstr "למטה הסיכום של הרצאה שאני רוצה ללמוד לע�
 "\n"
 "אם עוד לא שאלתי כלום, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך ההרצאה לבחירה."
 
-#: src/App.tsx:316
+#: src/App.tsx:312
 #: src/screens/ShareScreen.tsx:335
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
@@ -104,7 +104,7 @@ msgstr "סגירה"
 msgid "Computer online"
 msgstr "המחשב מחובר"
 
-#: src/App.tsx:109
+#: src/App.tsx:110
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
 
@@ -236,6 +236,11 @@ msgstr "מדריך לאינטואיציה"
 msgid "Kind"
 msgstr "סוג"
 
+#: src/screens/SettingsScreen.tsx:22
+#: src/screens/SettingsScreen.tsx:24
+msgid "Language"
+msgstr "שפה"
+
 #: src/screens/ShareScreen.tsx:257
 msgid "Lecture"
 msgstr "הרצאה"
@@ -265,7 +270,7 @@ msgstr "ההרצאות נטענות…"
 msgid "Loading the summary…"
 msgstr "הסיכום נטען…"
 
-#: src/screens/BottomBar.tsx:26
+#: src/screens/BottomBar.tsx:27
 msgid "Main"
 msgstr "ראשי"
 
@@ -297,7 +302,7 @@ msgstr "אין בטלפון אפליקציה שפותחת PDF"
 msgid "No app? Use the website:"
 msgstr "אין לך אפליקציה? אפשר גם באתר:"
 
-#: src/screens/LecturesScreen.tsx:29
+#: src/screens/LecturesScreen.tsx:26
 msgid "No courses on the computer yet"
 msgstr "עדיין אין קורסים במחשב"
 
@@ -450,7 +455,7 @@ msgstr "התקדמות ההרצה"
 msgid "Saved"
 msgstr "שמור"
 
-#: src/screens/SavedLectures.tsx:27
+#: src/screens/SavedLectures.tsx:23
 msgid "Saved on this phone"
 msgstr "סיכומים שמורים בטלפון"
 
@@ -470,6 +475,11 @@ msgstr "שליחת קבצים למחשב"
 #: src/screens/StudyAgain.tsx:35
 msgid "Send the file to {name}"
 msgstr "שליחת הקובץ אל {name}"
+
+#: src/screens/BottomBar.tsx:10
+#: src/screens/SettingsScreen.tsx:17
+msgid "Settings"
+msgstr "הגדרות"
 
 #: src/screens/SummaryScreen.tsx:236
 msgid "Share"
@@ -691,7 +701,7 @@ msgstr "התקדמות ההעלאה"
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
-#: src/App.tsx:314
+#: src/App.tsx:310
 msgid "Uploaded {lecture}"
 msgstr "{lecture} הועלה"
 
@@ -699,7 +709,7 @@ msgstr "{lecture} הועלה"
 msgid "Uploading"
 msgstr "מעלה"
 
-#: src/App.tsx:313
+#: src/App.tsx:309
 msgid "Uploading {lecture}"
 msgstr "מעלה את {lecture}"
 
@@ -711,10 +721,14 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/App.tsx:312
+#: src/App.tsx:308
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"
+
+#: src/screens/SettingsScreen.tsx:42
+msgid "Version"
+msgstr "גרסה"
 
 #: src/screens/ShareScreen.tsx:42
 msgid "Video"

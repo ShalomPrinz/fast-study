@@ -146,6 +146,19 @@ describe.sequential.each([
     }
   })
 
+  it('shows Settings with its language and the app version', async () => {
+    await page.eval(click('.bottombar__tab:nth-child(4)'))
+    try {
+      // The version comes from the native side.
+      await page.waitFor(count('.settings__version'))
+      expect(await page.eval(`document.querySelector('[aria-pressed=true]').lang`)).toBe(locale)
+      await shot('3d-settings')
+    } finally {
+      await page.eval(click('.bottombar__tab:nth-child(2)'))
+      await page.waitFor(count('details.course'))
+    }
+  })
+
   // A summary shows drawn, or as the can't-show notice where the WebView is too old for pdf.js.
   const summaryShown = async () => {
     // Phones keep the WebView current through Play; an emulator image's is fixed and can be too old.

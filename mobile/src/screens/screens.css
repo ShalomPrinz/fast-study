@@ -262,6 +262,33 @@
   color: var(--accent-ink);
 }
 
+.settings {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-body);
+}
+
+.settings__row + .settings__row {
+  border-block-start: 1px solid var(--line);
+}
+
+.settings__languages {
+  min-inline-size: 200px;
+}
+
+.settings__version {
+  color: var(--text-2);
+}
+
 .bottombar {
   position: fixed;
   inset-block-end: 0;

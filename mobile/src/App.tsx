@@ -28,6 +28,7 @@ import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
 import SavedLectures from '@/screens/SavedLectures'
+import SettingsScreen from '@/screens/SettingsScreen'
 import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
 import StudyScreen from '@/screens/StudyScreen'
@@ -353,6 +354,7 @@ function Online({
           {tab === 'offline' && (
             <DownloadScreen connection={connection} offline={offlineSaves} onClean={onClean} />
           )}
+          {tab === 'settings' && <SettingsScreen />}
           <BottomBar current={tab} onSelect={showTab} />
         </>
       )}
