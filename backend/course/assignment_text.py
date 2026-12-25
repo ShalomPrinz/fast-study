@@ -182,11 +182,29 @@ def _transcribe(course: str, assignment: str, file: str, record: dict) -> None:
     except Exception as e:
         failure = e
     # Replaced under the same name meanwhile: its own trigger answered `busy`, so this run reads it.
-    if db_client.get_assignment_file_bytes(course, assignment, file) != data:
+    if _was_replaced(course, assignment, file, data):
         return _transcribe(course, assignment, file, record)
     if failure is not None:
         raise failure
     db_client.put_assignment_file_text(course, assignment, file, text)
+
+
+def _was_replaced(course: str, assignment: str, file: str, data: bytes) -> bool:
+    """A check that fails answers False, so it never costs the run its result; a gone file still raises."""
+
+    try:
+        return db_client.get_assignment_file_bytes(course, assignment, file) != data
+    except Exception as e:
+        if getattr(e, "code", None) in _NOT_THERE:
+            raise
+        log.warning(
+            "%s/%s/%s: could not check for a replaced file: %s",
+            course,
+            assignment,
+            file,
+            e,
+        )
+        return False
 
 
 def _read_text(
