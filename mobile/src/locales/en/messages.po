@@ -11,7 +11,7 @@ msgstr ""
 msgid "{done} of {total} done"
 msgstr "{done} of {total} done"
 
-#: src/App.tsx:257
+#: src/App.tsx:269
 msgid "{lecture} failed to upload"
 msgstr "{lecture} failed to upload"
 
@@ -52,7 +52,7 @@ msgstr "Below is the summary of a lecture I want to study in depth. When I ask a
 "\n"
 "If I haven't asked anything yet, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
 
-#: src/App.tsx:258
+#: src/App.tsx:270
 #: src/screens/ShareScreen.tsx:335
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
@@ -70,7 +70,7 @@ msgstr "Close"
 msgid "Computer online"
 msgstr "Computer online"
 
-#: src/App.tsx:98
+#: src/App.tsx:99
 msgid "Connecting to your computer…"
 msgstr "Connecting to your computer…"
 
@@ -199,7 +199,7 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "Lecture"
 
-#: src/App.tsx:299
+#: src/screens/BottomBar.tsx:8
 msgid "Lectures"
 msgstr "Lectures"
 
@@ -218,6 +218,10 @@ msgstr "Loading lectures…"
 #: src/screens/SummaryScreen.tsx:88
 msgid "Loading the summary…"
 msgstr "Loading the summary…"
+
+#: src/screens/BottomBar.tsx:25
+msgid "Main"
+msgstr "Main"
 
 #: src/screens/ShareScreen.tsx:53
 msgid "Material"
@@ -414,7 +418,7 @@ msgstr "Something went wrong. Try again."
 msgid "Starting the download…"
 msgstr "Starting the download…"
 
-#: src/App.tsx:291
+#: src/screens/BottomBar.tsx:7
 msgid "Status"
 msgstr "Status"
 
@@ -572,7 +576,7 @@ msgstr "Upload progress"
 msgid "Uploaded"
 msgstr "Uploaded"
 
-#: src/App.tsx:256
+#: src/App.tsx:268
 msgid "Uploaded {lecture}"
 msgstr "Uploaded {lecture}"
 
@@ -580,7 +584,7 @@ msgstr "Uploaded {lecture}"
 msgid "Uploading"
 msgstr "Uploading"
 
-#: src/App.tsx:255
+#: src/App.tsx:267
 msgid "Uploading {lecture}"
 msgstr "Uploading {lecture}"
 
@@ -592,7 +596,7 @@ msgstr "Uploading {percent}%"
 msgid "Uploading to Drive"
 msgstr "Uploading to Drive"
 
-#: src/App.tsx:254
+#: src/App.tsx:266
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "Uploads"

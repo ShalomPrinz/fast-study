@@ -269,6 +269,64 @@
   color: var(--accent-ink);
 }
 
+.bottombar {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  /* Above whatever the page scrolls under it. */
+  z-index: 1;
+  display: flex;
+  border-block-start: 1px solid var(--line);
+  background: var(--surface);
+  padding-block-end: env(safe-area-inset-bottom);
+  /* Physical sides, as the insets are (App.css). */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.bottombar__tab {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-inline-size: 0;
+  min-block-size: var(--bottombar-tab);
+  padding-inline: var(--space-1);
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+}
+
+.bottombar__tab[aria-current='page'] {
+  color: var(--accent);
+}
+
+.bottombar__pill {
+  display: flex;
+  padding: 2px var(--space-4);
+  border-radius: var(--r-pill);
+}
+
+.bottombar .button__icon {
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+.bottombar__tab[aria-current='page'] .bottombar__pill {
+  background: var(--accent-soft);
+}
+
+/* The bar's height; the page's own end padding already covers the bottom inset. */
+.bottombar__space {
+  flex: none;
+  block-size: var(--bottombar-tab);
+}
+
 .course {
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
