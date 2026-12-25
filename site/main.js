@@ -36,7 +36,7 @@
       main: 'ראשי',
       online: 'המחשב מחובר',
       unpair: 'ביטול גישה',
-      status: 'מצב',
+      status: 'סטטוס',
       lectures: 'הרצאות',
       send: 'שליחת קבצים למחשב',
       script: 'מתמלל',
