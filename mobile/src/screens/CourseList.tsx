@@ -40,7 +40,13 @@ function LectureRow({
   return (
     <li>
       <div className="lecture-row">
-        <button type="button" className="lecture" disabled={!lecture.pdf} onClick={onOpen}>
+        <button
+          type="button"
+          className="lecture"
+          disabled={!lecture.pdf}
+          title={lecture.pdf ? undefined : lecture.hasSummary ? t`No PDF yet` : t`No summary yet`}
+          onClick={onOpen}
+        >
           <span className="lecture__name">{lecture.name}</span>
           {!lecture.pdf && (
             <span className="lecture__meta">
@@ -54,6 +60,7 @@ function LectureRow({
             className="lecture__open"
             aria-label={t`Open in another app`}
             disabled={opening === 'busy'}
+            title={opening === 'busy' ? t`Preparing the summary…` : undefined}
             onClick={onOpenElsewhere}
           >
             <OpenIcon />
