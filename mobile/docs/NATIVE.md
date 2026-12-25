@@ -72,6 +72,7 @@ static, so a reopened app lists them.
    all written it is ignored, and the job reports `committed`, which takes Cancel off the
    notification and the page. `onTimeout` (Android 15+) cancels every running job, past its last byte
    too, which then fails as `upload_time_limit`, not as the user's cancel, and stops the service at once.
+   A Cancel left on a killed process's notification removes it.
 7. A finished job swaps its notification for its outcome (none when cancelled), hands the foreground to
    another running job, or, with none left, detaches the notification, releases the wake lock and stops, unless a newer start
    (another upload, or a Cancel) is still to be handled.
