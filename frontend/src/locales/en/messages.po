@@ -340,7 +340,7 @@ msgstr "{file} was not found in the course's overview."
 msgid "{file} was not found."
 msgstr "{file} was not found."
 
-#: src/features/downloads/rows/RecordingRow.tsx:473
+#: src/features/downloads/rows/RecordingRow.tsx:474
 msgid "{fileCount, plural, one {# file} other {# files}}"
 msgstr "{fileCount, plural, one {# file} other {# files}}"
 
@@ -385,7 +385,7 @@ msgstr "{lectures, plural, one {in # lecture} other {in # lectures}}"
 msgid "{locked, plural, one {# lecture was skipped: a file is open in another program. Close it and press Apply under “Disk space” again.} other {# lectures were skipped: a file is open in another program. Close it and press Apply under “Disk space” again.}}"
 msgstr "{locked, plural, one {# lecture was skipped: a file is open in another program. Close it and press Apply under “Disk space” again.} other {# lectures were skipped: a file is open in another program. Close it and press Apply under “Disk space” again.}}"
 
-#: src/features/downloads/rows/RecordingRow.tsx:478
+#: src/features/downloads/rows/RecordingRow.tsx:479
 msgid "{materialCount, plural, one {# material} other {# materials}}"
 msgstr "{materialCount, plural, one {# material} other {# materials}}"
 
@@ -781,7 +781,7 @@ msgstr "Already generated."
 msgid "Already up to date"
 msgstr "Already up to date"
 
-#: src/features/downloads/rows/RecordingRow.tsx:503
+#: src/features/downloads/rows/RecordingRow.tsx:504
 msgid "Also in {alsoInNames}"
 msgstr "Also in {alsoInNames}"
 
@@ -824,7 +824,7 @@ msgid "Are you sure you want to re-generate?"
 msgstr "Are you sure you want to re-generate?"
 
 #: src/features/downloads/rows/RecordingRow.tsx:244
-#: src/features/downloads/rows/RecordingRow.tsx:465
+#: src/features/downloads/rows/RecordingRow.tsx:466
 msgid "Assignment"
 msgstr "Assignment"
 
@@ -851,7 +851,7 @@ msgstr "Assignments"
 msgid "At the top of the page, turn on the \"Developer mode\" switch. A row of new buttons appears."
 msgstr "At the top of the page, turn on the \"Developer mode\" switch. A row of new buttons appears."
 
-#: src/features/downloads/rows/RecordingRow.tsx:465
+#: src/features/downloads/rows/RecordingRow.tsx:466
 msgid "Attach material to"
 msgstr "Attach material to"
 
@@ -1705,7 +1705,7 @@ msgstr "Do nothing — I'll start runs myself"
 msgid "Done"
 msgstr "Done"
 
-#: src/features/downloads/rows/RecordingRow.tsx:482
+#: src/features/downloads/rows/RecordingRow.tsx:483
 msgctxt "close the target editor"
 msgid "Done"
 msgstr "Done"
@@ -1748,7 +1748,7 @@ msgstr "Download all"
 msgid "Download all {leaves}"
 msgstr "Download all {leaves}"
 
-#: src/features/downloads/manual/ManualDownload.tsx:108
+#: src/features/downloads/manual/ManualDownload.tsx:109
 msgid "Download any open video, or add one from your computer."
 msgstr "Download any open video, or add one from your computer."
 
@@ -1841,7 +1841,7 @@ msgstr "Drive is turned off in Settings"
 msgid "Drive upload isn't saved yet. Approve the Drive folder first."
 msgstr "Drive upload isn't saved yet. Approve the Drive folder first."
 
-#: src/features/downloads/manual/ManualDownload.tsx:121
+#: src/features/downloads/manual/ManualDownload.tsx:122
 msgid "Drop the files to add them"
 msgstr "Drop the files to add them"
 
@@ -2475,7 +2475,7 @@ msgstr "Lecture and recitation summaries to include with this assignment"
 msgid "Lecture audio recordings — a lecture's source, like a video"
 msgstr "Lecture audio recordings — a lecture's source, like a video"
 
-#: src/features/downloads/rows/RecordingRow.tsx:465
+#: src/features/downloads/rows/RecordingRow.tsx:466
 msgid "Lecture name"
 msgstr "Lecture name"
 
@@ -4832,7 +4832,7 @@ msgstr "Work in progress will be stopped."
 msgid "Work in progress will stop. Restart anyway?"
 msgstr "Work in progress will stop. Restart anyway?"
 
-#: src/features/downloads/manual/ManualDownload.tsx:112
+#: src/features/downloads/manual/ManualDownload.tsx:113
 msgid "Works only for video links, and only if they open without signing in."
 msgstr "Works only for video links, and only if they open without signing in."
 
@@ -4860,7 +4860,7 @@ msgstr "You picked more than one video or audio file. A lecture has a single sou
 msgid "You're logged in to {foreignName}. Connecting here logs you out of it."
 msgstr "You're logged in to {foreignName}. Connecting here logs you out of it."
 
-#: src/features/downloads/rows/RecordingRow.tsx:497
+#: src/features/downloads/rows/RecordingRow.tsx:498
 msgid "You've finished this assignment."
 msgstr "You've finished this assignment."
 

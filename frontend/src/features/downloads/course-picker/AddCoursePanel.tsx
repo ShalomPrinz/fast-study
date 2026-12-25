@@ -56,9 +56,9 @@ export default function AddCoursePanel({ onDone }: Props) {
       const source = url.trim()
       if (!checked && needsCheck(source, urlFixed) && !(await check(source))) return
       setSaving(true)
-      await createCourse(trimmed, source)
+      const created = await createCourse(trimmed, source)
       await refreshCourses()
-      reset(trimmed)
+      reset(created)
     } catch (e) {
       toastFailure(e)
     } finally {

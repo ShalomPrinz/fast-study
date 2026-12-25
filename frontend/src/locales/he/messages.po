@@ -340,7 +340,7 @@ msgstr "{file} לא נמצא בסקירת הקורס."
 msgid "{file} was not found."
 msgstr "{file} לא נמצא."
 
-#: src/features/downloads/rows/RecordingRow.tsx:473
+#: src/features/downloads/rows/RecordingRow.tsx:474
 msgid "{fileCount, plural, one {# file} other {# files}}"
 msgstr "{fileCount, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}}"
 
@@ -385,7 +385,7 @@ msgstr "{lectures, plural, one {בהרצאה אחת} two {ב-# הרצאות} oth
 msgid "{locked, plural, one {# lecture was skipped: a file is open in another program. Close it and press Apply under “Disk space” again.} other {# lectures were skipped: a file is open in another program. Close it and press Apply under “Disk space” again.}}"
 msgstr "{locked, plural, one {דילגנו על הרצאה אחת: קובץ שלה פתוח בתוכנה אחרת. סגור אותו ולחץ שוב על \"החל\" תחת \"מקום במחשב\".} two {דילגנו על # הרצאות: קובץ שלהן פתוח בתוכנה אחרת. סגור אותו ולחץ שוב על \"החל\" תחת \"מקום במחשב\".} other {דילגנו על # הרצאות: קובץ שלהן פתוח בתוכנה אחרת. סגור אותו ולחץ שוב על \"החל\" תחת \"מקום במחשב\".}}"
 
-#: src/features/downloads/rows/RecordingRow.tsx:478
+#: src/features/downloads/rows/RecordingRow.tsx:479
 msgid "{materialCount, plural, one {# material} other {# materials}}"
 msgstr "{materialCount, plural, one {חומר אחד} two {# חומרים} other {# חומרים}}"
 
@@ -781,7 +781,7 @@ msgstr "כבר נוצר."
 msgid "Already up to date"
 msgstr "כבר מעודכן"
 
-#: src/features/downloads/rows/RecordingRow.tsx:503
+#: src/features/downloads/rows/RecordingRow.tsx:504
 msgid "Also in {alsoInNames}"
 msgstr "קיים גם ב: {alsoInNames}"
 
@@ -824,7 +824,7 @@ msgid "Are you sure you want to re-generate?"
 msgstr "בטוח שאתה רוצה ליצור מחדש?"
 
 #: src/features/downloads/rows/RecordingRow.tsx:244
-#: src/features/downloads/rows/RecordingRow.tsx:465
+#: src/features/downloads/rows/RecordingRow.tsx:466
 msgid "Assignment"
 msgstr "מטלה"
 
@@ -851,7 +851,7 @@ msgstr "מטלות"
 msgid "At the top of the page, turn on the \"Developer mode\" switch. A row of new buttons appears."
 msgstr "בראש הדף, הפעל את המתג \"מצב פיתוח\". תופיע שורה של כפתורים חדשים."
 
-#: src/features/downloads/rows/RecordingRow.tsx:465
+#: src/features/downloads/rows/RecordingRow.tsx:466
 msgid "Attach material to"
 msgstr "צירוף חומר אל"
 
@@ -1705,7 +1705,7 @@ msgstr "לא לעשות דבר — אתחיל הרצות בעצמי"
 msgid "Done"
 msgstr "סיימתי"
 
-#: src/features/downloads/rows/RecordingRow.tsx:482
+#: src/features/downloads/rows/RecordingRow.tsx:483
 msgctxt "close the target editor"
 msgid "Done"
 msgstr "סיום"
@@ -1748,7 +1748,7 @@ msgstr "הורדת הכול"
 msgid "Download all {leaves}"
 msgstr "הורדת הכול ({leaves})"
 
-#: src/features/downloads/manual/ManualDownload.tsx:108
+#: src/features/downloads/manual/ManualDownload.tsx:109
 msgid "Download any open video, or add one from your computer."
 msgstr "הורד כל וידאו פתוח, או הוסף וידאו מהמחשב."
 
@@ -1841,7 +1841,7 @@ msgstr "Drive כבוי בהגדרות"
 msgid "Drive upload isn't saved yet. Approve the Drive folder first."
 msgstr "העלאה ל-Drive עדיין לא נשמרה. אשרו קודם את תיקיית ה-Drive."
 
-#: src/features/downloads/manual/ManualDownload.tsx:121
+#: src/features/downloads/manual/ManualDownload.tsx:122
 msgid "Drop the files to add them"
 msgstr "שחרר את הקבצים כדי להוסיף אותם"
 
@@ -2475,7 +2475,7 @@ msgstr "סיכומי הרצאות ותרגולים שיצורפו למטלה"
 msgid "Lecture audio recordings — a lecture's source, like a video"
 msgstr "הקלטות שמע של הרצאות — מקור ההרצאה, כמו סרטון"
 
-#: src/features/downloads/rows/RecordingRow.tsx:465
+#: src/features/downloads/rows/RecordingRow.tsx:466
 msgid "Lecture name"
 msgstr "שם ההרצאה"
 
@@ -4832,7 +4832,7 @@ msgstr "עבודה שרצה כעת תיעצר."
 msgid "Work in progress will stop. Restart anyway?"
 msgstr "עבודה שבתהליך תיעצר. להפעיל מחדש בכל זאת?"
 
-#: src/features/downloads/manual/ManualDownload.tsx:112
+#: src/features/downloads/manual/ManualDownload.tsx:113
 msgid "Works only for video links, and only if they open without signing in."
 msgstr "עובד רק עבור קישורי וידאו, ורק אם הם נגישים ללא פרטי התחברות."
 
@@ -4860,7 +4860,7 @@ msgstr "בחרת יותר מקובץ וידאו או שמע אחד. להרצאה
 msgid "You're logged in to {foreignName}. Connecting here logs you out of it."
 msgstr "אתה מחובר לחשבון ב-{foreignName}. התחברות כאן תנתק אותך ממנו."
 
-#: src/features/downloads/rows/RecordingRow.tsx:497
+#: src/features/downloads/rows/RecordingRow.tsx:498
 msgid "You've finished this assignment."
 msgstr "סיימת את המטלה הזו"
 

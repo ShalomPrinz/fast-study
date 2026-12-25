@@ -44,7 +44,10 @@ export const sameName = (a: string, b: string): boolean =>
   a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase()
 
 // The node named `name`: the exact (trimmed) spelling first, since a case-sensitive disk can hold `R1` and `r1`, else a sameName one.
-export function findByName<T extends { name: string }>(nodes: T[], name: string): T | undefined {
+export function findByName<T extends { name: string }>(
+  nodes: readonly T[],
+  name: string,
+): T | undefined {
   const typed = name.trim()
   return nodes.find((n) => n.name === typed) ?? nodes.find((n) => sameName(n.name, name))
 }

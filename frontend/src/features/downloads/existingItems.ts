@@ -2,6 +2,7 @@ import type { AssignmentFile, Course, Kind, Lecture, MaterialInfo } from '@/type
 import { findByName } from '@/shared/utils/courseTree'
 import { splitNames } from '@/shared/utils/splitNames'
 import type { Media, ResolvedMedia } from '@/services/autoDownloader'
+import { sentName } from './storedName'
 
 // The live tree's nodes for one course+kind
 function existingNodes(kind: Kind, courses: Course[], course: string): Lecture[] {
@@ -9,9 +10,10 @@ function existingNodes(kind: Kind, courses: Course[], course: string): Lecture[]
   return (kind === 'recitation' ? node?.recitations : node?.lectures) ?? []
 }
 
-// The name to send for a typed `name`: the matching node's own spelling (exact match first), else trimmed.
+// The name to send for a typed `name`: the matching node's own spelling (exact match first), else `sentName`'s.
 export function canonicalName(name: string, kind: Kind, courses: Course[], course: string): string {
-  return findByName(existingNodes(kind, courses, course), name)?.name ?? name.trim()
+  const sent = sentName(name)
+  return findByName(existingNodes(kind, courses, course), sent)?.name ?? sent
 }
 
 // The live tree's node names for one course+kind — also the material row's dropdown options.

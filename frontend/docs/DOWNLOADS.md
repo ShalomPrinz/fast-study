@@ -393,8 +393,8 @@ override and auto's keyword guess and hides the toggle: the name keeps the guess
 recording never takes `Lecture 5`'s name) and the kind follows the name — `lecture`, unless it is an
 existing recitation's (`lecturesOnlyKind`), so one downloaded before the switch still reads as on disk.
 Name matching (`findByName`) is trimmed, exact first and then case-insensitive (`sameName`), and a
-typed name that matches an existing item of its kind is sent in that item's spelling (`canonicalName`),
-since the database folds no case; the on-disk and replace lookups in `existingItems.ts` and the rename lock match the same way.
+typed name is sent in the spelling the database will store (`storedName`, a port of `safe_name`; the input keeps what was typed), or in a matching item's of its kind (`canonicalName`),
+since the database folds no case; a name holding `/` or `\`, or with no legal character, goes as typed, for the server to refuse (`sentName`). An assignment row's name is cleaned the same way; the Manual tab's course loses a `/` or `\` too, as the Add course form's does, since the database creates it before the server could refuse the name. The on-disk and replace lookups in `existingItems.ts` and the rename lock match the same way.
 The Manual tab does the same, reading a course the tree lacks yet as lectures-only under `lectures_all`
 (`useNewCoursesLecturesOnly`, the database's live `GET /course_structure`). So an untouched name keeps tracking the kind
 toggle, and the green row and the bulk skip read the same resolved values. Edits persist for the whole
