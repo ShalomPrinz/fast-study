@@ -11,7 +11,7 @@ const click = (s: string) => `(document.querySelector(${JSON.stringify(s)}).clic
 const tab = (n: number) => page.eval(click(`.bottombar__tab:nth-child(${n})`))
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const shot = async (name: string) => {
-  await pause(900)
+  await page.eval('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 1200))))')
   await screenshot(SHOTS, name)
 }
 const openAll = () => page.eval(`(document.querySelectorAll('details.course').forEach((d) => (d.open = true)), true)`)
@@ -79,10 +79,18 @@ it('pairs, and switches language live and for the next launch', async () => {
   await tab(4)
   await page.eval(click('.settings [lang=he]'))
   await page.waitFor(`document.documentElement.dir === 'rtl'`)
-  // Straight after the pick.
+  // The pick, then home and the app killed a second later, as a quick swipe away does.
+  await adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+  await pause(1000)
   await restart()
-  console.log('lang after an immediate restart', await page.eval('document.documentElement.lang'))
-  await page.eval(`(localStorage.setItem('locale', 'he'), true)`)
+  const lang = await page.eval('document.documentElement.lang')
+  console.log('lang after home and a kill', lang)
+  if (lang !== 'he') {
+    await page.waitFor(count('.bottombar'))
+    await tab(4)
+    await page.eval(click('.settings [lang=he]'))
+    await pause(1500)
+  }
 }, 180000)
 
 it('marks lectures done online', async () => {
@@ -100,6 +108,14 @@ it('marks lectures done online', async () => {
   await page.waitFor(`${long}.querySelector('.done-count').textContent.includes('4/11')`)
   await page.waitFor(`JSON.parse(localStorage.getItem('doneMarks')).unsent.length === 0`)
   console.log('sent', dones())
+  // Three saved ones for the list with the computer off.
+  for (const n of [0, 1]) {
+    await page.eval(`(${long}.querySelectorAll('.lecture')[${n}].click(), true)`)
+    await page.waitFor(count('.done-button'), 30000)
+    await page.eval('(history.back(), true)')
+    await page.waitFor(count('details.course'))
+    await pause(1000)
+  }
   await page.eval(`(${long}.querySelectorAll('.lecture')[4].click(), true)`)
   await page.waitFor(count('.done-button'), 30000)
   await pause(1500)
@@ -118,7 +134,7 @@ it('marks lectures done online', async () => {
 
 it('keeps marks made with the computer off, over a restart, and sends them', async () => {
   gateway.down = true
-  await page.waitFor(`${count('.screen--offline')} && ${count('.screen--saved .lecture')}`, 60000)
+  await page.waitFor(`${count('.screen--offline')} && ${count('.screen--saved .lecture')} === 3`, 60000)
   await openAll()
   await page.eval('(scrollTo(0, 1e6), true)')
   await shot('he-7-computer-off-before')
