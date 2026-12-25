@@ -128,6 +128,8 @@ public class CompanionPlugin extends Plugin {
     // A launch after an update (or a cancelled one) no longer needs the APK.
     @Override
     public void load() {
+        // A call still queued when the plugin is destroyed is dropped, where the default throws: its page is gone.
+        ((java.util.concurrent.ThreadPoolExecutor) io).setRejectedExecutionHandler((task, pool) -> {});
         io.execute(this::clearUpdates);
         UploadService.listener = jobListener;
         IntentFilter filter = new IntentFilter(SHARE_PICKED);
@@ -193,8 +195,7 @@ public class CompanionPlugin extends Plugin {
     public void openAppSettings(PluginCall call) {
         Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        getContext().startActivity(intent);
-        call.resolve();
+        startAndSettle(call, intent, "open_failed");
     }
 
     // Secure storage: AES-256-GCM under a Keystore key; prefs hold base64(iv):base64(ciphertext).
@@ -292,7 +293,7 @@ public class CompanionPlugin extends Plugin {
                     ret.put("body", readAll(in));
                 }
                 call.resolve(ret);
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 fail(call, e, mismatch);
             } finally {
                 if (conn != null) conn.disconnect();
@@ -319,7 +320,7 @@ public class CompanionPlugin extends Plugin {
                 if (stream.cancelled) throw new IOException("Stream closed");
                 status = conn.getResponseCode();
                 if (stream.cancelled) throw new IOException("Stream closed");
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 release(id, stream);
                 fail(call, e, mismatch);
                 return;
@@ -491,7 +492,7 @@ public class CompanionPlugin extends Plugin {
         }
     }
 
-    private static void fail(PluginCall call, Exception e, AtomicBoolean mismatch) {
+    private static void fail(PluginCall call, Throwable e, AtomicBoolean mismatch) {
         if (mismatch.get()) call.reject("Server certificate does not match the paired one", "pin_mismatch");
         else call.reject(String.valueOf(e.getMessage()), "offline");
     }
@@ -506,7 +507,11 @@ public class CompanionPlugin extends Plugin {
     @Override
     protected void handleOnNewIntent(Intent intent) {
         if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
-        if (keepShared(intent)) notifyListeners("shared", new JSObject());
+        try {
+            if (keepShared(intent)) notifyListeners("shared", new JSObject());
+        } catch (RuntimeException e) {
+            // another app's share, which may hold anything: one that cannot be read is no share
+        }
     }
 
     private synchronized boolean keepShared(Intent intent) {
@@ -553,6 +558,7 @@ public class CompanionPlugin extends Plugin {
             file.put("id", id);
             Object name = JSONObject.NULL;
             Object size = JSONObject.NULL;
+            Object type = JSONObject.NULL;
             try (Cursor cursor = resolver.query(uri, null, null, null, null)) {
                 if (cursor != null && cursor.moveToFirst()) {
                     int n = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
@@ -563,11 +569,16 @@ public class CompanionPlugin extends Plugin {
             } catch (Exception e) {
                 // an unreadable provider still lists the file by its path; its upload then fails
             }
+            try {
+                String known = resolver.getType(uri);
+                if (known != null) type = known;
+            } catch (RuntimeException e) {
+                // as above
+            }
             if (name == JSONObject.NULL && uri.getLastPathSegment() != null) name = uri.getLastPathSegment();
-            String type = resolver.getType(uri);
             file.put("name", name);
             file.put("size", size);
-            file.put("type", type == null ? JSONObject.NULL : type);
+            file.put("type", type);
             out.put(file);
         }
         return out;
@@ -596,7 +607,12 @@ public class CompanionPlugin extends Plugin {
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
         intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-        startActivityForResult(call, intent, "picked");
+        try {
+            startActivityForResult(call, intent, "picked");
+        } catch (RuntimeException e) {
+            // e.g. a phone whose picker is disabled
+            call.reject(String.valueOf(e.getMessage()), "pick_failed");
+        }
     }
 
     @ActivityCallback
@@ -755,19 +771,17 @@ public class CompanionPlugin extends Plugin {
                         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         Uri.parse("package:" + getContext().getPackageName())
                     );
-                    startOnUi(settings);
                     ret.put("outcome", "permission_needed");
-                    call.resolve(ret);
+                    startAndSettle(call, settings, "install_failed", ret);
                     return;
                 }
                 Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
                 Intent install = new Intent(Intent.ACTION_VIEW)
                     .setDataAndType(uri, APK_TYPE)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                startOnUi(install);
                 ret.put("outcome", "installing");
-                call.resolve(ret);
-            } catch (Exception e) {
+                startAndSettle(call, install, "install_failed", ret);
+            } catch (Throwable e) {
                 fail(call, e, mismatch);
             } finally {
                 if (conn != null) conn.disconnect();
@@ -800,10 +814,6 @@ public class CompanionPlugin extends Plugin {
         return apk;
     }
 
-    private void startOnUi(Intent intent) {
-        getActivity().runOnUiThread(() -> getActivity().startActivity(intent));
-    }
-
     private void clearUpdates() {
         File[] files = new File(getContext().getCacheDir(), UPDATES_DIR).listFiles();
         if (files == null) return;
@@ -831,16 +841,8 @@ public class CompanionPlugin extends Plugin {
                     call.reject("No app opens a PDF", "no_app");
                     return;
                 }
-                Intent chooser = Intent.createChooser(view, null);
-                getActivity().runOnUiThread(() -> {
-                    try {
-                        getActivity().startActivity(chooser);
-                        call.resolve();
-                    } catch (ActivityNotFoundException e) {
-                        call.reject("No app opens a PDF", "no_app");
-                    }
-                });
-            } catch (Exception e) {
+                startAndSettle(call, Intent.createChooser(view, null), "open_failed");
+            } catch (Throwable e) {
                 call.reject(String.valueOf(e.getMessage()), "open_failed");
             }
         });
@@ -893,7 +895,7 @@ public class CompanionPlugin extends Plugin {
                 Intent chooser = Intent.createChooser(send, null, pick ? pickSender().getIntentSender() : null)
                     .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, self);
                 startAndSettle(call, chooser, "share_failed");
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 call.reject(String.valueOf(e.getMessage()), "share_failed");
             }
         });
@@ -960,10 +962,14 @@ public class CompanionPlugin extends Plugin {
     }
 
     private void startAndSettle(PluginCall call, Intent intent, String failCode) {
+        startAndSettle(call, intent, failCode, new JSObject());
+    }
+
+    private void startAndSettle(PluginCall call, Intent intent, String failCode, JSObject answer) {
         getActivity().runOnUiThread(() -> {
             try {
                 getActivity().startActivity(intent);
-                call.resolve();
+                call.resolve(answer);
             } catch (ActivityNotFoundException e) {
                 call.reject(String.valueOf(e.getMessage()), "no_app");
             } catch (RuntimeException e) {

@@ -364,6 +364,14 @@ msgstr "Recitations"
 msgid "Reconnecting to your computer…"
 msgstr "Reconnecting to your computer…"
 
+#: src/screens/ErrorBoundary.tsx:33
+msgid "Reload"
+msgstr "Reload"
+
+#: src/screens/ErrorBoundary.tsx:26
+msgid "Reload the app to keep going. This phone stays paired."
+msgstr "Reload the app to keep going. This phone stays paired."
+
 #: src/screens/StatusScreen.tsx:162
 msgid "Run progress"
 msgstr "Run progress"
@@ -392,6 +400,10 @@ msgstr "Share"
 #: src/screens/StudyScreen.tsx:63
 msgid "Share to an AI app"
 msgstr "Share to an AI app"
+
+#: src/screens/ErrorBoundary.tsx:23
+msgid "Something went wrong"
+msgstr "Something went wrong"
 
 #: src/screens/HandOverNotice.tsx:15
 msgid "Something went wrong. Try again."

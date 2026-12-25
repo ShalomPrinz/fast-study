@@ -6,7 +6,7 @@ WebView cannot do itself. The page reaches it only through the `Companion` plugi
 
 | Class                 | Does                                                                                                   |
 | --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `MainActivity`        | Capacitor's `BridgeActivity`: registers `CompanionPlugin`, draws edge to edge, Back walks the WebView's history before leaving |
+| `MainActivity`        | Capacitor's `BridgeActivity`: registers `CompanionPlugin`, draws edge to edge, Back walks the WebView's history before leaving; starts over when Android ends the page's own process |
 | `CompanionPlugin`     | the plugin: pinned HTTPS, streams, secure storage, QR scan, shares and the picker, APK install, summary hand-off and copy, starting uploads |
 | `UploadService`       | a `dataSync` foreground service that runs uploads, so they go on once the app is closed              |
 
@@ -24,7 +24,7 @@ when the user backs out of a scan or a pick, and the ones named below.
 | `ensureLocalNetwork` / `openAppSettings` | asks for `ACCESS_LOCAL_NETWORK` on API 37+; the app's settings page                 |
 | `takeShared` / `pickFiles`          | the last share, once (a `shared` event says one came); Android's picker. Files reach the page as `{id, name, size, type}`, ids into a map the plugin keeps |
 | `startUploadJob` / `cancelUploadJob` / `uploadJobs` | hands an upload to `UploadService`; `uploadJob` on every change. Rejects `file_unknown`, `file_unreadable` or `upload_start_failed` |
-| `installApk`                        | downloads the APK pinned into `cache/updates/` and opens the installer, or the "install unknown apps" setting (`permission_needed`) |
+| `installApk`                        | downloads the APK pinned into `cache/updates/` and opens the installer, or the "install unknown apps" setting (`permission_needed`); rejects when Android opens neither |
 | `openPdf`                           | writes the PDF to `cache/shared/` and opens Android's chooser; `no_app` when nothing views a PDF |
 | `shareFile`                         | writes the file to `cache/shared/` and shares it: straight to `app` (a component; `no_app` once it is gone), or through Android's share sheet, FastStudy itself left out. With `pick`, a `sharePicked` event names what was picked: an app, or, from Android 15, the sheet's own Copy; a sheet closed without a pick, and Copy before 15, send nothing |
 | `copyText`                          | copies a text (one over Android's limit of about 1 MB rejects `copy_failed`) and, given an `https` `url`, opens it: in the browser, or in the app that claims it; `no_app` when nothing opens it |
@@ -32,6 +32,13 @@ when the user backs out of a scan or a pick, and the ones named below.
 
 `cache/updates/` and `cache/shared/` are the folders the plugin hands out through the `FileProvider`
 (`res/xml/file_paths.xml`). Updates are cleared at each launch and before each download; `shared/` holds one file.
+
+## Errors
+
+An exception out of a plugin call ends the app, and so does one on the UI thread or on a thread of the
+plugin's own. So what is known to throw (another app's screen, a share, a file provider, memory on a large
+file) is caught where it runs and rejects its call; new code does the same. An error while the page renders
+shows `ErrorBoundary`; one in its event handlers or promises never ends the app.
 
 ## Pinned HTTPS
 
