@@ -16,7 +16,14 @@
       root.dataset.guide = name;
       press(os, os.querySelector(`[data-os=${name}]`));
     };
-    if (root.dataset.os === 'mac' || location.hash === '#install-mac') guide('mac');
+    const asksMac = () => location.hash === '#install-mac';
+    if (root.dataset.os === 'mac' || asksMac()) guide('mac');
+    // The browser's own jump found the section still hidden, so scroll once it shows.
+    addEventListener('hashchange', () => {
+      if (!asksMac()) return;
+      guide('mac');
+      $('install-mac').scrollIntoView();
+    });
     os.onclick = (e) => {
       const b = e.target.closest('button');
       if (b) guide(b.dataset.os);

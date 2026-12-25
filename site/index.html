@@ -23,8 +23,12 @@
     <link rel="stylesheet" href="style.css" />
     <noscript
       ><style>
-        .handset {
+        .handset,
+        .pick {
           display: none;
+        }
+        html:not([data-guide='mac']) .os-mac {
+          display: block;
         }
       </style></noscript
     >
