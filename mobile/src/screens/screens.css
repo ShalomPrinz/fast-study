@@ -543,6 +543,11 @@
   color: var(--text-3);
 }
 
+.screen--error {
+  flex: 1;
+  justify-content: center;
+}
+
 /* The Offline page. It fills the screen, so its actions can sit at the bottom of a short list. */
 .prepare {
   flex: 1;
