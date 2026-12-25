@@ -111,7 +111,7 @@ shows the offline screen, left by Try again or by the app returning to the foreg
 
 `src/services/library.ts` turns `/database/tree` into courses by name, each with its lectures newest
 first (a descending natural sort of the names, which carry their number) and its recitations apart,
-or joined in for a lectures-only course. A lecture opens once the tree lists its `summary.pdf`, or, prepared, from its saved copy.
+or joined in for a lectures-only course. A lecture opens once the tree lists its `summary.pdf`, or from its saved copy.
 The summary is that PDF, `GET …/files/summary.pdf` (`?kind=recitation` for a recitation; gateway
 route from #101), drawn by pdf.js (`src/screens/PdfView.tsx`, loaded with the first summary): only
 pages on or near the screen hold a canvas, and a two-finger pinch on the pages (the WebView's own
@@ -120,29 +120,31 @@ The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
 
 ### Saved copies
 
-The phone keeps one summary PDF per lecture (`src/services/pdfCache.ts`, keyed by the tree's `size` and
-`mtime`) and one text, `GET …/summary` as `{content}` (`src/services/summaryText.ts`), both in the
-WebView's Cache Storage.
+The phone's offline library: one summary PDF per lecture (`src/services/pdfCache.ts`, keyed by the tree's
+`size` and `mtime`) and one text, `GET …/summary` as `{content}` (`src/services/summaryText.ts`), both in
+the WebView's Cache Storage. A summary the user opens and one downloaded on the Offline page are saved the
+same way. There is no limit, and only the user removes a copy.
 
-- **Opened** lectures: 100 of each at most, the least recently used dropped first. A PDF is fetched once
-  per version. The text is read on opening a summary and at each use, the copy answering when that read
-  fails; with none, offline, it says to open the summary once while the computer is online.
-- **Prepared** lectures (`prepareLecture` in `src/services/offline.ts`: PDF and Markdown, the PDF alone
-  when there is no `summary.md`) are outside the 100, have no limit and go only by the user's remove.
-  They always open from their copies, online too, with no request; only a missing copy is fetched.
-  The Lectures list opens one from its copy while the tree lists no `summary.pdf` for it.
-  A save run asks the WebView for persistent storage, best-effort: Android may refuse, and may then
-  evict copies when the phone is short of space.
-- A prepared lecture is `newer` when the tree's `summary.pdf` or `summary.md` version differs from the
-  saved one (the desktop's editor saves the Markdown without rendering the PDF); preparing it again
-  replaces both (and drops a text the computer no longer has). The record of prepared lectures and their
-  text versions is in `localStorage` (`src/services/prepared.ts`); one that cannot be read counts as
-  empty.
-- `createOffline` saves the ticked lectures one at a time, outside any screen. One lecture's failure
-  does not end the run; an unreachable or refusing desktop, a full phone and Stop (after the current
-  lecture) do.
-  It also removes the ticked ones; a run and a removal never overlap.
-- The newer-summary notice shows for a summary opened from the Lectures list, not one opened from the offline list.
+- **Opening** (`openSummary` in `src/services/offline.ts`): a saved PDF opens from its copy, online too,
+  with no request, whatever version it is. An unsaved one is fetched, shown and saved, then its text; a
+  phone that cannot save it still shows it, and keeps no text without its PDF. The Lectures list opens a
+  lecture from its copy while the tree lists no `summary.pdf` for it.
+- **Newer:** a saved lecture is `newer` when the tree's `summary.pdf` or `summary.md` version differs from
+  the saved one (the desktop's editor saves the Markdown without rendering the PDF). The open summary then
+  offers Update and the Offline page a new download; either replaces both files (and drops a text the
+  computer no longer has). A summary opened from the offline list has no such notice.
+- **Text versions** are in `localStorage` (`src/services/textVersions.ts`). A text without one counts as
+  up to date, and is read once more when its summary is next opened online, which records it.
+- **The Offline page** (`src/screens/DownloadScreen.tsx`) only downloads. It lists what is saved or can be
+  downloaded; a lecture with no summary PDF is left out. `createOffline` downloads one lecture at a time,
+  outside any screen. One lecture's failure does not end the run; an unreachable or refusing desktop, a
+  full phone and Stop (after the current lecture) do.
+- **The Clean screen** (`src/screens/CleanScreen.tsx`), opened from the Offline page or the offline list,
+  lists every copy on the phone, also of lectures the computer no longer has, and removes the ticked ones
+  with no computer needed. It is a history entry, so Android's back returns to the page under it. A run
+  and a removal never overlap.
+- Opening and downloading ask the WebView for persistent storage, best-effort: Android may refuse, and may
+  then evict copies when the phone is short of space.
 
 A key names its course, lecture, kind and version, so while offline `src/screens/SavedLectures.tsx`
 lists the saved lectures from the keys alone, and opens them from their copies with no Drive link and no

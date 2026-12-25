@@ -128,21 +128,19 @@ describe.sequential.each([
     await shot('3b-lectures')
   })
 
-  it('offers lectures to save on the Offline tab', async () => {
+  it('offers lectures to download on the Offline tab', async () => {
     await page.eval(click('.bottombar__tab:nth-child(3)'))
     try {
-      await page.waitFor(`${count('.prepare-course')} === 3`)
-      await page.eval(click('.prepare-course__toggle'))
-      await page.waitFor(count('.prepare-row input:not(:disabled)'))
-      await page.eval(click('.prepare-row input:not(:disabled)'))
-      await page.waitFor(
-        `${count('.prepare-row input:checked')} === 1 && ${count('.prepare-save')}`,
-      )
-      await shot('3c-offline-prepare')
+      await page.waitFor(`${count('.pick-course')} === 3`)
+      await page.eval(click('.pick-course__toggle'))
+      await page.waitFor(count('.pick-row input:not(:disabled)'))
+      await page.eval(click('.pick-row input:not(:disabled)'))
+      await page.waitFor(`${count('.pick-row input:checked')} === 1 && ${count('.pick-download')}`)
+      await shot('3c-offline-download')
     } finally {
-      // Nothing is saved: the later screens count the saved lectures and start on Lectures.
-      await page.eval(`(document.querySelector('.prepare-row input:checked')?.click(), true)`)
-      await page.waitFor(`${count('.prepare-save')} === 0`)
+      // Nothing is downloaded: the later screens count the saved lectures and start on Lectures.
+      await page.eval(`(document.querySelector('.pick-row input:checked')?.click(), true)`)
+      await page.waitFor(`${count('.pick-download')} === 0`)
       await page.eval(click('.bottombar__tab:nth-child(2)'))
       await page.waitFor(count('details.course'))
     }
@@ -273,6 +271,16 @@ describe.sequential.each([
     )
     await page.eval(`(document.querySelector('.screen--saved details').open = true)`)
     await shot('8-offline')
+  })
+
+  it('lists the saved summary on the Clean screen, with no desktop', async () => {
+    await page.eval(click('.clean-open'))
+    await page.waitFor(count('.pick--clean .pick-course'))
+    await page.eval(click('.pick-course__toggle'))
+    expect(await page.eval(count('.pick-row'))).toBe(1)
+    await shot('8b-clean')
+    await page.eval('(history.back(), true)')
+    await page.waitFor(count('.screen--saved .lecture'))
   })
 
   it('opens a saved summary while offline', async () => {

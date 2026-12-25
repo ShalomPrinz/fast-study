@@ -17,7 +17,7 @@ It never walks a flow past opening a screen, or another app from the share sheet
 | Pair          | a fresh install (`pm clear`)                                                     | `.screen--pair`, the app's `lang`/`dir`                                                                              |
 | Status        | the scanner's answer replaced by the pairing QR's text, then a real `POST /pair` | the in-flight run, its progress and a download                                                                       |
 | Lectures      | the Lectures tab                                                                 | three courses, closed, then open with their lecture rows                                                             |
-| Offline preparation | the third tab, a course opened, one lecture ticked and unticked                  | three courses and the save button; nothing is saved                                                                  |
+| Download      | the Offline tab, a course opened, one lecture ticked and unticked                | three courses and the download button; nothing is downloaded                                                         |
 | Summary       | the first lecture with a PDF                                                     | a page drawn by pdf.js, or, where the WebView lacks what pdf.js calls, the can't-show notice and Open |
 | Study with AI | its button on that summary                                                       | the share button and three sites, then Android's share sheet over the app; an app picked there is reported, and the summary's one-tap button opens it straight |
 | One-tap study | a choice put in the page's storage                                               | its button, pictured for a site and an AI app; the app, not installed, is forgotten and the full screen opens          |
@@ -25,6 +25,7 @@ It never walks a flow past opening a screen, or another app from the share sheet
 | Share a file  | `am start` `SEND` of one `file://` video (am has no URI-list extra)              | the file listed for review                                                                                           |
 | Reconnecting  | the fake stops its heartbeats, then resumes them                                 | `.topbar--reconnecting`, then none                                                                                   |
 | Offline       | online again, the fake drops every connection                                    | `.screen--offline`, and the one saved lecture                                                                        |
+| Clean         | its button on that list, the fake still down                                     | the one saved lecture, then back to the list                                                                         |
 | Saved summary | that lecture, the fake still down                                                | as Summary, from the phone's copy                                                                                    |
 
 The run goes through all of them in Hebrew, then in English, each from a fresh install with its

@@ -164,3 +164,13 @@ one-line comment pointing at this file.
 - **Remove when:** every install has opened the Downloads page once on a version with the new key.
   localStorage cannot prove that, so it is a judgement of release age. After removal, a user still
   holding only the old key sees every media chip on once.
+
+## Summary texts saved without a version
+
+- **Code:** `mobile/src/services/summaryText.ts`, the version check in `isSettled`.
+- **Old state:** phone app 0.3.4 and earlier saved the text of each opened summary without the version it
+  came from.
+- **What it does:** when such a lecture is next opened online beside an up-to-date PDF, its text is read
+  once more and its version recorded, so a later edit on the computer shows as a newer summary.
+- **Remove when:** most phones have run a version with this code for a release. After removal, a text
+  still without a version counts as up to date until its PDF changes.

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { Connection } from '@/services/connection'
 import type { LibraryCourse, LibraryLecture } from '@/services/library'
+import { openSummary } from '@/services/offline'
 import { openPdfElsewhere, type OpenOutcome } from '@/services/openPdf'
-import { summaryPdf } from '@/services/pdfCache'
 import OpenIcon from './OpenIcon'
 import OpenNotice from './OpenNotice'
 
@@ -126,7 +126,7 @@ export default function CourseList({ courses, connection, onOpen }: Props) {
     if (!pdf) return setOpening({ key, outcome: 'failed' })
     setOpening({ key, outcome: 'busy' })
     const outcome = await openPdfElsewhere(
-      () => summaryPdf(connection.gateway(), { ...lecture, pdf }),
+      () => openSummary(connection.gateway(), { ...lecture, pdf }),
       lecture.name,
     )
     setOpening((now) => (now?.key === key ? { key, outcome } : now))

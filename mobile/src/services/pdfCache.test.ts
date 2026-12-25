@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { LibraryLecture } from './library'
-import { createPdfCache, KEEP, type CopyStore } from './pdfCache'
+import { createPdfCache, lecturesOfKeys, type CopyStore } from './pdfCache'
 
 function memoryStore(): CopyStore & { map: Map<string, Blob> } {
   const map = new Map<string, Blob>()
@@ -37,14 +37,17 @@ describe('createPdfCache', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
-  it('fetches a changed PDF and drops only that lecture’s older copy', async () => {
+  it('opens the copy of an older version, with no request, until a new one is kept', async () => {
     const store = memoryStore()
     const cache = createPdfCache(store)
     await cache.get(lecture('L1', 1), async () => pdf('old'))
     await cache.get(lecture('L10', 1), async () => pdf('other'))
     await cache.get(lecture('L1', 1, 'recitation'), async () => pdf('recitation'))
-    const fresh = await cache.get(lecture('L1', 2), async () => pdf('new'))
-    expect(await fresh.text()).toBe('new')
+    const fetch = vi.fn(async () => pdf('new'))
+    expect(await (await cache.get(lecture('L1', 2), fetch)).text()).toBe('old')
+    expect(fetch).not.toHaveBeenCalled()
+    await cache.keep(lecture('L1', 2), pdf('new'))
+    expect(await (await cache.get(lecture('L1', 2), fetch)).text()).toBe('new')
     expect([...store.map.keys()].sort()).toEqual([
       '/database/courses/Calc%201/lectures/L1/files/summary.pdf?kind=recitation&v=10-1',
       '/database/courses/Calc%201/lectures/L1/files/summary.pdf?v=10-2',
@@ -52,19 +55,12 @@ describe('createPdfCache', () => {
     ])
   })
 
-  it('keeps at most KEEP copies, dropping the least recently opened', async () => {
+  it('keeps every copy, however many', async () => {
     const store = memoryStore()
     const cache = createPdfCache(store)
-    for (let i = 0; i < KEEP; i++) await cache.get(lecture(`L${i}`, 1), async () => pdf(`${i}`))
-    // Opening L0 again, from the phone, makes L1 the least recently opened.
-    const fetch = vi.fn(async () => pdf('again'))
-    await cache.get(lecture('L0', 1), fetch)
-    await cache.get(lecture(`L${KEEP}`, 1), async () => pdf('new'))
-    const has = (name: string) =>
-      [...store.map.keys()].some((k) => k.includes(`/lectures/${name}/`))
-    expect(fetch).not.toHaveBeenCalled()
-    expect(store.map.size).toBe(KEEP)
-    expect([has('L0'), has('L1'), has(`L${KEEP}`)]).toEqual([true, false, true])
+    for (let i = 0; i < 250; i++) await cache.get(lecture(`L${i}`, 1), async () => pdf(`${i}`))
+    expect(store.map.size).toBe(250)
+    expect(await (await cache.get(lecture('L0', 1), null)).text()).toBe('0')
   })
 
   it('still answers when the store fails', async () => {
@@ -78,14 +74,6 @@ describe('createPdfCache', () => {
     expect(await blob.text()).toBe('one')
   })
 
-  it('keeps the saved copy when saving it again fails', async () => {
-    const store = memoryStore()
-    await createPdfCache(store).get(lecture('L1', 1), async () => pdf('one'))
-    const full = createPdfCache({ ...store, put: () => Promise.reject(new Error('full')) })
-    await full.get(lecture('L1', 1), async () => pdf('unused'))
-    expect(await (await full.get(lecture('L1', 1), null)).text()).toBe('one')
-  })
-
   it('lists what it saved from the keys alone, each under the key that opens it again', async () => {
     const store = memoryStore()
     const saved = [
@@ -95,8 +83,8 @@ describe('createPdfCache', () => {
     for (const one of saved) await createPdfCache(store).get(one, async () => pdf(one.name))
     // A new cache on the same store is the app after a restart.
     const cache = createPdfCache(store)
-    expect(await cache.saved()).toEqual(saved)
-    for (const one of await cache.saved()) {
+    expect(lecturesOfKeys(await cache.keys())).toEqual(saved)
+    for (const one of lecturesOfKeys(await cache.keys())) {
       expect(await (await cache.get(one, null)).text()).toBe(one.name)
     }
   })
@@ -113,12 +101,10 @@ describe('createPdfCache', () => {
     })
   })
 
-  it('lists nothing when the store cannot be read, and skips a key it did not make', async () => {
-    const closed = { ...memoryStore(), keys: () => Promise.reject(new Error('closed')) }
-    expect(await createPdfCache(closed).saved()).toEqual([])
+  it('skips a key it did not make', async () => {
     const store = memoryStore()
     store.map.set('/something/else?v=1-1', pdf('x'))
-    expect(await createPdfCache(store).saved()).toEqual([])
+    expect(lecturesOfKeys(await createPdfCache(store).keys())).toEqual([])
   })
 
   it('passes a failed fetch on', async () => {
