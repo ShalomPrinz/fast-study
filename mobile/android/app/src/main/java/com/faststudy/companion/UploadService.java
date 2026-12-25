@@ -362,7 +362,9 @@ public class UploadService extends Service {
     private void sendFile(Job job, Step step, HttpsURLConnection conn) throws IOException {
         conn.setDoOutput(true);
         conn.setChunkedStreamingMode(64 * 1024);
-        try (InputStream in = step.file; OutputStream out = conn.getOutputStream()) {
+        try (InputStream in = step.file) {
+            // Closed only after the last byte: closing ends the body, and the desktop takes a partial file as whole.
+            OutputStream out = conn.getOutputStream();
             byte[] buf = new byte[64 * 1024];
             long reported = job.sent;
             int n;
@@ -380,6 +382,7 @@ public class UploadService extends Service {
                     }
                 }
             }
+            out.close();
         }
         if (step == job.lastFile) {
             synchronized (job) {

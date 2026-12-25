@@ -65,7 +65,8 @@ static, so a reopened app lists them.
    data-sync time is spent) fails the job as `upload_not_allowed`.
 5. The steps run in order. A failed step that is not `optional` ends the rest, apart from `always`
    steps. A file body is chunked from its open stream, `uploadJob` every 256 KiB, the notification at
-   most once a second.
+   most once a second. The body is ended only after its last byte: a failed or cancelled send drops the
+   connection, so the desktop never takes a partial file as whole.
 6. Cancel, from the page or the notification, disconnects a file step; once the last file's bytes are
    all written it is ignored, and the job reports `committed`, which takes Cancel off the
    notification and the page. `onTimeout` (Android 15+) cancels every running job, past its last byte
