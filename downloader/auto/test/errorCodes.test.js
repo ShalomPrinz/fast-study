@@ -171,11 +171,11 @@ test('a pluginfile that serves JSON instead of the file', async (t) => {
     json: async () => ({}),
   }));
   const { assertPluginfileReadable } = await import('../src/moodle/wsClient.js');
-  const url = pluginfileUrl('https://lemida.biu.ac.il/webservice/pluginfile.php/1/x.pdf', 't');
-  assert.deepEqual(codeOf(await thrown(() => gated(() => assertPluginfileReadable(url)))), {
-    code: 'moodle_file_unreadable',
-    params: { url },
-  });
+  const file = 'https://lemida.biu.ac.il/webservice/pluginfile.php/1/x.pdf?forcedownload=1';
+  const url = pluginfileUrl(file, 'sekret-wstoken-0123456789');
+  const err = await thrown(() => gated(() => assertPluginfileReadable(url)));
+  assert.deepEqual(codeOf(err), { code: 'moodle_file_unreadable', params: { url: file } });
+  assert.ok(!err.message.includes('sekret'));
 });
 
 // ── what a link turns out to be ─────────────────────────────────────────────

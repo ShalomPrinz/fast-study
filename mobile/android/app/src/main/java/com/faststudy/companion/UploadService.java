@@ -35,6 +35,7 @@ import org.json.JSONObject;
 public class UploadService extends Service {
 
     static final String EXTRA_ID = "id";
+    private static final String EXTRA_NOTIFICATION = "notification";
     private static final String ACTION_CANCEL = "com.faststudy.companion.CANCEL_UPLOAD";
     private static final String CHANNEL = "uploads";
     private static final int PROGRESS_STEP = 256 * 1024;
@@ -221,6 +222,7 @@ public class UploadService extends Service {
         String id = intent == null ? null : intent.getStringExtra(EXTRA_ID);
         if (intent != null && ACTION_CANCEL.equals(intent.getAction())) {
             if (id != null) cancel(id);
+            dropOrphan(intent.getIntExtra(EXTRA_NOTIFICATION, 0));
             // The job may have ended first, and this start then holds the service up.
             stopIfIdle();
             return START_NOT_STICKY;
@@ -245,6 +247,8 @@ public class UploadService extends Service {
                     job.code = "upload_not_allowed";
                 }
                 job.close();
+                // This job posted nothing, so one under its id is a killed process's.
+                notifications().cancel(job.notificationId);
                 emit(job);
                 stopIfIdle();
                 return START_NOT_STICKY;
@@ -362,7 +366,9 @@ public class UploadService extends Service {
     private void sendFile(Job job, Step step, HttpsURLConnection conn) throws IOException {
         conn.setDoOutput(true);
         conn.setChunkedStreamingMode(64 * 1024);
-        try (InputStream in = step.file; OutputStream out = conn.getOutputStream()) {
+        try (InputStream in = step.file) {
+            // Closed only after the last byte: closing ends the body, and the desktop takes a partial file as whole.
+            OutputStream out = conn.getOutputStream();
             byte[] buf = new byte[64 * 1024];
             long reported = job.sent;
             int n;
@@ -380,6 +386,7 @@ public class UploadService extends Service {
                     }
                 }
             }
+            out.close();
         }
         if (step == job.lastFile) {
             synchronized (job) {
@@ -424,6 +431,14 @@ public class UploadService extends Service {
         }
     }
 
+    // A killed process leaves a running job's notification up. Ids restart with the process, so one a job here owns stays.
+    private void dropOrphan(int notificationId) {
+        synchronized (JOBS) {
+            for (Job job : JOBS.values()) if (job.notificationId == notificationId) return;
+        }
+        notifications().cancel(notificationId);
+    }
+
     private void stopIfIdle() {
         synchronized (JOBS) {
             for (Job job : JOBS.values()) if ("uploading".equals(job.status)) return;
@@ -437,7 +452,10 @@ public class UploadService extends Service {
     }
 
     private Notification progress(Job job) {
-        Intent cancel = new Intent(this, UploadService.class).setAction(ACTION_CANCEL).putExtra(EXTRA_ID, job.id);
+        Intent cancel = new Intent(this, UploadService.class)
+            .setAction(ACTION_CANCEL)
+            .putExtra(EXTRA_ID, job.id)
+            .putExtra(EXTRA_NOTIFICATION, job.notificationId);
         PendingIntent onCancel = PendingIntent.getService(
             this,
             job.notificationId,

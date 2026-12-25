@@ -31,7 +31,7 @@ msgstr "{save, plural, one {Save # summary} other {Save # summaries}}"
 msgid "{saved, plural, =0 {No summaries were saved.} one {# summary saved.} other {# summaries saved.}}"
 msgstr "{saved, plural, =0 {No summaries were saved.} one {# summary saved.} other {# summaries saved.}}"
 
-#: src/screens/PrepareScreen.tsx:186
+#: src/screens/PrepareScreen.tsx:177
 msgid "{saved, plural, one {# of {total} saved} other {# of {total} saved}}"
 msgstr "{saved, plural, one {# of {total} saved} other {# of {total} saved}}"
 
@@ -43,7 +43,7 @@ msgstr "A file of this lecture is open on the computer. Close it and send again.
 msgid "Add a course in FastStudy on your computer first."
 msgstr "Add a course in FastStudy on your computer first."
 
-#: src/screens/PrepareScreen.tsx:89
+#: src/screens/PrepareScreen.tsx:80
 msgid "All courses"
 msgstr "All courses"
 
@@ -267,7 +267,7 @@ msgstr "Name"
 msgid "Name the lecture"
 msgstr "Name the lecture"
 
-#: src/screens/PrepareScreen.tsx:250
+#: src/screens/PrepareScreen.tsx:241
 msgid "Newer summary"
 msgstr "Newer summary"
 
@@ -279,8 +279,8 @@ msgstr "No app on this phone opens PDFs"
 msgid "No app? Use the website:"
 msgstr "No app? Use the website:"
 
-#: src/screens/LecturesScreen.tsx:22
-#: src/screens/PrepareScreen.tsx:83
+#: src/screens/LecturesScreen.tsx:29
+#: src/screens/PrepareScreen.tsx:74
 msgid "No courses on the computer yet"
 msgstr "No courses on the computer yet"
 
@@ -288,26 +288,28 @@ msgstr "No courses on the computer yet"
 msgid "No lectures in progress"
 msgstr "No lectures in progress"
 
-#: src/screens/CourseList.tsx:97
-#: src/screens/PrepareScreen.tsx:196
+#: src/screens/CourseList.tsx:104
+#: src/screens/PrepareScreen.tsx:187
 msgid "No lectures yet"
 msgstr "No lectures yet"
 
-#: src/screens/PrepareScreen.tsx:242
+#: src/screens/PrepareScreen.tsx:233
 msgid "No longer on the computer"
 msgstr "No longer on the computer"
 
 #: src/screens/CourseList.tsx:47
+#: src/screens/CourseList.tsx:53
 #: src/screens/SummaryScreen.tsx:270
 msgid "No PDF yet"
 msgstr "No PDF yet"
 
-#: src/screens/PrepareScreen.tsx:224
+#: src/screens/PrepareScreen.tsx:215
 msgid "No summary on the computer yet"
 msgstr "No summary on the computer yet"
 
 #: src/screens/CourseList.tsx:47
-#: src/screens/PrepareScreen.tsx:257
+#: src/screens/CourseList.tsx:53
+#: src/screens/PrepareScreen.tsx:248
 msgid "No summary yet"
 msgstr "No summary yet"
 
@@ -323,7 +325,7 @@ msgstr "Not sent: FastStudy doesn't take this type"
 msgid "Not sent: one video or audio file per lecture"
 msgstr "Not sent: one video or audio file per lecture"
 
-#: src/screens/PrepareScreen.tsx:145
+#: src/screens/PrepareScreen.tsx:136
 msgid "Nothing here to save yet"
 msgstr "Nothing here to save yet"
 
@@ -331,7 +333,7 @@ msgstr "Nothing here to save yet"
 msgid "Offline"
 msgstr "Offline"
 
-#: src/screens/PrepareScreen.tsx:76
+#: src/screens/PrepareScreen.tsx:67
 msgid "Offline preparation"
 msgstr "Offline preparation"
 
@@ -352,7 +354,7 @@ msgstr "Open app settings"
 msgid "Open FastStudy on your computer"
 msgstr "Open FastStudy on your computer"
 
-#: src/screens/CourseList.tsx:55
+#: src/screens/CourseList.tsx:61
 #: src/screens/SummaryScreen.tsx:244
 msgid "Open in another app"
 msgstr "Open in another app"
@@ -393,6 +395,7 @@ msgstr "Pick your AI app from the list. The summary arrives as an attached file;
 msgid "Preparing audio"
 msgstr "Preparing audio"
 
+#: src/screens/CourseList.tsx:63
 #: src/screens/StudyScreen.tsx:23
 #: src/screens/SummaryScreen.tsx:49
 msgid "Preparing the summary…"
@@ -411,8 +414,8 @@ msgctxt "directory name"
 msgid "Recitation"
 msgstr "Recitation"
 
-#: src/screens/CourseList.tsx:104
-#: src/screens/PrepareScreen.tsx:203
+#: src/screens/CourseList.tsx:111
+#: src/screens/PrepareScreen.tsx:194
 msgid "Recitations"
 msgstr "Recitations"
 
@@ -436,11 +439,11 @@ msgstr "Remove {remove} from this phone"
 msgid "Run progress"
 msgstr "Run progress"
 
-#: src/screens/PrepareScreen.tsx:79
+#: src/screens/PrepareScreen.tsx:70
 msgid "Save summaries on this phone, to read them away from the computer."
 msgstr "Save summaries on this phone, to read them away from the computer."
 
-#: src/screens/PrepareScreen.tsx:246
+#: src/screens/PrepareScreen.tsx:237
 msgid "Saved"
 msgstr "Saved"
 
@@ -476,7 +479,7 @@ msgstr "Saving was stopped."
 msgid "Scan pairing code"
 msgstr "Scan pairing code"
 
-#: src/screens/PrepareScreen.tsx:173
+#: src/screens/PrepareScreen.tsx:164
 msgid "Select {name}"
 msgstr "Select {name}"
 
@@ -539,7 +542,7 @@ msgstr "Study with AI"
 msgid "Summarizing"
 msgstr "Summarizing"
 
-#: src/screens/PrepareScreen.tsx:255
+#: src/screens/PrepareScreen.tsx:246
 msgid "Summary not ready yet"
 msgstr "Summary not ready yet"
 
@@ -591,7 +594,7 @@ msgstr "The phone and the computer need to be on the same Wi-Fi."
 msgid "The phone can't read this file anymore. Pick or share it again."
 msgstr "The phone can't read this file anymore. Pick or share it again."
 
-#: src/screens/PrepareScreen.tsx:223
+#: src/screens/PrepareScreen.tsx:214
 msgid "The summary is not ready on the computer yet"
 msgstr "The summary is not ready on the computer yet"
 
@@ -734,11 +737,11 @@ msgid "Video"
 msgstr "Video"
 
 #: src/screens/PrepareActions.tsx:31
-#: src/screens/PrepareScreen.tsx:60
+#: src/screens/PrepareScreen.tsx:51
 msgid "Wait until removing ends"
 msgstr "Wait until removing ends"
 
-#: src/screens/PrepareScreen.tsx:60
+#: src/screens/PrepareScreen.tsx:51
 msgid "Wait until saving ends"
 msgstr "Wait until saving ends"
 

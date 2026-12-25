@@ -36,7 +36,8 @@ import ManualFileSource, { useAddFiles } from './ManualFileSource'
 import ManualImportList from './ManualImportList'
 import ManualImportAnnouncer from './ManualImportAnnouncer'
 import { canonicalName, hasResource, overwritesSource } from '@/features/downloads/existingItems'
-import { manualStatus, matchCourse, suggestManualName } from './manualTarget'
+import { sentName } from '@/features/downloads/storedName'
+import { manualStatus, manualCourse, suggestManualName } from './manualTarget'
 import {
   manualFailureHeadline,
   moodleBusyMessage,
@@ -144,8 +145,7 @@ function ManualForm() {
   const { locked: lockedFor, start } = useManualStart()
 
   const courseText = typed ?? courses[0]?.name ?? ''
-  const existing = matchCourse(courses, courseText)
-  const course = existing ?? courseText.trim()
+  const { course, isNew } = manualCourse(courses, courseText)
   const claimed = [
     ...entries.map((e) => ({ ...e.target, kind: e.request.kind })),
     ...claimedByImports(imports),
@@ -154,7 +154,7 @@ function ManualForm() {
   const onlyLectures = !!course && lecturesOnly(courses, course, newCoursesLecturesOnly)
   const suggestKind = onlyLectures ? 'lecture' : picked
   const lecture = name ?? (course ? suggestManualName(courses, course, suggestKind, claimed) : '')
-  const kind = onlyLectures ? lecturesOnlyKind(courses, course, lecture.trim()) : picked
+  const kind = onlyLectures ? lecturesOnlyKind(courses, course, sentName(lecture)) : picked
   const node = courses.find((c) => c.name === course)
   // The course's items of the chosen kind; a lectures-only course lists its recitations too.
   const nameOptions = node
@@ -238,7 +238,7 @@ function ManualForm() {
     const request = { url: url.trim(), course, lecture: sendName, kind }
     setPending(true)
     // A name no course has is a new course.
-    if (!existing) {
+    if (isNew) {
       try {
         await createCourse(course)
       } catch (err) {
@@ -261,7 +261,7 @@ function ManualForm() {
   async function submitImport(action: ImportAction, name: string) {
     if (!files.length) return
     setPending(true)
-    if (!existing) {
+    if (isNew) {
       try {
         await createCourse(course)
       } catch (err) {

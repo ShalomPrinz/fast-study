@@ -65,7 +65,7 @@ the two agree.
 was, else done. `cancelled` (a section run's cancel ended the job) is a status, not a failure: no
 toast, no Retry — a neutral **Cancelled** chip (`.recording-cancelled`) beside the plain Download. On a split row
 (more than one job) each terminal clip gets its own **Retry ✗**, **Re-download ↻** or (cancelled) **Download** (`only: true`
-re-triggers just that clip; a done clip confirms overwrite first), and the main control becomes a
+re-triggers just that clip; a done clip confirms overwrite first, and any clip whose name another row is downloading confirms that instead, [DOWNLOADS.md](DOWNLOADS.md)), and the main control becomes a
 non-clickable status label so it can never overwrite the whole row. A lone job retries from the main
 button.
 

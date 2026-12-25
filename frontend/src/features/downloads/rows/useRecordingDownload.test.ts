@@ -10,7 +10,7 @@ import {
 } from '@/services/autoDownloader'
 import type { JobProgress } from '@/shared/contexts/DownloadJobsContext'
 import type { DownloadJob } from '@/services/downloadServer'
-import { isRowStarting, publish } from '@/shared/contexts/DownloadJobsContext'
+import { isRowStarting, otherDownloadInto, publish } from '@/shared/contexts/DownloadJobsContext'
 import { ResolvedMediaContext } from '@/features/downloads/session/ResolvedMediaContext'
 import { RowEditsDispatchContext } from '@/features/downloads/session/RowEditsContext'
 import {
@@ -515,5 +515,66 @@ describe('a row whose download is sent but has no job yet', () => {
       await done
     })
     expect(isRowStarting('Algebra', 'row-ref')).toBe(false)
+  })
+})
+
+describe('otherDownloadInto', () => {
+  const job = (over: Partial<DownloadJob>) =>
+    ({
+      id: 'j',
+      ref: 'other',
+      course: 'Algebra',
+      lecture: '8.2',
+      kind: 'lecture',
+      media: null,
+      operation: 'download:zoom',
+      status: 'running',
+      ...over,
+    }) as DownloadJob
+  const into = (name: string, splits = true) =>
+    otherDownloadInto('Algebra', 'lecture', name, 'mine', splits)
+
+  it('matches a live job on the name or one of its split parts', () => {
+    publish([job({ status: 'queued' })], [])
+    expect(into('8.2', false)).toBe(true)
+    expect(into('8')).toBe(true)
+    expect(into('8', false)).toBe(false)
+    expect(into('9')).toBe(false)
+  })
+
+  it('counts a job no row owns', () => {
+    publish([job({ ref: null })], [])
+    expect(into('8.2')).toBe(true)
+  })
+
+  it.each<[string, Partial<DownloadJob>]>([
+    ['its own row', { ref: 'mine' }],
+    ['a finished job', { status: 'done' }],
+    ['another course', { course: 'Calculus' }],
+    ['another kind', { kind: 'recitation' }],
+    ['an assignment', { media: 'assignment' }],
+    ['a material', { operation: 'download:material' }],
+  ])('ignores %s', (_label, over) => {
+    publish([job(over)], [])
+    expect(into('8.2')).toBe(false)
+  })
+
+  it('sees a row that is only starting, including the parts it may split into', async () => {
+    publish([], [])
+    let finish!: (v: unknown) => void
+    downloadItem.mockReturnValueOnce(new Promise((res) => (finish = res)))
+    const { result } = renderUnderBusyLock(false)
+    let done!: Promise<void>
+    act(() => {
+      done = result.current.row.download()
+    })
+    expect(otherDownloadInto('Algebra', 'lecture', 'Lecture 3', 'mine', false)).toBe(true)
+    expect(otherDownloadInto('Algebra', 'lecture', 'Lecture 3.2', 'mine', false)).toBe(true)
+    expect(otherDownloadInto('Algebra', 'lecture', 'Lecture 3', 'row-ref', true)).toBe(false)
+    await act(async () => {
+      finish({ media: 'video', jobIds: [], renames: [] })
+      await done
+    })
+    expect(into('Lecture 3')).toBe(false)
   })
 })

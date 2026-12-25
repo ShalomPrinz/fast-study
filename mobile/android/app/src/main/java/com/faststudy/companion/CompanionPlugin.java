@@ -94,7 +94,7 @@ public class CompanionPlugin extends Plugin {
     // Downloaded APKs, under the cache dir file_paths.xml exposes to the installer.
     private static final String UPDATES_DIR = "updates";
     private static final String APK_TYPE = "application/vnd.android.package-archive";
-    // The summary handed to another app, under the cache dir file_paths.xml exposes; one file at a time.
+    // Summaries handed to other apps, under the cache dir file_paths.xml exposes, each in a folder of its own.
     private static final String SHARED_DIR = "shared";
     private static final String PDF_TYPE = "application/pdf";
     private static final String SHARE_PICKED = "com.faststudy.companion.SHARE_PICKED";
@@ -131,6 +131,7 @@ public class CompanionPlugin extends Plugin {
         // A call still queued when the plugin is destroyed is dropped, where the default throws: its page is gone.
         ((java.util.concurrent.ThreadPoolExecutor) io).setRejectedExecutionHandler((task, pool) -> {});
         io.execute(this::clearUpdates);
+        io.execute(this::purgeShared);
         UploadService.listener = jobListener;
         IntentFilter filter = new IntentFilter(SHARE_PICKED);
         ContextCompat.registerReceiver(getContext(), picks, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
@@ -647,7 +648,12 @@ public class CompanionPlugin extends Plugin {
         startJob(call);
     }
 
+    // Off the UI and plugin threads: a cloud provider may block an open until it has fetched the file.
     private void startJob(PluginCall call) {
+        io.execute(() -> openAndStart(call));
+    }
+
+    private void openAndStart(PluginCall call) {
         List<UploadService.Step> steps = new ArrayList<>();
         UploadService.Job job = null;
         try {
@@ -848,12 +854,26 @@ public class CompanionPlugin extends Plugin {
         });
     }
 
-    // Replaces the file in cache/shared and returns the URI another app reads it by.
+    // Deletes what cache/shared has held for over a day.
+    private void purgeShared() {
+        long dayAgo = System.currentTimeMillis() - 24 * 60 * 60 * 1000L;
+        File[] entries = new File(getContext().getCacheDir(), SHARED_DIR).listFiles();
+        if (entries == null) return;
+        for (File entry : entries) {
+            if (entry.lastModified() >= dayAgo) continue;
+            File[] files = entry.listFiles(); // null for a loose file
+            if (files != null) for (File file : files) file.delete();
+            entry.delete();
+        }
+    }
+
+    // Writes the file to a new folder of cache/shared and returns the URI another app reads it by. Earlier
+    // files stay a day, since the app that got one may read it long after.
     private Uri writeShared(String name, byte[] bytes) throws IOException {
-        File dir = new File(getContext().getCacheDir(), SHARED_DIR);
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create " + dir);
-        File[] old = dir.listFiles();
-        if (old != null) for (File file : old) file.delete();
+        File root = new File(getContext().getCacheDir(), SHARED_DIR);
+        purgeShared();
+        File dir = new File(root, UUID.randomUUID().toString());
+        if (!dir.mkdirs()) throw new IOException("Cannot create " + dir);
         File shared = new File(dir, name);
         try (OutputStream out = new FileOutputStream(shared)) {
             out.write(bytes);

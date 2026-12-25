@@ -31,7 +31,7 @@ msgstr "{save, plural, one {שמירת סיכום אחד} two {שמירת # סי
 msgid "{saved, plural, =0 {No summaries were saved.} one {# summary saved.} other {# summaries saved.}}"
 msgstr "{saved, plural, =0 {לא נשמרו סיכומים.} one {סיכום אחד נשמר.} two {# סיכומים נשמרו.} other {# סיכומים נשמרו.}}"
 
-#: src/screens/PrepareScreen.tsx:186
+#: src/screens/PrepareScreen.tsx:177
 msgid "{saved, plural, one {# of {total} saved} other {# of {total} saved}}"
 msgstr "{saved, plural, one {# מתוך {total} שמור} two {# מתוך {total} שמורים} other {# מתוך {total} שמורים}}"
 
@@ -43,7 +43,7 @@ msgstr "קובץ של ההרצאה הזו פתוח במחשב. סגור אותו
 msgid "Add a course in FastStudy on your computer first."
 msgstr "קודם צריך להוסיף קורס ב-FastStudy במחשב."
 
-#: src/screens/PrepareScreen.tsx:89
+#: src/screens/PrepareScreen.tsx:80
 msgid "All courses"
 msgstr "כל הקורסים"
 
@@ -267,7 +267,7 @@ msgstr "שם"
 msgid "Name the lecture"
 msgstr "צריך לתת שם להרצאה"
 
-#: src/screens/PrepareScreen.tsx:250
+#: src/screens/PrepareScreen.tsx:241
 msgid "Newer summary"
 msgstr "יש סיכום חדש יותר"
 
@@ -279,8 +279,8 @@ msgstr "אין בטלפון אפליקציה שפותחת PDF"
 msgid "No app? Use the website:"
 msgstr "אין לך אפליקציה? אפשר גם באתר:"
 
-#: src/screens/LecturesScreen.tsx:22
-#: src/screens/PrepareScreen.tsx:83
+#: src/screens/LecturesScreen.tsx:29
+#: src/screens/PrepareScreen.tsx:74
 msgid "No courses on the computer yet"
 msgstr "עדיין אין קורסים במחשב"
 
@@ -288,26 +288,28 @@ msgstr "עדיין אין קורסים במחשב"
 msgid "No lectures in progress"
 msgstr "אין הרצאות בעיבוד"
 
-#: src/screens/CourseList.tsx:97
-#: src/screens/PrepareScreen.tsx:196
+#: src/screens/CourseList.tsx:104
+#: src/screens/PrepareScreen.tsx:187
 msgid "No lectures yet"
 msgstr "עדיין אין הרצאות"
 
-#: src/screens/PrepareScreen.tsx:242
+#: src/screens/PrepareScreen.tsx:233
 msgid "No longer on the computer"
 msgstr "כבר לא נמצא במחשב"
 
 #: src/screens/CourseList.tsx:47
+#: src/screens/CourseList.tsx:53
 #: src/screens/SummaryScreen.tsx:270
 msgid "No PDF yet"
 msgstr "עדיין אין PDF"
 
-#: src/screens/PrepareScreen.tsx:224
+#: src/screens/PrepareScreen.tsx:215
 msgid "No summary on the computer yet"
 msgstr "עדיין אין סיכום במחשב"
 
 #: src/screens/CourseList.tsx:47
-#: src/screens/PrepareScreen.tsx:257
+#: src/screens/CourseList.tsx:53
+#: src/screens/PrepareScreen.tsx:248
 msgid "No summary yet"
 msgstr "עדיין אין סיכום"
 
@@ -323,7 +325,7 @@ msgstr "לא נשלח: FastStudy לא מקבל את הסוג הזה"
 msgid "Not sent: one video or audio file per lecture"
 msgstr "לא נשלח: סרטון או קובץ שמע אחד להרצאה"
 
-#: src/screens/PrepareScreen.tsx:145
+#: src/screens/PrepareScreen.tsx:136
 msgid "Nothing here to save yet"
 msgstr "עדיין אין כאן מה לשמור"
 
@@ -331,7 +333,7 @@ msgstr "עדיין אין כאן מה לשמור"
 msgid "Offline"
 msgstr "לא מקוון"
 
-#: src/screens/PrepareScreen.tsx:76
+#: src/screens/PrepareScreen.tsx:67
 msgid "Offline preparation"
 msgstr "הכנה למצב לא מקוון"
 
@@ -352,7 +354,7 @@ msgstr "פתח את הגדרות האפליקציה"
 msgid "Open FastStudy on your computer"
 msgstr "פתח את FastStudy במחשב"
 
-#: src/screens/CourseList.tsx:55
+#: src/screens/CourseList.tsx:61
 #: src/screens/SummaryScreen.tsx:244
 msgid "Open in another app"
 msgstr "פתיחה באפליקציה אחרת"
@@ -393,6 +395,7 @@ msgstr "בחר ברשימה את אפליקציית ה-AI שלך. הסיכום �
 msgid "Preparing audio"
 msgstr "מכין שמע"
 
+#: src/screens/CourseList.tsx:63
 #: src/screens/StudyScreen.tsx:23
 #: src/screens/SummaryScreen.tsx:49
 msgid "Preparing the summary…"
@@ -411,8 +414,8 @@ msgctxt "directory name"
 msgid "Recitation"
 msgstr "תרגול"
 
-#: src/screens/CourseList.tsx:104
-#: src/screens/PrepareScreen.tsx:203
+#: src/screens/CourseList.tsx:111
+#: src/screens/PrepareScreen.tsx:194
 msgid "Recitations"
 msgstr "תרגולים"
 
@@ -436,11 +439,11 @@ msgstr "הסרת {remove} מהטלפון"
 msgid "Run progress"
 msgstr "התקדמות ההרצה"
 
-#: src/screens/PrepareScreen.tsx:79
+#: src/screens/PrepareScreen.tsx:70
 msgid "Save summaries on this phone, to read them away from the computer."
 msgstr "שמור סיכומים בטלפון, כדי לקרוא אותם גם רחוק מהמחשב."
 
-#: src/screens/PrepareScreen.tsx:246
+#: src/screens/PrepareScreen.tsx:237
 msgid "Saved"
 msgstr "שמור"
 
@@ -476,7 +479,7 @@ msgstr "השמירה נעצרה."
 msgid "Scan pairing code"
 msgstr "סריקת קוד חיבור"
 
-#: src/screens/PrepareScreen.tsx:173
+#: src/screens/PrepareScreen.tsx:164
 msgid "Select {name}"
 msgstr "בחירת {name}"
 
@@ -539,7 +542,7 @@ msgstr "ללמוד עם AI"
 msgid "Summarizing"
 msgstr "מסכם"
 
-#: src/screens/PrepareScreen.tsx:255
+#: src/screens/PrepareScreen.tsx:246
 msgid "Summary not ready yet"
 msgstr "הסיכום עוד לא מוכן"
 
@@ -591,7 +594,7 @@ msgstr "הטלפון והמחשב צריכים להיות מחוברים לאו�
 msgid "The phone can't read this file anymore. Pick or share it again."
 msgstr "הטלפון כבר לא יכול לקרוא את הקובץ. בחר או שתף אותו שוב."
 
-#: src/screens/PrepareScreen.tsx:223
+#: src/screens/PrepareScreen.tsx:214
 msgid "The summary is not ready on the computer yet"
 msgstr "הסיכום עוד לא מוכן במחשב"
 
@@ -734,11 +737,11 @@ msgid "Video"
 msgstr "סרטון"
 
 #: src/screens/PrepareActions.tsx:31
-#: src/screens/PrepareScreen.tsx:60
+#: src/screens/PrepareScreen.tsx:51
 msgid "Wait until removing ends"
 msgstr "חכה לסיום ההסרה"
 
-#: src/screens/PrepareScreen.tsx:60
+#: src/screens/PrepareScreen.tsx:51
 msgid "Wait until saving ends"
 msgstr "חכה לסיום השמירה"
 

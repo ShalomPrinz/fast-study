@@ -1212,6 +1212,58 @@ class TestRunAllHandover:
         assert topics[-3:-1] == [("runner", "tree")] * 2  # L2's skip carries tree
         assert ("runner",) not in topics
 
+    @pytest.mark.parametrize("next_runs", [True, False])
+    def test_a_source_landing_on_the_held_lecture_runs_it_again(
+        self, monkeypatch, next_runs
+    ):
+        monkeypatch.setenv("AUTO_RUN", "full")
+        # One summarize step each; L2 may instead have nothing left to do.
+        left = {"L1": 1, "L2": int(next_runs)}
+        ran, answers, snaps = [], [], []
+
+        async def fake_fetch(course, lecture, kind):
+            # L2's first read: L1 is finished, unlocked and still held.
+            if lecture == "L2" and not answers:
+                assert run_state.handover == run_state.skey("C1", "L1", "lecture")
+                left["L1"] = 1  # the new source wiped what L1 had made
+                answers.append(runner.enqueue_arrival("C1", "L1", "lecture"))
+            return _STATES[2 if left[lecture] else -1]
+
+        async def fake_call(course, lecture, kind, step, **_opts):
+            left[lecture] -= 1
+            ran.append(lecture)
+            return {"status": "done"}
+
+        def record(*_topics):
+            status = runner.status.get_status()
+            snaps.append(
+                (
+                    [e["lecture"] for e in status["in_flight"]],
+                    [e["lecture"] for e in status["queue"]],
+                    status["runner"]["done"],
+                    status["runner"]["total"],
+                )
+            )
+
+        async def go():
+            run_state.queue[:] = [_entry("L1"), _entry("L2")]
+            with (
+                patch.object(step_rules, "fetch_files", fake_fetch),
+                patch.object(lecture_run, "_call_step", fake_call),
+                patch.object(runner.db_client, "notify", record),
+            ):
+                await runner.run_all()
+
+        asyncio.run(go())
+        assert answers == ["queued"]
+        assert ran == (["L1", "L2", "L1"] if next_runs else ["L1", "L1"])
+        # The arrival's own ping: L1 both held and queued, and counted again in the total.
+        assert snaps[1] == (["L1"], ["L2", "L1"], 1, 3)
+        # The next ping drops the held entry: L2's step start, or its no-op exit.
+        assert snaps[2] == ((["L2"], ["L1"], 1, 3) if next_runs else ([], ["L1"], 2, 3))
+        assert snaps[-1] == ([], [], 3, 3)
+        assert run_state.engine.live == {} and run_state.handover is None
+
     def test_the_last_lecture_is_cleared_at_run_end(self):
         snaps = _run_all_observed({"L1": [{"status": "done"}]})
         assert snaps == [["L1"], []]
@@ -2134,6 +2186,32 @@ class TestAutoRun:
 
         asyncio.run(go())
         assert run_state.queue == []
+
+    @pytest.mark.parametrize("step", ["summarize", "figures"])
+    def test_arrival_when_off_drops_the_old_sources_retry(self, monkeypatch, step):
+        monkeypatch.setenv("AUTO_RUN", "off")
+        skey = run_state.skey("C1", "L1", "lecture")
+        engine = run_state.engine
+
+        async def go():
+            engine.errors[skey] = error_record(step, "busy", code="gemini_overloaded")
+            engine.schedule_retry(skey)
+            handle = engine.retries[skey]["handle"]
+            with patch.object(runner.db_client, "notify") as notify:
+                assert runner.enqueue_arrival("C1", "L1", "lecture") == "off"
+                assert handle.cancelled()
+                assert skey not in engine.retries
+                assert "retry" not in engine.errors[skey]
+                notify.assert_called_once_with("runner")
+                # Nothing waits any more, so a second arrival pings nothing.
+                runner.enqueue_arrival("C1", "L1", "lecture")
+                notify.assert_called_once()
+
+        try:
+            asyncio.run(go())
+        finally:
+            engine.drop_retry(skey)
+            engine.errors.pop(skey, None)
 
 
 # ---- _exec_pdf: the .pdf_warning / .pdf_build.tex dotfiles ----

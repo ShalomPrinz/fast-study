@@ -538,6 +538,23 @@ describe('audio rows', () => {
 })
 
 describe('canonicalName', () => {
+  it('matches and sends the spelling the database stores, so a typed illegal character hides nothing', () => {
+    const courses = tree([node('R1')])
+    expect(canonicalName('r1?', 'lecture', courses, courses[0].name)).toBe('R1')
+    expect(canonicalName('New: 2.', 'lecture', courses, courses[0].name)).toBe('New 2')
+  })
+
+  it('keeps a name with no legal character as typed, for the server to refuse', () => {
+    const courses = tree([node('R1')])
+    expect(canonicalName(' ?? ', 'lecture', courses, courses[0].name)).toBe('??')
+  })
+
+  it('keeps a name holding a path separator as typed, for the server to refuse', () => {
+    const courses = tree([node('Ex 12')])
+    expect(canonicalName(' Ex 1/2 ', 'lecture', courses, courses[0].name)).toBe('Ex 1/2')
+    expect(canonicalName('a\\b?', 'lecture', courses, courses[0].name)).toBe('a\\b?')
+  })
+
   it('returns the existing node spelling for a case-different name, else the trimmed name', () => {
     const courses = tree([node('R1', { video: true })])
     expect(canonicalName(' r1 ', 'lecture', courses, courses[0].name)).toBe('R1')

@@ -178,23 +178,25 @@ export class ZoomExtractor extends VideoExtractor {
       const clips = await this.#captureClips(page, recording, request);
       return clips.map((clip) => clipTarget(clip, false));
     }
-    // One share sniffs BOTH clips, so re-capture the whole recording (under the inverted base name so
-    // the split matches) and keep only the clip asked for.
-    const clips = await this.#captureClips(page, recording, { ...request, name: baseName(name) });
-    const chosen =
-      clips.find((clip) => clip.name === name) ?? (clips.length === 1 ? clips[0] : null);
+    // One share sniffs BOTH clips, so re-capture the whole recording (a pair split from the inverted
+    // base name, so the halves match) and keep only the clip asked for.
+    const pairBase = baseName(name);
+    const clips = await this.#captureClips(page, recording, { ...request, pairBase });
+    const chosen = clips.find((clip) => clip.name === name);
     if (!chosen)
       throw new CodedError('zoom_clip_missing', { name }, `captured clips don't include ${name}`);
     return [clipTarget(chosen, false)];
   }
 
-  // Capture the share fresh → [{ name, cap }], caching each. `name` is the BASE name: a share with a
-  // distinct second .mp4 yields `<name>.1`/`<name>.2`, anything else one.
-  async #captureClips(page, recording, { course, name, kind, ref, passcode, onCaptchaSolved }) {
+  // Capture the share fresh → [{ name, cap }], caching each: a distinct second .mp4 yields `<pairBase>.1`/
+  // `<pairBase>.2`, else one clip under `name`, uncached for a half: it may be the other half's recording.
+  async #captureClips(page, recording, request) {
+    const { course, name, pairBase = name, kind, ref, passcode, onCaptchaSolved } = request;
     const caps = await this.captureVideo(page, recording, { passcode, onCaptchaSolved });
-    const names = caps.length === 2 ? [splitName(name, 1), splitName(name, 2)] : [name];
+    const names = caps.length === 2 ? [splitName(pairBase, 1), splitName(pairBase, 2)] : [name];
     const clips = caps.map((cap, i) => ({ name: names[i], cap }));
-    for (const clip of clips) cacheCap(course, clip.name, kind, 'video', clip.cap, ref);
+    if (clips.length === 2 || name === pairBase)
+      for (const clip of clips) cacheCap(course, clip.name, kind, 'video', clip.cap, ref);
     return clips;
   }
 

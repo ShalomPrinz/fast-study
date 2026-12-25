@@ -14,12 +14,14 @@ const {
   tree,
   hasResource,
   isRowStarting,
+  anyDownloadInto,
   resolveMedia,
   runState,
 } = vi.hoisted(() => ({
   resolveMedia: vi.fn(),
   runState: { current: null as unknown },
   isRowStarting: vi.fn(),
+  anyDownloadInto: vi.fn(),
   updateSkipped: vi.fn(),
   toastFailure: vi.fn(),
   startSectionRun: vi.fn(),
@@ -50,6 +52,7 @@ vi.mock('@/shared/contexts/DownloadJobsContext', () => ({
 }))
 vi.mock('./SectionRunsContext', () => ({
   useSectionRun: () => runState.current,
+  anyDownloadInto,
 }))
 vi.mock('@/features/downloads/moodle-lock/MoodleLockContext', () => ({
   useWithMoodleLock: () => (f: () => Promise<unknown>) => f(),
@@ -78,6 +81,7 @@ beforeEach(() => {
   runState.current = null
   startSectionRun.mockResolvedValue([])
   isRowStarting.mockReturnValue(false)
+  anyDownloadInto.mockReturnValue(false)
   hasResource.mockImplementation((i: Item) => i.ref === 'done')
   tree.courses = [{ name: 'Algebra', skipped: ['a', 'done', 'b'] }]
 })
@@ -121,6 +125,18 @@ describe('useBulkRun rows whose own download was just started', () => {
     ).toEqual([
       ['x', 'skipped'],
       ['y', 'pending'],
+    ])
+  })
+})
+
+describe('useBulkRun rows into a lecture another download is writing', () => {
+  it('skips that row and sends the rest as pending', async () => {
+    anyDownloadInto.mockImplementation((_c: string, _k: string, name: string) => name === 'x')
+    await start([item('x'), item('y')])
+    const { targets } = startSectionRun.mock.calls[0][0]
+    expect(targets.map((t: { disposition: string }) => t.disposition)).toEqual([
+      'skipped',
+      'pending',
     ])
   })
 })

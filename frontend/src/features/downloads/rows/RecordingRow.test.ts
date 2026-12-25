@@ -7,11 +7,14 @@ import { I18nProvider } from '@lingui/react'
 import type { Item } from '@/services/autoDownloader'
 import type { PasscodePromptProps } from '@/features/downloads/bulk/PasscodePrompt'
 import { MoodleLockProvider } from '@/features/downloads/moodle-lock/MoodleLockContext'
+import { publish } from '@/shared/contexts/DownloadJobsContext'
+import type { DownloadJob } from '@/services/downloadServer'
 import RecordingRow from './RecordingRow'
 
 const { hook } = vi.hoisted(() => ({
   hook: {
     download: vi.fn(),
+    retryClip: vi.fn(),
     passcode: null as PasscodePromptProps | null,
     pending: false,
     retryingId: null as string | null,
@@ -21,7 +24,7 @@ const { hook } = vi.hoisted(() => ({
 vi.mock('./useRecordingDownload', () => ({
   useRecordingDownload: () => ({
     download: hook.download,
-    retryClip: vi.fn(),
+    retryClip: hook.retryClip,
     pending: hook.pending,
     retryingId: hook.retryingId,
     failed: false,
@@ -29,7 +32,8 @@ vi.mock('./useRecordingDownload', () => ({
   }),
 }))
 const runTarget = vi.hoisted(() => ({ current: null as unknown }))
-vi.mock('@/features/downloads/bulk/SectionRunsContext', () => ({
+vi.mock('@/features/downloads/bulk/SectionRunsContext', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useUnsupportedTarget: () => runTarget.current,
 }))
 vi.mock('@/shared/contexts/CourseTreeContext', () => ({
@@ -104,6 +108,8 @@ const typePasscode = () =>
 afterEach(cleanup)
 beforeEach(() => {
   hook.download.mockReset()
+  hook.retryClip.mockReset()
+  publish([], [])
   hook.passcode = null
   hook.pending = false
   hook.retryingId = null
@@ -350,5 +356,59 @@ describe('RecordingRow edit lock', () => {
     hook.jobs = [job(status)]
     render(tree(false, false))
     expect(locked()).toEqual([false])
+  })
+})
+
+const otherJob = (lecture: string) =>
+  ({
+    id: 'other',
+    ref: null,
+    course: 'Algebra',
+    lecture,
+    kind: 'lecture',
+    media: null,
+    operation: 'download:zoom',
+    status: 'queued',
+  }) as unknown as DownloadJob
+
+const clip = (id: string, title: string, status: string) => ({
+  id,
+  title,
+  ref: 'r',
+  course: 'Algebra',
+  kind: 'lecture',
+  status,
+  source: 'link',
+})
+
+describe('RecordingRow while another download writes into its lecture', () => {
+  const message = () => document.querySelector('.modal')?.textContent
+
+  it('asks once, in place of the overwrite confirm, and downloads only on Yes', () => {
+    publish([otherJob('Lecture 3')], [])
+    render(tree(false, false))
+    fireEvent.click(button(AGAIN))
+    expect(message()).toContain('Another download into Lecture 3')
+    fireEvent.click(button(CANCEL))
+    expect(message()).toBeUndefined()
+    expect(hook.download).not.toHaveBeenCalled()
+    fireEvent.click(button(AGAIN))
+    fireEvent.click(button(SUBMIT))
+    expect(hook.download).toHaveBeenCalledTimes(1)
+    expect(message()).toBeUndefined()
+  })
+
+  it('asks before retrying a clip whose name another row is downloading', () => {
+    hook.jobs = [clip('a', 'Lecture 3.1', 'error'), clip('b', 'Lecture 3.2', 'error')]
+    publish([otherJob('Lecture 3.2')], [])
+    render(tree(false, false))
+    const [first, second] = screen.getAllByRole('button', { name: /Retry/ })
+    fireEvent.click(first)
+    expect(hook.retryClip).toHaveBeenCalledTimes(1)
+    fireEvent.click(second)
+    expect(message()).toContain('Another download into Lecture 3.2')
+    expect(hook.retryClip).toHaveBeenCalledTimes(1)
+    fireEvent.click(button(SUBMIT))
+    expect(hook.retryClip).toHaveBeenCalledTimes(2)
   })
 })

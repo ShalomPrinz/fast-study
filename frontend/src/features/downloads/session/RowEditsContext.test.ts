@@ -125,6 +125,13 @@ describe('resolveRow', () => {
   })
 })
 
+describe('resolveRow with a path separator in the typed name', () => {
+  it('sends an assignment name as typed, so it never merges into another', () => {
+    const row = resolveRow(item('assignment'), { name: 'Ex 1/2' }, COURSES, 'Algebra')
+    expect(row.name).toBe('Ex 1/2')
+  })
+})
+
 describe('a download lock', () => {
   const EMPTY_COURSE: Course[] = [
     {
@@ -238,6 +245,12 @@ describe('resolveRow for an assignment row', () => {
     ...item('assignment', `${assignment} — a.pdf`),
     assignment,
     filename: 'a.pdf',
+  })
+
+  it('files into the stored spelling of a title with illegal characters, showing it as typed', () => {
+    const resolved = resolveRow(file('Ex: 1?'), undefined, COURSES, 'Algebra')
+    expect(resolved.name).toBe('Ex 1')
+    expect(resolved.value).toBe('Ex: 1?')
   })
 
   it('suggests the Moodle assignment title verbatim, so numbered titles never merge', () => {

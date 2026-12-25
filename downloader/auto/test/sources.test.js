@@ -408,7 +408,15 @@ test('zoom: `only` answers the one named clip, capturing the whole share when it
   // A share that now holds one clip still answers it; a pair without the asked name does not.
   clips = [clip(3)];
   const lone = await resolve(t, ZOOM, { name: 'O2.1', only: true });
-  assert.deepEqual(lone.body.targets, [clipTarget('O2', 3, false)]);
+  assert.deepEqual(lone.body.targets, [clipTarget('O2.1', 3, false)]);
+  // A lecture merely named like a half is never saved under its base, nor cached: it may be a missed pair's clip.
+  const dotted = await resolve(t, ZOOM, { name: '8.2', only: true });
+  assert.deepEqual(dotted.body.targets, [clipTarget('8.2', 3, false)]);
+  const replay = await resolve(t, ZOOM, { name: '8.2', only: true });
+  assert.deepEqual(replay.body.targets, [clipTarget('8.2', 3, false)]);
+  assert.equal(captures.length, 5);
+  const base = await resolve(t, ZOOM, { name: '8' });
+  assert.deepEqual(base.body.targets, [clipTarget('8', 3, false)]);
   clips = [clip(1), clip(2)];
   await assert.rejects(
     resolve(t, ZOOM, { name: 'O3', only: true }),
@@ -456,9 +464,11 @@ test('zoom: refreshing one half of a split pair uses the passcode saved for its 
   await resolve(t, ZOOM, { name: 'S1' });
   const res = await resolve(t, ZOOM, refresh);
   assert.deepEqual(res.body.targets, [clipTarget('S1.2', 2, false)]);
-  // A capture that missed the second clip caches `S1` alone; the row still has its pair.
+  // A capture that missed the second clip caches nothing; the row still has its pair.
   clips = [clip(1)];
   await resolve(t, ZOOM, refresh);
+  const kept = await resolve(t, ZOOM, { name: 'S1' });
+  assert.deepEqual(kept.body.targets, [clipTarget('S1.1', 1, true), clipTarget('S1.2', 2, true)]);
   await resolve(t, ZOOM, refresh);
   // One saved from this half's own 409 prompt wins.
   passcodes.save({ course: 'C', name: 'S1.2', passcode: 'half-code', scope: 'lecture' });

@@ -345,6 +345,30 @@ def test_breadcrumb_scrubbed():
     assert out["data"]["url"] == "/x?secret=<key>&k=<key>"
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            "https://m.example/pluginfile.php/1/a.pdf?token=abc123",
+            "https://m.example/pluginfile.php/1/a.pdf?token=<key>",
+        ),
+        ("/a?forcedownload=1&token=abc123#p", "/a?forcedownload=1&token=<key>#p"),
+        (
+            "https://m.example/webservice/rest/server.php?wstoken=abc123&f=x",
+            "https://m.example/webservice/rest/server.php?wstoken=<key>&f=x",
+        ),
+        ("/a?Token=abc123&WSTOKEN=def456", "/a?Token=<key>&WSTOKEN=<key>"),
+        (
+            "/a?tokens=3&mytoken=abc&next_token=d",
+            "/a?tokens=3&mytoken=abc&next_token=d",
+        ),
+        ("unexpected token=3", "unexpected token=3"),
+    ],
+)
+def test_moodle_token_params_redacted(text, expected):
+    assert scrub({"message": text}, None) == {"message": expected}
+
+
 def test_failure_drops_the_event(monkeypatch):
     """A scrubber that throws returns None, so an unscrubbed event is never sent."""
 

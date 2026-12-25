@@ -3,7 +3,7 @@ import type { Course, Lecture } from '@/types'
 import type { DownloadJob } from '@/services/downloadServer'
 import {
   manualStatus,
-  matchCourse,
+  manualCourse,
   onMoodleSite,
   parseTarget,
   suggestManualName,
@@ -93,16 +93,21 @@ describe('suggestManualName', () => {
   })
 })
 
-describe('matchCourse', () => {
-  const courses = [{ name: 'Algo', lectures: [] }] as unknown as Course[]
+describe('manualCourse', () => {
+  const courses = [{ name: 'Algebra 1', lectures: [] }] as unknown as Course[]
 
-  it('answers the stored spelling of a course typed in another case or padded', () => {
-    expect(matchCourse(courses, '  aLGO ')).toBe('Algo')
+  it('answers the existing course for another case, padding or a character no folder holds', () => {
+    for (const typed of ['  aLGEBRA 1 ', 'Algebra: 1'])
+      expect(manualCourse(courses, typed)).toEqual({ course: 'Algebra 1', isNew: false })
   })
 
-  it('answers null for a name no course has, which makes it a new course', () => {
-    expect(matchCourse(courses, 'Algo 2')).toBeNull()
-    expect(matchCourse([], 'Algo')).toBeNull()
+  it('answers a new course in the stored spelling', () => {
+    expect(manualCourse(courses, 'Algebra: 2?')).toEqual({ course: 'Algebra 2', isNew: true })
+  })
+
+  it('drops a path separator as the database does, before the course is created', () => {
+    expect(manualCourse(courses, 'Algebra/ 1')).toEqual({ course: 'Algebra 1', isNew: false })
+    expect(manualCourse(courses, 'Physics 1/2')).toEqual({ course: 'Physics 12', isNew: true })
   })
 })
 

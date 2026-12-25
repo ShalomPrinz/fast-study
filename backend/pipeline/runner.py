@@ -68,12 +68,14 @@ def enqueue(entry: QueueEntry, *, retry: bool = False) -> bool:
             return False
         run_state.queue[i] = entry
         return True
-    if run_state.skey(entry.course, entry.lecture, entry.kind) in engine.live:
+    skey = run_state.skey(entry.course, entry.lecture, entry.kind)
+    # A held `handover` entry is a finished run, still listed only for /status.
+    if skey in engine.live and skey != run_state.handover:
         return False
     if run_state.busy(run_state.lkey(entry.course, entry.lecture, entry.kind)):
         return False
     if not retry:
-        engine.drop_retry(run_state.skey(entry.course, entry.lecture, entry.kind))
+        engine.drop_retry(skey)
     run_state.queue.append(entry)
     if not run_state.runner_status["running"]:
         # Flipped here rather than in run_all: the task only starts at the next await, so a burst
@@ -103,6 +105,8 @@ def enqueue_arrival(course: str, lecture: str, kind: str) -> str:
             lecture,
             kind,
         )
+        # `enqueue` drops it on the other depths; one left here would run on the new source.
+        engine.cancel_retry(run_state.skey(course, lecture, kind))
         return "off"
     if not enqueue(QueueEntry(course, lecture, kind, depth)):
         return "busy"
