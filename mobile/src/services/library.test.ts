@@ -25,13 +25,13 @@ function course(
 const SUMMARY = { 'summary.md': { exists: true, size: 10, mtime: 1 } }
 
 describe('libraryOf', () => {
-  it('sorts courses by name and lectures newest first by their number', () => {
+  it('sorts courses by name and lectures from the first on by their number', () => {
     const [a, b] = libraryOf([
       course('Calculus 2', [lecture('Lecture 2'), lecture('Lecture 10'), lecture('Lecture 9')]),
       course('Algebra', []),
     ])
     expect(a.name).toBe('Algebra')
-    expect(b.lectures.map((l) => l.name)).toEqual(['Lecture 10', 'Lecture 9', 'Lecture 2'])
+    expect(b.lectures.map((l) => l.name)).toEqual(['Lecture 2', 'Lecture 9', 'Lecture 10'])
   })
 
   it('keeps recitations apart unless the course lists them among its lectures', () => {
@@ -43,8 +43,8 @@ describe('libraryOf', () => {
     ])[0]
     expect(joined.recitations).toEqual([])
     expect(joined.lectures.map((l) => [l.name, l.kind])).toEqual([
-      ['Recitation 2', 'recitation'],
       ['Lecture 1', 'lecture'],
+      ['Recitation 2', 'recitation'],
     ])
   })
 
@@ -60,8 +60,8 @@ describe('libraryOf', () => {
         }),
       ]),
     ])
-    expect(lectures[1]).toMatchObject({ hasSummary: true, driveUrl: 'https://drive.google.com/x' })
-    expect(lectures[0]).toMatchObject({ hasSummary: false, driveUrl: null })
+    expect(lectures[0]).toMatchObject({ hasSummary: true, driveUrl: 'https://drive.google.com/x' })
+    expect(lectures[1]).toMatchObject({ hasSummary: false, driveUrl: null })
   })
 
   it('reads the summary.md version, null while there is none', () => {
@@ -71,7 +71,7 @@ describe('libraryOf', () => {
         lecture('Lecture 2'),
       ]),
     ])
-    expect(lectures.map((l) => l.text)).toEqual([null, { size: 9, mtime: 3 }])
+    expect(lectures.map((l) => l.text)).toEqual([{ size: 9, mtime: 3 }, null])
   })
 
   it('reads the summary PDF’s size and mtime, null while it is missing', () => {
@@ -82,7 +82,7 @@ describe('libraryOf', () => {
         lecture('Lecture 3'),
       ]),
     ])
-    expect(lectures.map((l) => l.pdf)).toEqual([null, null, { size: 2048, mtime: 7 }])
+    expect(lectures.map((l) => l.pdf)).toEqual([{ size: 2048, mtime: 7 }, null, null])
   })
 })
 
@@ -119,7 +119,7 @@ describe('groupByCourse', () => {
     ])
     expect(rest).toEqual([])
     expect([a.name, b.name]).toEqual(['Course 2', 'Course 10'])
-    expect(a.lectures.map((l) => l.name)).toEqual(['Lecture 10', 'Lecture 9'])
+    expect(a.lectures.map((l) => l.name)).toEqual(['Lecture 9', 'Lecture 10'])
     expect(a.recitations.map((l) => l.name)).toEqual(['Recitation 1'])
   })
 })

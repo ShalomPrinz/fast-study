@@ -109,8 +109,8 @@ shows the offline screen, left by Try again or by the app returning to the foreg
 
 ## Lectures and summaries
 
-`src/services/library.ts` turns `/database/tree` into courses by name, each with its lectures newest
-first (a descending natural sort of the names, which carry their number) and its recitations apart,
+`src/services/library.ts` turns `/database/tree` into courses by name, each with its lectures in
+order (a natural sort of the names, which carry their number) and its recitations apart,
 or joined in for a lectures-only course. A lecture opens once the tree lists its `summary.pdf`, or from its saved copy.
 The summary is that PDF, `GET …/files/summary.pdf` (`?kind=recitation` for a recitation; gateway
 route from #101), drawn by pdf.js (`src/screens/PdfView.tsx`, loaded with the first summary): only
