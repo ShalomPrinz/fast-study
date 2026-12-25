@@ -26,22 +26,33 @@ const RESERVED_NAMES = new Set([
 ]);
 const MAX_NAME_LEN = 80;
 
+// Python's `str.strip()` whitespace, which differs from `trim()` on U+0085 and U+FEFF.
+const EDGE_SPACE = /^(?:[^\S\uFEFF]|\x85)+|(?:[^\S\uFEFF]|\x85)+$/g;
+
 const legalPart = (name) =>
   [...name]
     .filter((c) => !ILLEGAL_NAME_CHARS.has(c))
     .join('')
-    .trim();
+    .replace(EDGE_SPACE, '');
+
+// `_` goes before the first dot: Win32 matches the text before it, trailing spaces stripped.
+function defuseReserved(name) {
+  const [head] = name.split('.', 1);
+  return RESERVED_NAMES.has(head.replace(/ +$/, '').toUpperCase())
+    ? `${head}_${name.slice(head.length)}`
+    : name;
+}
 
 // Port of `database/fs/paths.py::safe_name`, the authority — change one, change the other. Answers
 // '' where the Python raises (no legal characters left); `storedName` maps that to null.
 function canonicalize(name) {
-  const kept = legalPart(name);
   // Windows silently strips trailing dots and spaces, which would desync the name from disk.
-  const cleaned = [...kept]
+  // Defuse before the cap (the `_` must not overflow), and again after: a cut inside trailing spaces drops it.
+  const cut = [...defuseReserved(legalPart(name))]
     .slice(0, MAX_NAME_LEN)
     .join('')
     .replace(/[. ]+$/, '');
-  return RESERVED_NAMES.has(cleaned.split('.')[0].toUpperCase()) ? `${cleaned}_` : cleaned;
+  return defuseReserved(cut);
 }
 
 // The spelling the database will store, or null. The segment check MUST run first: `canonicalize`
@@ -55,8 +66,10 @@ export function storedName(name) {
 export function storedTargetName(name) {
   const part = /\.[12]$/.exec(name)?.[0];
   const base = part && storedName(name.slice(0, -part.length));
-  if (!base || [...legalPart(name)].length <= MAX_NAME_LEN) return storedName(name);
-  return storedName(`${[...base].slice(0, MAX_NAME_LEN - part.length).join('')}${part}`);
+  if (!base || [...defuseReserved(legalPart(name))].length <= MAX_NAME_LEN) return storedName(name);
+  const short = [...base].slice(0, MAX_NAME_LEN - part.length).join('');
+  // A cut that bares a device name is stored first, or defusing it would push the part past the cap.
+  return storedName(`${defuseReserved(short) === short ? short : storedName(short)}${part}`);
 }
 
 // A request our own popup, SPA or peer shaped wrongly: today's English plus the offending field,
