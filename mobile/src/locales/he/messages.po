@@ -515,7 +515,7 @@ msgstr "ההורדה מתחילה…"
 
 #: src/screens/BottomBar.tsx:7
 msgid "Status"
-msgstr "מצב"
+msgstr "סטטוס"
 
 #: src/screens/StatusScreen.tsx:237
 msgid "Status unavailable right now"
