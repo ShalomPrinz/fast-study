@@ -7,6 +7,7 @@ is a gateway change, not a client one.
 ## Contract
 
 - `createGateway({ baseUrl, token, fetch?, install? })` returns `get<T>(path)`, `post<T>(path, body)`,
+  `send('PUT' | 'DELETE', path)` (no body either way),
   `blob(path, type)` (a 2xx body as bytes, sent with `Accept: <type>`),
   `events(path, onEvent, signal, onOpen)` (`onOpen` runs once a 2xx head is in), `health()`
   (`GET /gateway/hello`, resolves on 2xx with the body, `{}` if it is not a JSON object) and
@@ -109,14 +110,28 @@ shows the offline screen, left by Try again or by the app returning to the foreg
 
 ## Lectures and summaries
 
-`src/services/library.ts` turns `/database/tree` into courses by name, each with its lectures newest
-first (a descending natural sort of the names, which carry their number) and its recitations apart,
+`src/services/library.ts` turns `/database/tree` into courses by name, each with its lectures in
+order (a natural sort of the names, which carry their number) and its recitations apart,
 or joined in for a lectures-only course. A lecture opens once the tree lists its `summary.pdf`, or from its saved copy.
 The summary is that PDF, `GET …/files/summary.pdf` (`?kind=recitation` for a recitation; gateway
 route from #101), drawn by pdf.js (`src/screens/PdfView.tsx`, loaded with the first summary): only
 pages on or near the screen hold a canvas, and a two-finger pinch on the pages (the WebView's own
 zoom is off) widens them up to 3x and redraws them once the fingers lift.
 The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
+
+### Done marks
+
+`src/services/done.ts` holds the lectures the user finished, the tree's `done`, changed by `PUT` / `DELETE …/done`
+(`?kind=recitation`) through `gateway.send`. A lecture row and an open summary toggle it; a course title counts its
+done lectures on the Lectures page only, since the offline list holds only the saved ones.
+
+- A tap shows at once and stays in `unsent` until the computer takes it, so it also works with the computer
+  off. `unsent` and the last tree's marks are in `localStorage`.
+- Unsent changes go one at a time, in the order of the taps, on each tap, connect and `tree` notify. They win over
+  the tree: a phone's offline change overrides one made on the computer meanwhile. A lecture the computer no longer has, or a
+  gateway without the route, drops the change; any other failure keeps it for the next send.
+- The database's `tree` notify brings the change to the desktop's window, and the desktop's to the phone. A tree
+  read begun before the computer took a change keeps that change over what it read.
 
 ### Saved copies
 

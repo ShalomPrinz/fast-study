@@ -10,12 +10,14 @@ import {
 } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { Connection } from '@/services/connection'
+import type { DoneMarks } from '@/services/done'
 import { copyText, sharePdf, type HandOver } from '@/services/handOver'
 import type { LibraryLecture } from '@/services/library'
 import { downloadLecture, lectureState, openSummary } from '@/services/offline'
 import { openPdfElsewhere, type OpenOutcome } from '@/services/openPdf'
 import { repeatChoice, savedChoice, type StudyChoice } from '@/services/studyChoice'
 import { summaryText } from '@/services/summaryText'
+import DoneToggle, { DoneButton } from './DoneToggle'
 import HandOverNotice from './HandOverNotice'
 import { CopyIcon, DriveIcon, ShareIcon, SparkleIcon } from './icons'
 import OpenIcon from './OpenIcon'
@@ -30,12 +32,13 @@ const PdfView = lazy(() => import('./PdfView'))
 interface Props {
   // Read at each load, so the desktop coming or going leaves an open summary as it is.
   connection: Connection
+  marks: DoneMarks
   lecture: LibraryLecture
   onBack(): void
   onStudy(): void
 }
 
-export default function SummaryScreen({ connection, lecture, onBack, onStudy }: Props) {
+export default function SummaryScreen({ connection, marks, lecture, onBack, onStudy }: Props) {
   const { t } = useLingui()
   const [summary, setSummary] = useState<Summary>('loading')
   const [opening, setOpening] = useState<OpenOutcome | 'busy' | null>(null)
@@ -141,10 +144,11 @@ export default function SummaryScreen({ connection, lecture, onBack, onStudy }: 
         <button type="button" className="button button--back" onClick={onBack}>
           <Trans>Back</Trans>
         </button>
-        <div>
+        <div className="summary-head__name">
           <h2 className="screen__title">{lecture.name}</h2>
           <p className="screen__hint">{lecture.course}</p>
         </div>
+        <DoneToggle marks={marks} lecture={lecture} />
       </div>
 
       {update && online && (
@@ -291,6 +295,7 @@ export default function SummaryScreen({ connection, lecture, onBack, onStudy }: 
           </Suspense>
         </DrawGuard>
       )}
+      {typeof summary === 'object' && <DoneButton marks={marks} lecture={lecture} />}
     </section>
   )
 }

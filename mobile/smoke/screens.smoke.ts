@@ -125,7 +125,19 @@ describe.sequential.each([
       `(document.querySelectorAll('details.course').forEach((d) => (d.open = true)), true)`,
     )
     expect(await page.eval(count('.lecture'))).toBe(12)
+    expect(await page.eval(count('.lecture-row--done'))).toBe(3)
+    // The course with done marks; without a scroll the emulator pictures the courses still closed.
+    await page.eval(`(document.querySelectorAll('details.course')[1].scrollIntoView(), true)`)
     await shot('3b-lectures')
+    // The first lecture is not done: a tap and another send the native transport's PUT and DELETE.
+    await page.eval(click('.done-toggle'))
+    await page.waitFor(`${count('.lecture-row--done')} === 4`)
+    await page.eval(click('.done-toggle'))
+    await page.waitFor(`JSON.parse(localStorage.getItem('doneMarks')).unsent.length === 0`)
+    expect(gateway.served.filter((r) => r.endsWith('/done')).map((r) => r.split(' ')[0])).toEqual([
+      'PUT',
+      'DELETE',
+    ])
   })
 
   it('offers lectures to download on the Offline tab', async () => {
@@ -141,6 +153,19 @@ describe.sequential.each([
       // Nothing is downloaded: the later screens count the saved lectures and start on Lectures.
       await page.eval(`(document.querySelector('.pick-row input:checked')?.click(), true)`)
       await page.waitFor(`${count('.pick-download')} === 0`)
+      await page.eval(click('.bottombar__tab:nth-child(2)'))
+      await page.waitFor(count('details.course'))
+    }
+  })
+
+  it('shows Settings with its language and the app version', async () => {
+    await page.eval(click('.bottombar__tab:nth-child(4)'))
+    try {
+      // The version comes from the native side.
+      await page.waitFor(count('.settings__version'))
+      expect(await page.eval(`document.querySelector('[aria-pressed=true]').lang`)).toBe(locale)
+      await shot('3d-settings')
+    } finally {
       await page.eval(click('.bottombar__tab:nth-child(2)'))
       await page.waitFor(count('details.course'))
     }
