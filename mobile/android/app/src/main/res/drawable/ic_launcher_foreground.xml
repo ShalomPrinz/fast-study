@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The art of electron/assets/make_icon.py on its 100-unit tile, scaled into the circle no launcher mask cuts. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.66"
+        android:scaleY="0.66"
+        android:translateX="23.97"
+        android:translateY="17.7">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M18.86,28.24L42.5,42L18.86,55.76Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineJoin="round"
+            android:strokeWidth="7.48" />
+        <path
+            android:pathData="M26.75,62.75H73.25M26.75,74.25H63.25M26.75,85.75H51.25"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="5.5" />
+    </group>
+</vector>
