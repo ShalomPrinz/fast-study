@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import type { Connection } from '@/services/connection'
-import { phoneCopies, useOffline, type Offline, type PhoneCopies } from '@/services/offline'
+import { useOffline, type Offline } from '@/services/offline'
 import { ChevronIcon } from './icons'
 import PrepareActions from './PrepareActions'
 import {
@@ -15,6 +15,7 @@ import {
   type PrepareCourse,
   type PrepareRow,
 } from './prepareChoice'
+import { usePhoneCopies } from './usePhoneCopies'
 import { TreeWait, useTree } from './useTree'
 
 interface Props {
@@ -34,18 +35,8 @@ export default function PrepareScreen({ connection, offline }: Props) {
   const { t } = useLingui()
   const { tree, reload } = useTree(connection)
   const { ticked, run, outcome, removing, notRemoved, changes } = useOffline(offline)
-  const [copies, setCopies] = useState<PhoneCopies | null>(null)
+  const copies = usePhoneCopies(tree, changes)
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set())
-
-  useEffect(() => {
-    let newest = true
-    void phoneCopies().then((next) => {
-      if (newest) setCopies(next)
-    })
-    return () => {
-      newest = false
-    }
-  }, [tree, changes])
 
   if (tree === null || tree === 'failed') {
     return <TreeWait failed={tree === 'failed'} onRetry={() => void reload()} />

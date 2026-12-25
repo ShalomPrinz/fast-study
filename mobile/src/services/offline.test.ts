@@ -10,9 +10,11 @@ import {
   preparedElsewhere,
   removeLecture,
   savedState,
+  withSavedCopies,
   type Copies,
+  type PhoneCopies,
 } from './offline'
-import { createPdfCache, KEEP, type CopyStore } from './pdfCache'
+import { createPdfCache, KEEP, pdfKey, type CopyStore } from './pdfCache'
 import { readPrepared } from './prepared'
 import { createSummaryTexts } from './summaryText'
 
@@ -546,5 +548,40 @@ describe('a removal', () => {
     await removing
     expect(seen.at(-1)).toBe(false)
     expect(seen.slice(0, -1).every(Boolean)).toBe(true)
+  })
+})
+
+describe('withSavedCopies', () => {
+  const key = pdfKey({ ...lecture('L1'), pdf: { size: 10, mtime: 3 } })
+  const copies = (patch: Partial<PhoneCopies> = {}): PhoneCopies => ({
+    prepared: new Map([[textPath(lecture('L1')), null]]),
+    pdfKeys: new Set([key]),
+    pdfPaths: new Set([pdfPath(lecture('L1'))]),
+    textKeys: new Set([textPath(lecture('L1'))]),
+    ...patch,
+  })
+  const tree = (one: LibraryLecture) => [{ name: 'Calc 1', lectures: [one], recitations: [] }]
+
+  it('gives a prepared lecture with no PDF the saved copy version and no text version', () => {
+    const one = lecture('L1', 4, { pdf: null, hasSummary: false, driveUrl: 'https://drive/x' })
+    expect(withSavedCopies(tree(one), copies())).toEqual(
+      tree({ ...one, pdf: { size: 10, mtime: 3 }, text: null, hasSummary: true }),
+    )
+  })
+
+  it('gives it no summary text when none is saved', () => {
+    const one = lecture('L1', 4, { pdf: null })
+    const [course] = withSavedCopies(tree(one), copies({ textKeys: new Set() }))
+    expect(course.lectures[0].hasSummary).toBe(false)
+  })
+
+  it('leaves a lecture that has a PDF, was only opened, has no copy or is another kind', () => {
+    const one = lecture('L1', 4, { pdf: null })
+    const listed = tree(lecture('L1', 4))
+    expect(withSavedCopies(listed, copies())).toEqual(listed)
+    expect(withSavedCopies(tree(one), copies({ prepared: new Map() }))).toEqual(tree(one))
+    expect(withSavedCopies(tree(one), copies({ pdfKeys: new Set() }))).toEqual(tree(one))
+    const recitation = tree(lecture('L1', 4, { pdf: null, kind: 'recitation' }))
+    expect(withSavedCopies(recitation, copies())).toEqual(recitation)
   })
 })

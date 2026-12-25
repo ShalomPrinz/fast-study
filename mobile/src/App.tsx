@@ -314,7 +314,9 @@ function Online({
               }
             />
           )}
-          {tab === 'lectures' && <LecturesScreen connection={connection} onOpen={onOpen} />}
+          {tab === 'lectures' && (
+            <LecturesScreen connection={connection} offline={offlineSaves} onOpen={onOpen} />
+          )}
           {tab === 'offline' && <PrepareScreen connection={connection} offline={offlineSaves} />}
           <BottomBar current={tab} onSelect={showTab} />
         </>

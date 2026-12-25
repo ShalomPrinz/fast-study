@@ -111,7 +111,7 @@ shows the offline screen, left by Try again or by the app returning to the foreg
 
 `src/services/library.ts` turns `/database/tree` into courses by name, each with its lectures newest
 first (a descending natural sort of the names, which carry their number) and its recitations apart,
-or joined in for a lectures-only course. A lecture opens only once the tree lists its `summary.pdf`.
+or joined in for a lectures-only course. A lecture opens once the tree lists its `summary.pdf`, or, prepared, from its saved copy.
 The summary is that PDF, `GET …/files/summary.pdf` (`?kind=recitation` for a recitation; gateway
 route from #101), drawn by pdf.js (`src/screens/PdfView.tsx`, loaded with the first summary): only
 pages on or near the screen hold a canvas, and a two-finger pinch on the pages (the WebView's own
@@ -130,6 +130,7 @@ WebView's Cache Storage.
 - **Prepared** lectures (`prepareLecture` in `src/services/offline.ts`: PDF and Markdown, the PDF alone
   when there is no `summary.md`) are outside the 100, have no limit and go only by the user's remove.
   They always open from their copies, online too, with no request; only a missing copy is fetched.
+  The Lectures list opens one from its copy while the tree lists no `summary.pdf` for it.
   A save run asks the WebView for persistent storage, best-effort: Android may refuse, and may then
   evict copies when the phone is short of space.
 - A prepared lecture is `newer` when the tree's `summary.pdf` or `summary.md` version differs from the

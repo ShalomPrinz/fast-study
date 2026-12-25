@@ -1,8 +1,15 @@
 import { useSyncExternalStore } from 'react'
 import type { Connection } from './connection'
 import { GatewayError, SESSION_ENDING, type Gateway } from './gateway'
-import { lectureOfPath, pdfPath, textPath, type LectureId, type LibraryLecture } from './library'
-import { pdfKey, pdfPathOfKey, summaries, type PdfCache } from './pdfCache'
+import {
+  lectureOfPath,
+  pdfPath,
+  textPath,
+  type LectureId,
+  type LibraryCourse,
+  type LibraryLecture,
+} from './library'
+import { lecturesOfKeys, pdfKey, pdfPathOfKey, summaries, type PdfCache } from './pdfCache'
 import { forgetPrepared, markPrepared, readPrepared, type Prepared } from './prepared'
 import { fetchText, texts, type SummaryTexts } from './summaryText'
 
@@ -100,6 +107,25 @@ export async function lectureState(
   copies: Copies = APP,
 ): Promise<SavedState> {
   return savedState(lecture, await phoneCopies(copies))
+}
+
+// The tree, with a prepared lecture whose PDF the computer is making again pointed at the saved copy.
+export function withSavedCopies(
+  courses: LibraryCourse[],
+  { prepared, pdfKeys, textKeys }: PhoneCopies,
+): LibraryCourse[] {
+  const saved = new Map(lecturesOfKeys([...pdfKeys]).map((copy) => [pdfPath(copy), copy.pdf]))
+  const fill = (lecture: LibraryLecture) => {
+    const pdf = !lecture.pdf && prepared.has(textPath(lecture)) && saved.get(pdfPath(lecture))
+    // No text version: the computer has nothing to compare the copy with yet.
+    if (!pdf) return lecture
+    return { ...lecture, pdf, text: null, hasSummary: textKeys.has(textPath(lecture)) }
+  }
+  return courses.map((course) => ({
+    ...course,
+    lectures: course.lectures.map(fill),
+    recitations: course.recitations.map(fill),
+  }))
 }
 
 // Prepared lectures the tree no longer lists (renamed or deleted on the computer), which only the record

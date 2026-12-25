@@ -56,6 +56,13 @@ function lectureOf(key: string): SavedLecture | null {
   return { ...lecture, hasSummary: true, pdf, text: null, driveUrl: null }
 }
 
+// The lectures that copy keys stand for, as the phone alone knows them.
+export function lecturesOfKeys(keys: string[]): SavedLecture[] {
+  // A write cut short can leave two versions of a lecture; the later put is the one listed.
+  const latest = new Map(keys.map((key) => [pdfPathOfKey(key), key]))
+  return [...latest.values()].map(lectureOf).filter((lecture) => lecture !== null)
+}
+
 export interface PdfCache {
   // A prepared lecture's copy of any version, else this version from the phone or through `fetch`.
   // A null `fetch` (the desktop is offline) only reads, so the one copy there is is never at risk.
@@ -140,10 +147,7 @@ export function createPdfCache(store: CopyStore): PdfCache {
     },
 
     async saved() {
-      const keys = await store.keys().catch(() => [])
-      // A write cut short can leave two versions of a lecture; the later put is the one listed.
-      const latest = new Map(keys.map((key) => [pdfPathOfKey(key), key]))
-      return [...latest.values()].map(lectureOf).filter((lecture) => lecture !== null)
+      return lecturesOfKeys(await store.keys().catch(() => []))
     },
 
     async read(lecture, fetch) {
