@@ -11,7 +11,7 @@ msgstr ""
 msgid "{done} of {total} done"
 msgstr "{done} מתוך {total} הושלמו"
 
-#: src/App.tsx:257
+#: src/App.tsx:269
 msgid "{lecture} failed to upload"
 msgstr "ההעלאה של {lecture} נכשלה"
 
@@ -52,7 +52,7 @@ msgstr "למטה הסיכום של הרצאה שאני רוצה ללמוד לע�
 "\n"
 "אם עוד לא שאלתי כלום, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך ההרצאה לבחירה."
 
-#: src/App.tsx:258
+#: src/App.tsx:270
 #: src/screens/ShareScreen.tsx:335
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
@@ -70,7 +70,7 @@ msgstr "סגירה"
 msgid "Computer online"
 msgstr "המחשב מחובר"
 
-#: src/App.tsx:98
+#: src/App.tsx:99
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
 
@@ -199,7 +199,7 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "הרצאה"
 
-#: src/App.tsx:299
+#: src/screens/BottomBar.tsx:8
 msgid "Lectures"
 msgstr "הרצאות"
 
@@ -218,6 +218,10 @@ msgstr "ההרצאות נטענות…"
 #: src/screens/SummaryScreen.tsx:88
 msgid "Loading the summary…"
 msgstr "הסיכום נטען…"
+
+#: src/screens/BottomBar.tsx:25
+msgid "Main"
+msgstr "ראשי"
 
 #: src/screens/ShareScreen.tsx:53
 msgid "Material"
@@ -414,7 +418,7 @@ msgstr "משהו השתבש. נסה שוב."
 msgid "Starting the download…"
 msgstr "ההורדה מתחילה…"
 
-#: src/App.tsx:291
+#: src/screens/BottomBar.tsx:7
 msgid "Status"
 msgstr "מצב"
 
@@ -572,7 +576,7 @@ msgstr "התקדמות ההעלאה"
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
-#: src/App.tsx:256
+#: src/App.tsx:268
 msgid "Uploaded {lecture}"
 msgstr "{lecture} הועלה"
 
@@ -580,7 +584,7 @@ msgstr "{lecture} הועלה"
 msgid "Uploading"
 msgstr "מעלה"
 
-#: src/App.tsx:255
+#: src/App.tsx:267
 msgid "Uploading {lecture}"
 msgstr "מעלה את {lecture}"
 
@@ -592,7 +596,7 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/App.tsx:254
+#: src/App.tsx:266
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"

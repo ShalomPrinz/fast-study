@@ -19,6 +19,7 @@ import {
 } from '@/services/pinnedFetch'
 import { onShared, pickFiles, type Share } from '@/services/share'
 import { createUploads, useUploads, type UploadTarget, type Uploads } from '@/services/upload'
+import BottomBar, { type Tab } from '@/screens/BottomBar'
 import LecturesScreen from '@/screens/LecturesScreen'
 import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
@@ -143,8 +144,6 @@ export default function App() {
   )
 }
 
-type Tab = 'status' | 'lectures'
-
 // Where an open summary stays: the desktop going offline or coming back does not close it.
 const READABLE: ConnectionState['kind'][] = ['online', 'connecting', 'offline']
 
@@ -236,7 +235,7 @@ function Online({
   shared: Share | null
   mine: ReadonlySet<string>
   uploads: Uploads
-  // A summary is open, shown below the top bar in place of the tabs.
+  // A summary is open, shown below the top bar in place of the tab screens and their bar.
   reading: boolean
   onOpen(lecture: LibraryLecture): void
   // Files picked in the app, for the same form as a share.
@@ -245,6 +244,19 @@ function Online({
   onShareDone(id: string, jobId: string | null): void
 }) {
   const [tab, setTab] = useState<Tab>('status')
+  // The window scrolls, not the tab's screen, so a tab shown by a tap or a sent share starts at its top.
+  const showTab = (next: Tab) => {
+    setTab(next)
+    window.scrollTo(0, 0)
+  }
+  // The share whose form is up, for a download's answer that lands after its form has gone.
+  const shownShare = useRef<string | null>(null)
+  useEffect(() => {
+    shownShare.current = shared?.id ?? null
+    return () => {
+      shownShare.current = null
+    }
+  }, [shared?.id])
   const gateway = connection.gateway()
   const downloads = visibleJobs(useDownloads(gateway), mine)
   const sending = useUploads(uploads)
@@ -268,38 +280,21 @@ function Online({
           share={shared}
           onDownload={(jobId) => {
             onShareDone(shared.id, jobId)
-            setTab('status')
+            if (shownShare.current === shared.id) showTab('status')
+            else setTab('status')
           }}
           onUpload={(target, plan) => {
             // Offline in between: the form stays, and Upload works again once the desktop is back.
             if (!gateway) return
             uploads.start(gateway, target, plan, noticeOf(target))
             onShareDone(shared.id, null)
-            setTab('status')
+            showTab('status')
           }}
           onClose={() => onShareDone(shared.id, null)}
         />
       ) : reading ? null : (
         <>
-          <nav className="tabs">
-            <button
-              type="button"
-              className="tabs__tab"
-              aria-pressed={tab === 'status'}
-              onClick={() => setTab('status')}
-            >
-              <Trans>Status</Trans>
-            </button>
-            <button
-              type="button"
-              className="tabs__tab"
-              aria-pressed={tab === 'lectures'}
-              onClick={() => setTab('lectures')}
-            >
-              <Trans>Lectures</Trans>
-            </button>
-          </nav>
-          {tab === 'status' ? (
+          {tab === 'status' && (
             <StatusScreen
               status={status}
               downloads={downloads}
@@ -312,9 +307,9 @@ function Online({
                 )
               }
             />
-          ) : (
-            <LecturesScreen connection={connection} onOpen={onOpen} />
           )}
+          {tab === 'lectures' && <LecturesScreen connection={connection} onOpen={onOpen} />}
+          <BottomBar current={tab} onSelect={showTab} />
         </>
       )}
     </>

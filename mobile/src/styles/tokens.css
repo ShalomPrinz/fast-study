@@ -41,6 +41,7 @@
   --r-pill: 999px;
   /* The smallest comfortable touch target. */
   --tap: 44px;
+  --bottombar-tab: 56px;
 
   --font-ui: 'Heebo', 'Noto Sans Hebrew', system-ui, sans-serif;
   --fs-title: 28px;
