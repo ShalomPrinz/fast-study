@@ -2135,6 +2135,32 @@ class TestAutoRun:
         asyncio.run(go())
         assert run_state.queue == []
 
+    @pytest.mark.parametrize("step", ["summarize", "figures"])
+    def test_arrival_when_off_drops_the_old_sources_retry(self, monkeypatch, step):
+        monkeypatch.setenv("AUTO_RUN", "off")
+        skey = run_state.skey("C1", "L1", "lecture")
+        engine = run_state.engine
+
+        async def go():
+            engine.errors[skey] = error_record(step, "busy", code="gemini_overloaded")
+            engine.schedule_retry(skey)
+            handle = engine.retries[skey]["handle"]
+            with patch.object(runner.db_client, "notify") as notify:
+                assert runner.enqueue_arrival("C1", "L1", "lecture") == "off"
+                assert handle.cancelled()
+                assert skey not in engine.retries
+                assert "retry" not in engine.errors[skey]
+                notify.assert_called_once_with("runner")
+                # Nothing waits any more, so a second arrival pings nothing.
+                runner.enqueue_arrival("C1", "L1", "lecture")
+                notify.assert_called_once()
+
+        try:
+            asyncio.run(go())
+        finally:
+            engine.drop_retry(skey)
+            engine.errors.pop(skey, None)
+
 
 # ---- _exec_pdf: the .pdf_warning / .pdf_build.tex dotfiles ----
 

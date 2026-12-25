@@ -103,6 +103,8 @@ def enqueue_arrival(course: str, lecture: str, kind: str) -> str:
             lecture,
             kind,
         )
+        # `enqueue` drops it on the other depths; one left here would run on the new source.
+        engine.cancel_retry(run_state.skey(course, lecture, kind))
         return "off"
     if not enqueue(QueueEntry(course, lecture, kind, depth)):
         return "busy"
