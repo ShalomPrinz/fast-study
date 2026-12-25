@@ -64,13 +64,6 @@
   font-size: var(--fs-meta);
 }
 
-.button--danger-text {
-  border-color: transparent;
-  background: transparent;
-  color: var(--danger);
-  font-weight: 500;
-}
-
 .button--with-icon {
   display: flex;
   align-items: center;
@@ -548,20 +541,44 @@
   justify-content: center;
 }
 
-/* The Offline page. It fills the screen, so its actions can sit at the bottom of a short list. */
-.prepare {
+/* The Offline page and its Clean screen. They fill the page, so the actions sit at the bottom of a short list. */
+.pick {
   flex: 1;
 }
 
-.prepare-check {
+.pick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: var(--tap);
+}
+
+.clean-open {
+  flex: none;
+  padding-inline: var(--space-4);
+}
+
+.pick-check {
   flex: none;
   inline-size: 20px;
   block-size: 20px;
   accent-color: var(--accent);
 }
 
-.prepare-all,
-.prepare-row {
+.pick--clean .pick-check {
+  accent-color: var(--danger);
+}
+
+/* In the checkbox's place, at its size. */
+.pick-saved {
+  display: flex;
+  flex: none;
+  color: var(--ok);
+}
+
+.pick-all,
+.pick-row {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -570,21 +587,21 @@
   font-size: var(--fs-body);
 }
 
-.prepare-all {
+.pick-all {
   font-weight: 600;
 }
 
-.prepare-course {
+.pick-course {
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface);
 }
 
-.prepare-course__head {
+.pick-course__head {
   display: flex;
 }
 
-.prepare-course__tick {
+.pick-course__tick {
   display: flex;
   flex: none;
   align-items: center;
@@ -593,11 +610,10 @@
   min-block-size: var(--tap);
 }
 
-.prepare-course__toggle {
+.pick-course__toggle {
   display: flex;
   flex: 1;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
   min-inline-size: 0;
   padding: var(--space-4) var(--space-2);
@@ -609,66 +625,41 @@
   text-align: start;
 }
 
-.prepare-course__toggle .button__icon {
+.pick-course__toggle .button__icon {
   flex: none;
   color: var(--text-3);
 }
 
-.prepare-course__toggle[aria-expanded='true'] .button__icon {
+.pick-course__toggle[aria-expanded='true'] .button__icon {
   transform: rotate(180deg);
 }
 
-.prepare-course__text {
-  display: flex;
-  flex-direction: column;
+.pick-course__name {
+  flex: 1;
   min-inline-size: 0;
   overflow-wrap: anywhere;
-}
-
-.prepare-course__name {
   font-size: var(--fs-body);
   font-weight: 600;
 }
 
-.prepare-course__count {
+.pick-course__count {
   color: var(--text-3);
   font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
 }
 
-.prepare-course__empty {
-  padding-inline: var(--space-4);
-}
-
-.prepare-row {
+.pick-row {
   padding-block: var(--space-2);
   border-block-start: 1px solid var(--line);
 }
 
-.prepare-row__name {
+.pick-row__name {
   flex: 1;
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
 
-.prepare-check:disabled ~ .prepare-row__name {
-  color: var(--text-3);
-}
-
-.prepare-row__mark {
-  color: var(--text-3);
-  font-size: var(--fs-meta);
-  text-align: end;
-}
-
-.prepare-row__mark--saved {
-  color: var(--ok);
-}
-
-.prepare-row__mark--newer {
-  color: var(--accent);
-}
-
-.prepare-actions {
+.pick-actions {
   position: sticky;
   /* Just above the fixed bottom bar and its border. */
   inset-block-end: calc(var(--bottombar-tab) + 1px + env(safe-area-inset-bottom));
@@ -682,20 +673,33 @@
   background: var(--surface);
 }
 
-.prepare-outcome {
-  color: var(--text-2);
-  font-size: var(--fs-meta);
-  line-height: 1.5;
+/* The Clean screen has no bottom bar. */
+.pick--clean .pick-actions {
+  inset-block-end: calc(var(--space-3) + env(safe-area-inset-bottom));
 }
 
-.prepare-outcome__failed,
+.pick-run {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pick-run .progress {
+  flex: 1;
+}
+
+.pick-result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ok);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.pick-result--failed,
 .summary-update__failed {
   color: var(--danger);
-}
-
-.prepare-progress__lecture {
-  font-size: var(--fs-body);
-  overflow-wrap: anywhere;
 }
 
 .summary-update {

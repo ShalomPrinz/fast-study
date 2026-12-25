@@ -1,16 +1,14 @@
-import { GATEWAY_OFFLINE, GatewayError, type Gateway } from './gateway'
+import { GATEWAY_OFFLINE, GatewayError } from './gateway'
 import {
   lectureOfPath,
   pdfPath,
-  textPath,
   type FileVersion,
   type LectureId,
   type LibraryLecture,
 } from './library'
-import { readPrepared } from './prepared'
 
-// Summary PDFs kept on the phone, one copy per lecture, keyed by the tree's size and mtime of the PC's
-// file: KEEP unprepared ones at most, plus every prepared one (docs/GATEWAY.md).
+// The summary PDFs of the phone's offline library, one copy per lecture, keyed by the tree's size and
+// mtime of the PC's file; only the user removes one (docs/GATEWAY.md).
 
 // A keyed store on the phone; `keys` lists them oldest put first.
 export interface CopyStore {
@@ -31,7 +29,6 @@ export function inTurn() {
 }
 
 const VERSION = 'v='
-export const KEEP = 100
 
 export function pdfKey(lecture: SavedLecture): string {
   const path = pdfPath(lecture)
@@ -64,11 +61,9 @@ export function lecturesOfKeys(keys: string[]): SavedLecture[] {
 }
 
 export interface PdfCache {
-  // A prepared lecture's copy of any version, else this version from the phone or through `fetch`.
-  // A null `fetch` (the desktop is offline) only reads, so the one copy there is is never at risk.
+  // The lecture's copy of any version, else this version through `fetch`, saved. A null `fetch` (the
+  // desktop is offline) only reads.
   get(lecture: SavedLecture, fetch: (() => Promise<Blob>) | null): Promise<Blob>
-  // The lectures whose PDF is on the phone.
-  saved(): Promise<SavedLecture[]>
   // This version's bytes, from the phone or through `fetch`, writing nothing.
   read(lecture: SavedLecture, fetch: () => Promise<Blob>): Promise<Blob>
   // Makes this version the lecture's one copy; unlike `get`, rejects when the store fails.
@@ -99,55 +94,23 @@ export function createPdfCache(store: CopyStore): PdfCache {
     await dropOthers(lecture, key)
   }
 
-  // Drops the least recently opened unprepared copies of other lectures, leaving room for this one.
-  async function trim(lecture: SavedLecture) {
-    const prepared = readPrepared()
-    const isPrepared = (path: string) => {
-      const id = lectureOfPath(path)
-      return id !== null && prepared.has(textPath(id))
-    }
-    const path = pdfPath(lecture)
-    const others = (await store.keys()).filter((old) => {
-      const own = pdfPathOfKey(old)
-      return own !== path && !isPrepared(own)
-    })
-    const room = isPrepared(path) ? KEEP : KEEP - 1
-    for (const old of others.slice(0, Math.max(others.length - room, 0))) await store.delete(old)
+  async function anyCopy(lecture: LectureId) {
+    const latest = (await versionsOf(lecture).catch(() => [])).at(-1)
+    return latest ? match(latest) : null
   }
 
   return {
     async get(lecture, fetch) {
-      if (readPrepared().has(textPath(lecture))) {
-        const latest = (await versionsOf(lecture).catch(() => [])).at(-1)
-        const copy = latest ? await match(latest) : null
-        if (copy) return copy
-      }
-      const key = pdfKey(lecture)
-      const kept = await match(key)
-      if (!fetch) {
-        if (kept) return kept
-        throw new GatewayError('no copy on the phone', GATEWAY_OFFLINE)
-      }
-      const blob = kept ?? (await fetch())
-      // A full disk or a closed store only costs the next open a fetch.
-      try {
-        await write(async () => {
-          // Prepared while this was fetching: that copy stands.
-          const isPrepared = readPrepared().has(textPath(lecture))
-          if (isPrepared && (await versionsOf(lecture)).length) return
-          await trim(lecture)
-          // Cache Storage lists keys in the order they were put, so putting this one again marks it the
-          // most recently opened.
-          await replace(lecture, blob)
-        })
-      } catch {
-        // Kept nothing more; the PDF still shows.
-      }
+      const copy = await anyCopy(lecture)
+      if (copy) return copy
+      if (!fetch) throw new GatewayError('no copy on the phone', GATEWAY_OFFLINE)
+      const blob = await fetch()
+      // A full phone or a closed store only costs the next open a fetch; the PDF still shows.
+      await write(async () => {
+        // Downloaded while this was fetching: that copy stands.
+        if (!(await anyCopy(lecture))) await replace(lecture, blob)
+      }).catch(() => {})
       return blob
-    },
-
-    async saved() {
-      return lecturesOfKeys(await store.keys().catch(() => []))
     },
 
     async read(lecture, fetch) {
@@ -201,14 +164,3 @@ export function cacheStorageStore(name = CACHE_NAME): CopyStore {
 }
 
 export const summaries = createPdfCache(cacheStorageStore())
-
-// A lecture's summary PDF through the phone's one cache, for every screen that opens it. With no
-// gateway (the desktop is offline) only a copy on the phone answers.
-export function summaryPdf(gateway: Gateway | null, lecture: SavedLecture) {
-  return summaries.get(
-    lecture,
-    gateway && (() => gateway.blob(pdfPath(lecture), 'application/pdf')),
-  )
-}
-
-export const savedLectures = () => summaries.saved()

@@ -21,11 +21,12 @@ import {
 import { onShared, pickFiles, type Share } from '@/services/share'
 import { createUploads, useUploads, type UploadTarget, type Uploads } from '@/services/upload'
 import BottomBar, { type Tab } from '@/screens/BottomBar'
+import CleanScreen from '@/screens/CleanScreen'
+import DownloadScreen from '@/screens/DownloadScreen'
 import LecturesScreen from '@/screens/LecturesScreen'
 import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
-import PrepareScreen from '@/screens/PrepareScreen'
 import SavedLectures from '@/screens/SavedLectures'
 import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
@@ -59,11 +60,17 @@ export default function App() {
   // Downloads this phone started, listed on Status whatever became of them; for this run of the app.
   const [mine, setMine] = useState<ReadonlySet<string>>(() => new Set())
 
-  const summary = useOpenSummary(READABLE.includes(state.kind))
-  // A share's form covers an open summary while online, and gives it back once done.
-  const covering = state.kind === 'online' && shared !== null && summary.open !== null
+  const readable = READABLE.includes(state.kind)
+  const summary = useOpenSummary(readable)
+  const clean = useClean(readable)
+  // A share's form covers an open summary or the Clean screen while online, and gives it back once done.
+  const covering =
+    state.kind === 'online' && shared !== null && (summary.open !== null || clean.open)
   const reading = covering ? null : summary.open
-  // Back closes that form first, leaving the summary open.
+  const cleaning = clean.open && !covering
+  // What takes the place of the screens under the title.
+  const layered = reading !== null || cleaning
+  // Back closes that form first, leaving what it covers open.
   const formEntry = useBackEntry('shareForm', () => setShared(null))
   useEffect(() => formEntry.current?.set(covering), [formEntry, covering])
 
@@ -97,19 +104,19 @@ export default function App() {
       {state.kind === 'repair' && (
         <PairScreen notice={state.reason} onPaired={(p) => void connection.paired(p)} />
       )}
-      {state.kind === 'connecting' && !reading && (
+      {state.kind === 'connecting' && !layered && (
         <p className="app__lead">
           <Trans>Connecting to your computer…</Trans>
         </p>
       )}
-      {state.kind === 'offline' && !reading && (
+      {state.kind === 'offline' && !layered && (
         <OfflineScreen
           onRetry={() => void connection.connect()}
           onPairAgain={() => connection.pairAgain()}
         />
       )}
-      {offline.current && !reading && (
-        <SavedLectures connection={connection} onOpen={summary.show} />
+      {offline.current && !layered && (
+        <SavedLectures connection={connection} onOpen={summary.show} onClean={clean.show} />
       )}
       {state.kind === 'local_network_denied' && (
         <LocalNetworkScreen onRetry={() => void connection.connect()} />
@@ -123,8 +130,9 @@ export default function App() {
           mine={mine}
           uploads={uploads}
           offlineSaves={offlineSaves}
-          reading={reading !== null}
+          layered={layered}
           onOpen={summary.show}
+          onClean={clean.show}
           onShare={setShared}
           onShareDone={(id, jobId) => {
             // A newer share that arrived meanwhile keeps its form.
@@ -133,6 +141,7 @@ export default function App() {
           }}
         />
       )}
+      {cleaning && <CleanScreen offline={offlineSaves} onBack={clean.close} />}
       {reading && !summary.studying && (
         <SummaryScreen
           connection={connection}
@@ -148,7 +157,7 @@ export default function App() {
   )
 }
 
-// Where an open summary stays: the desktop going offline or coming back does not close it.
+// Where an open summary or the Clean screen stays: the desktop going offline or coming back does not close them.
 const READABLE: ConnectionState['kind'][] = ['online', 'connecting', 'offline']
 
 // The open summary and its Study with AI screen are a history entry each, so Android's back button closes
@@ -193,6 +202,30 @@ function useOpenSummary(readable: boolean) {
   }
 }
 
+// The Clean screen, a history entry as an open summary is.
+function useClean(readable: boolean) {
+  const [open, setOpen] = useState(false)
+  const entry = useBackEntry('clean', () => setOpen(false))
+  const set = useCallback(
+    (shown: boolean) => {
+      entry.current?.set(shown)
+      setOpen(shown)
+    },
+    [entry],
+  )
+  useEffect(() => {
+    if (!readable) set(false)
+  }, [readable, set])
+  return {
+    open: open && readable,
+    show() {
+      set(true)
+      window.scrollTo(0, 0)
+    },
+    close: () => set(false),
+  }
+}
+
 // A back-closable layer (backEntry.ts) for this component's life; `onBack` may change between renders.
 function useBackEntry(key: string, onBack: () => void) {
   const back = useRef(onBack)
@@ -229,8 +262,9 @@ function Online({
   mine,
   uploads,
   offlineSaves,
-  reading,
+  layered,
   onOpen,
+  onClean,
   onShare,
   onShareDone,
 }: {
@@ -241,9 +275,10 @@ function Online({
   mine: ReadonlySet<string>
   uploads: Uploads
   offlineSaves: Offline
-  // A summary is open, shown below the top bar in place of the tab screens and their bar.
-  reading: boolean
+  // A summary or the Clean screen shows below the top bar, in place of the tab screens and their bar.
+  layered: boolean
   onOpen(lecture: LibraryLecture): void
+  onClean(): void
   // Files picked in the app, for the same form as a share.
   onShare(share: Share): void
   // The share's id and its started download's job id, or null when none started.
@@ -298,7 +333,7 @@ function Online({
           }}
           onClose={() => onShareDone(shared.id, null)}
         />
-      ) : reading ? null : (
+      ) : layered ? null : (
         <>
           {tab === 'status' && (
             <StatusScreen
@@ -314,10 +349,10 @@ function Online({
               }
             />
           )}
-          {tab === 'lectures' && (
-            <LecturesScreen connection={connection} offline={offlineSaves} onOpen={onOpen} />
+          {tab === 'lectures' && <LecturesScreen connection={connection} onOpen={onOpen} />}
+          {tab === 'offline' && (
+            <DownloadScreen connection={connection} offline={offlineSaves} onClean={onClean} />
           )}
-          {tab === 'offline' && <PrepareScreen connection={connection} offline={offlineSaves} />}
           <BottomBar current={tab} onSelect={showTab} />
         </>
       )}

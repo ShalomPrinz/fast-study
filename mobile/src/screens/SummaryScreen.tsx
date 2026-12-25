@@ -12,9 +12,8 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import type { Connection } from '@/services/connection'
 import { copyText, sharePdf, type HandOver } from '@/services/handOver'
 import type { LibraryLecture } from '@/services/library'
-import { lectureState, prepareLecture } from '@/services/offline'
+import { downloadLecture, lectureState, openSummary } from '@/services/offline'
 import { openPdfElsewhere, type OpenOutcome } from '@/services/openPdf'
-import { summaryPdf } from '@/services/pdfCache'
 import { repeatChoice, savedChoice, type StudyChoice } from '@/services/studyChoice'
 import { summaryText } from '@/services/summaryText'
 import HandOverNotice from './HandOverNotice'
@@ -75,7 +74,7 @@ export default function SummaryScreen({ connection, lecture, onBack, onStudy }: 
     if (!pdf) return setSummary('missing')
     setSummary('loading')
     try {
-      const blob = await summaryPdf(connection.gateway(), { ...lecture, pdf })
+      const blob = await openSummary(connection.gateway(), { ...lecture, pdf })
       setSummary({ blob })
     } catch (err) {
       setSummary(summaryFailure(err))
@@ -86,13 +85,9 @@ export default function SummaryScreen({ connection, lecture, onBack, onStudy }: 
     void load()
   }, [load])
 
-  // Saves the text beside the PDF, so Copy and Study with AI work offline; they show a failure.
-  useEffect(() => {
-    if (lecture.hasSummary) summaryText(connection.gateway(), lecture).catch(() => {})
-  }, [connection, lecture])
-
-  // The phone's saved copy against the computer's; asked beside the load, never ahead of it.
-  const [update, setUpdate] = useState<'offered' | 'busy' | 'failed' | null>(null)
+  // The phone's saved copy against the computer's; asked beside the load, never ahead of it. `unsaved`: the
+  // new summary shows, but the phone could not save it.
+  const [update, setUpdate] = useState<'offered' | 'busy' | 'failed' | 'unsaved' | null>(null)
   const online = connection.gateway() !== null
   useEffect(() => {
     if (!online) return
@@ -118,17 +113,17 @@ export default function SummaryScreen({ connection, lecture, onBack, onStudy }: 
 
   const bringUpToDate = async () => {
     const gateway = connection.gateway()
-    const { pdf } = lecture
-    if (!gateway || !pdf) return setUpdate('failed')
+    if (!gateway) return setUpdate('failed')
     setUpdate('busy')
+    let shown = false
     try {
-      await prepareLecture(gateway, lecture)
-      const blob = await summaryPdf(gateway, { ...lecture, pdf })
-      if (!mounted.current) return
-      setSummary({ blob })
-      setUpdate(null)
+      await downloadLecture(gateway, lecture, undefined, (blob) => {
+        shown = true
+        if (mounted.current) setSummary({ blob })
+      })
+      if (mounted.current) setUpdate(null)
     } catch {
-      if (mounted.current) setUpdate('failed')
+      if (mounted.current) setUpdate(shown ? 'unsaved' : 'failed')
     }
   }
 
@@ -155,7 +150,11 @@ export default function SummaryScreen({ connection, lecture, onBack, onStudy }: 
       {update && online && (
         <div className="summary-update" role="status">
           <p>
-            <Trans>There is a newer summary on the computer</Trans>
+            {update === 'unsaved' ? (
+              <Trans>This is the new summary, but it couldn't be saved on this phone.</Trans>
+            ) : (
+              <Trans>There is a newer summary on the computer</Trans>
+            )}
           </p>
           {update === 'failed' && (
             <p className="summary-update__failed">

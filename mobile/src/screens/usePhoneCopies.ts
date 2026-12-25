@@ -1,20 +1,26 @@
 import { useEffect, useState } from 'react'
-import { phoneCopies, type PhoneCopies } from '@/services/offline'
-import type { Tree } from './useTree'
+import { onCopiesChanged, phoneCopies, type PhoneCopies } from '@/services/offline'
 
-// What the phone holds, read again when the tree or the saved copies change; null until first read.
-export function usePhoneCopies(tree: Tree, changes: number): PhoneCopies | null {
+// What the phone holds, read again whenever its copies change; null until first read.
+export function usePhoneCopies(): PhoneCopies | null {
   const [copies, setCopies] = useState<PhoneCopies | null>(null)
 
   useEffect(() => {
-    let newest = true
-    void phoneCopies().then((next) => {
-      if (newest) setCopies(next)
-    })
-    return () => {
-      newest = false
+    // Only the newest read lands.
+    let latest = 0
+    const read = () => {
+      const id = ++latest
+      void phoneCopies().then((next) => {
+        if (id === latest) setCopies(next)
+      })
     }
-  }, [tree, changes])
+    read()
+    const stop = onCopiesChanged(read)
+    return () => {
+      latest = -1
+      stop()
+    }
+  }, [])
 
   return copies
 }
