@@ -13,7 +13,7 @@ on Windows and Apple Silicon Macs. Plain HTML/CSS/JS with no build step and no d
 | `stamp.sh`    | Writes the latest release's version and both installers' sizes into a staged `index.html`, and applies the Mac-less release gate (below) |
 | `capture.mjs` | Recaptures the seven app screenshots on a live app-harness stack, using the showcase dataset and helpers in `.claude/harness/showcase/` |
 | `img/captured-version` | Release tag whose becoming latest triggered the last capture, taken from main at that time (`v1.2.3`); `pages.yml`'s `capture` job compares it with the latest release and never deploys it |
-| `img/`        | The app screenshots (a 1280×800 layout at 2×, 2560×1600 JPEG: `hero`, three `feature-*`, three `journey-*`), the logo (`icon.svg`, plus `logo-120.png` rendered from it for Google OAuth brand verification), the SmartScreen steps (no Gatekeeper images, see below) |
+| `img/`        | The app screenshots (a 1280×800 layout at 2×, 2560×1600 JPEG: `hero`, three `feature-*`, three `journey-*`), the logo (`icon.svg`, plus `logo-120.png`, the same art for Google OAuth brand verification), the SmartScreen steps (no Gatekeeper images, see below) |
 | `demo/`       | The demo video's source, never deployed: a Remotion project (`src/`), its footage (`public/footage/`), the music cut and `capture.mjs` |
 | `video/`      | The rendered demo: `demo-he.mp4`, `demo-en.mp4` and a `poster-*.jpg` for each, a frame of it |
 | `sitemap.xml` | Both page URLs, for Search Console; a new page gets a `<url>` here               |
