@@ -5,6 +5,9 @@
 Kept as a script rather than an SVG because nothing in the toolchain renders SVG, and the .ico and
 .icns are the committed artifacts either way. Colours are frontend/src/styles/tokens.css's --accent and
 --surface, so the installer and the app read as one product.
+
+The same art is redrawn as brand-icon.svg in frontend/ and mobile/, site/img/icon.svg and the phone's
+ic_launcher_foreground.xml; site/img/logo-120.png and downloader/extension/icons/ are its PNGs.
 """
 
 from pathlib import Path

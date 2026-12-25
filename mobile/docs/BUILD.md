@@ -13,6 +13,13 @@ and Java 21). The APK lands in `android/app/build/outputs/apk/debug/app-debug.ap
 minSdk). Raising it means re-checking the behaviour changes of that API level: 37 added the
 `ACCESS_LOCAL_NETWORK` permission the gateway calls need ([GATEWAY.md](GATEWAY.md#local-network-permission)).
 
+## Icon
+
+The launcher icon is the desktop's (`electron/assets/make_icon.py`): the same art as a vector,
+`drawable/ic_launcher_foreground.xml`, on `ic_launcher_background`. minSdk 26 always takes the adaptive icon, so
+there are no PNG copies. The art stays inside the centre 66 of its 108 units, since launchers mask the rest.
+The launch screen (`AppTheme.NoActionBarLaunch`) shows the same two on the page's background.
+
 ## Version
 
 `app/build.gradle` reads `-PappVersionName` and `-PappVersionCode`; without them a build is `0.0.0`,
