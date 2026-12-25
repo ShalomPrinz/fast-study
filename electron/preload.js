@@ -119,7 +119,7 @@ const api = {
       ipcRenderer.on('faststudy:phones', listener);
       return () => ipcRenderer.removeListener('faststudy:phones', listener);
     },
-    // The desktop window's language, 'he' or 'en', which phones read from the gateway's hello.
+    // The desktop window's language, 'he' or 'en', which the gateway's hello reports.
     setLanguage: (lang) => ipcRenderer.send('faststudy:phones-language', lang),
   },
   // The launch screen only: a snapshot first, since main's first push can beat the listener.
