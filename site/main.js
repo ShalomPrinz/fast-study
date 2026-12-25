@@ -16,7 +16,14 @@
       root.dataset.guide = name;
       press(os, os.querySelector(`[data-os=${name}]`));
     };
-    if (root.dataset.os === 'mac' || location.hash === '#install-mac') guide('mac');
+    const asksMac = () => location.hash === '#install-mac';
+    if (root.dataset.os === 'mac' || asksMac()) guide('mac');
+    // The browser's own jump found the section still hidden, so scroll once it shows.
+    addEventListener('hashchange', () => {
+      if (!asksMac()) return;
+      guide('mac');
+      $('install-mac').scrollIntoView();
+    });
     os.onclick = (e) => {
       const b = e.target.closest('button');
       if (b) guide(b.dataset.os);
@@ -36,7 +43,10 @@
       of: '1 מתוך 2 הושלמו',
       none: 'עדיין אין סיכום',
       back: 'חזרה',
-      other: 'פתיחה באפליקציה אחרת',
+      study: 'ללמוד עם AI',
+      copy: 'העתקה',
+      share: 'שיתוף',
+      open: 'פתיחה',
     },
     en: {
       main: 'Main',
@@ -49,7 +59,10 @@
       of: '1 of 2 done',
       none: 'No summary yet',
       back: 'Back',
-      other: 'Open in another app',
+      study: 'Study with AI',
+      copy: 'Copy',
+      share: 'Share',
+      open: 'Open',
     },
   };
   // The bottom bar's tabs with the app's icons (mobile/src/screens/icons.tsx).
@@ -64,6 +77,14 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>';
   const OUT =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  const SPARKLE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 3v4M17 5h4"/></svg>';
+  const COPY =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>';
+  const SHARE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg>';
+  const DRIVE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l6 11-3 5H6l-3-5zM9 4l6 11M3 15h18"/></svg>';
   const DS = 'מבני נתונים',
     ALG = 'אלגוריתמים',
     GRAPHS = 'הרצאה 4 — גרפים',
@@ -74,7 +95,7 @@
     const t = T[root.lang];
     const top = `<div class="a-title"><img src="img/icon.svg" alt="">FastStudy</div><div class="a-top"><span>${t.online}</span><em>${t.unpair}</em></div>`;
     if (view === 'read')
-      return `${top}<div class="a-back"><button type="button" class="a-btn" data-go="lectures">${t.back}</button><div><b class="a-h">${open === 'graphs' ? GRAPHS : SORT}</b><p class="a-hint">${open === 'graphs' ? DS : ALG}</p></div></div><div class="a-btn">${OUT}${t.other}</div>${$(open).innerHTML}`;
+      return `${top}<div class="a-back"><button type="button" class="a-btn" data-go="lectures">${t.back}</button><div><b class="a-h">${open === 'graphs' ? GRAPHS : SORT}</b><p class="a-hint">${open === 'graphs' ? DS : ALG}</p></div></div><div class="a-btn main">${SPARKLE}${t.study}</div><div class="a-tiles"><div class="a-btn">${COPY}${t.copy}</div><div class="a-btn">${SHARE}${t.share}</div><div class="a-btn">${OUT}${t.open}</div><div class="a-btn">${DRIVE}Drive</div></div>${$(open).innerHTML}`;
     const bar = `<nav class="a-bar" aria-label="${t.main}">${TABS.map(([id, path]) => `<button type="button" data-go="${id}"${id === view ? ' aria-current="page"' : ''}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></span>${t[id]}</button>`).join('')}</nav>`;
     if (view === 'status')
       return `${top}<div class="a-btn">${UP}${t.send}</div><span class="a-hint">${t.of}</span><div class="a-track"><i style="width:50%"></i></div><div class="a-job"><small>${ALG}</small><b>${NOW}</b><div><span class="a-chip">${t.script}</span><span>1:36</span></div></div>${bar}`;

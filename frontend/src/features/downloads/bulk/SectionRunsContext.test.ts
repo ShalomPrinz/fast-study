@@ -105,3 +105,46 @@ describe('engagedRefs', () => {
     expect(refs.has('B')).toBe(false)
   })
 })
+
+describe('anyDownloadInto', () => {
+  it("counts a walking run's unreached video and audio rows, never the row's own or a file's", async () => {
+    vi.resetModules()
+    const target = (ref: string, name: string, media: string, disposition = 'pending') =>
+      ({ ref, name, kind: 'lecture', media, disposition }) as SectionRun['targets'][number]
+    const targets = [
+      target('v', '8', 'video'),
+      target('a', '9', 'audio'),
+      target('m', '10', 'material'),
+      target('q', '11', 'video', 'skipped'),
+      target('u', '12', 'unsupported'),
+    ]
+    let ping = () => {}
+    let snapshot = [{ ...run('Algo', 'paused'), targets }]
+    vi.doMock('@/services/downloadServer', () => ({
+      fetchRuns: () => Promise.resolve(snapshot),
+      subscribeRuns: (onChange: () => void) => {
+        ping = onChange
+        onChange()
+        return () => {}
+      },
+    }))
+    vi.doMock('@/features/downloads/session/DownloadsSessionContext', () => ({
+      useDownloadsActions: () => ({ reconnectHint: noop }),
+    }))
+    const ctx = await import('./SectionRunsContext')
+    renderHook(() => null, {
+      wrapper: ({ children }: { children: ReactNode }) =>
+        createElement(ctx.SectionRunsProvider, null, children),
+    })
+    await act(async () => {})
+    const into = (name: string, ref = 'other') =>
+      ctx.anyDownloadInto('Algo', 'lecture', name, ref, false)
+    expect(['8', '8.2', '9'].map((n) => into(n))).toEqual([true, true, true])
+    expect(['9.2', '10', '11', '12'].map((n) => into(n))).toEqual([false, false, false, false])
+    expect(into('8', 'v')).toBe(false)
+    expect(ctx.anyDownloadInto('Logic', 'lecture', '8', 'other', false)).toBe(false)
+    snapshot = [{ ...run('Algo', 'cancelled'), targets }]
+    await act(async () => ping())
+    expect(into('8')).toBe(false)
+  })
+})

@@ -5,6 +5,7 @@ import type { Item } from '@/services/autoDownloader'
 import { suggestItemName } from './nameFromTitle'
 import { canonicalName, holderSuggestion } from '@/features/downloads/existingItems'
 import { lecturesOnly, lecturesOnlyKind } from '@/shared/utils/courseTree'
+import { sentName } from '@/features/downloads/storedName'
 
 // Overrides only — an absent field means "still following the suggestion".
 export interface RowEdit {
@@ -122,7 +123,8 @@ function resolveAssignment(
 ): Resolved {
   const suggestion = lock && lock.course === course ? lock.name : (item.assignment ?? item.title)
   const value = edit?.name ?? suggestion
-  return { kind: 'lecture', suggestion, value, name: value.trim() || suggestion }
+  const typed = value.trim() || suggestion
+  return { kind: 'lecture', suggestion, value, name: sentName(typed) }
 }
 
 // A lectures-only course ignores the row's kind toggle and auto's keyword guess: the name keeps the
@@ -147,7 +149,7 @@ function resolveLecturesOnly(
         )
   const value = edit?.name ?? suggestion
   const typed = value.trim() || suggestion
-  const kind = lecturesOnlyKind(courses, course, typed)
+  const kind = lecturesOnlyKind(courses, course, sentName(typed))
   return { kind, suggestion, value, name: canonicalName(typed, kind, courses, course) }
 }
 

@@ -1,6 +1,8 @@
 import type { Course, Kind, Lecture } from '@/types'
 import type { DownloadJob } from '@/services/downloadServer'
 import { suggestName } from '@/shared/utils/nextName'
+import { findByName } from '@/shared/utils/courseTree'
+import { storedName } from '@/features/downloads/storedName'
 
 // Where a manual download lands, in the spelling the server stored it under.
 export interface StoredTarget {
@@ -16,11 +18,15 @@ export function parseTarget(target: string): StoredTarget | null {
   return { course: target.slice(0, at), lecture: target.slice(at + 1) }
 }
 
-// The course a typed name means, in its stored spelling; null makes it a new course. Case is
-// ignored because NTFS folds it, so the database would refuse the new folder as taken.
-export function matchCourse(courses: readonly Course[], typed: string): string | null {
-  const key = typed.trim().toLowerCase()
-  return courses.find((c) => c.name.toLowerCase() === key)?.name ?? null
+// The course a typed name means, case ignored as NTFS does: an existing one in its own spelling, else a new one
+// as the database names it. A `/` is dropped too, since the course is created before the server could refuse it.
+export function manualCourse(
+  courses: readonly Course[],
+  typed: string,
+): { course: string; isNew: boolean } {
+  const sent = storedName(typed) ?? typed.trim()
+  const existing = findByName(courses, sent)?.name
+  return { course: existing ?? sent, isNew: existing === undefined }
 }
 
 export type ManualStatus = 'queued' | 'running' | 'done' | 'error' | 'cancelled'

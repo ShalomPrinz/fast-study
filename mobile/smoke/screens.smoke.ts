@@ -118,7 +118,7 @@ describe.sequential.each([
   })
 
   it('lists the courses and their lectures', async () => {
-    await page.eval(click('.tabs__tab:nth-child(2)'))
+    await page.eval(click('.bottombar__tab:nth-child(2)'))
     await page.waitFor(`${count('details.course')} === 3`)
     await shot('3a-courses')
     await page.eval(
@@ -150,9 +150,9 @@ describe.sequential.each([
       await summaryShown()
       await shot('4-summary')
     } finally {
-      // Back to the tabs whatever happened, so the next screens start where they expect.
+      // Back to the tab screens whatever happened, so the next screens start where they expect.
       await page.eval('(history.back(), true)')
-      await page.waitFor(count('.tabs'))
+      await page.waitFor(count('.bottombar'))
     }
   })
 
@@ -186,7 +186,7 @@ describe.sequential.each([
     await launch()
     await focusedWindow(new RegExp(APP_ID))
     await page.eval('(history.back(), true)')
-    await page.waitFor(count('.tabs'))
+    await page.waitFor(count('.bottombar'))
   })
 
   it('names the last study choice on its one-tap button, and forgets an app that is gone', async () => {
@@ -201,7 +201,7 @@ describe.sequential.each([
     await remember({ kind: 'site', name: 'ChatGPT' })
     await shot('4e-one-tap-site')
     await page.eval('(history.back(), true)')
-    await page.waitFor(count('.tabs'))
+    await page.waitFor(count('.bottombar'))
     await remember({ kind: 'ai_app', app: 'com.anthropic.claude/.Gone', name: 'Claude' })
     await shot('4f-one-tap-ai-app')
     await page.eval(click('.study-again'))
@@ -209,7 +209,7 @@ describe.sequential.each([
     await page.eval('(history.back(), true)')
     await page.waitFor(`${count('.study-open')} && !${count('.study-again')}`, 30_000)
     await page.eval('(history.back(), true)')
-    await page.waitFor(count('.tabs'))
+    await page.waitFor(count('.bottombar'))
   })
 
   it('opens the download form for a shared link', async () => {
@@ -221,7 +221,7 @@ describe.sequential.each([
     await page.waitFor(`document.querySelector('select.field__input')?.value`)
     await shot('5-share-link')
     await page.eval(`([...document.querySelectorAll('.screen > .button')].at(-1).click(), true)`)
-    await page.waitFor(count('.tabs'))
+    await page.waitFor(count('.bottombar'))
   })
 
   it('lists shared files for review before any upload', async () => {
@@ -231,11 +231,11 @@ describe.sequential.each([
     )
     await shot('6-share-files')
     await page.eval(`([...document.querySelectorAll('.screen > .button')].at(-1).click(), true)`)
-    await page.waitFor(count('.tabs'))
+    await page.waitFor(count('.bottombar'))
   })
 
   it('shows Reconnecting once the heartbeat stops', async () => {
-    await page.eval(click('.tabs__tab:nth-child(1)'))
+    await page.eval(click('.bottombar__tab:nth-child(1)'))
     gateway.beating = false
     await page.waitFor(count('.topbar--reconnecting'), 60_000)
     await shot('7-reconnecting')

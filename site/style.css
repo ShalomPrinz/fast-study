@@ -513,6 +513,18 @@ h1 {
   border-color: var(--accent);
   color: #fff;
 }
+.a-tiles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 7px;
+}
+.a-tiles .a-btn {
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px;
+  font-size: 12.5px;
+}
 .a-job {
   border: 1px solid var(--line);
   border-radius: 12px;
