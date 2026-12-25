@@ -13,6 +13,13 @@ and Java 21). The APK lands in `android/app/build/outputs/apk/debug/app-debug.ap
 minSdk). Raising it means re-checking the behaviour changes of that API level: 37 added the
 `ACCESS_LOCAL_NETWORK` permission the gateway calls need ([GATEWAY.md](GATEWAY.md#local-network-permission)).
 
+## Icon
+
+The launcher icon is the desktop's (`electron/assets/make_icon.py`): the same art as a vector,
+`drawable/ic_launcher_foreground.xml`, on `ic_launcher_background`. minSdk 26 always takes the adaptive icon, so
+there are no PNG copies. The art stays inside the centre 66 of its 108 units, since launchers mask the rest.
+The launch screen (`AppTheme.NoActionBarLaunch`) shows the same two on the page's background.
+
 ## Version
 
 `app/build.gradle` reads `-PappVersionName` and `-PappVersionCode`; without them a build is `0.0.0`,
@@ -35,6 +42,12 @@ keytool -genkeypair -v -keystore faststudy.jks -alias faststudy \
   -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=FastStudy Companion"
 base64 -w0 faststudy.jks   # → ANDROID_KEYSTORE_BASE64
 ```
+
+## Shrinking
+
+A release build is shrunk by R8 (`minifyEnabled`); a debug build never is. A library that builds its classes
+from names in its manifest breaks only in the first, when R8 drops a constructor nothing calls: the keep rules
+are in `app/proguard-rules.pro`, and `mobile.yml` fails when a class the scanner builds this way has none.
 
 ## `mobile.yml`
 

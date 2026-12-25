@@ -33,7 +33,7 @@ The API 36 image's WebView (Chrome 133) lacks `Math.sumPrecise` and `Uint8Array.
 pdf.js's modern build calls, so there the summary check proves the fallback instead; phones update their WebView
 through Play.
 
-Not covered: the real camera scan (Play services' scanner), what an AI app does with a shared summary, the copy and the site it opens, the share sheet's own Copy, the desktop's real gateway and network,
+Not covered: the release build's shrinking ([BUILD.md](BUILD.md#shrinking)), the real camera scan (Play services' scanner), what an AI app does with a shared summary, the copy and the site it opens, the share sheet's own Copy, the desktop's real gateway and network,
 an upload's bytes (a shared `file://` URI is never readable by the app), and the update install
 screen, which needs a person's tap.
 

@@ -413,7 +413,11 @@ public class UploadService extends Service {
             for (Job other : JOBS.values()) if ("uploading".equals(other.status)) next = other;
         }
         if (foreground == job && next != null) {
-            ServiceCompat.startForeground(this, next.notificationId, progress(next), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            try {
+                ServiceCompat.startForeground(this, next.notificationId, progress(next), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            } catch (RuntimeException e) {
+                // Android refused, as in onStartCommand; the next job, already sending, goes on without it
+            }
             foreground = next;
         } else if (next == null) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH);

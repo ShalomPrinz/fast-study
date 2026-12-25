@@ -129,6 +129,22 @@ jobs:
             cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/FastStudy-Companion.apk"
           fi
 
+      # What Google's code scanner builds by reflection, from class names in the manifest: R8 can drop
+      # their constructors, and the smoke's debug APK, never shrunk, would not show it.
+      - name: Check R8 kept the scanner's constructors
+        run: |
+          apk="$GITHUB_WORKSPACE/FastStudy-Companion.apk"
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/aapt2
+          classes=$("$aapt2" dump xmltree --file AndroidManifest.xml "$apk" \
+            | grep -oP '"(com\.google\.firebase\.components|backend):\K[\w.$]+' | sort -u)
+          [ -n "$classes" ] || { echo "::error::the manifest names none of the scanner's classes"; exit 1; }
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" dex packages --defined-only "$apk" > "$RUNNER_TEMP/dex.txt"
+          for class in $classes; do
+            grep -qF "$class <init>()" "$RUNNER_TEMP/dex.txt" \
+              || { echo "::error::$class has no constructor in the APK; see mobile/android/app/proguard-rules.pro"; exit 1; }
+            echo "$class: constructor kept"
+          done
+
       # The signer's digest in the log: every signed APK must show the same one.
       - name: Check the signature
         if: steps.signing.outputs.signed == 'true'
