@@ -84,6 +84,22 @@ test('segments that decode to a separator, a dot segment or nothing are refused'
   }
 });
 
+test('a lecture is marked done and cleared by PUT and DELETE alone', () => {
+  for (const method of ['PUT', 'DELETE']) {
+    for (const query of ['', '?kind=recitation']) {
+      assert.deepEqual(matchRoute(method, `/database${LECTURE}/done${query}`), {
+        key: 'database',
+        path: `${LECTURE}/done${query}`,
+      });
+    }
+    assert.equal(matchRoute(method, `/database${LECTURE}/done?ext=mp3`), null);
+    assert.equal(matchRoute(method, `/database${LECTURE}`), null);
+    assert.equal(matchRoute(method, '/database/courses/C/assignments/A/done'), null);
+  }
+  assert.equal(matchRoute('GET', `/database${LECTURE}/done`), null);
+  assert.equal(matchRoute('POST', `/database${LECTURE}/done`), null);
+});
+
 test('the upload routes stream, and only a materials upload takes a filename', () => {
   assert.deepEqual(matchRoute('PUT', `/database${LECTURE}/video?kind=recitation`), {
     key: 'database',

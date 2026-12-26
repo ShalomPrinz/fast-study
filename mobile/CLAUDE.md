@@ -39,7 +39,7 @@ The APK build needs the Android SDK and Java 21 ([docs/BUILD.md](docs/BUILD.md))
   `frontend/node_modules` (CI installs only `mobile/`).
 - Every user-facing string goes through a Lingui macro and has a Hebrew row in `src/locales/he/`; the
   Hebrew voice follows [frontend's I18N.md](../frontend/docs/I18N.md#hebrew-voice-and-vocabulary).
-  The locale is `he` unless the device language is English.
+  The locale is the one picked on the Settings tab, else `he` unless the device language is English.
 - Colours, spaces and sizes come from `src/styles/tokens.css` (the desktop's palette: blue accent, white,
   tints); direction-sensitive CSS is a logical property.
 - Import via `@/` (`src/*`) for anything outside the current directory.

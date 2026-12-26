@@ -99,7 +99,7 @@
     const bar = `<nav class="a-bar" aria-label="${t.main}">${TABS.map(([id, path]) => `<button type="button" data-go="${id}"${id === view ? ' aria-current="page"' : ''}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></span>${t[id]}</button>`).join('')}</nav>`;
     if (view === 'status')
       return `${top}<div class="a-btn">${UP}${t.send}</div><span class="a-hint">${t.of}</span><div class="a-track"><i style="width:50%"></i></div><div class="a-job"><small>${ALG}</small><b>${NOW}</b><div><span class="a-chip">${t.script}</span><span>1:36</span></div></div>${bar}`;
-    return `${top}<div class="a-course"><div class="a-name">${DS}</div><button type="button" data-go="read" data-open="graphs"><span>${GRAPHS}</span>${OUT}</button></div><div class="a-course"><div class="a-name">${ALG}</div><p><span>${NOW}</span><small>${t.none}</small></p><button type="button" data-go="read" data-open="sorting"><span>${SORT}</span>${OUT}</button></div>${bar}`;
+    return `${top}<div class="a-course"><div class="a-name">${DS}</div><button type="button" data-go="read" data-open="graphs"><span>${GRAPHS}</span>${OUT}</button></div><div class="a-course"><div class="a-name">${ALG}</div><button type="button" data-go="read" data-open="sorting"><span>${SORT}</span>${OUT}</button><p><span>${NOW}</span><small>${t.none}</small></p></div>${bar}`;
   }
   const app = $('app');
   const still = document.querySelector('[data-static]');
