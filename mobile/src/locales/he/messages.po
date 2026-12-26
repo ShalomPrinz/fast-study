@@ -16,7 +16,7 @@ msgstr "{0, plural, one {הסרת סיכום אחד} two {הסרת # סיכומ�
 msgid "{count, plural, one {Download # summary} other {Download # summaries}}"
 msgstr "{count, plural, one {הורדת סיכום אחד} two {הורדת # סיכומים} other {הורדת # סיכומים}}"
 
-#: src/screens/CourseList.tsx:43
+#: src/screens/LectureRows.tsx:35
 #: src/screens/StatusScreen.tsx:155
 msgid "{done} of {total} done"
 msgstr "{done} מתוך {total} הושלמו"
@@ -29,7 +29,7 @@ msgstr "{failed, plural, one {לא הצלחנו להסיר סיכום אחד. נ
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {סיכום אחד לא ירד. נסה שוב.} two {# סיכומים לא ירדו. נסה שוב.} other {# סיכומים לא ירדו. נסה שוב.}}"
 
-#: src/App.tsx:380
+#: src/App.tsx:405
 msgid "{lecture} failed to upload"
 msgstr "ההעלאה של {lecture} נכשלה"
 
@@ -53,11 +53,15 @@ msgstr "קודם צריך להוסיף קורס ב-FastStudy במחשב."
 msgid "All courses"
 msgstr "כל הקורסים"
 
-#: src/screens/HomeScreen.tsx:77
+#: src/screens/HomeScreen.tsx:84
+msgid "All lectures"
+msgstr "כל ההרצאות"
+
+#: src/screens/HomeScreen.tsx:81
 msgid "All lectures done"
 msgstr "סיימת את כל ההרצאות"
 
-#: src/screens/HomeScreen.tsx:78
+#: src/screens/HomeScreen.tsx:82
 msgid "All recitations done"
 msgstr "סיימת את כל התרגולים"
 
@@ -78,6 +82,7 @@ msgid "Audio"
 msgstr "שמע"
 
 #: src/screens/CleanScreen.tsx:49
+#: src/screens/CourseScreen.tsx:32
 #: src/screens/StudyScreen.tsx:45
 #: src/screens/SummaryScreen.tsx:145
 msgid "Back"
@@ -91,7 +96,7 @@ msgstr "למטה הסיכום של הרצאה שאני רוצה ללמוד לע�
 "\n"
 "אם עוד לא שאלתי כלום, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך ההרצאה לבחירה."
 
-#: src/App.tsx:381
+#: src/App.tsx:406
 #: src/screens/ConnectionSetting.tsx:38
 #: src/screens/ShareScreen.tsx:335
 msgid "Cancel"
@@ -121,7 +126,7 @@ msgstr "חיבור למחשב"
 msgid "Connected"
 msgstr "מחובר"
 
-#: src/App.tsx:120
+#: src/screens/ConnectingScreen.tsx:13
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
 
@@ -279,10 +284,6 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "הרצאה"
 
-#: src/screens/BottomBar.tsx:9
-msgid "Lectures"
-msgstr "הרצאות"
-
 #: src/screens/useTree.tsx:54
 msgid "Lectures unavailable right now"
 msgstr "ההרצאות לא זמינות כרגע"
@@ -299,7 +300,7 @@ msgstr "ההרצאות נטענות…"
 msgid "Loading the summary…"
 msgstr "הסיכום נטען…"
 
-#: src/screens/BottomBar.tsx:28
+#: src/screens/BottomBar.tsx:27
 msgid "Main"
 msgstr "ראשי"
 
@@ -331,8 +332,7 @@ msgstr "אין בטלפון אפליקציה שפותחת PDF"
 msgid "No app? Use the website:"
 msgstr "אין לך אפליקציה? אפשר גם באתר:"
 
-#: src/screens/HomeScreen.tsx:124
-#: src/screens/LecturesScreen.tsx:28
+#: src/screens/HomeScreen.tsx:156
 msgid "No courses on the computer yet"
 msgstr "עדיין אין קורסים במחשב"
 
@@ -340,8 +340,7 @@ msgstr "עדיין אין קורסים במחשב"
 msgid "No lectures in progress"
 msgstr "אין הרצאות בעיבוד"
 
-#: src/screens/CourseList.tsx:128
-#: src/screens/HomeScreen.tsx:74
+#: src/screens/HomeScreen.tsx:77
 msgid "No lectures yet"
 msgstr "עדיין אין הרצאות"
 
@@ -380,7 +379,7 @@ msgstr "לא נמצאו תוצאות"
 msgid "Nothing is saved on this phone"
 msgstr "אין סיכומים שמורים בטלפון"
 
-#: src/screens/BottomBar.tsx:10
+#: src/screens/BottomBar.tsx:9
 msgid "Offline"
 msgstr "לא מקוון"
 
@@ -401,7 +400,7 @@ msgstr "פתח את הגדרות האפליקציה"
 msgid "Open FastStudy on your computer"
 msgstr "פתח את FastStudy במחשב"
 
-#: src/screens/CourseList.tsx:76
+#: src/screens/LectureRows.tsx:68
 #: src/screens/SummaryScreen.tsx:247
 msgid "Open in another app"
 msgstr "פתיחה באפליקציה אחרת"
@@ -442,7 +441,7 @@ msgstr "בחר ברשימה את אפליקציית ה-AI שלך. הסיכום �
 msgid "Preparing audio"
 msgstr "מכין שמע"
 
-#: src/screens/CourseList.tsx:78
+#: src/screens/LectureRows.tsx:70
 #: src/screens/StudyScreen.tsx:23
 #: src/screens/SummaryScreen.tsx:51
 msgid "Preparing the summary…"
@@ -461,7 +460,7 @@ msgctxt "directory name"
 msgid "Recitation"
 msgstr "תרגול"
 
-#: src/screens/CourseList.tsx:135
+#: src/screens/LectureRows.tsx:121
 #: src/screens/PickList.tsx:139
 msgid "Recitations"
 msgstr "תרגולים"
@@ -519,7 +518,7 @@ msgstr "שליחת קבצים למחשב"
 msgid "Send the file to {name}"
 msgstr "שליחת הקובץ אל {name}"
 
-#: src/screens/BottomBar.tsx:11
+#: src/screens/BottomBar.tsx:10
 #: src/screens/SettingsScreen.tsx:23
 msgid "Settings"
 msgstr "הגדרות"
@@ -753,7 +752,7 @@ msgstr "התקדמות ההעלאה"
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
-#: src/App.tsx:379
+#: src/App.tsx:404
 msgid "Uploaded {lecture}"
 msgstr "{lecture} הועלה"
 
@@ -761,7 +760,7 @@ msgstr "{lecture} הועלה"
 msgid "Uploading"
 msgstr "מעלה"
 
-#: src/App.tsx:378
+#: src/App.tsx:403
 msgid "Uploading {lecture}"
 msgstr "מעלה את {lecture}"
 
@@ -773,7 +772,7 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/App.tsx:377
+#: src/App.tsx:402
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"

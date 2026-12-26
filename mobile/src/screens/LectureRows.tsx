@@ -11,10 +11,10 @@ import OpenIcon from './OpenIcon'
 import OpenNotice from './OpenNotice'
 
 interface Props {
-  courses: LibraryCourse[]
+  course: LibraryCourse
   connection: Connection
   marks: DoneMarks
-  // Course titles count their done lectures; only where every lecture is listed.
+  // The recitations' heading counts the done ones; only where every one is listed.
   counted?: boolean
   onOpen(lecture: LibraryLecture): void
 }
@@ -22,18 +22,10 @@ interface Props {
 // What the row's "Open in another app" last did; `key` names the row.
 type Opening = { key: string; outcome: OpenOutcome | 'busy' } | null
 
-interface RowActions {
-  marks: DoneMarks
-  opening: Opening
-  onOpen(lecture: LibraryLecture): void
-  onOpenElsewhere(lecture: LibraryLecture, key: string): void
-}
-
-const rowKey = (course: LibraryCourse, lecture: LibraryLecture) =>
-  `${course.name}|${lecture.kind}|${lecture.name}`
+const rowKey = (lecture: LibraryLecture) => `${lecture.kind}|${lecture.name}`
 
 // How many of these are done, once one is.
-function DoneCount({ marks, lectures }: { marks: DoneMarks; lectures: LibraryLecture[] }) {
+export function DoneCount({ marks, lectures }: { marks: DoneMarks; lectures: LibraryLecture[] }) {
   const { t } = useLingui()
   const state = useMarks(marks)
   const total = lectures.length
@@ -87,66 +79,12 @@ function LectureRow({
   )
 }
 
-function CourseSection({
-  course,
-  marks,
-  counted,
-  opening,
-  onOpen,
-  onOpenElsewhere,
-}: RowActions & {
-  course: LibraryCourse
-  counted: boolean
-}) {
-  const rows = (items: LibraryLecture[]) => (
-    <ul className="lectures">
-      {items.map((lecture) => {
-        const key = rowKey(course, lecture)
-        return (
-          <LectureRow
-            key={key}
-            lecture={lecture}
-            marks={marks}
-            opening={opening?.key === key ? opening.outcome : null}
-            onOpen={() => onOpen(lecture)}
-            onOpenElsewhere={() => onOpenElsewhere(lecture, key)}
-          />
-        )
-      })}
-    </ul>
-  )
-  return (
-    <details className="course">
-      <summary className="course__name">
-        <span className="course__title">
-          {course.name}
-          {counted && <DoneCount marks={marks} lectures={course.lectures} />}
-        </span>
-      </summary>
-      {course.lectures.length === 0 && course.recitations.length === 0 && (
-        <p className="screen__hint">
-          <Trans>No lectures yet</Trans>
-        </p>
-      )}
-      {course.lectures.length > 0 && rows(course.lectures)}
-      {course.recitations.length > 0 && (
-        <>
-          <h3 className="course__group">
-            <Trans>Recitations</Trans>
-            {counted && <DoneCount marks={marks} lectures={course.recitations} />}
-          </h3>
-          {rows(course.recitations)}
-        </>
-      )}
-    </details>
-  )
-}
-
-// Courses with their lecture rows: the desktop's tree, or what the phone saved while it is offline.
-export default function CourseList({ courses, connection, marks, counted = false, onOpen }: Props) {
+// A course's lectures, then its recitations: the desktop's, or what the phone saved while it is offline.
+export default function LectureRows({ course, connection, marks, counted = false, onOpen }: Props) {
   const [opening, setOpening] = useState<Opening>(null)
 
-  const openElsewhere = async (lecture: LibraryLecture, key: string) => {
+  const openElsewhere = async (lecture: LibraryLecture) => {
+    const key = rowKey(lecture)
     const { pdf } = lecture
     if (!pdf) return setOpening({ key, outcome: 'failed' })
     setOpening({ key, outcome: 'busy' })
@@ -157,15 +95,35 @@ export default function CourseList({ courses, connection, marks, counted = false
     setOpening((now) => (now?.key === key ? { key, outcome } : now))
   }
 
-  return courses.map((course) => (
-    <CourseSection
-      key={course.name}
-      course={course}
-      marks={marks}
-      counted={counted}
-      opening={opening}
-      onOpen={onOpen}
-      onOpenElsewhere={(lecture, key) => void openElsewhere(lecture, key)}
-    />
-  ))
+  const rows = (items: LibraryLecture[]) => (
+    <ul className="lectures">
+      {items.map((lecture) => {
+        const key = rowKey(lecture)
+        return (
+          <LectureRow
+            key={key}
+            lecture={lecture}
+            marks={marks}
+            opening={opening?.key === key ? opening.outcome : null}
+            onOpen={() => onOpen(lecture)}
+            onOpenElsewhere={() => void openElsewhere(lecture)}
+          />
+        )
+      })}
+    </ul>
+  )
+  return (
+    <>
+      {course.lectures.length > 0 && rows(course.lectures)}
+      {course.recitations.length > 0 && (
+        <>
+          <h3 className="course__group">
+            <Trans>Recitations</Trans>
+            {counted && <DoneCount marks={marks} lectures={course.recitations} />}
+          </h3>
+          {rows(course.recitations)}
+        </>
+      )}
+    </>
+  )
 }

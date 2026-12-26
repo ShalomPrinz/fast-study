@@ -9,7 +9,7 @@ is a gateway change, not a client one.
 - `createGateway({ baseUrl, token, fetch?, install? })` returns `get<T>(path)`, `post<T>(path, body)`,
   `send('PUT' | 'DELETE', path)` (no body either way),
   `blob(path, type)` (a 2xx body as bytes, sent with `Accept: <type>`),
-  `events(path, onEvent, signal, onOpen)` (`onOpen` runs once a 2xx head is in), `health()`
+  `events(path, onEvent, signal, onOpen)` (`onOpen` runs once a 2xx head is in), `health(signal)`
   (`GET /gateway/hello`, resolves on 2xx with the body, `{}` if it is not a JSON object) and
   `installApp()` (below).
 - Every request carries the per-device token as `Authorization: Bearer <token>` (`AUTH_HEADER`).
@@ -31,7 +31,8 @@ Every failure throws a `GatewayError` with `code` and `params`, rendered by code
 | `gateway_local_network_denied` | the transport rejected with `code: 'local_network_denied'`: Android 17+ permission refused |
 
 An abort of `events`' signal, whatever its reason (`abort(reason)`, `AbortSignal.timeout()`), ends it
-quietly, never as `gateway_offline`.
+quietly, never as `gateway_offline`; an abort of `health`'s rejects with that reason and cancels the native
+request.
 
 ## Transport
 
@@ -85,8 +86,13 @@ the Pair screen shows it with "Open app settings", and a connection ends on the 
 
 ## Connection
 
-`src/services/connection.ts` drives the screens. Connecting tries `GET /gateway/hello` at each saved
-address, the last one that answered first; then it subscribes to `/database/events` and fetches
+`src/services/connection.ts` drives the screens. Connecting tries `GET /gateway/hello` at every saved
+address at once, since a computer's virtual adapters add addresses the phone can't reach: the first to
+answer, with a hello or a refusal, decides and the others are cancelled; one that says hello is saved
+first. So an unreachable computer costs one connect timeout ([NATIVE.md](NATIVE.md#pinned-https)),
+however many addresses are saved. A spinner shows meanwhile, 0.3 s in, so a quick answer never flashes
+it; on a retry from the offline screen it shows at once, above the saved summaries. Once online, the app
+subscribes to `/database/events` and fetches
 `/backend/status`, refetching on a `notify` whose topics include `runner`, are empty, or hold one it
 does not know. No polling: when the stream ends or breaks, one hello tells a revoked phone
 (`gateway_unauthorized`) or an unreachable desktop from a restarted database; while the hello answers,
@@ -101,10 +107,10 @@ on a reopened stream turns it back. Not back within 1 minute is the offline scre
 never sent a heartbeat (a gateway before G3) is never timed out.
 
 While online, `connection.gateway()` serves the screens' other reads, and `onNotify` hands them each
-`notify`'s data; the Home and Lectures screens refetch `/database/tree` on one that `touches` `tree`.
+`notify`'s data; the Home and Offline screens refetch `/database/tree` on one that `touches` `tree`.
 
 A 401 anywhere forgets the pairing and asks for a new one. A cert mismatch at one address proves
-nothing: connecting moves on to the next, and asks for a new pairing (cert changed) only when none
+nothing: connecting goes by the other addresses, and asks for a new pairing (cert changed) only when none
 answered and one served another cert; mid-session a mismatch reruns that search. Any other failure
 shows the offline screen, left by Try again or by the app returning to the foreground.
 
@@ -128,7 +134,18 @@ The first tab (`src/screens/HomeScreen.tsx`), and the one the app opens on; a se
 Status. Each course shows its current lecture and current recitation, by the rule of the desktop's course
 page: the first one not done, in the desktop's order (`currentOf` in `src/services/done.ts`), so a done
 mark moves it at once. A tap opens its summary; one with no summary or PDF yet says so and is disabled, as on
-Lectures. A finished list shows "All lectures done".
+a course's page. A finished list shows "All lectures done".
+
+The course of the last summary opened on this phone comes first, open; the others follow in the usual order,
+collapsed. With none opened yet, or that course gone, it is the first in the usual order. `openSummary` remembers it
+in `localStorage` (`src/services/lastOpened.ts`), so any screen counts, with the computer off too. Home settles the top
+card once as it shows, so a tree change never moves or closes it.
+
+"All lectures" on an open card opens the course's page (`src/screens/CourseScreen.tsx`): every lecture and recitation,
+with its done mark and Open in another app. The page is a history entry of its own over Home, which stays mounted and
+hidden under it, as the page does under a summary opened from it, so back finds each as it was left, its scroll included
+(`src/screens/useKeptScroll.ts`). The computer going offline or a sent share closes it, and so does the course
+going from the computer or losing its last lecture.
 
 ### Search
 
@@ -153,8 +170,8 @@ results take the place of the course cards, and a tap opens the summary.
 ### Done marks
 
 `src/services/done.ts` holds the lectures the user finished, the tree's `done`, changed by `PUT` / `DELETE …/done`
-(`?kind=recitation`) through `gateway.send`. A lecture row and an open summary toggle it; a course title counts its
-done lectures on the Lectures page only, since the offline list holds only the saved ones.
+(`?kind=recitation`) through `gateway.send`. A lecture row and an open summary toggle it; only a course's page
+counts the done ones, since the offline list holds only the saved ones.
 
 - A tap shows at once and stays in `unsent` until the computer takes it, so it also works with the computer
   off. `unsent` and the last tree's marks are in `localStorage`.
@@ -173,7 +190,7 @@ same way. There is no limit, and only the user removes a copy.
 
 - **Opening** (`openSummary` in `src/services/offline.ts`): a saved PDF opens from its copy, online too,
   with no request, whatever version it is. An unsaved one is fetched, shown and saved, then its text; a
-  phone that cannot save it still shows it, and keeps no text without its PDF. The Lectures list opens a
+  phone that cannot save it still shows it, and keeps no text without its PDF. Home and a course's page open a
   lecture from its copy while the tree lists no `summary.pdf` for it.
 - **Newer:** a saved lecture is `newer` when the tree's `summary.pdf` or `summary.md` version differs from
   the saved one (the desktop's editor saves the Markdown without rendering the PDF). The open summary then
@@ -238,7 +255,7 @@ form serves both: it picks a course from `/database/tree` (the last used one, ke
 preselected), a kind (Lecture or Recitation; a lectures-only course offers no choice, and a name matching an existing recitation's, with no lecture's, is sent as that recitation, `kind=recitation`, replacing its source) and suggests the next
 name in the course's own numbering for that kind, editable. A link posts
 `/downloader/download-url` `{url, course, lecture, kind}`; a name matching an existing item (exact first, else ignoring case) is sent in that item's spelling. Files are listed for review first (video,
-material, or not sent and why) and nothing is sent until Upload. A form over an open summary or a search is a history entry of its own (`src/screens/backEntry.ts`), so
+material, or not sent and why) and nothing is sent until Upload. A form over an open summary, the Clean screen, a course's page or a search is a history entry of its own (`src/screens/backEntry.ts`), so
 Android's back closes the form first and leaves what it covers open. A pending share waits through
 pairing and offline. The desktop's auto-run setting alone decides whether the pipeline then runs.
 

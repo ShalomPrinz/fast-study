@@ -10,13 +10,16 @@ import {
 import { Trans } from '@lingui/react/macro'
 import type { Connection } from '@/services/connection'
 import { currentOf, useMarks, type DoneMarks } from '@/services/done'
+import { courseFirst, lastOpenedCourse } from '@/services/lastOpened'
 import type { LibraryCourse, LibraryLecture } from '@/services/library'
 import { withSavedCopies } from '@/services/offline'
 import { useCorpus, type SummaryCorpus } from '@/services/summaryCorpus'
+import CourseScreen from './CourseScreen'
 import LectureButton from './LectureButton'
 import SearchResults from './SearchResults'
 import SearchRow from './SearchRow'
 import { CheckIcon, ForwardIcon } from './icons'
+import { useKeptScroll } from './useKeptScroll'
 import { usePhoneCopies } from './usePhoneCopies'
 import { TreeWait, useTree } from './useTree'
 
@@ -26,31 +29,29 @@ interface Props {
   corpus: SummaryCorpus
   query: string
   onQuery(query: string): void
-  // Another screen shows in its place, and gives it back as it was left.
+  // The course whose page is open over Home; null while none is.
+  listed: string | null
+  onList(course: string | null): void
+  // Another screen shows in place of that page or a search, and gives it back as it was left.
   covered: boolean
   onOpen(lecture: LibraryLecture): void
 }
 
-// Every screen scrolls the same window, so a covered one gets its position back once it shows again.
-function useKeptScroll(covered: boolean) {
-  const top = useRef(0)
-  useLayoutEffect(() => {
-    if (covered) return
-    window.scrollTo(0, top.current)
-    const note = () => {
-      top.current = window.scrollY
-    }
-    window.addEventListener('scroll', note)
-    return () => window.removeEventListener('scroll', note)
-  }, [covered])
-}
-
-// One course: its current lecture and its current recitation, or a line that says all are done.
+// One course: its current lecture and its current recitation, or a line that says all are done, and the
+// way to its page.
 function CourseCard({
   course,
+  open,
   marks,
   onOpen,
-}: { course: LibraryCourse } & Pick<Props, 'marks' | 'onOpen'>) {
+  onList,
+}: {
+  course: LibraryCourse
+  open: boolean
+  marks: DoneMarks
+  onOpen(lecture: LibraryLecture): void
+  onList(): void
+}) {
   const state = useMarks(marks)
   const row = (lectures: LibraryLecture[], allDone: JSX.Element) => {
     if (lectures.length === 0) return null
@@ -67,37 +68,61 @@ function CourseCard({
     )
   }
   return (
-    <section className="course current">
-      <h2 className="current__course">{course.name}</h2>
-      {course.lectures.length === 0 && course.recitations.length === 0 && (
+    <details className="course current" open={open}>
+      <summary className="course__name">
+        <span className="course__title">{course.name}</span>
+      </summary>
+      {course.lectures.length === 0 && course.recitations.length === 0 ? (
         <p className="screen__hint">
           <Trans>No lectures yet</Trans>
         </p>
+      ) : (
+        <>
+          {row(course.lectures, <Trans>All lectures done</Trans>)}
+          {row(course.recitations, <Trans>All recitations done</Trans>)}
+          <button type="button" className="lecture current__all" onClick={onList}>
+            <Trans>All lectures</Trans>
+            <ForwardIcon />
+          </button>
+        </>
       )}
-      {row(course.lectures, <Trans>All lectures done</Trans>)}
-      {row(course.recitations, <Trans>All recitations done</Trans>)}
-    </section>
+    </details>
   )
 }
 
-// Where the user is in each course, one tap from its summary; what the search row finds takes its place.
+// Where the user is in each course: the last opened course first and open, the others a tap away. A
+// course's page shows over it, and leaves it as it was; what the search row finds takes the cards' place.
 export default function HomeScreen({
   connection,
   marks,
   corpus,
   query,
   onQuery,
+  listed,
+  onList,
   covered,
   onOpen,
 }: Props) {
   const { tree, reload } = useTree(connection, marks)
-  // Never waited for, as on Lectures.
+  // Never waited for: the tree shows as it is until the phone's copies are read.
   const copies = usePhoneCopies()
   const courses = useMemo(
     () => (Array.isArray(tree) && copies ? withSavedCopies(tree, copies) : tree),
     [tree, copies],
   )
-  useKeptScroll(covered)
+  // The top card, settled by the first tree Home shows, so a later one never moves or closes it.
+  const first = useRef<string | null>(null)
+  useKeptScroll(covered || listed !== null)
+
+  const loaded = Array.isArray(tree)
+  const listable = (course: LibraryCourse) =>
+    course.name === listed && (course.lectures.length > 0 || course.recitations.length > 0)
+  // The computer has nothing left to list there; a summary read over the page keeps both until it closes.
+  const gone = loaded && !covered && listed !== null && !tree.some(listable)
+  // Before the other effects, so the page's history entry goes in one step with that summary's.
+  useLayoutEffect(() => {
+    if (gone) onList(null)
+  }, [gone, onList])
 
   // The summaries are read for a search only, so from the field's first focus on.
   const [searched, setSearched] = useState(query !== '')
@@ -112,30 +137,60 @@ export default function HomeScreen({
   // Results may lag a keystroke, the field never does.
   const words = useDeferredValue(query).trim()
 
-  return (
-    <section className="screen" hidden={covered}>
-      {!(Array.isArray(courses) && courses.length === 0) && (
-        <SearchRow query={query} onQuery={onQuery} onFocus={() => setSearched(true)} />
-      )}
-      {!Array.isArray(courses) ? (
+  const row = <SearchRow query={query} onQuery={onQuery} onFocus={() => setSearched(true)} />
+  if (!Array.isArray(courses)) {
+    return (
+      <section className="screen" hidden={covered}>
+        {listed === null && row}
         <TreeWait failed={courses === 'failed'} onRetry={() => void reload()} />
-      ) : courses.length === 0 ? (
-        <p className="screen__lead">
-          <Trans>No courses on the computer yet</Trans>
-        </p>
-      ) : words !== '' ? (
-        <SearchResults
-          courses={courses}
-          corpus={summaries}
-          query={words}
+      </section>
+    )
+  }
+  first.current ??= courseFirst(courses, lastOpenedCourse())[0]?.name ?? null
+  const page = courses.find((course) => course.name === listed)
+  return (
+    <>
+      <section className="screen" hidden={covered || listed !== null}>
+        {courses.length === 0 ? (
+          <p className="screen__lead">
+            <Trans>No courses on the computer yet</Trans>
+          </p>
+        ) : (
+          row
+        )}
+        {/* Hidden, not gone, under a search: the cards the user opened are still open after it. */}
+        <div className="screen" hidden={words !== ''}>
+          {courseFirst(courses, first.current).map((course) => (
+            <CourseCard
+              key={course.name}
+              course={course}
+              open={course.name === first.current}
+              marks={marks}
+              onOpen={onOpen}
+              onList={() => onList(course.name)}
+            />
+          ))}
+        </div>
+        {words !== '' && courses.length > 0 && (
+          <SearchResults
+            courses={courses}
+            corpus={summaries}
+            query={words}
+            onOpen={onOpen}
+            onRetry={readSummaries}
+          />
+        )}
+      </section>
+      {page && (
+        <CourseScreen
+          course={page}
+          connection={connection}
+          marks={marks}
+          covered={covered}
           onOpen={onOpen}
-          onRetry={readSummaries}
+          onBack={() => onList(null)}
         />
-      ) : (
-        courses.map((course) => (
-          <CourseCard key={course.name} course={course} marks={marks} onOpen={onOpen} />
-        ))
       )}
-    </section>
+    </>
   )
 }

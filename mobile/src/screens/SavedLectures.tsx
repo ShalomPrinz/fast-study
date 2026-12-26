@@ -4,7 +4,7 @@ import type { DoneMarks } from '@/services/done'
 import { groupByCourse, type LibraryLecture } from '@/services/library'
 import { lecturesOfKeys } from '@/services/pdfCache'
 import CleanButton from './CleanButton'
-import CourseList from './CourseList'
+import LectureRows from './LectureRows'
 import { usePhoneCopies } from './usePhoneCopies'
 
 interface Props {
@@ -26,12 +26,14 @@ export default function SavedLectures({ connection, marks, onOpen, onClean }: Pr
         </h2>
         <CleanButton onClick={onClean} />
       </div>
-      <CourseList
-        courses={groupByCourse(lecturesOfKeys([...copies.pdfKeys]))}
-        connection={connection}
-        marks={marks}
-        onOpen={onOpen}
-      />
+      {groupByCourse(lecturesOfKeys([...copies.pdfKeys])).map((course) => (
+        <details key={course.name} className="course">
+          <summary className="course__name">
+            <span className="course__title">{course.name}</span>
+          </summary>
+          <LectureRows course={course} connection={connection} marks={marks} onOpen={onOpen} />
+        </details>
+      ))}
     </section>
   )
 }

@@ -135,6 +135,8 @@ export function createConnection(
   let pairing: Pairing | null = null
   // Bumped whenever the current attempt ends, so a late answer from an older one is dropped.
   let session = 0
+  // The hellos of the connect under way.
+  let search: AbortController | null = null
   let stream: AbortController | null = null
   let current: Gateway | null = null
   let currentHello: Hello | null = null
@@ -149,6 +151,8 @@ export function createConnection(
 
   function end() {
     session++
+    search?.abort()
+    search = null
     stream?.abort()
     stream = null
     current = null
@@ -361,42 +365,47 @@ export function createConnection(
       await connection.connect()
     },
 
-    // Tries the last address that answered first, then the rest. The cert changed only when none
-    // answered and one served another cert; an unreachable one may just be off this network.
+    // Tries every saved address at once: the first to answer, with a hello or a refusal, decides. The
+    // cert changed only when none answered and one served another: the rest may be off this network.
     async connect() {
       end()
       const saved = pairing
       if (!saved) return set({ kind: 'unpaired' })
       const id = session
+      const tries = new AbortController()
+      search = tries
       set({ kind: 'connecting' })
       let certChanged = false
-      for (const address of saved.addresses) {
-        const gateway = gatewayAt(saved, address)
-        let hello: Hello
-        try {
-          hello = await gateway.health()
-        } catch (err) {
-          if (id !== session) return
-          const code = err instanceof GatewayError ? err.code : null
-          if (code === GATEWAY_OFFLINE || code === GATEWAY_CERT_CHANGED) {
+      const answer = await Promise.any(
+        saved.addresses.map(async (address) => {
+          const gateway = gatewayAt(saved, address)
+          try {
+            return { address, gateway, hello: await gateway.health(tries.signal) }
+          } catch (err) {
+            const code = err instanceof GatewayError ? err.code : null
+            if (code !== GATEWAY_OFFLINE && code !== GATEWAY_CERT_CHANGED) return { err }
             certChanged ||= code === GATEWAY_CERT_CHANGED
-            continue
+            throw err
           }
-          return fail(err, id)
-        }
-        if (id !== session) return
-        if (address !== saved.addresses[0]) {
-          pairing = {
-            ...saved,
-            addresses: [address, ...saved.addresses.filter((a) => a !== address)],
-          }
-          void savePairing(pairing).catch(() => {})
-        }
-        return online(gateway, hello, id)
+        }),
+      ).catch(() => null)
+      if (id !== session) return
+      tries.abort()
+      if (!answer) {
+        if (certChanged) return repair('cert_changed')
+        end()
+        return set({ kind: 'offline' })
       }
-      if (certChanged) return repair('cert_changed')
-      end()
-      set({ kind: 'offline' })
+      if ('err' in answer) return fail(answer.err, id)
+      const { address, gateway, hello } = answer
+      if (address !== saved.addresses[0]) {
+        pairing = {
+          ...saved,
+          addresses: [address, ...saved.addresses.filter((a) => a !== address)],
+        }
+        void savePairing(pairing).catch(() => {})
+      }
+      online(gateway, hello, id)
     },
 
     async paired(next) {

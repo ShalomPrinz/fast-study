@@ -54,8 +54,8 @@ export default memo(function SearchResults({ courses, corpus, query, onOpen, onR
         )}
       </div>
       {found.map(({ name, lectures }) => (
-        <section key={name} className="course current">
-          <h2 className="current__course">{name}</h2>
+        <section key={name} className="course found">
+          <h2 className="course__name">{name}</h2>
           {lectures.map((result) => (
             <LectureButton
               key={textPath(result.lecture)}

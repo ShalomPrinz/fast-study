@@ -28,6 +28,3 @@ export const TrashIcon = icon('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v
 export const ChevronIcon = icon('M6 9l6 6 6-6')
 // Points on, to the right; the CSS turns it over in Hebrew.
 export const ForwardIcon = icon('M9 6l6 6-6 6')
-export const LecturesIcon = icon(
-  'M12 6C10 4.5 7 4 4 4.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14',
-)

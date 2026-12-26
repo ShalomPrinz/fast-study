@@ -14,7 +14,6 @@ import {
   recentLogcat,
   resetApp,
   screenshot,
-  screenWidth,
   shareFile,
   shareText,
   tapElement,
@@ -25,6 +24,8 @@ import { startSmokeGateway, type SmokeGateway } from './fakeServer'
 
 // The emulator's alias for the host, where the fake listens.
 const HOST = '10.0.2.2'
+// Documentation addresses no network has: a connect there goes unanswered, as to a computer's virtual adapter.
+const SILENT = ['192.0.2.1', '198.51.100.1']
 const SHOTS = process.env.SMOKE_SCREENS ?? join(process.cwd(), 'smoke-screens')
 
 let gateway: SmokeGateway
@@ -50,10 +51,8 @@ const click = (selector: string) =>
   `(document.querySelector(${JSON.stringify(selector)}).click(), true)`
 
 // The bottom bar's tabs, in its order.
-const tab = (name: 'home' | 'status' | 'lectures' | 'offline' | 'settings') =>
-  click(
-    `.bottombar__tab:nth-child(${['home', 'status', 'lectures', 'offline', 'settings'].indexOf(name) + 1})`,
-  )
+const tab = (name: 'home' | 'status' | 'offline' | 'settings') =>
+  click(`.bottombar__tab:nth-child(${['home', 'status', 'offline', 'settings'].indexOf(name) + 1})`)
 
 describe.sequential.each([
   { locale: 'he', tag: 'he-IL' },
@@ -116,34 +115,47 @@ describe.sequential.each([
       const native = cap.nativePromise.bind(cap)
       cap.nativePromise = (plugin, method, options) =>
         plugin === 'Companion' && method === 'scanQr'
-          ? Promise.resolve({ value: ${JSON.stringify(gateway.qr(HOST))} })
+          ? Promise.resolve({ value: ${JSON.stringify(gateway.qr(HOST, ...SILENT))} })
           : native(plugin, method, options)
       document.querySelector('.screen--pair .button--primary').click()
       return true
     })()`)
     // Three courses' next lectures and one's next recitation, one with no summary yet, and the fourth
     // course's two lines, all done.
-    await page.waitFor(`${count('.current .lecture')} === 4`)
+    await page.waitFor(`${count('.current .lecture:not(.current__all)')} === 4`)
     expect(gateway.served).toContain('POST /pair')
     expect(await page.eval(count('.current .lecture:disabled'))).toBe(1)
     expect(await page.eval(count('.current__done'))).toBe(2)
+    // Nothing was opened yet, so the first course is the open one.
+    expect(await page.eval(count('.current[open]'))).toBe(1)
+    expect(await page.eval(count('.current:nth-child(1)[open]'))).toBe(1)
     await shot('2-home')
+    await page.eval(click('.current:nth-child(2) summary'))
+    await page.waitFor(`${count('.current[open]')} === 2`)
+    await shot('2a-home-expanded')
   })
 
-  it('fits the five tabs on a narrow phone', async () => {
-    try {
-      await screenWidth(320)
-      await page.waitFor('innerWidth <= 321')
-      expect(
-        await page.eval(
-          `[...document.querySelectorAll('.bottombar__tab')].filter((t) => t.scrollWidth > t.clientWidth).map((t) => t.innerText)`,
-        ),
-      ).toEqual([])
-      await shot('2b-home-narrow')
-    } finally {
-      await screenWidth(null)
-      await page.waitFor('innerWidth > 321')
-    }
+  it('opens a course’s page with all its lectures, and gives Home back as it was', async () => {
+    await page.eval(click('.current:nth-child(2) .current__all'))
+    await page.waitFor(count('.screen--course'))
+    const rows = '.screen--course .lecture-row'
+    expect(await page.eval(count(rows))).toBe(7)
+    expect(await page.eval(count(`${rows}--done`))).toBe(3)
+    expect(await page.eval(count('.bottombar'))).toBe(0)
+    await shot('3a-course')
+    // Its third lecture is not done: a tap and another send the native transport's PUT and DELETE.
+    const third = '.screen--course li:nth-child(3) .done-toggle'
+    await page.eval(click(third))
+    await page.waitFor(`${count(`${rows}--done`)} === 4`)
+    await page.eval(click(third))
+    await page.waitFor(`JSON.parse(localStorage.getItem('doneMarks')).unsent.length === 0`)
+    expect(gateway.served.filter((r) => r.endsWith('/done')).map((r) => r.split(' ')[0])).toEqual([
+      'PUT',
+      'DELETE',
+    ])
+    await page.eval('(history.back(), true)')
+    await page.waitFor(`${count('.bottombar')} && !${count('.screen--course')}`)
+    expect(await page.eval(count('.screen:not([hidden]) .current[open]'))).toBe(2)
   })
 
   it('searches the summaries from Home, and gives the search back after a summary', async () => {
@@ -160,7 +172,9 @@ describe.sequential.each([
       await keyboard(true)
       await type('מיון')
       await page.waitFor(found)
-      expect(await page.eval(count('.course'))).toBe(3)
+      expect(await page.eval(count('.found'))).toBe(3)
+      // The keyboard still slides in once Android calls it open.
+      await new Promise((resolve) => setTimeout(resolve, 1_500))
       await shot('2d-search-keyboard')
       // The keyboard's search key.
       await adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
@@ -173,13 +187,16 @@ describe.sequential.each([
       await page.waitFor(`${count('.bottombar')} && ${found}`)
       expect(await page.eval(`document.querySelector('.search__input').value`)).toBe('מיון')
       await type('קוונטים')
-      await page.waitFor(`${count('.search-status .screen__lead')} && !${count('.course')}`)
+      await page.waitFor(`${count('.search-status .screen__lead')} && !${count('.found')}`)
       await shot('2f-search-nothing')
     } finally {
       await page.eval(
         `(document.querySelector('.search__clear')?.click(), document.activeElement?.blur(), true)`,
       )
-      await page.waitFor(`${count('.current .lecture')} === 4`)
+      // Home's cards again, as they were left.
+      await page.waitFor(
+        `${count('.screen:not([hidden]) > .screen:not([hidden]) .current[open]')} === 2`,
+      )
     }
   })
 
@@ -188,29 +205,6 @@ describe.sequential.each([
     // The run's in-flight lecture and the desktop's running download, with the run's progress.
     await page.waitFor(`${count('.job')} >= 2 && ${count('.progress [role=progressbar]')} === 1`)
     await shot('2c-status')
-  })
-
-  it('lists the courses and their lectures', async () => {
-    await page.eval(tab('lectures'))
-    await page.waitFor(`${count('details.course')} === 4`)
-    await shot('3a-courses')
-    await page.eval(
-      `(document.querySelectorAll('details.course').forEach((d) => (d.open = true)), true)`,
-    )
-    expect(await page.eval(count('.lecture'))).toBe(14)
-    expect(await page.eval(count('.lecture-row--done'))).toBe(7)
-    // The course with done marks; without a scroll the emulator pictures the courses still closed.
-    await page.eval(`(document.querySelectorAll('details.course')[1].scrollIntoView(), true)`)
-    await shot('3b-lectures')
-    // The first lecture is not done: a tap and another send the native transport's PUT and DELETE.
-    await page.eval(click('.done-toggle'))
-    await page.waitFor(`${count('.lecture-row--done')} === 8`)
-    await page.eval(click('.done-toggle'))
-    await page.waitFor(`JSON.parse(localStorage.getItem('doneMarks')).unsent.length === 0`)
-    expect(gateway.served.filter((r) => r.endsWith('/done')).map((r) => r.split(' ')[0])).toEqual([
-      'PUT',
-      'DELETE',
-    ])
   })
 
   it('offers lectures to download on the Offline tab', async () => {
@@ -223,11 +217,11 @@ describe.sequential.each([
       await page.waitFor(`${count('.pick-row input:checked')} === 1 && ${count('.pick-download')}`)
       await shot('3c-offline-download')
     } finally {
-      // Nothing is downloaded: the later screens count the saved lectures and start on Lectures.
+      // Nothing is downloaded: the later screens count the saved lectures and start on Home.
       await page.eval(`(document.querySelector('.pick-row input:checked')?.click(), true)`)
       await page.waitFor(`${count('.pick-download')} === 0`)
-      await page.eval(tab('lectures'))
-      await page.waitFor(count('details.course'))
+      await page.eval(tab('home'))
+      await page.waitFor(count('.current'))
     }
   })
 
@@ -243,8 +237,8 @@ describe.sequential.each([
       await page.waitFor(count('.connection__confirm'))
       await shot('3e-settings-unpair')
     } finally {
-      await page.eval(tab('lectures'))
-      await page.waitFor(count('details.course'))
+      await page.eval(tab('home'))
+      await page.waitFor(count('.current'))
     }
   })
 
@@ -277,7 +271,7 @@ describe.sequential.each([
   })
 
   it('offers Study with AI, whose share opens the share sheet', async () => {
-    // The list reloads once a summary closes.
+    // Home reloads once a summary closes.
     await page.waitFor(count('.lecture:not(:disabled)'))
     await page.eval(click('.lecture:not(:disabled)'))
     await page.waitFor(count('.summary-open'), 30_000)
@@ -373,6 +367,41 @@ describe.sequential.each([
     )
     await page.eval(`(document.querySelector('.screen--saved details').open = true)`)
     await shot('8-offline')
+  })
+
+  it('shows a spinner while connecting, over the saved list on a retry', async () => {
+    gateway.holding = true
+    gateway.down = false
+    try {
+      await page.eval(click('.screen--offline .button--primary'))
+      await page.waitFor(
+        `${count('.connecting__spinner')} && ${count('.screen--saved .lecture')} === 1`,
+      )
+      await shot('8a-connecting-retry')
+      // A reload starts the app over, still paired.
+      await page.eval('(location.reload(), true)')
+      await page.waitFor(count('.connecting--first'))
+      await shot('8a-connecting')
+    } finally {
+      gateway.down = true
+      gateway.holding = false
+    }
+    await page.waitFor(`${count('.screen--offline')} && ${count('.screen--saved .lecture')} === 1`)
+  })
+
+  it('gives up on silent addresses together, not one after another', async () => {
+    const ms = await page.eval<number>(`(async () => {
+      const from = performance.now()
+      document.querySelector('.screen--offline .button--primary').click()
+      do await new Promise((r) => setTimeout(r, 50))
+      while (!document.querySelector('.screen--offline'))
+      return Math.round(performance.now() - from)
+    })()`)
+    console.log(
+      `${locale}: offline ${ms} ms after Try again, with ${SILENT.length} silent addresses`,
+    )
+    // Two connect timeouts (CompanionPlugin's CONNECT_TIMEOUT_MS) in a row would take 7 s.
+    expect(ms).toBeLessThan(6500)
   })
 
   it('lists the saved summary on the Clean screen, with no desktop', async () => {

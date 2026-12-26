@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Trans, useLingui } from '@lingui/react/macro'
+import { useLingui } from '@lingui/react/macro'
 import {
   createConnection,
   HEARTBEAT_TIMING,
@@ -24,9 +24,9 @@ import { onShared, pickFiles, type Share } from '@/services/share'
 import { createUploads, useUploads, type UploadTarget, type Uploads } from '@/services/upload'
 import BottomBar, { type Tab } from '@/screens/BottomBar'
 import CleanScreen from '@/screens/CleanScreen'
+import ConnectingScreen from '@/screens/ConnectingScreen'
 import DownloadScreen from '@/screens/DownloadScreen'
 import HomeScreen from '@/screens/HomeScreen'
-import LecturesScreen from '@/screens/LecturesScreen'
 import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
@@ -68,14 +68,17 @@ export default function App() {
   const readable = READABLE.includes(state.kind)
   const summary = useOpenSummary(readable)
   const clean = useClean(readable)
-  // The computer went: a search ends, once no summary or Clean screen shows over it.
-  const search = useSearch(!SEARCHABLE.includes(state.kind) && summary.open === null && !clean.open)
-  // A share's form covers an open summary, the Clean screen or a search while online, and gives it back
-  // once done.
+  const layerOpen = summary.open !== null || clean.open
+  // The computer went: a course's page and a search end, once no summary or Clean screen shows over them.
+  const homeGone = !HOME_SHOWS.includes(state.kind) && !layerOpen
+  const page = useCoursePage(homeGone)
+  const search = useSearch(homeGone)
+  // A share's form covers an open summary, the Clean screen, a course's page or a search while online, and
+  // gives it back once done.
   const covering =
     state.kind === 'online' &&
     shared !== null &&
-    (summary.open !== null || clean.open || search.query !== '')
+    (layerOpen || page.course !== null || search.query !== '')
   const reading = covering ? null : summary.open
   const cleaning = clean.open && !covering
   // What takes the place of the screens under the title.
@@ -115,11 +118,7 @@ export default function App() {
       {state.kind === 'repair' && (
         <PairScreen notice={state.reason} onPaired={(p) => void connection.paired(p)} />
       )}
-      {state.kind === 'connecting' && !layered && (
-        <p className="app__lead">
-          <Trans>Connecting to your computer…</Trans>
-        </p>
-      )}
+      {state.kind === 'connecting' && !layered && <ConnectingScreen retry={offline.current} />}
       {state.kind === 'offline' && !layered && (
         <OfflineScreen
           onRetry={() => void connection.connect()}
@@ -150,8 +149,10 @@ export default function App() {
           corpus={corpus}
           query={search.query}
           onQuery={search.setQuery}
+          listed={page.course}
+          onList={page.show}
           layered={layered}
-          layerOpen={summary.open !== null || clean.open}
+          layerOpen={layerOpen}
           onOpen={summary.show}
           onClean={clean.show}
           onShare={setShared}
@@ -191,10 +192,11 @@ function useOpenSummary(readable: boolean) {
   isOpen.current = open !== null
   const entry = useBackEntry('summary', () => setOpen(null))
   const studyEntry = useBackEntry('study', () => setStudying(false))
-  // Taken off once the screen is closed, so a search that ends with it goes in the same step.
+  // Taken off once the summary is closed, so a course's page or a search that ends with it goes in the same step.
   useEffect(() => {
     if (open === null) entry.current?.set(false)
   }, [entry, open])
+  // The same function every time: a keystroke would otherwise draw all the search results again.
   const show = useCallback(
     (lecture: LibraryLecture) => {
       if (isOpen.current) return
@@ -229,11 +231,27 @@ function useOpenSummary(readable: boolean) {
   }
 }
 
-// Where Home, and so its search, shows or is about to again.
-const SEARCHABLE: ConnectionState['kind'][] = ['online', 'connecting']
+// Where Home, and so its search and a course's page over it, shows or is about to again.
+const HOME_SHOWS: ConnectionState['kind'][] = ['online', 'connecting']
+
+// The course whose page is open over Home, by name, and a history entry as an open summary is; `ended`
+// closes it.
+function useCoursePage(ended: boolean) {
+  const [course, setCourse] = useState<string | null>(null)
+  const entry = useBackEntry('course', () => setCourse(null))
+  // Follows the page, so an entry taken off goes in the same step as any that closes with it.
+  useEffect(() => entry.current?.set(course !== null), [entry, course])
+  useEffect(() => {
+    if (!ended) return
+    // At once, for that same one step.
+    entry.current?.set(false)
+    setCourse(null)
+  }, [entry, ended])
+  return { course, show: setCourse }
+}
 
 // The Home search's words. While there are any they are a history entry, so Android's back clears them
-// instead of leaving the app; `ended` clears them too.
+// instead of leaving the app; `ended` clears them too, as it closes a course's page.
 function useSearch(ended: boolean) {
   const [query, setQuery] = useState('')
   const entry = useBackEntry('search', () => {
@@ -243,7 +261,6 @@ function useSearch(ended: boolean) {
   useEffect(() => entry.current?.set(query !== ''), [entry, query])
   useEffect(() => {
     if (!ended) return
-    // At once, in one step with whatever else closes now.
     entry.current?.set(false)
     setQuery('')
   }, [entry, ended])
@@ -314,6 +331,8 @@ function Online({
   corpus,
   query,
   onQuery,
+  listed,
+  onList,
   layered,
   layerOpen,
   onOpen,
@@ -333,6 +352,9 @@ function Online({
   // The Home search's words, '' while there is no search.
   query: string
   onQuery(query: string): void
+  // The course whose page is open over Home; null while none is.
+  listed: string | null
+  onList(course: string | null): void
   // A summary or the Clean screen shows in place of the tab screens and their bar.
   layered: boolean
   // Also while a share's form covers it.
@@ -358,15 +380,18 @@ function Online({
       shownShare.current = null
     }
   }, [shared?.id])
-  // A sent share shows on Status, which ends a search; a summary or the Clean screen over that search keeps both.
+  // A search or a course's page, which Home keeps under whatever covers it.
+  const held = query !== '' || listed !== null
+  // A sent share shows on Status, which ends both; a summary or the Clean screen over them keeps them.
   const showSent = () => {
-    if (layerOpen && query !== '') return
+    if (layerOpen && held) return
+    onList(null)
     onQuery('')
     showTab('status')
   }
-  // For that same late answer: a search on screen by then stays.
-  const searching = useRef(false)
-  searching.current = query !== ''
+  // For that same late answer: what Home shows by then stays.
+  const holding = useRef(false)
+  holding.current = held
   const covered = shared !== null || layered
   const gateway = connection.gateway()
   const downloads = visibleJobs(useDownloads(gateway), mine)
@@ -391,7 +416,7 @@ function Online({
           onDownload={(jobId) => {
             onShareDone(shared.id, jobId)
             if (shownShare.current === shared.id) showSent()
-            else if (!searching.current) setTab('status')
+            else if (!holding.current) setTab('status')
           }}
           onUpload={(target, plan) => {
             // Offline in between: the form stays, and Upload works again once the desktop is back.
@@ -403,19 +428,21 @@ function Online({
           onClose={() => onShareDone(shared.id, null)}
         />
       )}
-      {/* A search stays under what covers it, to be there at once on the way back. */}
-      {tab === 'home' && (!covered || query !== '') && (
+      {/* Home with a search or a course's page stays under what covers it, to be there at once on the way back. */}
+      {tab === 'home' && (!covered || held) && (
         <HomeScreen
           connection={connection}
           marks={marks}
           corpus={corpus}
           query={query}
           onQuery={onQuery}
+          listed={listed}
+          onList={onList}
           covered={covered}
           onOpen={onOpen}
         />
       )}
-      {!covered && (
+      {!covered && listed === null && (
         <>
           {tab === 'status' && (
             <StatusScreen
@@ -430,9 +457,6 @@ function Online({
                 )
               }
             />
-          )}
-          {tab === 'lectures' && (
-            <LecturesScreen connection={connection} marks={marks} onOpen={onOpen} />
           )}
           {tab === 'offline' && (
             <DownloadScreen

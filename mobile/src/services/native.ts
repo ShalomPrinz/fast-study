@@ -101,7 +101,9 @@ export interface CompanionPlugin {
   secureGet(options: { key: string }): Promise<{ value?: string | null }>
   secureSet(options: { key: string; value: string }): Promise<void>
   secureRemove(options: { key: string }): Promise<void>
-  request(options: NativeRequest): Promise<NativeResponse>
+  request(options: NativeRequest & { id: string }): Promise<NativeResponse>
+  // Drops the request running under `id`, which then rejects; none left is no error.
+  cancelRequest(options: { id: string }): Promise<void>
   // Resolves on the response head; a 2xx body follows as `streamData` events, any other comes in `body`.
   openStream(
     options: Omit<NativeRequest, 'body' | 'method'> & { id: string },

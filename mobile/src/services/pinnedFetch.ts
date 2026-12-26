@@ -51,9 +51,14 @@ export function createPinnedFetch(pin: string): typeof fetch {
     const body =
       request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.text()
     const binary = isBinary(request)
+    const id = crypto.randomUUID()
+    const cancel = () => void Companion.cancelRequest({ id }).catch(() => {})
     let res: NativeResponse
     try {
+      request.signal.throwIfAborted()
+      request.signal.addEventListener('abort', cancel)
       res = await Companion.request({
+        id,
         url: request.url,
         method: request.method,
         headers,
@@ -62,7 +67,10 @@ export function createPinnedFetch(pin: string): typeof fetch {
         ...(binary && { binary }),
       })
     } catch (err) {
+      if (request.signal.aborted) throw request.signal.reason
       throw transportError(err)
+    } finally {
+      request.signal.removeEventListener('abort', cancel)
     }
     if (binary && res.status >= 200 && res.status < 300) {
       return new Response(bytesOf(res.body), { status: res.status, headers: res.headers })
