@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFakeGateway, failure, json, type FakeRoute } from './fakeGateway'
 import { createGateway, type Gateway } from './gateway'
+import { lastOpenedCourse } from './lastOpened'
 import { pdfPath, textPath, type LibraryLecture } from './library'
 import {
   createOffline,
@@ -167,6 +168,17 @@ describe('downloadLecture', () => {
 })
 
 describe('openSummary', () => {
+  it('makes its course the last opened one, also from a saved copy with the computer off', async () => {
+    const { copies } = setup()
+    const one = lecture('L1')
+    const { gateway } = desktop([one])
+    await openSummary(gateway, { ...one, pdf: one.pdf! }, copies)
+    expect(lastOpenedCourse()).toBe(one.course)
+    local.clear()
+    await openSummary(null, { ...one, pdf: one.pdf! }, copies)
+    expect(lastOpenedCourse()).toBe(one.course)
+  })
+
   const settled = () => new Promise((resolve) => setTimeout(resolve, 10))
 
   it('saves both files of the lecture it opens, then needs no computer', async () => {

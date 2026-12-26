@@ -1,11 +1,11 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { LecturesIcon, OfflineIcon, SettingsIcon, StatusIcon } from './icons'
+import { HomeIcon, OfflineIcon, SettingsIcon, StatusIcon } from './icons'
 
 // The online screen's tabs, in order: a new one is an entry here and the screen App.tsx shows for it.
 const TABS = [
+  { id: 'home', label: msg`Home`, Icon: HomeIcon },
   { id: 'status', label: msg`Status`, Icon: StatusIcon },
-  { id: 'lectures', label: msg`Lectures`, Icon: LecturesIcon },
   { id: 'offline', label: msg`Offline`, Icon: OfflineIcon },
   { id: 'settings', label: msg`Settings`, Icon: SettingsIcon },
 ] as const

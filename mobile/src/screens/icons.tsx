@@ -15,6 +15,7 @@ export const SiteIcon = icon(
   'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
 )
 export const DriveIcon = icon('M9 4h6l6 11-3 5H6l-3-5zM9 4l6 11M3 15h18')
+export const HomeIcon = icon('M4 11l8-7 8 7v9h-5v-6H9v6H4z')
 export const StatusIcon = icon('M3 12h4l3-8 4 16 3-8h4')
 export const OfflineIcon = icon('M12 4v11M7 11l5 5 5-5M5 20h14')
 export const SettingsIcon = icon(
@@ -23,6 +24,5 @@ export const SettingsIcon = icon(
 export const CheckIcon = icon('M5 13l4 4L19 7')
 export const TrashIcon = icon('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5')
 export const ChevronIcon = icon('M6 9l6 6 6-6')
-export const LecturesIcon = icon(
-  'M12 6C10 4.5 7 4 4 4.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14',
-)
+// Points on, to the right; the CSS turns it over in Hebrew.
+export const ForwardIcon = icon('M9 6l6 6-6 6')

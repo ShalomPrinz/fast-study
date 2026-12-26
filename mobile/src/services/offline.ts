@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Connection } from './connection'
 import { GatewayError, SESSION_ENDING, type Gateway } from './gateway'
+import { rememberOpened } from './lastOpened'
 import {
   groupByCourse,
   lectureOfPath,
@@ -44,12 +45,14 @@ export function onCopiesChanged(listener: () => void): () => void {
 }
 
 // The summary PDF of a lecture being opened: from the library at once, else fetched and saved there. Its
-// text is saved after it without being waited for. A null `gateway` (offline) only reads.
+// text is saved after it without being waited for. A null `gateway` (offline) only reads. Every screen opens
+// through here, so it also marks the course as the last opened one.
 export async function openSummary(
   gateway: Gateway | null,
   lecture: SavedLecture,
   copies: Copies = APP,
 ): Promise<Blob> {
+  rememberOpened(lecture.course)
   if (gateway) askToPersist()
   const blob = await copies.pdfs.get(
     lecture,

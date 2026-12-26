@@ -1,4 +1,5 @@
 import type { Course, Kind, Lecture } from '@/types'
+import { compareLectures, natural } from './lectureOrder'
 
 // The course tree and summaries as the phone shows them, read through the gateway's database routes
 // (database/docs/API.md).
@@ -28,12 +29,10 @@ export interface LibraryLecture {
 
 export interface LibraryCourse {
   name: string
-  // In order; recitations join the lectures in a lectures-only course.
+  // In the desktop's order; recitations join the lectures in a lectures-only course.
   lectures: LibraryLecture[]
   recitations: LibraryLecture[]
 }
-
-const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true })
 
 function driveUrlOf(lecture: Lecture): string | null {
   const url = lecture.files['drive_url.txt']?.url
@@ -59,9 +58,6 @@ function toLecture(course: string, kind: Kind) {
   })
 }
 
-// Lecture names carry their number ("Lecture 12"), so a natural sort lists them from the first on.
-const inOrder = (a: LibraryLecture, b: LibraryLecture) => natural(a.name, b.name)
-
 export function libraryOf(tree: Course[]): LibraryCourse[] {
   return [...tree]
     .sort((a, b) => natural(a.name, b.name))
@@ -71,13 +67,13 @@ export function libraryOf(tree: Course[]): LibraryCourse[] {
       return course.lectures_only
         ? {
             name: course.name,
-            lectures: [...lectures, ...recitations].sort(inOrder),
+            lectures: [...lectures, ...recitations].sort(compareLectures),
             recitations: [],
           }
         : {
             name: course.name,
-            lectures: lectures.sort(inOrder),
-            recitations: recitations.sort(inOrder),
+            lectures: lectures.sort(compareLectures),
+            recitations: recitations.sort(compareLectures),
           }
     })
 }
@@ -110,7 +106,7 @@ export function lectureOfPath(path: string): LectureId | null {
 // Lectures from any courses, grouped by course in the tree's order; recitations stay apart.
 export function groupByCourse(lectures: LibraryLecture[]): LibraryCourse[] {
   return [...new Set(lectures.map((lecture) => lecture.course))].sort(natural).map((name) => {
-    const own = lectures.filter((lecture) => lecture.course === name).sort(inOrder)
+    const own = lectures.filter((lecture) => lecture.course === name).sort(compareLectures)
     return {
       name,
       lectures: own.filter((lecture) => lecture.kind === 'lecture'),

@@ -46,6 +46,10 @@ const count = (selector: string) => `document.querySelectorAll(${JSON.stringify(
 const click = (selector: string) =>
   `(document.querySelector(${JSON.stringify(selector)}).click(), true)`
 
+// The bottom bar's tabs, in its order.
+const tab = (name: 'home' | 'status' | 'offline' | 'settings') =>
+  click(`.bottombar__tab:nth-child(${['home', 'status', 'offline', 'settings'].indexOf(name) + 1})`)
+
 describe.sequential.each([
   { locale: 'he', tag: 'he-IL' },
   { locale: 'en', tag: 'en-US' },
@@ -99,7 +103,7 @@ describe.sequential.each([
     await shot('1-pair')
   })
 
-  it('pairs with a scanned code and shows Status', async () => {
+  it('pairs with a scanned code and shows Home', async () => {
     // The camera is out of reach, so the scanner's answer is the pairing QR's text; one evaluation, so
     // the stand-in and the tap land in the same page.
     await page.eval(`(() => {
@@ -112,56 +116,71 @@ describe.sequential.each([
       document.querySelector('.screen--pair .button--primary').click()
       return true
     })()`)
-    await page.waitFor(count('.bottombar'))
-    // The run's in-flight lecture and the desktop's running download, with the run's progress.
-    await page.waitFor(`${count('.job')} >= 2 && ${count('.progress [role=progressbar]')} === 1`)
+    // Three courses' next lectures and one's next recitation, one with no summary yet, and the fourth
+    // course's two lines, all done.
+    await page.waitFor(`${count('.current .lecture:not(.current__all)')} === 4`)
     expect(gateway.served).toContain('POST /pair')
-    await shot('2-status')
+    expect(await page.eval(count('.current .lecture:disabled'))).toBe(1)
+    expect(await page.eval(count('.current__done'))).toBe(2)
+    // Nothing was opened yet, so the first course is the open one.
+    expect(await page.eval(count('.current[open]'))).toBe(1)
+    expect(await page.eval(count('.current:nth-child(1)[open]'))).toBe(1)
+    await shot('2-home')
+    await page.eval(click('.current:nth-child(2) summary'))
+    await page.waitFor(`${count('.current[open]')} === 2`)
+    await shot('2a-home-expanded')
   })
 
-  it('lists the courses and their lectures', async () => {
-    await page.eval(click('.bottombar__tab:nth-child(2)'))
-    await page.waitFor(`${count('details.course')} === 3`)
-    await shot('3a-courses')
-    await page.eval(
-      `(document.querySelectorAll('details.course').forEach((d) => (d.open = true)), true)`,
-    )
-    expect(await page.eval(count('.lecture'))).toBe(12)
-    expect(await page.eval(count('.lecture-row--done'))).toBe(3)
-    // The course with done marks; without a scroll the emulator pictures the courses still closed.
-    await page.eval(`(document.querySelectorAll('details.course')[1].scrollIntoView(), true)`)
-    await shot('3b-lectures')
-    // The first lecture is not done: a tap and another send the native transport's PUT and DELETE.
-    await page.eval(click('.done-toggle'))
-    await page.waitFor(`${count('.lecture-row--done')} === 4`)
-    await page.eval(click('.done-toggle'))
+  it('opens a course’s page with all its lectures, and gives Home back as it was', async () => {
+    await page.eval(click('.current:nth-child(2) .current__all'))
+    await page.waitFor(count('.screen--course'))
+    const rows = '.screen--course .lecture-row'
+    expect(await page.eval(count(rows))).toBe(7)
+    expect(await page.eval(count(`${rows}--done`))).toBe(3)
+    expect(await page.eval(count('.bottombar'))).toBe(0)
+    await shot('3a-course')
+    // Its third lecture is not done: a tap and another send the native transport's PUT and DELETE.
+    const third = '.screen--course li:nth-child(3) .done-toggle'
+    await page.eval(click(third))
+    await page.waitFor(`${count(`${rows}--done`)} === 4`)
+    await page.eval(click(third))
     await page.waitFor(`JSON.parse(localStorage.getItem('doneMarks')).unsent.length === 0`)
     expect(gateway.served.filter((r) => r.endsWith('/done')).map((r) => r.split(' ')[0])).toEqual([
       'PUT',
       'DELETE',
     ])
+    await page.eval('(history.back(), true)')
+    await page.waitFor(`${count('.bottombar')} && !${count('.screen--course')}`)
+    expect(await page.eval(count('.screen:not([hidden]) .current[open]'))).toBe(2)
+  })
+
+  it('shows the run and the downloads on Status', async () => {
+    await page.eval(tab('status'))
+    // The run's in-flight lecture and the desktop's running download, with the run's progress.
+    await page.waitFor(`${count('.job')} >= 2 && ${count('.progress [role=progressbar]')} === 1`)
+    await shot('2c-status')
   })
 
   it('offers lectures to download on the Offline tab', async () => {
-    await page.eval(click('.bottombar__tab:nth-child(3)'))
+    await page.eval(tab('offline'))
     try {
-      await page.waitFor(`${count('.pick-course')} === 3`)
+      await page.waitFor(`${count('.pick-course')} === 4`)
       await page.eval(click('.pick-course__toggle'))
       await page.waitFor(count('.pick-row input:not(:disabled)'))
       await page.eval(click('.pick-row input:not(:disabled)'))
       await page.waitFor(`${count('.pick-row input:checked')} === 1 && ${count('.pick-download')}`)
       await shot('3c-offline-download')
     } finally {
-      // Nothing is downloaded: the later screens count the saved lectures and start on Lectures.
+      // Nothing is downloaded: the later screens count the saved lectures and start on Home.
       await page.eval(`(document.querySelector('.pick-row input:checked')?.click(), true)`)
       await page.waitFor(`${count('.pick-download')} === 0`)
-      await page.eval(click('.bottombar__tab:nth-child(2)'))
-      await page.waitFor(count('details.course'))
+      await page.eval(tab('home'))
+      await page.waitFor(count('.current'))
     }
   })
 
   it('shows Settings with its language, the connection and the app version', async () => {
-    await page.eval(click('.bottombar__tab:nth-child(4)'))
+    await page.eval(tab('settings'))
     try {
       // The version comes from the native side.
       await page.waitFor(count('.settings__version'))
@@ -172,8 +191,8 @@ describe.sequential.each([
       await page.waitFor(count('.connection__confirm'))
       await shot('3e-settings-unpair')
     } finally {
-      await page.eval(click('.bottombar__tab:nth-child(2)'))
-      await page.waitFor(count('details.course'))
+      await page.eval(tab('home'))
+      await page.waitFor(count('.current'))
     }
   })
 
@@ -206,7 +225,7 @@ describe.sequential.each([
   })
 
   it('offers Study with AI, whose share opens the share sheet', async () => {
-    // The list reloads once a summary closes.
+    // Home reloads once a summary closes.
     await page.waitFor(count('.lecture:not(:disabled)'))
     await page.eval(click('.lecture:not(:disabled)'))
     await page.waitFor(count('.summary-open'), 30_000)
@@ -284,7 +303,7 @@ describe.sequential.each([
   })
 
   it('shows Reconnecting once the heartbeat stops', async () => {
-    await page.eval(click('.bottombar__tab:nth-child(4)'))
+    await page.eval(tab('settings'))
     gateway.beating = false
     await page.waitFor(count('.connection__state--reconnecting'), 60_000)
     await shot('7-reconnecting')

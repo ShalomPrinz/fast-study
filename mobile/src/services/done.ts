@@ -23,6 +23,12 @@ export function isDone({ done, unsent }: Marks, lecture: LectureId): boolean {
   return unsent.get(path) ?? done.has(path)
 }
 
+// Where the user is in lectures listed in order: the first not done, whatever is done after it, as on the
+// desktop's course page; null once all are.
+export function currentOf<T extends LectureId>(marks: Marks, lectures: T[]): T | null {
+  return lectures.find((lecture) => !isDone(marks, lecture)) ?? null
+}
+
 export interface DoneMarks {
   state(): Marks
   subscribe(listener: () => void): () => void

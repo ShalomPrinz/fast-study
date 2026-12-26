@@ -4,6 +4,10 @@
   gap: var(--space-4);
 }
 
+.screen[hidden] {
+  display: none;
+}
+
 .screen__title {
   font-size: var(--fs-section);
   font-weight: 600;
@@ -406,11 +410,9 @@
 
 /* Beside the disclosure triangle, whose room the 1.5em is. */
 .course__title {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  display: inline-block;
   inline-size: calc(100% - 1.5em);
+  vertical-align: top;
 }
 
 .course > .screen__hint,
@@ -702,6 +704,55 @@
 .screen--error {
   flex: 1;
   justify-content: center;
+}
+
+/* A course's page: the first row is the card's own top. */
+.screen--course .course > .lectures:first-child > li:first-child .lecture-row > * {
+  border-block-start: none;
+}
+
+/* A Home card: a course's card with its current lecture and recitation, then the way to all of them. */
+.current .lecture {
+  min-block-size: 56px;
+}
+
+/* Also while it has no summary to open: the name still says where the user is. */
+.current .lecture:disabled .lecture__name {
+  color: var(--text);
+}
+
+.current .lecture__meta,
+.current .button__icon {
+  flex: none;
+}
+
+.current .lecture .button__icon {
+  color: var(--accent);
+}
+
+[dir='rtl'] .current .lecture .button__icon {
+  transform: scaleX(-1);
+}
+
+.current .current__all {
+  min-block-size: var(--tap);
+  color: var(--text-2);
+  font-size: var(--fs-meta);
+}
+
+.current .current__all .button__icon {
+  color: var(--text-3);
+}
+
+.current__done {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 56px;
+  padding-inline: var(--space-4);
+  border-block-start: 1px solid var(--line);
+  color: var(--ok);
+  font-size: var(--fs-body);
 }
 
 /* The Offline page and its Clean screen. They fill the page, so the actions sit at the bottom of a short list. */
