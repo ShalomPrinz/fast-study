@@ -14,6 +14,9 @@ try {
   await activateLocale('en').catch(() => {})
 }
 
+// A screen puts its own scroll back: the browser would restore one it noted after a layer took the page.
+history.scrollRestoration = 'manual'
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider i18n={i18n}>

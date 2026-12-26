@@ -4,6 +4,10 @@
   gap: var(--space-4);
 }
 
+.screen[hidden] {
+  display: none;
+}
+
 .screen__title {
   font-size: var(--fs-section);
   font-weight: 600;
@@ -304,14 +308,13 @@
   gap: 2px;
   min-inline-size: 0;
   min-block-size: var(--bottombar-tab);
+  padding-inline: var(--space-1);
   border: none;
   background: transparent;
   color: var(--text-2);
   font: inherit;
-  /* Five labels fit side by side on a 320px screen. */
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .bottombar__tab[aria-current='page'] {
@@ -354,11 +357,9 @@
 
 /* Beside the disclosure triangle, whose room the 1.5em is. */
 .course__title {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  display: inline-block;
   inline-size: calc(100% - 1.5em);
+  vertical-align: top;
 }
 
 .course > .screen__hint,
@@ -652,7 +653,12 @@
   justify-content: center;
 }
 
-/* A Home card: a course's card with only its current lecture and recitation. */
+/* A course's page: the first row is the card's own top. */
+.screen--course .course > .lectures:first-child > li:first-child .lecture-row > * {
+  border-block-start: none;
+}
+
+/* A Home card: a course's card with its current lecture and recitation, then the way to all of them. */
 .current .lecture {
   min-block-size: 56px;
 }
@@ -673,6 +679,16 @@
 
 [dir='rtl'] .current .lecture .button__icon {
   transform: scaleX(-1);
+}
+
+.current .current__all {
+  min-block-size: var(--tap);
+  color: var(--text-2);
+  font-size: var(--fs-meta);
+}
+
+.current .current__all .button__icon {
+  color: var(--text-3);
 }
 
 .current__done {

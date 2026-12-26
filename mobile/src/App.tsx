@@ -25,7 +25,6 @@ import BottomBar, { type Tab } from '@/screens/BottomBar'
 import CleanScreen from '@/screens/CleanScreen'
 import DownloadScreen from '@/screens/DownloadScreen'
 import HomeScreen from '@/screens/HomeScreen'
-import LecturesScreen from '@/screens/LecturesScreen'
 import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
@@ -66,9 +65,14 @@ export default function App() {
   const readable = READABLE.includes(state.kind)
   const summary = useOpenSummary(readable)
   const clean = useClean(readable)
-  // A share's form covers an open summary or the Clean screen while online, and gives it back once done.
+  // The computer went: a course's page closes, once no summary shows over it.
+  const page = useCoursePage(!HOME_SHOWS.includes(state.kind) && summary.open === null)
+  // A share's form covers an open summary, the Clean screen or a course's page while online, and gives it
+  // back once done.
   const covering =
-    state.kind === 'online' && shared !== null && (summary.open !== null || clean.open)
+    state.kind === 'online' &&
+    shared !== null &&
+    (summary.open !== null || clean.open || page.course !== null)
   const reading = covering ? null : summary.open
   const cleaning = clean.open && !covering
   // What takes the place of the screens under the title.
@@ -140,7 +144,10 @@ export default function App() {
           uploads={uploads}
           offlineSaves={offlineSaves}
           marks={marks}
+          listed={page.course}
+          onList={page.show}
           layered={layered}
+          reading={summary.open !== null}
           onOpen={summary.show}
           onClean={clean.show}
           onShare={setShared}
@@ -180,6 +187,10 @@ function useOpenSummary(readable: boolean) {
   isOpen.current = open !== null
   const entry = useBackEntry('summary', () => setOpen(null))
   const studyEntry = useBackEntry('study', () => setStudying(false))
+  // Taken off once the summary is closed, so a course's page that closes with it goes in the same step.
+  useEffect(() => {
+    if (open === null) entry.current?.set(false)
+  }, [entry, open])
   const closeStudy = useCallback(() => {
     studyEntry.current?.set(false)
     setStudying(false)
@@ -206,11 +217,27 @@ function useOpenSummary(readable: boolean) {
       setStudying(true)
     },
     closeStudy,
-    close() {
-      entry.current?.set(false)
-      setOpen(null)
-    },
+    close: () => setOpen(null),
   }
+}
+
+// Where Home, and so a course's page over it, shows or is about to again.
+const HOME_SHOWS: ConnectionState['kind'][] = ['online', 'connecting']
+
+// The course whose page is open over Home, by name, and a history entry as an open summary is; `ended`
+// closes it.
+function useCoursePage(ended: boolean) {
+  const [course, setCourse] = useState<string | null>(null)
+  const entry = useBackEntry('course', () => setCourse(null))
+  // Follows the page, so an entry taken off goes in the same step as any that closes with it.
+  useEffect(() => entry.current?.set(course !== null), [entry, course])
+  useEffect(() => {
+    if (!ended) return
+    // At once, for that same one step.
+    entry.current?.set(false)
+    setCourse(null)
+  }, [entry, ended])
+  return { course, show: setCourse }
 }
 
 // The Clean screen, a history entry as an open summary is.
@@ -274,7 +301,10 @@ function Online({
   uploads,
   offlineSaves,
   marks,
+  listed,
+  onList,
   layered,
+  reading,
   onOpen,
   onClean,
   onShare,
@@ -288,8 +318,13 @@ function Online({
   uploads: Uploads
   offlineSaves: Offline
   marks: DoneMarks
+  // The course whose page is open over Home; null while none is.
+  listed: string | null
+  onList(course: string | null): void
   // A summary or the Clean screen shows in place of the tab screens and their bar.
   layered: boolean
+  // A summary is open, also while a share's form covers it.
+  reading: boolean
   onOpen(lecture: LibraryLecture): void
   onClean(): void
   // Files picked in the app, for the same form as a share.
@@ -311,6 +346,16 @@ function Online({
       shownShare.current = null
     }
   }, [shared?.id])
+  // A sent share shows on Status, which closes a course's page; a summary over that page keeps both.
+  const showSent = () => {
+    if (reading && listed !== null) return
+    onList(null)
+    showTab('status')
+  }
+  // For that same late answer: a course's page on screen by then stays.
+  const listing = useRef(false)
+  listing.current = listed !== null
+  const covered = shared !== null || layered
   const gateway = connection.gateway()
   const downloads = visibleJobs(useDownloads(gateway), mine)
   const sending = useUploads(uploads)
@@ -326,28 +371,39 @@ function Online({
 
   return (
     <>
-      {shared !== null ? (
+      {shared !== null && (
         <ShareScreen
           key={shared.id}
           connection={connection}
           share={shared}
           onDownload={(jobId) => {
             onShareDone(shared.id, jobId)
-            if (shownShare.current === shared.id) showTab('status')
-            else setTab('status')
+            if (shownShare.current === shared.id) showSent()
+            else if (!listing.current) setTab('status')
           }}
           onUpload={(target, plan) => {
             // Offline in between: the form stays, and Upload works again once the desktop is back.
             if (!gateway) return
             uploads.start(gateway, target, plan, noticeOf(target))
             onShareDone(shared.id, null)
-            showTab('status')
+            showSent()
           }}
           onClose={() => onShareDone(shared.id, null)}
         />
-      ) : layered ? null : (
+      )}
+      {/* A course's page stays under what covers it, with Home below, to be there at once on the way back. */}
+      {tab === 'home' && (!covered || listed !== null) && (
+        <HomeScreen
+          connection={connection}
+          marks={marks}
+          listed={listed}
+          onList={onList}
+          covered={covered}
+          onOpen={onOpen}
+        />
+      )}
+      {!covered && listed === null && (
         <>
-          {tab === 'home' && <HomeScreen connection={connection} marks={marks} onOpen={onOpen} />}
           {tab === 'status' && (
             <StatusScreen
               status={status}
@@ -361,9 +417,6 @@ function Online({
                 )
               }
             />
-          )}
-          {tab === 'lectures' && (
-            <LecturesScreen connection={connection} marks={marks} onOpen={onOpen} />
           )}
           {tab === 'offline' && (
             <DownloadScreen

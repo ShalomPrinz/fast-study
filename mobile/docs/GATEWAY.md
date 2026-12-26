@@ -101,7 +101,7 @@ on a reopened stream turns it back. Not back within 1 minute is the offline scre
 never sent a heartbeat (a gateway before G3) is never timed out.
 
 While online, `connection.gateway()` serves the screens' other reads, and `onNotify` hands them each
-`notify`'s data; the Home and Lectures screens refetch `/database/tree` on one that `touches` `tree`.
+`notify`'s data; the Home and Offline screens refetch `/database/tree` on one that `touches` `tree`.
 
 A 401 anywhere forgets the pairing and asks for a new one. A cert mismatch at one address proves
 nothing: connecting moves on to the next, and asks for a new pairing (cert changed) only when none
@@ -128,18 +128,24 @@ The first tab (`src/screens/HomeScreen.tsx`), and the one the app opens on; a se
 Status. Each course shows its current lecture and current recitation, by the rule of the desktop's course
 page: the first one not done, in the desktop's order (`currentOf` in `src/services/done.ts`), so a done
 mark moves it at once. A tap opens its summary; one with no summary or PDF yet says so and is disabled, as on
-Lectures. A finished list shows "All lectures done".
+a course's page. A finished list shows "All lectures done".
 
 The course of the last summary opened on this phone comes first, open; the others follow in the usual order,
 collapsed. With none opened yet, or that course gone, it is the first in the usual order. `openSummary` remembers it
 in `localStorage` (`src/services/lastOpened.ts`), so any screen counts, with the computer off too. Home settles the top
 card once as it shows, so a tree change never moves or closes it.
 
+"All lectures" on an open card opens the course's page (`src/screens/CourseScreen.tsx`): every lecture and recitation,
+with its done mark and Open in another app. The page is a history entry of its own over Home, which stays mounted and
+hidden under it, as the page does under a summary opened from it, so back finds each as it was left, its scroll included
+(`src/screens/useKeptScroll.ts`). The computer going offline closes it, and so does the course
+going from the computer or losing its last lecture.
+
 ### Done marks
 
 `src/services/done.ts` holds the lectures the user finished, the tree's `done`, changed by `PUT` / `DELETE …/done`
-(`?kind=recitation`) through `gateway.send`. A lecture row and an open summary toggle it; a course title counts its
-done lectures on the Lectures page only, since the offline list holds only the saved ones.
+(`?kind=recitation`) through `gateway.send`. A lecture row and an open summary toggle it; only a course's page
+counts the done ones, since the offline list holds only the saved ones.
 
 - A tap shows at once and stays in `unsent` until the computer takes it, so it also works with the computer
   off. `unsent` and the last tree's marks are in `localStorage`.
@@ -158,7 +164,7 @@ same way. There is no limit, and only the user removes a copy.
 
 - **Opening** (`openSummary` in `src/services/offline.ts`): a saved PDF opens from its copy, online too,
   with no request, whatever version it is. An unsaved one is fetched, shown and saved, then its text; a
-  phone that cannot save it still shows it, and keeps no text without its PDF. The Lectures list opens a
+  phone that cannot save it still shows it, and keeps no text without its PDF. Home and a course's page open a
   lecture from its copy while the tree lists no `summary.pdf` for it.
 - **Newer:** a saved lecture is `newer` when the tree's `summary.pdf` or `summary.md` version differs from
   the saved one (the desktop's editor saves the Markdown without rendering the PDF). The open summary then

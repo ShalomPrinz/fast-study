@@ -12,7 +12,6 @@ import {
   recentLogcat,
   resetApp,
   screenshot,
-  screenWidth,
   shareFile,
   shareText,
   tapText,
@@ -46,10 +45,8 @@ const click = (selector: string) =>
   `(document.querySelector(${JSON.stringify(selector)}).click(), true)`
 
 // The bottom bar's tabs, in its order.
-const tab = (name: 'home' | 'status' | 'lectures' | 'offline' | 'settings') =>
-  click(
-    `.bottombar__tab:nth-child(${['home', 'status', 'lectures', 'offline', 'settings'].indexOf(name) + 1})`,
-  )
+const tab = (name: 'home' | 'status' | 'offline' | 'settings') =>
+  click(`.bottombar__tab:nth-child(${['home', 'status', 'offline', 'settings'].indexOf(name) + 1})`)
 
 describe.sequential.each([
   { locale: 'he', tag: 'he-IL' },
@@ -119,7 +116,7 @@ describe.sequential.each([
     })()`)
     // Three courses' next lectures and one's next recitation, one with no summary yet, and the fourth
     // course's two lines, all done.
-    await page.waitFor(`${count('.current .lecture')} === 4`)
+    await page.waitFor(`${count('.current .lecture:not(.current__all)')} === 4`)
     expect(gateway.served).toContain('POST /pair')
     expect(await page.eval(count('.current .lecture:disabled'))).toBe(1)
     expect(await page.eval(count('.current__done'))).toBe(2)
@@ -132,20 +129,27 @@ describe.sequential.each([
     await shot('2a-home-expanded')
   })
 
-  it('fits the five tabs on a narrow phone', async () => {
-    try {
-      await screenWidth(320)
-      await page.waitFor('innerWidth <= 321')
-      expect(
-        await page.eval(
-          `[...document.querySelectorAll('.bottombar__tab')].filter((t) => t.scrollWidth > t.clientWidth).map((t) => t.innerText)`,
-        ),
-      ).toEqual([])
-      await shot('2b-home-narrow')
-    } finally {
-      await screenWidth(null)
-      await page.waitFor('innerWidth > 321')
-    }
+  it('opens a course’s page with all its lectures, and gives Home back as it was', async () => {
+    await page.eval(click('.current:nth-child(2) .current__all'))
+    await page.waitFor(count('.screen--course'))
+    const rows = '.screen--course .lecture-row'
+    expect(await page.eval(count(rows))).toBe(7)
+    expect(await page.eval(count(`${rows}--done`))).toBe(3)
+    expect(await page.eval(count('.bottombar'))).toBe(0)
+    await shot('3a-course')
+    // Its third lecture is not done: a tap and another send the native transport's PUT and DELETE.
+    const third = '.screen--course li:nth-child(3) .done-toggle'
+    await page.eval(click(third))
+    await page.waitFor(`${count(`${rows}--done`)} === 4`)
+    await page.eval(click(third))
+    await page.waitFor(`JSON.parse(localStorage.getItem('doneMarks')).unsent.length === 0`)
+    expect(gateway.served.filter((r) => r.endsWith('/done')).map((r) => r.split(' ')[0])).toEqual([
+      'PUT',
+      'DELETE',
+    ])
+    await page.eval('(history.back(), true)')
+    await page.waitFor(`${count('.bottombar')} && !${count('.screen--course')}`)
+    expect(await page.eval(count('.screen:not([hidden]) .current[open]'))).toBe(2)
   })
 
   it('shows the run and the downloads on Status', async () => {
@@ -153,29 +157,6 @@ describe.sequential.each([
     // The run's in-flight lecture and the desktop's running download, with the run's progress.
     await page.waitFor(`${count('.job')} >= 2 && ${count('.progress [role=progressbar]')} === 1`)
     await shot('2c-status')
-  })
-
-  it('lists the courses and their lectures', async () => {
-    await page.eval(tab('lectures'))
-    await page.waitFor(`${count('details.course')} === 4`)
-    await shot('3a-courses')
-    await page.eval(
-      `(document.querySelectorAll('details.course').forEach((d) => (d.open = true)), true)`,
-    )
-    expect(await page.eval(count('.lecture'))).toBe(14)
-    expect(await page.eval(count('.lecture-row--done'))).toBe(7)
-    // The course with done marks; without a scroll the emulator pictures the courses still closed.
-    await page.eval(`(document.querySelectorAll('details.course')[1].scrollIntoView(), true)`)
-    await shot('3b-lectures')
-    // The first lecture is not done: a tap and another send the native transport's PUT and DELETE.
-    await page.eval(click('.done-toggle'))
-    await page.waitFor(`${count('.lecture-row--done')} === 8`)
-    await page.eval(click('.done-toggle'))
-    await page.waitFor(`JSON.parse(localStorage.getItem('doneMarks')).unsent.length === 0`)
-    expect(gateway.served.filter((r) => r.endsWith('/done')).map((r) => r.split(' ')[0])).toEqual([
-      'PUT',
-      'DELETE',
-    ])
   })
 
   it('offers lectures to download on the Offline tab', async () => {
@@ -188,11 +169,11 @@ describe.sequential.each([
       await page.waitFor(`${count('.pick-row input:checked')} === 1 && ${count('.pick-download')}`)
       await shot('3c-offline-download')
     } finally {
-      // Nothing is downloaded: the later screens count the saved lectures and start on Lectures.
+      // Nothing is downloaded: the later screens count the saved lectures and start on Home.
       await page.eval(`(document.querySelector('.pick-row input:checked')?.click(), true)`)
       await page.waitFor(`${count('.pick-download')} === 0`)
-      await page.eval(tab('lectures'))
-      await page.waitFor(count('details.course'))
+      await page.eval(tab('home'))
+      await page.waitFor(count('.current'))
     }
   })
 
@@ -208,8 +189,8 @@ describe.sequential.each([
       await page.waitFor(count('.connection__confirm'))
       await shot('3e-settings-unpair')
     } finally {
-      await page.eval(tab('lectures'))
-      await page.waitFor(count('details.course'))
+      await page.eval(tab('home'))
+      await page.waitFor(count('.current'))
     }
   })
 
@@ -242,7 +223,7 @@ describe.sequential.each([
   })
 
   it('offers Study with AI, whose share opens the share sheet', async () => {
-    // The list reloads once a summary closes.
+    // Home reloads once a summary closes.
     await page.waitFor(count('.lecture:not(:disabled)'))
     await page.eval(click('.lecture:not(:disabled)'))
     await page.waitFor(count('.summary-open'), 30_000)
