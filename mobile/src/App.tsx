@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Trans, useLingui } from '@lingui/react/macro'
+import { useLingui } from '@lingui/react/macro'
 import {
   createConnection,
   HEARTBEAT_TIMING,
@@ -22,6 +22,7 @@ import { onShared, pickFiles, type Share } from '@/services/share'
 import { createUploads, useUploads, type UploadTarget, type Uploads } from '@/services/upload'
 import BottomBar, { type Tab } from '@/screens/BottomBar'
 import CleanScreen from '@/screens/CleanScreen'
+import ConnectingScreen from '@/screens/ConnectingScreen'
 import DownloadScreen from '@/screens/DownloadScreen'
 import LecturesScreen from '@/screens/LecturesScreen'
 import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
@@ -104,11 +105,7 @@ export default function App() {
       {state.kind === 'repair' && (
         <PairScreen notice={state.reason} onPaired={(p) => void connection.paired(p)} />
       )}
-      {state.kind === 'connecting' && !layered && (
-        <p className="app__lead">
-          <Trans>Connecting to your computer…</Trans>
-        </p>
-      )}
+      {state.kind === 'connecting' && !layered && <ConnectingScreen retry={offline.current} />}
       {state.kind === 'offline' && !layered && (
         <OfflineScreen
           onRetry={() => void connection.connect()}

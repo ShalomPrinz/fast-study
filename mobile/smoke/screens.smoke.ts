@@ -21,6 +21,8 @@ import { startSmokeGateway, type SmokeGateway } from './fakeServer'
 
 // The emulator's alias for the host, where the fake listens.
 const HOST = '10.0.2.2'
+// Documentation addresses no network has: a connect there goes unanswered, as to a computer's virtual adapter.
+const SILENT = ['192.0.2.1', '198.51.100.1']
 const SHOTS = process.env.SMOKE_SCREENS ?? join(process.cwd(), 'smoke-screens')
 
 let gateway: SmokeGateway
@@ -105,7 +107,7 @@ describe.sequential.each([
       const native = cap.nativePromise.bind(cap)
       cap.nativePromise = (plugin, method, options) =>
         plugin === 'Companion' && method === 'scanQr'
-          ? Promise.resolve({ value: ${JSON.stringify(gateway.qr(HOST))} })
+          ? Promise.resolve({ value: ${JSON.stringify(gateway.qr(HOST, ...SILENT))} })
           : native(plugin, method, options)
       document.querySelector('.screen--pair .button--primary').click()
       return true
@@ -271,6 +273,41 @@ describe.sequential.each([
     )
     await page.eval(`(document.querySelector('.screen--saved details').open = true)`)
     await shot('8-offline')
+  })
+
+  it('shows a spinner while connecting, over the saved list on a retry', async () => {
+    gateway.holding = true
+    gateway.down = false
+    try {
+      await page.eval(click('.screen--offline .button--primary'))
+      await page.waitFor(
+        `${count('.connecting__spinner')} && ${count('.screen--saved .lecture')} === 1`,
+      )
+      await shot('8a-connecting-retry')
+      // A reload starts the app over, still paired.
+      await page.eval('(location.reload(), true)')
+      await page.waitFor(count('.connecting--first'))
+      await shot('8a-connecting')
+    } finally {
+      gateway.down = true
+      gateway.holding = false
+    }
+    await page.waitFor(`${count('.screen--offline')} && ${count('.screen--saved .lecture')} === 1`)
+  })
+
+  it('gives up on silent addresses together, not one after another', async () => {
+    const ms = await page.eval<number>(`(async () => {
+      const from = performance.now()
+      document.querySelector('.screen--offline .button--primary').click()
+      do await new Promise((r) => setTimeout(r, 50))
+      while (!document.querySelector('.screen--offline'))
+      return Math.round(performance.now() - from)
+    })()`)
+    console.log(
+      `${locale}: offline ${ms} ms after Try again, with ${SILENT.length} silent addresses`,
+    )
+    // Two connect timeouts (CompanionPlugin's CONNECT_TIMEOUT_MS) in a row would take 7 s.
+    expect(ms).toBeLessThan(6500)
   })
 
   it('lists the saved summary on the Clean screen, with no desktop', async () => {

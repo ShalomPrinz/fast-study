@@ -541,6 +541,59 @@
   justify-content: center;
 }
 
+/* About the offline screen's height, so the saved list under a retry stays where it was. */
+.connecting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  min-block-size: 240px;
+}
+
+/* With no saved list under it, the middle of the page. */
+.connecting:last-child {
+  flex: 1;
+}
+
+/* A computer that answers at once goes online before any of this shows. */
+.connecting--first {
+  animation: connecting-in 0.2s ease-out 0.3s backwards;
+}
+
+.connecting__spinner {
+  inline-size: 48px;
+  block-size: 48px;
+  border: 4px solid var(--accent-line);
+  border-block-start-color: var(--accent);
+  border-radius: 50%;
+  animation: connecting-spin 0.9s linear infinite;
+}
+
+@keyframes connecting-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes connecting-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes connecting-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connecting__spinner {
+    animation: connecting-pulse 1.6s ease-in-out infinite;
+  }
+}
+
 /* The Offline page and its Clean screen. They fill the page, so the actions sit at the bottom of a short list. */
 .pick {
   flex: 1;

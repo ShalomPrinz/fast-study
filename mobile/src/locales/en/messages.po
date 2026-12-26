@@ -28,7 +28,7 @@ msgstr "{failed, plural, one {# summary could not be removed. Try again.} other 
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 
-#: src/App.tsx:315
+#: src/App.tsx:307
 msgid "{lecture} failed to upload"
 msgstr "{lecture} failed to upload"
 
@@ -82,7 +82,7 @@ msgstr "Below is the summary of a lecture I want to study in depth. When I ask a
 "\n"
 "If I haven't asked anything yet, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
 
-#: src/App.tsx:316
+#: src/App.tsx:308
 #: src/screens/ShareScreen.tsx:335
 #: src/screens/TopBar.tsx:50
 msgid "Cancel"
@@ -104,7 +104,7 @@ msgstr "Close"
 msgid "Computer online"
 msgstr "Computer online"
 
-#: src/App.tsx:109
+#: src/screens/ConnectingScreen.tsx:13
 msgid "Connecting to your computer…"
 msgstr "Connecting to your computer…"
 
@@ -297,7 +297,7 @@ msgstr "No app on this phone opens PDFs"
 msgid "No app? Use the website:"
 msgstr "No app? Use the website:"
 
-#: src/screens/LecturesScreen.tsx:29
+#: src/screens/LecturesScreen.tsx:26
 msgid "No courses on the computer yet"
 msgstr "No courses on the computer yet"
 
@@ -450,7 +450,7 @@ msgstr "Run progress"
 msgid "Saved"
 msgstr "Saved"
 
-#: src/screens/SavedLectures.tsx:27
+#: src/screens/SavedLectures.tsx:23
 msgid "Saved on this phone"
 msgstr "Saved on this phone"
 
@@ -691,7 +691,7 @@ msgstr "Upload progress"
 msgid "Uploaded"
 msgstr "Uploaded"
 
-#: src/App.tsx:314
+#: src/App.tsx:306
 msgid "Uploaded {lecture}"
 msgstr "Uploaded {lecture}"
 
@@ -699,7 +699,7 @@ msgstr "Uploaded {lecture}"
 msgid "Uploading"
 msgstr "Uploading"
 
-#: src/App.tsx:313
+#: src/App.tsx:305
 msgid "Uploading {lecture}"
 msgstr "Uploading {lecture}"
 
@@ -711,7 +711,7 @@ msgstr "Uploading {percent}%"
 msgid "Uploading to Drive"
 msgstr "Uploading to Drive"
 
-#: src/App.tsx:312
+#: src/App.tsx:304
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "Uploads"
