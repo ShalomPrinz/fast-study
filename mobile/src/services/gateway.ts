@@ -113,8 +113,9 @@ export interface Gateway {
     signal?: AbortSignal,
     onOpen?: () => void,
   ): Promise<void>
-  // Resolves on any 2xx with the hello body (`{}` when it is not a JSON object).
-  health(): Promise<Hello>
+  // Resolves on any 2xx with the hello body (`{}` when it is not a JSON object); aborting `signal`
+  // drops the request and rejects with its reason.
+  health(signal?: AbortSignal): Promise<Hello>
   // Downloads `/gateway/app.apk` and opens the installer; no installer is GATEWAY_APP_UNAVAILABLE.
   installApp(): Promise<InstallOutcome>
   // Hands an upload's steps, with their URLs and auth, to the native transport; resolves once it runs.
@@ -311,8 +312,8 @@ export function createGateway({
     },
 
     // Any 2xx is up; a body that is not a JSON object reads as an empty hello.
-    async health() {
-      const res = await request(HEALTH_PATH)
+    async health(signal) {
+      const res = await request(HEALTH_PATH, { signal })
       try {
         const body: unknown = JSON.parse(await res.text())
         return body && typeof body === 'object' ? (body as Hello) : {}

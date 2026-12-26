@@ -89,7 +89,8 @@ public class CompanionPlugin extends Plugin {
 
     private static final String KEY_ALIAS = "faststudy_pairing";
     private static final String PREFS = "faststudy_secure";
-    private static final int CONNECT_TIMEOUT_MS = 5_000;
+    // Leaves room for Android's resends of an unanswered connect, at 1 s and 3 s.
+    private static final int CONNECT_TIMEOUT_MS = 3_500;
     private static final int READ_TIMEOUT_MS = 15_000;
     // Downloaded APKs, under the cache dir file_paths.xml exposes to the installer.
     private static final String UPDATES_DIR = "updates";
@@ -101,13 +102,15 @@ public class CompanionPlugin extends Plugin {
 
     private final ExecutorService io = Executors.newCachedThreadPool();
     private final Map<String, Stream> streams = new ConcurrentHashMap<>();
+    // Requests still running, by the id the page may cancel them with; apart from `streams`, which a page closes as one.
+    private final Map<String, Stream> requests = new ConcurrentHashMap<>();
     // The last share not yet taken by the page: a text or files; guarded by `this`.
     private String sharedText;
     private JSArray sharedFiles;
     // Files the user shared or picked, by the id the page knows them by; only these can be uploaded.
     private final Map<String, Uri> files = new ConcurrentHashMap<>();
 
-    // An open stream; `cancelled` stops its io thread even when a close lands before it connects.
+    // An open stream or a running request; `cancelled` stops its io thread even when a close lands before it connects.
     private static final class Stream {
         volatile HttpsURLConnection conn;
         volatile boolean cancelled;
@@ -271,12 +274,17 @@ public class CompanionPlugin extends Plugin {
 
     @PluginMethod
     public void request(PluginCall call) {
+        String id = call.getString("id");
+        Stream running = new Stream();
+        requests.put(id, running);
         io.execute(() -> {
             AtomicBoolean mismatch = new AtomicBoolean(false);
             HttpsURLConnection conn = null;
             try {
                 conn = open(call, mismatch);
                 conn.setReadTimeout(READ_TIMEOUT_MS);
+                running.conn = conn;
+                if (running.cancelled) throw new IOException("Request cancelled");
                 String body = call.getString("body");
                 if (body != null) {
                     conn.setDoOutput(true);
@@ -297,9 +305,18 @@ public class CompanionPlugin extends Plugin {
             } catch (Throwable e) {
                 fail(call, e, mismatch);
             } finally {
+                requests.remove(id, running);
                 if (conn != null) conn.disconnect();
             }
         });
+    }
+
+    // The request then rejects `offline`; one already answered is left as it is.
+    @PluginMethod
+    public void cancelRequest(PluginCall call) {
+        Stream running = requests.remove(call.getString("id"));
+        if (running != null) cancel(running);
+        call.resolve();
     }
 
     // Resolves once the response head is in; a 2xx body then arrives as streamData events and ends with

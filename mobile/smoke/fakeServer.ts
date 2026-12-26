@@ -28,12 +28,14 @@ const BEAT_MS = 5000
 export interface SmokeGateway {
   port: number
   fingerprint: string
-  // The pairing QR's text for `address`, as the desktop's Settings shows it.
-  qr(address: string): string
+  // The pairing QR's text for `addresses`, as the desktop's Settings shows it.
+  qr(...addresses: string[]): string
   // False stops heartbeats on every open stream, so the phone sees a silent desktop.
   beating: boolean
   // True cuts every connection and drops each new one, as a sleeping desktop does.
   down: boolean
+  // True takes each new request and never answers it, so the phone stays connecting.
+  holding: boolean
   // Every request served, `METHOD /path`.
   served: string[]
   reset(): void
@@ -237,6 +239,7 @@ export async function startSmokeGateway(): Promise<SmokeGateway> {
 
   async function serve(req: IncomingMessage, res: ServerResponse) {
     if (gateway.down) return req.socket.destroy()
+    if (gateway.holding) return
     const chunks: Buffer[] = []
     for await (const chunk of req) chunks.push(chunk as Buffer)
     const headers = new Headers()
@@ -277,9 +280,10 @@ export async function startSmokeGateway(): Promise<SmokeGateway> {
   const gateway: SmokeGateway = {
     port,
     fingerprint,
-    qr: (address) =>
-      JSON.stringify({ v: 1, code: 'smoke-code', port, fingerprint, addresses: [address] }),
+    qr: (...addresses) =>
+      JSON.stringify({ v: 1, code: 'smoke-code', port, fingerprint, addresses }),
     beating: true,
+    holding: false,
     get down() {
       return down
     },
@@ -291,6 +295,7 @@ export async function startSmokeGateway(): Promise<SmokeGateway> {
     reset() {
       gateway.beating = true
       gateway.down = false
+      gateway.holding = false
       gateway.served.length = 0
     },
     close: () =>

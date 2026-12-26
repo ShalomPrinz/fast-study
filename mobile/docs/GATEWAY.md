@@ -9,7 +9,7 @@ is a gateway change, not a client one.
 - `createGateway({ baseUrl, token, fetch?, install? })` returns `get<T>(path)`, `post<T>(path, body)`,
   `send('PUT' | 'DELETE', path)` (no body either way),
   `blob(path, type)` (a 2xx body as bytes, sent with `Accept: <type>`),
-  `events(path, onEvent, signal, onOpen)` (`onOpen` runs once a 2xx head is in), `health()`
+  `events(path, onEvent, signal, onOpen)` (`onOpen` runs once a 2xx head is in), `health(signal)`
   (`GET /gateway/hello`, resolves on 2xx with the body, `{}` if it is not a JSON object) and
   `installApp()` (below).
 - Every request carries the per-device token as `Authorization: Bearer <token>` (`AUTH_HEADER`).
@@ -31,7 +31,8 @@ Every failure throws a `GatewayError` with `code` and `params`, rendered by code
 | `gateway_local_network_denied` | the transport rejected with `code: 'local_network_denied'`: Android 17+ permission refused |
 
 An abort of `events`' signal, whatever its reason (`abort(reason)`, `AbortSignal.timeout()`), ends it
-quietly, never as `gateway_offline`.
+quietly, never as `gateway_offline`; an abort of `health`'s rejects with that reason and cancels the native
+request.
 
 ## Transport
 
@@ -85,8 +86,13 @@ the Pair screen shows it with "Open app settings", and a connection ends on the 
 
 ## Connection
 
-`src/services/connection.ts` drives the screens. Connecting tries `GET /gateway/hello` at each saved
-address, the last one that answered first; then it subscribes to `/database/events` and fetches
+`src/services/connection.ts` drives the screens. Connecting tries `GET /gateway/hello` at every saved
+address at once, since a computer's virtual adapters add addresses the phone can't reach: the first to
+answer, with a hello or a refusal, decides and the others are cancelled; one that says hello is saved
+first. So an unreachable computer costs one connect timeout ([NATIVE.md](NATIVE.md#pinned-https)),
+however many addresses are saved. A spinner shows meanwhile, 0.3 s in, so a quick answer never flashes
+it; on a retry from the offline screen it shows at once, above the saved summaries. Once online, the app
+subscribes to `/database/events` and fetches
 `/backend/status`, refetching on a `notify` whose topics include `runner`, are empty, or hold one it
 does not know. No polling: when the stream ends or breaks, one hello tells a revoked phone
 (`gateway_unauthorized`) or an unreachable desktop from a restarted database; while the hello answers,
@@ -104,7 +110,7 @@ While online, `connection.gateway()` serves the screens' other reads, and `onNot
 `notify`'s data; the Home and Offline screens refetch `/database/tree` on one that `touches` `tree`.
 
 A 401 anywhere forgets the pairing and asks for a new one. A cert mismatch at one address proves
-nothing: connecting moves on to the next, and asks for a new pairing (cert changed) only when none
+nothing: connecting goes by the other addresses, and asks for a new pairing (cert changed) only when none
 answered and one served another cert; mid-session a mismatch reruns that search. Any other failure
 shows the offline screen, left by Try again or by the app returning to the foreground.
 

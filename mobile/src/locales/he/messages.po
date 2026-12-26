@@ -29,7 +29,7 @@ msgstr "{failed, plural, one {לא הצלחנו להסיר סיכום אחד. נ
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {סיכום אחד לא ירד. נסה שוב.} two {# סיכומים לא ירדו. נסה שוב.} other {# סיכומים לא ירדו. נסה שוב.}}"
 
-#: src/App.tsx:368
+#: src/App.tsx:365
 msgid "{lecture} failed to upload"
 msgstr "ההעלאה של {lecture} נכשלה"
 
@@ -96,7 +96,7 @@ msgstr "למטה הסיכום של הרצאה שאני רוצה ללמוד לע�
 "\n"
 "אם עוד לא שאלתי כלום, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך ההרצאה לבחירה."
 
-#: src/App.tsx:369
+#: src/App.tsx:366
 #: src/screens/ConnectionSetting.tsx:38
 #: src/screens/ShareScreen.tsx:335
 msgid "Cancel"
@@ -122,7 +122,7 @@ msgstr "חיבור למחשב"
 msgid "Connected"
 msgstr "מחובר"
 
-#: src/App.tsx:117
+#: src/screens/ConnectingScreen.tsx:13
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
 
@@ -727,7 +727,7 @@ msgstr "התקדמות ההעלאה"
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
-#: src/App.tsx:367
+#: src/App.tsx:364
 msgid "Uploaded {lecture}"
 msgstr "{lecture} הועלה"
 
@@ -735,7 +735,7 @@ msgstr "{lecture} הועלה"
 msgid "Uploading"
 msgstr "מעלה"
 
-#: src/App.tsx:366
+#: src/App.tsx:363
 msgid "Uploading {lecture}"
 msgstr "מעלה את {lecture}"
 
@@ -747,7 +747,7 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/App.tsx:365
+#: src/App.tsx:362
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"

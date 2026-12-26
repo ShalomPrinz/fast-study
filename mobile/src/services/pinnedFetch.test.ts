@@ -14,6 +14,7 @@ type Listener = (data: StreamData & StreamEnd) => void
 const plugin = vi.hoisted(() => ({
   listeners: [] as { event: string; listener: (data: never) => void; removed: boolean }[],
   request: vi.fn(),
+  cancelRequest: vi.fn(async (_options: { id: string }) => {}),
   openStream: vi.fn(),
   closeStream: vi.fn(async (_options: { id: string }) => {}),
   closeAllStreams: vi.fn(async () => {}),
@@ -24,6 +25,7 @@ vi.mock('./native', () => ({
   Companion: {
     ensureLocalNetwork: async () => ({ granted: true }),
     request: plugin.request,
+    cancelRequest: plugin.cancelRequest,
     openStream: plugin.openStream,
     closeStream: plugin.closeStream,
     closeAllStreams: plugin.closeAllStreams,
@@ -48,6 +50,7 @@ const PIN = 'AB:CD'
 beforeEach(() => {
   plugin.listeners.length = 0
   plugin.request.mockReset()
+  plugin.cancelRequest.mockClear()
   plugin.openStream.mockReset()
   plugin.closeStream.mockClear()
   plugin.startUploadJob.mockReset()
@@ -67,6 +70,7 @@ describe('createPinnedFetch', () => {
     })
     expect(await res.json()).toEqual({ ok: true })
     expect(plugin.request).toHaveBeenCalledWith({
+      id: expect.any(String),
       url: 'https://10.0.0.1:1/pair',
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -123,6 +127,33 @@ describe('createPinnedFetch', () => {
     const err = await gateway.get('/gateway/hello').catch((e: unknown) => e)
     expect(err).toBeInstanceOf(GatewayError)
     expect((err as GatewayError).code).toBe(GATEWAY_CERT_CHANGED)
+  })
+
+  it('cancels an aborted request natively and rejects with the abort', async () => {
+    let refuse!: (err: unknown) => void
+    plugin.request.mockReturnValue(new Promise((_, reject) => (refuse = reject)))
+    plugin.cancelRequest.mockImplementationOnce(async () => refuse({ code: 'offline' }))
+    const gateway = createGateway({
+      baseUrl: 'https://10.0.0.1:1',
+      token: 't',
+      fetch: createPinnedFetch(PIN),
+    })
+    const controller = new AbortController()
+    const hello = gateway.health(controller.signal)
+    await vi.waitFor(() => expect(plugin.request).toHaveBeenCalled())
+    const { id } = plugin.request.mock.calls[0][0] as { id: string }
+
+    controller.abort()
+    await expect(hello).rejects.toBe(controller.signal.reason)
+    expect(plugin.cancelRequest).toHaveBeenCalledWith({ id })
+  })
+
+  it('leaves an answered request alone when its signal aborts later', async () => {
+    plugin.request.mockResolvedValue({ status: 200, headers: {}, body: '{}' })
+    const controller = new AbortController()
+    await createPinnedFetch(PIN)('https://10.0.0.1:1/gateway/hello', { signal: controller.signal })
+    controller.abort()
+    expect(plugin.cancelRequest).not.toHaveBeenCalled()
   })
 
   it('streams the SSE body from plugin events and closes it natively on abort', async () => {
