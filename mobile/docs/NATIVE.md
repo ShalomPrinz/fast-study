@@ -17,7 +17,7 @@ when the user backs out of a scan or a pick, and the ones named below.
 
 | Call                                | Does                                                                                     |
 | ----------------------------------- | ---------------------------------------------------------------------------------------- |
-| `request`                           | one pinned request; `binary` returns a 2xx body as base64                                 |
+| `request` / `cancelRequest`         | one pinned request, cancelled by its `id`; `binary` returns a 2xx body as base64          |
 | `openStream` / `closeStream` / `closeAllStreams` | an SSE stream: resolves on the head, then `streamData` and one `streamEnd` per id |
 | `secureGet` / `secureSet` / `secureRemove` | values sealed with AES-256-GCM under the Keystore key `faststudy_pairing`; one the key cannot open reads as unset |
 | `scanQr`                            | Google's code scanner (Play services, no camera permission); `scan_failed` when it cannot open, a phone still downloading the scanner included |
@@ -46,7 +46,8 @@ shows `ErrorBoundary`; one in its event handlers or promises never ends the app.
 
 `CompanionPlugin.openPinned` is the one way out, for the plugin and the service alike: `https` only, the
 leaf cert trusted only when its SHA-256 equals the paired pin, and no hostname check (the desktop is
-reached by IP and its cert has no SAN). Connect timeout 5 s; read 15 s, none on a stream, 120 s on an
+reached by IP and its cert has no SAN). Connect timeout 3.5 s, past Android's resends
+of an unanswered connect at 1 s and 3 s; read 15 s, none on a stream, 120 s on an
 upload step, since the desktop answers only once the whole body is stored.
 
 ## Threads

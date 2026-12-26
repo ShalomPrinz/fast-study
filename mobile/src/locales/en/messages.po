@@ -29,7 +29,7 @@ msgstr "{failed, plural, one {# summary could not be removed. Try again.} other 
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 
-#: src/App.tsx:322
+#: src/App.tsx:319
 msgid "{lecture} failed to upload"
 msgstr "{lecture} failed to upload"
 
@@ -83,7 +83,7 @@ msgstr "Below is the summary of a lecture I want to study in depth. When I ask a
 "\n"
 "If I haven't asked anything yet, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
 
-#: src/App.tsx:323
+#: src/App.tsx:320
 #: src/screens/ConnectionSetting.tsx:38
 #: src/screens/ShareScreen.tsx:335
 msgid "Cancel"
@@ -109,7 +109,7 @@ msgstr "Computer"
 msgid "Connected"
 msgstr "Connected"
 
-#: src/App.tsx:112
+#: src/screens/ConnectingScreen.tsx:13
 msgid "Connecting to your computer…"
 msgstr "Connecting to your computer…"
 
@@ -714,7 +714,7 @@ msgstr "Upload progress"
 msgid "Uploaded"
 msgstr "Uploaded"
 
-#: src/App.tsx:321
+#: src/App.tsx:318
 msgid "Uploaded {lecture}"
 msgstr "Uploaded {lecture}"
 
@@ -722,7 +722,7 @@ msgstr "Uploaded {lecture}"
 msgid "Uploading"
 msgstr "Uploading"
 
-#: src/App.tsx:320
+#: src/App.tsx:317
 msgid "Uploading {lecture}"
 msgstr "Uploading {lecture}"
 
@@ -734,7 +734,7 @@ msgstr "Uploading {percent}%"
 msgid "Uploading to Drive"
 msgstr "Uploading to Drive"
 
-#: src/App.tsx:319
+#: src/App.tsx:316
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "Uploads"

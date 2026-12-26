@@ -42,6 +42,8 @@ function setup(
   options: {
     down?: string[]
     mismatch?: string[]
+    // Hosts that never answer, as an address of another network; a request there ends only by its abort.
+    silent?: string[]
     routes?: Record<string, FakeRoute>
     // Each stream sends a heartbeat this often while `desktop.asleep` is false.
     beatMs?: number
@@ -94,10 +96,21 @@ function setup(
   })
   const down = options.down ?? []
   const mismatch = options.mismatch ?? []
+  const silent = options.silent ?? []
+  const dropped: string[] = []
   const fetchFor =
     (_pin: string): typeof fetch =>
     async (input, init) => {
       const host = new URL(new Request(input, init).url).hostname
+      if (silent.includes(host)) {
+        const { signal } = new Request(input, init)
+        return new Promise((_, reject) =>
+          signal.addEventListener('abort', () => {
+            dropped.push(host)
+            reject(signal.reason)
+          }),
+        )
+      }
       if (down.includes(host)) throw new TypeError('Failed to fetch')
       if (mismatch.includes(host)) throw Object.assign(new TypeError('pin'), { code: PIN_MISMATCH })
       return fake.fetch(input, init)
@@ -106,7 +119,7 @@ function setup(
   const requestsTo = (path: string) =>
     fake.requests.filter((r) => new URL(r.url).pathname === path).length
   const statusRequests = () => requestsTo('/backend/status')
-  return { fake, connection, streams, statusRequests, requestsTo, desktop }
+  return { fake, connection, streams, statusRequests, requestsTo, desktop, dropped }
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
@@ -264,7 +277,7 @@ describe('connection', () => {
     connection.stop()
   })
 
-  it('tries the next address and keeps the one that answered first', async () => {
+  it('goes online through the address that answers and keeps it first', async () => {
     const { connection } = setup({ down: ['10.0.0.1'] })
     await connection.start()
     await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
@@ -272,6 +285,36 @@ describe('connection', () => {
       expect(JSON.parse(store.get('pairing')!).addresses).toEqual(['10.0.0.2', '10.0.0.1']),
     )
     connection.stop()
+  })
+
+  it('does not wait for a silent address once another answers, and drops its try', async () => {
+    const { connection, dropped } = setup({ silent: ['10.0.0.1'] })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+    expect(dropped).toEqual(['10.0.0.1'])
+    expect(JSON.parse(store.get('pairing')!).addresses).toEqual(['10.0.0.2', '10.0.0.1'])
+    connection.stop()
+  })
+
+  it('forgets a revoked pairing without waiting for a silent address', async () => {
+    const { connection, dropped } = setup({
+      silent: ['10.0.0.1'],
+      routes: { 'GET /gateway/hello': () => failure(401, 'gateway_unauthorized') },
+    })
+    await connection.start()
+    expect(connection.getState()).toEqual({ kind: 'repair', reason: 'revoked' })
+    expect(dropped).toEqual(['10.0.0.1'])
+  })
+
+  it('drops every try when the user leaves while connecting', async () => {
+    const { connection, dropped } = setup({ silent: PAIRING.addresses })
+    const started = connection.start()
+    await vi.waitFor(() => expect(connection.getState()).toEqual({ kind: 'connecting' }))
+    connection.pairAgain()
+    await started
+    expect(dropped).toEqual(PAIRING.addresses)
+    expect(connection.getState()).toEqual({ kind: 'unpaired' })
+    expect(store.has('pairing')).toBe(true)
   })
 
   it('is offline when no address answers', async () => {
@@ -299,7 +342,7 @@ describe('connection', () => {
     expect(store.has('pairing')).toBe(false)
   })
 
-  it('tries the next address after a pin mismatch and keeps the pairing', async () => {
+  it('goes online through another address despite a pin mismatch at one', async () => {
     const { connection } = setup({ mismatch: ['10.0.0.1'] })
     await connection.start()
     await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))

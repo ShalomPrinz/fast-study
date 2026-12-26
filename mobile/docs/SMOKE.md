@@ -26,6 +26,8 @@ It never walks a flow past opening a screen, or another app from the share sheet
 | Share a file  | `am start` `SEND` of one `file://` video (am has no URI-list extra)              | the file listed for review                                                                                           |
 | Reconnecting  | the Settings tab; the fake stops its heartbeats, then resumes them                | the connection's state turns to Reconnecting and back                                                                |
 | Offline       | online again, the fake drops every connection                                    | `.screen--offline`, and the one saved lecture                                                                        |
+| Connecting    | Try again, then a reload, while the fake holds every request                     | the spinner over the saved lecture, then alone                                                                       |
+| Giving up     | Try again, the fake down and the pairing's other two addresses silent            | `.screen--offline` within one connect timeout, not two                                                                |
 | Clean         | its button on that list, the fake still down                                     | the one saved lecture, then back to the list                                                                         |
 | Saved summary | that lecture, the fake still down                                                | as Summary, from the phone's copy                                                                                    |
 
@@ -44,7 +46,8 @@ screen, which needs a person's tap.
 
 - `smoke/fakeServer.ts` serves `src/services/fakeGateway.ts`'s route table over HTTPS with an
   openssl self-signed cert with no SAN, as the gateway's; the emulator reaches it at `10.0.2.2`. Its
-  streams send a heartbeat every 5 s while `beating`; `down` cuts every connection.
+  streams send a heartbeat every 5 s while `beating`; `down` cuts every connection; `holding` leaves
+  each new request unanswered.
 - `smoke/device.ts` drives the emulator with adb and the WebView over the Chrome DevTools Protocol,
   which only a debuggable build exposes, so the job builds its own debug APK. The scan is replaced in
   the page by wrapping `window.Capacitor.nativePromise`; the app itself has no test hook.
