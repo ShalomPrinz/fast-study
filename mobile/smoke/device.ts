@@ -56,6 +56,13 @@ export async function resetApp(locale: string): Promise<void> {
   await adb('shell', 'am', 'force-stop', APP_ID)
 }
 
+// The screen's width in the app's own pixels, by its density; null is the device's own.
+export async function screenWidth(px: number | null): Promise<void> {
+  if (px === null) return void (await adb('shell', 'wm', 'density', 'reset'))
+  const [, physical] = /(\d+)x\d+/.exec(await adb('shell', 'wm', 'size'))!
+  await adb('shell', 'wm', 'density', `${Math.round((Number(physical) * 160) / px)}`)
+}
+
 export async function launch(): Promise<void> {
   await adb('shell', 'am', 'start', '-W', '-n', `${APP_ID}/.MainActivity`)
 }

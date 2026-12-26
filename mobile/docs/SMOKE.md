@@ -9,15 +9,17 @@ of `.github/workflows/mobile.yml` on every PR that touches `mobile/`; the screen
 
 Each fact stays at the cheapest layer that proves it: what a module decides is a unit test, and the
 smoke proves only what needs the real app on a device: the native transport pinned to a real
-self-signed cert, the plugin's share intents, in and out, the WebView rendering the bundle and pdf.js, the locale.
+self-signed cert, the plugin's share intents, in and out, the WebView rendering the bundle and pdf.js, the locale,
+the bar's labels fitting a narrow screen in the phone's own font.
 It never walks a flow past opening a screen, or another app from the share sheet.
 
 | Screen        | How it is reached                                                                | It shows                                                                                                             |
 | ------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Pair          | a fresh install (`pm clear`)                                                     | `.screen--pair`, the app's `lang`/`dir`                                                                              |
-| Status        | the scanner's answer replaced by the pairing QR's text, then a real `POST /pair` | the in-flight run, its progress and a download                                                                       |
-| Lectures      | the Lectures tab                                                                 | three courses, closed, then open with their lecture rows and done marks; one marked and cleared, a native `PUT` and `DELETE` |
-| Download      | the Offline tab, a course opened, one lecture ticked and unticked                | three courses and the download button; nothing is downloaded                                                         |
+| Home          | the scanner's answer replaced by the pairing QR's text, then a real `POST /pair` | each course's current lecture and recitation, one with no summary yet, and a finished course; again at a 320px width, where the five tabs' labels must fit |
+| Status        | the Status tab                                                                   | the in-flight run, its progress and a download                                                                       |
+| Lectures      | the Lectures tab                                                                 | four courses, closed, then open with their lecture rows and done marks; one marked and cleared, a native `PUT` and `DELETE` |
+| Download      | the Offline tab, a course opened, one lecture ticked and unticked                | four courses and the download button; nothing is downloaded                                                         |
 | Settings      | the Settings tab                                                                 | the language in use, the connection and the version from the native side; Unpair's question                      |
 | Summary       | the first lecture with a PDF                                                     | a page drawn by pdf.js, or, where the WebView lacks what pdf.js calls, the can't-show notice and Open |
 | Study with AI | its button on that summary                                                       | the share button and three sites, then Android's share sheet over the app; an app picked there is reported, and the summary's one-tap button opens it straight |

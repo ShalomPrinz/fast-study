@@ -304,13 +304,14 @@
   gap: 2px;
   min-inline-size: 0;
   min-block-size: var(--bottombar-tab);
-  padding-inline: var(--space-1);
   border: none;
   background: transparent;
   color: var(--text-2);
   font: inherit;
-  font-size: var(--fs-meta);
+  /* Five labels fit side by side on a 320px screen. */
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .bottombar__tab[aria-current='page'] {
@@ -649,6 +650,49 @@
 .screen--error {
   flex: 1;
   justify-content: center;
+}
+
+/* A Home card: the course over its current lecture, which is what stands out. */
+.current__course {
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-2);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+
+.current .lecture {
+  min-block-size: 56px;
+}
+
+/* Also while it has no summary to open: the name still says where the user is. */
+.current .lecture .lecture__name,
+.current .lecture:disabled .lecture__name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.current .lecture__meta,
+.current .button__icon {
+  flex: none;
+}
+
+.current .lecture .button__icon {
+  color: var(--accent);
+}
+
+[dir='rtl'] .current .lecture .button__icon {
+  transform: scaleX(-1);
+}
+
+.current__done {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 56px;
+  padding-inline: var(--space-4);
+  border-block-start: 1px solid var(--line);
+  color: var(--ok);
+  font-size: var(--fs-body);
 }
 
 /* The Offline page and its Clean screen. They fill the page, so the actions sit at the bottom of a short list. */

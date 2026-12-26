@@ -88,7 +88,8 @@ function lecture(name: string, summary: boolean, pdf: boolean, done = false) {
   }
 }
 
-// Three courses as a semester looks: summaries done, one waiting for its PDF, one not run yet.
+// Four courses as a semester looks: summaries done, one waiting for its PDF, one not run yet, and one
+// course the user finished.
 const TREE = (): Course[] =>
   [
     {
@@ -106,14 +107,20 @@ const TREE = (): Course[] =>
     {
       name: 'מבני נתונים',
       lectures_only: true,
-      lectures: [lecture('הרצאה 6', true, true), lecture('הרצאה 7', false, false)],
-      recitations: [lecture('תרגול 3', true, true)],
+      lectures: [lecture('הרצאה 6', true, true, true), lecture('הרצאה 7', false, false)],
+      recitations: [lecture('תרגול 3', true, true, true)],
     },
     {
       name: 'אלגברה לינארית 1',
       lectures_only: false,
       lectures: [lecture('הרצאה 1', true, true), lecture('הרצאה 2', true, true)],
       recitations: [],
+    },
+    {
+      name: 'תכנות מתקדם',
+      lectures_only: false,
+      lectures: [lecture('הרצאה 1', true, true, true)],
+      recitations: [lecture('תרגול 1', true, true, true)],
     },
   ] as unknown as Course[]
 

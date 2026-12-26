@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Course } from '@/types'
-import { createDoneMarks, donePath, isDone } from './done'
+import { createDoneMarks, currentOf, donePath, isDone } from './done'
 import { createFakeGateway, failure, type FakeRoute } from './fakeGateway'
 import { createGateway, type Gateway } from './gateway'
 import type { LectureId } from './library'
@@ -186,5 +186,28 @@ describe('createDoneMarks', () => {
     connect()
     await settled()
     expect(marks.state().unsent.size).toBe(0)
+  })
+})
+
+describe('currentOf', () => {
+  const lectures: LectureId[] = ['L1', 'L2', 'L3'].map((name) => ({ ...ONE, name }))
+  const marks = (done: number[], unsent: [number, boolean][] = []) => ({
+    done: new Set(done.map((i) => donePath(lectures[i]))),
+    unsent: new Map(unsent.map(([i, on]) => [donePath(lectures[i]), on])),
+  })
+
+  it('is the first lecture not done, also with later ones done', () => {
+    expect(currentOf(marks([]), lectures)?.name).toBe('L1')
+    expect(currentOf(marks([0, 2]), lectures)?.name).toBe('L2')
+  })
+
+  it('moves with a mark the computer does not have yet', () => {
+    expect(currentOf(marks([0], [[1, true]]), lectures)?.name).toBe('L3')
+    expect(currentOf(marks([0, 1, 2], [[0, false]]), lectures)?.name).toBe('L1')
+  })
+
+  it('is null once all are done, or with no lectures', () => {
+    expect(currentOf(marks([0, 1, 2]), lectures)).toBeNull()
+    expect(currentOf(marks([]), [])).toBeNull()
   })
 })

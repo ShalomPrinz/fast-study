@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro'
 import type { Course, Kind } from '@/types'
 
 const KW = 'lecture|lec|lesson|session|class|recitation|tutorial|הרצאה|שיעור|תרגול|תרגיל|מפגש'
-// The first keyword followed by a number wins; else a short number ending the name. Mirrored in the extension.
+// The first keyword followed by a number wins; else a short number ending the name. Mirrored in the extension and mobile's lectureOrder.ts.
 const KEY = new RegExp(
   `^(.*?(?<![\\p{L}\\p{N}])(?:${KW}))\\s*#?\\s*(\\d+)(?:\\.(\\d+))?(?!\\d)`,
   'iu',

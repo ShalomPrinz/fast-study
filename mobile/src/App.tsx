@@ -24,6 +24,7 @@ import { createUploads, useUploads, type UploadTarget, type Uploads } from '@/se
 import BottomBar, { type Tab } from '@/screens/BottomBar'
 import CleanScreen from '@/screens/CleanScreen'
 import DownloadScreen from '@/screens/DownloadScreen'
+import HomeScreen from '@/screens/HomeScreen'
 import LecturesScreen from '@/screens/LecturesScreen'
 import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
@@ -296,7 +297,7 @@ function Online({
   // The share's id and its started download's job id, or null when none started.
   onShareDone(id: string, jobId: string | null): void
 }) {
-  const [tab, setTab] = useState<Tab>('status')
+  const [tab, setTab] = useState<Tab>('home')
   // The window scrolls, not the tab's screen, so a tab shown by a tap or a sent share starts at its top.
   const showTab = (next: Tab) => {
     setTab(next)
@@ -346,6 +347,7 @@ function Online({
         />
       ) : layered ? null : (
         <>
+          {tab === 'home' && <HomeScreen connection={connection} marks={marks} onOpen={onOpen} />}
           {tab === 'status' && (
             <StatusScreen
               status={status}

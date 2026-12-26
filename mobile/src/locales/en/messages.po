@@ -16,7 +16,7 @@ msgstr "{0, plural, one {Remove # summary} other {Remove # summaries}}"
 msgid "{count, plural, one {Download # summary} other {Download # summaries}}"
 msgstr "{count, plural, one {Download # summary} other {Download # summaries}}"
 
-#: src/screens/CourseList.tsx:42
+#: src/screens/CourseList.tsx:43
 #: src/screens/StatusScreen.tsx:155
 msgid "{done} of {total} done"
 msgstr "{done} of {total} done"
@@ -29,7 +29,7 @@ msgstr "{failed, plural, one {# summary could not be removed. Try again.} other 
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 
-#: src/App.tsx:322
+#: src/App.tsx:323
 msgid "{lecture} failed to upload"
 msgstr "{lecture} failed to upload"
 
@@ -52,6 +52,14 @@ msgstr "Add a course in FastStudy on your computer first."
 #: src/screens/PickList.tsx:33
 msgid "All courses"
 msgstr "All courses"
+
+#: src/screens/HomeScreen.tsx:46
+msgid "All lectures done"
+msgstr "All lectures done"
+
+#: src/screens/HomeScreen.tsx:47
+msgid "All recitations done"
+msgstr "All recitations done"
 
 #: src/screens/LocalNetworkScreen.tsx:8
 msgid "Allow access to nearby devices"
@@ -83,7 +91,7 @@ msgstr "Below is the summary of a lecture I want to study in depth. When I ask a
 "\n"
 "If I haven't asked anything yet, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
 
-#: src/App.tsx:323
+#: src/App.tsx:324
 #: src/screens/ConnectionSetting.tsx:38
 #: src/screens/ShareScreen.tsx:335
 msgid "Cancel"
@@ -109,7 +117,7 @@ msgstr "Computer"
 msgid "Connected"
 msgstr "Connected"
 
-#: src/App.tsx:112
+#: src/App.tsx:113
 msgid "Connecting to your computer…"
 msgstr "Connecting to your computer…"
 
@@ -241,6 +249,10 @@ msgstr "FastStudy's downloader isn't running on the computer."
 msgid "Full Solution"
 msgstr "Full Solution"
 
+#: src/screens/BottomBar.tsx:7
+msgid "Home"
+msgstr "Home"
+
 #: src/screens/stepLabels.ts:14
 msgid "Intuition Guide"
 msgstr "Intuition Guide"
@@ -263,7 +275,7 @@ msgctxt "directory name"
 msgid "Lecture"
 msgstr "Lecture"
 
-#: src/screens/BottomBar.tsx:8
+#: src/screens/BottomBar.tsx:9
 msgid "Lectures"
 msgstr "Lectures"
 
@@ -283,7 +295,7 @@ msgstr "Loading lectures…"
 msgid "Loading the summary…"
 msgstr "Loading the summary…"
 
-#: src/screens/BottomBar.tsx:27
+#: src/screens/BottomBar.tsx:28
 msgid "Main"
 msgstr "Main"
 
@@ -315,6 +327,7 @@ msgstr "No app on this phone opens PDFs"
 msgid "No app? Use the website:"
 msgstr "No app? Use the website:"
 
+#: src/screens/HomeScreen.tsx:65
 #: src/screens/LecturesScreen.tsx:28
 msgid "No courses on the computer yet"
 msgstr "No courses on the computer yet"
@@ -323,12 +336,13 @@ msgstr "No courses on the computer yet"
 msgid "No lectures in progress"
 msgstr "No lectures in progress"
 
-#: src/screens/CourseList.tsx:140
+#: src/screens/CourseList.tsx:128
+#: src/screens/HomeScreen.tsx:43
 msgid "No lectures yet"
 msgstr "No lectures yet"
 
-#: src/screens/CourseList.tsx:74
-#: src/screens/CourseList.tsx:80
+#: src/screens/LectureButton.tsx:20
+#: src/screens/LectureButton.tsx:28
 #: src/screens/SummaryScreen.tsx:273
 msgid "No PDF yet"
 msgstr "No PDF yet"
@@ -337,8 +351,8 @@ msgstr "No PDF yet"
 msgid "No summaries on the computer yet"
 msgstr "No summaries on the computer yet"
 
-#: src/screens/CourseList.tsx:74
-#: src/screens/CourseList.tsx:80
+#: src/screens/LectureButton.tsx:20
+#: src/screens/LectureButton.tsx:28
 msgid "No summary yet"
 msgstr "No summary yet"
 
@@ -358,7 +372,7 @@ msgstr "Not sent: one video or audio file per lecture"
 msgid "Nothing is saved on this phone"
 msgstr "Nothing is saved on this phone"
 
-#: src/screens/BottomBar.tsx:9
+#: src/screens/BottomBar.tsx:10
 msgid "Offline"
 msgstr "Offline"
 
@@ -379,7 +393,7 @@ msgstr "Open app settings"
 msgid "Open FastStudy on your computer"
 msgstr "Open FastStudy on your computer"
 
-#: src/screens/CourseList.tsx:88
+#: src/screens/CourseList.tsx:76
 #: src/screens/SummaryScreen.tsx:247
 msgid "Open in another app"
 msgstr "Open in another app"
@@ -420,7 +434,7 @@ msgstr "Pick your AI app from the list. The summary arrives as an attached file;
 msgid "Preparing audio"
 msgstr "Preparing audio"
 
-#: src/screens/CourseList.tsx:90
+#: src/screens/CourseList.tsx:78
 #: src/screens/StudyScreen.tsx:23
 #: src/screens/SummaryScreen.tsx:51
 msgid "Preparing the summary…"
@@ -439,7 +453,7 @@ msgctxt "directory name"
 msgid "Recitation"
 msgstr "Recitation"
 
-#: src/screens/CourseList.tsx:147
+#: src/screens/CourseList.tsx:135
 #: src/screens/PickList.tsx:139
 msgid "Recitations"
 msgstr "Recitations"
@@ -489,7 +503,7 @@ msgstr "Send files to the computer"
 msgid "Send the file to {name}"
 msgstr "Send the file to {name}"
 
-#: src/screens/BottomBar.tsx:10
+#: src/screens/BottomBar.tsx:11
 #: src/screens/SettingsScreen.tsx:23
 msgid "Settings"
 msgstr "Settings"
@@ -515,7 +529,7 @@ msgstr "Something went wrong. Try again."
 msgid "Starting the download…"
 msgstr "Starting the download…"
 
-#: src/screens/BottomBar.tsx:7
+#: src/screens/BottomBar.tsx:8
 msgid "Status"
 msgstr "Status"
 
@@ -714,7 +728,7 @@ msgstr "Upload progress"
 msgid "Uploaded"
 msgstr "Uploaded"
 
-#: src/App.tsx:321
+#: src/App.tsx:322
 msgid "Uploaded {lecture}"
 msgstr "Uploaded {lecture}"
 
@@ -722,7 +736,7 @@ msgstr "Uploaded {lecture}"
 msgid "Uploading"
 msgstr "Uploading"
 
-#: src/App.tsx:320
+#: src/App.tsx:321
 msgid "Uploading {lecture}"
 msgstr "Uploading {lecture}"
 
@@ -734,7 +748,7 @@ msgstr "Uploading {percent}%"
 msgid "Uploading to Drive"
 msgstr "Uploading to Drive"
 
-#: src/App.tsx:319
+#: src/App.tsx:320
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "Uploads"

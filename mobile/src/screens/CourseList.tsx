@@ -6,6 +6,7 @@ import type { LibraryCourse, LibraryLecture } from '@/services/library'
 import { openSummary } from '@/services/offline'
 import { openPdfElsewhere, type OpenOutcome } from '@/services/openPdf'
 import DoneToggle, { DoneMark } from './DoneToggle'
+import LectureButton from './LectureButton'
 import OpenIcon from './OpenIcon'
 import OpenNotice from './OpenNotice'
 
@@ -67,20 +68,7 @@ function LectureRow({
     <li>
       <div className={`lecture-row ${done ? 'lecture-row--done' : ''}`}>
         <DoneToggle marks={marks} lecture={lecture} />
-        <button
-          type="button"
-          className="lecture"
-          disabled={!lecture.pdf}
-          title={lecture.pdf ? undefined : lecture.hasSummary ? t`No PDF yet` : t`No summary yet`}
-          onClick={onOpen}
-        >
-          <span className="lecture__name">{lecture.name}</span>
-          {!lecture.pdf && (
-            <span className="lecture__meta">
-              {lecture.hasSummary ? <Trans>No PDF yet</Trans> : <Trans>No summary yet</Trans>}
-            </span>
-          )}
-        </button>
+        <LectureButton lecture={lecture} onOpen={onOpen} />
         {lecture.pdf && (
           <button
             type="button"

@@ -101,7 +101,7 @@ on a reopened stream turns it back. Not back within 1 minute is the offline scre
 never sent a heartbeat (a gateway before G3) is never timed out.
 
 While online, `connection.gateway()` serves the screens' other reads, and `onNotify` hands them each
-`notify`'s data; the Lectures screen refetches `/database/tree` on one that `touches` `tree`.
+`notify`'s data; the Home and Lectures screens refetch `/database/tree` on one that `touches` `tree`.
 
 A 401 anywhere forgets the pairing and asks for a new one. A cert mismatch at one address proves
 nothing: connecting moves on to the next, and asks for a new pairing (cert changed) only when none
@@ -111,13 +111,24 @@ shows the offline screen, left by Try again or by the app returning to the foreg
 ## Lectures and summaries
 
 `src/services/library.ts` turns `/database/tree` into courses by name, each with its lectures in
-order (a natural sort of the names, which carry their number) and its recitations apart,
-or joined in for a lectures-only course. A lecture opens once the tree lists its `summary.pdf`, or from its saved copy.
+the desktop's order (`src/services/lectureOrder.ts`: by the number a name carries, unnumbered ones last)
+and its recitations apart, or joined in for a lectures-only course, each after the lectures of its number.
+Names no number tells apart sort by the phone's language, as the desktop's do by its own, so mixed Hebrew and English
+ones can differ.
+A lecture opens once the tree lists its `summary.pdf`, or from its saved copy.
 The summary is that PDF, `GET …/files/summary.pdf` (`?kind=recitation` for a recitation; gateway
 route from #101), drawn by pdf.js (`src/screens/PdfView.tsx`, loaded with the first summary): only
 pages on or near the screen hold a canvas, and a two-finger pinch on the pages (the WebView's own
 zoom is off) widens them up to 3x and redraws them once the fingers lift.
 The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
+
+### Home
+
+The first tab (`src/screens/HomeScreen.tsx`), and the one the app opens on; a sent share still lands on
+Status. Each course shows its current lecture and current recitation, by the rule of the desktop's course
+page: the first one not done, in the desktop's order (`currentOf` in `src/services/done.ts`), so a done
+mark moves it at once. A tap opens its summary; one with no summary or PDF yet says so and is disabled, as on
+Lectures. A finished list shows "All lectures done".
 
 ### Done marks
 

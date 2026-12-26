@@ -39,12 +39,13 @@ describe('libraryOf', () => {
     expect(apart.recitations.map((l) => l.kind)).toEqual(['recitation'])
 
     const joined = libraryOf([
-      course('C', [lecture('Lecture 1')], [lecture('Recitation 2')], true),
+      course('C', [lecture('Lecture 1'), lecture('Lecture 2')], [lecture('Recitation 1')], true),
     ])[0]
     expect(joined.recitations).toEqual([])
     expect(joined.lectures.map((l) => [l.name, l.kind])).toEqual([
       ['Lecture 1', 'lecture'],
-      ['Recitation 2', 'recitation'],
+      ['Recitation 1', 'recitation'],
+      ['Lecture 2', 'lecture'],
     ])
   })
 
