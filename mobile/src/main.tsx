@@ -5,11 +5,11 @@ import { I18nProvider } from '@lingui/react'
 import './styles/tokens.css'
 import App from './App'
 import ErrorBoundary from '@/screens/ErrorBoundary'
-import { activateLocale, resolveLocale } from '@/services/i18n'
+import { activateLocale, initialLocale } from '@/services/i18n'
 
 // Awaited so no frame paints untranslated; English is the fallback if the Hebrew catalog fails.
 try {
-  await activateLocale(resolveLocale(navigator.language))
+  await activateLocale(initialLocale())
 } catch {
   await activateLocale('en').catch(() => {})
 }

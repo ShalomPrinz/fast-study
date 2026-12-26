@@ -58,12 +58,6 @@
   padding-inline: 0;
 }
 
-.button--small {
-  min-block-size: 32px;
-  padding-inline: var(--space-3);
-  font-size: var(--fs-meta);
-}
-
 .button--with-icon {
   display: flex;
   align-items: center;
@@ -95,50 +89,6 @@
 .notice--danger {
   background: var(--danger-soft);
   color: var(--danger);
-}
-
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-block-size: var(--tap);
-  padding-inline: var(--space-4) var(--space-2);
-  border-radius: var(--r);
-  background: var(--ok-soft);
-  color: var(--ok);
-  font-size: var(--fs-meta);
-  font-weight: 600;
-}
-
-.topbar--reconnecting {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-
-.topbar__state {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.topbar__dot {
-  flex: none;
-  inline-size: 10px;
-  block-size: 10px;
-  border-radius: var(--r-pill);
-  background: var(--ok);
-}
-
-.topbar__dot--waiting {
-  background: var(--accent);
-  animation: topbar-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes topbar-pulse {
-  50% {
-    opacity: 0.3;
-  }
 }
 
 .progress {
@@ -214,21 +164,6 @@
   font-size: var(--fs-meta);
 }
 
-.unpair {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--surface);
-}
-
-.unpair__actions {
-  display: flex;
-  gap: var(--space-3);
-}
-
 .banner {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--r);
@@ -260,6 +195,89 @@
 .tabs__tab[aria-pressed='true'] {
   background: var(--surface);
   color: var(--accent-ink);
+}
+
+.settings {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-body);
+}
+
+.settings__row + .settings__row {
+  border-block-start: 1px solid var(--line);
+}
+
+/* Unpair, and the question it asks, take a line of their own inside the row. */
+.connection {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 0;
+}
+
+.connection__state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-2);
+}
+
+.connection__dot {
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: var(--r-pill);
+  background: var(--ok);
+}
+
+.connection__state--reconnecting .connection__dot {
+  background: var(--accent);
+  animation: connection-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes connection-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.connection__unpair,
+.connection__confirm {
+  grid-column: 1 / -1;
+}
+
+.connection__unpair {
+  justify-self: start;
+  font-size: var(--fs-meta);
+  margin-block-end: calc(-1 * var(--space-3));
+}
+
+.connection__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+}
+
+.connection__actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.settings__languages {
+  min-inline-size: 200px;
+}
+
+.settings__version {
+  color: var(--text-2);
 }
 
 .bottombar {
@@ -333,6 +351,15 @@
   font-weight: 600;
 }
 
+/* Beside the disclosure triangle, whose room the 1.5em is. */
+.course__title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  inline-size: calc(100% - 1.5em);
+}
+
 .course > .screen__hint,
 .course__group {
   padding-inline: var(--space-4);
@@ -340,6 +367,8 @@
 }
 
 .course__group {
+  display: flex;
+  justify-content: space-between;
   color: var(--text-3);
   font-size: var(--fs-meta);
   font-weight: 500;
@@ -368,6 +397,80 @@
 
 .lecture-row {
   display: flex;
+}
+
+/* The mark holds the row's start, so the name follows it closely. */
+.lecture-row .lecture {
+  padding-inline-start: var(--space-1);
+}
+
+.lecture-row--done .lecture:not(:disabled) .lecture__name {
+  color: var(--text-2);
+}
+
+.done-toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 52px;
+  min-block-size: var(--tap);
+  border: none;
+  background: transparent;
+}
+
+.lecture-row .done-toggle {
+  border-block-start: 1px solid var(--line);
+}
+
+.done-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 2px solid var(--text-3);
+  border-radius: var(--r-pill);
+  color: var(--surface);
+}
+
+.done-mark--on {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+
+.done-mark .button__icon {
+  inline-size: 16px;
+  block-size: 16px;
+  stroke-width: 3;
+}
+
+.done-button[aria-pressed='true'] {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.done-count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.done-count .done-mark {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.done-count .button__icon {
+  inline-size: 10px;
+  block-size: 10px;
 }
 
 .lecture__open {
@@ -403,7 +506,14 @@
 }
 
 .button--back {
+  flex: none;
   padding-inline: var(--space-4);
+}
+
+.summary-head__name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .study__sites {

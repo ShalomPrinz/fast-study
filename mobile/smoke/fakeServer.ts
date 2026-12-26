@@ -70,9 +70,10 @@ const JOBS = (): WireJob[] => [
 
 const PDF_MTIME = 1_766_000_000
 
-function lecture(name: string, summary: boolean, pdf: boolean) {
+function lecture(name: string, summary: boolean, pdf: boolean, done = false) {
   return {
     name,
+    done,
     files: {
       'summary.md': { exists: summary, size: summary ? 2048 : null, mtime: null },
       'summary.pdf': {
@@ -94,13 +95,13 @@ const TREE = (): Course[] =>
       name: 'אלגוריתמים',
       lectures_only: false,
       lectures: [
-        lecture('הרצאה 1', true, true),
-        lecture('הרצאה 2', true, true),
+        lecture('הרצאה 1', true, true, true),
+        lecture('הרצאה 2', true, true, true),
         lecture('הרצאה 3', true, true),
         lecture('הרצאה 4', true, false),
         lecture('הרצאה 5', false, false),
       ],
-      recitations: [lecture('תרגול 1', true, true), lecture('תרגול 2', true, true)],
+      recitations: [lecture('תרגול 1', true, true, true), lecture('תרגול 2', true, true)],
     },
     {
       name: 'מבני נתונים',
@@ -214,7 +215,10 @@ export async function startSmokeGateway(): Promise<SmokeGateway> {
             const base = `GET /database/courses/${encodeURIComponent(course.name)}/lectures/${encodeURIComponent(l.name)}`
             const pdf = () =>
               new Response(SUMMARY_PDF, { headers: { 'Content-Type': 'application/pdf' } })
+            const mark = authed(() => new Response(null, { status: 204 }))
             return [
+              [`${base}/done`.replace('GET', 'PUT'), mark],
+              [`${base}/done`.replace('GET', 'DELETE'), mark],
               [`${base}/files/summary.pdf`, authed(pdf)],
               [`${base}/summary`, authed(() => json({ content: '# Summary', hasOriginal: false }))],
             ]

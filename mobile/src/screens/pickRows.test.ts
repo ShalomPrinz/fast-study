@@ -66,7 +66,7 @@ describe('cleanCourses', () => {
     const textOnly = lecture('L9', { course: 'Zoology' })
     const all = cleanCourses({ ...copies, textKeys: new Set([textPath(textOnly)]) })
     expect(shape(all)).toEqual([
-      ['Algebra', 'L6 open', 'L5 open', 'L3 open', 'L2 open'],
+      ['Algebra', 'L2 open', 'L3 open', 'L5 open', 'L6 open'],
       ['Zoology', 'L9 open', 'R1 open'],
     ])
   })

@@ -10,6 +10,7 @@ import {
   type WireStatus,
 } from '@/services/connection'
 import type { LibraryLecture } from '@/services/library'
+import { createDoneMarks, type DoneMarks } from '@/services/done'
 import { createOffline, type Offline } from '@/services/offline'
 import { visibleJobs, watchDownloads, type WireJob } from '@/services/downloads'
 import type { Gateway } from '@/services/gateway'
@@ -28,11 +29,11 @@ import LocalNetworkScreen from '@/screens/LocalNetworkScreen'
 import OfflineScreen from '@/screens/OfflineScreen'
 import PairScreen from '@/screens/PairScreen'
 import SavedLectures from '@/screens/SavedLectures'
+import SettingsScreen from '@/screens/SettingsScreen'
 import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
 import StudyScreen from '@/screens/StudyScreen'
 import SummaryScreen from '@/screens/SummaryScreen'
-import TopBar from '@/screens/TopBar'
 import { createBackEntry, type BackEntry } from '@/screens/backEntry'
 import brandIcon from '@/assets/brand-icon.svg'
 import UpdateNotice from '@/screens/UpdateNotice'
@@ -57,6 +58,7 @@ export default function App() {
   const [shared, setShared] = useState<Share | null>(null)
   const [uploads] = useState(createUploads)
   const [offlineSaves] = useState(() => createOffline(connection))
+  const [marks] = useState(() => createDoneMarks(connection))
   // Downloads this phone started, listed on Status whatever became of them; for this run of the app.
   const [mine, setMine] = useState<ReadonlySet<string>>(() => new Set())
 
@@ -79,6 +81,7 @@ export default function App() {
   if (state.kind !== 'connecting') offline.current = state.kind === 'offline'
 
   useEffect(() => onShared(setShared), [])
+  useEffect(() => marks.start(), [marks])
 
   useEffect(() => {
     void connection.start()
@@ -116,7 +119,12 @@ export default function App() {
         />
       )}
       {offline.current && !layered && (
-        <SavedLectures connection={connection} onOpen={summary.show} onClean={clean.show} />
+        <SavedLectures
+          connection={connection}
+          marks={marks}
+          onOpen={summary.show}
+          onClean={clean.show}
+        />
       )}
       {state.kind === 'local_network_denied' && (
         <LocalNetworkScreen onRetry={() => void connection.connect()} />
@@ -130,6 +138,7 @@ export default function App() {
           mine={mine}
           uploads={uploads}
           offlineSaves={offlineSaves}
+          marks={marks}
           layered={layered}
           onOpen={summary.show}
           onClean={clean.show}
@@ -145,6 +154,7 @@ export default function App() {
       {reading && !summary.studying && (
         <SummaryScreen
           connection={connection}
+          marks={marks}
           lecture={reading}
           onBack={summary.close}
           onStudy={summary.study}
@@ -262,6 +272,7 @@ function Online({
   mine,
   uploads,
   offlineSaves,
+  marks,
   layered,
   onOpen,
   onClean,
@@ -275,7 +286,8 @@ function Online({
   mine: ReadonlySet<string>
   uploads: Uploads
   offlineSaves: Offline
-  // A summary or the Clean screen shows below the top bar, in place of the tab screens and their bar.
+  marks: DoneMarks
+  // A summary or the Clean screen shows in place of the tab screens and their bar.
   layered: boolean
   onOpen(lecture: LibraryLecture): void
   onClean(): void
@@ -313,7 +325,6 @@ function Online({
 
   return (
     <>
-      <TopBar reconnecting={reconnecting} onUnpair={() => void connection.unpair()} />
       {shared !== null ? (
         <ShareScreen
           key={shared.id}
@@ -349,9 +360,19 @@ function Online({
               }
             />
           )}
-          {tab === 'lectures' && <LecturesScreen connection={connection} onOpen={onOpen} />}
+          {tab === 'lectures' && (
+            <LecturesScreen connection={connection} marks={marks} onOpen={onOpen} />
+          )}
           {tab === 'offline' && (
-            <DownloadScreen connection={connection} offline={offlineSaves} onClean={onClean} />
+            <DownloadScreen
+              connection={connection}
+              marks={marks}
+              offline={offlineSaves}
+              onClean={onClean}
+            />
+          )}
+          {tab === 'settings' && (
+            <SettingsScreen reconnecting={reconnecting} onUnpair={() => void connection.unpair()} />
           )}
           <BottomBar current={tab} onSelect={showTab} />
         </>

@@ -368,6 +368,30 @@ test('allowed routes reach the service with the secret; the rest are refused', a
   );
 });
 
+test('marking a lecture done and clearing it reach the database with no body', async () => {
+  const db = await upstream((_req, res) => res.writeHead(204).end());
+  const gw = gateway({ database: db.url });
+  const { port, token } = await pair(gw);
+  const url = '/courses/Calc%201/lectures/L1/done?kind=recitation';
+  for (const method of ['PUT', 'DELETE']) {
+    // The phone's transport opens a body for both, with nothing in it.
+    const res = await call(port, {
+      method,
+      url: `/database${url}`,
+      token,
+      headers: { 'content-length': '0' },
+    });
+    assert.deepEqual([res.status, res.text], [204, '']);
+  }
+  assert.deepEqual(
+    db.seen.map(({ method, url, body }) => [method, url, body]),
+    [
+      ['PUT', url, ''],
+      ['DELETE', url, ''],
+    ],
+  );
+});
+
 test('an upload streams past the JSON body limit, with its length and type', async () => {
   const db = await upstream();
   const gw = gateway({ database: db.url });

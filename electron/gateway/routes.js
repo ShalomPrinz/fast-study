@@ -24,6 +24,8 @@ const ROUTES = [
     segments: [...LECTURE, 'files', 'summary.pdf'],
     lecture: true,
   },
+  { method: 'PUT', service: 'database', segments: [...LECTURE, 'done'], lecture: true },
+  { method: 'DELETE', service: 'database', segments: [...LECTURE, 'done'], lecture: true },
   { method: 'GET', service: 'database', segments: [...LECTURE, 'video', 'check'], lecture: true },
   {
     method: 'GET',

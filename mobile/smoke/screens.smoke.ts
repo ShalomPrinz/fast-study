@@ -110,7 +110,7 @@ describe.sequential.each([
       document.querySelector('.screen--pair .button--primary').click()
       return true
     })()`)
-    await page.waitFor(count('.topbar:not(.topbar--reconnecting)'))
+    await page.waitFor(count('.bottombar'))
     // The run's in-flight lecture and the desktop's running download, with the run's progress.
     await page.waitFor(`${count('.job')} >= 2 && ${count('.progress [role=progressbar]')} === 1`)
     expect(gateway.served).toContain('POST /pair')
@@ -125,7 +125,19 @@ describe.sequential.each([
       `(document.querySelectorAll('details.course').forEach((d) => (d.open = true)), true)`,
     )
     expect(await page.eval(count('.lecture'))).toBe(12)
+    expect(await page.eval(count('.lecture-row--done'))).toBe(3)
+    // The course with done marks; without a scroll the emulator pictures the courses still closed.
+    await page.eval(`(document.querySelectorAll('details.course')[1].scrollIntoView(), true)`)
     await shot('3b-lectures')
+    // The first lecture is not done: a tap and another send the native transport's PUT and DELETE.
+    await page.eval(click('.done-toggle'))
+    await page.waitFor(`${count('.lecture-row--done')} === 4`)
+    await page.eval(click('.done-toggle'))
+    await page.waitFor(`JSON.parse(localStorage.getItem('doneMarks')).unsent.length === 0`)
+    expect(gateway.served.filter((r) => r.endsWith('/done')).map((r) => r.split(' ')[0])).toEqual([
+      'PUT',
+      'DELETE',
+    ])
   })
 
   it('offers lectures to download on the Offline tab', async () => {
@@ -141,6 +153,23 @@ describe.sequential.each([
       // Nothing is downloaded: the later screens count the saved lectures and start on Lectures.
       await page.eval(`(document.querySelector('.pick-row input:checked')?.click(), true)`)
       await page.waitFor(`${count('.pick-download')} === 0`)
+      await page.eval(click('.bottombar__tab:nth-child(2)'))
+      await page.waitFor(count('details.course'))
+    }
+  })
+
+  it('shows Settings with its language, the connection and the app version', async () => {
+    await page.eval(click('.bottombar__tab:nth-child(4)'))
+    try {
+      // The version comes from the native side.
+      await page.waitFor(count('.settings__version'))
+      await page.waitFor(count('.connection__state:not(.connection__state--reconnecting)'))
+      expect(await page.eval(`document.querySelector('[aria-pressed=true]').lang`)).toBe(locale)
+      await shot('3d-settings')
+      await page.eval(click('.connection__unpair'))
+      await page.waitFor(count('.connection__confirm'))
+      await shot('3e-settings-unpair')
+    } finally {
       await page.eval(click('.bottombar__tab:nth-child(2)'))
       await page.waitFor(count('details.course'))
     }
@@ -253,13 +282,13 @@ describe.sequential.each([
   })
 
   it('shows Reconnecting once the heartbeat stops', async () => {
-    await page.eval(click('.bottombar__tab:nth-child(1)'))
+    await page.eval(click('.bottombar__tab:nth-child(4)'))
     gateway.beating = false
-    await page.waitFor(count('.topbar--reconnecting'), 60_000)
+    await page.waitFor(count('.connection__state--reconnecting'), 60_000)
     await shot('7-reconnecting')
-    // Beating again, the reopened stream's first event clears the banner.
+    // Beating again, the reopened stream's first event clears it.
     gateway.beating = true
-    await page.waitFor(`${count('.topbar--reconnecting')} === 0`, 30_000)
+    await page.waitFor(`${count('.connection__state--reconnecting')} === 0`, 30_000)
   })
 
   it('shows the offline screen once the desktop drops off', async () => {
