@@ -2,7 +2,7 @@
 
 `/remote` (`ROUTES.remote`), the Android companion app over `services/phones.ts` (the gateway: [../../electron/docs/GATEWAY.md](../../electron/docs/GATEWAY.md)). Nothing is stored or saved.
 The sidebar row sits directly above Settings and, like the page, exists only with the bridge's `phones` (`phonesAvailable`); without it (browser dev, older launchers) the row is hidden and the route redirects home.
-A short intro opens the page: what a phone can do (browse lectures and summaries, follow runs, start a pipeline, send a download link), taken from the gateway's allow-list.
+A two-paragraph intro (`.remote-intro`) opens the page: what the phone app does (read and search summaries, mark lectures done, follow runs, send files or a video link), then what it needs (FastStudy open, the same network) and that saved summaries open without the computer. It names only what `mobile/` offers: whether a sent lecture is processed is the computer's auto-run setting, so the intro promises no run.
 Under it an info note (`.remote-android-only`, accent tint) says remote access works only with Android phones, not iPhones.
 **Layout** (`.phones-layout`): the phones list with the Pair button under it in the flexible inline-start column, the QR slot in a fixed 15rem column at the inline-end, wrapping below the list when narrow.
 **One QR slot** (`PairPhone`), top to bottom the QR, its hint (then countdown and Cancel while pairing): by default the install QR of `installUrl()` (this release's APK packaged, the latest release's unpackaged; `QrCode`, `qrcode`'s SVG, white with a 4-module quiet zone).

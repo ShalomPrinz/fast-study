@@ -316,7 +316,8 @@ const MESSAGES: Record<string, MessageDescriptor> = {
     message: '{url} no longer exists. Check the course page for a new link.',
   }),
   link_probe_inconclusive: msg({
-    message: "Could not tell what {url} is — the site didn't answer usefully.",
+    message:
+      "Could not tell what {url} is — the site didn't answer usefully. Try again, or open the link in your browser and download it with the extension.",
   }),
   drive_not_shared: msg({
     message:
