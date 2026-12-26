@@ -10,7 +10,8 @@ of `.github/workflows/mobile.yml` on every PR that touches `mobile/`; the screen
 Each fact stays at the cheapest layer that proves it: what a module decides is a unit test, and the
 smoke proves only what needs the real app on a device: the native transport pinned to a real
 self-signed cert, the plugin's share intents, in and out, the WebView rendering the bundle and pdf.js, the locale.
-It never walks a flow past opening a screen, or another app from the share sheet.
+It never walks a flow past opening a screen, or another app from the share sheet; the one exception is a summary
+opened from the search and left again, since only a device shows the keyboard and the WebView's own history.
 
 | Screen        | How it is reached                                                                | It shows                                                                                                             |
 | ------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -18,6 +19,7 @@ It never walks a flow past opening a screen, or another app from the share sheet
 | Home          | the scanner's answer replaced by the pairing QR's text, then a real `POST /pair` | four courses, the first open, then another expanded |
 | Status        | the Status tab                                                                   | the in-flight run, its progress and a download                                                                       |
 | A course      | "All lectures" on its Home card                                                  | its lectures and recitations with their done marks; one marked and cleared, a native `PUT` and `DELETE`; back leaves Home as it was |
+| Search        | a real tap on Home's search row, a word typed over the DevTools Protocol, then the keyboard's Enter | the keyboard open, results in three courses, the same results after a summary (the first lecture with a PDF, saved here) and back, and a word found nowhere |
 | Download      | the Offline tab, a course opened, one lecture ticked and unticked                | four courses and the download button; nothing is downloaded                                                         |
 | Settings      | the Settings tab                                                                 | the language in use, the connection and the version from the native side; Unpair's question                      |
 | Summary       | the first lecture with a PDF                                                     | a page drawn by pdf.js, or, where the WebView lacks what pdf.js calls, the can't-show notice and Open |

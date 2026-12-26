@@ -135,6 +135,33 @@ export async function tapText(label: string): Promise<void> {
   await adb('shell', 'input', 'tap', `${(x1 + x2) / 2}`, `${(y1 + y2) / 2}`)
 }
 
+// Taps an element of the page as a finger does, so Android opens its keyboard for a field.
+export async function tapElement(page: Page, selector: string): Promise<void> {
+  const [left, top] = await until('the WebView on the screen', 20_000, async () => {
+    const xml = await adb('exec-out', 'uiautomator', 'dump', '/dev/tty')
+    const view = /class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(xml)
+    return view?.slice(1).map(Number) ?? null
+  })
+  const [x, y] = await page.eval<[number, number]>(`(() => {
+    const box = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect()
+    return [box.x + box.width / 2, box.y + box.height / 2].map((n) => n * devicePixelRatio)
+  })()`)
+  await adb('shell', 'input', 'tap', `${Math.round(left + x)}`, `${Math.round(top + y)}`)
+}
+
+// Lets the on-screen keyboard open beside the emulator's hardware one.
+export async function allowKeyboard(): Promise<void> {
+  await adb('shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1')
+}
+
+export async function keyboard(shown: boolean): Promise<void> {
+  await until(
+    `the keyboard ${shown ? 'open' : 'closed'}`,
+    20_000,
+    async () => /mInputShown=true/.test(await adb('shell', 'dumpsys', 'input_method')) === shown,
+  )
+}
+
 export async function screenshot(dir: string, name: string): Promise<void> {
   await mkdir(dir, { recursive: true })
   const { stdout } = await run('adb', ['exec-out', 'screencap', '-p'], {

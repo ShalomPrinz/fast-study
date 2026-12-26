@@ -29,7 +29,7 @@ msgstr "{failed, plural, one {לא הצלחנו להסיר סיכום אחד. נ
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {סיכום אחד לא ירד. נסה שוב.} two {# סיכומים לא ירדו. נסה שוב.} other {# סיכומים לא ירדו. נסה שוב.}}"
 
-#: src/App.tsx:365
+#: src/App.tsx:405
 msgid "{lecture} failed to upload"
 msgstr "ההעלאה של {lecture} נכשלה"
 
@@ -53,15 +53,15 @@ msgstr "קודם צריך להוסיף קורס ב-FastStudy במחשב."
 msgid "All courses"
 msgstr "כל הקורסים"
 
-#: src/screens/HomeScreen.tsx:70
+#: src/screens/HomeScreen.tsx:84
 msgid "All lectures"
 msgstr "כל ההרצאות"
 
-#: src/screens/HomeScreen.tsx:67
+#: src/screens/HomeScreen.tsx:81
 msgid "All lectures done"
 msgstr "סיימת את כל ההרצאות"
 
-#: src/screens/HomeScreen.tsx:68
+#: src/screens/HomeScreen.tsx:82
 msgid "All recitations done"
 msgstr "סיימת את כל התרגולים"
 
@@ -96,7 +96,7 @@ msgstr "למטה הסיכום של הרצאה שאני רוצה ללמוד לע�
 "\n"
 "אם עוד לא שאלתי כלום, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך ההרצאה לבחירה."
 
-#: src/App.tsx:366
+#: src/App.tsx:406
 #: src/screens/ConnectionSetting.tsx:38
 #: src/screens/ShareScreen.tsx:335
 msgid "Cancel"
@@ -109,6 +109,10 @@ msgstr "ביטול ההעלאה"
 #: src/screens/CleanButton.tsx:15
 msgid "Clean"
 msgstr "ניקוי"
+
+#: src/screens/SearchRow.tsx:47
+msgid "Clear search"
+msgstr "ניקוי החיפוש"
 
 #: src/screens/ShareScreen.tsx:184
 msgid "Close"
@@ -328,7 +332,7 @@ msgstr "אין בטלפון אפליקציה שפותחת PDF"
 msgid "No app? Use the website:"
 msgstr "אין לך אפליקציה? אפשר גם באתר:"
 
-#: src/screens/HomeScreen.tsx:110
+#: src/screens/HomeScreen.tsx:156
 msgid "No courses on the computer yet"
 msgstr "עדיין אין קורסים במחשב"
 
@@ -336,12 +340,12 @@ msgstr "עדיין אין קורסים במחשב"
 msgid "No lectures in progress"
 msgstr "אין הרצאות בעיבוד"
 
-#: src/screens/HomeScreen.tsx:63
+#: src/screens/HomeScreen.tsx:77
 msgid "No lectures yet"
 msgstr "עדיין אין הרצאות"
 
-#: src/screens/LectureButton.tsx:20
-#: src/screens/LectureButton.tsx:28
+#: src/screens/LectureButton.tsx:23
+#: src/screens/LectureButton.tsx:31
 #: src/screens/SummaryScreen.tsx:273
 msgid "No PDF yet"
 msgstr "עדיין אין PDF"
@@ -350,8 +354,8 @@ msgstr "עדיין אין PDF"
 msgid "No summaries on the computer yet"
 msgstr "עדיין אין סיכומים במחשב"
 
-#: src/screens/LectureButton.tsx:20
-#: src/screens/LectureButton.tsx:28
+#: src/screens/LectureButton.tsx:23
+#: src/screens/LectureButton.tsx:31
 msgid "No summary yet"
 msgstr "עדיין אין סיכום"
 
@@ -366,6 +370,10 @@ msgstr "לא נשלח: FastStudy לא מקבל את הסוג הזה"
 #: src/screens/ShareScreen.tsx:65
 msgid "Not sent: one video or audio file per lecture"
 msgstr "לא נשלח: סרטון או קובץ שמע אחד להרצאה"
+
+#: src/screens/SearchResults.tsx:37
+msgid "Nothing found"
+msgstr "לא נמצאו תוצאות"
 
 #: src/screens/CleanScreen.tsx:57
 msgid "Nothing is saved on this phone"
@@ -489,6 +497,14 @@ msgstr "סיכומים שמורים בטלפון"
 msgid "Scan pairing code"
 msgstr "סריקת קוד חיבור"
 
+#: src/screens/SearchRow.tsx:14
+msgid "Search summaries"
+msgstr "חיפוש בסיכומים"
+
+#: src/screens/SearchResults.tsx:32
+msgid "Searching…"
+msgstr "מחפשים…"
+
 #: src/screens/PickList.tsx:108
 msgid "Select {name}"
 msgstr "בחירת {name}"
@@ -514,6 +530,10 @@ msgstr "שיתוף"
 #: src/screens/StudyScreen.tsx:63
 msgid "Share to an AI app"
 msgstr "שיתוף לאפליקציית AI"
+
+#: src/screens/SearchResults.tsx:48
+msgid "Some summaries couldn't be searched"
+msgstr "לא הצלחנו לחפש בחלק מהסיכומים"
 
 #: src/screens/ErrorBoundary.tsx:23
 msgid "Something went wrong"
@@ -679,6 +699,7 @@ msgstr "מתמלל"
 
 #: src/screens/LocalNetworkScreen.tsx:17
 #: src/screens/OfflineScreen.tsx:18
+#: src/screens/SearchResults.tsx:51
 #: src/screens/ShareScreen.tsx:222
 #: src/screens/SummaryScreen.tsx:282
 #: src/screens/useTree.tsx:57
@@ -698,6 +719,10 @@ msgstr "לבטל את הגישה של הטלפון? כדי להתחבר שוב �
 #: src/screens/SummaryScreen.tsx:175
 msgid "Update"
 msgstr "עדכון"
+
+#: src/screens/SearchResults.tsx:42
+msgid "Update FastStudy on the computer to search inside summaries"
+msgstr "כדי לחפש בתוך הסיכומים, עדכן את FastStudy במחשב"
 
 #: src/screens/SummaryScreen.tsx:172
 msgid "Updating the summary…"
@@ -727,7 +752,7 @@ msgstr "התקדמות ההעלאה"
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
-#: src/App.tsx:364
+#: src/App.tsx:404
 msgid "Uploaded {lecture}"
 msgstr "{lecture} הועלה"
 
@@ -735,7 +760,7 @@ msgstr "{lecture} הועלה"
 msgid "Uploading"
 msgstr "מעלה"
 
-#: src/App.tsx:363
+#: src/App.tsx:403
 msgid "Uploading {lecture}"
 msgstr "מעלה את {lecture}"
 
@@ -747,7 +772,7 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/App.tsx:362
+#: src/App.tsx:402
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"

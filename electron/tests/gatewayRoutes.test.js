@@ -84,6 +84,20 @@ test('segments that decode to a separator, a dot segment or nothing are refused'
   }
 });
 
+test("a course's summaries are read whole, by GET and with no query", () => {
+  const path = '/courses/Calc%201/summaries';
+  assert.deepEqual(matchRoute('GET', `/database${path}`), { key: 'database', path });
+  for (const query of ['kind=recitation', 'q=x']) {
+    assert.equal(matchRoute('GET', `/database${path}?${query}`), null, query);
+  }
+  for (const method of ['POST', 'PUT', 'DELETE', 'HEAD']) {
+    assert.equal(matchRoute(method, `/database${path}`), null, method);
+  }
+  for (const c of ['a%2Fb', 'a%5Cb', '..', '%2e%2e', '.', '']) {
+    assert.equal(matchRoute('GET', `/database/courses/${c}/summaries`), null, c);
+  }
+});
+
 test('a lecture is marked done and cleared by PUT and DELETE alone', () => {
   for (const method of ['PUT', 'DELETE']) {
     for (const query of ['', '?kind=recitation']) {

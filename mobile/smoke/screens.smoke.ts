@@ -4,9 +4,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { join } from 'node:path'
 import {
   adb,
+  allowKeyboard,
   APP_ID,
   attach,
   focusedWindow,
+  keyboard,
   launch,
   quietSystemDialogs,
   recentLogcat,
@@ -14,6 +16,7 @@ import {
   screenshot,
   shareFile,
   shareText,
+  tapElement,
   tapText,
   type Page,
 } from './device'
@@ -29,6 +32,7 @@ let gateway: SmokeGateway
 beforeAll(async () => {
   gateway = await startSmokeGateway()
   await quietSystemDialogs()
+  await allowKeyboard()
 })
 afterAll(async () => {
   await gateway?.close()
@@ -152,6 +156,48 @@ describe.sequential.each([
     await page.eval('(history.back(), true)')
     await page.waitFor(`${count('.bottombar')} && !${count('.screen--course')}`)
     expect(await page.eval(count('.screen:not([hidden]) .current[open]'))).toBe(2)
+  })
+
+  it('searches the summaries from Home, and gives the search back after a summary', async () => {
+    const type = (text: string) =>
+      page.eval(`(() => {
+        const input = document.querySelector('.search__input')
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(text)})
+        return input.dispatchEvent(new Event('input', { bubbles: true }))
+      })()`)
+    // Five lectures of three courses, all read.
+    const found = `${count('.lecture--found')} === 5 && ${count('.search-status > *')} === 0`
+    try {
+      await tapElement(page, '.search__input')
+      await keyboard(true)
+      await type('מיון')
+      await page.waitFor(found)
+      expect(await page.eval(count('.found'))).toBe(3)
+      // The keyboard still slides in once Android calls it open.
+      await new Promise((resolve) => setTimeout(resolve, 1_500))
+      await shot('2d-search-keyboard')
+      // The keyboard's search key.
+      await adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
+      await keyboard(false)
+      await shot('2e-search-results')
+      // The lecture that later steps open too, so one summary is saved on the phone in the end.
+      await page.eval(click('.lecture--found:not(:disabled)'))
+      await summaryShown()
+      await page.eval('(history.back(), true)')
+      await page.waitFor(`${count('.bottombar')} && ${found}`)
+      expect(await page.eval(`document.querySelector('.search__input').value`)).toBe('מיון')
+      await type('קוונטים')
+      await page.waitFor(`${count('.search-status .screen__lead')} && !${count('.found')}`)
+      await shot('2f-search-nothing')
+    } finally {
+      await page.eval(
+        `(document.querySelector('.search__clear')?.click(), document.activeElement?.blur(), true)`,
+      )
+      // Home's cards again, as they were left.
+      await page.waitFor(
+        `${count('.screen:not([hidden]) > .screen:not([hidden]) .current[open]')} === 2`,
+      )
+    }
   })
 
   it('shows the run and the downloads on Status', async () => {
