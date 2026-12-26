@@ -70,12 +70,13 @@ The gateway's own `GET /gateway/hello` and `GET /gateway/app.apk` ([Pairing and 
 
 | Prefix        | Allowed                                                                              |
 | ------------- | ------------------------------------------------------------------------------------ |
-| `/database`   | `GET /health`, `GET /tree`, `GET /events` (SSE), `POST /notify`, `GET /courses/{c}/lectures/{l}/summary`, `…/figures`, `…/figures/{name}`, `…/files/summary.pdf`, `PUT` / `DELETE …/done`, `GET …/video/check`, `PUT …/video`, `GET …/audio/check`, `PUT …/audio`, `POST …/materials` |
+| `/database`   | `GET /health`, `GET /tree`, `GET /events` (SSE), `POST /notify`, `GET /courses/{c}/summaries`, `GET /courses/{c}/lectures/{l}/summary`, `…/figures`, `…/figures/{name}`, `…/files/summary.pdf`, `PUT` / `DELETE …/done`, `GET …/video/check`, `PUT …/video`, `GET …/audio/check`, `PUT …/audio`, `POST …/materials` |
 | `/backend`    | `GET /status`, `POST /courses/{c}/lectures/{l}/pipeline`, `POST …/video-arrived`     |
 | `/downloader` | `POST /download-url` (body ≤ 16 KiB), `GET /jobs`, `GET /events` (SSE) — forwarded to `server` |
 
 - `/downloader/jobs` passes whole, folder downloads' paths and source links included: a paired phone is the user's own, and its Status lists the jobs.
 - Lecture routes take no query or exactly `kind=recitation`; `POST …/materials` also takes one `filename`, held to the path-parameter rule below, and the two audio routes one `ext`, a bare word of 1-10 ASCII letters or digits (the database owns the audio type list and refuses the rest as `audio_type_unsupported`); the rest take none (so `?picker=1` and the uploads' `?source=` are refused).
+- `GET /courses/{c}/summaries` returns every non-empty summary of the course in one answer; the phone searches them itself.
 - `PUT` and `DELETE …/done` mark a lecture studied and clear the mark, with no body; the database's `tree` notify tells the window.
 - The audio routes are the video ones' twins for a phone that sends an audio file as the source; `POST …/video-arrived` and `…/pipeline` already serve an audio source, and the material-to-source route and audio `import`/`path` are not exposed.
 - `{c}`, `{l}`, `{name}` are refused when they hold a raw character outside RFC 3986's path set

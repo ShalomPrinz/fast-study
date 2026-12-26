@@ -10,6 +10,8 @@ const EXT = /^[A-Za-z0-9]{1,10}$/;
 const ROUTES = [
   { method: 'GET', service: 'database', segments: ['health'] },
   { method: 'GET', service: 'database', segments: ['tree'] },
+  // Every summary of one course at once: the phone's search filters them itself.
+  { method: 'GET', service: 'database', segments: ['courses', '{c}', 'summaries'] },
   { method: 'GET', service: 'database', segments: [...LECTURE, 'summary'], lecture: true },
   { method: 'GET', service: 'database', segments: [...LECTURE, 'figures'], lecture: true },
   {
