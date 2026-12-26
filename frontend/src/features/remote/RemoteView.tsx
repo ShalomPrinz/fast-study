@@ -28,14 +28,20 @@ function Remote() {
       <PageHeader title={t`Remote access`} />
       <div className="page-body">
         <div className="page-column">
-          <p className="remote-intro">
-            <Trans>
-              Use FastStudy from your Android phone over your home network: browse your lectures and
-              read their summaries, follow what is running, start a pipeline or send a video link to
-              download, without going back to this computer. The computer must be on and on the same
-              network.
-            </Trans>
-          </p>
+          <div className="remote-intro">
+            <p>
+              <Trans>
+                In the FastStudy phone app you can read and search your summaries, mark lectures as
+                done, follow what is running, and send files or a video link to the computer.
+              </Trans>
+            </p>
+            <p>
+              <Trans>
+                FastStudy must be open on this computer, with the phone on the same network.
+                Summaries saved on the phone open even when the computer is off.
+              </Trans>
+            </p>
+          </div>
           <p className="remote-android-only" role="note">
             <Icon icon="info" />
             <Trans>Remote access works only with Android phones. iPhones aren't supported.</Trans>

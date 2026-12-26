@@ -2058,6 +2058,10 @@ msgstr "FastStudy לא הצליחה לגשת לקבצים שלך. נסה שוב.
 msgid "FastStudy finds your recordings on your university's Moodle site. If it isn't listed, choose \"Other…\" and paste the address of its Moodle."
 msgstr "FastStudy מוצאת את ההקלטות שלך באתר ה-Moodle של האוניברסיטה. אם היא לא ברשימה, בחר \"אחר…\" והדבק את כתובת ה-Moodle שלה."
 
+#: src/features/remote/RemoteView.tsx:39
+msgid "FastStudy must be open on this computer, with the phone on the same network. Summaries saved on the phone open even when the computer is off."
+msgstr "FastStudy צריכה להיות פתוחה במחשב הזה, והטלפון צריך להיות באותה רשת. סיכומים ששמורים בטלפון נפתחים גם כשהמחשב כבוי."
+
 #: src/features/settings/privacy/PrivacyPolicyModal.tsx:103
 msgid "FastStudy privacy policy"
 msgstr "מדיניות הפרטיות של FastStudy"
@@ -2391,6 +2395,10 @@ msgstr "כבר ב{effectiveName}"
 #: src/features/downloads/rows/RecordingRow.tsx:332
 msgid "In course"
 msgstr "כבר בקורס"
+
+#: src/features/remote/RemoteView.tsx:33
+msgid "In the FastStudy phone app you can read and search your summaries, mark lectures as done, follow what is running, and send files or a video link to the computer."
+msgstr "באפליקציית FastStudy בטלפון אפשר לקרוא את הסיכומים ולחפש בהם, לסמן הרצאות שסיימת, לעקוב אחרי מה שבעיבוד ולשלוח למחשב קבצים או קישור לווידאו."
 
 #: src/features/settings/api-keys/ApiKeyField.tsx:59
 msgid "In the project list, choose \"Create project\"."
@@ -3431,7 +3439,7 @@ msgstr "רענון"
 msgid "Remote access"
 msgstr "גישה מרחוק"
 
-#: src/features/remote/RemoteView.tsx:41
+#: src/features/remote/RemoteView.tsx:47
 msgid "Remote access works only with Android phones. iPhones aren't supported."
 msgstr "הגישה מרחוק עובדת רק עם טלפוני אנדרואיד. אין תמיכה באייפון."
 
@@ -4700,10 +4708,6 @@ msgstr "מעלה…"
 #: src/features/lectures/materials/OpenWithMenu.tsx:95
 msgid "Use as source"
 msgstr "שימוש כמקור"
-
-#: src/features/remote/RemoteView.tsx:32
-msgid "Use FastStudy from your Android phone over your home network: browse your lectures and read their summaries, follow what is running, start a pipeline or send a video link to download, without going back to this computer. The computer must be on and on the same network."
-msgstr "השתמש ב-FastStudy מהטלפון האנדרואיד שלך דרך הרשת הביתית: דפדף בהרצאות וקרא את הסיכומים שלהן, עקוב אחרי מה שרץ, הפעל עיבוד של הרצאה או שלח קישור להורדה, בלי לחזור למחשב. המחשב צריך להיות דלוק ומחובר לאותה רשת."
 
 #: src/features/downloads/account/AccountStatus.tsx:365
 msgid "Use the window that opened on the university site, or open the site in your browser, and solve the captcha there. Then press “I confirmed, try again”."
