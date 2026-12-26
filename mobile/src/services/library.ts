@@ -90,6 +90,10 @@ export const pdfPath = (lecture: LectureId) => lecturePath(lecture, 'files/summa
 // The summary's Markdown, answered as `{content}`.
 export const textPath = (lecture: LectureId) => lecturePath(lecture, 'summary')
 
+// Every summary of a course at once, answered as `{summaries}`.
+export const summariesPath = (course: string) =>
+  `/database/courses/${encodeURIComponent(course)}/summaries`
+
 const LECTURE_PATH = /^\/database\/courses\/([^/]+)\/lectures\/([^/]+)\/[^?]+(\?kind=recitation)?$/
 
 // The lecture a `lecturePath` was built from, or null for any other path.

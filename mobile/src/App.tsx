@@ -11,6 +11,7 @@ import {
 } from '@/services/connection'
 import type { LibraryLecture } from '@/services/library'
 import { createDoneMarks, type DoneMarks } from '@/services/done'
+import { createSummaryCorpus, type SummaryCorpus } from '@/services/summaryCorpus'
 import { createOffline, type Offline } from '@/services/offline'
 import { visibleJobs, watchDownloads, type WireJob } from '@/services/downloads'
 import type { Gateway } from '@/services/gateway'
@@ -60,15 +61,21 @@ export default function App() {
   const [uploads] = useState(createUploads)
   const [offlineSaves] = useState(() => createOffline(connection))
   const [marks] = useState(() => createDoneMarks(connection))
+  const [corpus] = useState(() => createSummaryCorpus(connection))
   // Downloads this phone started, listed on Status whatever became of them; for this run of the app.
   const [mine, setMine] = useState<ReadonlySet<string>>(() => new Set())
 
   const readable = READABLE.includes(state.kind)
   const summary = useOpenSummary(readable)
   const clean = useClean(readable)
-  // A share's form covers an open summary or the Clean screen while online, and gives it back once done.
+  // The computer went: a search ends, once no summary or Clean screen shows over it.
+  const search = useSearch(!SEARCHABLE.includes(state.kind) && summary.open === null && !clean.open)
+  // A share's form covers an open summary, the Clean screen or a search while online, and gives it back
+  // once done.
   const covering =
-    state.kind === 'online' && shared !== null && (summary.open !== null || clean.open)
+    state.kind === 'online' &&
+    shared !== null &&
+    (summary.open !== null || clean.open || search.query !== '')
   const reading = covering ? null : summary.open
   const cleaning = clean.open && !covering
   // What takes the place of the screens under the title.
@@ -140,7 +147,11 @@ export default function App() {
           uploads={uploads}
           offlineSaves={offlineSaves}
           marks={marks}
+          corpus={corpus}
+          query={search.query}
+          onQuery={search.setQuery}
           layered={layered}
+          layerOpen={summary.open !== null || clean.open}
           onOpen={summary.show}
           onClean={clean.show}
           onShare={setShared}
@@ -180,6 +191,18 @@ function useOpenSummary(readable: boolean) {
   isOpen.current = open !== null
   const entry = useBackEntry('summary', () => setOpen(null))
   const studyEntry = useBackEntry('study', () => setStudying(false))
+  // Taken off once the screen is closed, so a search that ends with it goes in the same step.
+  useEffect(() => {
+    if (open === null) entry.current?.set(false)
+  }, [entry, open])
+  const show = useCallback(
+    (lecture: LibraryLecture) => {
+      if (isOpen.current) return
+      entry.current?.set(true)
+      setOpen(lecture)
+    },
+    [entry],
+  )
   const closeStudy = useCallback(() => {
     studyEntry.current?.set(false)
     setStudying(false)
@@ -194,11 +217,7 @@ function useOpenSummary(readable: boolean) {
   return {
     open: readable ? open : null,
     studying,
-    show(lecture: LibraryLecture) {
-      if (isOpen.current) return
-      entry.current?.set(true)
-      setOpen(lecture)
-    },
+    show,
     study() {
       // A one-tap study can end after the summary closed.
       if (!isOpen.current) return
@@ -206,11 +225,29 @@ function useOpenSummary(readable: boolean) {
       setStudying(true)
     },
     closeStudy,
-    close() {
-      entry.current?.set(false)
-      setOpen(null)
-    },
+    close: () => setOpen(null),
   }
+}
+
+// Where Home, and so its search, shows or is about to again.
+const SEARCHABLE: ConnectionState['kind'][] = ['online', 'connecting']
+
+// The Home search's words. While there are any they are a history entry, so Android's back clears them
+// instead of leaving the app; `ended` clears them too.
+function useSearch(ended: boolean) {
+  const [query, setQuery] = useState('')
+  const entry = useBackEntry('search', () => {
+    setQuery('')
+    window.scrollTo(0, 0)
+  })
+  useEffect(() => entry.current?.set(query !== ''), [entry, query])
+  useEffect(() => {
+    if (!ended) return
+    // At once, in one step with whatever else closes now.
+    entry.current?.set(false)
+    setQuery('')
+  }, [entry, ended])
+  return { query, setQuery }
 }
 
 // The Clean screen, a history entry as an open summary is.
@@ -274,7 +311,11 @@ function Online({
   uploads,
   offlineSaves,
   marks,
+  corpus,
+  query,
+  onQuery,
   layered,
+  layerOpen,
   onOpen,
   onClean,
   onShare,
@@ -288,8 +329,14 @@ function Online({
   uploads: Uploads
   offlineSaves: Offline
   marks: DoneMarks
+  corpus: SummaryCorpus
+  // The Home search's words, '' while there is no search.
+  query: string
+  onQuery(query: string): void
   // A summary or the Clean screen shows in place of the tab screens and their bar.
   layered: boolean
+  // Also while a share's form covers it.
+  layerOpen: boolean
   onOpen(lecture: LibraryLecture): void
   onClean(): void
   // Files picked in the app, for the same form as a share.
@@ -311,6 +358,16 @@ function Online({
       shownShare.current = null
     }
   }, [shared?.id])
+  // A sent share shows on Status, which ends a search; a summary or the Clean screen over that search keeps both.
+  const showSent = () => {
+    if (layerOpen && query !== '') return
+    onQuery('')
+    showTab('status')
+  }
+  // For that same late answer: a search on screen by then stays.
+  const searching = useRef(false)
+  searching.current = query !== ''
+  const covered = shared !== null || layered
   const gateway = connection.gateway()
   const downloads = visibleJobs(useDownloads(gateway), mine)
   const sending = useUploads(uploads)
@@ -326,28 +383,40 @@ function Online({
 
   return (
     <>
-      {shared !== null ? (
+      {shared !== null && (
         <ShareScreen
           key={shared.id}
           connection={connection}
           share={shared}
           onDownload={(jobId) => {
             onShareDone(shared.id, jobId)
-            if (shownShare.current === shared.id) showTab('status')
-            else setTab('status')
+            if (shownShare.current === shared.id) showSent()
+            else if (!searching.current) setTab('status')
           }}
           onUpload={(target, plan) => {
             // Offline in between: the form stays, and Upload works again once the desktop is back.
             if (!gateway) return
             uploads.start(gateway, target, plan, noticeOf(target))
             onShareDone(shared.id, null)
-            showTab('status')
+            showSent()
           }}
           onClose={() => onShareDone(shared.id, null)}
         />
-      ) : layered ? null : (
+      )}
+      {/* A search stays under what covers it, to be there at once on the way back. */}
+      {tab === 'home' && (!covered || query !== '') && (
+        <HomeScreen
+          connection={connection}
+          marks={marks}
+          corpus={corpus}
+          query={query}
+          onQuery={onQuery}
+          covered={covered}
+          onOpen={onOpen}
+        />
+      )}
+      {!covered && (
         <>
-          {tab === 'home' && <HomeScreen connection={connection} marks={marks} onOpen={onOpen} />}
           {tab === 'status' && (
             <StatusScreen
               status={status}
@@ -376,7 +445,13 @@ function Online({
           {tab === 'settings' && (
             <SettingsScreen reconnecting={reconnecting} onUnpair={() => void connection.unpair()} />
           )}
-          <BottomBar current={tab} onSelect={showTab} />
+          <BottomBar
+            current={tab}
+            onSelect={(next) => {
+              onQuery('')
+              showTab(next)
+            }}
+          />
         </>
       )}
     </>

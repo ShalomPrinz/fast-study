@@ -124,6 +124,41 @@ const TREE = (): Course[] =>
     },
   ] as unknown as Course[]
 
+// Summaries as the desktop writes them, by `course/lecture`, for the search: one word in three courses,
+// in a sentence, in bold and in a table. A lecture missing here answers with one general sentence.
+const SUMMARIES: Record<string, string> = {
+  'אלגברה לינארית 1/הרצאה 1': `# ערכים עצמיים
+
+אחרי **מיון** הערכים העצמיים לפי גודלם, הווקטור העצמי הראשון מצביע לכיוון שבו המטריצה מותחת הכי הרבה. דוגמה: $A = PDP^{-1}$.`,
+  'אלגוריתמים/הרצאה 1': `# מיון וסיבוכיות
+
+- **מיון מיזוג** מחלק את הקלט לשני חצאים, ממיין כל אחד מהם וממזג. זמן הריצה הוא $O(n \\log n)$.
+- מיון מהיר עובד במקום.`,
+  'אלגוריתמים/הרצאה 2': `# השוואה
+
+| אלגוריתם | זמן ממוצע | יציב |
+|---|---|---|
+| מיון מהיר | $O(n \\log n)$ | לא |
+| מיון מיזוג | $O(n \\log n)$ | כן |`,
+  'אלגוריתמים/הרצאה 4': `# גרפים
+
+מיון טופולוגי מסדר את הקודקודים כך שכל קשת הולכת קדימה.`,
+  'מבני נתונים/הרצאה 6': `# ערימות
+
+ערימה מאפשרת לשלוף את האיבר הקטן ביותר, ולכן **מיון ערימה** רץ בזמן $O(n \\log n)$ בלי זיכרון נוסף.`,
+}
+
+const summariesOf = (course: Course) =>
+  (['lecture', 'recitation'] as const).flatMap((kind) =>
+    course[`${kind}s`]
+      .filter((l) => l.files['summary.md'].exists)
+      .map(({ name }) => ({
+        name,
+        kind,
+        content: SUMMARIES[`${course.name}/${name}`] ?? '# סיכום\n\nחזרה על ההגדרות מהשיעור.',
+      })),
+  )
+
 // A one-page PDF drawn with shapes and a standard font, so pdf.js needs no font data to show it.
 function buildPdf(): Uint8Array<ArrayBuffer> {
   const content =
@@ -215,6 +250,12 @@ export async function startSmokeGateway(): Promise<SmokeGateway> {
       'GET /database/tree': authed(() => json(TREE())),
       'GET /downloader/jobs': authed(() => json({ jobs: JOBS() })),
       'GET /downloader/events': authed(stream),
+      ...Object.fromEntries(
+        TREE().map((course) => [
+          `GET /database/courses/${encodeURIComponent(course.name)}/summaries`,
+          authed(() => json({ summaries: summariesOf(course) })),
+        ]),
+      ),
       // Every lecture's summary answers with the same small PDF and text.
       ...Object.fromEntries(
         TREE().flatMap((course) =>

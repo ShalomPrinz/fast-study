@@ -4,6 +4,10 @@
   gap: var(--space-4);
 }
 
+.screen[hidden] {
+  display: none;
+}
+
 .screen__title {
   font-size: var(--fs-section);
   font-weight: 600;
@@ -693,6 +697,101 @@
   border-block-start: 1px solid var(--line);
   color: var(--ok);
   font-size: var(--fs-body);
+}
+
+/* Home's search row: the icon and the field in one box, which shows the focus. */
+.search {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.search:focus-within {
+  border-color: var(--accent);
+}
+
+.search__field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding-inline-start: var(--space-3);
+  color: var(--text-3);
+}
+
+.search__field .button__icon {
+  flex: none;
+}
+
+.search__input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: var(--tap);
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+}
+
+.search__input::placeholder {
+  color: var(--text-3);
+}
+
+/* The row has its own, which keeps the focus in the field. */
+.search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search__clear {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--tap);
+  min-block-size: var(--tap);
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+}
+
+.search-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.search-status:empty {
+  display: none;
+}
+
+/* A result: the name, a missing PDF's word beside it, and the text found under both. */
+.lecture--found {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+
+.lecture--found .lecture__name {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.lecture__snippet {
+  flex-basis: 100%;
+  color: var(--text-2);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lecture mark {
+  border-radius: 3px;
+  background: var(--accent-line);
+  color: var(--accent-ink);
 }
 
 /* The Offline page and its Clean screen. They fill the page, so the actions sit at the bottom of a short list. */

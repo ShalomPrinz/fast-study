@@ -11,12 +11,14 @@ Each fact stays at the cheapest layer that proves it: what a module decides is a
 smoke proves only what needs the real app on a device: the native transport pinned to a real
 self-signed cert, the plugin's share intents, in and out, the WebView rendering the bundle and pdf.js, the locale,
 the bar's labels fitting a narrow screen in the phone's own font.
-It never walks a flow past opening a screen, or another app from the share sheet.
+It never walks a flow past opening a screen, or another app from the share sheet; the one exception is a summary
+opened from the search and left again, since only a device shows the keyboard and the WebView's own history.
 
 | Screen        | How it is reached                                                                | It shows                                                                                                             |
 | ------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Pair          | a fresh install (`pm clear`)                                                     | `.screen--pair`, the app's `lang`/`dir`                                                                              |
 | Home          | the scanner's answer replaced by the pairing QR's text, then a real `POST /pair` | each course's current lecture and recitation, one with no summary yet, and a finished course; again at a 320px width, where the five tabs' labels must fit |
+| Search        | a real tap on Home's search row, a word typed over the DevTools Protocol, then the keyboard's Enter | the keyboard open, results in three courses, the same results after a summary (the first lecture with a PDF, saved here) and back, and a word found nowhere |
 | Status        | the Status tab                                                                   | the in-flight run, its progress and a download                                                                       |
 | Lectures      | the Lectures tab                                                                 | four courses, closed, then open with their lecture rows and done marks; one marked and cleared, a native `PUT` and `DELETE` |
 | Download      | the Offline tab, a course opened, one lecture ticked and unticked                | four courses and the download button; nothing is downloaded                                                         |

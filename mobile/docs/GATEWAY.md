@@ -130,6 +130,26 @@ page: the first one not done, in the desktop's order (`currentOf` in `src/servic
 mark moves it at once. A tap opens its summary; one with no summary or PDF yet says so and is disabled, as on
 Lectures. A finished list shows "All lectures done".
 
+### Search
+
+The row at the top of Home finds a word in every course's summaries and in lecture names; while it holds text, the
+results take the place of the course cards, and a tap opens the summary.
+
+- **What is fetched:** `GET /database/courses/{c}/summaries`, `{summaries: [{name, kind, content}]}`, one course at
+  a time, from the field's first focus on. `src/services/summaryCorpus.ts` holds the texts in memory, outside any screen.
+- **When again:** a course's signature is its lectures' `summary.md` versions in the tree. After a `tree` notify only
+  the courses whose signature changed are read, their old text staying searchable meanwhile. A course that fails does not
+  stop the others, and is read again with the next tree or on Try again.
+- **An older desktop** answers `gateway_route_refused`: the round stops, only names are found, and a line says to
+  update the computer.
+- **Matching** (`src/services/search.ts`) runs on the phone, over the text as displayed, by the rules of the desktop's
+  [SEARCH.md](../../frontend/docs/SEARCH.md). Each lecture shows its first match only, which keeps a
+  keystroke cheap, and a sentence over 160 characters is cut around it.
+- **Back:** the query is a history entry (`src/screens/backEntry.ts`), so Android's back clears it before it leaves
+  the app. A summary opened from the results, or a share's form, covers Home, which stays mounted under it with its
+  scroll position. A tab's tap, a sent share landing on Status and the computer going offline end the search; a
+  summary or the Clean screen over it holds it until closed.
+
 ### Done marks
 
 `src/services/done.ts` holds the lectures the user finished, the tree's `done`, changed by `PUT` / `DELETE …/done`
@@ -218,8 +238,8 @@ form serves both: it picks a course from `/database/tree` (the last used one, ke
 preselected), a kind (Lecture or Recitation; a lectures-only course offers no choice, and a name matching an existing recitation's, with no lecture's, is sent as that recitation, `kind=recitation`, replacing its source) and suggests the next
 name in the course's own numbering for that kind, editable. A link posts
 `/downloader/download-url` `{url, course, lecture, kind}`; a name matching an existing item (exact first, else ignoring case) is sent in that item's spelling. Files are listed for review first (video,
-material, or not sent and why) and nothing is sent until Upload. A form over an open summary is a history entry of its own (`src/screens/backEntry.ts`), so
-Android's back closes the form first and leaves the summary open. A pending share waits through
+material, or not sent and why) and nothing is sent until Upload. A form over an open summary or a search is a history entry of its own (`src/screens/backEntry.ts`), so
+Android's back closes the form first and leaves what it covers open. A pending share waits through
 pairing and offline. The desktop's auto-run setting alone decides whether the pipeline then runs.
 
 ## Uploads

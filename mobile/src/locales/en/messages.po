@@ -29,7 +29,7 @@ msgstr "{failed, plural, one {# summary could not be removed. Try again.} other 
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 
-#: src/App.tsx:323
+#: src/App.tsx:380
 msgid "{lecture} failed to upload"
 msgstr "{lecture} failed to upload"
 
@@ -53,11 +53,11 @@ msgstr "Add a course in FastStudy on your computer first."
 msgid "All courses"
 msgstr "All courses"
 
-#: src/screens/HomeScreen.tsx:46
+#: src/screens/HomeScreen.tsx:77
 msgid "All lectures done"
 msgstr "All lectures done"
 
-#: src/screens/HomeScreen.tsx:47
+#: src/screens/HomeScreen.tsx:78
 msgid "All recitations done"
 msgstr "All recitations done"
 
@@ -91,7 +91,7 @@ msgstr "Below is the summary of a lecture I want to study in depth. When I ask a
 "\n"
 "If I haven't asked anything yet, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
 
-#: src/App.tsx:324
+#: src/App.tsx:381
 #: src/screens/ConnectionSetting.tsx:38
 #: src/screens/ShareScreen.tsx:335
 msgid "Cancel"
@@ -105,6 +105,10 @@ msgstr "Cancel upload"
 msgid "Clean"
 msgstr "Clean"
 
+#: src/screens/SearchRow.tsx:47
+msgid "Clear search"
+msgstr "Clear search"
+
 #: src/screens/ShareScreen.tsx:184
 msgid "Close"
 msgstr "Close"
@@ -117,7 +121,7 @@ msgstr "Computer"
 msgid "Connected"
 msgstr "Connected"
 
-#: src/App.tsx:113
+#: src/App.tsx:120
 msgid "Connecting to your computer…"
 msgstr "Connecting to your computer…"
 
@@ -327,7 +331,7 @@ msgstr "No app on this phone opens PDFs"
 msgid "No app? Use the website:"
 msgstr "No app? Use the website:"
 
-#: src/screens/HomeScreen.tsx:65
+#: src/screens/HomeScreen.tsx:124
 #: src/screens/LecturesScreen.tsx:28
 msgid "No courses on the computer yet"
 msgstr "No courses on the computer yet"
@@ -337,12 +341,12 @@ msgid "No lectures in progress"
 msgstr "No lectures in progress"
 
 #: src/screens/CourseList.tsx:128
-#: src/screens/HomeScreen.tsx:43
+#: src/screens/HomeScreen.tsx:74
 msgid "No lectures yet"
 msgstr "No lectures yet"
 
-#: src/screens/LectureButton.tsx:20
-#: src/screens/LectureButton.tsx:28
+#: src/screens/LectureButton.tsx:23
+#: src/screens/LectureButton.tsx:31
 #: src/screens/SummaryScreen.tsx:273
 msgid "No PDF yet"
 msgstr "No PDF yet"
@@ -351,8 +355,8 @@ msgstr "No PDF yet"
 msgid "No summaries on the computer yet"
 msgstr "No summaries on the computer yet"
 
-#: src/screens/LectureButton.tsx:20
-#: src/screens/LectureButton.tsx:28
+#: src/screens/LectureButton.tsx:23
+#: src/screens/LectureButton.tsx:31
 msgid "No summary yet"
 msgstr "No summary yet"
 
@@ -367,6 +371,10 @@ msgstr "Not sent: FastStudy doesn't take this type"
 #: src/screens/ShareScreen.tsx:65
 msgid "Not sent: one video or audio file per lecture"
 msgstr "Not sent: one video or audio file per lecture"
+
+#: src/screens/SearchResults.tsx:37
+msgid "Nothing found"
+msgstr "Nothing found"
 
 #: src/screens/CleanScreen.tsx:57
 msgid "Nothing is saved on this phone"
@@ -490,6 +498,14 @@ msgstr "Saved on this phone"
 msgid "Scan pairing code"
 msgstr "Scan pairing code"
 
+#: src/screens/SearchRow.tsx:14
+msgid "Search summaries"
+msgstr "Search summaries"
+
+#: src/screens/SearchResults.tsx:32
+msgid "Searching…"
+msgstr "Searching…"
+
 #: src/screens/PickList.tsx:108
 msgid "Select {name}"
 msgstr "Select {name}"
@@ -515,6 +531,10 @@ msgstr "Share"
 #: src/screens/StudyScreen.tsx:63
 msgid "Share to an AI app"
 msgstr "Share to an AI app"
+
+#: src/screens/SearchResults.tsx:48
+msgid "Some summaries couldn't be searched"
+msgstr "Some summaries couldn't be searched"
 
 #: src/screens/ErrorBoundary.tsx:23
 msgid "Something went wrong"
@@ -680,6 +700,7 @@ msgstr "Transcribing"
 
 #: src/screens/LocalNetworkScreen.tsx:17
 #: src/screens/OfflineScreen.tsx:18
+#: src/screens/SearchResults.tsx:51
 #: src/screens/ShareScreen.tsx:222
 #: src/screens/SummaryScreen.tsx:282
 #: src/screens/useTree.tsx:57
@@ -699,6 +720,10 @@ msgstr "Unpair this phone? To connect again you will need to scan a new pairing 
 #: src/screens/SummaryScreen.tsx:175
 msgid "Update"
 msgstr "Update"
+
+#: src/screens/SearchResults.tsx:42
+msgid "Update FastStudy on the computer to search inside summaries"
+msgstr "Update FastStudy on the computer to search inside summaries"
 
 #: src/screens/SummaryScreen.tsx:172
 msgid "Updating the summary…"
@@ -728,7 +753,7 @@ msgstr "Upload progress"
 msgid "Uploaded"
 msgstr "Uploaded"
 
-#: src/App.tsx:322
+#: src/App.tsx:379
 msgid "Uploaded {lecture}"
 msgstr "Uploaded {lecture}"
 
@@ -736,7 +761,7 @@ msgstr "Uploaded {lecture}"
 msgid "Uploading"
 msgstr "Uploading"
 
-#: src/App.tsx:321
+#: src/App.tsx:378
 msgid "Uploading {lecture}"
 msgstr "Uploading {lecture}"
 
@@ -748,7 +773,7 @@ msgstr "Uploading {percent}%"
 msgid "Uploading to Drive"
 msgstr "Uploading to Drive"
 
-#: src/App.tsx:320
+#: src/App.tsx:377
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "Uploads"
