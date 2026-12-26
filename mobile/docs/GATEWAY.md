@@ -130,6 +130,11 @@ page: the first one not done, in the desktop's order (`currentOf` in `src/servic
 mark moves it at once. A tap opens its summary; one with no summary or PDF yet says so and is disabled, as on
 Lectures. A finished list shows "All lectures done".
 
+The course of the last summary opened on this phone comes first, open; the others follow in the usual order,
+collapsed. With none opened yet, or that course gone, it is the first in the usual order. `openSummary` remembers it
+in `localStorage` (`src/services/lastOpened.ts`), so any screen counts, with the computer off too. Home settles the top
+card once as it shows, so a tree change never moves or closes it.
+
 ### Done marks
 
 `src/services/done.ts` holds the lectures the user finished, the tree's `done`, changed by `PUT` / `DELETE …/done`

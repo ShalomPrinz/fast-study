@@ -53,11 +53,11 @@ msgstr "Add a course in FastStudy on your computer first."
 msgid "All courses"
 msgstr "All courses"
 
-#: src/screens/HomeScreen.tsx:46
+#: src/screens/HomeScreen.tsx:49
 msgid "All lectures done"
 msgstr "All lectures done"
 
-#: src/screens/HomeScreen.tsx:47
+#: src/screens/HomeScreen.tsx:50
 msgid "All recitations done"
 msgstr "All recitations done"
 
@@ -327,7 +327,7 @@ msgstr "No app on this phone opens PDFs"
 msgid "No app? Use the website:"
 msgstr "No app? Use the website:"
 
-#: src/screens/HomeScreen.tsx:65
+#: src/screens/HomeScreen.tsx:70
 #: src/screens/LecturesScreen.tsx:28
 msgid "No courses on the computer yet"
 msgstr "No courses on the computer yet"
@@ -337,7 +337,7 @@ msgid "No lectures in progress"
 msgstr "No lectures in progress"
 
 #: src/screens/CourseList.tsx:128
-#: src/screens/HomeScreen.tsx:43
+#: src/screens/HomeScreen.tsx:46
 msgid "No lectures yet"
 msgstr "No lectures yet"
 

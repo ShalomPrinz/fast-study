@@ -123,7 +123,13 @@ describe.sequential.each([
     expect(gateway.served).toContain('POST /pair')
     expect(await page.eval(count('.current .lecture:disabled'))).toBe(1)
     expect(await page.eval(count('.current__done'))).toBe(2)
+    // Nothing was opened yet, so the first course is the open one.
+    expect(await page.eval(count('.current[open]'))).toBe(1)
+    expect(await page.eval(count('.current:nth-child(1)[open]'))).toBe(1)
     await shot('2-home')
+    await page.eval(click('.current:nth-child(2) summary'))
+    await page.waitFor(`${count('.current[open]')} === 2`)
+    await shot('2a-home-expanded')
   })
 
   it('fits the five tabs on a narrow phone', async () => {

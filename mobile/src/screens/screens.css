@@ -652,23 +652,14 @@
   justify-content: center;
 }
 
-/* A Home card: the course over its current lecture, which is what stands out. */
-.current__course {
-  padding: var(--space-3) var(--space-4);
-  color: var(--text-2);
-  font-size: var(--fs-meta);
-  font-weight: 500;
-}
-
+/* A Home card: a course's card with only its current lecture and recitation. */
 .current .lecture {
   min-block-size: 56px;
 }
 
 /* Also while it has no summary to open: the name still says where the user is. */
-.current .lecture .lecture__name,
 .current .lecture:disabled .lecture__name {
   color: var(--text);
-  font-weight: 600;
 }
 
 .current .lecture__meta,

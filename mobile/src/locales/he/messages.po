@@ -53,11 +53,11 @@ msgstr "קודם צריך להוסיף קורס ב-FastStudy במחשב."
 msgid "All courses"
 msgstr "כל הקורסים"
 
-#: src/screens/HomeScreen.tsx:46
+#: src/screens/HomeScreen.tsx:49
 msgid "All lectures done"
 msgstr "סיימת את כל ההרצאות"
 
-#: src/screens/HomeScreen.tsx:47
+#: src/screens/HomeScreen.tsx:50
 msgid "All recitations done"
 msgstr "סיימת את כל התרגולים"
 
@@ -327,7 +327,7 @@ msgstr "אין בטלפון אפליקציה שפותחת PDF"
 msgid "No app? Use the website:"
 msgstr "אין לך אפליקציה? אפשר גם באתר:"
 
-#: src/screens/HomeScreen.tsx:65
+#: src/screens/HomeScreen.tsx:70
 #: src/screens/LecturesScreen.tsx:28
 msgid "No courses on the computer yet"
 msgstr "עדיין אין קורסים במחשב"
@@ -337,7 +337,7 @@ msgid "No lectures in progress"
 msgstr "אין הרצאות בעיבוד"
 
 #: src/screens/CourseList.tsx:128
-#: src/screens/HomeScreen.tsx:43
+#: src/screens/HomeScreen.tsx:46
 msgid "No lectures yet"
 msgstr "עדיין אין הרצאות"
 
