@@ -169,7 +169,7 @@ describe('a manual download refused by auto', () => {
     ['link_not_a_video', { source: 'link', url: URL_, ext: null }, `${URL_} is a web page`],
     ['link_not_a_video', { source: 'link', url: URL_, ext: 'pdf' }, `${URL_} is a pdf file`],
     ['link_dead', { url: URL_ }, `${URL_} no longer exists`],
-    ['link_probe_inconclusive', { url: URL_ }, `Could not tell what ${URL_} is`],
+    ['link_probe_inconclusive', { url: URL_ }, 'download it with the extension'],
     ['autodl_unreachable', { detail: 'HTTP 0' }, "isn't responding"],
   ])('renders %s in its catalog sentence', (code, params, expected) => {
     const failure = failureOf(new RequestError('english prose', code, params))
