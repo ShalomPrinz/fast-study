@@ -29,7 +29,7 @@ msgstr "{failed, plural, one {לא הצלחנו להסיר סיכום אחד. נ
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {סיכום אחד לא ירד. נסה שוב.} two {# סיכומים לא ירדו. נסה שוב.} other {# סיכומים לא ירדו. נסה שוב.}}"
 
-#: src/App.tsx:323
+#: src/App.tsx:322
 msgid "{lecture} failed to upload"
 msgstr "ההעלאה של {lecture} נכשלה"
 
@@ -83,9 +83,9 @@ msgstr "למטה הסיכום של הרצאה שאני רוצה ללמוד לע�
 "\n"
 "אם עוד לא שאלתי כלום, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך ההרצאה לבחירה."
 
-#: src/App.tsx:324
+#: src/App.tsx:323
+#: src/screens/ConnectionSetting.tsx:38
 #: src/screens/ShareScreen.tsx:335
-#: src/screens/TopBar.tsx:50
 msgid "Cancel"
 msgstr "ביטול"
 
@@ -101,11 +101,15 @@ msgstr "ניקוי"
 msgid "Close"
 msgstr "סגירה"
 
-#: src/screens/TopBar.tsx:25
-msgid "Computer online"
-msgstr "המחשב מחובר"
+#: src/screens/ConnectionSetting.tsx:17
+msgid "Computer"
+msgstr "חיבור למחשב"
 
-#: src/App.tsx:113
+#: src/screens/ConnectionSetting.tsx:24
+msgid "Connected"
+msgstr "מחובר"
+
+#: src/App.tsx:112
 msgid "Connecting to your computer…"
 msgstr "מתחברים למחשב…"
 
@@ -245,8 +249,8 @@ msgstr "מדריך לאינטואיציה"
 msgid "Kind"
 msgstr "סוג"
 
-#: src/screens/SettingsScreen.tsx:22
-#: src/screens/SettingsScreen.tsx:24
+#: src/screens/SettingsScreen.tsx:28
+#: src/screens/SettingsScreen.tsx:30
 msgid "Language"
 msgstr "שפה"
 
@@ -440,9 +444,9 @@ msgstr "תרגול"
 msgid "Recitations"
 msgstr "תרגולים"
 
-#: src/screens/TopBar.tsx:20
-msgid "Reconnecting to your computer…"
-msgstr "מתחברים מחדש למחשב…"
+#: src/screens/ConnectionSetting.tsx:24
+msgid "Reconnecting…"
+msgstr "מתחברים מחדש…"
 
 #: src/screens/ErrorBoundary.tsx:33
 msgid "Reload"
@@ -486,7 +490,7 @@ msgid "Send the file to {name}"
 msgstr "שליחת הקובץ אל {name}"
 
 #: src/screens/BottomBar.tsx:10
-#: src/screens/SettingsScreen.tsx:17
+#: src/screens/SettingsScreen.tsx:23
 msgid "Settings"
 msgstr "הגדרות"
 
@@ -668,12 +672,12 @@ msgstr "מתמלל"
 msgid "Try again"
 msgstr "לנסות שוב"
 
-#: src/screens/TopBar.tsx:34
-#: src/screens/TopBar.tsx:47
+#: src/screens/ConnectionSetting.tsx:35
+#: src/screens/ConnectionSetting.tsx:48
 msgid "Unpair"
 msgstr "ביטול גישה"
 
-#: src/screens/TopBar.tsx:41
+#: src/screens/ConnectionSetting.tsx:29
 msgid "Unpair this phone? To connect again you will need to scan a new pairing code."
 msgstr "לבטל את הגישה של הטלפון? כדי להתחבר שוב תצטרך לסרוק קוד חיבור חדש."
 
@@ -710,7 +714,7 @@ msgstr "התקדמות ההעלאה"
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
-#: src/App.tsx:322
+#: src/App.tsx:321
 msgid "Uploaded {lecture}"
 msgstr "{lecture} הועלה"
 
@@ -718,7 +722,7 @@ msgstr "{lecture} הועלה"
 msgid "Uploading"
 msgstr "מעלה"
 
-#: src/App.tsx:321
+#: src/App.tsx:320
 msgid "Uploading {lecture}"
 msgstr "מעלה את {lecture}"
 
@@ -730,12 +734,12 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/App.tsx:320
+#: src/App.tsx:319
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"
 
-#: src/screens/SettingsScreen.tsx:42
+#: src/screens/SettingsScreen.tsx:49
 msgid "Version"
 msgstr "גרסה"
 

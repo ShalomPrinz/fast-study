@@ -2,11 +2,17 @@ import { useEffect, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { chooseLocale, LOCALES } from '@/services/i18n'
 import { nativeAppVersion } from '@/services/update'
+import ConnectionSetting from './ConnectionSetting'
 
 // Each language in its own words, the same in either.
 const LANGUAGES = { he: 'עברית', en: 'English' }
 
-export default function SettingsScreen() {
+interface Props {
+  reconnecting: boolean
+  onUnpair(): void
+}
+
+export default function SettingsScreen({ reconnecting, onUnpair }: Props) {
   const { t, i18n } = useLingui()
   const [version, setVersion] = useState<string | null>(null)
   useEffect(() => void nativeAppVersion().then(setVersion), [])
@@ -36,6 +42,7 @@ export default function SettingsScreen() {
             ))}
           </div>
         </div>
+        <ConnectionSetting reconnecting={reconnecting} onUnpair={onUnpair} />
         {version && (
           <div className="settings__row">
             <span>

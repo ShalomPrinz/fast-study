@@ -110,7 +110,7 @@ describe.sequential.each([
       document.querySelector('.screen--pair .button--primary').click()
       return true
     })()`)
-    await page.waitFor(count('.topbar:not(.topbar--reconnecting)'))
+    await page.waitFor(count('.bottombar'))
     // The run's in-flight lecture and the desktop's running download, with the run's progress.
     await page.waitFor(`${count('.job')} >= 2 && ${count('.progress [role=progressbar]')} === 1`)
     expect(gateway.served).toContain('POST /pair')
@@ -158,13 +158,17 @@ describe.sequential.each([
     }
   })
 
-  it('shows Settings with its language and the app version', async () => {
+  it('shows Settings with its language, the connection and the app version', async () => {
     await page.eval(click('.bottombar__tab:nth-child(4)'))
     try {
       // The version comes from the native side.
       await page.waitFor(count('.settings__version'))
+      await page.waitFor(count('.connection__state:not(.connection__state--reconnecting)'))
       expect(await page.eval(`document.querySelector('[aria-pressed=true]').lang`)).toBe(locale)
       await shot('3d-settings')
+      await page.eval(click('.connection__unpair'))
+      await page.waitFor(count('.connection__confirm'))
+      await shot('3e-settings-unpair')
     } finally {
       await page.eval(click('.bottombar__tab:nth-child(2)'))
       await page.waitFor(count('details.course'))
@@ -278,13 +282,13 @@ describe.sequential.each([
   })
 
   it('shows Reconnecting once the heartbeat stops', async () => {
-    await page.eval(click('.bottombar__tab:nth-child(1)'))
+    await page.eval(click('.bottombar__tab:nth-child(4)'))
     gateway.beating = false
-    await page.waitFor(count('.topbar--reconnecting'), 60_000)
+    await page.waitFor(count('.connection__state--reconnecting'), 60_000)
     await shot('7-reconnecting')
-    // Beating again, the reopened stream's first event clears the banner.
+    // Beating again, the reopened stream's first event clears it.
     gateway.beating = true
-    await page.waitFor(`${count('.topbar--reconnecting')} === 0`, 30_000)
+    await page.waitFor(`${count('.connection__state--reconnecting')} === 0`, 30_000)
   })
 
   it('shows the offline screen once the desktop drops off', async () => {

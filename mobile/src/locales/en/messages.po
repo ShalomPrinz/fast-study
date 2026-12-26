@@ -29,7 +29,7 @@ msgstr "{failed, plural, one {# summary could not be removed. Try again.} other 
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 
-#: src/App.tsx:323
+#: src/App.tsx:322
 msgid "{lecture} failed to upload"
 msgstr "{lecture} failed to upload"
 
@@ -83,9 +83,9 @@ msgstr "Below is the summary of a lecture I want to study in depth. When I ask a
 "\n"
 "If I haven't asked anything yet, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
 
-#: src/App.tsx:324
+#: src/App.tsx:323
+#: src/screens/ConnectionSetting.tsx:38
 #: src/screens/ShareScreen.tsx:335
-#: src/screens/TopBar.tsx:50
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -101,11 +101,15 @@ msgstr "Clean"
 msgid "Close"
 msgstr "Close"
 
-#: src/screens/TopBar.tsx:25
-msgid "Computer online"
-msgstr "Computer online"
+#: src/screens/ConnectionSetting.tsx:17
+msgid "Computer"
+msgstr "Computer"
 
-#: src/App.tsx:113
+#: src/screens/ConnectionSetting.tsx:24
+msgid "Connected"
+msgstr "Connected"
+
+#: src/App.tsx:112
 msgid "Connecting to your computer…"
 msgstr "Connecting to your computer…"
 
@@ -245,8 +249,8 @@ msgstr "Intuition Guide"
 msgid "Kind"
 msgstr "Kind"
 
-#: src/screens/SettingsScreen.tsx:22
-#: src/screens/SettingsScreen.tsx:24
+#: src/screens/SettingsScreen.tsx:28
+#: src/screens/SettingsScreen.tsx:30
 msgid "Language"
 msgstr "Language"
 
@@ -440,9 +444,9 @@ msgstr "Recitation"
 msgid "Recitations"
 msgstr "Recitations"
 
-#: src/screens/TopBar.tsx:20
-msgid "Reconnecting to your computer…"
-msgstr "Reconnecting to your computer…"
+#: src/screens/ConnectionSetting.tsx:24
+msgid "Reconnecting…"
+msgstr "Reconnecting…"
 
 #: src/screens/ErrorBoundary.tsx:33
 msgid "Reload"
@@ -486,7 +490,7 @@ msgid "Send the file to {name}"
 msgstr "Send the file to {name}"
 
 #: src/screens/BottomBar.tsx:10
-#: src/screens/SettingsScreen.tsx:17
+#: src/screens/SettingsScreen.tsx:23
 msgid "Settings"
 msgstr "Settings"
 
@@ -668,12 +672,12 @@ msgstr "Transcribing"
 msgid "Try again"
 msgstr "Try again"
 
-#: src/screens/TopBar.tsx:34
-#: src/screens/TopBar.tsx:47
+#: src/screens/ConnectionSetting.tsx:35
+#: src/screens/ConnectionSetting.tsx:48
 msgid "Unpair"
 msgstr "Unpair"
 
-#: src/screens/TopBar.tsx:41
+#: src/screens/ConnectionSetting.tsx:29
 msgid "Unpair this phone? To connect again you will need to scan a new pairing code."
 msgstr "Unpair this phone? To connect again you will need to scan a new pairing code."
 
@@ -710,7 +714,7 @@ msgstr "Upload progress"
 msgid "Uploaded"
 msgstr "Uploaded"
 
-#: src/App.tsx:322
+#: src/App.tsx:321
 msgid "Uploaded {lecture}"
 msgstr "Uploaded {lecture}"
 
@@ -718,7 +722,7 @@ msgstr "Uploaded {lecture}"
 msgid "Uploading"
 msgstr "Uploading"
 
-#: src/App.tsx:321
+#: src/App.tsx:320
 msgid "Uploading {lecture}"
 msgstr "Uploading {lecture}"
 
@@ -730,12 +734,12 @@ msgstr "Uploading {percent}%"
 msgid "Uploading to Drive"
 msgstr "Uploading to Drive"
 
-#: src/App.tsx:320
+#: src/App.tsx:319
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "Uploads"
 
-#: src/screens/SettingsScreen.tsx:42
+#: src/screens/SettingsScreen.tsx:49
 msgid "Version"
 msgstr "Version"
 

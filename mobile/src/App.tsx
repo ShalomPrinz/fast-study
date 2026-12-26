@@ -34,7 +34,6 @@ import ShareScreen from '@/screens/ShareScreen'
 import StatusScreen from '@/screens/StatusScreen'
 import StudyScreen from '@/screens/StudyScreen'
 import SummaryScreen from '@/screens/SummaryScreen'
-import TopBar from '@/screens/TopBar'
 import { createBackEntry, type BackEntry } from '@/screens/backEntry'
 import brandIcon from '@/assets/brand-icon.svg'
 import UpdateNotice from '@/screens/UpdateNotice'
@@ -288,7 +287,7 @@ function Online({
   uploads: Uploads
   offlineSaves: Offline
   marks: DoneMarks
-  // A summary or the Clean screen shows below the top bar, in place of the tab screens and their bar.
+  // A summary or the Clean screen shows in place of the tab screens and their bar.
   layered: boolean
   onOpen(lecture: LibraryLecture): void
   onClean(): void
@@ -326,7 +325,6 @@ function Online({
 
   return (
     <>
-      <TopBar reconnecting={reconnecting} onUnpair={() => void connection.unpair()} />
       {shared !== null ? (
         <ShareScreen
           key={shared.id}
@@ -373,7 +371,9 @@ function Online({
               onClean={onClean}
             />
           )}
-          {tab === 'settings' && <SettingsScreen />}
+          {tab === 'settings' && (
+            <SettingsScreen reconnecting={reconnecting} onUnpair={() => void connection.unpair()} />
+          )}
           <BottomBar current={tab} onSelect={showTab} />
         </>
       )}
