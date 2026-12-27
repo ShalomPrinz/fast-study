@@ -14,36 +14,70 @@ export interface BackEntry {
   dispose(): void
 }
 
-// Entries taken off in one task go in one step: two back() calls in a row may move only once.
-const pending = new WeakMap<BackHistory['history'], number>()
+// The entries being taken off a history: `steps` to go in one move, as two back() calls in a row may
+// move only once; `moving`, the moves not landed yet; and `pushes`, the layers to show once they have,
+// since a move landing later would take their new entry off instead.
+interface Removal {
+  steps: number
+  moving: number
+  pushes: (() => void)[]
+}
+const removals = new WeakMap<BackHistory['history'], Removal>()
 
-function goBack(history: BackHistory['history']) {
-  const steps = pending.get(history) ?? 0
-  pending.set(history, steps + 1)
-  if (steps > 0) return
+function goBack(win: BackHistory) {
+  const removal = removals.get(win.history) ?? { steps: 0, moving: 0, pushes: [] }
+  removals.set(win.history, removal)
+  removal.steps++
+  if (removal.steps > 1) return
   queueMicrotask(() => {
-    const total = pending.get(history) ?? 0
-    pending.delete(history)
-    history.go(-total)
+    const total = removal.steps
+    removal.steps = 0
+    removal.moving++
+    // Added last, so every layer has seen the landing before a waiting one is pushed.
+    const landed = () => {
+      win.removeEventListener('popstate', landed)
+      removal.moving--
+      if (removal.moving > 0 || removal.steps > 0) return
+      removals.delete(win.history)
+      for (const push of removal.pushes) push()
+    }
+    win.addEventListener('popstate', landed)
+    win.history.go(-total)
   })
 }
 
 export function createBackEntry(win: BackHistory, key: string, onBack: () => void): BackEntry {
+  let showing = false
   let pushed = false
-  const onPop = (event: PopStateEvent) => {
-    if (!pushed || isOwn(event.state, key)) return
+  const onPop = () => {
+    // Not the event's own state: this layer may have been pushed since, by the one this back closed.
+    if (!pushed || isOwn(win.history.state, key)) return
     pushed = false
+    showing = false
     onBack()
+  }
+  const push = () => {
+    if (!showing || pushed) return
+    pushed = true
+    win.history.pushState({ ...win.history.state, [key]: true }, '')
   }
   win.addEventListener('popstate', onPop)
   return {
     set(shown) {
-      if (shown === pushed) return
-      pushed = shown
-      if (shown) win.history.pushState({ ...win.history.state, [key]: true }, '')
-      else goBack(win.history)
+      if (shown === showing) return
+      showing = shown
+      const removal = removals.get(win.history)
+      if (shown && removal) removal.pushes.push(push)
+      else if (shown) push()
+      else if (pushed) {
+        pushed = false
+        goBack(win)
+      }
     },
-    dispose: () => win.removeEventListener('popstate', onPop),
+    dispose() {
+      showing = false
+      win.removeEventListener('popstate', onPop)
+    },
   }
 }
 

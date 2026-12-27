@@ -233,13 +233,16 @@ offline or coming back. Unpairing keeps the copies.
 
 `GET /gateway/hello` is `{version, language}`; `connection.hello()` holds the one that opened the
 session. On each connect `src/services/update.ts` compares the app's `versionName` (`Companion.appVersion`)
-with `version`; when the desktop's is newer (Android refuses a lower versionCode) and the app is not the dev `0.0.0`, `installApp()` fetches
-`GET /gateway/app.apk` (token required; 200 `application/vnd.android.package-archive`, or 404
-`gateway_app_unavailable` when the desktop bundles no APK, which stays silent). The plugin's
-`installApk` downloads it over the same pin and headers as `request` (a short body fails) and opens
-Android's installer ([NATIVE.md](NATIVE.md)). Without the "install unknown apps" grant it reports
-`permission_needed`, and the next connect or return to the foreground tries again. Each desktop version
-is tried once per launch; a banner shows while downloading, on failure and while the grant is missing.
+with `version`. When the desktop's is newer (Android refuses a lower versionCode) and the app is not the dev `0.0.0`,
+a sheet (`src/screens/UpdateSheet.tsx`) offers it, once per launch for each desktop version and only over the tab
+screens; Settings' App update row says the same and opens the sheet at any time. Nothing downloads before its Install.
+
+Install runs `installApp()`, which fetches `GET /gateway/app.apk` (token required; 200
+`application/vnd.android.package-archive`, or 404 `gateway_app_unavailable` when the desktop bundles no APK).
+The plugin's `installApk` downloads it over the same pin and headers as `request` (a short body fails) and opens
+Android's installer ([NATIVE.md](NATIVE.md)), which asks the user to confirm; the sheet closes then, and the version
+stays available, since a cancel there is not reported. Without the "install unknown apps" grant it reports
+`permission_needed`, and the sheet asks to allow it and tap Install again. A failure shows on the sheet with Try again, until the next connect.
 `createGateway`'s `install` option is the transport (`createPinnedInstaller`); without one,
 `installApp()` is `gateway_app_unavailable`.
 

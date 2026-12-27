@@ -6,7 +6,7 @@ WebView cannot do itself. The page reaches it only through the `Companion` plugi
 
 | Class                 | Does                                                                                                   |
 | --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `MainActivity`        | Capacitor's `BridgeActivity`: registers `CompanionPlugin`, draws edge to edge, Back walks the WebView's history before leaving; starts over when Android ends the page's own process |
+| `MainActivity`        | Capacitor's `BridgeActivity`: registers `CompanionPlugin`, draws edge to edge, Back walks the WebView's history before leaving (by the page's `history.back()`, since the WebView's own skips entries added before any touch); starts over when Android ends the page's own process |
 | `CompanionPlugin`     | the plugin: pinned HTTPS, streams, secure storage, QR scan, shares and the picker, APK install, summary hand-off and copy, starting uploads |
 | `UploadService`       | a `dataSync` foreground service that runs uploads, so they go on once the app is closed              |
 

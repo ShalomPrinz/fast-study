@@ -82,6 +82,54 @@ describe('createBackEntry', () => {
     expect(win.moves).toBe(1)
   })
 
+  it('shows a layer opened as another closes only once that one’s entry is off', async () => {
+    const win = fakeWindow()
+    // As a browser does, the move lands some time after go returns.
+    const { go } = win.history
+    let land = () => {}
+    win.history.go = (delta) => void (land = () => go(delta))
+    let sheetOpen = true
+    const summary = createBackEntry(win, 'summary', () => {})
+    const sheet = createBackEntry(win, 'sheet', () => (sheetOpen = false))
+    summary.set(true)
+    summary.set(false)
+    sheet.set(true)
+    await Promise.resolve()
+    expect(win.stack).toEqual([null, { summary: true }])
+    land()
+    expect(sheetOpen).toBe(true)
+    expect(win.stack).toEqual([null, { sheet: true }])
+    go(-1)
+    expect(sheetOpen).toBe(false)
+    expect(win.stack).toEqual([null])
+  })
+
+  it('keeps a layer that the back closing another one shows', () => {
+    const win = fakeWindow()
+    let sheetOpen = true
+    const summary = createBackEntry(win, 'summary', () => sheet.set(true))
+    const sheet = createBackEntry(win, 'sheet', () => (sheetOpen = false))
+    summary.set(true)
+    win.pressBack()
+    expect(sheetOpen).toBe(true)
+    expect(win.stack).toEqual([null, { sheet: true }])
+    win.pressBack()
+    expect(sheetOpen).toBe(false)
+  })
+
+  it('leaves out a waiting layer that closed before its turn', async () => {
+    const win = fakeWindow()
+    const summary = createBackEntry(win, 'summary', () => {})
+    const sheet = createBackEntry(win, 'sheet', () => {})
+    summary.set(true)
+    summary.set(false)
+    sheet.set(true)
+    sheet.set(false)
+    await Promise.resolve()
+    expect(win.stack).toEqual([null])
+    expect(win.moves).toBe(1)
+  })
+
   it('reads only its own entries', () => {
     expect(isOwn({ form: true }, 'form')).toBe(true)
     expect(isOwn({ summary: true }, 'form')).toBe(false)

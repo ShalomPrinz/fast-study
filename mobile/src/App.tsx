@@ -21,6 +21,12 @@ import {
   createPinnedUpload,
 } from '@/services/pinnedFetch'
 import { onShared, pickFiles, type Share } from '@/services/share'
+import {
+  createUpdater,
+  nativeAppVersion,
+  useUpdateState,
+  type UpdateState,
+} from '@/services/update'
 import { createUploads, useUploads, type UploadTarget, type Uploads } from '@/services/upload'
 import BottomBar, { type Tab } from '@/screens/BottomBar'
 import CleanScreen from '@/screens/CleanScreen'
@@ -38,7 +44,7 @@ import StudyScreen from '@/screens/StudyScreen'
 import SummaryScreen from '@/screens/SummaryScreen'
 import { createBackEntry, type BackEntry } from '@/screens/backEntry'
 import brandIcon from '@/assets/brand-icon.svg'
-import UpdateNotice from '@/screens/UpdateNotice'
+import UpdateSheet from '@/screens/UpdateSheet'
 import './App.css'
 import '@/screens/screens.css'
 
@@ -87,6 +93,13 @@ export default function App() {
   const formEntry = useBackEntry('shareForm', () => setShared(null))
   useEffect(() => formEntry.current?.set(covering), [formEntry, covering])
 
+  // Offered on the tab screens only, never over a form, a summary, a course's page or a search.
+  const update = useUpdate(
+    connection,
+    state.kind === 'online',
+    shared !== null || layerOpen || page.course !== null || search.query !== '',
+  )
+
   // Offline until something else than another try shows, so the saved list stays put through a retry.
   const offline = useRef(false)
   if (state.kind !== 'connecting') offline.current = state.kind === 'offline'
@@ -113,7 +126,6 @@ export default function App() {
         <img className="app__icon" src={brandIcon} alt="" />
         {APP_NAME}
       </h1>
-      <UpdateNotice connection={connection} />
       {state.kind === 'unpaired' && <PairScreen onPaired={(p) => void connection.paired(p)} />}
       {state.kind === 'repair' && (
         <PairScreen notice={state.reason} onPaired={(p) => void connection.paired(p)} />
@@ -149,6 +161,8 @@ export default function App() {
           corpus={corpus}
           query={search.query}
           onQuery={search.setQuery}
+          update={update.state}
+          onUpdate={update.show}
           listed={page.course}
           onList={page.show}
           layered={layered}
@@ -175,6 +189,9 @@ export default function App() {
       )}
       {reading && summary.studying && (
         <StudyScreen connection={connection} lecture={reading} onBack={summary.closeStudy} />
+      )}
+      {update.open && (
+        <UpdateSheet state={update.state} onInstall={update.install} onClose={update.close} />
       )}
     </main>
   )
@@ -291,6 +308,34 @@ function useClean(readable: boolean) {
   }
 }
 
+// The update sheet, a history entry as an open summary is. It opens by itself once per launch for each
+// newer version the desktop has, and hides while `busy`; only its Install downloads anything.
+function useUpdate(connection: Connection, online: boolean, busy: boolean) {
+  const [updater] = useState(() => createUpdater(nativeAppVersion))
+  const state = useUpdateState(updater)
+  const [wanted, setWanted] = useState(false)
+  const open = wanted && online && !busy
+  const entry = useBackEntry('update', () => setWanted(false))
+  useEffect(() => entry.current?.set(open), [entry, open])
+  const hello = connection.hello()
+  useEffect(() => {
+    if (online && hello) void updater.check(hello.version)
+  }, [updater, online, hello])
+  useEffect(() => {
+    if (online && !busy && updater.takeOffer()) setWanted(true)
+  }, [updater, online, busy, state])
+  return {
+    state,
+    open,
+    show: () => setWanted(true),
+    close: () => setWanted(false),
+    install() {
+      const gateway = connection.gateway()
+      if (gateway) void updater.install(gateway).then((opened) => opened && setWanted(false))
+    },
+  }
+}
+
 // A back-closable layer (backEntry.ts) for this component's life; `onBack` may change between renders.
 function useBackEntry(key: string, onBack: () => void) {
   const back = useRef(onBack)
@@ -331,6 +376,8 @@ function Online({
   corpus,
   query,
   onQuery,
+  update,
+  onUpdate,
   listed,
   onList,
   layered,
@@ -352,6 +399,9 @@ function Online({
   // The Home search's words, '' while there is no search.
   query: string
   onQuery(query: string): void
+  update: UpdateState
+  // Settings' update row.
+  onUpdate(): void
   // The course whose page is open over Home; null while none is.
   listed: string | null
   onList(course: string | null): void
@@ -467,7 +517,12 @@ function Online({
             />
           )}
           {tab === 'settings' && (
-            <SettingsScreen reconnecting={reconnecting} onUnpair={() => void connection.unpair()} />
+            <SettingsScreen
+              reconnecting={reconnecting}
+              onUnpair={() => void connection.unpair()}
+              update={update}
+              onUpdate={onUpdate}
+            />
           )}
           <BottomBar
             current={tab}

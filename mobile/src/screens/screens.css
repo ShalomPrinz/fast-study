@@ -221,14 +221,6 @@
   font-size: var(--fs-meta);
 }
 
-.banner {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--r);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  font-size: var(--fs-meta);
-}
-
 .tabs {
   display: flex;
   gap: var(--space-2);
@@ -335,6 +327,147 @@
 
 .settings__version {
   color: var(--text-2);
+}
+
+/* The update row, a button as wide as its row. */
+.update-row {
+  inline-size: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+}
+
+.update-row__icon {
+  display: flex;
+  flex: none;
+  padding: var(--space-2);
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.update-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.update-row__state {
+  color: var(--text-2);
+  font-size: var(--fs-meta);
+}
+
+.update-row__state--new {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.update-row__forward {
+  display: flex;
+  color: var(--text-3);
+}
+
+[dir='rtl'] .update-row__forward {
+  transform: scaleX(-1);
+}
+
+/* A sheet from the bottom of the screen, over a dimmed page. */
+.sheet {
+  position: fixed;
+  inset-block: auto 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  max-inline-size: 640px;
+  margin-inline: auto;
+  border: none;
+  border-start-start-radius: 28px;
+  border-start-end-radius: 28px;
+  background: var(--surface);
+  color: var(--text);
+  animation: sheet-in 0.2s ease-out;
+}
+
+.sheet:focus {
+  outline: none;
+}
+
+.sheet::backdrop {
+  background: rgb(23 23 31 / 0.5);
+}
+
+/* The page under it stays where it is. */
+body:has(.sheet) {
+  overflow: hidden;
+}
+
+.sheet__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-3) calc(var(--space-5) + env(safe-area-inset-bottom));
+  /* Physical sides, as the insets are (App.css). */
+  padding-left: calc(var(--space-5) + env(safe-area-inset-left));
+  padding-right: calc(var(--space-5) + env(safe-area-inset-right));
+}
+
+.sheet__handle {
+  align-self: center;
+  inline-size: 40px;
+  block-size: 4px;
+  margin-block-end: var(--space-3);
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+
+.sheet__title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.sheet__text {
+  margin-block-end: var(--space-3);
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.sheet__later {
+  border-color: transparent;
+  color: var(--text-2);
+}
+
+.sheet__progress {
+  inline-size: 40%;
+  animation: sheet-progress 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-progress {
+  from {
+    margin-inline-start: 0;
+  }
+
+  to {
+    margin-inline-start: 60%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+
+  .sheet__progress {
+    inline-size: 100%;
+    animation: connection-pulse 1.6s ease-in-out infinite;
+  }
 }
 
 .bottombar {
