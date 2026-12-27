@@ -31,9 +31,9 @@ public class MainActivity extends BridgeActivity {
             @Override
             public void handleOnBackPressed() {
                 WebView webView = getBridge() == null ? null : getBridge().getWebView();
-                // By steps: goBack() skips an entry the page added before any touch, as the update offer's at launch.
-                if (webView != null && webView.canGoBackOrForward(-1)) {
-                    webView.goBackOrForward(-1);
+                // The page's own back: the WebView's skips an entry added before any touch, as the update offer's at launch.
+                if (webView != null && webView.copyBackForwardList().getCurrentIndex() > 0) {
+                    webView.evaluateJavascript("history.back()", null);
                 } else {
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
