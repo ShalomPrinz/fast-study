@@ -15,6 +15,8 @@ export default function UpdateSheet({ state, onInstall, onClose }: Props) {
   useEffect(() => {
     const shown = dialog.current
     shown?.showModal()
+    // Else its first button takes the focus, ring and all, on a sheet nobody touched yet.
+    shown?.focus()
     return () => shown?.close()
   }, [])
 
@@ -22,6 +24,7 @@ export default function UpdateSheet({ state, onInstall, onClose }: Props) {
     <dialog
       ref={dialog}
       className="sheet"
+      tabIndex={-1}
       aria-labelledby="sheet-title"
       onCancel={onClose}
       // The body fills the sheet, so a tap on the dialog itself is one on the dimmed page.

@@ -74,7 +74,7 @@ jobs:
           working-directory: mobile
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            npx vitest run --config smoke/vitest.config.ts smoke/probe.smoke.ts
+            timeout 900 npx vitest run --config smoke/vitest.config.ts smoke/probe.smoke.ts
 
       # A cloud session can read a job's log but not the artifact store, so the screenshots ride here too.
       - name: Print the screenshots

@@ -2,8 +2,8 @@ import { useSyncExternalStore } from 'react'
 import type { Gateway } from './gateway'
 import { Companion } from './native'
 
-// Tells whether the desktop has a newer version of the app and offers it once per app launch; only the
-// user's Install downloads the APK the desktop bundles and opens Android's installer.
+// Tells whether the desktop has a newer version of the app and offers each one once per app launch;
+// only the user's Install downloads the APK the desktop bundles and opens Android's installer.
 
 // What a local build reports; it never updates itself.
 export const DEV_VERSION = '0.0.0'

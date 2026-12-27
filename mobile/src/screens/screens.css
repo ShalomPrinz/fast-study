@@ -390,6 +390,10 @@
   animation: sheet-in 0.2s ease-out;
 }
 
+.sheet:focus {
+  outline: none;
+}
+
 .sheet::backdrop {
   background: rgb(23 23 31 / 0.5);
 }
