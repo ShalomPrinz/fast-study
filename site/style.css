@@ -459,39 +459,6 @@ h1 {
 .a-title img {
   width: 28px;
 }
-.a-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 38px;
-  padding-inline: 14px;
-  border-radius: 9px;
-  background: var(--ok-soft);
-  color: var(--ok);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-.a-top span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.a-top span::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.a-top em {
-  font-style: normal;
-  font-weight: 500;
-  color: var(--danger);
-}
-.a-top.wait {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
 .a-btn {
   display: flex;
   align-items: center;
@@ -604,32 +571,170 @@ h1 {
   width: 17px;
   color: var(--accent-ink);
 }
-.a-field {
-  display: grid;
-  gap: 4px;
+.a-course button > span,
+.a-course p > span {
+  flex: 1;
+  min-width: 0;
+}
+/* A Home card: the course's current lecture, then the way to all of them. */
+.a-current summary {
+  cursor: pointer;
+}
+.a-current button,
+.a-current p {
+  min-height: 49px;
+}
+.a-current p span {
+  color: var(--text);
+}
+.a-current button svg {
+  color: var(--accent);
+}
+.a-current .a-all {
+  min-height: 40px;
   color: var(--text-2);
   font-size: 12.5px;
 }
-.a-field b {
+.a-current .a-all svg {
+  color: var(--text-3);
+}
+[dir='rtl'] .a-current svg {
+  transform: scaleX(-1);
+}
+/* A course's page: each row's done mark, then the lecture. */
+.a-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  min-height: 40px;
-  padding-inline: 12px;
+  padding-inline-start: 12px;
+}
+.a-row + .a-row {
+  border-top: 1px solid var(--line);
+}
+.a-row button,
+.a-row p {
+  border-top: 0;
+  padding-inline-start: 10px;
+}
+.a-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  border: 2px solid var(--text-3);
+  border-radius: 99px;
+  color: #fff;
+}
+.a-mark.on {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+.a-mark svg {
+  width: 14px;
+  stroke-width: 3;
+}
+.a-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-3);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.a-count .a-mark {
+  width: 14px;
+  height: 14px;
+}
+.a-count .a-mark svg {
+  width: 9px;
+}
+/* Home's search row: the icon and the field in one box. */
+.a-search {
+  display: flex;
+  align-items: center;
   border: 1px solid var(--line);
   border-radius: 9px;
   background: #fff;
+}
+.a-search:focus-within {
+  border-color: var(--accent);
+}
+.a-search label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding-inline-start: 11px;
+  color: var(--text-3);
+}
+.a-search svg {
+  flex: none;
+  width: 18px;
+}
+.a-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  outline: 0;
+  background: transparent;
   color: var(--text);
-  font-size: 14px;
+  font: inherit;
+}
+.a-search input::placeholder {
+  color: var(--text-3);
+}
+.a-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.a-search button {
+  display: flex;
+  justify-content: center;
+  width: 40px;
+  color: var(--text-2);
+}
+.a-search button[hidden],
+.a-cards[hidden] {
+  display: none;
+}
+.a-cards,
+.a-found {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.a-found:empty {
+  display: none;
+}
+/* A result: the name, and the text found under it. */
+.a-course .found {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  padding-block: 8px;
+}
+.a-course .found b {
   font-weight: 400;
 }
-.a-field svg {
-  width: 14px;
+.a-course .found span {
+  flex-basis: 100%;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.a-course mark {
+  border-radius: 3px;
+  background: var(--accent-line);
+  color: var(--accent-ink);
 }
 .a-back {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+.a-back > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
 }
 /* Stuck to the screen's end; the negative margins take it over the screen's own padding. */
 .a-bar {
