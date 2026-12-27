@@ -2,7 +2,7 @@
 // (src/services/fakeGateway.ts) behind a node server, with fixed data for every screen.
 import { execFileSync } from 'node:child_process'
 import { X509Certificate } from 'node:crypto'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, statSync } from 'node:fs'
 import { createServer, type Server } from 'node:https'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -23,6 +23,7 @@ import { AUTH_HEADER } from '@/services/gateway'
 export const TOKEN = 'smoke-token'
 // The app's dev version, so the updater finds nothing newer.
 const DESKTOP_VERSION = '0.0.0'
+export const probe: { version: string; hold: Promise<void> | null; fail: boolean } = { version: '0.3.7', hold: null, fail: false }
 const BEAT_MS = 5000
 
 export interface SmokeGateway {
@@ -246,7 +247,14 @@ export async function startSmokeGateway(): Promise<SmokeGateway> {
   const fake = createFakeGateway({
     routes: {
       'POST /pair': () => json({ deviceId: 'smoke-phone', token: TOKEN }),
-      'GET /gateway/hello': authed(() => json({ version: DESKTOP_VERSION, language: null })),
+      'GET /gateway/hello': authed(() => json({ version: probe.version, language: null })),
+      'GET /gateway/app.apk': authed(async () => {
+        if (probe.hold) await probe.hold
+        if (probe.fail) return failure(500, 'broken')
+        return new Response(new Uint8Array(readFileSync('/tmp/new.apk')), {
+          headers: { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Length': String(statSync('/tmp/new.apk').size) },
+        })
+      }),
       'GET /backend/status': authed(() => json(STATUS())),
       'GET /database/events': authed(stream),
       'GET /database/tree': authed(() => json(TREE())),

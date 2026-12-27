@@ -236,6 +236,12 @@ describe.sequential.each([
       await page.eval(click('.connection__unpair'))
       await page.waitFor(count('.connection__confirm'))
       await shot('3e-settings-unpair')
+      // The dev build is always up to date; the sheet's dialog and its history entry are the WebView's.
+      await page.eval(click('.update-row'))
+      await page.waitFor(count('dialog.sheet[open]'))
+      await shot('3f-settings-update')
+      await page.eval('(history.back(), true)')
+      await page.waitFor(`${count('.sheet')} === 0 && ${count('.update-row')} === 1`)
     } finally {
       await page.eval(tab('home'))
       await page.waitFor(count('.current'))

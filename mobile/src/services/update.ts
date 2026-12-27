@@ -1,31 +1,26 @@
 import { useSyncExternalStore } from 'react'
-import { GATEWAY_APP_UNAVAILABLE, GatewayError, type Gateway } from './gateway'
+import type { Gateway } from './gateway'
 import { Companion } from './native'
 
-// Keeps the app at the desktop's version: on connect, a newer desktop version downloads the APK the
-// desktop bundles and opens Android's installer, once per app launch per desktop version.
+// Tells whether the desktop has a newer version of the app and offers it once per app launch; only the
+// user's Install downloads the APK the desktop bundles and opens Android's installer.
 
 // What a local build reports; it never updates itself.
 export const DEV_VERSION = '0.0.0'
 
-// `permission`: sent to the "install unknown apps" setting; the next connect or resume tries again.
-export type UpdateState =
-  { kind: 'idle' } | { kind: 'downloading' } | { kind: 'failed' } | { kind: 'permission' }
+// `permission`: sent to the "install unknown apps" setting; Install again goes on from there.
+export type UpdateState = {
+  kind: 'current' | 'available' | 'downloading' | 'failed' | 'permission'
+}
 
-// The desktop version to install, or null: a dev build, an unknown version on either side, one not
-// newer (Android refuses a lower versionCode), or one already tried this launch.
-export function updateTarget(
-  appVersion: string | null,
-  desktopVersion: unknown,
-  tried: ReadonlySet<string>,
-): string | null {
-  if (!appVersion || appVersion === DEV_VERSION) return null
-  if (typeof desktopVersion !== 'string' || !desktopVersion) return null
+// Whether the desktop's version can be installed over the app's: never for a dev build, an unknown
+// version on either side, or one not newer (Android refuses a lower versionCode).
+export function isNewer(appVersion: string | null, desktopVersion: unknown): boolean {
+  if (!appVersion || appVersion === DEV_VERSION || typeof desktopVersion !== 'string') return false
   const app = parseVersion(appVersion)
   const desktop = parseVersion(desktopVersion)
-  if (!app || !desktop || tried.has(desktopVersion)) return null
-  const newer = desktop[0] - app[0] || desktop[1] - app[1] || desktop[2] - app[2]
-  return newer > 0 ? desktopVersion : null
+  if (!app || !desktop) return false
+  return (desktop[0] - app[0] || desktop[1] - app[1] || desktop[2] - app[2]) > 0
 }
 
 function parseVersion(version: string): [number, number, number] | null {
@@ -36,8 +31,12 @@ function parseVersion(version: string): [number, number, number] | null {
 export interface Updater {
   getState(): UpdateState
   subscribe(listener: () => void): () => void
-  // Installs when `updateTarget` says so; a no-op while one runs.
-  check(gateway: Gateway, desktopVersion: unknown): Promise<void>
+  // Compares the versions, forgetting an install that failed; a no-op while one downloads.
+  check(desktopVersion: unknown): Promise<void>
+  // True once per desktop version while it is available: the time to offer it unasked.
+  takeOffer(): boolean
+  // The user's Install: true once Android's installer is open.
+  install(gateway: Pick<Gateway, 'installApp'>): Promise<boolean>
 }
 
 // The installed app's version; null where there is no native side (a browser).
@@ -50,14 +49,16 @@ export async function nativeAppVersion(): Promise<string | null> {
 }
 
 export function createUpdater(appVersion: () => Promise<string | null>): Updater {
-  let state: UpdateState = { kind: 'idle' }
+  let state: UpdateState = { kind: 'current' }
   const listeners = new Set<() => void>()
-  const tried = new Set<string>()
   let version: Promise<string | null> | null = null
-  let running = false
+  // The desktop version last seen newer, and those already offered.
+  let newer: string | null = null
+  const offered = new Set<string>()
 
-  function set(next: UpdateState) {
-    state = next
+  function set(kind: UpdateState['kind']) {
+    // A new object even for the same kind: `available` may now be of a newer version, to offer.
+    state = { kind }
     for (const listener of listeners) listener()
   }
 
@@ -69,27 +70,30 @@ export function createUpdater(appVersion: () => Promise<string | null>): Updater
       return () => listeners.delete(listener)
     },
 
-    async check(gateway, desktopVersion) {
-      if (running) return
-      running = true
+    async check(desktopVersion) {
+      const app = await (version ??= appVersion())
+      if (state.kind === 'downloading') return
+      newer = isNewer(app, desktopVersion) ? (desktopVersion as string) : null
+      set(newer ? 'available' : 'current')
+    },
+
+    takeOffer() {
+      if (state.kind !== 'available' || !newer || offered.has(newer)) return false
+      offered.add(newer)
+      return true
+    },
+
+    async install(gateway) {
+      if (state.kind === 'downloading' || state.kind === 'current') return false
+      set('downloading')
       try {
-        const target = updateTarget(await (version ??= appVersion()), desktopVersion, tried)
-        if (!target) return
-        tried.add(target)
-        set({ kind: 'downloading' })
-        try {
-          if ((await gateway.installApp()) === 'permission_needed') {
-            tried.delete(target)
-            return set({ kind: 'permission' })
-          }
-          set({ kind: 'idle' })
-        } catch (err) {
-          // A desktop with no bundled APK (a dev build) is no failure.
-          const unavailable = err instanceof GatewayError && err.code === GATEWAY_APP_UNAVAILABLE
-          set(unavailable ? { kind: 'idle' } : { kind: 'failed' })
-        }
-      } finally {
-        running = false
+        const outcome = await gateway.installApp()
+        // Still available: Android does not say when its installer is cancelled.
+        set(outcome === 'installing' ? 'available' : 'permission')
+        return outcome === 'installing'
+      } catch {
+        set('failed')
+        return false
       }
     },
   }
