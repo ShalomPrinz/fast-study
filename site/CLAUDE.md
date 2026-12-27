@@ -86,8 +86,9 @@ The page shows each shot but the hero through a `.crop`: `--x --y --w --h`, in t
 whole elements so no text or card is sliced. The boxes are fixed, so after a recapture that follows a layout change
 in the app, look at every crop and move its box.
 
-The phone demo (`#app`, and the still phone in the hero) is no screenshot: `main.js` draws the companion app's Status,
-Lectures and summary screens and the bottom bar under the first two, with the app's words (`mobile/src/locales/`), icons
+The phone demo (`#app`, and the still phone in the hero) is no screenshot: `main.js` draws the companion app's Home
+(each course's current lecture, and a search over the two demo summaries), a course's page, Status and
+summary screens, and the bottom bar under Home and Status (no Offline or Settings tab), with the app's words (`mobile/src/locales/`), icons
 (`mobile/src/screens/icons.tsx`) and styles (`mobile/src/screens/screens.css`), over text from the showcase dataset. A change to those screens is followed here by hand.
 
 `pages.yml`'s `capture` job runs this before every deploy: when the latest release's tag differs from
