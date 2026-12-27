@@ -12,6 +12,10 @@ import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.Cursor;
+import android.net.ConnectivityManager;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 import android.content.SharedPreferences;
@@ -49,6 +53,10 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.Reader;
 import java.net.HttpURLConnection;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
@@ -56,10 +64,13 @@ import java.security.MessageDigest;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -128,6 +139,19 @@ public class CompanionPlugin extends Plugin {
         }
     };
 
+    // The network the app's sockets use changed: the first moment a Wi-Fi just joined can carry them.
+    private final ConnectivityManager.NetworkCallback networks = new ConnectivityManager.NetworkCallback() {
+        @Override
+        public void onAvailable(Network network) {
+            notifyListeners("networkChanged", new JSObject());
+        }
+
+        @Override
+        public void onLost(Network network) {
+            notifyListeners("networkChanged", new JSObject());
+        }
+    };
+
     // A launch after an update (or a cancelled one) no longer needs the APK.
     @Override
     public void load() {
@@ -138,11 +162,13 @@ public class CompanionPlugin extends Plugin {
         UploadService.listener = jobListener;
         IntentFilter filter = new IntentFilter(SHARE_PICKED);
         ContextCompat.registerReceiver(getContext(), picks, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
+        connectivity().registerDefaultNetworkCallback(networks);
     }
 
     @Override
     protected void handleOnDestroy() {
         getContext().unregisterReceiver(picks);
+        connectivity().unregisterNetworkCallback(networks);
         // Disconnects run on io (a TLS close may hit the network); shutdown() still runs the queued ones.
         for (Stream stream : streams.values()) cancel(stream);
         streams.clear();
@@ -170,6 +196,49 @@ public class CompanionPlugin extends Plugin {
         } catch (RuntimeException e) {
             call.reject(String.valueOf(e.getMessage()), "scan_failed");
         }
+    }
+
+    // False only when no network here can lead to the desktop: mobile data alone, or none at all.
+    @PluginMethod
+    public void hasLan(PluginCall call) {
+        boolean lan;
+        try {
+            lan = findLan();
+        } catch (SocketException | RuntimeException e) {
+            // Can't tell: the page tries to connect.
+            lan = true;
+        }
+        JSObject ret = new JSObject();
+        ret.put("lan", lan);
+        call.resolve(ret);
+    }
+
+    // Every network counts, not the active one, which stays mobile data beside a Wi-Fi without internet. A VPN
+    // may lead home. The phone's own hotspot is no Network, only an interface that is not mobile data's.
+    private boolean findLan() throws SocketException {
+        Set<String> mobile = new HashSet<>();
+        for (Network network : connectivity().getAllNetworks()) {
+            NetworkCapabilities is = connectivity().getNetworkCapabilities(network);
+            if (is == null) continue;
+            if (
+                is.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                is.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ||
+                is.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+            ) return true;
+            LinkProperties link = connectivity().getLinkProperties(network);
+            if (is.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) && link != null) mobile.add(link.getInterfaceName());
+        }
+        for (NetworkInterface each : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+            if (mobile.contains(each.getName()) || !each.isUp() || each.isLoopback() || each.isPointToPoint()) continue;
+            for (InetAddress address : Collections.list(each.getInetAddresses())) {
+                if (address instanceof Inet4Address) return true;
+            }
+        }
+        return false;
+    }
+
+    private ConnectivityManager connectivity() {
+        return getContext().getSystemService(ConnectivityManager.class);
     }
 
     // Android 17 (API 37) blocks sockets to LAN addresses until the nearby-devices permission

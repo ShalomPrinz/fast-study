@@ -46,6 +46,9 @@ export const HEARTBEAT_TIMING: HeartbeatTiming = {
   retryMs: 5_000,
 }
 
+// How long an online phone may be without a network the desktop can be on: past a brief Wi-Fi drop.
+export const LAN_GONE_MS = 5_000
+
 // The fields of the backend's `GET /status` the app reads, as they arrive (snake_case).
 export interface WireInFlight {
   course: string
@@ -73,7 +76,8 @@ export type ConnectionState =
   // `status` is null while the gateway answers but the backend does not (e.g. 503); `reconnecting`
   // while the heartbeat is missed and the grace has not run out.
   | { kind: 'online'; status: WireStatus | null; reconnecting?: true }
-  | { kind: 'offline' }
+  // `noWifi` when the phone has no network the desktop can be on, so nothing was tried.
+  | { kind: 'offline'; noWifi?: true }
   // Android 17+: the local-network permission is refused, so no request can leave the phone.
   | { kind: 'local_network_denied' }
 
@@ -88,7 +92,8 @@ export interface Connection {
   // Back to the Pair screen, keeping the saved pairing until a new one replaces it.
   pairAgain(): void
   unpair(): Promise<void>
-  // One reconnect when the app returns to the foreground; only from offline or a refused permission.
+  // The app returned to the foreground or the phone's network changed: one reconnect from offline or a
+  // refused permission; while online, offline once the phone has had no network for the desktop a while.
   resume(): void
   stop(): void
   // The gateway while online, else null; for screens that read beyond the status.
@@ -128,6 +133,9 @@ export function createConnection(
   uploadFor?: (fingerprint: string) => UploadTransport,
   // The APK installer for one pinned cert; none leaves `installApp` unavailable (a browser, tests).
   installerFor?: (fingerprint: string) => Installer,
+  // Whether the phone has a network the desktop can be on; one that fails counts as yes.
+  hasLan: () => Promise<boolean> = async () => true,
+  lanGoneMs: number = LAN_GONE_MS,
 ): Connection {
   let state: ConnectionState = { kind: 'loading' }
   const listeners = new Set<() => void>()
@@ -143,6 +151,7 @@ export function createConnection(
   let resubscribe: ReturnType<typeof setTimeout> | undefined
   let silence: ReturnType<typeof setTimeout> | undefined
   let grace: ReturnType<typeof setTimeout> | undefined
+  let lanGone: ReturnType<typeof setTimeout> | undefined
 
   function set(next: ConnectionState) {
     state = next
@@ -160,6 +169,16 @@ export function createConnection(
     clearTimeout(resubscribe)
     clearTimeout(silence)
     clearTimeout(grace)
+    clearTimeout(lanGone)
+  }
+
+  const onLan = () => hasLan().catch(() => true)
+
+  async function goOffline() {
+    end()
+    const id = session
+    const lan = await onLan()
+    if (id === session) set(lan ? { kind: 'offline' } : { kind: 'offline', noWifi: true })
   }
 
   function gatewayAt(saved: Pairing, address: string): Gateway {
@@ -186,8 +205,9 @@ export function createConnection(
     const code = err instanceof GatewayError ? err.code : null
     if (code === GATEWAY_UNAUTHORIZED) return repair('revoked')
     if (code === GATEWAY_CERT_CHANGED) return connection.connect()
+    if (code !== GATEWAY_LOCAL_NETWORK_DENIED) return goOffline()
     end()
-    set({ kind: code === GATEWAY_LOCAL_NETWORK_DENIED ? 'local_network_denied' : 'offline' })
+    set({ kind: 'local_network_denied' })
   }
 
   // Subscribes before the first fetch so no change between the two is missed.
@@ -223,9 +243,7 @@ export function createConnection(
         reconnecting = true
         show()
         grace = setTimeout(() => {
-          if (id !== session) return
-          end()
-          set({ kind: 'offline' })
+          if (id === session) void goOffline()
         }, heartbeat.graceMs)
       }
       stream?.abort()
@@ -327,10 +345,7 @@ export function createConnection(
       }
       if (openedAt && Date.now() - openedAt >= STABLE_STREAM_MS) tries = 0
       openedAt = 0
-      if (tries >= resubscribeDelays.length) {
-        end()
-        return set({ kind: 'offline' })
-      }
+      if (tries >= resubscribeDelays.length) return goOffline()
       resubscribe = setTimeout(() => {
         if (id !== session) return
         subscribe()
@@ -365,13 +380,16 @@ export function createConnection(
       await connection.connect()
     },
 
-    // Tries every saved address at once: the first to answer, with a hello or a refusal, decides. The
+    // With no network for the desktop, offline at once. Else every saved address at once: the first to answer, with a hello or a refusal, decides. The
     // cert changed only when none answered and one served another: the rest may be off this network.
     async connect() {
       end()
       const saved = pairing
       if (!saved) return set({ kind: 'unpaired' })
       const id = session
+      const lan = await onLan()
+      if (id !== session) return
+      if (!lan) return set({ kind: 'offline', noWifi: true })
       const tries = new AbortController()
       search = tries
       set({ kind: 'connecting' })
@@ -393,8 +411,7 @@ export function createConnection(
       tries.abort()
       if (!answer) {
         if (certChanged) return repair('cert_changed')
-        end()
-        return set({ kind: 'offline' })
+        return goOffline()
       }
       if ('err' in answer) return fail(answer.err, id)
       const { address, gateway, hello } = answer
@@ -428,6 +445,12 @@ export function createConnection(
     resume() {
       if (state.kind === 'offline' || state.kind === 'local_network_denied')
         void connection.connect()
+      if (state.kind !== 'online') return
+      const id = session
+      clearTimeout(lanGone)
+      lanGone = setTimeout(async () => {
+        if (!(await onLan()) && id === session) void goOffline()
+      }, lanGoneMs)
     },
 
     stop: end,

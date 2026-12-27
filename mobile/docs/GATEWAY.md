@@ -112,7 +112,23 @@ While online, `connection.gateway()` serves the screens' other reads, and `onNot
 A 401 anywhere forgets the pairing and asks for a new one. A cert mismatch at one address proves
 nothing: connecting goes by the other addresses, and asks for a new pairing (cert changed) only when none
 answered and one served another cert; mid-session a mismatch reruns that search. Any other failure
-shows the offline screen, left by Try again or by the app returning to the foreground.
+shows the offline screen, left by Try again, by the app returning to the foreground or by the phone's network changing.
+
+### Without Wi-Fi
+
+On mobile data alone, or with no network, the desktop is out of reach, so the app tries nothing: `offline` with
+`noWifi` shows the saved lectures at once, under one line saying Wi-Fi is needed, with no Try again or Pair again.
+The plugin's `hasLan` decides, at each connect and each time the app goes offline. It says no only when sure, and a check that fails counts as yes:
+
+- Wi-Fi or Ethernet beside mobile data counts, whichever Android uses: a Wi-Fi without internet is still the desktop's.
+- A VPN counts: the QR lists every address of the desktop, a VPN's too, and with no Try again a wrong no leaves no way in.
+- The phone's own hotspot or USB tethering counts, since the desktop can be on it. Android sends no event for one, so
+  one turned on while the app shows is seen when the app returns to the foreground.
+
+`networkChanged` fires when the network the app's requests use changes, not when Wi-Fi joins: until Android moves
+the app onto it, a request still goes out over mobile data. It reconnects an offline app, so Wi-Fi coming back
+needs no tap. An online app without a network for the desktop goes offline after 5 s, past a brief drop, well
+before the heartbeat would; an open summary, a waiting share and running uploads stay, as whenever it goes offline.
 
 ## Lectures and summaries
 

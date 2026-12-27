@@ -9,6 +9,7 @@ import {
   type ConnectionState,
   type WireStatus,
 } from '@/services/connection'
+import { hasLan, onNetworkChanged } from '@/services/lan'
 import type { LibraryLecture } from '@/services/library'
 import { createDoneMarks, type DoneMarks } from '@/services/done'
 import { createSummaryCorpus, type SummaryCorpus } from '@/services/summaryCorpus'
@@ -59,6 +60,7 @@ export default function App() {
       HEARTBEAT_TIMING,
       createPinnedUpload,
       createPinnedInstaller,
+      hasLan,
     ),
   )
   const state = useConnectionState(connection)
@@ -109,12 +111,14 @@ export default function App() {
 
   useEffect(() => {
     void connection.start()
-    // Back in the foreground, an offline phone tries once more; nothing runs on a timer.
+    // Back in the foreground, or on another network, an offline phone tries once more; nothing runs on a timer.
     const onVisible = () => {
       if (document.visibilityState === 'visible') connection.resume()
     }
     document.addEventListener('visibilitychange', onVisible)
+    const stopNetwork = onNetworkChanged(onVisible)
     return () => {
+      stopNetwork()
       document.removeEventListener('visibilitychange', onVisible)
       connection.stop()
     }
@@ -133,6 +137,7 @@ export default function App() {
       {state.kind === 'connecting' && !layered && <ConnectingScreen retry={offline.current} />}
       {state.kind === 'offline' && !layered && (
         <OfflineScreen
+          noWifi={state.noWifi ?? false}
           onRetry={() => void connection.connect()}
           onPairAgain={() => connection.pairAgain()}
         />

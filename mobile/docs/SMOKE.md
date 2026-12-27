@@ -33,6 +33,7 @@ opened from the search and left again, since only a device shows the keyboard an
 | Giving up     | Try again, the fake down and the pairing's other two addresses silent            | `.screen--offline` within one connect timeout, not two                                                                |
 | Clean         | its button on that list, the fake still down                                     | the one saved lecture, then back to the list                                                                         |
 | Saved summary | that lecture, the fake still down                                                | as Summary, from the phone's copy                                                                                    |
+| No Wi-Fi      | the fake up and the app online, then `svc wifi disable`, and a reload on mobile data | the one line over the saved lecture, with no request sent; online again once Wi-Fi is back |
 
 The run goes through all of them in Hebrew, then in English, each from a fresh install with its
 per-app language set by `cmd locale set-app-locales`.
@@ -42,7 +43,7 @@ pdf.js's modern build calls, so there the summary check proves the fallback inst
 through Play.
 
 Not covered: the release build's shrinking ([BUILD.md](BUILD.md#shrinking)), the real camera scan (Play services' scanner), what an AI app does with a shared summary, the copy and the site it opens, the share sheet's own Copy, the desktop's real gateway and network,
-an upload's bytes (a shared `file://` URI is never readable by the app), and an offered update and its install
+the phone as the desktop's hotspot, a VPN, an upload's bytes (a shared `file://` URI is never readable by the app), and an offered update and its install
 screen (the smoke's build is the dev `0.0.0`, which is never offered one).
 
 ## How it works

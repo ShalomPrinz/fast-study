@@ -48,6 +48,7 @@ function setup(
     // Each stream sends a heartbeat this often while `desktop.asleep` is false.
     beatMs?: number
     heartbeat?: HeartbeatTiming
+    hasLan?: () => Promise<boolean>
   } = {},
 ) {
   const streams: LiveStream[] = []
@@ -115,13 +116,22 @@ function setup(
       if (mismatch.includes(host)) throw Object.assign(new TypeError('pin'), { code: PIN_MISMATCH })
       return fake.fetch(input, init)
     }
-  const connection = createConnection(fetchFor, [0, 0, 0], options.heartbeat)
+  const connection = createConnection(
+    fetchFor,
+    [0, 0, 0],
+    options.heartbeat,
+    undefined,
+    undefined,
+    options.hasLan,
+    LAN_GONE,
+  )
   const requestsTo = (path: string) =>
     fake.requests.filter((r) => new URL(r.url).pathname === path).length
   const statusRequests = () => requestsTo('/backend/status')
   return { fake, connection, streams, statusRequests, requestsTo, desktop, dropped }
 }
 
+const LAN_GONE = 50
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
 
 beforeEach(() => {
@@ -220,6 +230,72 @@ describe('heartbeat', () => {
     expect(connection.getState()).toEqual({ kind: 'online', status: statusOf(0) })
     expect(streams).toHaveLength(1)
     connection.stop()
+  })
+})
+
+describe('without a network the desktop can be on', () => {
+  it('goes offline at once and tries nothing', async () => {
+    const { fake, connection } = setup({ hasLan: async () => false })
+    const seen: string[] = []
+    connection.subscribe(() => seen.push(connection.getState().kind))
+    await connection.start()
+    expect(connection.getState()).toEqual({ kind: 'offline', noWifi: true })
+    connection.resume()
+    await settle()
+    expect(connection.getState()).toEqual({ kind: 'offline', noWifi: true })
+    expect(new Set(seen)).toEqual(new Set(['offline']))
+    expect(fake.requests).toHaveLength(0)
+    expect(store.has('pairing')).toBe(true)
+  })
+
+  it('connects once the network is back', async () => {
+    let lan = false
+    const { connection } = setup({ hasLan: async () => lan })
+    await connection.start()
+    lan = true
+    connection.resume()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+    connection.stop()
+  })
+
+  it('connects as usual when the check fails', async () => {
+    const { connection } = setup({ hasLan: () => Promise.reject(new Error('unavailable')) })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+    connection.stop()
+  })
+
+  it('drops an online session whose network stays gone, not one that is soon back', async () => {
+    let lan = true
+    const { connection } = setup({ hasLan: async () => lan })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+
+    lan = false
+    connection.resume()
+    await settle()
+    lan = true
+    connection.resume()
+    await new Promise((resolve) => setTimeout(resolve, LAN_GONE * 2))
+    expect(connection.getState().kind).toBe('online')
+
+    lan = false
+    connection.resume()
+    await vi.waitFor(() => expect(connection.getState()).toEqual({ kind: 'offline', noWifi: true }))
+  })
+
+  it('says so when the network went while connecting', async () => {
+    let lan = true
+    const { connection } = setup({
+      down: PAIRING.addresses,
+      hasLan: async () => {
+        const had = lan
+        lan = false
+        return had
+      },
+    })
+    await connection.start()
+    await vi.waitFor(() => expect(connection.getState()).toEqual({ kind: 'offline', noWifi: true }))
   })
 })
 
