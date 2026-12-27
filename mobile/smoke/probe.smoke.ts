@@ -103,6 +103,27 @@ it.each([
     await page.waitFor(`!${count('.sheet')} && ${count('.current')}`, 5000)
     say(await focus())
   })
+  await step('newer again, summary closed by back', async () => {
+    await tapElement(page, tab(1))
+    await page.waitFor(count('.current'))
+    await tapElement(page, '.lecture:not(:disabled)')
+    await page.waitFor(`!${count('.bottombar')} && ${count('.button--back')}`)
+    probe.version = '0.3.9'
+    gateway.down = true
+    await sleep(4000)
+    gateway.down = false
+    await page.eval(`(document.dispatchEvent(new Event('visibilitychange')), true)`)
+    await sleep(4000)
+    expect(await page.eval(count('.sheet'))).toBe(0)
+    await back()
+    await page.waitFor(`${SHEET} && ${count('.bottombar')}`)
+    await sleep(1500)
+    expect(await page.eval(SHEET)).toBe(1)
+    say('history', await page.eval('JSON.stringify([history.length, history.state])'))
+    await back()
+    await page.waitFor(`!${count('.sheet')} && ${count('.current')}`, 5000)
+    say(await focus())
+  })
   await step('back on an offer nobody touched', async () => {
     probe.version = '0.3.7'
     page.close()

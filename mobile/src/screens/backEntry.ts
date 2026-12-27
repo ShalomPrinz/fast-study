@@ -49,8 +49,9 @@ function goBack(win: BackHistory) {
 export function createBackEntry(win: BackHistory, key: string, onBack: () => void): BackEntry {
   let showing = false
   let pushed = false
-  const onPop = (event: PopStateEvent) => {
-    if (!pushed || isOwn(event.state, key)) return
+  const onPop = () => {
+    // Not the event's own state: this layer may have been pushed since, by the one this back closed.
+    if (!pushed || isOwn(win.history.state, key)) return
     pushed = false
     showing = false
     onBack()
