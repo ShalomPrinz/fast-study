@@ -284,6 +284,18 @@ describe('without a network the desktop can be on', () => {
     await vi.waitFor(() => expect(connection.getState()).toEqual({ kind: 'offline', noWifi: true }))
   })
 
+  it('tries anew when the network changes while connecting', async () => {
+    const silent = [...PAIRING.addresses]
+    const { connection } = setup({ silent })
+    void connection.start()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('connecting'))
+    await settle()
+    silent.splice(0)
+    connection.resume()
+    await vi.waitFor(() => expect(connection.getState().kind).toBe('online'))
+    connection.stop()
+  })
+
   it('says so when the network went while connecting', async () => {
     let lan = true
     const { connection } = setup({

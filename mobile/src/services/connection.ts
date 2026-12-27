@@ -76,7 +76,7 @@ export type ConnectionState =
   // `status` is null while the gateway answers but the backend does not (e.g. 503); `reconnecting`
   // while the heartbeat is missed and the grace has not run out.
   | { kind: 'online'; status: WireStatus | null; reconnecting?: true }
-  // `noWifi` when the phone has no network the desktop can be on, so nothing was tried.
+  // `noWifi` when the phone has no network the desktop can be on.
   | { kind: 'offline'; noWifi?: true }
   // Android 17+: the local-network permission is refused, so no request can leave the phone.
   | { kind: 'local_network_denied' }
@@ -92,8 +92,8 @@ export interface Connection {
   // Back to the Pair screen, keeping the saved pairing until a new one replaces it.
   pairAgain(): void
   unpair(): Promise<void>
-  // The app returned to the foreground or the phone's network changed: one reconnect from offline or a
-  // refused permission; while online, offline once the phone has had no network for the desktop a while.
+  // The app returned to the foreground or the phone's network changed. Not online: tries anew, a try
+  // under way too. Online: goes offline once the phone has been without a network for the desktop a while.
   resume(): void
   stop(): void
   // The gateway while online, else null; for screens that read beyond the status.
@@ -380,7 +380,7 @@ export function createConnection(
       await connection.connect()
     },
 
-    // With no network for the desktop, offline at once. Else every saved address at once: the first to answer, with a hello or a refusal, decides. The
+    // Tries every saved address at once: the first to answer, with a hello or a refusal, decides. The
     // cert changed only when none answered and one served another: the rest may be off this network.
     async connect() {
       end()
@@ -443,9 +443,8 @@ export function createConnection(
     },
 
     resume() {
-      if (state.kind === 'offline' || state.kind === 'local_network_denied')
-        void connection.connect()
-      if (state.kind !== 'online') return
+      if (!pairing || state.kind === 'unpaired') return
+      if (!current) return void connection.connect()
       const id = session
       clearTimeout(lanGone)
       lanGone = setTimeout(async () => {

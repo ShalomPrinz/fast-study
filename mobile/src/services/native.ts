@@ -116,7 +116,7 @@ export interface CompanionPlugin {
   ensureLocalNetwork(): Promise<{ granted: boolean }>
   // Whether any network here can lead to the desktop: false on mobile data alone, or with no network.
   hasLan(): Promise<{ lan: boolean }>
-  // The network the app's requests go out on changed, or was lost.
+  // A Wi-Fi came or went, or the network the app's requests go out on changed.
   addListener(event: 'networkChanged', listener: () => void): Promise<PluginListenerHandle>
   // Android's settings page for this app.
   openAppSettings(): Promise<void>

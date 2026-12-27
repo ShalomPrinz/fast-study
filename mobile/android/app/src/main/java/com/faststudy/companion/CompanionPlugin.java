@@ -16,6 +16,7 @@ import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 import android.content.SharedPreferences;
@@ -139,8 +140,11 @@ public class CompanionPlugin extends Plugin {
         }
     };
 
-    // The network the app's sockets use changed: the first moment a Wi-Fi just joined can carry them.
-    private final ConnectivityManager.NetworkCallback networks = new ConnectivityManager.NetworkCallback() {
+    // A Wi-Fi came or went, and the network the app's sockets use changed: a Wi-Fi just joined carries them only then.
+    private final NetworkWatch wifi = new NetworkWatch();
+    private final NetworkWatch active = new NetworkWatch();
+
+    private final class NetworkWatch extends ConnectivityManager.NetworkCallback {
         @Override
         public void onAvailable(Network network) {
             notifyListeners("networkChanged", new JSObject());
@@ -150,7 +154,7 @@ public class CompanionPlugin extends Plugin {
         public void onLost(Network network) {
             notifyListeners("networkChanged", new JSObject());
         }
-    };
+    }
 
     // A launch after an update (or a cancelled one) no longer needs the APK.
     @Override
@@ -162,13 +166,25 @@ public class CompanionPlugin extends Plugin {
         UploadService.listener = jobListener;
         IntentFilter filter = new IntentFilter(SHARE_PICKED);
         ContextCompat.registerReceiver(getContext(), picks, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
-        connectivity().registerDefaultNetworkCallback(networks);
+        try {
+            NetworkRequest anyWifi = new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build();
+            connectivity().registerNetworkCallback(anyWifi, wifi);
+            connectivity().registerDefaultNetworkCallback(active);
+        } catch (RuntimeException e) {
+            // Some Android 11 builds refuse it; thrown out of load(), it would leave the page without the plugin.
+        }
     }
 
     @Override
     protected void handleOnDestroy() {
         getContext().unregisterReceiver(picks);
-        connectivity().unregisterNetworkCallback(networks);
+        for (NetworkWatch watch : List.of(wifi, active)) {
+            try {
+                connectivity().unregisterNetworkCallback(watch);
+            } catch (RuntimeException e) {
+                // never registered
+            }
+        }
         // Disconnects run on io (a TLS close may hit the network); shutdown() still runs the queued ones.
         for (Stream stream : streams.values()) cancel(stream);
         streams.clear();

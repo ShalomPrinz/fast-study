@@ -22,7 +22,7 @@ when the user backs out of a scan or a pick, and the ones named below.
 | `secureGet` / `secureSet` / `secureRemove` | values sealed with AES-256-GCM under the Keystore key `faststudy_pairing`; one the key cannot open reads as unset |
 | `scanQr`                            | Google's code scanner (Play services, no camera permission); `scan_failed` when it cannot open, a phone still downloading the scanner included |
 | `ensureLocalNetwork` / `openAppSettings` | asks for `ACCESS_LOCAL_NETWORK` on API 37+; the app's settings page                 |
-| `hasLan`                            | whether any network can lead to the desktop ([Without Wi-Fi](GATEWAY.md#without-wi-fi)); a `networkChanged` event says the default one changed or was lost |
+| `hasLan`                            | whether any network can lead to the desktop ([Without Wi-Fi](GATEWAY.md#without-wi-fi)); a `networkChanged` event says a Wi-Fi came or went, or the default network changed |
 | `takeShared` / `pickFiles`          | the last share, once (a `shared` event says one came); Android's picker. Files reach the page as `{id, name, size, type}`, ids into a map the plugin keeps |
 | `startUploadJob` / `cancelUploadJob` / `uploadJobs` | hands an upload to `UploadService`; `uploadJob` on every change. Rejects `file_unknown`, `file_unreadable` or `upload_start_failed` |
 | `installApk`                        | downloads the APK pinned into `cache/updates/` and opens the installer, or the "install unknown apps" setting (`permission_needed`); rejects when Android opens neither |
