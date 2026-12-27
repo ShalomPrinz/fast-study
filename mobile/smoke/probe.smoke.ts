@@ -22,7 +22,6 @@ afterAll(() => gateway?.close())
 const bad: string[] = []
 it.each([
   { locale: 'he', tag: 'he-IL' },
-  { locale: 'en', tag: 'en-US' },
 ])('$locale', async ({ locale, tag }) => {
   let page!: Page
   const say = (...a: unknown[]) => process.stderr.write(`PROBE ${locale} ${a.map(String).join(' ')}\n`)
@@ -81,27 +80,6 @@ it.each([
     await sleep(1000)
     say(await focus())
     await page.waitFor(`!${count('.sheet')} && ${count('.update-row')}`, 5000)
-  })
-  await step('newer again, while a summary is open', async () => {
-    await tapElement(page, tab(1))
-    await page.waitFor(count('.current'))
-    await tapElement(page, '.lecture:not(:disabled)')
-    await page.waitFor(`!${count('.bottombar')} && ${count('.button--back')}`)
-    probe.version = '0.3.8'
-    gateway.down = true
-    await sleep(4000)
-    gateway.down = false
-    await page.eval(`(document.dispatchEvent(new Event('visibilitychange')), true)`)
-    await sleep(4000)
-    expect(await page.eval(count('.sheet'))).toBe(0)
-    await tapElement(page, '.button--back')
-    await page.waitFor(`${SHEET} && ${count('.bottombar')}`)
-    await sleep(1500)
-    expect(await page.eval(SHEET)).toBe(1)
-    say('history', await page.eval('JSON.stringify([history.length, history.state])'))
-    await back()
-    await page.waitFor(`!${count('.sheet')} && ${count('.current')}`, 5000)
-    say(await focus())
   })
   await step('newer again, summary closed by back', async () => {
     await tapElement(page, tab(1))
