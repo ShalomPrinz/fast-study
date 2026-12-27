@@ -1,34 +1,26 @@
 import { describe, expect, it, vi } from 'vitest'
-import {
-  createGateway,
-  GATEWAY_APP_UNAVAILABLE,
-  type Gateway,
-  type InstallOutcome,
-} from './gateway'
+import { createGateway, GATEWAY_APP_UNAVAILABLE, type InstallOutcome } from './gateway'
 import { apk, createFakeGateway, failure, fakeInstaller, type FakeRoute } from './fakeGateway'
-import { createUpdater, DEV_VERSION, updateTarget } from './update'
+import { createUpdater, DEV_VERSION, isNewer } from './update'
 
-describe('updateTarget', () => {
-  const none = new Set<string>()
-
-  it('installs the desktop version when it is newer', () => {
-    expect(updateTarget('1.2.3', '1.3.0', none)).toBe('1.3.0')
-    expect(updateTarget('1.9.0', '1.10.0', none)).toBe('1.10.0')
+describe('isNewer', () => {
+  it('compares the numbers, not the text', () => {
+    expect(isNewer('1.2.3', '1.3.0')).toBe(true)
+    expect(isNewer('1.9.0', '1.10.0')).toBe(true)
   })
 
-  it('skips an older desktop, which Android would refuse to install', () => {
-    expect(updateTarget('1.3.0', '1.2.3', none)).toBeNull()
-    expect(updateTarget('1.2.3', 'garbage', none)).toBeNull()
+  it('is false for the same version and an older desktop, which Android would refuse to install', () => {
+    expect(isNewer('1.2.3', '1.2.3')).toBe(false)
+    expect(isNewer('1.3.0', '1.2.3')).toBe(false)
   })
 
-  it('skips the same version, a dev build, an unknown version and one tried already', () => {
-    expect(updateTarget('1.2.3', '1.2.3', none)).toBeNull()
-    expect(updateTarget(DEV_VERSION, '1.2.3', none)).toBeNull()
-    expect(updateTarget(null, '1.2.3', none)).toBeNull()
-    expect(updateTarget('1.2.3', undefined, none)).toBeNull()
-    expect(updateTarget('1.2.3', '', none)).toBeNull()
-    expect(updateTarget('1.2.3', 7, none)).toBeNull()
-    expect(updateTarget('1.2.3', '1.3.0', new Set(['1.3.0']))).toBeNull()
+  it('is false for a dev build and an unknown version on either side', () => {
+    expect(isNewer(DEV_VERSION, '1.2.3')).toBe(false)
+    expect(isNewer(null, '1.2.3')).toBe(false)
+    expect(isNewer('1.2.3', undefined)).toBe(false)
+    expect(isNewer('1.2.3', '')).toBe(false)
+    expect(isNewer('1.2.3', 'garbage')).toBe(false)
+    expect(isNewer('1.2.3', 7)).toBe(false)
   })
 })
 
@@ -65,43 +57,76 @@ describe('the gateway app.apk route', () => {
 })
 
 describe('the updater', () => {
-  it('installs once per desktop version', async () => {
+  it('downloads nothing until the user installs', async () => {
     const { fake, gateway, updater } = setup(() => apk())
-    await updater.check(gateway, '1.1.0')
-    await updater.check(gateway, '1.1.0')
+    await updater.check('1.1.0')
+    expect(updater.getState()).toEqual({ kind: 'available' })
+    expect(updater.takeOffer()).toBe(true)
+    expect(fake.requests).toHaveLength(0)
+    await expect(updater.install(gateway)).resolves.toBe(true)
     expect(fake.requests).toHaveLength(1)
-    expect(updater.getState()).toEqual({ kind: 'idle' })
-    await updater.check(gateway, '1.2.0')
-    expect(fake.requests).toHaveLength(2)
   })
 
-  it('never downloads for the same version', async () => {
+  it('offers each desktop version once', async () => {
+    const { updater } = setup(() => apk())
+    expect(updater.takeOffer()).toBe(false)
+    await updater.check('1.1.0')
+    expect(updater.takeOffer()).toBe(true)
+    await updater.check('1.1.0')
+    expect(updater.takeOffer()).toBe(false)
+    // Announced, as the app asks for the offer on a change.
+    const listener = vi.fn()
+    updater.subscribe(listener)
+    await updater.check('1.2.0')
+    expect(listener).toHaveBeenCalled()
+    expect(updater.takeOffer()).toBe(true)
+  })
+
+  it('has nothing to offer or install at the same version', async () => {
     const { fake, gateway, updater } = setup(() => apk())
-    await updater.check(gateway, '1.0.0')
+    await updater.check('1.0.0')
+    expect(updater.getState()).toEqual({ kind: 'current' })
+    expect(updater.takeOffer()).toBe(false)
+    await expect(updater.install(gateway)).resolves.toBe(false)
     expect(fake.requests).toHaveLength(0)
   })
 
-  it('stays silent when the desktop has no APK', async () => {
-    const { gateway, updater } = setup(() => failure(404, GATEWAY_APP_UNAVAILABLE))
-    await updater.check(gateway, '1.1.0')
-    expect(updater.getState()).toEqual({ kind: 'idle' })
+  it('stays available once the installer opened, which may be cancelled there', async () => {
+    const { gateway, updater } = setup(() => apk())
+    await updater.check('1.1.0')
+    updater.takeOffer()
+    await updater.install(gateway)
+    expect(updater.getState()).toEqual({ kind: 'available' })
+    expect(updater.takeOffer()).toBe(false)
   })
 
-  it('shows a failure and does not retry it this launch', async () => {
+  it('shows a failure, which another install retries and another check forgets', async () => {
     const { fake, gateway, updater } = setup(() => apk())
+    await updater.check('1.1.0')
     fake.offline = true
-    await updater.check(gateway, '1.1.0')
+    await expect(updater.install(gateway)).resolves.toBe(false)
     expect(updater.getState()).toEqual({ kind: 'failed' })
+    await updater.check('1.1.0')
+    expect(updater.getState()).toEqual({ kind: 'available' })
+    await updater.install(gateway)
     fake.offline = false
-    await updater.check(gateway, '1.1.0')
-    expect(fake.requests).toHaveLength(0)
+    await expect(updater.install(gateway)).resolves.toBe(true)
   })
 
-  it('retries after the install permission is asked for', async () => {
+  it('fails when the desktop has no APK', async () => {
+    const { gateway, updater } = setup(() => failure(404, GATEWAY_APP_UNAVAILABLE))
+    await updater.check('1.1.0')
+    await updater.install(gateway)
+    expect(updater.getState()).toEqual({ kind: 'failed' })
+  })
+
+  it('waits for another install after the install permission is asked for', async () => {
     const { fake, gateway, updater } = setup(() => apk(), 'permission_needed')
-    await updater.check(gateway, '1.1.0')
+    await updater.check('1.1.0')
+    await expect(updater.install(gateway)).resolves.toBe(false)
     expect(updater.getState()).toEqual({ kind: 'permission' })
-    await updater.check(gateway, '1.1.0')
+    expect(fake.requests).toHaveLength(1)
+    await updater.install(gateway)
     expect(fake.requests).toHaveLength(2)
   })
 
@@ -112,13 +137,15 @@ describe('the updater', () => {
       await held
       return 'installing' as const
     })
-    const gateway = { installApp } as unknown as Gateway
     const updater = createUpdater(async () => '1.0.0')
-    const first = updater.check(gateway, '1.1.0')
-    await vi.waitFor(() => expect(updater.getState()).toEqual({ kind: 'downloading' }))
-    await updater.check(gateway, '1.2.0')
+    await updater.check('1.1.0')
+    const first = updater.install({ installApp })
+    expect(updater.getState()).toEqual({ kind: 'downloading' })
+    await expect(updater.install({ installApp })).resolves.toBe(false)
+    await updater.check('1.0.0')
+    expect(updater.getState()).toEqual({ kind: 'downloading' })
     release()
-    await first
+    await expect(first).resolves.toBe(true)
     expect(installApp).toHaveBeenCalledTimes(1)
   })
 })

@@ -21,7 +21,7 @@ opened from the search and left again, since only a device shows the keyboard an
 | A course      | "All lectures" on its Home card                                                  | its lectures and recitations with their done marks; one marked and cleared, a native `PUT` and `DELETE`; back leaves Home as it was |
 | Search        | a real tap on Home's search row, a word typed over the DevTools Protocol, then the keyboard's Enter | the keyboard open, results in three courses, the same results after a summary (the first lecture with a PDF, saved here) and back, and a word found nowhere |
 | Download      | the Offline tab, a course opened, one lecture ticked and unticked                | four courses and the download button; nothing is downloaded                                                         |
-| Settings      | the Settings tab                                                                 | the language in use, the connection and the version from the native side; Unpair's question                      |
+| Settings      | the Settings tab                                                                 | the language in use, the connection and the version from the native side; Unpair's question; the update sheet, up to date, and back |
 | Summary       | the first lecture with a PDF                                                     | a page drawn by pdf.js, or, where the WebView lacks what pdf.js calls, the can't-show notice and Open |
 | Study with AI | its button on that summary                                                       | the share button and three sites, then Android's share sheet over the app; an app picked there is reported, and the summary's one-tap button opens it straight |
 | One-tap study | a choice put in the page's storage                                               | its button, pictured for a site and an AI app; the app, not installed, is forgotten and the full screen opens          |
@@ -42,8 +42,8 @@ pdf.js's modern build calls, so there the summary check proves the fallback inst
 through Play.
 
 Not covered: the release build's shrinking ([BUILD.md](BUILD.md#shrinking)), the real camera scan (Play services' scanner), what an AI app does with a shared summary, the copy and the site it opens, the share sheet's own Copy, the desktop's real gateway and network,
-an upload's bytes (a shared `file://` URI is never readable by the app), and the update install
-screen, which needs a person's tap.
+an upload's bytes (a shared `file://` URI is never readable by the app), and an offered update and its install
+screen (the smoke's build is the dev `0.0.0`, which is never offered one).
 
 ## How it works
 

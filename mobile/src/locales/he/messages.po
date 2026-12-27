@@ -29,7 +29,7 @@ msgstr "{failed, plural, one {לא הצלחנו להסיר סיכום אחד. נ
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {סיכום אחד לא ירד. נסה שוב.} two {# סיכומים לא ירדו. נסה שוב.} other {# סיכומים לא ירדו. נסה שוב.}}"
 
-#: src/App.tsx:405
+#: src/App.tsx:455
 msgid "{lecture} failed to upload"
 msgstr "ההעלאה של {lecture} נכשלה"
 
@@ -44,6 +44,11 @@ msgstr "{saved} מתוך {total} שמורים"
 #: src/screens/statusRows.ts:12
 msgid "A file of this lecture is open on the computer. Close it and send again."
 msgstr "קובץ של ההרצאה הזו פתוח במחשב. סגור אותו ושלח שוב."
+
+#: src/screens/UpdateSetting.tsx:23
+#: src/screens/UpdateSheet.tsx:63
+msgid "A new version is ready"
+msgstr "גרסה חדשה מוכנה"
 
 #: src/screens/ShareScreen.tsx:228
 msgid "Add a course in FastStudy on your computer first."
@@ -69,13 +74,21 @@ msgstr "סיימת את כל התרגולים"
 msgid "Allow access to nearby devices"
 msgstr "אפשר גישה למכשירים בקרבת מקום"
 
-#: src/screens/UpdateNotice.tsx:50
-msgid "Allow FastStudy to install apps, then come back to update it."
-msgstr "אשר ל-FastStudy להתקין אפליקציות, ואז חזור לכאן כדי לעדכן אותה."
+#: src/screens/UpdateSheet.tsx:75
+msgid "Allow FastStudy to install apps, then come back and tap Install."
+msgstr "אשר ל-FastStudy להתקין אפליקציות, ואז חזור לכאן ולחץ על התקנה."
 
 #: src/screens/statusRows.ts:8
 msgid "Android stopped the upload. Send it again later."
 msgstr "Android עצר את ההעלאה. שלח שוב מאוחר יותר."
+
+#: src/screens/UpdateSheet.tsx:86
+msgid "Android will then ask you to confirm."
+msgstr "בסיום, Android יבקש ממך לאשר את ההתקנה."
+
+#: src/screens/UpdateSetting.tsx:20
+msgid "App update"
+msgstr "עדכון האפליקציה"
 
 #: src/screens/ShareScreen.tsx:42
 msgid "Audio"
@@ -96,7 +109,7 @@ msgstr "למטה הסיכום של הרצאה שאני רוצה ללמוד לע�
 "\n"
 "אם עוד לא שאלתי כלום, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך ההרצאה לבחירה."
 
-#: src/App.tsx:406
+#: src/App.tsx:456
 #: src/screens/ConnectionSetting.tsx:38
 #: src/screens/ShareScreen.tsx:335
 msgid "Cancel"
@@ -105,6 +118,10 @@ msgstr "ביטול"
 #: src/screens/StatusScreen.tsx:138
 msgid "Cancel upload"
 msgstr "ביטול ההעלאה"
+
+#: src/screens/UpdateSheet.tsx:98
+msgid "Check that the computer is connected and try again."
+msgstr "בדוק שהמחשב מחובר ונסה שוב."
 
 #: src/screens/CleanButton.tsx:15
 msgid "Clean"
@@ -115,6 +132,7 @@ msgid "Clear search"
 msgstr "ניקוי החיפוש"
 
 #: src/screens/ShareScreen.tsx:184
+#: src/screens/UpdateSheet.tsx:54
 msgid "Close"
 msgstr "סגירה"
 
@@ -150,10 +168,6 @@ msgstr "העתקה בשביל AI"
 #: src/screens/OpenNotice.tsx:12
 msgid "Couldn't open the PDF in another app"
 msgstr "לא הצלחנו לפתוח את ה-PDF באפליקציה אחרת"
-
-#: src/screens/UpdateNotice.tsx:43
-msgid "Couldn't update the app. Open it again to retry."
-msgstr "לא הצלחנו לעדכן את האפליקציה. פתח אותה שוב כדי לנסות שוב."
 
 #: src/screens/ShareScreen.tsx:235
 msgid "Course"
@@ -219,9 +233,9 @@ msgstr "מורידים {position} מתוך {total}"
 msgid "Downloading summaries"
 msgstr "הורדת סיכומים"
 
-#: src/screens/UpdateNotice.tsx:36
-msgid "Downloading the app update from your computer…"
-msgstr "מורידים את עדכון האפליקציה מהמחשב…"
+#: src/screens/UpdateSheet.tsx:85
+msgid "Downloading the update"
+msgstr "מורידים את העדכון"
 
 #: src/screens/StatusScreen.tsx:226
 msgid "Downloads"
@@ -262,6 +276,11 @@ msgstr "פתרון מלא"
 msgid "Home"
 msgstr "בית"
 
+#: src/screens/UpdateSheet.tsx:66
+#: src/screens/UpdateSheet.tsx:77
+msgid "Install"
+msgstr "התקנה"
+
 #: src/screens/stepLabels.ts:14
 msgid "Intuition Guide"
 msgstr "מדריך לאינטואיציה"
@@ -270,8 +289,8 @@ msgstr "מדריך לאינטואיציה"
 msgid "Kind"
 msgstr "סוג"
 
-#: src/screens/SettingsScreen.tsx:28
-#: src/screens/SettingsScreen.tsx:30
+#: src/screens/SettingsScreen.tsx:31
+#: src/screens/SettingsScreen.tsx:33
 msgid "Language"
 msgstr "שפה"
 
@@ -363,6 +382,10 @@ msgstr "עדיין אין סיכום"
 msgid "None of these files can be sent. Send an .mp4 video, an audio file or lecture materials."
 msgstr "אף אחד מהקבצים האלה לא נשלח. שלח סרטון ‎.mp4‎, קובץ שמע או חומרי הרצאה."
 
+#: src/screens/UpdateSheet.tsx:49
+msgid "Not now"
+msgstr "לא עכשיו"
+
 #: src/screens/ShareScreen.tsx:67
 msgid "Not sent: FastStudy doesn't take this type"
 msgstr "לא נשלח: FastStudy לא מקבל את הסוג הזה"
@@ -386,6 +409,10 @@ msgstr "לא מקוון"
 #: src/screens/PairScreen.tsx:79
 msgid "On your computer, open FastStudy, go to Remote access in the side menu, click Pair a phone, then scan the code."
 msgstr "במחשב, פתח את FastStudy, עבור לעמוד \"גישה מרחוק\" בתפריט הצד, לחץ על \"חיבור טלפון\" וסרוק את הקוד."
+
+#: src/screens/UpdateSheet.tsx:74
+msgid "One more step"
+msgstr "עוד צעד אחד"
 
 #: src/screens/SummaryScreen.tsx:251
 msgid "Open"
@@ -519,7 +546,7 @@ msgid "Send the file to {name}"
 msgstr "שליחת הקובץ אל {name}"
 
 #: src/screens/BottomBar.tsx:10
-#: src/screens/SettingsScreen.tsx:23
+#: src/screens/SettingsScreen.tsx:26
 msgid "Settings"
 msgstr "הגדרות"
 
@@ -637,6 +664,10 @@ msgstr "אין מקום פנוי בטלפון."
 msgid "The summary's text isn't on this phone yet. Open this summary once while the computer is online."
 msgstr "הטקסט של הסיכום עוד לא שמור בטלפון. פתח את הסיכום הזה פעם אחת כשהמחשב מחובר."
 
+#: src/screens/UpdateSheet.tsx:97
+msgid "The update didn't work"
+msgstr "העדכון לא הצליח"
+
 #: src/screens/SummaryScreen.tsx:165
 msgid "The update didn't work. Try again."
 msgstr "העדכון לא הצליח. נסה שוב."
@@ -702,6 +733,7 @@ msgstr "מתמלל"
 #: src/screens/SearchResults.tsx:51
 #: src/screens/ShareScreen.tsx:222
 #: src/screens/SummaryScreen.tsx:282
+#: src/screens/UpdateSheet.tsx:100
 #: src/screens/useTree.tsx:57
 msgid "Try again"
 msgstr "לנסות שוב"
@@ -714,6 +746,11 @@ msgstr "ביטול גישה"
 #: src/screens/ConnectionSetting.tsx:29
 msgid "Unpair this phone? To connect again you will need to scan a new pairing code."
 msgstr "לבטל את הגישה של הטלפון? כדי להתחבר שוב תצטרך לסרוק קוד חיבור חדש."
+
+#: src/screens/UpdateSetting.tsx:23
+#: src/screens/UpdateSheet.tsx:108
+msgid "Up to date"
+msgstr "הגרסה עדכנית"
 
 #: src/screens/PickList.tsx:173
 #: src/screens/SummaryScreen.tsx:175
@@ -752,7 +789,7 @@ msgstr "התקדמות ההעלאה"
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
-#: src/App.tsx:404
+#: src/App.tsx:454
 msgid "Uploaded {lecture}"
 msgstr "{lecture} הועלה"
 
@@ -760,7 +797,7 @@ msgstr "{lecture} הועלה"
 msgid "Uploading"
 msgstr "מעלה"
 
-#: src/App.tsx:403
+#: src/App.tsx:453
 msgid "Uploading {lecture}"
 msgstr "מעלה את {lecture}"
 
@@ -772,12 +809,12 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/App.tsx:402
+#: src/App.tsx:452
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"
 
-#: src/screens/SettingsScreen.tsx:49
+#: src/screens/SettingsScreen.tsx:53
 msgid "Version"
 msgstr "גרסה"
 
@@ -814,3 +851,11 @@ msgstr "לא הצלחנו להתחבר למחשב. ודא שהטלפון והמ�
 #: src/screens/ShareScreen.tsx:179
 msgid "What you shared holds no link. Share a YouTube or Moodle video link."
 msgstr "במה ששיתפת אין קישור. שתף קישור לסרטון מ-YouTube או מ-Moodle."
+
+#: src/screens/UpdateSheet.tsx:109
+msgid "When there is a new version, we'll offer it here."
+msgstr "כשתהיה גרסה חדשה, נציע אותה כאן."
+
+#: src/screens/UpdateSheet.tsx:64
+msgid "Your saved summaries and settings stay."
+msgstr "הסיכומים השמורים וההגדרות נשארים."
