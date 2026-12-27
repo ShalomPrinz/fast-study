@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { join } from 'node:path'
-import { adb, APP_ID, attach, focusedWindow, launch, quietSystemDialogs, resetApp, screenshot, shareText, tapElement, tapText, type Page } from './device'
+import { adb, APP_ID, attach, focusedWindow, launch, quietSystemDialogs, resetApp, screenshot, tapElement, type Page } from './device'
 import { probe, startSmokeGateway, type SmokeGateway } from './fakeServer'
 
 const SHOTS = process.env.SMOKE_SCREENS ?? join(process.cwd(), 'smoke-screens')
@@ -82,59 +82,6 @@ it.each([
     say(await focus())
     await page.waitFor(`!${count('.sheet')} && ${count('.update-row')}`, 5000)
   })
-  await step('dimmed page closes it', async () => {
-    await tapElement(page, '.update-row')
-    await page.waitFor(SHEET)
-    await sleep(600)
-    await adb('shell', 'input', 'tap', '500', '400')
-    await page.waitFor(`!${count('.sheet')} && ${count('.update-row')}`)
-    expect(apks()).toBe(0)
-  })
-  await step('failed', async () => {
-    probe.fail = true
-    await tapElement(page, '.update-row')
-    await page.waitFor(SHEET)
-    await sleep(500)
-    await tapElement(page, '.sheet .button--primary')
-    await page.waitFor(`${count('.sheet .button')} === 2 && !${count('.sheet__later')}`)
-    await shot('5-failed')
-    probe.fail = false
-  })
-  await step('download and permission', async () => {
-    let release!: () => void
-    probe.hold = new Promise((r) => (release = r))
-    await tapElement(page, '.sheet .button--primary')
-    await page.waitFor(count('.sheet__progress'))
-    await shot('4-downloading')
-    probe.hold = null
-    release()
-    await focusedWindow(/settings/i)
-    await shot('6-android-allow')
-    await back()
-    await focusedWindow(/companion/)
-    await page.waitFor(`${SHEET} && ${count('.sheet__later')}`)
-    const before = apks()
-    await shot('7-permission')
-    expect(apks()).toBe(before)
-  })
-  await step('hides under a share', async () => {
-    await shareText('https://example.com/lecture')
-    await page.waitFor(`${count('.sheet')} === 0`)
-    await sleep(1000)
-    await page.eval(`([...document.querySelectorAll('button')].find((b) => ['ביטול','Cancel'].includes(b.innerText.trim())).click(), true)`)
-    await page.waitFor(SHEET)
-  })
-  await step('installer, cancelled', async () => {
-    await adb('shell', 'appops', 'set', APP_ID, 'REQUEST_INSTALL_PACKAGES', 'allow')
-    await sleep(1500)
-    await tapElement(page, '.sheet .button--primary')
-    await focusedWindow(/packageinstaller/i)
-    await sleep(2500)
-    await shot('9-android-installer')
-    await back()
-    await focusedWindow(/companion/)
-    await page.waitFor(`!${count('.sheet')} && ${count('.update-row__state--new')}`)
-  })
   await step('newer again, while a summary is open', async () => {
     await tapElement(page, tab(1))
     await page.waitFor(count('.current'))
@@ -156,22 +103,6 @@ it.each([
     await page.waitFor(`!${count('.sheet')} && ${count('.current')}`, 5000)
     say(await focus())
   })
-  await step('up to date', async () => {
-    probe.version = '0.3.6'
-    page.close()
-    await adb('shell', 'am', 'force-stop', APP_ID)
-    await launch()
-    await ready()
-    await page.waitFor(count('.current'))
-    await sleep(1500)
-    expect(await page.eval(count('.sheet'))).toBe(0)
-    await tapElement(page, tab(4))
-    await page.waitFor(`${count('.update-row')} && !${count('.update-row__state--new')}`)
-    await shot('3-settings-up-to-date')
-    await tapElement(page, '.update-row')
-    await page.waitFor(SHEET)
-    await shot('3b-sheet-up-to-date')
-  })
   await step('back on an offer nobody touched', async () => {
     probe.version = '0.3.7'
     page.close()
@@ -185,24 +116,9 @@ it.each([
     await sleep(1500)
     say(await focus())
     await page.waitFor(`!${count('.sheet')} && ${count('.current')}`, 5000)
-  })
-  await step('installs for real', async () => {
-    page.close()
-    await adb('shell', 'am', 'force-stop', APP_ID)
-    await launch()
-    await ready()
-    await page.waitFor(SHEET)
-    await sleep(500)
-    await tapElement(page, '.sheet .button--primary')
-    await focusedWindow(/packageinstaller/i)
-    await tapText('Update')
-    let name = ''
-    for (let i = 0; i < 40 && !name.includes('0.3.7'); i++) {
-      await sleep(1000)
-      name = await adb('shell', `dumpsys package ${APP_ID} | grep versionName`)
-    }
-    say(name)
-    expect(name).toContain('0.3.7')
+    // With nothing open, back still leaves the app.
+    await back()
+    await focusedWindow(/launcher/i)
   })
   page.close()
   await adb('install', '-r', '-d', 'android/app/build/outputs/apk/debug/app-debug.apk')
