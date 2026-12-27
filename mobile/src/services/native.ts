@@ -114,6 +114,10 @@ export interface CompanionPlugin {
   // Android 17+: asks for the local-network permission when not yet granted; resolves `granted` at once
   // on older Android.
   ensureLocalNetwork(): Promise<{ granted: boolean }>
+  // Whether any network here can lead to the desktop: false on mobile data alone, or with no network.
+  hasLan(): Promise<{ lan: boolean }>
+  // A Wi-Fi came or went, or the network the app's requests go out on changed.
+  addListener(event: 'networkChanged', listener: () => void): Promise<PluginListenerHandle>
   // Android's settings page for this app.
   openAppSettings(): Promise<void>
   deviceName(): Promise<{ name: string }>
