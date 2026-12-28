@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro'
-import type { FileName, Kind } from '@/types'
+import type { Kind } from '@/types'
 import {
   assignmentFileUrl,
   assignmentGeneratedUrl,
@@ -177,7 +177,7 @@ export async function revealFolderFile(folder: string, fileName: string): Promis
 export async function revealLectureFile(
   course: string,
   lecture: string,
-  name: FileName,
+  name: string,
   kind: Kind,
 ): Promise<void> {
   const reveal = runtimeBridge()?.open?.reveal

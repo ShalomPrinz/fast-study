@@ -1,15 +1,15 @@
 import Tooltip from '@/shared/components/Tooltip'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useLingui } from '@lingui/react/macro'
-import Icon from '@/shared/components/Icon'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import Icon, { type IconName } from '@/shared/components/Icon'
 import { isOutsidePress } from '@/shared/utils/tooltip'
 import './OverflowMenu.css'
 
 export interface OverflowAction {
   label: string
   onClick: () => void
-  // A smoke-suite selector for the one item it drives (see docs/ARCHITECTURE.md).
-  testId?: string
+  icon?: IconName
+  // Draws a line above the item, parting it from the group before.
+  divided?: boolean
   // A stable modifier class for the item, for live-DOM checks (docs/TESTING.md).
   className?: string
   // Renders the item in the danger colour.
@@ -20,17 +20,15 @@ export interface OverflowAction {
 
 interface Props {
   actions: OverflowAction[]
-  testId?: string
+  // The trigger button's content; `className` is its whole styling.
+  trigger: ReactNode
   className?: string
-  // Replaces the ⋯ icon: the children become the whole trigger, a bare button styled by `className`.
-  trigger?: ReactNode
-  // A `data-account` value for the custom trigger button, for live-DOM checks.
+  // A `data-account` value for the trigger button, for live-DOM checks.
   dataAccount?: string
 }
 
-// A ghost ⋯ button opening a dropdown of actions; closes on an outside pointerdown or Escape.
-export default function OverflowMenu({ actions, testId, className, trigger, dataAccount }: Props) {
-  const { t } = useLingui()
+// A button opening a dropdown of actions; closes on an outside pointerdown or Escape.
+export default function OverflowMenu({ actions, className, trigger, dataAccount }: Props) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -55,51 +53,37 @@ export default function OverflowMenu({ actions, testId, className, trigger, data
 
   return (
     <div className="actions-menu" ref={ref}>
-      {trigger ? (
-        <button
-          type="button"
-          className={className}
-          data-testid={testId}
-          data-account={dataAccount}
-          onClick={() => setOpen((v) => !v)}
-          aria-haspopup="menu"
-          aria-expanded={open}
-        >
-          {trigger}
-        </button>
-      ) : (
-        <Tooltip content={t`More actions`} placement="bottom">
-          <button
-            type="button"
-            className={`btn btn--ghost actions-menu-btn${className ? ` ${className}` : ''}`}
-            data-testid={testId}
-            onClick={() => setOpen((v) => !v)}
-            aria-label={t`More actions`}
-            aria-haspopup="menu"
-            aria-expanded={open}
-          >
-            <Icon icon="overflow" />
-          </button>
-        </Tooltip>
-      )}
+      <button
+        type="button"
+        className={className}
+        data-account={dataAccount}
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+      >
+        {trigger}
+      </button>
       {open && (
         <div className="actions-menu-list" role="menu">
-          {actions.map(({ label, onClick, testId, className, danger, disabled }) => (
-            <Tooltip key={label} content={disabled?.why} placement="bottom">
-              <button
-                type="button"
-                className={`actions-menu-item${danger ? ' actions-menu-item--danger' : ''}${className ? ` ${className}` : ''}`}
-                data-testid={testId}
-                role="menuitem"
-                disabled={!!disabled}
-                onClick={() => {
-                  setOpen(false)
-                  onClick()
-                }}
-              >
-                {label}
-              </button>
-            </Tooltip>
+          {actions.map(({ label, onClick, icon, divided, className, danger, disabled }) => (
+            <Fragment key={label}>
+              {divided && <div className="actions-menu-divider" role="separator" />}
+              <Tooltip content={disabled?.why} placement="bottom">
+                <button
+                  type="button"
+                  className={`actions-menu-item${danger ? ' actions-menu-item--danger' : ''}${className ? ` ${className}` : ''}`}
+                  role="menuitem"
+                  disabled={!!disabled}
+                  onClick={() => {
+                    setOpen(false)
+                    onClick()
+                  }}
+                >
+                  {icon && <Icon icon={icon} />}
+                  {label}
+                </button>
+              </Tooltip>
+            </Fragment>
           ))}
         </div>
       )}

@@ -1,0 +1,18 @@
+/* At the size of the Done button beside it. Outspecifies `.btn--ghost` rather than relying on sheet order. */
+.btn.lecture-files-btn {
+  padding: var(--space-4);
+  border-radius: var(--r);
+  font-size: var(--fs-body);
+}
+
+.btn.lecture-files-btn[aria-expanded='true'] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+/* The button starts its row, so the list opens toward the end rather than under the tree pane. */
+.lecture-files-menu .actions-menu-list {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+}

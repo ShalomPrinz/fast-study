@@ -31,7 +31,7 @@ test('a bare recitation video runs to a PDF uploaded to Drive', async ({ page })
 
   const step = (name) => stepOf(view, name);
   await expect(step('audio')).not.toHaveAttribute('data-status', 'done');
-  await expect(view.getByTestId('open-pdf')).toHaveCount(0);
+  await expect(view.getByTestId('pdf-thumbnail')).toHaveCount(0);
 
   await view.locator('.page-header-actions .btn--primary').click();
   // Past the start first, so a stale `failed` left by an earlier run never reads as this run's end.
@@ -39,7 +39,7 @@ test('a bare recitation video runs to a PDF uploaded to Drive', async ({ page })
 
   await expectRunComplete(view, 200_000);
   await expect(view.locator('.page-header-state--done')).toBeVisible();
-  await expect(view.getByTestId('open-pdf')).toBeVisible();
+  await expect(view.getByTestId('pdf-thumbnail')).toBeVisible();
   await expect(view.getByTestId('lecture-error')).toHaveCount(0);
   await expect(page.locator('.Toastify__toast--error')).toHaveCount(0);
 

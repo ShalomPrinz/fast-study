@@ -71,7 +71,7 @@ test('an audio file imported as a new lecture runs Prepare audio to a PDF on Dri
   await view.locator('.page-header-actions .btn--primary').click();
   await expect(step(view, 'prepare')).toHaveAttribute('data-status', /^(running|done)$/);
   await expectRunComplete(view, 200_000);
-  await expect(view.getByTestId('open-pdf')).toBeVisible();
+  await expect(view.getByTestId('pdf-thumbnail')).toBeVisible();
   await expect(view.getByTestId('lecture-error')).toHaveCount(0);
 
   const entry = await treeLecture(COURSE, LECTURE);

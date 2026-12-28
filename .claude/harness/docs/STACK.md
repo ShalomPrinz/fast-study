@@ -90,7 +90,7 @@ Every seeded `summary.pdf`, material and assignment PDF is `fixtures/handout.pdf
 A reseed also replaces `<harness>/state/timing.db`'s rows with realistic samples (8 / 12 / 20 s at 1 / 5 / 20 MB, scaled per operation) for `audio`, `transcribe`, `summarize`, `pdf`, `drive`, `assignment_intuition`, `assignment_solution` and `merge_pdf` (`lib/timing.mjs`), so an ETA reads seconds to minutes; `download:*` has none.
 
 The seeded `drive_url.txt` points at the fake providers' `/drive/view/…`, a page the fake providers serve,
-so "Open in Drive" never leaves the machine. `<harness>/data-empty` is a second marked root, empty
+so following it never leaves the machine. `<harness>/data-empty` is a second marked root, empty
 after every seed, for the data-folder switch.
 
 The backend's in-memory job history and queue survive a live reseed; reseed between tasks, not

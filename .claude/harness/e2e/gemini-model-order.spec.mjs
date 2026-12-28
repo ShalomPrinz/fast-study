@@ -62,7 +62,7 @@ test('a reordered model list saves, and a busy top model falls to the next one i
   await view.getByRole('button', { name: 'Run Remaining' }).click();
 
   await expect(view.locator('.page-header-state--done')).toBeVisible({ timeout: 60_000 });
-  await expect(view.getByTestId('open-pdf')).toBeVisible();
+  await expect(view.getByTestId('pdf-thumbnail')).toBeVisible();
   await expect(view.getByTestId('lecture-error')).toHaveCount(0);
   // The toast is brief and the run can finish first, so read the notice the backend raised.
   const { body: status } = await json(`${BACKEND}/status`, 'GET');

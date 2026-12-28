@@ -3,22 +3,19 @@ import RunRemainingButton from '@/features/lectures/pipeline/RunRemainingButton'
 import { Fragment, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
-import { useNavigate } from 'react-router-dom'
 import type { Step, FileName, MaterialInfo, Stage } from '@/types'
 import { serviceErrorText } from '@/shared/i18n/serviceErrors'
 import ServiceError from '@/shared/components/ServiceError'
 import { deleteFile, deleteMaterial, fetchSummaryContent, fileUrl } from '@/services/database'
-import { openLectureFile, openLectureFileWith, openExternalUrl } from '@/services/open'
+import { openLectureFile, openLectureFileWith } from '@/services/open'
 import { cacheBustedUrl } from '@/features/lectures/pdf/pdfUrl'
 import { runStep, runPipeline, runFigures, cancelRetry, runRetryNow } from '@/services/backend'
 import { useRemoteInflightState } from '@/features/lectures/pipeline/useRemoteInflightState'
-import { useCompactHeaderActions } from './useCompactHeaderActions'
 import { useLectureRoute } from '@/features/lectures/navigation/useLectureRoute'
 import { useRunnerStatus } from '@/shared/contexts/RunnerStatusContext'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { useDriveEnabled } from '@/shared/contexts/SettingsContext'
 import { labelsOf, stepPosition } from '@/features/lectures/pipeline/pipeline'
-import { kindQuery } from '@/shared/utils/url'
 import { FileSize } from '@/shared/components/FileSize'
 import { formatDuration } from '@/shared/utils/format'
 import { toastInitResult } from '@/services/toaster'
@@ -47,9 +44,7 @@ import ProgressBar from '@/shared/components/ProgressBar'
 import RetryLine from '@/shared/components/RetryLine'
 import StatusNode from '@/shared/components/StatusNode'
 import Icon from '@/shared/components/Icon'
-import type { IconName } from '@/shared/components/Icon'
-import LectureActionsMenu from './LectureActionsMenu'
-import type { LectureAction } from './LectureActionsMenu'
+import LectureFilesMenu from '@/features/lectures/files/LectureFilesMenu'
 import '@/styles/spinner.css'
 import '@/styles/panel.css'
 import '@/styles/modal.css'
@@ -57,20 +52,12 @@ import '@/styles/button.css'
 import '@/styles/chip.css'
 import '@/styles/pipeline-card.css'
 import '@/styles/ai-split.css'
-import { prefillAddFiles } from '@/features/downloads/manual/prefillAddFiles'
-import { ROUTES } from '@/shared/utils/routes'
 import './MainView.css'
 
 interface RotateTarget {
   file: FileName
   step: Step
   toDelete: FileName[]
-}
-
-// A header action in both of its shapes: an icon-and-label button on the wide layout's own row, and
-// a label-only item in the ⋮ menu, which ignores the icon.
-interface HeaderAction extends LectureAction {
-  icon: IconName
 }
 
 // The chip on the Summary row: how the lecture's materials relate to the summary it will produce.
@@ -111,6 +98,7 @@ export default function MainView() {
     lecture,
     kind,
     files,
+    sourceAudio,
     progress,
     materials,
     summaryMaterials,
@@ -121,8 +109,6 @@ export default function MainView() {
   } = useLectureRoute()
   const { courses, loaded, loadFailed, refreshCourses } = useCourseTreeContext()
   const driveEnabled = useDriveEnabled()
-  const compactActions = useCompactHeaderActions()
-  const navigate = useNavigate()
   const [rotateTarget, setRotateTarget] = useState<RotateTarget | null>(null)
   const [materialToDelete, setMaterialToDelete] = useState<string | null>(null)
   // Reset on every lecture change (MainView stays mounted across navigation) so each visit starts closed.
@@ -171,7 +157,6 @@ export default function MainView() {
   const counted = stages.filter((s) => !s.skipped)
   const hasAnyStepFile = stages.some((s) => s.step && s.done)
   const pdfExists = files['summary.pdf'].exists
-  const pdfUploaded = files['drive_url.txt'].exists
   const summaryExists = files['summary.md'].exists
   // An outside rotate drops `complete`; close the modal so it never reopens by itself.
   if (!complete && stepsOpen) setStepsOpen(false)
@@ -525,36 +510,6 @@ To start, reply with a single sentence — "What do you want to learn first?" �
     ) : null,
   ].filter((item) => item !== null)
 
-  // One list, two shapes: the wide layout spreads it across a row of its own under the title, the
-  // narrow one folds it into the ⋮ menu. Each entry appears only once its file exists.
-  const headerActions: HeaderAction[] = [
-    summaryExists && {
-      icon: 'edit' as const,
-      label: t`Edit summary`,
-      onClick: () => navigate({ pathname: 'edit', search: kindQuery(kind) }),
-    },
-    pdfExists && {
-      icon: 'document' as const,
-      label: t`Open PDF`,
-      onClick: () => openLectureFile(course, lecture, 'summary.pdf', kind),
-      testId: 'open-pdf',
-    },
-    pdfUploaded && {
-      icon: 'cloud' as const,
-      label: t`Open in Drive`,
-      onClick: () => openExternalUrl(files!['drive_url.txt'].url),
-    },
-    {
-      icon: 'file' as const,
-      label: t`Add files…`,
-      onClick: () => {
-        prefillAddFiles(course, lecture, kind ?? 'lecture')
-        navigate(ROUTES.downloads)
-      },
-      testId: 'add-files',
-    },
-  ].filter(Boolean) as HeaderAction[]
-
   return (
     <main
       className="main-view main-view--page"
@@ -581,7 +536,14 @@ To start, reply with a single sentence — "What do you want to learn first?" �
         ))}
         actions={
           <>
-            {compactActions && <LectureActionsMenu actions={headerActions} />}
+            <LectureFilesMenu
+              key={`files/${course}/${lecture}/${kind}`}
+              course={course}
+              lecture={lecture}
+              kind={kind}
+              files={files}
+              sourceAudio={sourceAudio}
+            />
             <StudyDoneButton
               key={`${course}/${lecture}/${kind}`}
               course={course}
@@ -593,21 +555,6 @@ To start, reply with a single sentence — "What do you want to learn first?" �
               <RunRemainingButton inflight={inflight} onClick={handleRunRemaining} />
             )}
           </>
-        }
-        secondaryActions={
-          !compactActions && headerActions.length > 0
-            ? headerActions.map(({ label, icon, onClick, testId }) => (
-                <button
-                  key={label}
-                  className="btn btn--ghost header-action"
-                  onClick={onClick}
-                  data-testid={testId}
-                >
-                  <Icon icon={icon} />
-                  {label}
-                </button>
-              ))
-            : null
         }
       />
 
