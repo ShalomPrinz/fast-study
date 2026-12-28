@@ -29,7 +29,7 @@ msgstr "{failed, plural, one {לא הצלחנו להסיר סיכום אחד. נ
 msgid "{failed, plural, one {# summary was not downloaded. Try again.} other {# summaries were not downloaded. Try again.}}"
 msgstr "{failed, plural, one {סיכום אחד לא ירד. נסה שוב.} two {# סיכומים לא ירדו. נסה שוב.} other {# סיכומים לא ירדו. נסה שוב.}}"
 
-#: src/App.tsx:455
+#: src/App.tsx:460
 msgid "{lecture} failed to upload"
 msgstr "ההעלאה של {lecture} נכשלה"
 
@@ -109,7 +109,7 @@ msgstr "למטה הסיכום של הרצאה שאני רוצה ללמוד לע�
 "\n"
 "אם עוד לא שאלתי כלום, ענה במשפט אחד בלבד — \"מה תרצה ללמוד קודם?\" — ואחריו רשימה ממוספרת של 4–6 נושאים מתוך ההרצאה לבחירה."
 
-#: src/App.tsx:456
+#: src/App.tsx:461
 #: src/screens/ConnectionSetting.tsx:38
 #: src/screens/ShareScreen.tsx:335
 msgid "Cancel"
@@ -181,7 +181,7 @@ msgstr "הקורסים לא זמינים כרגע"
 msgid "Cropping the images…"
 msgstr "חיתוך התמונות מתבצע…"
 
-#: src/screens/OfflineScreen.tsx:21
+#: src/screens/OfflineScreen.tsx:30
 msgid "Did the computer's network change?"
 msgstr "הרשת של המחשב השתנתה?"
 
@@ -423,7 +423,7 @@ msgstr "פתיחה"
 msgid "Open app settings"
 msgstr "פתח את הגדרות האפליקציה"
 
-#: src/screens/OfflineScreen.tsx:12
+#: src/screens/OfflineScreen.tsx:21
 msgid "Open FastStudy on your computer"
 msgstr "פתח את FastStudy במחשב"
 
@@ -436,7 +436,7 @@ msgstr "פתיחה באפליקציה אחרת"
 msgid "Open the PDF in Drive"
 msgstr "פתיחת ה-PDF ב-Drive"
 
-#: src/screens/OfflineScreen.tsx:24
+#: src/screens/OfflineScreen.tsx:33
 msgid "Pair again"
 msgstr "חיבור מחדש"
 
@@ -648,7 +648,7 @@ msgstr "ההורדה לא התחילה. נסה שוב."
 msgid "The pairing code was not accepted. Open a new pairing code on the computer and scan it again."
 msgstr "קוד החיבור לא התקבל. פתח קוד חיבור חדש במחשב וסרוק אותו שוב."
 
-#: src/screens/OfflineScreen.tsx:15
+#: src/screens/OfflineScreen.tsx:24
 msgid "The phone and the computer need to be on the same Wi-Fi."
 msgstr "הטלפון והמחשב צריכים להיות מחוברים לאותה רשת Wi-Fi."
 
@@ -729,7 +729,7 @@ msgid "Transcribing"
 msgstr "מתמלל"
 
 #: src/screens/LocalNetworkScreen.tsx:17
-#: src/screens/OfflineScreen.tsx:18
+#: src/screens/OfflineScreen.tsx:27
 #: src/screens/SearchResults.tsx:51
 #: src/screens/ShareScreen.tsx:222
 #: src/screens/SummaryScreen.tsx:282
@@ -789,7 +789,7 @@ msgstr "התקדמות ההעלאה"
 msgid "Uploaded"
 msgstr "ההעלאה הושלמה"
 
-#: src/App.tsx:454
+#: src/App.tsx:459
 msgid "Uploaded {lecture}"
 msgstr "{lecture} הועלה"
 
@@ -797,7 +797,7 @@ msgstr "{lecture} הועלה"
 msgid "Uploading"
 msgstr "מעלה"
 
-#: src/App.tsx:453
+#: src/App.tsx:458
 msgid "Uploading {lecture}"
 msgstr "מעלה את {lecture}"
 
@@ -809,7 +809,7 @@ msgstr "מעלה {percent}%"
 msgid "Uploading to Drive"
 msgstr "מעלה ל-Drive"
 
-#: src/App.tsx:452
+#: src/App.tsx:457
 #: src/screens/StatusScreen.tsx:218
 msgid "Uploads"
 msgstr "העלאות"
@@ -855,6 +855,10 @@ msgstr "במה ששיתפת אין קישור. שתף קישור לסרטון מ
 #: src/screens/UpdateSheet.tsx:109
 msgid "When there is a new version, we'll offer it here."
 msgstr "כשתהיה גרסה חדשה, נציע אותה כאן."
+
+#: src/screens/OfflineScreen.tsx:14
+msgid "You need Wi-Fi to connect to your computer."
+msgstr "כדי להתחבר למחשב צריך Wi-Fi."
 
 #: src/screens/UpdateSheet.tsx:64
 msgid "Your saved summaries and settings stay."

@@ -79,6 +79,18 @@ export async function shareText(text: string): Promise<void> {
   )
 }
 
+// Turns Wi-Fi on or off, beside the emulator's mobile data, and waits until the apps' network is that one.
+export async function wifi(on: boolean): Promise<void> {
+  await adb('shell', 'svc', 'wifi', on ? 'enable' : 'disable')
+  const wanted = on ? 'WIFI' : 'CELLULAR'
+  await until(`${wanted} as the active network`, 60_000, async () => {
+    const dump = await adb('shell', 'dumpsys', 'connectivity')
+    const id = /Active default network: (\d+)/.exec(dump)?.[1]
+    const agent = dump.split('\n').find((line) => line.includes(`NetworkAgentInfo{network{${id}}`))
+    return agent?.includes(`Transports: ${wanted}`) || null
+  })
+}
+
 // What the device logged lately, for a failure's report: the app's crashes and the WebView's own lines.
 export async function recentLogcat(): Promise<string> {
   const lines = await adb(

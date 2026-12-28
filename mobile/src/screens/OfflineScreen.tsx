@@ -1,11 +1,20 @@
 import { Trans } from '@lingui/react/macro'
 
 interface Props {
+  // No network to try on: one line in place of the rest, so the saved lectures come first.
+  noWifi: boolean
   onRetry(): void
   onPairAgain(): void
 }
 
-export default function OfflineScreen({ onRetry, onPairAgain }: Props) {
+export default function OfflineScreen({ noWifi, onRetry, onPairAgain }: Props) {
+  if (noWifi) {
+    return (
+      <p className="screen__lead no-wifi" role="status">
+        <Trans>You need Wi-Fi to connect to your computer.</Trans>
+      </p>
+    )
+  }
   return (
     <section className="screen screen--offline">
       <h2 className="screen__title">

@@ -18,6 +18,7 @@ import {
   shareText,
   tapElement,
   tapText,
+  wifi,
   type Page,
 } from './device'
 import { startSmokeGateway, type SmokeGateway } from './fakeServer'
@@ -33,6 +34,7 @@ beforeAll(async () => {
   gateway = await startSmokeGateway()
   await quietSystemDialogs()
   await allowKeyboard()
+  await wifi(true)
 })
 afterAll(async () => {
   await gateway?.close()
@@ -424,5 +426,31 @@ describe.sequential.each([
     await page.eval(click('.screen--saved .lecture'))
     await summaryShown()
     await shot('9-offline-summary')
+  })
+
+  it('opens the saved lectures at once on mobile data, and connects once Wi-Fi is back', async () => {
+    const saved = `${count('.no-wifi')} && ${count('.screen--saved .lecture')} === 1`
+    await page.eval('(history.back(), true)')
+    gateway.down = false
+    await page.waitFor(count('.screen--offline'))
+    await page.eval(click('.screen--offline .button--primary'))
+    await page.waitFor(count('.bottombar'))
+    try {
+      await wifi(false)
+      await page.waitFor(saved)
+      // The host answers over the emulator's mobile data too, so a try from a new start would show here.
+      const served = gateway.served.length
+      await page.eval('(location.reload(), true)')
+      // The clock tells the new page from the one still going.
+      await page.waitFor(`performance.now() < 15_000 && ${saved}`)
+      expect(await page.eval(count('.screen--offline, .connecting'))).toBe(0)
+      await page.eval(`(document.querySelector('.screen--saved details').open = true)`)
+      await shot('10-no-wifi')
+      expect(gateway.served.length).toBe(served)
+    } finally {
+      await wifi(true)
+    }
+    await page.waitFor(count('.bottombar'), 30_000)
+    await shot('10a-wifi-back')
   })
 })
