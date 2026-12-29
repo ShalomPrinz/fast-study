@@ -106,6 +106,8 @@ export type MergeRequest = { title: string; parts: Part[]; overwrite?: boolean }
 /** `not_queued`: the lecture started or left the queue before the move landed. */
 export type MovedToFront = { status: 'moved' | 'not_queued' }
 
+export type NewSummarySection = { title: string; text?: string }
+
 /** No sample of this operation yet. */
 export type NoTiming = { message: 'not-enough-data' }
 
@@ -221,6 +223,43 @@ export type StatusReply = {
 }
 
 export type Step = 'audio' | 'prepare' | 'transcribe' | 'summarize' | 'pdf' | 'drive'
+
+/** The summary-prompt settings of one course, or of every course; sections in the summary's order. */
+export type SummaryPrompt = {
+  sections: SummarySection[]
+  length: 'short' | 'normal' | 'long' | number
+  instructions: string
+  changed: ('order' | 'length' | 'instructions')[]
+}
+
+/** A partial change; an omitted field stays, null goes back to what the scope follows. */
+export type SummaryPromptPatch = {
+  sections?: Record<string, SummarySectionPatch>
+  order?: string[] | null
+  length?: 'short' | 'normal' | 'long' | number | null
+  instructions?: string | null
+}
+
+/** One section of the summary as it applies to the asked scope. */
+export type SummarySection = {
+  id: string
+  kind: 'builtin' | 'topics' | 'own'
+  title: string | null
+  text: string | null
+  on: boolean
+  changed: ('title' | 'text' | 'on')[]
+  deletable: boolean
+}
+
+/** The new section's id, with the settings that now hold it. */
+export type SummarySectionAdded = { id: string; settings: SummaryPrompt }
+
+/** A change to one section; a field sent as null goes back to what the scope follows. */
+export type SummarySectionPatch = {
+  title?: string | null
+  text?: string | null
+  on?: boolean | null
+}
 
 /** The extensions Gemini can read, lower-case and dot-less. */
 export type SupportedMaterials = { extensions: string[] }

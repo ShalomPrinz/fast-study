@@ -148,7 +148,7 @@ def _exec(listing, blobs, *, summary="# s", transcript=True):
             "get_file_bytes",
             side_effect=lambda c, l, k, n: blobs.get(n, b"transcript"),
         ),
-        patch.object(executors, "summarize", side_effect=lambda t, m: summary) as s,
+        patch.object(executors, "summarize", return_value=summary) as s,
         patch.object(executors, "summarize_materials", return_value="# s"),
         patch.object(runner.db_client, "put_summary") as put,
     ):
@@ -187,13 +187,13 @@ def test_records_attached_names_including_skipped_empty(put_materials):
     result, *_ = _exec(listing, {"material.pdf": b"abc", "material.2.pdf": b""})
     assert result == {"status": "done", "usedMaterial": True}
     put_materials.assert_called_once_with(
-        "C", "L", "lecture", ["material.pdf", "material.2.pdf"]
+        "C", "L", "lecture", ["material.pdf", "material.2.pdf"], []
     )
 
 
 def test_transcript_only_records_empty_list(put_materials):
     _exec([], {})
-    put_materials.assert_called_once_with("C", "L", "lecture", [])
+    put_materials.assert_called_once_with("C", "L", "lecture", [], [])
 
 
 def test_failed_record_keeps_run_successful(put_materials):

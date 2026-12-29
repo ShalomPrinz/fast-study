@@ -114,6 +114,23 @@ There is deliberately no per-phase endpoint — the frontend never sequences pha
 `GET /overview/extractors`
 Static `{"extractors": [{"slug", "title", "phases"}]}` in declaration order. `phases` lets the UI tell immediate extractors apart from pattern ones.
 
+## Summary prompt
+
+What the settings mean and how they reach the prompt: [PIPELINE.md](PIPELINE.md#summary-prompt). Every route takes `?course=`; without it, it speaks of the general settings that all courses follow. Each answers the resulting settings, `{sections, length, instructions, changed}`: `sections` in the summary's order, each `{id, kind, title, text, on, changed, deletable}`, where `text` is null while the built-in wording is sent. `changed` names what this scope itself changed, on a section and at the top (`order`, `length`, `instructions`). A write also pushes a `settings` notify.
+
+`GET /summary-prompt`
+
+`PATCH /summary-prompt`
+Body: any of `{sections: {id: {title?, text?, on?}}, order: [id], length: "short"|"normal"|"long"|1-20, instructions}`. An omitted field stays; `null` returns it to what the scope follows, and so does a value equal to that. An empty `text` on a built-in section is a `null`. `order` may miss ids (they go last) and unknown ones are ignored, so a stale window cannot break it. Refusals: 404 `summary_section_not_found {id}`; 400 `summary_section_title_invalid {max}`; 409 `summary_section_title_taken {title}`; 400 `bad_request_body` for a built-in's `title`, an own section's `title: null` in the scope that made it, or switching the topics off.
+
+`POST /summary-prompt/sections`
+Body `{title, text?}`: adds the user's own section at the end, on. → `{id, settings}`. The two title refusals above.
+
+`DELETE /summary-prompt/sections/{id}`
+Deletes an own section from the scope that made it (`deletable`), courses that changed it included; elsewhere 404 `summary_section_not_found`, since a course can only switch a general one off.
+
+All four answer 404 `course_not_found`, 409 `data_root_not_configured` and 423 `file_locked` from `database/`.
+
 ## Config
 
 The backend-owned settings: both API keys, the Gemini model, the Drive toggle, the Drive root folder, the `AUTO_RUN` ceiling, the `AUTO_REMOVE` / `AUTO_REMOVE_AFTER` rule, plus the error-reports switch. `database/` owns `DATA_ROOT` and the persistent store; these endpoints only move values in and out of the running process.

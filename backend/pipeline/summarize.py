@@ -5,6 +5,7 @@ from services.llm_client import LLMClient
 from services.resources import resource_path
 from timing import timed_pipeline
 
+from pipeline import summary_prompt
 from pipeline.material_types import gemini_mime
 from pipeline.summary_figures import (
     FigureSources,
@@ -12,19 +13,13 @@ from pipeline.summary_figures import (
     picture_label,
     resolve_figures,
 )
+from pipeline.summary_prompt import DEFAULTS, PromptSettings
 
 PROMPT_FILE = resource_path("assets", "instructions", "summarize.md")
 MATERIALS_PROMPT_FILE = resource_path(
     "assets", "instructions", "summarize_materials.md"
 )
 MERGED_ADDENDUM_FILE = resource_path("assets", "instructions", "summarize_merged.md")
-
-# Appended to every request — keeps the page budget tunable without editing the prompt file.
-LENGTH_BUDGET_SUFFIX = (
-    "\n\nLENGTH BUDGET: aim for 2-4 PDF pages."
-    "Never exceed 5 pages, and only approach 5 for unusually dense lectures."
-    "If a draft is running long, tighten phrasing and drop filler before adding more content."
-)
 
 # Appended to the base prompt when one or more supplementary files are attached.
 PDF_INSTRUCTION_SUFFIX = (
@@ -107,11 +102,13 @@ def summarize(
     transcript_path: Path,
     material_paths: list[Path] | None = None,
     figures: FigureSources | None = None,
+    *,
+    settings: PromptSettings = DEFAULTS,
 ) -> str:
     """Summarize a transcript (plus any number of material files) with Gemini. With `figures`, its
     slides' graphs are linked, boxed and cropped into `figures.files` inside this timed call."""
 
-    prompt = PROMPT_FILE.read_text(encoding="utf-8")
+    prompt = summary_prompt.build(PROMPT_FILE, settings)
     groups = [(TRANSCRIPT_MARKER, [(transcript_path, "text/plain")])]
     if material_paths:
         parts = [(p, gemini_mime(p.name)) for p in material_paths]
@@ -121,35 +118,39 @@ def summarize(
         else:
             prompt += PDF_INSTRUCTION_SUFFIX
         groups.append((SUPPLEMENTARY_MARKER, parts))
-    return _finish(_generate(prompt + LENGTH_BUDGET_SUFFIX, groups), figures)
+    prompt += summary_prompt.length_budget(settings.length)
+    return _finish(_generate(prompt, groups), figures)
 
 
 @timed_pipeline("summarize_materials")
 def summarize_materials(
-    material_paths: list[Path], figures: FigureSources | None = None
+    material_paths: list[Path],
+    figures: FigureSources | None = None,
+    *,
+    settings: PromptSettings = DEFAULTS,
 ) -> str:
     """Summarize a lecture from its material files alone, for one that has no recording."""
 
-    prompt = MATERIALS_PROMPT_FILE.read_text(encoding="utf-8")
+    prompt = summary_prompt.build(MATERIALS_PROMPT_FILE, settings)
     parts = [(p, gemini_mime(p.name)) for p in material_paths]
     if figures is not None and figures.has_sources():
         parts = _figure_parts(parts, figures)
         prompt += figures_prompt()
-    summary = _generate(
-        prompt + LENGTH_BUDGET_SUFFIX, [(LECTURE_MATERIALS_MARKER, parts)]
-    )
-    return _finish(summary, figures)
+    prompt += summary_prompt.length_budget(settings.length)
+    return _finish(_generate(prompt, [(LECTURE_MATERIALS_MARKER, parts)]), figures)
 
 
-def summarize_merged(markdown: str, count: int) -> str:
+def summarize_merged(
+    markdown: str, count: int, settings: PromptSettings = DEFAULTS
+) -> str:
     """Summarize a merge's joined Markdown (the written summaries of `count` entries) with Gemini."""
 
-    addendum = MERGED_ADDENDUM_FILE.read_text(encoding="utf-8").strip()
+    addendum = MERGED_ADDENDUM_FILE.read_text(encoding="utf-8")
     prompt = (
-        PROMPT_FILE.read_text(encoding="utf-8")
+        summary_prompt.build(PROMPT_FILE, settings)
         + "\n\n"
-        + addendum.replace("{count}", str(count))
-        + LENGTH_BUDGET_SUFFIX
+        + summary_prompt.merged_addendum(addendum, count, settings)
+        + summary_prompt.length_budget(settings.length)
     )
     # Sized by the Markdown's bytes, not a path, so the decorator wraps the call here.
     timed = timed_pipeline("merged_summarize")(_generate_merged)

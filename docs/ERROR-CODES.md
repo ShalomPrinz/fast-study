@@ -112,6 +112,10 @@ bug in one of our own callers can, and it renders through the generic fallback u
 | `course/merged_summary.py` validate | `merged_not_found`       | `name`             | user  |
 | `course/merged_summary.py` validate | `merged_snapshot_missing`| `title`            | user  |
 | `backend_main.py` routes reading `db_client`| `data_root_not_configured`| —                  | user  |
+| `pipeline/summary_settings.py`    | `summary_section_title_invalid`| `max`          | user  |
+| `pipeline/summary_settings.py`    | `summary_section_title_taken`| `title`          | user  |
+| `pipeline/summary_settings.py`    | `summary_section_not_found`| `id`               | user  |
+| `pipeline/summary_settings.py`    | `bad_request_body`         | `detail`           | dev   |
 | `timing/__init__.py` record       | `timing_operation_required`| —                  | dev   |
 | `timing/__init__.py` record       | `unknown_timing_operation` | `operation`        | dev   |
 | `timing/__init__.py` record       | `invalid_timing_sample`    | `field`, `value`   | dev   |
@@ -263,7 +267,7 @@ for the code whichever view chooses to show it.
 | `fs/crud.py`          | `name_reserved`                 | `name`            | user      |
 | `fs/crud.py`          | `file_not_removable`            | `file`            | dev       |
 | `fs/crud.py`, `fs/summary.py`, `fs/assignments.py` | `lecture_not_found`     | `course`, `lecture` | user    |
-| `fs/overview.py`, `fs/merged.py`, `fs/summaries.py`, `fs/crud.py`, `fs/materials.py`, `fs/assignments.py` | `course_not_found` | `course`          | user      |
+| `fs/overview.py`, `fs/merged.py`, `fs/summaries.py`, `fs/crud.py`, `fs/materials.py`, `fs/assignments.py`, `fs/summary_prompt.py` | `course_not_found` | `course`          | user      |
 | `settings.py`         | `setting_must_be_string`        | `field`           | dev       |
 | `settings.py`, `database_main.py` | `setting_must_be_boolean` | `field`           | dev       |
 | `settings.py`         | `setting_must_be_integer`       | `field`           | dev       |
@@ -275,7 +279,7 @@ for the code whichever view chooses to show it.
 | `settings.py`         | `data_root_not_absolute`        | `path`            | user      |
 | `settings.py`         | `data_root_not_a_directory`     | `path`            | user      |
 | `settings.py`         | `data_root_not_writable`        | `path`, `detail`  | user      |
-| `database_main.py`, `fs/crud.py`, `fs/summary.py`, `fs/assignments.py`, `fs/merged.py`, `fs/video_import.py` | `bad_request_body` | `detail` | dev       |
+| `database_main.py`, `fs/crud.py`, `fs/summary.py`, `fs/summary_prompt.py`, `fs/assignments.py`, `fs/merged.py`, `fs/video_import.py` | `bad_request_body` | `detail` | dev       |
 | `database_main.py`    | `create_dir_failed`             | `path`, `detail`  | user      |
 | `database_main.py`    | `rename_failed`                 | `from`, `to`, `detail` | user |
 | `database_main.py`    | `file_write_failed`             | `file`, `detail`  | user      |

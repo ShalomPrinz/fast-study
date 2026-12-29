@@ -18,7 +18,7 @@ from services.job_engine import JobEngine, error_record, now_iso
 
 from course.merge import join_entries
 from course.merged_pdf import join_pdfs
-from course.summary_md import display_name
+from course.summary_md import display_name, lecture_content
 
 log = logging.getLogger("merged")
 
@@ -71,15 +71,19 @@ def _part_missing(name: str, kind: str, file: str = "summary.pdf") -> CodedError
     )
 
 
+def _tree_entry(course_node: dict, part: Part) -> dict:
+    """The part's tree entry, {} when it is gone."""
+
+    items = course_node.get(_TREE_KEYS[part.kind]) or []
+    return next((i for i in items if i.get("name") == part.name), {})
+
+
 def _tree_file_mtime(course_node: dict, part: Part, file: str) -> float:
     """The part's `file` mtime off the tree; `merged_part_missing` when it or the part is gone."""
 
-    for item in course_node.get(_TREE_KEYS[part.kind]) or []:
-        if item.get("name") == part.name:
-            f = (item.get("files") or {}).get(file) or {}
-            if f.get("exists") and f.get("mtime") is not None:
-                return f["mtime"]
-            break
+    f = (_tree_entry(course_node, part).get("files") or {}).get(file) or {}
+    if f.get("exists") and f.get("mtime") is not None:
+        return f["mtime"]
     raise _part_missing(part.name, part.kind, file)
 
 
@@ -186,10 +190,10 @@ def _error_record(e: Exception) -> dict:
     return error_record(STEP, str(e), code=code, params=params)
 
 
-def _part_summary(part: Part, course: str) -> str:
+def _part_summary(part: Part, course: str, node: dict) -> str:
     """The part's summary.md; `merged_part_missing` when it is absent (the database answers "" for that)."""
 
-    content = db_client.get_summary(course, part.name, part.kind)
+    content = lecture_content(course, _tree_entry(node, part), part.kind)
     if not content.strip():
         raise _part_missing(part.name, part.kind, "summary.md")
     return content
@@ -218,7 +222,7 @@ def _merge(course: str, title: str, name: str, parts: list[Part]) -> None:
             inputs.append(path)
         size = sum(p.stat().st_size for p in inputs)
         snapshot = join_entries(
-            [(p.name, p.kind, _part_summary(p, course)) for p in parts]
+            [(p.name, p.kind, _part_summary(p, course, node)) for p in parts]
         )
         record = engine.live.get(skey(course, name))  # gone if the run was torn down
         if record is not None:

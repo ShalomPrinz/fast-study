@@ -166,6 +166,15 @@ const MESSAGES: Record<string, MessageDescriptor> = {
     message: 'The title has no characters that can be used in a file name.',
   }),
 
+  // backend — the summary prompt's own sections
+  summary_section_title_invalid: msg({
+    message: 'A section title is one line of up to {max} characters.',
+  }),
+  summary_section_title_taken: msg({
+    message: 'There is already a section titled "{title}".',
+  }),
+  summary_section_not_found: msg({ message: 'That section no longer exists.' }),
+
   // database
   file_locked: msg({
     message:

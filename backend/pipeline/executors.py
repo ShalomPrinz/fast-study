@@ -12,7 +12,7 @@ from services import db_client, google_auth, settings
 from services.errors import CodedError, own_fields
 from services.llm_client import GeminiRateLimitError
 
-from pipeline import material_files
+from pipeline import material_files, summary_prompt, summary_settings
 from pipeline.material_types import attached_materials
 from pipeline.strip_audio import prepare_audio, strip_audio
 from pipeline.summarize import summarize, summarize_materials
@@ -285,7 +285,8 @@ def _summarize_from_materials(
     lecture: str,
     kind: str,
     entries: list[dict],
-    figures: FigureSources | None = None,
+    figures: FigureSources | None,
+    settings: summary_prompt.PromptSettings,
 ) -> tuple[str, list[str]]:
     """Summarize a materials-only lecture from its attached files alone; every one empty is a
     step error. Returns the summary and the names sent."""
@@ -296,14 +297,14 @@ def _summarize_from_materials(
             raise CodedError("every attached material is empty", "materials_empty")
         log.info("Summarize: no transcript — %d materials only", len(sent))
         paths = [p for _, p in sent]
-        if figures is None:
-            return summarize_materials(paths), [n for n, _ in sent]
-        figures.add_materials(
-            sent,
-            {e["name"]: material_files.display_name(e) for e in entries},
-            Path(tmp),
-        )
-        return summarize_materials(paths, figures), [n for n, _ in sent]
+        if figures is not None:
+            figures.add_materials(
+                sent,
+                {e["name"]: material_files.display_name(e) for e in entries},
+                Path(tmp),
+            )
+        summary = summarize_materials(paths, figures, settings=settings)
+        return summary, [n for n, _ in sent]
 
 
 def _summarize_source(course: str, lecture: str, kind: str) -> list[dict] | None:
@@ -322,15 +323,17 @@ def _summarize_source(course: str, lecture: str, kind: str) -> list[dict] | None
     return attached_materials(db_client.list_materials(course, lecture, kind)) or None
 
 
-def _record_used_materials(course: str, lecture: str, kind: str, names: list[str]):
-    """Record the attached selection (skipped files included, so it matches what the UI has
-    attached). Best-effort: the summary is already written, so a failed record never fails the run."""
+def _record_run(
+    course: str, lecture: str, kind: str, names: list[str], sections: list[str]
+):
+    """Record the attached selection (skipped files included, so it matches what the UI has attached) and
+    the own sections asked for. Best-effort: the summary is already written, so it never fails the run."""
 
     try:
-        db_client.put_summary_materials(course, lecture, kind, names)
+        db_client.put_summary_materials(course, lecture, kind, names, sections)
     except Exception as e:
         log.warning(
-            "%s/%s (%s): could not record summary materials: %s",
+            "%s/%s (%s): could not record what the summary was built with: %s",
             course,
             lecture,
             kind,
@@ -374,10 +377,11 @@ def _exec_summarize(course: str, lecture: str, kind: str) -> dict:
                 "transcribe",
             )
         figures = _figure_sources(kind)
+        prompt = summary_settings.load(course)
         if entries:
             material_files.check_sizes(entries)
             summary, used = _summarize_from_materials(
-                course, lecture, kind, entries, figures
+                course, lecture, kind, entries, figures, prompt
             )
             recorded = [e["name"] for e in entries]
             # A video or audio that landed mid-summarize supersedes the materials: write nothing and
@@ -413,15 +417,13 @@ def _exec_summarize(course: str, lecture: str, kind: str) -> dict:
                     else "no materials found — transcript only",
                 )
                 paths = [p for _, p in sent]
-                if figures is None:
-                    summary = summarize(transcript, paths)
-                else:
+                if figures is not None:
                     figures.add_materials(
                         sent,
                         {e["name"]: material_files.display_name(e) for e in selected},
                         transcript.parent,
                     )
-                    summary = summarize(transcript, paths, figures)
+                summary = summarize(transcript, paths, figures, settings=prompt)
                 used = [n for n, _ in sent]
                 recorded = [e["name"] for e in selected]
         # Gemini can return HTTP 200 with no text (e.g. finish_reason MALFORMED_RESPONSE).
@@ -433,7 +435,7 @@ def _exec_summarize(course: str, lecture: str, kind: str) -> dict:
         db_client.put_summary(course, lecture, kind, summary, fresh=True)
         if kind in FIGURE_KINDS and figures is not None:
             _store_figures(course, lecture, kind, figures.files)
-        _record_used_materials(course, lecture, kind, recorded)
+        _record_run(course, lecture, kind, recorded, summary_prompt.own_titles(prompt))
         result = {"status": "done", "usedMaterial": bool(used)}
         if kind in FIGURE_KINDS:
             failed = figures.boxes_failed if figures is not None else None

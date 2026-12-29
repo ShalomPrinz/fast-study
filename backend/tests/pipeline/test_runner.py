@@ -438,7 +438,7 @@ def _run_exec_summarize_with_materials(contents: dict[str, bytes]) -> tuple[dict
     capturing what reached summarize()."""
     seen: dict = {}
 
-    def _fake_summarize(transcript_path, material_paths):
+    def _fake_summarize(transcript_path, material_paths, *_a, **_k):
         seen["names"] = [p.name for p in material_paths]
         seen["bytes"] = [p.read_bytes() for p in material_paths]
         seen["dir"] = transcript_path.parent
@@ -548,7 +548,9 @@ def test_exec_summarize_records_attached_names_including_skipped(put_materials):
     ):
         result = executors._exec_summarize("C1", "L1", "lecture")
     assert result == {"status": "done", "usedMaterial": True}
-    put_materials.assert_called_once_with("C1", "L1", "lecture", ["a.pdf", "empty.pdf"])
+    put_materials.assert_called_once_with(
+        "C1", "L1", "lecture", ["a.pdf", "empty.pdf"], []
+    )
 
 
 def test_exec_summarize_records_textless_office_file(put_materials):
@@ -570,7 +572,7 @@ def test_exec_summarize_records_textless_office_file(put_materials):
     ):
         executors._exec_summarize("C1", "L1", "lecture")
     put_materials.assert_called_once_with(
-        "C1", "L1", "lecture", ["a.pdf", "blank.docx"]
+        "C1", "L1", "lecture", ["a.pdf", "blank.docx"], []
     )
 
 
@@ -585,7 +587,7 @@ def _run_exec_summarize_no_transcript(
 
     seen: dict = {}
 
-    def _fake_materials(paths):
+    def _fake_materials(paths, *_a, **_k):
         seen["names"] = [p.name for p in paths]
         seen["bytes"] = [p.read_bytes() for p in paths]
         return "# from slides"
@@ -3208,11 +3210,11 @@ def _run_summarize_figures(
 
         return fake
 
-    def fake_summarize(transcript, paths, *figures):
+    def fake_summarize(transcript, paths, *figures, **_k):
         seen["args"] = (transcript, paths, *figures)
         if boom:
             raise boom
-        if figures and figures[0].pdfs:
+        if figures and figures[0] and figures[0].pdfs:
             figures[0].files["fig1.pdf"] = b"%PDF-crop"
         return summary
 
@@ -3257,7 +3259,7 @@ def test_figures_off_makes_no_figures_call_even_if_a_clear_would_fail(monkeypatc
         monkeypatch, on=False, delete_boom=OSError("locked"), figure_boom=OSError("x")
     )
     assert result["status"] == "done"
-    assert len(seen["args"]) == 2  # summarize(transcript, paths): no figures argument
+    assert seen["args"][2] is None  # no figure sources
     assert [c[0] for c in calls] == ["summary"]
 
 
@@ -3325,7 +3327,7 @@ def test_materials_only_summary_passes_the_figure_sources_too(monkeypatch):
     monkeypatch.setenv("SUMMARY_FIGURES", "true")
     seen = {}
 
-    def fake(paths, *figures):
+    def fake(paths, *figures, **_k):
         seen["figures"] = figures
         return "# s"
 
