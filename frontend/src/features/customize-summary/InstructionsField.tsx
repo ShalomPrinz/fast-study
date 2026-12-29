@@ -20,7 +20,7 @@ export default function InstructionsField({
   const { t } = useLingui()
   return (
     <section className="settings-section customize-card" id="customize-instructions">
-      <CardHead id="customize-instructions-title" title={<Trans>More instructions</Trans>} />
+      <CardHead id="customize-instructions-title" title={<Trans>General instructions</Trans>} />
       <textarea
         className="settings-input customize-textarea"
         dir="auto"

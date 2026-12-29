@@ -4,7 +4,7 @@
 }
 
 /* The "Saved" chip hangs out of the line rather than stretching it, so its coming and going moves nothing. */
-.customize-saves {
+.customize-subtitle {
   display: flex;
   align-items: center;
   gap: var(--space-5);
@@ -12,7 +12,7 @@
   font-size: var(--fs-body);
 }
 
-.customize-saves .save-status {
+.customize-subtitle .save-status {
   margin-block: calc(-1 * var(--space-2));
 }
 

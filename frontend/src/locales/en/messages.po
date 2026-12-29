@@ -753,6 +753,11 @@ msgstr "After the PDF is uploaded to Drive"
 msgid "AI chat provider"
 msgstr "AI chat provider"
 
+#: src/features/customize-summary/CustomizeSummaryView.tsx:76
+#: src/shared/sidebar/Sidebar.tsx:109
+msgid "AI content"
+msgstr "AI content"
+
 #: src/features/downloads/source/ScopeControls.tsx:43
 msgid "All"
 msgstr "All"
@@ -970,8 +975,8 @@ msgstr "Back to {openName}"
 msgid "Back to the general setting"
 msgstr "Back to the general setting"
 
-#: src/features/customize-summary/ScopeCard.tsx:74
-#: src/features/customize-summary/ScopeCard.tsx:84
+#: src/features/customize-summary/ScopeCard.tsx:72
+#: src/features/customize-summary/ScopeCard.tsx:81
 msgid "Back to the general settings"
 msgstr "Back to the general settings"
 
@@ -1042,7 +1047,7 @@ msgid "Can't replace the video or audio while it's being processed or waiting in
 msgstr "Can't replace the video or audio while it's being processed or waiting in line"
 
 #: src/app/ServiceBanner.tsx:85
-#: src/features/customize-summary/ScopeCard.tsx:85
+#: src/features/customize-summary/ScopeCard.tsx:82
 #: src/features/customize-summary/sections/SectionEdit.tsx:138
 #: src/features/downloads/bulk/PasscodePrompt.tsx:79
 #: src/features/downloads/course-picker/AddCoursePanel.tsx:134
@@ -1104,10 +1109,6 @@ msgstr "Change the data folder while lectures are being processed?"
 #: src/features/downloads/rows/RecordingRow.tsx:257
 msgid "Change where this is saved"
 msgstr "Change where this is saved"
-
-#: src/features/customize-summary/CustomizeSummaryView.tsx:79
-msgid "Changes save on their own and apply to new summaries."
-msgstr "Changes save on their own and apply to new summaries."
 
 #: src/features/settings/browser-prereq/BrowserPrereqField.tsx:98
 msgid "Check again"
@@ -1700,14 +1701,6 @@ msgstr "Current PDF"
 #: src/features/course-overview/CurrentStudy.tsx:54
 msgid "Current recitation"
 msgstr "Current recitation"
-
-#: src/shared/sidebar/Sidebar.tsx:109
-msgid "Customize summary"
-msgstr "Customize summary"
-
-#: src/features/customize-summary/CustomizeSummaryView.tsx:76
-msgid "Customize the summary"
-msgstr "Customize the summary"
 
 #: src/features/settings/data-root/DataRootField.tsx:53
 msgid "Data folder"
@@ -2325,6 +2318,10 @@ msgstr "Gemini's daily quota is used up. It resets at midnight Pacific time."
 msgid "Gemini's rate limit was reached."
 msgstr "Gemini's rate limit was reached."
 
+#: src/features/customize-summary/InstructionsField.tsx:23
+msgid "General instructions"
+msgstr "General instructions"
+
 #: src/features/course-overview/extractor/ExtractorHeader.tsx:120
 msgid "Generate"
 msgstr "Generate"
@@ -2775,10 +2772,6 @@ msgstr "Moodle refused the request."
 #: src/features/lectures/materials/OpenWithMenu.tsx:62
 msgid "More actions"
 msgstr "More actions"
-
-#: src/features/customize-summary/InstructionsField.tsx:23
-msgid "More instructions"
-msgstr "More instructions"
 
 #: src/features/customize-summary/LengthField.tsx:42
 msgid "Most pages"
@@ -3746,7 +3739,7 @@ msgstr "Retrying in {time} (attempt {attempt}/{of})"
 msgid "Retrying the download..."
 msgstr "Retrying the download..."
 
-#: src/features/customize-summary/ScopeCard.tsx:82
+#: src/features/customize-summary/ScopeCard.tsx:79
 msgid "Return {isolated} to the general settings?"
 msgstr "Return {isolated} to the general settings?"
 
@@ -3944,6 +3937,10 @@ msgstr "Server is responding slowly. Restart could help."
 #: src/features/downloads/account/AccountStatus.tsx:307
 msgid "session expired"
 msgstr "session expired"
+
+#: src/features/customize-summary/CustomizeSummaryView.tsx:79
+msgid "Set how the summary looks in each course, to your own taste."
+msgstr "Set how the summary looks in each course, to your own taste."
 
 #: src/features/downloads/course-home/CourseHome.tsx:115
 msgid "Set source →"
@@ -4283,7 +4280,7 @@ msgstr "The captcha is solved. Finishing the connection…"
 msgid "The captcha on the university site wasn't solved within 10 minutes. Solve it when its window opens, then try again."
 msgstr "The captcha on the university site wasn't solved within 10 minutes. Solve it when its window opens, then try again."
 
-#: src/features/customize-summary/ScopeCard.tsx:83
+#: src/features/customize-summary/ScopeCard.tsx:80
 msgid "The changes and sections made for this course will be deleted. Summaries already made stay as they are."
 msgstr "The changes and sections made for this course will be deleted. Summaries already made stay as they are."
 
@@ -4294,10 +4291,6 @@ msgstr "The course \"{course}\" was not found."
 #: src/features/downloads/bulk/PausedRunsBanner.tsx:29
 msgid "The course download is waiting for a passcode"
 msgstr "The course download is waiting for a passcode"
-
-#: src/features/customize-summary/ScopeCard.tsx:67
-msgid "The course follows the general settings, except for what you change here."
-msgstr "The course follows the general settings, except for what you change here."
 
 #: src/features/downloads/source/ScopeControls.tsx:59
 msgid "The course's assignments — each can take several files"

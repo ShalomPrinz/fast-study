@@ -753,6 +753,11 @@ msgstr "אחרי העלאת ה-PDF ל-Drive"
 msgid "AI chat provider"
 msgstr "ספק צ'אט AI"
 
+#: src/features/customize-summary/CustomizeSummaryView.tsx:76
+#: src/shared/sidebar/Sidebar.tsx:109
+msgid "AI content"
+msgstr "תוכן AI"
+
 #: src/features/downloads/source/ScopeControls.tsx:43
 msgid "All"
 msgstr "הכול"
@@ -970,8 +975,8 @@ msgstr "חזרה אל {openName}"
 msgid "Back to the general setting"
 msgstr "חזרה להגדרה הכללית"
 
-#: src/features/customize-summary/ScopeCard.tsx:74
-#: src/features/customize-summary/ScopeCard.tsx:84
+#: src/features/customize-summary/ScopeCard.tsx:72
+#: src/features/customize-summary/ScopeCard.tsx:81
 msgid "Back to the general settings"
 msgstr "חזרה להגדרות הכלליות"
 
@@ -1042,7 +1047,7 @@ msgid "Can't replace the video or audio while it's being processed or waiting in
 msgstr "אי אפשר להחליף את הווידאו או השמע בזמן שהם בעיבוד או ממתינים בתור"
 
 #: src/app/ServiceBanner.tsx:85
-#: src/features/customize-summary/ScopeCard.tsx:85
+#: src/features/customize-summary/ScopeCard.tsx:82
 #: src/features/customize-summary/sections/SectionEdit.tsx:138
 #: src/features/downloads/bulk/PasscodePrompt.tsx:79
 #: src/features/downloads/course-picker/AddCoursePanel.tsx:134
@@ -1104,10 +1109,6 @@ msgstr "לשנות את תיקיית הנתונים בזמן שהרצאות מע
 #: src/features/downloads/rows/RecordingRow.tsx:257
 msgid "Change where this is saved"
 msgstr "שינוי יעד השמירה"
-
-#: src/features/customize-summary/CustomizeSummaryView.tsx:79
-msgid "Changes save on their own and apply to new summaries."
-msgstr "השינויים נשמרים לבד וחלים על סיכומים חדשים."
 
 #: src/features/settings/browser-prereq/BrowserPrereqField.tsx:98
 msgid "Check again"
@@ -1700,14 +1701,6 @@ msgstr "ה-PDF הנוכחי"
 #: src/features/course-overview/CurrentStudy.tsx:54
 msgid "Current recitation"
 msgstr "התרגול הנוכחי"
-
-#: src/shared/sidebar/Sidebar.tsx:109
-msgid "Customize summary"
-msgstr "התאמת הסיכום"
-
-#: src/features/customize-summary/CustomizeSummaryView.tsx:76
-msgid "Customize the summary"
-msgstr "התאמת הסיכום"
 
 #: src/features/settings/data-root/DataRootField.tsx:53
 msgid "Data folder"
@@ -2325,6 +2318,10 @@ msgstr "המכסה היומית של Gemini נוצלה. היא מתאפסת בח
 msgid "Gemini's rate limit was reached."
 msgstr "יותר מדי בקשות ל-Gemini."
 
+#: src/features/customize-summary/InstructionsField.tsx:23
+msgid "General instructions"
+msgstr "הנחיות כלליות"
+
 #: src/features/course-overview/extractor/ExtractorHeader.tsx:120
 msgid "Generate"
 msgstr "יצירה"
@@ -2775,10 +2772,6 @@ msgstr "Moodle דחה את הבקשה."
 #: src/features/lectures/materials/OpenWithMenu.tsx:62
 msgid "More actions"
 msgstr "פעולות נוספות"
-
-#: src/features/customize-summary/InstructionsField.tsx:23
-msgid "More instructions"
-msgstr "הנחיות נוספות"
 
 #: src/features/customize-summary/LengthField.tsx:42
 msgid "Most pages"
@@ -3746,7 +3739,7 @@ msgstr "ניסיון חוזר בעוד {time} (ניסיון {attempt}/{of})"
 msgid "Retrying the download..."
 msgstr "מנסה שוב את ההורדה..."
 
-#: src/features/customize-summary/ScopeCard.tsx:82
+#: src/features/customize-summary/ScopeCard.tsx:79
 msgid "Return {isolated} to the general settings?"
 msgstr "להחזיר את {isolated} להגדרות הכלליות?"
 
@@ -3944,6 +3937,10 @@ msgstr "השרת מגיב לאט. הורדה מחדש יכולה לעזור."
 #: src/features/downloads/account/AccountStatus.tsx:307
 msgid "session expired"
 msgstr "תוקף החיבור פג"
+
+#: src/features/customize-summary/CustomizeSummaryView.tsx:79
+msgid "Set how the summary looks in each course, to your own taste."
+msgstr "כאן אפשר להגדיר איך הסיכום ייראה בכל קורס, לפי טעמך האישי."
 
 #: src/features/downloads/course-home/CourseHome.tsx:115
 msgid "Set source →"
@@ -4283,7 +4280,7 @@ msgstr "החידה נפתרה. משלימים את החיבור…"
 msgid "The captcha on the university site wasn't solved within 10 minutes. Solve it when its window opens, then try again."
 msgstr "החידה באתר האוניברסיטה לא נפתרה תוך 10 דקות. פתור אותה כשהחלון שלה נפתח, ואז נסה שוב."
 
-#: src/features/customize-summary/ScopeCard.tsx:83
+#: src/features/customize-summary/ScopeCard.tsx:80
 msgid "The changes and sections made for this course will be deleted. Summaries already made stay as they are."
 msgstr "השינויים והסעיפים שנוצרו לקורס הזה יימחקו. סיכומים שכבר נוצרו לא ישתנו."
 
@@ -4294,10 +4291,6 @@ msgstr "הקורס \"{course}\" לא נמצא."
 #: src/features/downloads/bulk/PausedRunsBanner.tsx:29
 msgid "The course download is waiting for a passcode"
 msgstr "תהליך ההורדה של הקורס ממתין לקוד גישה"
-
-#: src/features/customize-summary/ScopeCard.tsx:67
-msgid "The course follows the general settings, except for what you change here."
-msgstr "הקורס הולך לפי ההגדרות הכלליות, חוץ ממה שמשנים כאן."
 
 #: src/features/downloads/source/ScopeControls.tsx:59
 msgid "The course's assignments — each can take several files"

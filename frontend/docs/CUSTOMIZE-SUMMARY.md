@@ -1,4 +1,4 @@
-# Customize summary — `features/customize-summary/`
+# AI content — `features/customize-summary/`
 
 `/customize-summary` changes what summaries are made of: the sections, the length and free instructions. `?course=<name>` is that
 course; without it, the general settings every course follows part by part. The shapes and rules are the backend's
@@ -11,7 +11,7 @@ below lands on the answer; a dropdown in the header would read as a filter. "One
 there is never a chosen scope with no course. The card stays mounted across scopes, and the last scope's cards stay `inert` until the new
 one's first answer, so a switch keeps the focus and the page its scroll.
 
-A course's own settings carry no marks on their cards, to keep those plain: this card's one line gains a way back while there
+A course's own settings carry no marks on their cards, to keep those plain: a way back joins the course picker's row while there
 are some (`hasOwnSettings`, from the settings' `changed` and `deletable`, never from comparing values here). It returns the course whole, its own sections
 included, after a confirm. Only a section has a way back of its own, inside its
 open row.

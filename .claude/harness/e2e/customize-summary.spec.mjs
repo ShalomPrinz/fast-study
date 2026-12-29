@@ -1,4 +1,4 @@
-// Customize summary: sections set for all courses and a length for one survive a reload and show in the preview
+// The AI content page: sections set for all courses and a length for one survive a reload and show in the preview
 // without asking Gemini; the next real summary in that course is asked for exactly them, until the course is
 // returned to the general settings.
 import path from 'node:path';

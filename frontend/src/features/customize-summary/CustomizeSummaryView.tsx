@@ -73,10 +73,10 @@ function Customize({ scope }: { scope: Scope }) {
     <main className="main-view main-view--page customize-view" data-scope={scope ?? ''}>
       <PageHeader
         compact
-        title={t`Customize the summary`}
+        title={t`AI content`}
         secondaryActions={
-          <p className="customize-saves">
-            <Trans>Changes save on their own and apply to new summaries.</Trans>
+          <p className="customize-subtitle">
+            <Trans>Set how the summary looks in each course, to your own taste.</Trans>
             <Saved />
           </p>
         }

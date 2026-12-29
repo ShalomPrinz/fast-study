@@ -106,7 +106,7 @@ export default function Sidebar() {
           </SidebarLink>
         )}
         <SidebarLink active={onCustomize} to={ROUTES.customizeSummary}>
-          <NavBody icon="nav-customize" label={t`Customize summary`} />
+          <NavBody icon="nav-customize" label={t`AI content`} />
         </SidebarLink>
         <SidebarLink active={onSettings} to="/settings">
           <NavBody icon="nav-settings" label={t`Settings`} />

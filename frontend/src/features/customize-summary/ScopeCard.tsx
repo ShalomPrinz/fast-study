@@ -55,7 +55,7 @@ export default function ScopeCard({
         }
       />
       {scope !== null && (
-        <div className="settings-field">
+        <div className="scope-course">
           <Select
             id="customize-course"
             label={t`Course`}
@@ -63,18 +63,15 @@ export default function ScopeCard({
             options={courses.map((c) => ({ value: c.name, label: c.name }))}
             onChange={go}
           />
-          <p className="settings-hint scope-follows">
-            <Trans>The course follows the general settings, except for what you change here.</Trans>
-            {hasOwn && (
-              <button
-                type="button"
-                className="text-btn scope-back"
-                onClick={() => setConfirming(true)}
-              >
-                <Trans>Back to the general settings</Trans>
-              </button>
-            )}
-          </p>
+          {hasOwn && (
+            <button
+              type="button"
+              className="text-btn scope-back"
+              onClick={() => setConfirming(true)}
+            >
+              <Trans>Back to the general settings</Trans>
+            </button>
+          )}
         </div>
       )}
       {scope !== null && confirming && (

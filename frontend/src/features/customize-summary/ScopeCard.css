@@ -1,6 +1,15 @@
-.scope-follows {
+/* The way back shares the picker's row, so its coming and going moves nothing below. */
+.scope-course {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--space-2);
+  gap: var(--space-3);
+}
+
+.scope-course .select {
+  flex: 1;
+  min-width: 0;
+}
+
+.scope-back {
+  flex-shrink: 0;
 }
