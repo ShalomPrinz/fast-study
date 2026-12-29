@@ -393,19 +393,6 @@ class SummarySectionAdded(TypedDict):
     settings: SummaryPrompt
 
 
-class SummaryTry(TypedDict):
-    """A lecture's test summary; in memory only, so a restart empties it."""
-
-    status: Literal["none", "running", "done", "error"]
-    # UTC, while it runs.
-    started_at: str | None
-    # The Markdown, once done.
-    content: str | None
-    # `GET .../summary-try/pdf` has one; false on a done one whose render failed.
-    has_pdf: bool
-    error: RunFailure | None
-
-
 # ---- Config ----
 
 
