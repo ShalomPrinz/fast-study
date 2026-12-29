@@ -376,12 +376,18 @@ class SummarySection(TypedDict):
     deletable: bool
 
 
+class SummaryPages(TypedDict):
+    """The user's own length: from `min` to `max` pages, or exactly that many when they are equal."""
+
+    min: int
+    max: int
+
+
 class SummaryPrompt(TypedDict):
     """The summary-prompt settings of one course, or of every course; sections in the summary's order."""
 
     sections: list[SummarySection]
-    # A preset, or the most pages.
-    length: Literal[tuple(LENGTHS)] | int
+    length: Literal[tuple(LENGTHS)] | SummaryPages
     instructions: str
     changed: list[Literal["order", "length", "instructions"]]
 

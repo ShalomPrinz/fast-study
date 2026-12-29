@@ -35,6 +35,15 @@ LENGTH_BUDGET = (
 )
 
 
+# Allows the maximum for dense lectures alone, which holds when it lies past the asked pages.
+_DENSE_ONLY = re.compile(
+    r", and only (?:approach \{max_pages\} )?for unusually dense [^.*]+"
+)
+
+# A preset's name, or the user's own {"min", "max"} pages.
+Length = str | dict[str, int]
+
+
 @dataclass(frozen=True)
 class Section:
     """One section as it applies to a scope; `changed` names the fields that scope itself stores."""
@@ -56,7 +65,7 @@ class PromptSettings:
     """What applies to one scope, sections in the summary's order; `changed` as on Section."""
 
     sections: tuple[Section, ...]
-    length: str | int = "normal"
+    length: Length = "normal"
     instructions: str = ""
     changed: tuple[str, ...] = ()
 
@@ -105,17 +114,19 @@ def resolve(base: PromptSettings, changes: dict, own_prefix: str) -> PromptSetti
 # ---- Building the prompt ----
 
 
-def page_range(length: str | int) -> tuple[int, int, int]:
-    """(fewest, most, hard maximum) pages. An own number is a ceiling the user set, so nothing exceeds it."""
+def page_range(length: Length) -> tuple[int, int, int]:
+    """(fewest, most, hard maximum) pages. Nothing exceeds a range the user set."""
 
-    if isinstance(length, int):
-        return -(-length * 2 // 3), length, length
+    if isinstance(length, dict):
+        return length["min"], length["max"], length["max"]
     low, high = LENGTHS[length]
     return low, high, high + 1
 
 
-def _fill_length(text: str, length: str | int, dash: str) -> str:
+def _fill_length(text: str, length: Length, dash: str) -> str:
     low, high, most = page_range(length)
+    if most == high:
+        text = _DENSE_ONLY.sub("", text)
     pages = str(high) if low == high else f"{low}{dash}{high}"
     return (
         text.replace("{pages}", pages)
@@ -124,7 +135,7 @@ def _fill_length(text: str, length: str | int, dash: str) -> str:
     )
 
 
-def length_budget(length: str | int = "normal") -> str:
+def length_budget(length: Length = "normal") -> str:
     """The page budget appended to every summary request."""
 
     return _fill_length(LENGTH_BUDGET, length, "-")

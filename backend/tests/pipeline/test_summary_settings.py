@@ -73,10 +73,11 @@ def test_only_what_differs_is_stored(store):
 
 def test_a_course_stores_its_change_and_null_returns_it_to_the_general_one(store):
     _patch({"length": "short", "instructions": "כללי"})
-    got = _patch({"length": 6, "instructions": ""}, "C")
-    assert (got["length"], got["instructions"]) == (6, "")
+    own = {"min": 5, "max": 6}
+    got = _patch({"length": own, "instructions": ""}, "C")
+    assert (got["length"], got["instructions"]) == (own, "")
     assert got["changed"] == ["length", "instructions"]
-    assert store["C"] == {"length": 6, "instructions": ""}
+    assert store["C"] == {"length": own, "instructions": ""}
     assert client.get(URL).json()["length"] == "short"
     got = _patch({"length": None, "instructions": None}, "C")
     assert (got["length"], got["instructions"], got["changed"]) == ("short", "כללי", [])
@@ -127,6 +128,19 @@ def test_deleting_a_section_drops_it_from_the_order(store):
     assert store[None] == {}
 
 
+def test_resetting_a_course_drops_all_it_changed_and_nothing_else(store):
+    general = _add("שאלות")
+    _add("מונחים", "C")
+    _patch({"length": "long", "sections": {general: {"on": False}}}, "C")
+    got = client.delete(URL, params={"course": "C"}).json()
+    assert got == client.get(URL, params={"course": "C"}).json()
+    assert [s["title"] for s in got["sections"] if s["kind"] == "own"] == ["שאלות"]
+    assert (store["C"], got["length"], got["changed"]) == ({}, "normal", [])
+    assert general in store[None]["sections"]
+    # The general settings are never dropped whole.
+    assert client.delete(URL).status_code == 422
+
+
 @pytest.mark.parametrize("title", ["", "  ", "# ", "א\nב", "א" * 81])
 def test_an_invalid_title_is_refused(title, store):
     r = client.post(f"{URL}/sections", json={"title": title})
@@ -163,7 +177,16 @@ def test_a_change_no_section_allows_is_refused(sections, status, store):
 
 @pytest.mark.parametrize(
     "body",
-    [{"length": 0}, {"length": 21}, {"length": True}, {"length": "huge"}, {"x": 1}],
+    [
+        {"length": {"min": 0, "max": 2}},
+        {"length": {"min": 2, "max": 21}},
+        {"length": {"min": 4, "max": 3}},
+        {"length": {"min": True, "max": 3}},
+        {"length": {"max": 3}},
+        {"length": 3},
+        {"length": "huge"},
+        {"x": 1},
+    ],
 )
 def test_a_value_off_the_list_is_refused(body):
     assert client.patch(URL, json=body).status_code == 422

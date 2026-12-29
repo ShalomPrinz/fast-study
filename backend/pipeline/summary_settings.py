@@ -5,7 +5,14 @@ import secrets
 import threading
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    model_validator,
+)
 from services import db_client
 from services.errors import CodedError
 
@@ -30,6 +37,24 @@ class SummarySectionPatch(BaseModel):
     on: StrictBool | None = None
 
 
+_Pages = Annotated[StrictInt, Field(ge=1, le=sp.MAX_PAGES)]
+
+
+class NewSummaryPages(BaseModel):
+    """The user's own length: from `min` to `max` pages, or exactly that many when they are equal."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    min: _Pages
+    max: _Pages
+
+    @model_validator(mode="after")
+    def _ordered(self):
+        if self.min > self.max:
+            raise ValueError("min is past max")
+        return self
+
+
 class SummaryPromptPatch(BaseModel):
     """A partial change; an omitted field stays, null goes back to what the scope follows."""
 
@@ -37,11 +62,7 @@ class SummaryPromptPatch(BaseModel):
 
     sections: dict[str, SummarySectionPatch] = {}
     order: list[str] | None = None
-    length: (
-        Literal[tuple(sp.LENGTHS)]
-        | Annotated[StrictInt, Field(ge=1, le=sp.MAX_PAGES)]
-        | None
-    ) = None
+    length: Literal[tuple(sp.LENGTHS)] | NewSummaryPages | None = None
     instructions: str | None = None
 
 
@@ -179,6 +200,8 @@ def _changed(course: str | None, stored: dict, patch: SummaryPromptPatch) -> dic
     for name in ("length", "instructions", "order"):
         if name in patch.model_fields_set:
             value = getattr(patch, name)
+            if isinstance(value, NewSummaryPages):
+                value = value.model_dump()
             if value is None:
                 new.pop(name, None)
             else:
@@ -206,6 +229,13 @@ def change(course: str | None, patch: SummaryPromptPatch) -> PromptSettings:
     with _lock:
         stored = db_client.get_summary_prompt(course)
         return _store(course, _changed(course, stored, patch))
+
+
+def reset(course: str) -> PromptSettings:
+    """Drop all a course changed, sections it made included, so it follows the general settings again."""
+
+    with _lock:
+        return _store(course, {})
 
 
 def add_section(

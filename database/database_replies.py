@@ -190,8 +190,8 @@ class SummaryPromptChanges(TypedDict):
 
     sections: NotRequired[dict[str, SummarySectionChange]]
     order: NotRequired[list[str]]
-    # A preset's name, or a number of pages.
-    length: NotRequired[str | int]
+    # A preset's name, or the user's own `min` and `max` pages.
+    length: NotRequired[str | dict[str, int]]
     instructions: NotRequired[str]
 
 
