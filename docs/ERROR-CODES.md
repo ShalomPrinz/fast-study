@@ -116,6 +116,8 @@ bug in one of our own callers can, and it renders through the generic fallback u
 | `pipeline/summary_settings.py`    | `summary_section_title_taken`| `title`          | user  |
 | `pipeline/summary_settings.py`    | `summary_section_not_found`| `id`               | user  |
 | `pipeline/summary_settings.py`    | `bad_request_body`         | `detail`           | dev   |
+| `backend_main.py` summary-try     | `summary_try_missing`      | `lecture`          | user  |
+| `backend_main.py` summary-try     | `missing_prerequisite`     | `file`, `step`     | user  |
 | `timing/__init__.py` record       | `timing_operation_required`| —                  | dev   |
 | `timing/__init__.py` record       | `unknown_timing_operation` | `operation`        | dev   |
 | `timing/__init__.py` record       | `invalid_timing_sample`    | `field`, `value`   | dev   |

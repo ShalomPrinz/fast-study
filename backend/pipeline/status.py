@@ -9,7 +9,7 @@ from course import merged_summary as course_merged_summary
 from course import runner as course_runner
 from services import db_client, notices
 
-from pipeline import run_state
+from pipeline import run_state, summary_try
 from pipeline.lecture_run import NOTICE_SCOPE
 from pipeline.run_state import engine
 
@@ -69,7 +69,7 @@ async def prune_stale_errors() -> None:
 
 
 async def _prune() -> None:
-    """Drop errors whose lecture no longer exists: a rename or delete never reaches the runner.
+    """Drop errors and test summaries whose lecture no longer exists: a rename or delete never reaches the runner.
     Any existing lecture keeps its error whatever files it has, since a step may run off any of them.
     Pings SSE when it removed something, so clients refetch a /status that was built before it."""
 
@@ -78,6 +78,7 @@ async def _prune() -> None:
         and not course_merged.engine.errors
         and not course_merged_summary.engine.errors
         and not assignment_text.engine.errors
+        and not summary_try.outcomes()
     ):
         return
     # A record written while the tree is fetched postdates it, so only earlier ones may go.
@@ -85,6 +86,7 @@ async def _prune() -> None:
     merged_before = dict(course_merged.engine.errors)
     summary_before = dict(course_merged_summary.engine.errors)
     text_before = dict(assignment_text.engine.errors)
+    tries_before = summary_try.outcomes()
     try:
         tree = await asyncio.to_thread(db_client.get_tree)
     except Exception:
@@ -106,6 +108,7 @@ async def _prune() -> None:
         for f in a.get("files") or []
     }
     live_courses = {c["name"] for c in tree}
+    summary_try.prune(tries_before, live)
     course_gone = lambda key, _record: key.split("||", 1)[0] not in live_courses
     gone_lectures = engine.prune_errors(before, lambda skey, _record: skey not in live)
     run_state.superseded.difference_update(gone_lectures)

@@ -17,7 +17,7 @@ msgstr ""
 msgid " — showing {shownFindings}"
 msgstr " — showing {shownFindings}"
 
-#: src/shared/i18n/serviceErrors.ts:369
+#: src/shared/i18n/serviceErrors.ts:370
 msgid ".{ext} audio files aren't supported."
 msgstr ".{ext} audio files aren't supported."
 
@@ -37,35 +37,35 @@ msgstr "\"{course}\" has no merged summary named \"{name}\"."
 msgid "\"{course}\" has no recitation named \"{lecture}\"."
 msgstr "\"{course}\" has no recitation named \"{lecture}\"."
 
-#: src/shared/i18n/serviceErrors.ts:372
+#: src/shared/i18n/serviceErrors.ts:373
 msgid "“{file}” can't be a source: .{ext} isn't a video or audio type."
 msgstr "“{file}” can't be a source: .{ext} isn't a video or audio type."
 
-#: src/shared/i18n/serviceErrors.ts:376
+#: src/shared/i18n/serviceErrors.ts:377
 msgid "“{file}” can't be added: .{ext} files aren't supported as materials."
 msgstr "“{file}” can't be added: .{ext} files aren't supported as materials."
 
-#: src/shared/i18n/serviceErrors.ts:379
+#: src/shared/i18n/serviceErrors.ts:380
 msgid "“{file}” has no file extension, so it can't be added as a material."
 msgstr "“{file}” has no file extension, so it can't be added as a material."
 
-#: src/shared/i18n/serviceErrors.ts:355
+#: src/shared/i18n/serviceErrors.ts:356
 msgid "“{file}” is a link, so it can’t be moved. Use Copy instead."
 msgstr "“{file}” is a link, so it can’t be moved. Use Copy instead."
 
-#: src/shared/i18n/serviceErrors.ts:359
+#: src/shared/i18n/serviceErrors.ts:360
 msgid "“{file}” is already this lecture's video."
 msgstr "“{file}” is already this lecture's video."
 
-#: src/shared/i18n/serviceErrors.ts:352
+#: src/shared/i18n/serviceErrors.ts:353
 msgid "“{file}” is not a file."
 msgstr "“{file}” is not a file."
 
-#: src/shared/i18n/serviceErrors.ts:354
+#: src/shared/i18n/serviceErrors.ts:355
 msgid "“{file}” is not a supported audio file."
 msgstr "“{file}” is not a supported audio file."
 
-#: src/shared/i18n/serviceErrors.ts:353
+#: src/shared/i18n/serviceErrors.ts:354
 msgid "“{file}” is not an .mp4 file."
 msgstr "“{file}” is not an .mp4 file."
 
@@ -73,11 +73,11 @@ msgstr "“{file}” is not an .mp4 file."
 msgid "\"{lecture}\" no longer exists in \"{course}\". It may have been renamed or deleted."
 msgstr "\"{lecture}\" no longer exists in \"{course}\". It may have been renamed or deleted."
 
-#: src/shared/i18n/serviceErrors.ts:186
+#: src/shared/i18n/serviceErrors.ts:187
 msgid "\"{name}\" has no characters that can be used in a folder name."
 msgstr "\"{name}\" has no characters that can be used in a folder name."
 
-#: src/shared/i18n/serviceErrors.ts:190
+#: src/shared/i18n/serviceErrors.ts:191
 msgid "\"{name}\" is reserved for the course's own folders. Choose another name."
 msgstr "\"{name}\" is reserved for the course's own folders. Choose another name."
 
@@ -85,7 +85,7 @@ msgstr "\"{name}\" is reserved for the course's own folders. Choose another name
 msgid "\"{title}\" is a reserved name. Choose another title."
 msgstr "\"{title}\" is a reserved name. Choose another title."
 
-#: src/shared/i18n/serviceErrors.ts:413
+#: src/shared/i18n/serviceErrors.ts:414
 msgid "\"{value}\" is not an allowed value for the setting \"{field}\"."
 msgstr "\"{value}\" is not an allowed value for the setting \"{field}\"."
 
@@ -238,7 +238,7 @@ msgstr "{0} video"
 msgid "{captchaTimedOut, plural, one {# recording wasn't downloaded: {unsolvedBecause}} other {# recordings weren't downloaded: {unsolvedBecause}}}"
 msgstr "{captchaTimedOut, plural, one {# recording wasn't downloaded: {unsolvedBecause}} other {# recordings weren't downloaded: {unsolvedBecause}}}"
 
-#: src/shared/i18n/serviceErrors.ts:277
+#: src/shared/i18n/serviceErrors.ts:278
 msgid "{challengeWindow, select, captcha {The university site wants you to solve a captcha. Solve it in the window that opened, then try again.} ready {The university site checked the connection, and it passed. Try again.} walled {The university site is refusing requests right now. Wait a few minutes and try again.} false {The university site is refusing automated requests, and no browser window could open to get past it. Wait a few minutes and try again.} other {The university site is temporarily refusing automated requests. Wait a few minutes and try again.}}"
 msgstr "{challengeWindow, select, captcha {The university site wants you to solve a captcha. Solve it in the window that opened, then try again.} ready {The university site checked the connection, and it passed. Try again.} walled {The university site is refusing requests right now. Wait a few minutes and try again.} false {The university site is refusing automated requests, and no browser window could open to get past it. Wait a few minutes and try again.} other {The university site is temporarily refusing automated requests. Wait a few minutes and try again.}}"
 
@@ -299,7 +299,7 @@ msgstr "{effectiveName} already exists in {course}. Download again and overwrite
 msgid "{effectiveName} may split into parts that overwrite existing {existing} in {course}. Download anyway?"
 msgstr "{effectiveName} may split into parts that overwrite existing {existing} in {course}. Download anyway?"
 
-#: src/shared/i18n/serviceErrors.ts:320
+#: src/shared/i18n/serviceErrors.ts:321
 msgid "{ext, select, undefined {{url} is a web page, not a file. Open it in a browser and download it yourself.} other {{url} is a {ext} file, not a video. Open it in a browser and download it yourself.}}"
 msgstr "{ext, select, undefined {{url} is a web page, not a file. Open it in a browser and download it yourself.} other {{url} is a {ext} file, not a video. Open it in a browser and download it yourself.}}"
 
@@ -307,23 +307,23 @@ msgstr "{ext, select, undefined {{url} is a web page, not a file. Open it in a b
 msgid "{failed, plural, one {Couldn't remove the files of # lecture.} other {Couldn't remove the files of # lectures.}}"
 msgstr "{failed, plural, one {Couldn't remove the files of # lecture.} other {Couldn't remove the files of # lectures.}}"
 
-#: src/shared/i18n/serviceErrors.ts:193
+#: src/shared/i18n/serviceErrors.ts:194
 msgid "{field, select, moodle_site {The Moodle site may not contain line breaks, apostrophes or backslashes.} gemini_api_key {The API key may not contain line breaks or apostrophes.} groq_api_key {The API key may not contain line breaks or apostrophes.} other {That setting may not contain line breaks.}}"
 msgstr "{field, select, moodle_site {The Moodle site may not contain line breaks, apostrophes or backslashes.} gemini_api_key {The API key may not contain line breaks or apostrophes.} groq_api_key {The API key may not contain line breaks or apostrophes.} other {That setting may not contain line breaks.}}"
 
-#: src/shared/i18n/serviceErrors.ts:215
+#: src/shared/i18n/serviceErrors.ts:216
 msgid "{field, select, name {That name can't be used as a folder name. Use letters or numbers, and no / or \\.} course {That course name can't be used as a folder name.} lecture {That lecture name can't be used as a folder name.} url {That link isn't valid. Paste a full address starting with http:// or https://.} courseUrl {That course link isn't a full address. Paste one starting with http:// or https://.} other {Something went wrong.}}"
 msgstr "{field, select, name {That name can't be used as a folder name. Use letters or numbers, and no / or \\.} course {That course name can't be used as a folder name.} lecture {That lecture name can't be used as a folder name.} url {That link isn't valid. Paste a full address starting with http:// or https://.} courseUrl {That course link isn't a full address. Paste one starting with http:// or https://.} other {Something went wrong.}}"
 
-#: src/shared/i18n/serviceErrors.ts:207
+#: src/shared/i18n/serviceErrors.ts:208
 msgid "{file, select, undefined {Could not read the file.} other {Could not read {file}.}}"
 msgstr "{file, select, undefined {Could not read the file.} other {Could not read {file}.}}"
 
-#: src/shared/i18n/serviceErrors.ts:204
+#: src/shared/i18n/serviceErrors.ts:205
 msgid "{file, select, undefined {Could not save the file.} other {Could not save {file}.}}"
 msgstr "{file, select, undefined {Could not save the file.} other {Could not save {file}.}}"
 
-#: src/shared/i18n/serviceErrors.ts:179
+#: src/shared/i18n/serviceErrors.ts:180
 msgid "{file, select, undefined {The file is open in another program. Close it and try again.} other {\"{file}\" is open in another program. Close it and try again.}}"
 msgstr "{file, select, undefined {The file is open in another program. Close it and try again.} other {\"{file}\" is open in another program. Close it and try again.}}"
 
@@ -353,7 +353,7 @@ msgstr "{files, plural, one {# file} other {# files}} · {lectures, plural, =0 {
 msgid "{generated} of {0} generated"
 msgstr "{generated} of {0} generated"
 
-#: src/shared/i18n/serviceErrors.ts:288
+#: src/shared/i18n/serviceErrors.ts:289
 msgid "{host} could not be reached. Check your internet connection and try again."
 msgstr "{host} could not be reached. Check your internet connection and try again."
 
@@ -393,11 +393,11 @@ msgstr "{materialCount, plural, one {# material} other {# materials}}"
 msgid "{model, select, undefined {Could not reach Gemini. Check your internet connection and try again.} other {Could not reach the model {model}. Check your internet connection and try again.}}"
 msgstr "{model, select, undefined {Could not reach Gemini. Check your internet connection and try again.} other {Could not reach the model {model}. Check your internet connection and try again.}}"
 
-#: src/shared/i18n/serviceErrors.ts:436
+#: src/shared/i18n/serviceErrors.ts:437
 msgid "{model, select, undefined {Could not reach Gemini. Check your internet connection.} other {Could not reach the model {model}. Check your internet connection.}}"
 msgstr "{model, select, undefined {Could not reach Gemini. Check your internet connection.} other {Could not reach the model {model}. Check your internet connection.}}"
 
-#: src/shared/i18n/serviceErrors.ts:468
+#: src/shared/i18n/serviceErrors.ts:469
 msgid "{model, select, undefined {Gemini could not be reached} other {the model {model} could not be reached}}"
 msgstr "{model, select, undefined {Gemini could not be reached} other {the model {model} could not be reached}}"
 
@@ -405,11 +405,11 @@ msgstr "{model, select, undefined {Gemini could not be reached} other {the model
 msgid "{model, select, undefined {The Gemini model did not respond for {seconds} seconds, so the request was stopped. Try again.} other {The model {model} did not respond for {seconds} seconds, so the request was stopped. Try again.}}"
 msgstr "{model, select, undefined {The Gemini model did not respond for {seconds} seconds, so the request was stopped. Try again.} other {The model {model} did not respond for {seconds} seconds, so the request was stopped. Try again.}}"
 
-#: src/shared/i18n/serviceErrors.ts:432
+#: src/shared/i18n/serviceErrors.ts:433
 msgid "{model, select, undefined {The Gemini model did not respond for {seconds} seconds, so the request was stopped.} other {The model {model} did not respond for {seconds} seconds, so the request was stopped.}}"
 msgstr "{model, select, undefined {The Gemini model did not respond for {seconds} seconds, so the request was stopped.} other {The model {model} did not respond for {seconds} seconds, so the request was stopped.}}"
 
-#: src/shared/i18n/serviceErrors.ts:464
+#: src/shared/i18n/serviceErrors.ts:465
 msgid "{model, select, undefined {the Gemini model did not respond for {seconds} seconds} other {the model {model} did not respond for {seconds} seconds}}"
 msgstr "{model, select, undefined {the Gemini model did not respond for {seconds} seconds} other {the model {model} did not respond for {seconds} seconds}}"
 
@@ -417,11 +417,11 @@ msgstr "{model, select, undefined {the Gemini model did not respond for {seconds
 msgid "{model, select, undefined {The Gemini model is under high demand right now. This is usually temporary, so try again later.} other {The model {model} is under high demand right now. This is usually temporary, so try again later.}}"
 msgstr "{model, select, undefined {The Gemini model is under high demand right now. This is usually temporary, so try again later.} other {The model {model} is under high demand right now. This is usually temporary, so try again later.}}"
 
-#: src/shared/i18n/serviceErrors.ts:428
+#: src/shared/i18n/serviceErrors.ts:429
 msgid "{model, select, undefined {The Gemini model is under high demand right now.} other {The model {model} is under high demand right now.}}"
 msgstr "{model, select, undefined {The Gemini model is under high demand right now.} other {The model {model} is under high demand right now.}}"
 
-#: src/shared/i18n/serviceErrors.ts:460
+#: src/shared/i18n/serviceErrors.ts:461
 msgid "{model, select, undefined {the Gemini model is under high demand} other {the model {model} is under high demand}}"
 msgstr "{model, select, undefined {the Gemini model is under high demand} other {the model {model} is under high demand}}"
 
@@ -465,11 +465,11 @@ msgstr "{name} was used"
 msgid "{notStarted, plural, one {# recording never started — {stoppedBecause}} other {# recordings never started — {stoppedBecause}}}"
 msgstr "{notStarted, plural, one {# recording never started — {stoppedBecause}} other {# recordings never started — {stoppedBecause}}}"
 
-#: src/shared/i18n/serviceErrors.ts:201
+#: src/shared/i18n/serviceErrors.ts:202
 msgid "{path} cannot be written to."
 msgstr "{path} cannot be written to."
 
-#: src/shared/i18n/serviceErrors.ts:200
+#: src/shared/i18n/serviceErrors.ts:201
 msgid "{path} exists but is not a folder."
 msgstr "{path} exists but is not a folder."
 
@@ -479,7 +479,7 @@ msgstr "{path} exists but is not a folder."
 msgid "{pct}% · {0} of {1}"
 msgstr "{pct}% · {0} of {1}"
 
-#: src/shared/i18n/serviceErrors.ts:488
+#: src/shared/i18n/serviceErrors.ts:489
 msgid "{phase, select, analyze {Analyzing \"{title}\" failed in the course \"{course}\"} other {Generating \"{title}\" failed in the course \"{course}\"}}"
 msgstr "{phase, select, analyze {Analyzing \"{title}\" failed in the course \"{course}\"} other {Generating \"{title}\" failed in the course \"{course}\"}}"
 
@@ -507,11 +507,11 @@ msgstr "{provider, select, gemini {The Gemini API key was rejected. Check it in 
 msgid "{r, plural, one {# recitation} other {# recitations}}"
 msgstr "{r, plural, one {# recitation} other {# recitations}}"
 
-#: src/shared/i18n/serviceErrors.ts:294
+#: src/shared/i18n/serviceErrors.ts:295
 msgid "{reason, select, incorrect {The Zoom passcode is wrong. Enter it again.} other {This Zoom recording needs a passcode.}}"
 msgstr "{reason, select, incorrect {The Zoom passcode is wrong. Enter it again.} other {This Zoom recording needs a passcode.}}"
 
-#: src/shared/i18n/serviceErrors.ts:307
+#: src/shared/i18n/serviceErrors.ts:308
 msgid "{reason, select, not_moodle {This address isn't a Moodle site. Check it and try again.} mobile_service_off {This university's Moodle doesn't allow signing in from the Moodle app, which FastStudy relies on.} maintenance {This university's Moodle is under maintenance right now. Try again later.} missing_function {This university's Moodle doesn't let the Moodle app read course contents ({function}), so FastStudy can't use it.} downloads_disabled {This university's Moodle doesn't let the Moodle app download files, so FastStudy can't use it.} videostream_unavailable {This university's Moodle doesn't let the Moodle app open its lecture videos. Other recordings and course files still work.} other {This university's Moodle can't be used with FastStudy.}}"
 msgstr "{reason, select, not_moodle {This address isn't a Moodle site. Check it and try again.} mobile_service_off {This university's Moodle doesn't allow signing in from the Moodle app, which FastStudy relies on.} maintenance {This university's Moodle is under maintenance right now. Try again later.} missing_function {This university's Moodle doesn't let the Moodle app read course contents ({function}), so FastStudy can't use it.} downloads_disabled {This university's Moodle doesn't let the Moodle app download files, so FastStudy can't use it.} videostream_unavailable {This university's Moodle doesn't let the Moodle app open its lecture videos. Other recordings and course files still work.} other {This university's Moodle can't be used with FastStudy.}}"
 
@@ -523,7 +523,7 @@ msgstr "{remaining, plural, one {Show # more} other {Show # more}}"
 msgid "{removed, plural, =0 {No lecture had files to remove.} one {Removed files from # lecture.} other {Removed files from # lectures.}}"
 msgstr "{removed, plural, =0 {No lecture had files to remove.} one {Removed files from # lecture.} other {Removed files from # lectures.}}"
 
-#: src/shared/i18n/serviceErrors.ts:472
+#: src/shared/i18n/serviceErrors.ts:473
 msgid "{scope, select, daily {Gemini's daily quota is used up until midnight Pacific time} other {Gemini's rate limit was reached}}"
 msgstr "{scope, select, daily {Gemini's daily quota is used up until midnight Pacific time} other {Gemini's rate limit was reached}}"
 
@@ -547,31 +547,31 @@ msgstr "{stalled, plural, one {Couldn't confirm # download — the lecture may h
 msgid "{step, select, download {This step needs {file}, which is not there yet. Download the lecture video first.} prepare {This step needs {file}, which is not there yet. Add the lecture audio file first.} other {This step needs {file}, which is not there yet. Run the step before it first.}}"
 msgstr "{step, select, download {This step needs {file}, which is not there yet. Download the lecture video first.} prepare {This step needs {file}, which is not there yet. Add the lecture audio file first.} other {This step needs {file}, which is not there yet. Run the step before it first.}}"
 
-#: src/shared/i18n/serviceErrors.ts:484
+#: src/shared/i18n/serviceErrors.ts:485
 msgid "{step, select, intuition {The intuition guide failed for assignment \"{assignment}\" in \"{course}\"} solution {The full solution failed for assignment \"{assignment}\" in \"{course}\"} other {The run failed for assignment \"{assignment}\" in \"{course}\"}}"
 msgstr "{step, select, intuition {The intuition guide failed for assignment \"{assignment}\" in \"{course}\"} solution {The full solution failed for assignment \"{assignment}\" in \"{course}\"} other {The run failed for assignment \"{assignment}\" in \"{course}\"}}"
 
-#: src/shared/i18n/serviceErrors.ts:480
+#: src/shared/i18n/serviceErrors.ts:481
 msgid "{step, select, summarize {The summary failed for \"{lecture}\" in \"{course}\"} other {The run failed for \"{lecture}\" in \"{course}\"}}"
 msgstr "{step, select, summarize {The summary failed for \"{lecture}\" in \"{course}\"} other {The run failed for \"{lecture}\" in \"{course}\"}}"
 
-#: src/shared/i18n/serviceErrors.ts:498
+#: src/shared/i18n/serviceErrors.ts:499
 msgid "{subject} because {reason}."
 msgstr "{subject} because {reason}."
 
-#: src/shared/i18n/serviceErrors.ts:267
+#: src/shared/i18n/serviceErrors.ts:268
 msgid "{tool} can't be started, so the parts of FastStudy that need it will fail."
 msgstr "{tool} can't be started, so the parts of FastStudy that need it will fail."
 
-#: src/shared/i18n/serviceErrors.ts:259
+#: src/shared/i18n/serviceErrors.ts:260
 msgid "{tool} didn't respond within {seconds} seconds, so the parts of FastStudy that need it may fail."
 msgstr "{tool} didn't respond within {seconds} seconds, so the parts of FastStudy that need it may fail."
 
-#: src/shared/i18n/serviceErrors.ts:263
+#: src/shared/i18n/serviceErrors.ts:264
 msgid "{tool} doesn't run correctly, so the parts of FastStudy that need it will fail. Reinstall FastStudy to fix this."
 msgstr "{tool} doesn't run correctly, so the parts of FastStudy that need it will fail. Reinstall FastStudy to fix this."
 
-#: src/shared/i18n/serviceErrors.ts:255
+#: src/shared/i18n/serviceErrors.ts:256
 msgid "{tool} is missing, so the parts of FastStudy that need it will fail. Reinstall FastStudy to fix this."
 msgstr "{tool} is missing, so the parts of FastStudy that need it will fail. Reinstall FastStudy to fix this."
 
@@ -579,7 +579,7 @@ msgstr "{tool} is missing, so the parts of FastStudy that need it will fail. Rei
 msgid "{upstreamFailed, plural, one {# download failed: {upstreamBecause}} other {# downloads failed: {upstreamBecause}}}"
 msgstr "{upstreamFailed, plural, one {# download failed: {upstreamBecause}} other {# downloads failed: {upstreamBecause}}}"
 
-#: src/shared/i18n/serviceErrors.ts:324
+#: src/shared/i18n/serviceErrors.ts:325
 msgid "{url} no longer exists. Check the course page for a new link."
 msgstr "{url} no longer exists. Check the course page for a new link."
 
@@ -601,7 +601,7 @@ msgstr "5 steps · about three minutes · Chrome or Edge"
 msgid "A complete, step-by-step solution to every question"
 msgstr "A complete, step-by-step solution to every question"
 
-#: src/shared/i18n/serviceErrors.ts:189
+#: src/shared/i18n/serviceErrors.ts:190
 msgid "A course or lecture named \"{name}\" already exists."
 msgstr "A course or lecture named \"{name}\" already exists."
 
@@ -609,7 +609,7 @@ msgstr "A course or lecture named \"{name}\" already exists."
 msgid "A document is being generated for this assignment"
 msgstr "A document is being generated for this assignment"
 
-#: src/shared/i18n/serviceErrors.ts:183
+#: src/shared/i18n/serviceErrors.ts:184
 msgid "A file inside \"{name}\" is open in another program. Close it and try again."
 msgstr "A file inside \"{name}\" is open in another program. Close it and try again."
 
@@ -653,7 +653,7 @@ msgstr "A merged PDF titled \"{title}\" already exists."
 msgid "A one-time setup of about three minutes."
 msgstr "A one-time setup of about three minutes."
 
-#: src/shared/i18n/serviceErrors.ts:548
+#: src/shared/i18n/serviceErrors.ts:549
 msgid "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
 msgstr "A proxy is set on this computer, and the app may not reach the site through it. Try another network or turn the proxy off."
 
@@ -1117,7 +1117,7 @@ msgstr "Choose a course first"
 msgid "Choose a course…"
 msgstr "Choose a course…"
 
-#: src/shared/i18n/serviceErrors.ts:198
+#: src/shared/i18n/serviceErrors.ts:199
 msgid "Choose a data folder."
 msgstr "Choose a data folder."
 
@@ -1400,11 +1400,11 @@ msgstr "Could not convert the summary for printing."
 msgid "Could not copy. Select the text and copy it by hand."
 msgstr "Could not copy. Select the text and copy it by hand."
 
-#: src/shared/i18n/serviceErrors.ts:202
+#: src/shared/i18n/serviceErrors.ts:203
 msgid "Could not create \"{path}\"."
 msgstr "Could not create \"{path}\"."
 
-#: src/shared/i18n/serviceErrors.ts:210
+#: src/shared/i18n/serviceErrors.ts:211
 msgid "Could not delete {file}."
 msgstr "Could not delete {file}."
 
@@ -1412,7 +1412,7 @@ msgstr "Could not delete {file}."
 msgid "Could not extract the audio from the video."
 msgstr "Could not extract the audio from the video."
 
-#: src/shared/i18n/serviceErrors.ts:339
+#: src/shared/i18n/serviceErrors.ts:340
 msgid "Could not list the playlist."
 msgstr "Could not list the playlist."
 
@@ -1430,7 +1430,7 @@ msgstr "Could not open the file: it no longer exists."
 msgid "Could not open the link: {0}"
 msgstr "Could not open the link: {0}"
 
-#: src/shared/i18n/serviceErrors.ts:342
+#: src/shared/i18n/serviceErrors.ts:343
 msgid "Could not prepare the audio for transcription."
 msgstr "Could not prepare the audio for transcription."
 
@@ -1442,15 +1442,15 @@ msgstr "Could not reach Groq to transcribe the audio. Check your internet connec
 msgid "Could not read the audio in {file}."
 msgstr "Could not read the audio in {file}."
 
-#: src/shared/i18n/serviceErrors.ts:203
+#: src/shared/i18n/serviceErrors.ts:204
 msgid "Could not rename \"{from}\" to \"{to}\"."
 msgstr "Could not rename \"{from}\" to \"{to}\"."
 
-#: src/shared/i18n/serviceErrors.ts:327
+#: src/shared/i18n/serviceErrors.ts:328
 msgid "Could not tell what {url} is — the site didn't answer usefully. Try again, or open the link in your browser and download it with the extension."
 msgstr "Could not tell what {url} is — the site didn't answer usefully. Try again, or open the link in your browser and download it with the extension."
 
-#: src/shared/i18n/serviceErrors.ts:382
+#: src/shared/i18n/serviceErrors.ts:383
 msgid "Couldn't add the material file."
 msgstr "Couldn't add the material file."
 
@@ -1477,11 +1477,11 @@ msgstr "Couldn't download \"{lecture}\". Try again."
 msgid "Couldn't download \"{name}\". Try again."
 msgstr "Couldn't download \"{name}\". Try again."
 
-#: src/shared/i18n/serviceErrors.ts:367
+#: src/shared/i18n/serviceErrors.ts:368
 msgid "Couldn't import “{file}”."
 msgstr "Couldn't import “{file}”."
 
-#: src/shared/i18n/serviceErrors.ts:368
+#: src/shared/i18n/serviceErrors.ts:369
 msgid "Couldn't import the audio file."
 msgstr "Couldn't import the audio file."
 
@@ -1529,15 +1529,15 @@ msgstr "Couldn't remove the original file. It's still in its folder."
 msgid "Couldn't save all settings. Restart the app and try again."
 msgstr "Couldn't save all settings. Restart the app and try again."
 
-#: src/shared/i18n/serviceErrors.ts:397
+#: src/shared/i18n/serviceErrors.ts:398
 msgid "Couldn't start capturing the Zoom recording. Try again."
 msgstr "Couldn't start capturing the Zoom recording. Try again."
 
-#: src/shared/i18n/serviceErrors.ts:421
+#: src/shared/i18n/serviceErrors.ts:422
 msgid "Couldn't start pairing a phone."
 msgstr "Couldn't start pairing a phone."
 
-#: src/shared/i18n/serviceErrors.ts:236
+#: src/shared/i18n/serviceErrors.ts:237
 msgid "Couldn't work out where to download this from. Try again."
 msgstr "Couldn't work out where to download this from. Try again."
 
@@ -2051,7 +2051,7 @@ msgstr "Failed to save the course's source URL"
 msgid "FastStudy asks only for the <0><1>{DRIVE_SCOPE}</1></0> permission, which gives it access only to the specific Google Drive files you use with this app — in practice, the summary PDFs it uploads."
 msgstr "FastStudy asks only for the <0><1>{DRIVE_SCOPE}</1></0> permission, which gives it access only to the specific Google Drive files you use with this app — in practice, the summary PDFs it uploads."
 
-#: src/shared/i18n/serviceErrors.ts:247
+#: src/shared/i18n/serviceErrors.ts:248
 msgid "FastStudy can't save into {folder}. Choose another folder."
 msgstr "FastStudy can't save into {folder}. Choose another folder."
 
@@ -2220,7 +2220,7 @@ msgstr "Gemini will write it again."
 msgid "Gemini's daily quota is used up. It resets at midnight Pacific time."
 msgstr "Gemini's daily quota is used up. It resets at midnight Pacific time."
 
-#: src/shared/i18n/serviceErrors.ts:427
+#: src/shared/i18n/serviceErrors.ts:428
 msgid "Gemini's rate limit was reached."
 msgstr "Gemini's rate limit was reached."
 
@@ -2649,7 +2649,7 @@ msgstr "Minutes between retries"
 msgid "missing"
 msgstr "missing"
 
-#: src/shared/i18n/serviceErrors.ts:403
+#: src/shared/i18n/serviceErrors.ts:404
 msgid "Moodle refused the request."
 msgstr "Moodle refused the request."
 
@@ -2702,7 +2702,7 @@ msgstr "Moving {name} failed"
 msgid "Moving needs the desktop app"
 msgstr "Moving needs the desktop app"
 
-#: src/shared/i18n/serviceErrors.ts:362
+#: src/shared/i18n/serviceErrors.ts:363
 msgid "Moving the file failed. The original is kept in the lecture's folder as “{kept}”."
 msgstr "Moving the file failed. The original is kept in the lecture's folder as “{kept}”."
 
@@ -2750,11 +2750,11 @@ msgstr "No changes to apply"
 msgid "No Chrome or Edge found on this computer."
 msgstr "No Chrome or Edge found on this computer."
 
-#: src/shared/i18n/serviceErrors.ts:298
+#: src/shared/i18n/serviceErrors.ts:299
 msgid "No Chrome or Edge was found on this computer. Install Chrome and try again."
 msgstr "No Chrome or Edge was found on this computer. Install Chrome and try again."
 
-#: src/shared/i18n/serviceErrors.ts:404
+#: src/shared/i18n/serviceErrors.ts:405
 msgid "No Chrome window is waiting on a captcha anymore."
 msgstr "No Chrome window is waiting on a captcha anymore."
 
@@ -2774,7 +2774,7 @@ msgstr "No courses yet."
 msgid "No current courses."
 msgstr "No current courses."
 
-#: src/shared/i18n/serviceErrors.ts:197
+#: src/shared/i18n/serviceErrors.ts:198
 msgid "No data folder is set. Choose one in Settings."
 msgstr "No data folder is set. Choose one in Settings."
 
@@ -2798,7 +2798,7 @@ msgstr "No lectures yet"
 msgid "No lectures yet. Add one from Downloads, or add a course manually."
 msgstr "No lectures yet. Add one from Downloads, or add a course manually."
 
-#: src/shared/i18n/serviceErrors.ts:402
+#: src/shared/i18n/serviceErrors.ts:403
 msgid "No login is in progress. Connect again."
 msgstr "No login is in progress. Connect again."
 
@@ -2870,11 +2870,11 @@ msgstr "No titles match the filters."
 msgid "no university chosen"
 msgstr "no university chosen"
 
-#: src/shared/i18n/serviceErrors.ts:304
+#: src/shared/i18n/serviceErrors.ts:305
 msgid "No university is chosen yet. Choose yours in Settings."
 msgstr "No university is chosen yet. Choose yours in Settings."
 
-#: src/shared/i18n/serviceErrors.ts:383
+#: src/shared/i18n/serviceErrors.ts:384
 msgid "No video was captured on that Zoom page. The passcode or the player may need a manual start."
 msgstr "No video was captured on that Zoom page. The passcode or the player may need a manual start."
 
@@ -2993,7 +2993,7 @@ msgstr "Only technical error details are sent, never your files or keys. It's an
 msgid "Only video (.mp4) and audio files are allowed"
 msgstr "Only video (.mp4) and audio files are allowed"
 
-#: src/shared/i18n/serviceErrors.ts:336
+#: src/shared/i18n/serviceErrors.ts:337
 msgid "Only YouTube playlists can be opened up; {host} cannot."
 msgstr "Only YouTube playlists can be opened up; {host} cannot."
 
@@ -3072,7 +3072,7 @@ msgstr "Open PDF"
 msgid "Open the captcha again"
 msgstr "Open the captcha again"
 
-#: src/shared/i18n/serviceErrors.ts:241
+#: src/shared/i18n/serviceErrors.ts:242
 msgid "Open the FastStudy app to choose a folder."
 msgstr "Open the FastStudy app to choose a folder."
 
@@ -3852,7 +3852,7 @@ msgid "Something went wrong"
 msgstr "Something went wrong"
 
 #: src/shared/i18n/serviceErrors.ts:35
-#: src/shared/i18n/serviceErrors.ts:531
+#: src/shared/i18n/serviceErrors.ts:532
 msgid "Something went wrong."
 msgstr "Something went wrong."
 
@@ -4027,31 +4027,31 @@ msgstr "Taking longer than expected · {0} · longest recorded: {1}"
 msgid "Technion"
 msgstr "Technion"
 
-#: src/shared/i18n/serviceErrors.ts:319
+#: src/shared/i18n/serviceErrors.ts:320
 msgid "That course link doesn't point to a specific course: {url}."
 msgstr "That course link doesn't point to a specific course: {url}."
 
-#: src/shared/i18n/serviceErrors.ts:301
+#: src/shared/i18n/serviceErrors.ts:302
 msgid "That course link is not from your university's site ({site}): {url}."
 msgstr "That course link is not from your university's site ({site}): {url}."
 
-#: src/shared/i18n/serviceErrors.ts:240
+#: src/shared/i18n/serviceErrors.ts:241
 msgid "That download can no longer be restarted."
 msgstr "That download can no longer be restarted."
 
-#: src/shared/i18n/serviceErrors.ts:239
+#: src/shared/i18n/serviceErrors.ts:240
 msgid "That download has already finished."
 msgstr "That download has already finished."
 
-#: src/shared/i18n/serviceErrors.ts:224
+#: src/shared/i18n/serviceErrors.ts:225
 msgid "That download run is not paused."
 msgstr "That download run is not paused."
 
-#: src/shared/i18n/serviceErrors.ts:223
+#: src/shared/i18n/serviceErrors.ts:224
 msgid "That download run no longer exists."
 msgstr "That download run no longer exists."
 
-#: src/shared/i18n/serviceErrors.ts:335
+#: src/shared/i18n/serviceErrors.ts:336
 msgid "That is not a Google Drive file link: {url}."
 msgstr "That is not a Google Drive file link: {url}."
 
@@ -4059,7 +4059,7 @@ msgstr "That is not a Google Drive file link: {url}."
 msgid "That lecture is no longer queued"
 msgstr "That lecture is no longer queued"
 
-#: src/shared/i18n/serviceErrors.ts:311
+#: src/shared/i18n/serviceErrors.ts:312
 msgid "That link isn't a course's main page. Copy the address that ends in course/view.php?id= and a number: {url}."
 msgstr "That link isn't a course's main page. Copy the address that ends in course/view.php?id= and a number: {url}."
 
@@ -4067,7 +4067,7 @@ msgstr "That link isn't a course's main page. Copy the address that ends in cour
 msgid "That passcode didn't work. Try another one."
 msgstr "That passcode didn't work. Try another one."
 
-#: src/shared/i18n/serviceErrors.ts:340
+#: src/shared/i18n/serviceErrors.ts:341
 msgid "That playlist has no entries."
 msgstr "That playlist has no entries."
 
@@ -4091,7 +4091,7 @@ msgstr "The API keys and the summary model aren't available right now. They'll c
 msgid "The captcha is solved. Finishing the connection…"
 msgstr "The captcha is solved. Finishing the connection…"
 
-#: src/shared/i18n/serviceErrors.ts:284
+#: src/shared/i18n/serviceErrors.ts:285
 msgid "The captcha on the university site wasn't solved within 10 minutes. Solve it when its window opens, then try again."
 msgstr "The captcha on the university site wasn't solved within 10 minutes. Solve it when its window opens, then try again."
 
@@ -4115,27 +4115,27 @@ msgstr "The course's assignments. Each assignment can take several files."
 msgid "The courses appear once the change is saved."
 msgstr "The courses appear once the change is saved."
 
-#: src/shared/i18n/serviceErrors.ts:199
+#: src/shared/i18n/serviceErrors.ts:200
 msgid "The data folder must be a full path: {path}."
 msgstr "The data folder must be a full path: {path}."
 
-#: src/shared/i18n/serviceErrors.ts:225
+#: src/shared/i18n/serviceErrors.ts:226
 msgid "The download couldn't start."
 msgstr "The download couldn't start."
 
-#: src/shared/i18n/serviceErrors.ts:226
+#: src/shared/i18n/serviceErrors.ts:227
 msgid "The download failed."
 msgstr "The download failed."
 
-#: src/shared/i18n/serviceErrors.ts:244
+#: src/shared/i18n/serviceErrors.ts:245
 msgid "The download folder {folder} no longer exists. Choose another folder."
 msgstr "The download folder {folder} no longer exists. Choose another folder."
 
-#: src/shared/i18n/serviceErrors.ts:227
+#: src/shared/i18n/serviceErrors.ts:228
 msgid "The download was refused — the session has expired. Reconnect the account."
 msgstr "The download was refused — the session has expired. Reconnect the account."
 
-#: src/shared/i18n/serviceErrors.ts:222
+#: src/shared/i18n/serviceErrors.ts:223
 msgid "The downloaded file could not be stored."
 msgstr "The downloaded file could not be stored."
 
@@ -4151,11 +4151,11 @@ msgstr "The Downloads screen, with the University site, Browser extension and Li
 msgid "The Drive copy is older than the PDF. Upload it again."
 msgstr "The Drive copy is older than the PDF. Upload it again."
 
-#: src/shared/i18n/serviceErrors.ts:349
+#: src/shared/i18n/serviceErrors.ts:350
 msgid "The file “{file}” couldn't be found. Choose it again."
 msgstr "The file “{file}” couldn't be found. Choose it again."
 
-#: src/shared/i18n/serviceErrors.ts:358
+#: src/shared/i18n/serviceErrors.ts:359
 msgid "The file “{file}” couldn't be read."
 msgstr "The file “{file}” couldn't be read."
 
@@ -4187,7 +4187,7 @@ msgstr "The following files will be re-generated:"
 msgid "The Google access token is stored only on your computer and is never sent to FastStudy's author, who receives no Google user data. You can disconnect Drive in Settings, which deletes the token, or revoke access in your <0>Google account permissions</0>."
 msgstr "The Google access token is stored only on your computer and is never sent to FastStudy's author, who receives no Google user data. You can disconnect Drive in Settings, which deletes the token, or revoke access in your <0>Google account permissions</0>."
 
-#: src/shared/i18n/serviceErrors.ts:343
+#: src/shared/i18n/serviceErrors.ts:344
 msgid "The lecture's source has no audio track."
 msgstr "The lecture's source has no audio track."
 
@@ -4195,7 +4195,7 @@ msgstr "The lecture's source has no audio track."
 msgid "The login didn't finish. Press Connect and sign in again."
 msgstr "The login didn't finish. Press Connect and sign in again."
 
-#: src/shared/i18n/serviceErrors.ts:399
+#: src/shared/i18n/serviceErrors.ts:400
 msgid "The login window was closed before login finished. Connect again."
 msgstr "The login window was closed before login finished. Connect again."
 
@@ -4207,12 +4207,12 @@ msgstr "The merged summary \"{name}\" no longer exists."
 msgid "The merged summary \"{title}\" has no saved text. Re-create the merge to summarize it."
 msgstr "The merged summary \"{title}\" has no saved text. Re-create the merge to summarize it."
 
-#: src/shared/i18n/serviceErrors.ts:398
+#: src/shared/i18n/serviceErrors.ts:399
 msgid "The Moodle login timed out. Try connecting again."
 msgstr "The Moodle login timed out. Try connecting again."
 
-#: src/shared/i18n/serviceErrors.ts:231
-#: src/shared/i18n/serviceErrors.ts:272
+#: src/shared/i18n/serviceErrors.ts:232
+#: src/shared/i18n/serviceErrors.ts:273
 msgid "The Moodle session expired. Reconnect the account and try again."
 msgstr "The Moodle session expired. Reconnect the account and try again."
 
@@ -4224,7 +4224,7 @@ msgstr "The original audio was removed"
 msgid "The other materials keep their names."
 msgstr "The other materials keep their names."
 
-#: src/shared/i18n/serviceErrors.ts:219
+#: src/shared/i18n/serviceErrors.ts:220
 msgid "The part of FastStudy that downloads recordings isn't responding. Restart the app."
 msgstr "The part of FastStudy that downloads recordings isn't responding. Restart the app."
 
@@ -4292,23 +4292,23 @@ msgstr "the run was cancelled. Run the section again to pick them up."
 msgid "the runner takes these in order"
 msgstr "the runner takes these in order"
 
-#: src/shared/i18n/serviceErrors.ts:407
+#: src/shared/i18n/serviceErrors.ts:408
 msgid "The setting \"{field}\" isn't recognized, so it wasn't saved."
 msgstr "The setting \"{field}\" isn't recognized, so it wasn't saved."
 
-#: src/shared/i18n/serviceErrors.ts:412
+#: src/shared/i18n/serviceErrors.ts:413
 msgid "The setting \"{field}\" must be a whole number."
 msgstr "The setting \"{field}\" must be a whole number."
 
-#: src/shared/i18n/serviceErrors.ts:416
+#: src/shared/i18n/serviceErrors.ts:417
 msgid "The setting \"{field}\" must be between {min} and {max}."
 msgstr "The setting \"{field}\" must be between {min} and {max}."
 
-#: src/shared/i18n/serviceErrors.ts:411
+#: src/shared/i18n/serviceErrors.ts:412
 msgid "The setting \"{field}\" must be on or off."
 msgstr "The setting \"{field}\" must be on or off."
 
-#: src/shared/i18n/serviceErrors.ts:410
+#: src/shared/i18n/serviceErrors.ts:411
 msgid "The setting \"{field}\" must be text."
 msgstr "The setting \"{field}\" must be text."
 
@@ -4320,7 +4320,7 @@ msgstr "The site doesn't say what these files are. Only videos and audio can be 
 msgid "The site refused the download. This link needs a login, so it can't be downloaded here."
 msgstr "The site refused the download. This link needs a login, so it can't be downloaded here."
 
-#: src/shared/i18n/serviceErrors.ts:230
+#: src/shared/i18n/serviceErrors.ts:231
 msgid "The site refused this file."
 msgstr "The site refused this file."
 
@@ -4336,6 +4336,10 @@ msgstr "The summary couldn't be loaded"
 #: src/features/lectures/editor/DocEditor.tsx:292
 msgid "The summary is empty"
 msgstr "The summary is empty"
+
+#: src/shared/i18n/serviceErrors.ts:177
+msgid "The test summary of \"{lecture}\" is gone. Make a new one."
+msgstr "The test summary of \"{lecture}\" is gone. Make a new one."
 
 #: src/shared/i18n/serviceErrors.ts:165
 msgid "The title has no characters that can be used in a file name."
@@ -4357,7 +4361,7 @@ msgstr "the university session expired. Reconnect, then run the playlist again."
 msgid "the university session expired. Reconnect, then run the section again."
 msgstr "the university session expired. Reconnect, then run the section again."
 
-#: src/shared/i18n/serviceErrors.ts:281
+#: src/shared/i18n/serviceErrors.ts:282
 msgid "The university site had a temporary server error. Try again in a moment."
 msgstr "The university site had a temporary server error. Try again in a moment."
 
@@ -4366,7 +4370,7 @@ msgid "The university site is asking for a captcha in a Chrome window. Solve it 
 msgstr "The university site is asking for a captcha in a Chrome window. Solve it there to continue."
 
 #: src/features/downloads/downloadErrors.ts:48
-#: src/shared/i18n/serviceErrors.ts:291
+#: src/shared/i18n/serviceErrors.ts:292
 msgid "The university site is busy with another request. Try again in a moment."
 msgstr "The university site is busy with another request. Try again in a moment."
 
@@ -4386,7 +4390,7 @@ msgstr "The video and audio of every lecture already uploaded to Drive, includin
 msgid "The video and audio of every lecture that already has a PDF, including an original audio file, will be deleted from this computer. They cannot be recovered."
 msgstr "The video and audio of every lecture that already has a PDF, including an original audio file, will be deleted from this computer. They cannot be recovered."
 
-#: src/shared/i18n/serviceErrors.ts:250
+#: src/shared/i18n/serviceErrors.ts:251
 msgid "The video downloaded, but it couldn't be saved into {folder}."
 msgstr "The video downloaded, but it couldn't be saved into {folder}."
 
@@ -4406,11 +4410,11 @@ msgstr "The window on the university site passed, with no captcha to solve. Pres
 msgid "The window was closed before the captcha was solved. Press “Open the captcha again” to bring it back."
 msgstr "The window was closed before the captcha was solved. Press “Open the captcha again” to bring it back."
 
-#: src/shared/i18n/serviceErrors.ts:393
+#: src/shared/i18n/serviceErrors.ts:394
 msgid "The Zoom captcha wasn't solved within 10 minutes. Try the download again."
 msgstr "The Zoom captcha wasn't solved within 10 minutes. Try the download again."
 
-#: src/shared/i18n/serviceErrors.ts:387
+#: src/shared/i18n/serviceErrors.ts:388
 msgid "The Zoom window was closed during the capture. Try the download again."
 msgstr "The Zoom window was closed during the capture. Try the download again."
 
@@ -4486,7 +4490,7 @@ msgstr "This error was reported automatically. Reference: <0>{eventId}</0>"
 msgid "This file type isn't supported: {0}"
 msgstr "This file type isn't supported: {0}"
 
-#: src/shared/i18n/serviceErrors.ts:331
+#: src/shared/i18n/serviceErrors.ts:332
 msgid "This Google Drive file is not shared publicly, or was removed. Open it in a browser and download it yourself."
 msgstr "This Google Drive file is not shared publicly, or was removed. Open it in a browser and download it yourself."
 
@@ -4498,7 +4502,7 @@ msgstr "This image won't appear in the PDF. Use a figure from the figures/ folde
 msgid "This isn't a web address. Copy the address from your browser's address bar."
 msgstr "This isn't a web address. Copy the address from your browser's address bar."
 
-#: src/shared/i18n/serviceErrors.ts:371
+#: src/shared/i18n/serviceErrors.ts:372
 msgid "This lecture already has a source: {file}."
 msgstr "This lecture already has a source: {file}."
 
@@ -4506,11 +4510,11 @@ msgstr "This lecture already has a source: {file}."
 msgid "This lecture holds a different source"
 msgstr "This lecture holds a different source"
 
-#: src/shared/i18n/serviceErrors.ts:345
+#: src/shared/i18n/serviceErrors.ts:346
 msgid "This lecture's video is no longer available in BIU's video store."
 msgstr "This lecture's video is no longer available in BIU's video store."
 
-#: src/shared/i18n/serviceErrors.ts:344
+#: src/shared/i18n/serviceErrors.ts:345
 msgid "This lecture's video isn't a downloadable MP4 file."
 msgstr "This lecture's video isn't a downloadable MP4 file."
 
@@ -4526,15 +4530,15 @@ msgstr "This only changes where the app looks — it never moves your files. The
 msgid "This only needs to be done once."
 msgstr "This only needs to be done once."
 
-#: src/shared/i18n/serviceErrors.ts:234
+#: src/shared/i18n/serviceErrors.ts:235
 msgid "This recording needs a passcode."
 msgstr "This recording needs a passcode."
 
-#: src/shared/i18n/serviceErrors.ts:396
+#: src/shared/i18n/serviceErrors.ts:397
 msgid "This recording type can't be downloaded."
 msgstr "This recording type can't be downloaded."
 
-#: src/shared/i18n/serviceErrors.ts:235
+#: src/shared/i18n/serviceErrors.ts:236
 msgid "This source can't be downloaded automatically."
 msgstr "This source can't be downloaded automatically."
 
@@ -4901,7 +4905,7 @@ msgstr "Your two API keys"
 msgid "Your university"
 msgstr "Your university"
 
-#: src/shared/i18n/serviceErrors.ts:315
+#: src/shared/i18n/serviceErrors.ts:316
 msgid "Your university account can't open that course. It may not exist, or you may not be enrolled in it: {url}."
 msgstr "Your university account can't open that course. It may not exist, or you may not be enrolled in it: {url}."
 
@@ -4913,7 +4917,7 @@ msgstr "Your university session expired. Reconnect your account."
 msgid "Your university's Moodle address"
 msgstr "Your university's Moodle address"
 
-#: src/shared/i18n/serviceErrors.ts:390
+#: src/shared/i18n/serviceErrors.ts:391
 msgid "Zoom asked for a captcha, and solving it is only supported on Windows and macOS."
 msgstr "Zoom asked for a captcha, and solving it is only supported on Windows and macOS."
 

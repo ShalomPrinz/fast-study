@@ -261,6 +261,15 @@ export type SummarySectionPatch = {
   on?: boolean | null
 }
 
+/** A lecture's test summary; in memory only, so a restart empties it. */
+export type SummaryTry = {
+  status: 'none' | 'running' | 'done' | 'error'
+  started_at: string | null
+  content: string | null
+  has_pdf: boolean
+  error: RunFailure | null
+}
+
 /** The extensions Gemini can read, lower-case and dot-less. */
 export type SupportedMaterials = { extensions: string[] }
 

@@ -6,6 +6,7 @@ import logging
 import os
 import tempfile
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 
 from services import db_client, google_auth, settings
@@ -257,6 +258,27 @@ def _download_materials(
     return sent
 
 
+@dataclass(frozen=True)
+class SummaryDraft:
+    """A summary Gemini wrote that no file holds yet, with what storing it needs."""
+
+    text: str
+    # Its crops in `files`, and the box call's failure; None with the figure setting off.
+    figures: FigureSources | None
+    # At least one material reached Gemini.
+    used_material: bool
+    # Every attached material, skipped ones included, so it matches what the UI has attached.
+    materials: list[str]
+    own_sections: list[str]
+    from_materials: bool
+
+
+def _no_transcript(message: str) -> CodedError:
+    return CodedError(
+        message, "missing_prerequisite", file="transcript.txt", step="transcribe"
+    )
+
+
 def _figure_sources(kind: str) -> FigureSources | None:
     """An empty source bag when this summary should carry the slides' graphs, else None."""
 
@@ -364,89 +386,115 @@ def _set_figures_pending(course: str, lecture: str, kind: str, pending: bool) ->
         return False
 
 
-def _exec_summarize(course: str, lecture: str, kind: str) -> dict:
-    """Summarize transcript.txt → summary.md via Gemini, passing every attached material;
-    a materials-only lecture summarizes from them alone. A daily Gemini 429 is flagged."""
+def write_draft(course: str, lecture: str, kind: str) -> SummaryDraft:
+    """Write a summary via Gemini under the course's prompt settings, from transcript.txt with every
+    attached material, or from the materials alone; stores nothing. Raises what stops it."""
+
+    entries = _summarize_source(course, lecture, kind)
+    if entries is None:
+        raise _no_transcript("transcript.txt is required — run Transcribe first")
+    figures = _figure_sources(kind)
+    prompt = summary_settings.load(course)
+    from_materials = bool(entries)
+    if from_materials:
+        material_files.check_sizes(entries)
+        text, used = _summarize_from_materials(
+            course, lecture, kind, entries, figures, prompt
+        )
+    else:
+        entries = attached_materials(db_client.list_materials(course, lecture, kind))
+        material_files.check_sizes(entries)
+        with _db_workspace(course, lecture, kind, download=["transcript.txt"]) as ws:
+            transcript = ws["transcript.txt"]
+            sent = _download_materials(
+                course, lecture, kind, transcript.parent, entries
+            )
+            log.info(
+                "Summarize: %s",
+                f"{len(sent)} materials found — passing to Gemini"
+                if sent
+                else "no materials found — transcript only",
+            )
+            if figures is not None:
+                figures.add_materials(
+                    sent,
+                    {e["name"]: material_files.display_name(e) for e in entries},
+                    transcript.parent,
+                )
+            text = summarize(transcript, [p for _, p in sent], figures, settings=prompt)
+            used = [n for n, _ in sent]
+    # Gemini can return HTTP 200 with no text (e.g. finish_reason MALFORMED_RESPONSE).
+    require_nonempty("summary.md", text.encode("utf-8"))
+    return SummaryDraft(
+        text=text,
+        figures=figures,
+        used_material=bool(used),
+        materials=[e["name"] for e in entries],
+        own_sections=summary_prompt.own_titles(prompt),
+        from_materials=from_materials,
+    )
+
+
+def render_draft(draft: SummaryDraft) -> bytes:
+    """A draft's PDF, rendered as the pdf step would and stored nowhere."""
+
+    with tempfile.TemporaryDirectory() as tmp:
+        md_path = Path(tmp) / "summary.md"
+        md_path.write_text(draft.text, encoding="utf-8")
+        files = draft.figures.files if draft.figures is not None else {}
+        if files:
+            (md_path.parent / "figures").mkdir()
+        for name, data in files.items():
+            (md_path.parent / "figures" / name).write_bytes(data)
+        pdf_path, _ = convert_to_pdf(str(md_path))
+        return Path(pdf_path).read_bytes()
+
+
+def _store_draft(course: str, lecture: str, kind: str, draft: SummaryDraft) -> dict:
+    """Make a draft the lecture's summary; returns the summarize step's result."""
+
+    # A video or audio that landed since supersedes the materials: write nothing and fail, so the run
+    # stops and the transcribe path is what runs next.
+    if draft.from_materials and (
+        db_client.file_exists(course, lecture, kind, "video.mp4")
+        or db_client.get_source_audio(course, lecture, kind) is not None
+    ):
+        log.info("Summarize: source arrived mid-run — discarding materials summary")
+        raise _no_transcript(
+            "the source arrived during summarize — run Transcribe first"
+        )
+    figures = draft.figures
+    # With the setting on, clear the old figures first: a failed clear then fails the step having
+    # written nothing, so the pdf step never renders old figN files under new links.
+    if figures is not None:
+        db_client.delete_figures(course, lecture, kind)
+    db_client.put_summary(course, lecture, kind, draft.text, fresh=True)
+    if kind in FIGURE_KINDS and figures is not None:
+        _store_figures(course, lecture, kind, figures.files)
+    _record_run(course, lecture, kind, draft.materials, draft.own_sections)
+    result = {"status": "done", "usedMaterial": draft.used_material}
+    if kind in FIGURE_KINDS:
+        failed = figures.boxes_failed if figures is not None else None
+        marked = _set_figures_pending(course, lecture, kind, failed is not None)
+        if failed is not None and marked:
+            result["figures_failed"] = {
+                "message": str(failed),
+                "code": failed.code,
+                "params": failed.params,
+            }
+    return result
+
+
+def _exec_summarize(
+    course: str, lecture: str, kind: str, *, draft: SummaryDraft | None = None
+) -> dict:
+    """Write summary.md via Gemini, or store the `draft` a test summary already wrote. A daily Gemini
+    429 is flagged."""
 
     try:
-        entries = _summarize_source(course, lecture, kind)
-        if entries is None:
-            return missing_prerequisite(
-                "transcript.txt is required — run Transcribe first",
-                "transcript.txt",
-                "transcribe",
-            )
-        figures = _figure_sources(kind)
-        prompt = summary_settings.load(course)
-        if entries:
-            material_files.check_sizes(entries)
-            summary, used = _summarize_from_materials(
-                course, lecture, kind, entries, figures, prompt
-            )
-            recorded = [e["name"] for e in entries]
-            # A video or audio that landed mid-summarize supersedes the materials: write nothing and
-            # fail, so the run stops and the transcribe path is what runs next.
-            if (
-                db_client.file_exists(course, lecture, kind, "video.mp4")
-                or db_client.get_source_audio(course, lecture, kind) is not None
-            ):
-                log.info(
-                    "Summarize: source arrived mid-run — discarding materials summary"
-                )
-                return missing_prerequisite(
-                    "the source arrived during summarize — run Transcribe first",
-                    "transcript.txt",
-                    "transcribe",
-                )
-        else:
-            selected = attached_materials(
-                db_client.list_materials(course, lecture, kind)
-            )
-            material_files.check_sizes(selected)
-            with _db_workspace(
-                course, lecture, kind, download=["transcript.txt"]
-            ) as ws:
-                transcript = ws["transcript.txt"]
-                sent = _download_materials(
-                    course, lecture, kind, transcript.parent, selected
-                )
-                log.info(
-                    "Summarize: %s",
-                    f"{len(sent)} materials found — passing to Gemini"
-                    if sent
-                    else "no materials found — transcript only",
-                )
-                paths = [p for _, p in sent]
-                if figures is not None:
-                    figures.add_materials(
-                        sent,
-                        {e["name"]: material_files.display_name(e) for e in selected},
-                        transcript.parent,
-                    )
-                summary = summarize(transcript, paths, figures, settings=prompt)
-                used = [n for n, _ in sent]
-                recorded = [e["name"] for e in selected]
-        # Gemini can return HTTP 200 with no text (e.g. finish_reason MALFORMED_RESPONSE).
-        require_nonempty("summary.md", summary.encode("utf-8"))
-        # With the setting on, clear the old figures first: a failed clear then fails the step having
-        # written nothing, so the pdf step never renders old figN files under new links.
-        if figures is not None:
-            db_client.delete_figures(course, lecture, kind)
-        db_client.put_summary(course, lecture, kind, summary, fresh=True)
-        if kind in FIGURE_KINDS and figures is not None:
-            _store_figures(course, lecture, kind, figures.files)
-        _record_run(course, lecture, kind, recorded, summary_prompt.own_titles(prompt))
-        result = {"status": "done", "usedMaterial": bool(used)}
-        if kind in FIGURE_KINDS:
-            failed = figures.boxes_failed if figures is not None else None
-            marked = _set_figures_pending(course, lecture, kind, failed is not None)
-            if failed is not None and marked:
-                result["figures_failed"] = {
-                    "message": str(failed),
-                    "code": failed.code,
-                    "params": failed.params,
-                }
-        return result
+        return _store_draft(
+            course, lecture, kind, draft or write_draft(course, lecture, kind)
+        )
     except GeminiRateLimitError as e:
         return {**error_result(e), "daily_quota": e.info["is_daily"]}
     except Exception as e:

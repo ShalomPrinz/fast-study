@@ -131,6 +131,23 @@ Deletes an own section from the scope that made it (`deletable`), courses that c
 
 All four answer 404 `course_not_found`, 409 `data_root_not_configured` and 423 `file_locked` from `database/`.
 
+A test summary of one lecture ([PIPELINE.md](PIPELINE.md#trying-the-prompt)), each route with `?kind={lecture|recitation}`; its state changes push a `runner` notify:
+
+`POST /courses/{course}/lectures/{lecture}/summary-try`
+Writes one under the settings saved now, dropping the last. → `{"status": "started"|"busy"}`; 409 `missing_prerequisite {file: "transcript.txt", step: "transcribe"}` when the lecture has nothing to summarize.
+
+`GET /courses/{course}/lectures/{lecture}/summary-try`
+`{status: "none"|"running"|"done"|"error", started_at, content, has_pdf, error}`: `content` is the Markdown, `error` a `/status` error record. A try is never in `/status` as a run or an error; only a Gemini model fallback shows there, as a notice.
+
+`GET /courses/{course}/lectures/{lecture}/summary-try/pdf`
+The rendered PDF; 404 `summary_try_missing {lecture}` without one.
+
+`POST /courses/{course}/lectures/{lecture}/summary-try/replace`
+Makes it the lecture's summary, then refreshes `summary.pdf` and the Drive copy where they exist. → `{"status": "started"|"busy"}`, followed on `/status` as steps `summarize`, `pdf`, `drive`; 404 `summary_try_missing` without one. The try is gone once it is stored, and stays if storing failed.
+
+`DELETE /courses/{course}/lectures/{lecture}/summary-try`
+Drops it, running or done. → `{"status": "ok"}`, also when there was none.
+
 ## Config
 
 The backend-owned settings: both API keys, the Gemini model, the Drive toggle, the Drive root folder, the `AUTO_RUN` ceiling, the `AUTO_REMOVE` / `AUTO_REMOVE_AFTER` rule, plus the error-reports switch. `database/` owns `DATA_ROOT` and the persistent store; these endpoints only move values in and out of the running process.

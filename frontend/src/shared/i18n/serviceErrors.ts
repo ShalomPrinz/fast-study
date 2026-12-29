@@ -174,6 +174,7 @@ const MESSAGES: Record<string, MessageDescriptor> = {
     message: 'There is already a section titled "{title}".',
   }),
   summary_section_not_found: msg({ message: 'That section no longer exists.' }),
+  summary_try_missing: msg({ message: 'The test summary of "{lecture}" is gone. Make a new one.' }),
 
   // database
   file_locked: msg({

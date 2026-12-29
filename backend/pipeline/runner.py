@@ -14,6 +14,7 @@ from pipeline import (
     run_state,
     status,
     step_rules,
+    summary_try,
 )
 from pipeline.run_state import QueueEntry, engine
 
@@ -94,6 +95,8 @@ def enqueue_arrival(course: str, lecture: str, kind: str) -> str:
     `audio` stops at audio.mp3, `full` runs the whole pipeline. A run already on the lecture was reading the
     replaced source: it drops its output, then a pipeline starts over and a lone step comes back here."""
 
+    # It was written from the replaced source.
+    summary_try.drop(course, lecture, kind)
     if run_state.busy(run_state.lkey(course, lecture, kind)):
         run_state.superseded.add(run_state.skey(course, lecture, kind))
         return "queued"
@@ -186,11 +189,19 @@ def move_to_front(course: str, lecture: str, kind: str) -> str:
 
 
 async def run_step(
-    course: str, lecture: str, kind: str, step: str, *, fresh: bool = False
+    course: str,
+    lecture: str,
+    kind: str,
+    step: str,
+    *,
+    fresh: bool = False,
+    draft: executors.SummaryDraft | None = None,
 ) -> None:
     """Run one step under the lecture's lock, then handle a source that replaced the step's own as an arrival."""
 
-    if await lecture_run.run_lone_step(course, lecture, kind, step, fresh=fresh):
+    if await lecture_run.run_lone_step(
+        course, lecture, kind, step, fresh=fresh, draft=draft
+    ):
         enqueue_arrival(course, lecture, kind)
 
 
@@ -209,6 +220,7 @@ def try_run_step(
     step: str,
     *,
     fresh: bool = False,
+    draft: executors.SummaryDraft | None = None,
     retry: bool = False,
 ) -> str:
     """Fire-and-forget run_step if the lecture isn't already locked, pulling it out of the
@@ -221,7 +233,7 @@ def try_run_step(
         engine.drop_retry(run_state.skey(course, lecture, kind))
         _drop_old_error(course, lecture, kind)
     run_state.unqueue((course, lecture, kind))
-    engine.spawn(run_step(course, lecture, kind, step, fresh=fresh))
+    engine.spawn(run_step(course, lecture, kind, step, fresh=fresh, draft=draft))
     return "started"
 
 
