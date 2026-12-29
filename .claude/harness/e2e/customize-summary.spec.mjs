@@ -1,111 +1,120 @@
-// Customize summary: sections set for all courses and a length for one survive a reload, a test summary of one lecture
-// asks Gemini for exactly that, and the lecture's own summary changes only when the test replaces it.
-import fs from 'node:fs';
+// Customize summary: sections set for all courses and a length for one survive a reload and show in the preview
+// without asking Gemini; the next real summary in that course is asked for exactly them.
 import path from 'node:path';
-import { BACKEND, DATABASE, PROVIDERS, bytes, call, json, lectureFile } from '../lib/api.mjs';
-import { test, expect, harness, reseed } from './fixtures.mjs';
+import { BACKEND, PROVIDERS, call, json, saveSettings } from '../lib/api.mjs';
+import { test, expect, harness, reseed, step } from './fixtures.mjs';
 
-const COURSE = 'hb-edit';
-const LECTURE = 'שיעור 2'; // transcribed and summarised; not the lecture the page offers first
+const COURSE = 'hb-fail';
+const LECTURE = 'שיעור 2'; // transcribed, so Summarize is the next step
 const OWN = { title: 'מונחי מפתח', text: 'הגדרה של משפט אחד לכל מונח חדש' };
-// The fake Gemini answers the text every seeded summary holds, so the lecture starts with another one.
-const OLD = '# The summary before the test\n';
-const NEW = fs.readFileSync(path.join(harness.fixtures, 'summary.md'), 'utf8').trim();
 
-const encode = encodeURIComponent;
-const lectureUrl = (service) => `${service}/courses/${encode(COURSE)}/lectures/${encode(LECTURE)}`;
-const storedSummary = async () => (await call(`${lectureUrl(DATABASE)}/summary`)).body.content;
 const courseSettings = async () =>
-  (await call(`${BACKEND}/summary-prompt?course=${encode(COURSE)}`)).body;
+  (await call(`${BACKEND}/summary-prompt?course=${encodeURIComponent(COURSE)}`)).body;
 const summaryPrompts = async () => (await json(`${PROVIDERS}/summary-prompts`, 'GET')).body.prompts;
 
-// The reseed wipes the settings with the data root; a test summary lives in the backend's memory.
-const clean = async () => {
-  await call(`${lectureUrl(BACKEND)}/summary-try`, { method: 'DELETE' });
-  await reseed();
-};
-
 test.use({ locale: 'en-US' });
-test.beforeEach(clean);
+// AUTO_RUN=full would run the transcribed lecture before the spec acts.
+test.beforeEach(async () => {
+  await reseed();
+  await saveSettings({ auto_run: 'off' });
+});
+// The customized settings live in the data root, so the reseed wipes them too.
 test.afterEach(async () => {
   await expect
-    .poll(async () => (await call(`${BACKEND}/status`)).body.in_flight.length, { timeout: 60_000 })
-    .toBe(0);
-  await clean();
+    .poll(
+      async () => {
+        const { in_flight, runner } = (await call(`${BACKEND}/status`)).body;
+        return in_flight.length > 0 || runner.running;
+      },
+      { timeout: 60_000 },
+    )
+    .toBe(false);
+  await reseed();
 });
 
-test('customized sections and length shape a test summary, which replaces the stored one on request', async ({
+test('customized sections and length show in the preview and shape the next summary', async ({
   page,
 }) => {
-  // One real pandoc + tectonic render, of the test summary.
+  // The reseed and one whole Summarize run, on a slow CI machine.
   test.setTimeout(100_000);
-  await bytes(lectureFile(COURSE, LECTURE, 'summary.md'), 'PUT', OLD, 'text/markdown');
-
   const view = page.locator('.customize-view');
-  const abstract = view.locator('[data-section="abstract"]');
+  const section = (id) => view.locator(`[data-section="${id}"]`);
   const own = view.locator('[data-section^="own-"]');
   const length = (value) => view.locator(`#customize-length input[value="${value}"]`);
-  const pick = async (id, name) => {
-    await page.locator(`#${id}`).click();
+  const block = (key) => view.locator(`#customize-preview [data-preview="${key}"]`);
+  const blockOrder = () =>
+    view
+      .locator('#customize-preview [data-preview]')
+      .evaluateAll((blocks) => blocks.map((b) => b.dataset.preview));
+  const pickScope = async (name) => {
+    await page.locator('#customize-scope').click();
     await page.getByRole('option', { name, exact: true }).click();
   };
 
   // All courses: one built-in section off, one own section added.
   await page.goto('/customize-summary');
   await expect(view).toHaveAttribute('data-scope', '');
-  await abstract.locator('.section-switch').click();
+  await expect(block('abstract')).toBeVisible();
+  await section('abstract').locator('.section-switch').click();
   await view.locator('.section-add').click();
+  await section('new').locator('.section-title-input').fill(OWN.title);
   const added = view.locator('.section-row--open');
-  await added.locator('.section-title-input').fill(OWN.title);
   await added.locator('.section-text-input').fill(OWN.text);
 
-  // One course: another length. Its settings then hold all three changes, so everything is stored.
-  await pick('customize-scope', COURSE);
+  // The preview shows the own section last and not the one switched off; moving it in the list moves it there.
+  const key = await added.getAttribute('data-row');
+  await expect(block(key).locator('.preview-title')).toHaveText(OWN.title);
+  await expect(block(key).locator('.preview-text')).toHaveText(OWN.text);
+  await expect.poll(blockOrder).toEqual(['topics', 'personal', 'summary', 'tasks', key]);
+  await own.locator('.section-up').click();
+  await expect.poll(blockOrder).toEqual(['topics', 'personal', 'summary', key, 'tasks']);
+  await page.screenshot({ path: path.join(harness.evidence, 'customize-summary-preview.png') });
+
+  // One course: another length. Its settings then hold every change, so everything is stored.
+  await pickScope(COURSE);
   await expect(view).toHaveAttribute('data-scope', COURSE);
   await length('long').check();
   await expect
     .poll(async () => {
       const { sections, length } = await courseSettings();
-      const { on } = sections.find((s) => s.id === 'abstract');
-      return { on, text: sections.find((s) => s.title === OWN.title)?.text, length };
+      const on = sections.filter((s) => s.on);
+      return { on: on.map((s) => (s.id.startsWith('own-') ? s.text : s.id)), length };
     })
-    .toEqual({ on: false, text: OWN.text, length: 'long' });
+    .toEqual({ on: ['topics', 'personal', 'summary', OWN.text, 'tasks'], length: 'long' });
 
   // Reloaded, the course has its own length and follows the general sections.
   await page.reload();
   await expect(length('long')).toBeChecked();
   await expect(view.locator('#customize-length .customize-changed')).toBeVisible();
-  await expect(abstract.locator('.section-switch input')).not.toBeChecked();
+  await expect(section('abstract').locator('.section-switch input')).not.toBeChecked();
   await expect(own.locator('.section-row-title')).toHaveText(OWN.title);
 
   // The general settings hold the sections and not the course's length.
-  await pick('customize-scope', 'All courses');
+  await pickScope('All courses');
   await expect(view).toHaveAttribute('data-scope', '');
   await expect(length('normal')).toBeChecked();
-  await expect(abstract.locator('.section-switch input')).not.toBeChecked();
+  await expect(section('abstract').locator('.section-switch input')).not.toBeChecked();
   await own.locator('.section-row-open').click();
   await expect(own.locator('.section-title-input')).toHaveValue(OWN.title);
   await expect(own.locator('.section-text-input')).toHaveValue(OWN.text);
+  expect(await summaryPrompts()).toEqual([]);
 
-  // Try it on one lecture of that course.
-  await pick('try-course', COURSE);
-  await pick('try-lecture', LECTURE);
-  await view.locator('[data-try="none"] .try-create').click();
-  const done = view.locator('[data-try="done"]');
-  await expect(done.locator('.react-pdf__Page canvas').first()).toBeVisible({ timeout: 60_000 });
-  await page.screenshot({ path: path.join(harness.evidence, 'customize-summary-try.png') });
+  // Summarize one lecture of that course from its page.
+  await page.goto(`/${encodeURIComponent(COURSE)}/${encodeURIComponent(LECTURE)}`);
+  const summarize = step(page.getByTestId('lecture-view'), 'summarize');
+  await expect(summarize).not.toHaveAttribute('data-status', 'done');
+  await summarize.locator('.btn--ghost').click();
+  await expect(summarize).toHaveAttribute('data-status', 'done', { timeout: 30_000 });
 
   const prompts = await summaryPrompts();
   expect(prompts).toHaveLength(1);
   expect(prompts[0]).toContain(`## ${OWN.title}\n\n${OWN.text}`);
-  expect(prompts[0]).toMatch(/^## סיכום$/m);
-  expect(prompts[0]).not.toMatch(/^## תקציר$/m);
   expect(prompts[0]).toContain('aim for 4-7 PDF pages');
-
-  // The lecture keeps its summary until the test replaces it.
-  expect(await storedSummary()).toBe(OLD);
-  await done.locator('.try-replace').click();
-  await expect(view.locator('[data-try="none"] .try-stored')).toBeVisible();
-  expect((await storedSummary()).trim()).toBe(NEW);
-  expect(await summaryPrompts()).toHaveLength(1);
+  // The Hebrew headings are the asked sections: the off one gone, the own one before the tasks.
+  expect(prompts[0].match(/^## [א-ת].*$/gm)).toEqual([
+    '## הערות אישיות והדגשות המרצה',
+    '## סיכום',
+    `## ${OWN.title}`,
+    '## משימות נדרשות',
+  ]);
 });
