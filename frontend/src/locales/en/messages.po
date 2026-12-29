@@ -741,7 +741,7 @@ msgstr "Add more files"
 msgid "Add recitation"
 msgstr "Add recitation"
 
-#: src/features/customize-summary/sections/SectionList.tsx:100
+#: src/features/customize-summary/sections/SectionList.tsx:76
 msgid "Add section"
 msgstr "Add section"
 
@@ -765,7 +765,7 @@ msgstr "All"
 msgid "All caught up — every lecture is finished."
 msgstr "All caught up — every lecture is finished."
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:65
+#: src/features/customize-summary/CustomizeSummaryView.tsx:74
 #: src/features/downloads/source/CourseSourceBar.tsx:48
 #: src/features/lectures/sidebar/CourseList.tsx:36
 msgid "All courses"
@@ -815,9 +815,13 @@ msgstr "Already up to date"
 msgid "Also in {alsoInNames}"
 msgstr "Also in {alsoInNames}"
 
-#: src/features/customize-summary/sections/SectionRow.tsx:28
+#: src/features/customize-summary/sections/SectionRow.tsx:31
 msgid "Always in the summary"
 msgstr "Always in the summary"
+
+#: src/features/customize-summary/preview/PreviewCard.tsx:48
+msgid "An example lecture showing the structure, not a real summary."
+msgstr "An example lecture showing the structure, not a real summary."
 
 #: src/features/downloads/manual/ManualDownload.tsx:210
 #: src/features/downloads/manual/ManualDownload.tsx:224
@@ -971,17 +975,13 @@ msgstr "Back to {openName}"
 msgid "Back to general"
 msgstr "Back to general"
 
-#: src/features/customize-summary/sections/SectionList.tsx:72
+#: src/features/customize-summary/sections/SectionList.tsx:54
 msgid "Back to the general order"
 msgstr "Back to the general order"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:147
+#: src/features/customize-summary/sections/SectionEdit.tsx:110
 msgid "Back to the general setting"
 msgstr "Back to the general setting"
-
-#: src/features/customize-summary/sections/SectionEdit.tsx:156
-msgid "Back to the original wording"
-msgstr "Back to the original wording"
 
 #: src/features/settings/moodle/moodleSites.ts:13
 msgid "Bar-Ilan University"
@@ -1050,7 +1050,7 @@ msgid "Can't replace the video or audio while it's being processed or waiting in
 msgstr "Can't replace the video or audio while it's being processed or waiting in line"
 
 #: src/app/ServiceBanner.tsx:85
-#: src/features/customize-summary/sections/SectionEdit.tsx:174
+#: src/features/customize-summary/sections/SectionEdit.tsx:137
 #: src/features/downloads/bulk/PasscodePrompt.tsx:79
 #: src/features/downloads/course-picker/AddCoursePanel.tsx:134
 #: src/features/downloads/course-picker/CoursePicker.tsx:178
@@ -1112,7 +1112,7 @@ msgstr "Change the data folder while lectures are being processed?"
 msgid "Change where this is saved"
 msgstr "Change where this is saved"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:78
+#: src/features/customize-summary/CustomizeSummaryView.tsx:87
 msgid "Changes save on their own and apply to new summaries."
 msgstr "Changes save on their own and apply to new summaries."
 
@@ -1553,7 +1553,7 @@ msgstr "Couldn't load summaries for {course}."
 msgid "Couldn't load the summary"
 msgstr "Couldn't load the summary"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:105
+#: src/features/customize-summary/CustomizeSummaryView.tsx:115
 #: src/features/settings/SettingsView.tsx:255
 msgid "Couldn't load your settings. Part of FastStudy isn't responding."
 msgstr "Couldn't load your settings. Part of FastStudy isn't responding."
@@ -1711,7 +1711,7 @@ msgstr "Current recitation"
 msgid "Customize summary"
 msgstr "Customize summary"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:54
+#: src/features/customize-summary/CustomizeSummaryView.tsx:63
 msgid "Customize the summary"
 msgstr "Customize the summary"
 
@@ -1724,8 +1724,8 @@ msgctxt "privacy policy"
 msgid "Decline"
 msgstr "Decline"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:165
-#: src/features/customize-summary/sections/SectionEdit.tsx:173
+#: src/features/customize-summary/sections/SectionEdit.tsx:128
+#: src/features/customize-summary/sections/SectionEdit.tsx:136
 msgid "Delete"
 msgstr "Delete"
 
@@ -1734,15 +1734,15 @@ msgstr "Delete"
 msgid "Delete {name}"
 msgstr "Delete {name}"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:171
+#: src/features/customize-summary/sections/SectionEdit.tsx:134
 msgid "Delete the new section?"
 msgstr "Delete the new section?"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:171
+#: src/features/customize-summary/sections/SectionEdit.tsx:134
 msgid "Delete the section {isolated}?"
 msgstr "Delete the section {isolated}?"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:107
+#: src/features/customize-summary/sections/SectionEdit.tsx:96
 msgid "Describe the content you expect here"
 msgstr "Describe the content you expect here"
 
@@ -2055,6 +2055,10 @@ msgstr "Everything stays on this computer. FastStudy has no servers of its own a
 msgid "Exam Hints"
 msgstr "Exam Hints"
 
+#: src/features/customize-summary/preview/PreviewCard.tsx:53
+msgid "Example lecture"
+msgstr "Example lecture"
+
 #: src/features/downloads/bulk/BulkRunControls.tsx:34
 msgid "Expand every playlist in this section first"
 msgstr "Expand every playlist in this section first"
@@ -2236,11 +2240,15 @@ msgstr "finish signing in to Google"
 msgid "Finish signing in to Google in the browser tab that opened."
 msgstr "Finish signing in to Google in the browser tab that opened."
 
+#: src/features/customize-summary/preview/PreviewCard.tsx:84
+msgid "First topic in the lecture"
+msgstr "First topic in the lecture"
+
 #: src/features/customize-summary/InstructionsField.tsx:39
 msgid "For example: add an example to every definition, and keep terms in English"
 msgstr "For example: add an example to every definition, and keep terms in English"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:72
+#: src/features/customize-summary/sections/SectionEdit.tsx:61
 msgid "For example: Key terms"
 msgstr "For example: Key terms"
 
@@ -2458,11 +2466,11 @@ msgstr "I'm working on this assignment and want to understand it in depth, not j
 "\n"
 "To start, reply with a single sentence asking me to paste the question I want to work on, or to attach the assignment file or text. After that, help me work through it in depth."
 
-#: src/features/settings/summary-models/SummaryModelsField.tsx:27
+#: src/features/settings/summary-models/SummaryModelsField.tsx:29
 msgid "If <0/> is busy"
 msgstr "If <0/> is busy"
 
-#: src/features/settings/summary-models/SummaryModelsField.tsx:32
+#: src/features/settings/summary-models/SummaryModelsField.tsx:34
 msgid "If <0/> is busy too"
 msgstr "If <0/> is busy too"
 
@@ -2513,11 +2521,11 @@ msgstr "Intuition Guide"
 msgid "Intuition Guide — {assignment}"
 msgstr "Intuition Guide — {assignment}"
 
-#: src/features/settings/summary-models/SummaryModelsField.tsx:129
+#: src/features/settings/summary-models/SummaryModelsField.tsx:61
 msgid "It starts with the top model. If that one is busy, it moves on to the next. The arrows change the order."
 msgstr "It starts with the top model. If that one is busy, it moves on to the next. The arrows change the order."
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:172
+#: src/features/customize-summary/sections/SectionEdit.tsx:135
 msgid "Its text will be deleted too. Summaries already made stay as they are."
 msgstr "Its text will be deleted too. Summaries already made stay as they are."
 
@@ -2525,7 +2533,7 @@ msgstr "Its text will be deleted too. Summaries already made stay as they are."
 msgid "just this lecture"
 msgstr "just this lecture"
 
-#: src/features/settings/summary-models/SummaryModelsField.tsx:162
+#: src/features/settings/summary-models/SummaryModelsField.tsx:82
 msgid "Keep at least one model."
 msgstr "Keep at least one model."
 
@@ -2770,13 +2778,11 @@ msgstr "More instructions"
 msgid "Move"
 msgstr "Move"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:136
-#: src/features/settings/summary-models/SummaryModelsField.tsx:156
+#: src/shared/components/MoveButtons.tsx:35
 msgid "Move down"
 msgstr "Move down"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:125
-#: src/features/settings/summary-models/SummaryModelsField.tsx:147
+#: src/shared/components/MoveButtons.tsx:25
 msgid "Move up"
 msgstr "Move up"
 
@@ -2836,7 +2842,8 @@ msgstr "New course"
 msgid "New recordings from your courses"
 msgstr "New recordings from your courses"
 
-#: src/features/customize-summary/sections/SectionRow.tsx:24
+#: src/features/customize-summary/preview/PreviewCard.tsx:74
+#: src/features/customize-summary/sections/SectionRow.tsx:27
 msgid "New section"
 msgstr "New section"
 
@@ -3031,7 +3038,7 @@ msgstr "not provided"
 msgid "Not queued"
 msgstr "Not queued"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:91
+#: src/features/customize-summary/sections/SectionEdit.tsx:80
 msgid "Not saved. A section needs a title."
 msgstr "Not saved. A section needs a title."
 
@@ -3044,7 +3051,7 @@ msgstr "Not saved. Enter a whole number from 1 to {MAX_PAGES}."
 msgid "Not sent to Gemini"
 msgstr "Not sent to Gemini"
 
-#: src/features/settings/summary-models/SummaryModelsField.tsx:179
+#: src/features/settings/summary-models/SummaryModelsField.tsx:99
 msgid "Not used — tap to add"
 msgstr "Not used — tap to add"
 
@@ -3409,6 +3416,10 @@ msgstr "Prepare Audio"
 msgid "Preparing audio"
 msgstr "Preparing audio"
 
+#: src/features/customize-summary/preview/PreviewCard.tsx:46
+msgid "Preview"
+msgstr "Preview"
+
 #: src/features/settings/search/SettingsSearchBar.tsx:48
 msgid "Previous match"
 msgstr "Previous match"
@@ -3660,6 +3671,10 @@ msgctxt "summary section"
 msgid "Required tasks"
 msgstr "Required tasks"
 
+#: src/features/customize-summary/sections/SectionEdit.tsx:119
+msgid "Reset to the original text"
+msgstr "Reset to the original text"
+
 #: src/app/ServiceBanner.tsx:74
 #: src/app/ServiceBanner.tsx:84
 msgid "Restart"
@@ -3698,7 +3713,7 @@ msgstr "Restore original"
 msgid "Results"
 msgstr "Results"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:108
+#: src/features/customize-summary/CustomizeSummaryView.tsx:118
 #: src/features/lectures/editor/DocEditor.tsx:421
 #: src/features/lectures/pdf/FiguresWarning.tsx:60
 #: src/features/settings/SettingsView.tsx:258
@@ -3859,12 +3874,16 @@ msgstr "Search this course's summaries…"
 msgid "Searches the summaries of the course picked in the field"
 msgstr "Searches the summaries of the course picked in the field"
 
+#: src/features/customize-summary/preview/PreviewCard.tsx:84
+msgid "Second topic in the lecture"
+msgstr "Second topic in the lecture"
+
 #. placeholder {0}: sectionTitle(parsed.title)
 #: src/features/downloads/bulk/PausedRunsBanner.tsx:52
 msgid "Section {0} is waiting for a passcode"
 msgstr "Section {0} is waiting for a passcode"
 
-#: src/features/customize-summary/sections/SectionList.tsx:68
+#: src/features/customize-summary/sections/SectionList.tsx:50
 msgid "Sections"
 msgstr "Sections"
 
@@ -3933,7 +3952,7 @@ msgstr "Set up"
 msgid "Settings"
 msgstr "Settings"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:58
+#: src/features/customize-summary/CustomizeSummaryView.tsx:67
 msgid "Settings for"
 msgstr "Settings for"
 
@@ -4050,7 +4069,7 @@ msgstr "Starting this clip…"
 msgid "Starting…"
 msgstr "Starting…"
 
-#: src/features/settings/summary-models/SummaryModelsField.tsx:24
+#: src/features/settings/summary-models/SummaryModelsField.tsx:26
 msgid "Starts with this"
 msgstr "Starts with this"
 
@@ -4151,7 +4170,7 @@ msgstr "summary did not use {name}"
 msgid "summary did not use any material"
 msgstr "summary did not use any material"
 
-#: src/features/settings/summary-models/SummaryModelsField.tsx:125
+#: src/features/settings/summary-models/SummaryModelsField.tsx:57
 msgid "Summary models"
 msgstr "Summary models"
 
@@ -4179,7 +4198,7 @@ msgstr "Switch on a file or choose course material first"
 msgid "Switch to the new Gemini model?"
 msgstr "Switch to the new Gemini model?"
 
-#: src/features/settings/summary-models/SummaryModelsField.tsx:166
+#: src/features/settings/summary-models/SummaryModelsField.tsx:86
 msgid "Take out of the list"
 msgstr "Take out of the list"
 
@@ -4638,7 +4657,7 @@ msgstr "This computer can't keep a phone's pairing safely, so phones can't be pa
 msgid "This computer can't keep API keys safely, so they can't be saved here. Everything else on this screen works as usual."
 msgstr "This computer can't keep API keys safely, so they can't be saved here. Everything else on this screen works as usual."
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:82
+#: src/features/customize-summary/CustomizeSummaryView.tsx:91
 msgid "This course follows the general settings, except for what you change here."
 msgstr "This course follows the general settings, except for what you change here."
 
@@ -4717,14 +4736,6 @@ msgstr "This recording needs a passcode."
 msgid "This recording type can't be downloaded."
 msgstr "This recording type can't be downloaded."
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:117
-msgid "This section is already first"
-msgstr "This section is already first"
-
-#: src/features/customize-summary/sections/SectionEdit.tsx:128
-msgid "This section is already last"
-msgstr "This section is already last"
-
 #: src/shared/i18n/serviceErrors.ts:235
 msgid "This source can't be downloaded automatically."
 msgstr "This source can't be downloaded automatically."
@@ -4753,7 +4764,7 @@ msgstr "Tick the items to download first"
 msgid "Tick the items to skip first"
 msgstr "Tick the items to skip first"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:63
+#: src/features/customize-summary/sections/SectionEdit.tsx:52
 #: src/features/merged-pdfs/create/MergedNewView.tsx:101
 msgid "Title"
 msgstr "Title"
@@ -5009,7 +5020,7 @@ msgstr "We couldn't check this site right now. You can still save it."
 msgid "What to remove"
 msgstr "What to remove"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:100
+#: src/features/customize-summary/sections/SectionEdit.tsx:89
 msgid "What to write in this section"
 msgstr "What to write in this section"
 
@@ -5097,11 +5108,11 @@ msgstr "Your keys are kept only on this computer, encrypted by your computer's s
 msgid "Your lectures"
 msgstr "Your lectures"
 
-#: src/features/customize-summary/sections/SectionRow.tsx:33
+#: src/features/customize-summary/sections/SectionRow.tsx:36
 msgid "Your section"
 msgstr "Your section"
 
-#: src/features/customize-summary/sections/SectionRow.tsx:32
+#: src/features/customize-summary/sections/SectionRow.tsx:35
 msgid "Your section, in this course only"
 msgstr "Your section, in this course only"
 

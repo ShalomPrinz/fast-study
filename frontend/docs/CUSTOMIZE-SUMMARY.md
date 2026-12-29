@@ -7,7 +7,7 @@ course; without it, the general settings every course follows part by part. The 
 ## Saving
 
 There is no Save button. A switch, a move, a length and every way back save at once; text saves after a 600 ms pause, on leaving
-its box, on changing course, on leaving the page and before a test.
+its box, on changing course and on leaving the page.
 
 `promptStore.ts` holds all of it per scope, outside React, so a save still out when the page closes lands or reports, and text
 that failed to save is there on return.
@@ -35,23 +35,24 @@ released, or the press that left it would miss what it aimed at.
 The course chips and ways back come from the settings' `changed`, never from comparing values here. The free text is never said to
 sit under a title of its own in the prompt.
 
-## Trying on one lecture
+A click anywhere on a row's line opens it, bar the switch and the arrows. The title is still a real button, for the keyboard; its click is
+the line's click, so it has no handler of its own. The arrows and their slide are the Settings models list's
+([ARCHITECTURE.md](ARCHITECTURE.md) §Ordered lists). A new section has none until it is stored, since the order holds stored ids only.
 
-A lecture is offered when its `summarize` stage is `ready` (`try/tryLecture.ts`). The last chosen one is kept in memory for the
-session, so coming back shows its test, running or done. The state is refetched on the `runner` notify.
+## Preview
 
-A test starts only once what is typed for all courses and for its course is stored, since the backend writes it under the stored
-settings. A box that says beside it why it isn't saved, such as a taken title, doesn't hold it back; another course's failed save doesn't either.
+`preview/` shows a demo lecture's summary: each section that is on, in its order, with its title, the text that applies to it and skeleton
+lines for what Gemini would write. **It never calls Gemini**: it changes with every click and key, and a real summary per change would cost
+the user's quota and a wait. So there is no lecture to pick and nothing to press, and the free instructions change nothing in it, since what they do to
+a summary can't be known without making one.
 
-Replacing has no answer of its own: the backend forgets the test once it is the lecture's summary and keeps it when storing
-failed, with the lecture's own `summarize` error (`replaceState`). A restart or a new recording empties a test too, so `none`
-after a replace is success only when the lecture's summary reads back as the test's text.
-
-The PDF opens in `PdfViewer`, zoomed to the pane's width and with no open-outside button, as no file on disk stands behind it. When it
-did not render, the Markdown shows in a `MarkdownEditor` with no `onChange`, which makes it read-only.
+It reads the same `sectionRows` as the list, unsaved text and unanswered changes included, so the two can't disagree and a new section shows
+before it has a title. `previewBlocks.ts` decides what is shown. The topics section shows its text over two demo topics and no title of its
+own, as in a real summary. The length changes only the number of skeleton lines. A sheet longer than its place scrolls by itself to
+the section opened in the list, tinted there too, or changed (`changedBlocks`), or an edit to the last one would go unseen.
 
 ## Layout
 
-The breakpoint is a container query on the page body, at a width a 1366 px window passes with the sidebar open. Above it the test
-sits beside the settings, sticky and never taller than the body, so its buttons stay in reach; with a result to read it takes the
-wider half. Below it, one column with the test last.
+The breakpoint is a container query on the page body, at a width a 1366 px window passes with the sidebar open. Above it the preview
+sits beside the settings, sticky and never taller than the body, and its sheet scrolls in itself. Below it, one column with the
+preview last and whole.

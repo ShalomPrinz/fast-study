@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
@@ -8,9 +8,12 @@ import NotFoundPanel from '@/shared/components/NotFoundPanel'
 import PageHeader from '@/shared/components/PageHeader'
 import Select from '@/shared/components/Select'
 import SaveStatus from '@/features/settings/autosave/SaveStatus'
+import PreviewCard from '@/features/customize-summary/preview/PreviewCard'
+import { builtinName, builtinText } from '@/features/customize-summary/sections/builtinSections'
+import SectionList from '@/features/customize-summary/sections/SectionList'
 import InstructionsField from './InstructionsField'
 import LengthField from './LengthField'
-import SectionList from '@/features/customize-summary/sections/SectionList'
+import { sectionRows, shownLength } from './promptEdits'
 import { shownSettings, type Scope } from './promptStore'
 import { promptStore, usePromptScope, useSavedTick } from './usePrompt'
 import '@/styles/panel.css'
@@ -43,9 +46,17 @@ function Customize({ scope }: { scope: Scope }) {
   const { courses } = useCourseTreeContext()
   const state = usePromptScope(scope)
   const settings = shownSettings(state)
+  // The row whose text is open. A new section left before its title was stored is still here on return, open.
+  const [open, setOpen] = useState<string | null>(state.draft?.key ?? null)
+  const rows =
+    settings &&
+    sectionRows(settings, state.typed, state.draft, state.rowKeys, {
+      name: builtinName,
+      text: builtinText,
+    })
 
   // Another scope and another page alike: what is typed here is stored on the way out.
-  useEffect(() => () => void promptStore.saveAll([scope]), [scope])
+  useEffect(() => () => promptStore.blur(scope), [scope])
 
   return (
     <main className="main-view main-view--page customize-view" data-scope={scope ?? ''}>
@@ -90,13 +101,20 @@ function Customize({ scope }: { scope: Scope }) {
         }
       />
       <div className="page-body customize-body">
-        {settings ? (
+        {settings && rows ? (
           <div className="page-column customize-page">
             <div className="customize-settings">
-              <SectionList scope={scope} state={state} settings={settings} />
+              <SectionList
+                scope={scope}
+                settings={settings}
+                rows={rows}
+                open={open}
+                onOpen={setOpen}
+              />
               <LengthField scope={scope} state={state} settings={settings} />
               <InstructionsField scope={scope} state={state} settings={settings} />
             </div>
+            <PreviewCard rows={rows} open={open} length={shownLength(settings, state.typed)} />
           </div>
         ) : (
           state.loadFailed && (

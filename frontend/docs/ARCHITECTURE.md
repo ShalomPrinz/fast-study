@@ -32,7 +32,7 @@ Inside a feature, folders are sub-features (vertical slices), never file types. 
 4. Import with `@/` for anything outside the current directory, relative for siblings.
 5. Module paths in one folder (filename without extension or `.test`) must differ by more than case: `CoursePicker.tsx` beside `coursePicker.ts` breaks the Windows and macOS builds (TS1149). `.claude/hooks/lint.sh` enforces it.
 
-`features/downloads/` is the worked example: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus the root files only the view or several sub-features share. `features/lectures/` and `features/settings/` follow the same shape, as do `merged-pdfs/` (`history/`, `create/`, `types.ts`), `customize-summary/` (`sections/`, `try/`) and `course-overview/` (`extractor/` beside the view, its context and the branch logic), while `search/`, `runner/`, `tour/` and `extension/` are small enough to stay flat; `settings/` has one folder per settings field family (`api-keys/`, `data-root/`, `moodle/`, `summary-models/`, `drive/`, `privacy/`, ...) beside `SettingsView`, `InitWall` and the form logic (`patch`, `required`) both share.
+`features/downloads/` is the worked example: `account/`, `bulk/`, `captcha/`, `course-picker/`, `folder-pick/`, `jobs/`, `manual/`, `media-note/`, `moodle-lock/`, `recordings/`, `rows/`, `session/`, `source/`, `tabs/`, plus the root files only the view or several sub-features share. `features/lectures/` and `features/settings/` follow the same shape, as do `merged-pdfs/` (`history/`, `create/`, `types.ts`), `customize-summary/` (`sections/`, `preview/`) and `course-overview/` (`extractor/` beside the view, its context and the branch logic), while `search/`, `runner/`, `tour/` and `extension/` are small enough to stay flat; `settings/` has one folder per settings field family (`api-keys/`, `data-root/`, `moodle/`, `summary-models/`, `drive/`, `privacy/`, ...) beside `SettingsView`, `InitWall` and the form logic (`patch`, `required`) both share.
 
 **UI belongs in components.** Contexts and hooks hold state and expose callbacks; they never render toasts
 and never import `react-toastify`. A context that must surface a message takes a `sendUpdate(kind,
@@ -170,6 +170,14 @@ Arrows, Home/End (`nextIndex`) and type-ahead (`typeAheadIndex`) live in `shared
 `<label htmlFor>` name it. `variant="chip"` is the tinted pill Search puts at the end of its field; its panel is
 240px, aligned to the trigger's inline-end edge, headed by `label`. The trigger's `data-options` carries every
 option label for the settings-page search.
+
+## Ordered lists
+
+A short list the user orders by ▲/▼ takes `shared/hooks/useRowMove` for the move and `shared/components/MoveButtons` for the arrows
+(the Settings models, the summary's sections). The moved row and its neighbour slide into each other's place together (FLIP, 200 ms, the moved row on
+top), each by its own distance, so rows of different heights land right; a click mid-slide is ignored and reduced motion swaps at once. The top row has
+no ▲ and the bottom no ▼, their slots kept empty so the columns line up. The focus stays on the moved row's arrow, or its other one
+where that is gone. The rows need `position: relative` and a background, or the slide shows one through the other.
 
 ## Segmented switches
 

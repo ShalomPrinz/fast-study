@@ -1,0 +1,28 @@
+/* The small buttons at the end of an ordered list's row: ▲, ▼ and ✕. */
+.btn.row-btn {
+  /* A move keeps the clicked button's DOM node while its hover and slot state change under it; a fade would flicker. */
+  transition: none;
+  padding: var(--space-1) var(--space-3);
+  border-color: var(--accent-line);
+  background: var(--surface);
+  color: var(--accent-ink);
+}
+
+.btn.row-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.btn.row-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.btn.row-btn[data-slot-empty] {
+  /* Keeps its slot so the arrow columns line up; visibility also drops it from focus and the a11y tree. */
+  visibility: hidden;
+}
+
+.btn.row-btn:disabled {
+  color: var(--text-4);
+}

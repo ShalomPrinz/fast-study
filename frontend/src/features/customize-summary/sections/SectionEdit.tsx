@@ -1,9 +1,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import ConfirmModal from '@/shared/components/ConfirmModal'
-import Icon from '@/shared/components/Icon'
 import ServiceError from '@/shared/components/ServiceError'
-import Tooltip from '@/shared/components/Tooltip'
 import {
   MAX_TITLE,
   NEW,
@@ -12,26 +10,17 @@ import {
 } from '@/features/customize-summary/promptEdits'
 import type { Scope } from '@/features/customize-summary/promptStore'
 import { promptStore } from '@/features/customize-summary/usePrompt'
-import '@/styles/button.css'
 import '@/styles/settings-form.css'
 import './SectionEdit.css'
-
-export interface SectionMove {
-  first: boolean
-  last: boolean
-  by: (step: -1 | 1) => void
-}
 
 interface Props {
   scope: Scope
   row: SectionRow
   onClose: () => void
-  // Null while the section is new, which has no place in the order yet.
-  move: SectionMove | null
 }
 
 // The open part of a section's row: its title (the user's own only), what to write in it, and its actions.
-export default function SectionEdit({ scope, row, onClose, move }: Props) {
+export default function SectionEdit({ scope, row, onClose }: Props) {
   const { t } = useLingui()
   const [confirming, setConfirming] = useState(false)
   const { id, key, kind, title, text, changed, titleProblem } = row
@@ -112,32 +101,6 @@ export default function SectionEdit({ scope, row, onClose, move }: Props) {
         />
       </div>
       <div className="section-actions">
-        {move && (
-          <>
-            <Tooltip content={move.first ? t`This section is already first` : undefined}>
-              <button
-                type="button"
-                className="btn btn--ghost section-move section-move--up"
-                disabled={move.first}
-                onClick={() => move.by(-1)}
-              >
-                <Icon icon="chevron-down" />
-                <Trans>Move up</Trans>
-              </button>
-            </Tooltip>
-            <Tooltip content={move.last ? t`This section is already last` : undefined}>
-              <button
-                type="button"
-                className="btn btn--ghost section-move section-move--down"
-                disabled={move.last}
-                onClick={() => move.by(1)}
-              >
-                <Icon icon="chevron-down" />
-                <Trans>Move down</Trans>
-              </button>
-            </Tooltip>
-          </>
-        )}
         {scope !== null && changed.length > 0 && (
           <button
             type="button"
@@ -153,7 +116,7 @@ export default function SectionEdit({ scope, row, onClose, move }: Props) {
             className="customize-link section-original"
             onClick={() => promptStore.reset(scope, resetPatch(id, ['text']), [textKey])}
           >
-            <Trans>Back to the original wording</Trans>
+            <Trans>Reset to the original text</Trans>
           </button>
         )}
         {row.deletable && (

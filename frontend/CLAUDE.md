@@ -23,7 +23,7 @@ back to those overrides, then the dev ports — see
 
 | Doc                                        | Covers                                                                            |
 | ------------------------------------------ | --------------------------------------------------------------------------------- |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md)    | layering, SSE refresh, routes, error boundary, Combobox/Select, segmented switches, styling, test ids    |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md)    | layering, SSE refresh, routes, error boundary, Combobox/Select, ordered lists, segmented switches, styling, test ids    |
 | [SERVICES.md](docs/SERVICES.md)            | the boundary rule, http client and errors, each service, the bridge, URL encoding |
 | [LECTURES.md](docs/LECTURES.md)            | pipeline constants, lecture view, materials, Study with AI, runner state, sidebar, tree pane |
 | [EDITOR.md](docs/EDITOR.md)                | the summary editor: save cycle, `PdfViewer`, `MarkdownEditor`                     |
@@ -34,7 +34,7 @@ back to those overrides, then the dev ports — see
 | [JOBS.md](docs/JOBS.md)                    | following a download: the jobs reflection, grouping by `ref`, bars, retry         |
 | [BULK.md](docs/BULK.md)                    | a section's or playlist's "Download all": the reflected run, derived outcome, passcode |
 | [SETTINGS.md](docs/SETTINGS.md)            | the settings, the store, the first-run wall, prerequisites, accounts, Drive consent |
-| [CUSTOMIZE-SUMMARY.md](docs/CUSTOMIZE-SUMMARY.md) | the summary-prompt page: scopes, autosave store, new sections, the test on one lecture |
+| [CUSTOMIZE-SUMMARY.md](docs/CUSTOMIZE-SUMMARY.md) | the summary-prompt page: scopes, autosave store, new sections, the live preview |
 | [REMOTE.md](docs/REMOTE.md)                | the Remote access page: sidebar row, one QR slot (install or pair), phones with access |
 | [SEARCH.md](docs/SEARCH.md)                | client-side corpus, find → group → build, snippets, paging                        |
 | [I18N.md](docs/I18N.md)                    | translated chrome vs. untranslated data, Hebrew voice and vocabulary, extract, RTL |

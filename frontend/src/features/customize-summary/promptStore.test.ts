@@ -142,30 +142,6 @@ describe('createPromptStore', () => {
     expect(store.outcome().ok).toBe(false)
   })
 
-  it('says whether everything typed was stored', async () => {
-    store.type(null, 'instructions', 'x')
-    const failed = store.saveAll([null])
-    await vi.advanceTimersByTimeAsync(0)
-    await service.next(new Error('locked'))
-    await service.next()
-    expect(await failed).toBe(false)
-    const saved = store.saveAll([null])
-    await vi.advanceTimersByTimeAsync(0)
-    await service.next()
-    expect(await saved).toBe(true)
-  })
-
-  it("neither sends nor counts another scope's text when storing one", async () => {
-    store.type(null, 'instructions', 'x')
-    store.type('Algebra', 'instructions', 'theirs')
-    const saved = store.saveAll([null])
-    await vi.advanceTimersByTimeAsync(0)
-    await service.next()
-    expect(await saved).toBe(true)
-    expect(service.calls).toHaveLength(0)
-    expect(store.get('Algebra').typed.instructions.state).toBe('unsaved')
-  })
-
   it("keeps one scope's typing pause running while another is typed in", async () => {
     store.type('Algebra', 'instructions', 'theirs')
     await vi.advanceTimersByTimeAsync(300)

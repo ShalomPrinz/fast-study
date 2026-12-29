@@ -1,12 +1,11 @@
-import { useLayoutEffect, useRef, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { SummaryPrompt } from '@/types'
 import Icon from '@/shared/components/Icon'
+import { useRowMove } from '@/shared/hooks/useRowMove'
 import CardHead from '@/features/customize-summary/CardHead'
 import SectionRow from './SectionRow'
-import { movedOrder, NEW, sectionRows } from '@/features/customize-summary/promptEdits'
-import type { Scope, ScopeState } from '@/features/customize-summary/promptStore'
-import { builtinName, builtinText } from './builtinSections'
+import { NEW, type SectionRow as Row } from '@/features/customize-summary/promptEdits'
+import type { Scope } from '@/features/customize-summary/promptStore'
 import { promptStore } from '@/features/customize-summary/usePrompt'
 import '@/styles/button.css'
 import '@/styles/settings-form.css'
@@ -15,44 +14,27 @@ import './SectionList.css'
 // The summary's sections in their order, one open at a time, and the user's own added at the end.
 export default function SectionList({
   scope,
-  state,
   settings,
+  rows,
+  open,
+  onOpen,
 }: {
   scope: Scope
-  state: ScopeState
   settings: SummaryPrompt
+  rows: Row[]
+  // The key of the row whose text is open.
+  open: string | null
+  onOpen: (key: string | null) => void
 }) {
   const { t } = useLingui()
-  // A new section left before its title was stored is still here on return, open.
-  const [open, setOpen] = useState<string | null>(state.draft?.key ?? null)
-  const list = useRef<HTMLUListElement>(null)
-  // A moved row can lose the focus with its place in the document; its button takes it back.
-  const moved = useRef<{ key: string; by: -1 | 1 } | null>(null)
-  const rows = sectionRows(settings, state.typed, state.draft, state.rowKeys, {
-    name: builtinName,
-    text: builtinText,
-  })
   const ids = settings.sections.map((s) => s.id)
-
-  useLayoutEffect(() => {
-    if (!moved.current) return
-    const { key, by } = moved.current
-    moved.current = null
-    const row = list.current?.querySelector(`[data-row="${key}"]`)
-    const buttons = row?.querySelectorAll<HTMLButtonElement>('.section-move')
-    const same = buttons?.[by < 0 ? 0 : 1]
-    ;(same?.disabled ? buttons?.[by < 0 ? 1 : 0] : same)?.focus({ preventScroll: true })
-    row?.scrollIntoView({ block: 'nearest' })
-  })
-
-  function move(id: string, key: string, by: -1 | 1) {
-    moved.current = { key, by }
-    promptStore.change(scope, { order: movedOrder(ids, id, by) })
-  }
+  const { list, move } = useRowMove<HTMLUListElement>(ids, (order) =>
+    promptStore.change(scope, { order }),
+  )
 
   function add() {
     const key = promptStore.addDraft(scope)
-    setOpen(key)
+    onOpen(key)
     // Already there and open: its title box takes the focus by hand, a fresh one on mount.
     document.getElementById(`section-title-${key}`)?.focus()
   }
@@ -81,15 +63,9 @@ export default function SectionList({
             scope={scope}
             row={row}
             open={open === row.key}
-            onOpen={(on) => setOpen(on ? row.key : null)}
-            move={
-              row.id === NEW
-                ? null
-                : {
-                    first: i === 0,
-                    last: i === ids.length - 1,
-                    by: (step) => move(row.id, row.key, step),
-                  }
+            onOpen={(on) => onOpen(on ? row.key : null)}
+            place={
+              row.id === NEW ? null : { index: i, count: ids.length, move: (step) => move(i, step) }
             }
           />
         ))}

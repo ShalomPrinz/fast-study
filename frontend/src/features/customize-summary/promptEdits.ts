@@ -43,6 +43,11 @@ export function parsePages(value: string): number | null {
   return n >= 1 && n <= MAX_PAGES ? n : null
 }
 
+/** The length as set now: the number of pages in the box, stored or not, while it can be one. */
+export function shownLength(settings: SummaryPrompt, typed: Typed): SummaryPrompt['length'] {
+  return parsePages(typed.pages?.value ?? '') ?? settings.length
+}
+
 function splitKey(key: FieldKey): { field: string; id: string } {
   const at = key.indexOf(':')
   return at < 0 ? { field: key, id: '' } : { field: key.slice(0, at), id: key.slice(at + 1) }
@@ -166,27 +171,7 @@ export function sectionRows(
   ]
 }
 
-/** The order after `id` moves one place up (-1) or down (1). */
-export function movedOrder(ids: string[], id: string, by: -1 | 1): string[] {
-  const from = ids.indexOf(id)
-  const to = from + by
-  if (from < 0 || to < 0 || to >= ids.length) return ids
-  const order = [...ids]
-  order[from] = order[to]
-  order[to] = id
-  return order
-}
-
 /** The change that gives a section back what its scope follows, for the fields the scope changed. */
 export function resetPatch(id: string, changed: SummarySection['changed']): SummaryPromptPatch {
   return { sections: { [id]: Object.fromEntries(changed.map((field) => [field, null])) } }
-}
-
-/** Whether a course has summary settings of its own. */
-export function isCustomized(settings: SummaryPrompt | null): boolean {
-  if (!settings) return false
-  return (
-    settings.changed.length > 0 ||
-    settings.sections.some((s) => s.changed.length > 0 || s.deletable)
-  )
 }

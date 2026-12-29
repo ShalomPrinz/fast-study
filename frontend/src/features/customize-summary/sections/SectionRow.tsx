@@ -1,8 +1,10 @@
-import { useEffect, useRef, type FocusEvent } from 'react'
+import { useEffect, useRef, type FocusEvent, type MouseEvent } from 'react'
 import { useLingui } from '@lingui/react/macro'
 import Icon from '@/shared/components/Icon'
+import MoveButtons from '@/shared/components/MoveButtons'
+import type { Step } from '@/shared/utils/rowOrder'
 import { ChangedChip } from '@/features/customize-summary/CardHead'
-import SectionEdit, { type SectionMove } from './SectionEdit'
+import SectionEdit from './SectionEdit'
 import { NEW, type SectionRow as Row } from '@/features/customize-summary/promptEdits'
 import type { Scope } from '@/features/customize-summary/promptStore'
 import { promptStore } from '@/features/customize-summary/usePrompt'
@@ -13,11 +15,12 @@ interface Props {
   row: Row
   open: boolean
   onOpen: (open: boolean) => void
-  move: SectionMove | null
+  // Its place among the sections; null while it is new, which has none yet.
+  place: { index: number; count: number; move: (step: Step) => void } | null
 }
 
 // One section: its switch and title and, once opened, everything there is to change about it.
-export default function SectionRow({ scope, row, open, onOpen, move }: Props) {
+export default function SectionRow({ scope, row, open, onOpen, place }: Props) {
   const { t } = useLingui()
   const { id, key, kind } = row
   const isNew = kind === NEW
@@ -32,6 +35,11 @@ export default function SectionRow({ scope, row, open, onOpen, move }: Props) {
           ? t`Your section, in this course only`
           : t`Your section`
 
+  // The whole line opens the row, and the button in it is there for the keyboard: its click arrives here too.
+  function onLine(e: MouseEvent) {
+    if (!(e.target as Element).closest('.section-switch, .row-btn')) onOpen(!open)
+  }
+
   return (
     <li
       className={`section-row${open ? ' section-row--open' : ''}${row.on ? '' : ' section-row--off'}`}
@@ -40,7 +48,7 @@ export default function SectionRow({ scope, row, open, onOpen, move }: Props) {
       data-kind={kind}
       onBlur={leave}
     >
-      <div className="section-row-line">
+      <div className="section-row-line" onClick={onLine}>
         {kind === 'topics' || isNew ? (
           <span className="section-switch-slot" />
         ) : (
@@ -62,7 +70,6 @@ export default function SectionRow({ scope, row, open, onOpen, move }: Props) {
           className="section-row-open"
           aria-expanded={open}
           aria-controls={`section-edit-${key}`}
-          onClick={() => onOpen(!open)}
         >
           <span className="section-row-text">
             <span className="section-row-title" dir="auto">
@@ -71,12 +78,15 @@ export default function SectionRow({ scope, row, open, onOpen, move }: Props) {
             {note && <span className="section-row-note">{note}</span>}
           </span>
           {scope !== null && row.changed.length > 0 && <ChangedChip />}
-          <span className="section-row-chevron" aria-hidden="true">
-            <Icon icon="chevron-down" />
-          </span>
         </button>
+        {place && (
+          <MoveButtons name="section" index={place.index} count={place.count} onMove={place.move} />
+        )}
+        <span className="section-row-chevron" aria-hidden="true">
+          <Icon icon="chevron-down" />
+        </span>
       </div>
-      {open && <SectionEdit scope={scope} row={row} onClose={() => onOpen(false)} move={move} />}
+      {open && <SectionEdit scope={scope} row={row} onClose={() => onOpen(false)} />}
     </li>
   )
 }

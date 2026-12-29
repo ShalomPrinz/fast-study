@@ -66,8 +66,6 @@ export function createPromptStore(
   const listeners = new Set<() => void>()
   const loading = new Set<Scope>()
   let outcome: SaveOutcome = { n: 0, ok: true }
-  // How many saves failed for each scope, so one that can't store never holds back another.
-  const failures = new Map<Scope, number>()
   let drafts = 0
   const timers = new Map<Scope, ReturnType<typeof setTimeout>>()
   let queue: Promise<void> = Promise.resolve()
@@ -95,17 +93,14 @@ export function createPromptStore(
   }
 
   // One write in the queue. `failed` may take the failure to its own place by returning true.
-  function save(scope: Scope, job: () => Promise<void>, failed: (err: unknown) => boolean | void) {
+  function save(job: () => Promise<void>, failed: (err: unknown) => boolean | void) {
     queue = queue.then(async () => {
       try {
         await job()
         outcome = { n: outcome.n + 1, ok: true }
       } catch (err) {
         outcome = { n: outcome.n + 1, ok: false }
-        if (!failed(err)) {
-          failures.set(scope, (failures.get(scope) ?? 0) + 1)
-          onFailed(err)
-        }
+        if (!failed(err)) onFailed(err)
       }
       for (const listener of listeners) listener()
     })
@@ -129,7 +124,6 @@ export function createPromptStore(
     set(scope, { waiting: [...get(scope).waiting, patch] })
     const settle = () => set(scope, { waiting: get(scope).waiting.filter((p) => p !== patch) })
     save(
-      scope,
       async () => {
         const stored = await api.patch(scope, patch)
         settle()
@@ -152,7 +146,6 @@ export function createPromptStore(
       if (get(scope).typed[key]?.value === value) setTyped(scope, key, typed)
     }
     save(
-      scope,
       async () => {
         const stored = await api.patch(scope, patch)
         mark({ value, state: 'saved' })
@@ -173,7 +166,6 @@ export function createPromptStore(
     set(scope, { draft: { ...draft, sending: true } })
     const { key, title, text } = draft
     save(
-      scope,
       async () => {
         const { id, settings } = await api.add(scope, { title: title.trim(), text })
         const state = get(scope)
@@ -240,8 +232,9 @@ export function createPromptStore(
 
     focus: (scope: Scope, key: FieldKey) => set(scope, { focused: key }),
 
-    // Leaving a box stores it.
+    // Leaving a box stores it, and so does leaving the page.
     blur(scope: Scope) {
+      clearTimeout(timers.get(scope))
       const { stored, typed } = get(scope)
       set(scope, { focused: null, ...(stored && { typed: pruneTyped(typed, null, stored) }) })
       flush(scope)
@@ -271,25 +264,9 @@ export function createPromptStore(
     remove(scope: Scope, id: string) {
       dropTyped(scope, [`title:${id}`, `text:${id}`])
       save(
-        scope,
         async () => land(scope, await api.remove(scope, id)),
         () => load(scope),
       )
-    },
-
-    /** Stores the text typed in `wanted` as if the user had left its box; true once no save of theirs failed.
-     *  A box that says beside it why it can't be stored is skipped, and is no failure. */
-    async saveAll(wanted: Scope[]): Promise<boolean> {
-      const count = () => wanted.reduce((sum, scope) => sum + (failures.get(scope) ?? 0), 0)
-      const before = count()
-      for (const scope of wanted) {
-        clearTimeout(timers.get(scope))
-        if (!scopes.has(scope)) continue
-        if (get(scope).focused) set(scope, { focused: null })
-        flush(scope)
-      }
-      await queue
-      return count() === before
     },
   }
 }

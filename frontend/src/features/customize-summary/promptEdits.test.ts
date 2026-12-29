@@ -3,8 +3,6 @@ import type { SummaryPrompt, SummarySection } from '@/types'
 import {
   dueFields,
   fieldPatch,
-  isCustomized,
-  movedOrder,
   parsePages,
   pruneTyped,
   resetPatch,
@@ -159,26 +157,8 @@ describe('sectionRows', () => {
   })
 })
 
-describe('movedOrder', () => {
-  it('swaps with the neighbour and stops at the ends', () => {
-    expect(movedOrder(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c'])
-    expect(movedOrder(['a', 'b', 'c'], 'b', 1)).toEqual(['a', 'c', 'b'])
-    expect(movedOrder(['a', 'b'], 'a', -1)).toEqual(['a', 'b'])
-  })
-})
-
 it('resetPatch gives back only the fields the scope changed', () => {
   expect(resetPatch('abstract', ['on', 'text'])).toEqual({
     sections: { abstract: { on: null, text: null } },
   })
-})
-
-it('isCustomized counts a part of its own, a changed section and one made there', () => {
-  expect(isCustomized(null)).toBe(false)
-  expect(isCustomized(settings())).toBe(false)
-  expect(isCustomized(settings({ changed: ['length'] }))).toBe(true)
-  expect(isCustomized(settings({ sections: [section('abstract', { changed: ['on'] })] }))).toBe(
-    true,
-  )
-  expect(isCustomized(settings({ sections: [section('c', { deletable: true })] }))).toBe(true)
 })

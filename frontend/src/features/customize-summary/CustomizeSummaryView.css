@@ -28,12 +28,12 @@
   margin-block: calc(-1 * var(--space-2));
 }
 
-/* The page scrolls here; the try card sizes itself by it, so its result is read without leaving the settings. */
+/* The page scrolls here; the preview sizes itself by it. */
 .customize-body {
   container: customize-body / size;
 }
 
-/* One column, the try last. */
+/* One column, the preview last. */
 .page-column.customize-page {
   display: grid;
   gap: var(--space-6);
@@ -69,18 +69,12 @@
   max-width: 760px;
 }
 
-/* Two columns wherever a 1366px window is open: the settings, and the try beside them in view. A result takes
-   the wider half, since it is read. */
+/* Two columns wherever a 1366px window is open: the settings, and the preview beside them in view. */
 @container customize-body (width >= 940px) {
   .page-column.customize-page {
-    grid-template-columns: minmax(0, 760px) minmax(340px, 420px);
+    grid-template-columns: minmax(0, 8fr) minmax(0, 7fr);
     gap: var(--space-7);
-    max-width: none;
-    align-items: start;
-  }
-
-  .page-column.customize-page:has(.try-done) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     max-width: 1500px;
+    align-items: start;
   }
 }

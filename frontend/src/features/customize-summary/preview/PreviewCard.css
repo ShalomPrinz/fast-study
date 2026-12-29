@@ -1,0 +1,91 @@
+/* A desk under the sheet, so the sheet reads as a page and not as one more form. */
+.settings-section.preview-card {
+  min-width: 0;
+  background: var(--nav-bg);
+}
+
+.preview-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-7) var(--space-8);
+  overflow-y: auto;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.preview-lecture {
+  text-align: center;
+  font-size: var(--fs-section);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.preview-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.preview-block > .preview-block {
+  margin-top: var(--space-3);
+}
+
+/* The section open in the list, tinted as its row is; the tint hangs out so its text stays in line. */
+.preview-block--open {
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+}
+
+/* The box takes the sheet's direction and only the words their own, as in the section rows. */
+.preview-title {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-course);
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.preview-text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.preview-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.preview-lines span {
+  height: var(--space-3);
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+
+.preview-lines span:nth-child(3n + 2) {
+  width: 94%;
+}
+
+.preview-lines span:last-child {
+  width: 62%;
+}
+
+/* Beside the settings the card stays in view as they scroll, and the sheet scrolls in it. */
+@container customize-body (width >= 940px) {
+  .settings-section.preview-card {
+    position: sticky;
+    top: 0;
+    max-height: 100cqh;
+  }
+}

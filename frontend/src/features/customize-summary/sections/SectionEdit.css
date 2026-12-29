@@ -24,10 +24,6 @@
   margin-top: var(--space-1);
 }
 
-.section-move--up svg {
-  transform: rotate(180deg);
-}
-
 .section-actions .section-delete {
   margin-inline-start: auto;
   color: var(--danger);
