@@ -1,0 +1,6 @@
+.scope-follows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+}

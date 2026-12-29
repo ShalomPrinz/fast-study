@@ -36,6 +36,7 @@ export type {
   Stage,
   StatusKind,
   Step,
+  SummaryPages,
   SummaryPrompt,
   SummaryPromptPatch,
   SummarySection,

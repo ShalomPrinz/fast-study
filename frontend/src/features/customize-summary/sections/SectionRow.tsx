@@ -3,7 +3,6 @@ import { useLingui } from '@lingui/react/macro'
 import Icon from '@/shared/components/Icon'
 import MoveButtons from '@/shared/components/MoveButtons'
 import type { Step } from '@/shared/utils/rowOrder'
-import { ChangedChip } from '@/features/customize-summary/CardHead'
 import SectionEdit from './SectionEdit'
 import { NEW, type SectionRow as Row } from '@/features/customize-summary/promptEdits'
 import type { Scope } from '@/features/customize-summary/promptStore'
@@ -77,7 +76,6 @@ export default function SectionRow({ scope, row, open, onOpen, place }: Props) {
             </span>
             {note && <span className="section-row-note">{note}</span>}
           </span>
-          {scope !== null && row.changed.length > 0 && <ChangedChip />}
         </button>
         {place && (
           <MoveButtons name="section" index={place.index} count={place.count} onMove={place.move} />

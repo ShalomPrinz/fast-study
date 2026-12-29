@@ -1,5 +1,5 @@
 import type { SummaryPrompt } from '@/types'
-import type { SectionRow } from '@/features/customize-summary/promptEdits'
+import { pagesOf, type SectionRow } from '@/features/customize-summary/promptEdits'
 
 export interface PreviewBlock {
   // Its section row's key.
@@ -14,12 +14,13 @@ export interface PreviewBlock {
   lines: number
 }
 
-const LINES = { short: 2, normal: 3, long: 5 }
+const MIN_LINES = 2
 const MAX_LINES = 8
 
-/** How much text stands for a length; a number of pages gets about the lines of the range it falls in. */
+/** How much text stands for a length: a line for each page in the middle of its range. */
 export function linesFor(length: SummaryPrompt['length']): number {
-  return typeof length === 'number' ? Math.min(MAX_LINES, Math.max(2, length)) : LINES[length]
+  const { min, max } = pagesOf(length)
+  return Math.min(MAX_LINES, Math.max(MIN_LINES, Math.floor((min + max) / 2)))
 }
 
 /** The demo summary: the sections that are on, in their order, with the text typed now. An emptied built-in

@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro'
+import { Trans } from '@lingui/react/macro'
 import type { SummaryPrompt } from '@/types'
 import Icon from '@/shared/components/Icon'
 import { useRowMove } from '@/shared/hooks/useRowMove'
@@ -26,7 +26,6 @@ export default function SectionList({
   open: string | null
   onOpen: (key: string | null) => void
 }) {
-  const { t } = useLingui()
   const ids = settings.sections.map((s) => s.id)
   const { list, move } = useRowMove<HTMLUListElement>(ids, (order) =>
     promptStore.change(scope, { order }),
@@ -45,17 +44,7 @@ export default function SectionList({
       id="customize-sections"
       aria-labelledby="customize-sections-title"
     >
-      <CardHead
-        id="customize-sections-title"
-        title={<Trans>Sections</Trans>}
-        back={
-          scope !== null &&
-          settings.changed.includes('order') && {
-            label: t`Back to the general order`,
-            onClick: () => promptStore.change(scope, { order: null }),
-          }
-        }
-      />
+      <CardHead id="customize-sections-title" title={<Trans>Sections</Trans>} />
       <ul className="section-list" ref={list}>
         {rows.map((row, i) => (
           <SectionRow

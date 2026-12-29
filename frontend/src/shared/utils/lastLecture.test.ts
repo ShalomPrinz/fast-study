@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Course, Lecture } from '@/types'
 import {
+  lastLectureCourse,
   lastLectureRoute,
   lectureToRemember,
   readLastLecture,
@@ -29,6 +30,15 @@ const courses: Course[] = [
     skipped: [],
   },
 ]
+
+it("lastLectureCourse is the last lecture's while the tree has it, else the first", () => {
+  const two = [...courses, { ...courses[0], name: 'C' }]
+  const stored = (course: string) => ({ course, lecture: 'Lecture 1', kind: 'lecture' }) as const
+  expect(lastLectureCourse(two, stored('C'))?.name).toBe('C')
+  expect(lastLectureCourse(two, stored('gone'))?.name).toBe('אלגברה')
+  expect(lastLectureCourse(two, null)?.name).toBe('אלגברה')
+  expect(lastLectureCourse([], stored('C'))).toBeUndefined()
+})
 
 describe('lastLectureRoute', () => {
   it('routes to a stored lecture the tree still has', () => {

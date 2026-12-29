@@ -1,0 +1,79 @@
+.choice-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.choice-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--control-line);
+  border-radius: var(--r);
+  background: var(--surface);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+
+/* The native radio covers its tile unseen, so keyboard and screen readers keep working. */
+.choice-tile input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.choice-tile-name {
+  font-size: var(--fs-row);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.choice-tile-note {
+  font-size: var(--fs-meta);
+  color: var(--text-2);
+}
+
+.choice-tile:not(:has(input:disabled)):hover {
+  border-color: var(--accent-line);
+  background: var(--surface-sunken);
+}
+
+.choice-tile:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.choice-tile:has(input:checked) .choice-tile-name {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.choice-tile:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.choice-tile:has(input:disabled) {
+  background: var(--surface-sunken);
+  cursor: default;
+}
+
+.choice-tile:has(input:disabled) .choice-tile-name {
+  color: var(--text-3);
+}
+
+/* Four in one row, or two rows of two where that would squeeze their words. */
+@container customize-card (width >= 380px) {
+  .choice-tiles:has(> :nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

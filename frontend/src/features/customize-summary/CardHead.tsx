@@ -1,40 +1,23 @@
 import type { ReactNode } from 'react'
-import { Trans } from '@lingui/react/macro'
-import '@/styles/button.css'
-import '@/styles/chip.css'
+import '@/styles/settings-form.css'
 import './CardHead.css'
 
-export function ChangedChip() {
-  return (
-    <span className="chip chip--accent customize-changed">
-      <Trans>Set for this course</Trans>
-    </span>
-  )
-}
-
-// A settings card's title and, once the course has a value of its own there, the way back to the general one.
+// A card's title and, where its choices need one, a line of explanation.
 export default function CardHead({
   id,
   title,
-  back,
+  hint,
 }: {
   id: string
   title: ReactNode
-  back?: { label: string; onClick: () => void } | null | false
+  hint?: ReactNode
 }) {
   return (
     <div className="card-head">
       <h2 className="card-head-title" id={id}>
         {title}
       </h2>
-      {back && (
-        <>
-          <ChangedChip />
-          <button type="button" className="customize-link customize-back" onClick={back.onClick}>
-            {back.label}
-          </button>
-        </>
-      )}
+      {hint && <p className="settings-hint">{hint}</p>}
     </div>
   )
 }

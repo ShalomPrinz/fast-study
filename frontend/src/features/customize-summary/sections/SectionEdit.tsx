@@ -11,6 +11,7 @@ import {
 import type { Scope } from '@/features/customize-summary/promptStore'
 import { promptStore } from '@/features/customize-summary/usePrompt'
 import '@/styles/settings-form.css'
+import '@/styles/text-btn.css'
 import './SectionEdit.css'
 
 interface Props {
@@ -104,7 +105,7 @@ export default function SectionEdit({ scope, row, onClose }: Props) {
         {scope !== null && changed.length > 0 && (
           <button
             type="button"
-            className="customize-link section-back"
+            className="text-btn section-back"
             onClick={() => promptStore.reset(scope, resetPatch(id, changed), [titleKey, textKey])}
           >
             <Trans>Back to the general setting</Trans>
@@ -113,7 +114,7 @@ export default function SectionEdit({ scope, row, onClose }: Props) {
         {scope === null && !own && changed.includes('text') && (
           <button
             type="button"
-            className="customize-link section-original"
+            className="text-btn section-original"
             onClick={() => promptStore.reset(scope, resetPatch(id, ['text']), [textKey])}
           >
             <Trans>Reset to the original text</Trans>
@@ -122,7 +123,7 @@ export default function SectionEdit({ scope, row, onClose }: Props) {
         {row.deletable && (
           <button
             type="button"
-            className="customize-link section-delete"
+            className="text-btn section-delete"
             onClick={() => (text.trim() ? setConfirming(true) : remove())}
           >
             <Trans>Delete</Trans>

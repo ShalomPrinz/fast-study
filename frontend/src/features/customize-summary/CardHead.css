@@ -1,35 +1,11 @@
 .card-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-4);
-  min-height: var(--icon-box);
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .card-head-title {
   font-size: var(--fs-course);
   font-weight: 600;
   color: var(--text);
-}
-
-/* A quiet action beside a title or in a row of buttons: text alone, until pointed at. */
-.customize-link {
-  padding: var(--space-1) var(--space-2);
-  border: none;
-  border-radius: var(--r-sm);
-  background: none;
-  color: var(--accent-ink);
-  font: inherit;
-  font-size: var(--fs-meta);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.customize-link:hover {
-  background: var(--accent-soft);
-}
-
-.customize-link:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }

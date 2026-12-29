@@ -389,6 +389,14 @@ msgstr "{locked, plural, one {דילגנו על הרצאה אחת: קובץ של
 msgid "{materialCount, plural, one {# material} other {# materials}}"
 msgstr "{materialCount, plural, one {חומר אחד} two {# חומרים} other {# חומרים}}"
 
+#: src/features/customize-summary/LengthField.tsx:30
+msgid "{min, plural, one {# page} other {# pages}}"
+msgstr "{min, plural, one {עמוד אחד} two {# עמודים} other {# עמודים}}"
+
+#: src/features/customize-summary/LengthField.tsx:30
+msgid "{min}–{max} pages"
+msgstr "{min}–{max} עמודים"
+
 #: src/shared/i18n/serviceErrors.ts:90
 msgid "{model, select, undefined {Could not reach Gemini. Check your internet connection and try again.} other {Could not reach the model {model}. Check your internet connection and try again.}}"
 msgstr "{model, select, undefined {לא ניתן להתחבר ל-Gemini. בדוק את חיבור האינטרנט ונסה שוב.} other {לא ניתן להתחבר למודל {model}. בדוק את חיבור האינטרנט ונסה שוב.}}"
@@ -593,18 +601,6 @@ msgstr "+ הוספת קורס"
 msgid "<0>University website</0> — access is limited to the content of the courses you chose, and is read-only."
 msgstr "<0>אתר האוניברסיטה</0> — גישה לתוכן הקורסים שנבחרו בלבד, והגישה מוגבלת לקריאת תוכן בלבד."
 
-#: src/features/customize-summary/LengthField.tsx:26
-msgid "1–2 pages"
-msgstr "1–2 עמודים"
-
-#: src/features/customize-summary/LengthField.tsx:27
-msgid "2–4 pages"
-msgstr "2–4 עמודים"
-
-#: src/features/customize-summary/LengthField.tsx:28
-msgid "4–7 pages"
-msgstr "4–7 עמודים"
-
 #: src/features/extension/ExtensionGuide.tsx:320
 msgid "5 steps · about three minutes · Chrome or Edge"
 msgstr "5 שלבים · כשלוש דקות · Chrome או Edge"
@@ -741,7 +737,7 @@ msgstr "הוספת קבצים נוספים"
 msgid "Add recitation"
 msgstr "הוספת תרגול"
 
-#: src/features/customize-summary/sections/SectionList.tsx:76
+#: src/features/customize-summary/sections/SectionList.tsx:65
 msgid "Add section"
 msgstr "הוספת סעיף"
 
@@ -765,7 +761,7 @@ msgstr "הכול"
 msgid "All caught up — every lecture is finished."
 msgstr "הכול מעודכן — כל ההרצאות הושלמו."
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:74
+#: src/features/customize-summary/ScopeCard.tsx:46
 #: src/features/downloads/source/CourseSourceBar.tsx:48
 #: src/features/lectures/sidebar/CourseList.tsx:36
 msgid "All courses"
@@ -815,11 +811,11 @@ msgstr "כבר מעודכן"
 msgid "Also in {alsoInNames}"
 msgstr "קיים גם ב: {alsoInNames}"
 
-#: src/features/customize-summary/sections/SectionRow.tsx:31
+#: src/features/customize-summary/sections/SectionRow.tsx:30
 msgid "Always in the summary"
 msgstr "תמיד בסיכום"
 
-#: src/features/customize-summary/preview/PreviewCard.tsx:48
+#: src/features/customize-summary/preview/PreviewCard.tsx:59
 msgid "An example lecture showing the structure, not a real summary."
 msgstr "הרצאה לדוגמה שמראה איך הסיכום בנוי, לא סיכום אמיתי."
 
@@ -970,18 +966,14 @@ msgstr "בחזרה בחלון המפתח, לחץ על \"Create key\"."
 msgid "Back to {openName}"
 msgstr "חזרה אל {openName}"
 
-#: src/features/customize-summary/InstructionsField.tsx:29
-#: src/features/customize-summary/LengthField.tsx:44
-msgid "Back to general"
-msgstr "חזרה לכללי"
-
-#: src/features/customize-summary/sections/SectionList.tsx:54
-msgid "Back to the general order"
-msgstr "חזרה לסדר הכללי"
-
-#: src/features/customize-summary/sections/SectionEdit.tsx:110
+#: src/features/customize-summary/sections/SectionEdit.tsx:111
 msgid "Back to the general setting"
 msgstr "חזרה להגדרה הכללית"
+
+#: src/features/customize-summary/ScopeCard.tsx:74
+#: src/features/customize-summary/ScopeCard.tsx:84
+msgid "Back to the general settings"
+msgstr "חזרה להגדרות הכלליות"
 
 #: src/features/settings/moodle/moodleSites.ts:13
 msgid "Bar-Ilan University"
@@ -1050,7 +1042,8 @@ msgid "Can't replace the video or audio while it's being processed or waiting in
 msgstr "אי אפשר להחליף את הווידאו או השמע בזמן שהם בעיבוד או ממתינים בתור"
 
 #: src/app/ServiceBanner.tsx:85
-#: src/features/customize-summary/sections/SectionEdit.tsx:137
+#: src/features/customize-summary/ScopeCard.tsx:85
+#: src/features/customize-summary/sections/SectionEdit.tsx:138
 #: src/features/downloads/bulk/PasscodePrompt.tsx:79
 #: src/features/downloads/course-picker/AddCoursePanel.tsx:134
 #: src/features/downloads/course-picker/CoursePicker.tsx:178
@@ -1112,7 +1105,7 @@ msgstr "לשנות את תיקיית הנתונים בזמן שהרצאות מע
 msgid "Change where this is saved"
 msgstr "שינוי יעד השמירה"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:87
+#: src/features/customize-summary/CustomizeSummaryView.tsx:79
 msgid "Changes save on their own and apply to new summaries."
 msgstr "השינויים נשמרים לבד וחלים על סיכומים חדשים."
 
@@ -1553,7 +1546,7 @@ msgstr "לא ניתן לטעון את הסיכומים של {course}."
 msgid "Couldn't load the summary"
 msgstr "לא הצלחנו לטעון את הסיכום"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:115
+#: src/features/customize-summary/CustomizeSummaryView.tsx:108
 #: src/features/settings/SettingsView.tsx:255
 msgid "Couldn't load your settings. Part of FastStudy isn't responding."
 msgstr "לא הצלחנו לטעון את ההגדרות שלך. חלק מ-FastStudy לא מגיב."
@@ -1578,7 +1571,7 @@ msgstr "לא הצלחנו לקרוא את הקובץ. ננסה שוב בקרוב
 msgid "Couldn't remove the original file. It's still in its folder."
 msgstr "לא הצלחנו להסיר את קובץ המקור. הוא עדיין בתיקייה שלו."
 
-#: src/features/customize-summary/usePrompt.ts:30
+#: src/features/customize-summary/usePrompt.ts:32
 #: src/features/settings/SettingsView.tsx:154
 msgid "Couldn't save all settings. Restart the app and try again."
 msgstr "לא ניתן לשמור את כל ההגדרות. הפעל מחדש את האפליקציה ונסה שוב."
@@ -1595,6 +1588,7 @@ msgstr "לא הצלחנו להתחיל לחבר טלפון."
 msgid "Couldn't work out where to download this from. Try again."
 msgstr "לא הצלחנו לזהות מאיפה להוריד את הקובץ. נסה שוב."
 
+#: src/features/customize-summary/ScopeCard.tsx:61
 #: src/features/downloads/manual/ManualDownload.tsx:350
 #: src/features/downloads/source/CourseSourceBar.tsx:52
 #: src/features/search/SearchView.tsx:174
@@ -1711,7 +1705,7 @@ msgstr "התרגול הנוכחי"
 msgid "Customize summary"
 msgstr "התאמת הסיכום"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:63
+#: src/features/customize-summary/CustomizeSummaryView.tsx:76
 msgid "Customize the summary"
 msgstr "התאמת הסיכום"
 
@@ -1724,8 +1718,8 @@ msgctxt "privacy policy"
 msgid "Decline"
 msgstr "סירוב"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:128
-#: src/features/customize-summary/sections/SectionEdit.tsx:136
+#: src/features/customize-summary/sections/SectionEdit.tsx:129
+#: src/features/customize-summary/sections/SectionEdit.tsx:137
 msgid "Delete"
 msgstr "מחיקה"
 
@@ -1734,15 +1728,15 @@ msgstr "מחיקה"
 msgid "Delete {name}"
 msgstr "מחיקת {name}"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:134
+#: src/features/customize-summary/sections/SectionEdit.tsx:135
 msgid "Delete the new section?"
 msgstr "למחוק את הסעיף החדש?"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:134
+#: src/features/customize-summary/sections/SectionEdit.tsx:135
 msgid "Delete the section {isolated}?"
 msgstr "למחוק את הסעיף {isolated}?"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:96
+#: src/features/customize-summary/sections/SectionEdit.tsx:97
 msgid "Describe the content you expect here"
 msgstr "תיאור של התוכן שמצופה כאן"
 
@@ -2055,7 +2049,7 @@ msgstr "הכול נשאר במחשב הזה. ל-FastStudy אין שרתים מש
 msgid "Exam Hints"
 msgstr "רמזים למבחן"
 
-#: src/features/customize-summary/preview/PreviewCard.tsx:53
+#: src/features/customize-summary/preview/PreviewCard.tsx:63
 msgid "Example lecture"
 msgstr "הרצאה לדוגמה"
 
@@ -2178,6 +2172,14 @@ msgstr "FastStudy משתמשת בשני שירותים חינמיים: אחד ה
 msgid "FastStudy's use and transfer of information received from Google APIs will adhere to the <0>Google API Services User Data Policy</0>, including the Limited Use requirements."
 msgstr "השימוש של FastStudy במידע שמתקבל מ-Google APIs והעברתו יעמדו ב<0>מדיניות נתוני המשתמש של Google API Services</0>, כולל דרישות השימוש המוגבל (⁨Limited Use⁩)."
 
+#: src/features/customize-summary/LengthField.tsx:50
+msgid "Fewer pages are harder to read and understand. More pages take longer to read and may hold redundant content."
+msgstr "פחות עמודים: קשה יותר לקרוא ולהבין. יותר עמודים: לוקח יותר זמן לקרוא, ויכול להיות בהם תוכן מיותר."
+
+#: src/features/customize-summary/LengthField.tsx:41
+msgid "Fewest pages"
+msgstr "מספר העמודים הקטן ביותר"
+
 #: src/features/downloads/manual/ManualDownload.tsx:325
 msgid "File from computer"
 msgstr "קובץ מהמחשב"
@@ -2240,15 +2242,15 @@ msgstr "יש להשלים את ההתחברות ל-Google"
 msgid "Finish signing in to Google in the browser tab that opened."
 msgstr "יש להשלים את ההתחברות ל-Google בלשונית שנפתחה בדפדפן."
 
-#: src/features/customize-summary/preview/PreviewCard.tsx:84
+#: src/features/customize-summary/preview/PreviewCard.tsx:101
 msgid "First topic in the lecture"
 msgstr "הנושא הראשון בהרצאה"
 
-#: src/features/customize-summary/InstructionsField.tsx:39
+#: src/features/customize-summary/InstructionsField.tsx:29
 msgid "For example: add an example to every definition, and keep terms in English"
 msgstr "למשל: להוסיף דוגמה לכל הגדרה, ולהשאיר מונחים באנגלית"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:61
+#: src/features/customize-summary/sections/SectionEdit.tsx:62
 msgid "For example: Key terms"
 msgstr "למשל: מושגים חשובים"
 
@@ -2260,6 +2262,10 @@ msgstr "נמצא ה-Moodle של האוניברסיטה: <0>{0}</0>"
 #: src/features/settings/auto-remove/AutoRemoveField.tsx:67
 msgid "Frees up disk space once a lecture is finished. The transcript, the summary and the PDF are always kept."
 msgstr "מפנה מקום במחשב אחרי שהרצאה הושלמה. התמלול, הסיכום וה-PDF נשמרים תמיד."
+
+#: src/features/customize-summary/LengthField.tsx:71
+msgid "From {fewest} to {most} pages"
+msgstr "מ־{fewest} עד {most} עמודים"
 
 #: src/features/settings/SettingsView.tsx:704
 msgid "From now on, each lecture's files are removed the same way once it reaches that point."
@@ -2525,7 +2531,7 @@ msgstr "מדריך לאינטואיציה — {assignment}"
 msgid "It starts with the top model. If that one is busy, it moves on to the next. The arrows change the order."
 msgstr "מתחילים עם המודל העליון. אם הוא עמוס, עוברים לבא בתור. החצים משנים את הסדר."
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:135
+#: src/features/customize-summary/sections/SectionEdit.tsx:136
 msgid "Its text will be deleted too. Summaries already made stay as they are."
 msgstr "גם הטקסט שלו יימחק. סיכומים שכבר נוצרו לא ישתנו."
 
@@ -2652,7 +2658,7 @@ msgstr "לא נכללו, כי אינם בקורס עוד או שאין להם PD
 msgid "Lemida is responding slowly. Restart could help."
 msgstr "למדה מגיבה לאט. הורדה מחדש יכולה לעזור."
 
-#: src/features/customize-summary/LengthField.tsx:40
+#: src/features/customize-summary/LengthField.tsx:48
 msgid "Length"
 msgstr "אורך"
 
@@ -2708,7 +2714,7 @@ msgstr "טוען את הקורסים שלך…"
 msgid "Loading…"
 msgstr "טוען…"
 
-#: src/features/customize-summary/LengthField.tsx:28
+#: src/features/customize-summary/LengthField.tsx:63
 msgid "Long"
 msgstr "ארוך"
 
@@ -2770,9 +2776,13 @@ msgstr "Moodle דחה את הבקשה."
 msgid "More actions"
 msgstr "פעולות נוספות"
 
-#: src/features/customize-summary/InstructionsField.tsx:25
+#: src/features/customize-summary/InstructionsField.tsx:23
 msgid "More instructions"
 msgstr "הנחיות נוספות"
+
+#: src/features/customize-summary/LengthField.tsx:42
+msgid "Most pages"
+msgstr "מספר העמודים הגדול ביותר"
 
 #: src/features/downloads/manual/ManualDownload.tsx:435
 msgid "Move"
@@ -2842,8 +2852,8 @@ msgstr "קורס חדש"
 msgid "New recordings from your courses"
 msgstr "הקלטות חדשות מהקורסים שלך"
 
-#: src/features/customize-summary/preview/PreviewCard.tsx:74
-#: src/features/customize-summary/sections/SectionRow.tsx:27
+#: src/features/customize-summary/preview/PreviewCard.tsx:91
+#: src/features/customize-summary/sections/SectionRow.tsx:26
 msgid "New section"
 msgstr "סעיף חדש"
 
@@ -2887,6 +2897,7 @@ msgstr "אין קורס שמתאים לסינון הזה."
 msgid "No courses yet"
 msgstr "עדיין אין קורסים"
 
+#: src/features/customize-summary/ScopeCard.tsx:50
 #: src/features/settings/course-structure/CourseStructureField.tsx:80
 msgid "No courses yet."
 msgstr "עדיין אין קורסים."
@@ -3007,7 +3018,7 @@ msgstr "אין"
 msgid "None chosen — only the assignment files will be used."
 msgstr "לא נבחר חומר — נשתמש רק בקבצי המטלה."
 
-#: src/features/customize-summary/LengthField.tsx:27
+#: src/features/customize-summary/LengthField.tsx:62
 msgid "Normal"
 msgstr "רגיל"
 
@@ -3038,13 +3049,9 @@ msgstr "חסר"
 msgid "Not queued"
 msgstr "לא בתור"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:80
+#: src/features/customize-summary/sections/SectionEdit.tsx:81
 msgid "Not saved. A section needs a title."
 msgstr "לא נשמר. לסעיף חייבת להיות כותרת."
-
-#: src/features/customize-summary/LengthField.tsx:94
-msgid "Not saved. Enter a whole number from 1 to {MAX_PAGES}."
-msgstr "לא נשמר. הזן מספר שלם מ-1 עד {MAX_PAGES}."
 
 #: src/features/lectures/assignment/AssignmentView.tsx:230
 #: src/features/lectures/materials/MaterialChip.tsx:102
@@ -3106,10 +3113,6 @@ msgstr "לא נמצא חומר לניתוח בקורס הזה."
 msgid "Now running"
 msgstr "בעיבוד עכשיו"
 
-#: src/features/customize-summary/LengthField.tsx:74
-msgid "Number of pages"
-msgstr "מספר העמודים"
-
 #: src/features/settings/auto-retry/AutoRetryField.tsx:90
 msgid "Number of retries"
 msgstr "מספר ניסיונות חוזרים"
@@ -3121,6 +3124,10 @@ msgstr "ישן יותר מהאיחוד"
 #: src/features/tour/tourSteps.ts:68
 msgid "Once a lecture is processed, its summary appears on this page."
 msgstr "לאחר עיבוד ההרצאה, הסיכום שלה נמצא בעמוד הזה."
+
+#: src/features/customize-summary/ScopeCard.tsx:49
+msgid "One course"
+msgstr "קורס אחד"
 
 #: src/features/customize-summary/sections/builtinSections.ts:25
 msgid "One or two paragraphs with the main insights and conclusions."
@@ -3258,7 +3265,7 @@ msgctxt "section mark"
 msgid "Optional"
 msgstr "לא חובה"
 
-#: src/features/customize-summary/LengthField.tsx:29
+#: src/features/customize-summary/LengthField.tsx:64
 #: src/features/downloads/recordings/sections.ts:25
 msgid "Other"
 msgstr "אחר"
@@ -3416,7 +3423,7 @@ msgstr "הכנת שמע"
 msgid "Preparing audio"
 msgstr "מכין שמע"
 
-#: src/features/customize-summary/preview/PreviewCard.tsx:46
+#: src/features/customize-summary/preview/PreviewCard.tsx:58
 msgid "Preview"
 msgstr "תצוגה מקדימה"
 
@@ -3671,7 +3678,7 @@ msgctxt "summary section"
 msgid "Required tasks"
 msgstr "משימות נדרשות"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:119
+#: src/features/customize-summary/sections/SectionEdit.tsx:120
 msgid "Reset to the original text"
 msgstr "איפוס לטקסט המקורי"
 
@@ -3713,7 +3720,7 @@ msgstr "שחזור המקור"
 msgid "Results"
 msgstr "תוצאות"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:118
+#: src/features/customize-summary/CustomizeSummaryView.tsx:111
 #: src/features/lectures/editor/DocEditor.tsx:421
 #: src/features/lectures/pdf/FiguresWarning.tsx:60
 #: src/features/settings/SettingsView.tsx:258
@@ -3738,6 +3745,10 @@ msgstr "ניסיון חוזר בעוד {time} (ניסיון {attempt}/{of})"
 #: src/features/downloads/manual/ManualDownload.tsx:607
 msgid "Retrying the download..."
 msgstr "מנסה שוב את ההורדה..."
+
+#: src/features/customize-summary/ScopeCard.tsx:82
+msgid "Return {isolated} to the general settings?"
+msgstr "להחזיר את {isolated} להגדרות הכלליות?"
 
 #: src/features/remote/PhoneList.tsx:57
 #: src/features/remote/PhoneList.tsx:68
@@ -3874,7 +3885,7 @@ msgstr "חפש בסיכומים של הקורס…"
 msgid "Searches the summaries of the course picked in the field"
 msgstr "מחפש בסיכומים של הקורס שנבחר בשדה"
 
-#: src/features/customize-summary/preview/PreviewCard.tsx:84
+#: src/features/customize-summary/preview/PreviewCard.tsx:101
 msgid "Second topic in the lecture"
 msgstr "הנושא השני בהרצאה"
 
@@ -3883,7 +3894,7 @@ msgstr "הנושא השני בהרצאה"
 msgid "Section {0} is waiting for a passcode"
 msgstr "היחידה {0} ממתינה לקוד גישה"
 
-#: src/features/customize-summary/sections/SectionList.tsx:50
+#: src/features/customize-summary/sections/SectionList.tsx:47
 msgid "Sections"
 msgstr "סעיפים"
 
@@ -3934,10 +3945,6 @@ msgstr "השרת מגיב לאט. הורדה מחדש יכולה לעזור."
 msgid "session expired"
 msgstr "תוקף החיבור פג"
 
-#: src/features/customize-summary/CardHead.tsx:10
-msgid "Set for this course"
-msgstr "מותאם לקורס"
-
 #: src/features/downloads/course-home/CourseHome.tsx:115
 msgid "Set source →"
 msgstr "הגדרת מקור ←"
@@ -3952,15 +3959,11 @@ msgstr "להגדרה"
 msgid "Settings"
 msgstr "הגדרות"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:67
-msgid "Settings for"
-msgstr "הגדרות עבור"
-
 #: src/features/downloads/bulk/useBulkRun.ts:115
 msgid "Several rows would download into the same lecture ({names}). Rename them, then run again."
 msgstr "כמה הקלטות יורדו לאותה הרצאה ({names}). שנה את השמות והרץ שוב."
 
-#: src/features/customize-summary/LengthField.tsx:26
+#: src/features/customize-summary/LengthField.tsx:61
 msgid "Short"
 msgstr "קצר"
 
@@ -4280,6 +4283,10 @@ msgstr "החידה נפתרה. משלימים את החיבור…"
 msgid "The captcha on the university site wasn't solved within 10 minutes. Solve it when its window opens, then try again."
 msgstr "החידה באתר האוניברסיטה לא נפתרה תוך 10 דקות. פתור אותה כשהחלון שלה נפתח, ואז נסה שוב."
 
+#: src/features/customize-summary/ScopeCard.tsx:83
+msgid "The changes and sections made for this course will be deleted. Summaries already made stay as they are."
+msgstr "השינויים והסעיפים שנוצרו לקורס הזה יימחקו. סיכומים שכבר נוצרו לא ישתנו."
+
 #: src/shared/i18n/serviceErrors.ts:30
 msgid "The course \"{course}\" was not found."
 msgstr "הקורס \"{course}\" לא נמצא."
@@ -4287,6 +4294,10 @@ msgstr "הקורס \"{course}\" לא נמצא."
 #: src/features/downloads/bulk/PausedRunsBanner.tsx:29
 msgid "The course download is waiting for a passcode"
 msgstr "תהליך ההורדה של הקורס ממתין לקוד גישה"
+
+#: src/features/customize-summary/ScopeCard.tsx:67
+msgid "The course follows the general settings, except for what you change here."
+msgstr "הקורס הולך לפי ההגדרות הכלליות, חוץ ממה שמשנים כאן."
 
 #: src/features/downloads/source/ScopeControls.tsx:59
 msgid "The course's assignments — each can take several files"
@@ -4657,10 +4668,6 @@ msgstr "המחשב הזה לא יכול לשמור את הגישה של טלפו
 msgid "This computer can't keep API keys safely, so they can't be saved here. Everything else on this screen works as usual."
 msgstr "המחשב הזה לא יכול לשמור מפתחות API בבטחה, ולכן אי אפשר לשמור אותם כאן. כל שאר ההגדרות במסך הזה פועלות כרגיל."
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:91
-msgid "This course follows the general settings, except for what you change here."
-msgstr "הקורס הולך לפי ההגדרות הכלליות, חוץ ממה שמשנים כאן."
-
 #: src/features/merged-pdfs/create/MergedPicker.tsx:131
 msgid "This course has no lectures yet."
 msgstr "עדיין אין הרצאות בקורס הזה."
@@ -4764,7 +4771,7 @@ msgstr "סמנו תחילה את הפריטים להורדה"
 msgid "Tick the items to skip first"
 msgstr "סמן תחילה את הפריטים לדילוג"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:52
+#: src/features/customize-summary/sections/SectionEdit.tsx:53
 #: src/features/merged-pdfs/create/MergedNewView.tsx:101
 msgid "Title"
 msgstr "כותרת"
@@ -4879,10 +4886,6 @@ msgstr "שינויים שלא נשמרו"
 #: src/features/downloads/rows/RecordingRow.tsx:66
 msgid "Unsupported"
 msgstr "לא נתמך"
-
-#: src/features/customize-summary/LengthField.tsx:67
-msgid "Up to <0/> pages"
-msgstr "עד <0/> עמודים"
 
 #: src/shared/sidebar/UpdateRow.tsx:39
 msgid "Update ready"
@@ -5016,11 +5019,15 @@ msgstr "לא הצלחנו לבדוק את המפתח כרגע. אפשר לשמו
 msgid "We couldn't check this site right now. You can still save it."
 msgstr "לא הצלחנו לבדוק את האתר כרגע. אפשר לשמור אותו בכל זאת."
 
+#: src/features/customize-summary/ScopeCard.tsx:39
+msgid "What do these settings apply to?"
+msgstr "על מה חלות ההגדרות?"
+
 #: src/features/settings/auto-remove/AutoRemoveField.tsx:79
 msgid "What to remove"
 msgstr "מה להסיר"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:89
+#: src/features/customize-summary/sections/SectionEdit.tsx:90
 msgid "What to write in this section"
 msgstr "מה לכתוב בסעיף"
 
@@ -5076,7 +5083,7 @@ msgstr "כן"
 msgid "You can connect the account once your university is saved."
 msgstr "אפשר לחבר את החשבון אחרי שמירת האוניברסיטה."
 
-#: src/features/customize-summary/LengthField.tsx:29
+#: src/features/customize-summary/LengthField.tsx:64
 msgid "You choose"
 msgstr "לבחירתך"
 
@@ -5108,11 +5115,11 @@ msgstr "המפתחות שלך נשמרים רק במחשב הזה, מוצפני�
 msgid "Your lectures"
 msgstr "ההרצאות שלך"
 
-#: src/features/customize-summary/sections/SectionRow.tsx:36
+#: src/features/customize-summary/sections/SectionRow.tsx:35
 msgid "Your section"
 msgstr "סעיף שלך"
 
-#: src/features/customize-summary/sections/SectionRow.tsx:35
+#: src/features/customize-summary/sections/SectionRow.tsx:34
 msgid "Your section, in this course only"
 msgstr "סעיף שלך, רק בקורס הזה"
 

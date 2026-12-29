@@ -3,18 +3,6 @@
   --page-gutter: var(--space-8);
 }
 
-.customize-scope {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  font-size: var(--fs-body);
-  color: var(--text-2);
-}
-
-.customize-scope .select {
-  width: 240px;
-}
-
 /* The "Saved" chip hangs out of the line rather than stretching it, so its coming and going moves nothing. */
 .customize-saves {
   display: flex;
@@ -66,7 +54,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  max-width: 760px;
 }
 
 /* Two columns wherever a 1366px window is open: the settings, and the preview beside them in view. */

@@ -3,7 +3,9 @@ import type { SummaryPrompt, SummarySection } from '@/types'
 import {
   dueFields,
   fieldPatch,
-  parsePages,
+  hasOwnSettings,
+  moveEnd,
+  pagesOf,
   pruneTyped,
   resetPatch,
   sectionRows,
@@ -42,18 +44,35 @@ describe('textToSend', () => {
   })
 })
 
-describe('parsePages', () => {
-  it.each([
-    ['1', 1],
-    ['20', 20],
-    [' 7 ', 7],
-    ['0', null],
-    ['21', null],
-    ['', null],
-    ['2.5', null],
-    ['-3', null],
-    ['1e1', null],
-  ])('%j -> %j', (typed, pages) => expect(parsePages(typed)).toBe(pages))
+describe('moveEnd', () => {
+  const pages = { min: 2, max: 4 }
+  it('moves one end and leaves the other', () => {
+    expect(moveEnd(pages, 'min', 3)).toEqual({ min: 3, max: 4 })
+    expect(moveEnd(pages, 'max', 9)).toEqual({ min: 2, max: 9 })
+  })
+  it('takes the other end along when it is passed, and stops at equal ends', () => {
+    expect(moveEnd(pages, 'min', 6)).toEqual({ min: 6, max: 6 })
+    expect(moveEnd(pages, 'max', 1)).toEqual({ min: 1, max: 1 })
+    expect(moveEnd(pages, 'min', 4)).toEqual({ min: 4, max: 4 })
+  })
+})
+
+it('pagesOf gives the range of a preset, and an own one as it is', () => {
+  expect(pagesOf('normal')).toEqual({ min: 2, max: 4 })
+  expect(pagesOf({ min: 3, max: 3 })).toEqual({ min: 3, max: 3 })
+})
+
+describe('hasOwnSettings', () => {
+  it('finds a change at the top, in a section, and a section the course made', () => {
+    expect(hasOwnSettings(settings({ changed: ['length'] }))).toBe(true)
+    expect(hasOwnSettings(settings({ sections: [section('a', { changed: ['on'] })] }))).toBe(true)
+    expect(hasOwnSettings(settings({ sections: [section('own-2', { deletable: true })] }))).toBe(
+      true,
+    )
+  })
+  it('finds none in a course that follows the general settings, own sections of theirs included', () => {
+    expect(hasOwnSettings(settings())).toBe(false)
+  })
 })
 
 describe('fieldPatch', () => {
@@ -64,12 +83,10 @@ describe('fieldPatch', () => {
     expect(fieldPatch('text:abstract', '', builtin)).toEqual({
       sections: { abstract: { text: null } },
     })
-    expect(fieldPatch('pages', '5', builtin)).toEqual({ length: 5 })
     expect(fieldPatch('instructions', '', builtin)).toEqual({ instructions: '' })
   })
   it('has none for a value that cannot be stored', () => {
     expect(fieldPatch('title:own-1', '  ', builtin)).toBeNull()
-    expect(fieldPatch('pages', '99', builtin)).toBeNull()
   })
 })
 
@@ -78,7 +95,7 @@ describe('dueFields', () => {
     'title:own-1': { value: 'Ter', state: 'unsaved' },
     'text:abstract': { value: '', state: 'unsaved' },
     instructions: { value: 'more', state: 'unsaved' },
-    pages: { value: '4', state: 'sending' },
+    'text:own-1': { value: 'five', state: 'sending' },
   }
   it('holds a half-typed title and an emptied built-in while the user is in them', () => {
     expect(dueFields(typed, 'title:own-1', builtin)).toEqual(['text:abstract', 'instructions'])
@@ -116,13 +133,13 @@ describe('withPatch', () => {
     const next = withPatch(settings(), {
       sections: { abstract: { on: false } },
       order: ['own-1', 'abstract'],
-      length: 6,
+      length: { min: 5, max: 6 },
     })
     expect(next.sections.map((s) => [s.id, s.on])).toEqual([
       ['own-1', true],
       ['abstract', false],
     ])
-    expect(next.length).toBe(6)
+    expect(next.length).toEqual({ min: 5, max: 6 })
   })
   it('keeps what a way back would restore until the answer says it', () => {
     const now = settings({ length: 'long' })

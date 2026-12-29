@@ -1,19 +1,18 @@
-import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useCourseTreeContext } from '@/shared/contexts/CourseTreeContext'
 import { courseNotFound, routeMiss } from '@/shared/utils/notFound'
-import { customizeSummaryRoute } from '@/shared/utils/url'
 import NotFoundPanel from '@/shared/components/NotFoundPanel'
 import PageHeader from '@/shared/components/PageHeader'
-import Select from '@/shared/components/Select'
 import SaveStatus from '@/features/settings/autosave/SaveStatus'
 import PreviewCard from '@/features/customize-summary/preview/PreviewCard'
 import { builtinName, builtinText } from '@/features/customize-summary/sections/builtinSections'
 import SectionList from '@/features/customize-summary/sections/SectionList'
 import InstructionsField from './InstructionsField'
 import LengthField from './LengthField'
-import { sectionRows, shownLength } from './promptEdits'
+import ScopeCard from './ScopeCard'
+import { hasOwnSettings, sectionRows } from './promptEdits'
 import { shownSettings, type Scope } from './promptStore'
 import { promptStore, usePromptScope, useSavedTick } from './usePrompt'
 import '@/styles/panel.css'
@@ -21,6 +20,9 @@ import '@/styles/button.css'
 import '@/styles/settings-form.css'
 import '@/styles/spinner.css'
 import './CustomizeSummaryView.css'
+
+// React 18 has no `inert` prop.
+const INERT = { inert: '' }
 
 // What a summary is made of, for all courses or the one in `?course=`. See docs/CUSTOMIZE-SUMMARY.md.
 export default function CustomizeSummaryView() {
@@ -37,17 +39,26 @@ export default function CustomizeSummaryView() {
   }
   const miss = scope === null ? null : routeMiss(courseNotFound(courses, scope), loadFailed)
   if (miss) return <NotFoundPanel {...miss} />
-  return <Customize key={scope ?? ''} scope={scope} />
+  return <Customize scope={scope} />
 }
 
 function Customize({ scope }: { scope: Scope }) {
   const { t } = useLingui()
-  const navigate = useNavigate()
-  const { courses } = useCourseTreeContext()
-  const state = usePromptScope(scope)
+  const asked = usePromptScope(scope)
+  const known = shownSettings(asked)
+  // Until another scope's first answer the last one's settings stay, untouchable, so the page keeps its height
+  // and its scroll.
+  const held = useRef(scope)
+  if (known || asked.loadFailed) held.current = scope
+  const shown = held.current
+  const state = promptStore.get(shown)
   const settings = shownSettings(state)
   // The row whose text is open. A new section left before its title was stored is still here on return, open.
   const [open, setOpen] = useState<string | null>(state.draft?.key ?? null)
+  useEffect(() => {
+    const draft = promptStore.get(shown).draft
+    if (draft) setOpen(draft.key)
+  }, [shown])
   const rows =
     settings &&
     sectionRows(settings, state.typed, state.draft, state.rowKeys, {
@@ -63,71 +74,48 @@ function Customize({ scope }: { scope: Scope }) {
       <PageHeader
         compact
         title={t`Customize the summary`}
-        lead={
-          <div className="customize-scope">
-            <label htmlFor="customize-scope">
-              <Trans>Settings for</Trans>
-            </label>
-            <Select
-              id="customize-scope"
-              value={scope ?? ''}
-              onChange={(v) => navigate(customizeSummaryRoute(v || null))}
-              options={[
-                { value: '', label: t`All courses` },
-                ...courses.map((c, i) => ({
-                  value: c.name,
-                  label: c.name,
-                  dividerBefore: i === 0,
-                })),
-              ]}
-            />
-          </div>
-        }
         secondaryActions={
           <p className="customize-saves">
-            <span>
-              <Trans>Changes save on their own and apply to new summaries.</Trans>
-              {scope !== null && (
-                <>
-                  {' '}
-                  <Trans>
-                    This course follows the general settings, except for what you change here.
-                  </Trans>
-                </>
-              )}
-            </span>
+            <Trans>Changes save on their own and apply to new summaries.</Trans>
             <Saved />
           </p>
         }
       />
       <div className="page-body customize-body">
-        {settings && rows ? (
-          <div className="page-column customize-page">
-            <div className="customize-settings">
-              <SectionList
-                scope={scope}
-                settings={settings}
-                rows={rows}
-                open={open}
-                onOpen={setOpen}
-              />
-              <LengthField scope={scope} state={state} settings={settings} />
-              <InstructionsField scope={scope} state={state} settings={settings} />
-            </div>
-            <PreviewCard rows={rows} open={open} length={shownLength(settings, state.typed)} />
+        <div className="page-column customize-page">
+          <div className="customize-settings">
+            <ScopeCard scope={scope} hasOwn={known !== null && hasOwnSettings(known)} />
+            {settings && rows ? (
+              <div
+                className="customize-settings"
+                key={shown ?? ''}
+                {...(shown === scope ? {} : INERT)}
+              >
+                <SectionList
+                  scope={shown}
+                  settings={settings}
+                  rows={rows}
+                  open={open}
+                  onOpen={setOpen}
+                />
+                <LengthField scope={shown} length={settings.length} />
+                <InstructionsField scope={shown} state={state} settings={settings} />
+              </div>
+            ) : (
+              state.loadFailed && (
+                <div className="settings-note settings-note--warn customize-load-failed">
+                  <span>
+                    <Trans>Couldn't load your settings. Part of FastStudy isn't responding.</Trans>
+                  </span>
+                  <button className="btn btn--ghost" onClick={() => promptStore.load(shown)}>
+                    <Trans>Retry</Trans>
+                  </button>
+                </div>
+              )
+            )}
           </div>
-        ) : (
-          state.loadFailed && (
-            <div className="settings-note settings-note--warn customize-load-failed">
-              <span>
-                <Trans>Couldn't load your settings. Part of FastStudy isn't responding.</Trans>
-              </span>
-              <button className="btn btn--ghost" onClick={() => promptStore.load(scope)}>
-                <Trans>Retry</Trans>
-              </button>
-            </div>
-          )
-        )}
+          {settings && rows && <PreviewCard rows={rows} open={open} length={settings.length} />}
+        </div>
       </div>
     </main>
   )

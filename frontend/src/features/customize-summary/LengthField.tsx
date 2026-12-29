@@ -1,99 +1,76 @@
+import { plural } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
-import type { SummaryPrompt } from '@/types'
+import type { SummaryPages, SummaryPrompt } from '@/types'
+import Select from '@/shared/components/Select'
 import CardHead from './CardHead'
-import { FIRST_PAGES, MAX_PAGES, parsePages } from './promptEdits'
-import type { Scope, ScopeState } from './promptStore'
+import ChoiceTiles from './ChoiceTiles'
+import { MAX_PAGES, moveEnd, pagesOf, PRESET_PAGES } from './promptEdits'
+import type { Scope } from './promptStore'
 import { promptStore } from './usePrompt'
 import '@/styles/settings-form.css'
 import './LengthField.css'
 
-const KEY = 'pages'
+const PAGE_OPTIONS = Array.from({ length: MAX_PAGES }, (_, i) => {
+  const n = String(i + 1)
+  return { value: n, label: n }
+})
 
-// How long a summary is: three ranges, or the user's own ceiling in pages.
+// How long a summary is: three presets, or the user's own range of pages.
 export default function LengthField({
   scope,
-  state,
-  settings,
+  length,
 }: {
   scope: Scope
-  state: ScopeState
-  settings: SummaryPrompt
+  length: SummaryPrompt['length']
 }) {
   const { t } = useLingui()
-  const { length } = settings
-  const own = typeof length === 'number'
-  const choices = [
-    { value: 'short', name: t`Short`, pages: t`1–2 pages` },
-    { value: 'normal', name: t`Normal`, pages: t`2–4 pages` },
-    { value: 'long', name: t`Long`, pages: t`4–7 pages` },
-    { value: 'own', name: t`Other`, pages: t`You choose` },
-  ] as const
-  const pages = state.typed[KEY]?.value ?? String(length)
-  const invalid = own && parsePages(pages) === null
-  const choose = (value: (typeof choices)[number]['value']) =>
-    promptStore.reset(scope, { length: value === 'own' ? FIRST_PAGES : value }, [KEY])
+  const own = typeof length !== 'string'
+  const pages = pagesOf(length)
+  const label = ({ min, max }: SummaryPages) =>
+    min === max ? plural(min, { one: '# page', other: '# pages' }) : t`${min}–${max} pages`
+  const save = (length: SummaryPrompt['length']) => promptStore.change(scope, { length })
+  const end = (which: 'min' | 'max', name: string) => (
+    <Select
+      id={`summary-pages-${which}`}
+      label={name}
+      value={String(pages[which])}
+      options={PAGE_OPTIONS}
+      onChange={(v) => save(moveEnd(pages, which, Number(v)))}
+    />
+  )
+  const fewest = end('min', t`Fewest pages`)
+  const most = end('max', t`Most pages`)
 
   return (
     <section className="settings-section customize-card" id="customize-length">
       <CardHead
         id="customize-length-title"
         title={<Trans>Length</Trans>}
-        back={
-          scope !== null &&
-          settings.changed.includes('length') && {
-            label: t`Back to general`,
-            onClick: () => promptStore.reset(scope, { length: null }, [KEY]),
-          }
+        hint={
+          <Trans>
+            Fewer pages are harder to read and understand. More pages take longer to read and may
+            hold redundant content.
+          </Trans>
         }
       />
-      <div className="length-choices" role="radiogroup" aria-labelledby="customize-length-title">
-        {choices.map(({ value, name, pages }) => (
-          <label key={value} className="length-choice">
-            <input
-              type="radio"
-              name="summary-length"
-              value={value}
-              checked={value === (own ? 'own' : length)}
-              onChange={() => choose(value)}
-            />
-            <span className="length-choice-name">{name}</span>
-            <span className="length-choice-pages">{pages}</span>
-          </label>
-        ))}
-      </div>
+      <ChoiceTiles
+        name="summary-length"
+        labelledBy="customize-length-title"
+        value={own ? 'own' : length}
+        tiles={[
+          { value: 'short', name: t`Short`, note: label(PRESET_PAGES.short) },
+          { value: 'normal', name: t`Normal`, note: label(PRESET_PAGES.normal) },
+          { value: 'long', name: t`Long`, note: label(PRESET_PAGES.long) },
+          { value: 'own', name: t`Other`, note: own ? label(pages) : t`You choose` },
+        ]}
+        // Another length starts from the preset it replaces.
+        onChange={(value) => save(value === 'own' ? pages : value)}
+      />
       {own && (
-        <div className="settings-field">
-          <div className="length-own">
-            <Trans>
-              Up to{' '}
-              <input
-                type="number"
-                inputMode="numeric"
-                id="summary-pages"
-                className={`settings-input length-own-input${invalid ? ' settings-input--invalid' : ''}`}
-                aria-label={t`Number of pages`}
-                aria-invalid={invalid}
-                aria-describedby={invalid ? 'summary-pages-problem' : undefined}
-                min={1}
-                max={MAX_PAGES}
-                step={1}
-                value={pages}
-                onChange={(e) => promptStore.type(scope, KEY, e.target.value)}
-                onFocus={() => promptStore.focus(scope, KEY)}
-                onBlur={() => promptStore.blur(scope)}
-              />{' '}
-              pages
-            </Trans>
-          </div>
-          {invalid && (
-            <span
-              className="settings-status settings-status--danger"
-              id="summary-pages-problem"
-              role="alert"
-            >
-              {t`Not saved. Enter a whole number from 1 to ${MAX_PAGES}.`}
-            </span>
-          )}
+        <div className="length-range">
+          <Trans>
+            From {fewest} to {most} pages
+          </Trans>
         </div>
       )}
     </section>

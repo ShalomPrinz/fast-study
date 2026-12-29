@@ -20,17 +20,7 @@ export default function InstructionsField({
   const { t } = useLingui()
   return (
     <section className="settings-section customize-card" id="customize-instructions">
-      <CardHead
-        id="customize-instructions-title"
-        title={<Trans>More instructions</Trans>}
-        back={
-          scope !== null &&
-          settings.changed.includes('instructions') && {
-            label: t`Back to general`,
-            onClick: () => promptStore.reset(scope, { instructions: null }, [KEY]),
-          }
-        }
-      />
+      <CardHead id="customize-instructions-title" title={<Trans>More instructions</Trans>} />
       <textarea
         className="settings-input customize-textarea"
         dir="auto"

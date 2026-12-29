@@ -54,6 +54,7 @@ function fakeService() {
         return { id: 'own-1', settings: stored }
       }),
     remove: (scope) => answer(scope, undefined, () => stored),
+    clear: (course) => answer(course, undefined, () => (stored = BASE)),
   }
   const next = async (err?: unknown) => {
     calls.shift()!.settle(err)
@@ -167,6 +168,33 @@ describe('createPromptStore', () => {
     expect(state.rowKeys['own-1']).toBe(key)
     expect(state.focused).toBe('text:own-1')
     expect(state.typed['text:own-1'].value).toBe('five questions')
+  })
+
+  it('gives a course back after the saves before it, dropping what it had typed', async () => {
+    store.change('Algebra', { length: 'long' })
+    store.addDraft('Algebra')
+    store.type('Algebra', 'title:new', 'Questions')
+    store.type('Algebra', 'instructions', 'course')
+    store.clear('Algebra')
+    expect(store.get('Algebra')).toMatchObject({ typed: {}, draft: null })
+    await vi.advanceTimersByTimeAsync(700)
+    expect(service.calls.map((c) => c.patch)).toEqual([{ length: 'long' }])
+    await service.next()
+    expect(shownSettings(store.get('Algebra'))?.length).toBe('long')
+    await service.next()
+    expect(shownSettings(store.get('Algebra'))?.length).toBe('normal')
+    expect(service.calls).toHaveLength(0)
+  })
+
+  it("keeps a section begun after a course was given back out of the dropped one's answer", async () => {
+    store.addDraft('Algebra')
+    store.type('Algebra', 'title:new', 'Old')
+    store.blur('Algebra')
+    store.clear('Algebra')
+    const key = store.addDraft('Algebra')
+    await vi.advanceTimersByTimeAsync(0)
+    await service.next()
+    expect(store.get('Algebra').draft).toMatchObject({ key, title: '' })
   })
 
   it('shows a refused title at its box alone, and sends it again only once it changes', async () => {

@@ -42,9 +42,9 @@ describe('previewBlocks', () => {
 it('linesFor grows with the length and stops growing', () => {
   expect(linesFor('short')).toBeLessThan(linesFor('normal'))
   expect(linesFor('normal')).toBeLessThan(linesFor('long'))
-  expect(linesFor(1)).toBe(linesFor('short'))
-  expect(linesFor(5)).toBe(linesFor('long'))
-  expect(linesFor(20)).toBe(linesFor(10))
+  expect(linesFor({ min: 1, max: 1 })).toBe(linesFor('short'))
+  expect(linesFor({ min: 2, max: 8 })).toBe(linesFor('long'))
+  expect(linesFor({ min: 20, max: 20 })).toBe(linesFor({ min: 9, max: 11 }))
 })
 
 describe('changedBlocks', () => {

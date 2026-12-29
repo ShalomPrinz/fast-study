@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { t } from '@lingui/core/macro'
 import {
   addSummarySection,
+  clearSummaryPrompt,
   deleteSummarySection,
   fetchSummaryPrompt,
   patchSummaryPrompt,
@@ -22,6 +23,7 @@ export const promptStore = createPromptStore(
     patch: patchSummaryPrompt,
     add: addSummarySection,
     remove: deleteSummarySection,
+    clear: clearSummaryPrompt,
   },
   builtinText,
   // The service banner says what is down; that this save went nowhere is still owed.

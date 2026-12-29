@@ -1,11 +1,21 @@
-import type { ServiceFailure, SummaryPrompt, SummaryPromptPatch, SummarySection } from '@/types'
+import type {
+  ServiceFailure,
+  SummaryPages,
+  SummaryPrompt,
+  SummaryPromptPatch,
+  SummarySection,
+} from '@/types'
 
 export const MAX_PAGES = 20
-// What "other" starts at.
-export const FIRST_PAGES = 3
+// The preset lengths, as the backend's prompt spells them.
+export const PRESET_PAGES = {
+  short: { min: 1, max: 2 },
+  normal: { min: 2, max: 4 },
+  long: { min: 4, max: 7 },
+} satisfies Record<string, SummaryPages>
 export const MAX_TITLE = 80
 
-// Text the user types, held by the box it is in: `title:<id>`, `text:<id>`, `pages` or `instructions`.
+// Text the user types, held by the box it is in: `title:<id>`, `text:<id>` or `instructions`.
 export type FieldKey = string
 // The id a new section goes by until its title is stored.
 export const NEW = 'new'
@@ -36,16 +46,24 @@ export function textToSend(value: string, builtin: string | null): string | null
   return typed === '' || typed === builtin.trim() ? null : value
 }
 
-/** A whole number of pages within the range, or null. */
-export function parsePages(value: string): number | null {
-  if (!/^\d+$/.test(value.trim())) return null
-  const n = Number(value)
-  return n >= 1 && n <= MAX_PAGES ? n : null
+/** The pages a length asks for, preset or own. */
+export function pagesOf(length: SummaryPrompt['length']): SummaryPages {
+  return typeof length === 'string' ? PRESET_PAGES[length] : length
 }
 
-/** The length as set now: the number of pages in the box, stored or not, while it can be one. */
-export function shownLength(settings: SummaryPrompt, typed: Typed): SummaryPrompt['length'] {
-  return parsePages(typed.pages?.value ?? '') ?? settings.length
+/** One end of a range moved to `value`, taking the other along when it passes it. */
+export function moveEnd(pages: SummaryPages, end: 'min' | 'max', value: number): SummaryPages {
+  return end === 'min'
+    ? { min: value, max: Math.max(value, pages.max) }
+    : { min: Math.min(value, pages.min), max: value }
+}
+
+/** Whether a course's settings hold anything of its own, a change or a section it made. */
+export function hasOwnSettings(settings: SummaryPrompt): boolean {
+  return (
+    settings.changed.length > 0 ||
+    settings.sections.some((s) => s.changed.length > 0 || s.deletable)
+  )
 }
 
 function splitKey(key: FieldKey): { field: string; id: string } {
@@ -53,7 +71,7 @@ function splitKey(key: FieldKey): { field: string; id: string } {
   return at < 0 ? { field: key, id: '' } : { field: key.slice(0, at), id: key.slice(at + 1) }
 }
 
-/** The change that stores one typed value, or null while it cannot be stored (no title, no such page count). */
+/** The change that stores one typed value, or null while it cannot be stored (no title). */
 export function fieldPatch(
   key: FieldKey,
   value: string,
@@ -61,10 +79,6 @@ export function fieldPatch(
 ): SummaryPromptPatch | null {
   const { field, id } = splitKey(key)
   if (field === 'instructions') return { instructions: value }
-  if (field === 'pages') {
-    const length = parsePages(value)
-    return length === null ? null : { length }
-  }
   if (field === 'title') {
     return value.trim() ? { sections: { [id]: { title: value.trim() } } } : null
   }

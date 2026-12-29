@@ -4,6 +4,18 @@
 course; without it, the general settings every course follows part by part. The shapes and rules are the backend's
 ([API.md](../../backend/docs/API.md#summary-prompt)); the page is a view of them with typed text on top.
 
+## Scope
+
+What the settings apply to is the first card (`ScopeCard.tsx`), a question with two answers, because every change
+below lands on the answer; a dropdown in the header would read as a filter. "One course" goes at once to the last opened lecture's course, else the first, so
+there is never a chosen scope with no course. The card stays mounted across scopes, and the last scope's cards stay `inert` until the new
+one's first answer, so a switch keeps the focus and the page its scroll.
+
+A course's own settings carry no marks on their cards, to keep those plain: this card's one line gains a way back while there
+are some (`hasOwnSettings`, from the settings' `changed` and `deletable`, never from comparing values here). It returns the course whole, its own sections
+included, after a confirm. Only a section has a way back of its own, inside its
+open row.
+
 ## Saving
 
 There is no Save button. A switch, a move, a length and every way back save at once; text saves after a 600 ms pause, on leaving
@@ -19,6 +31,8 @@ that failed to save is there on return.
 - **Each box saves alone**, so a refused title never takes its section's text with it.
 - **A failed save** toasts and shows what is stored again; its text stays in the box and goes out with the next save. A refused
   title is said at its box instead and waits until it changes.
+- **Returning a course** waits its turn behind the saves already out, and drops the text and the new section not stored yet, or they would
+  be saved back over it.
 - **Two values wait until their box is left:** a title, since half of one may be refused, and an emptied built-in, whose
   description would come back under the cursor.
 
@@ -32,12 +46,17 @@ A new section stays in the page until it has a title, because the backend stores
 when it is stored (`rowKeys`), so the box in use keeps its focus. Left with nothing typed, it goes, but only after the pointer is
 released, or the press that left it would miss what it aimed at.
 
-The course chips and ways back come from the settings' `changed`, never from comparing values here. The free text is never said to
-sit under a title of its own in the prompt.
+The free text is never said to sit under a title of its own in the prompt.
 
 A click anywhere on a row's line opens it, bar the switch and the arrows. The title is still a real button, for the keyboard; its click is
 the line's click, so it has no handler of its own. The arrows and their slide are the Settings models list's
 ([ARCHITECTURE.md](ARCHITECTURE.md) §Ordered lists). A new section has none until it is stored, since the order holds stored ids only.
+
+## Length
+
+Three presets, or the user's own range. Its ends are two Selects and not typed numbers, so no value can be invalid and there is no error to
+show; an end moved past the other takes it along. "Other" starts from the preset it replaces, and a stored range always shows as
+"Other", one equal to a preset included.
 
 ## Preview
 
@@ -48,7 +67,7 @@ a summary can't be known without making one.
 
 It reads the same `sectionRows` as the list, unsaved text and unanswered changes included, so the two can't disagree and a new section shows
 before it has a title. `previewBlocks.ts` decides what is shown. The topics section shows its text over two demo topics and no title of its
-own, as in a real summary. The length changes only the number of skeleton lines. A sheet longer than its place scrolls by itself to
+own, as in a real summary. The length changes only the number of skeleton lines, by the middle of its range. A sheet longer than its place scrolls by itself to
 the section opened in the list, tinted there too, or changed (`changedBlocks`), or an edit to the last one would go unseen.
 
 ## Layout

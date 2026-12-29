@@ -17,6 +17,7 @@ export type Scope = string | null
 export interface PromptApi {
   fetch: (scope: Scope) => Promise<SummaryPrompt>
   patch: (scope: Scope, patch: SummaryPromptPatch) => Promise<SummaryPrompt>
+  clear: (course: string) => Promise<SummaryPrompt>
   add: (
     scope: Scope,
     section: { title: string; text: string },
@@ -119,7 +120,7 @@ export function createPromptStore(
     })
   }
 
-  // A switch, a move, a length or a way back: shown and sent at once.
+  // A switch, a move or a length: shown and sent at once.
   function change(scope: Scope, patch: SummaryPromptPatch) {
     set(scope, { waiting: [...get(scope).waiting, patch] })
     const settle = () => set(scope, { waiting: get(scope).waiting.filter((p) => p !== patch) })
@@ -160,6 +161,12 @@ export function createPromptStore(
     )
   }
 
+  // The new section a request is about, unless `clear` dropped it while the request was out.
+  const sameDraft = (scope: Scope, key: string) => {
+    const { draft } = get(scope)
+    return draft?.key === key ? draft : null
+  }
+
   function sendDraft(scope: Scope) {
     const draft = get(scope).draft
     if (!draft || draft.sending || draft.refused || !draft.title.trim()) return
@@ -168,25 +175,26 @@ export function createPromptStore(
     save(
       async () => {
         const { id, settings } = await api.add(scope, { title: title.trim(), text })
-        const state = get(scope)
-        // The row is now the stored section's; what was typed during the request follows it there.
-        const typed = { ...state.typed }
-        const now = state.draft ?? draft
-        if (now.title !== title) typed[`title:${id}`] = { value: now.title, state: 'unsaved' }
-        if (now.text !== text) typed[`text:${id}`] = { value: now.text, state: 'unsaved' }
-        const { focused } = state
-        set(scope, {
-          draft: null,
-          typed,
-          focused: focused?.endsWith(`:${NEW}`) ? focused.replace(NEW, id) : focused,
-          rowKeys: { ...state.rowKeys, [id]: key },
-        })
+        const now = sameDraft(scope, key)
+        if (now) {
+          // The row is now the stored section's; what was typed during the request follows it there.
+          const { typed: before, focused, rowKeys } = get(scope)
+          const typed = { ...before }
+          if (now.title !== title) typed[`title:${id}`] = { value: now.title, state: 'unsaved' }
+          if (now.text !== text) typed[`text:${id}`] = { value: now.text, state: 'unsaved' }
+          set(scope, {
+            draft: null,
+            typed,
+            focused: focused?.endsWith(`:${NEW}`) ? focused.replace(NEW, id) : focused,
+            rowKeys: { ...rowKeys, [id]: key },
+          })
+        }
         land(scope, settings)
         pause(scope)
       },
       (err) => {
         const refused = titleRefusal(err)
-        const now = get(scope).draft
+        const now = sameDraft(scope, key)
         if (now) {
           const same = now.title === title
           set(scope, { draft: { ...now, sending: false, ...(refused && same && { refused }) } })
@@ -259,6 +267,16 @@ export function createPromptStore(
 
     dropDraft(scope: Scope) {
       if (!get(scope).draft?.sending) set(scope, { draft: null })
+    },
+
+    // Gives a whole course back to the general settings, with what is typed there and not stored yet.
+    clear(course: string) {
+      clearTimeout(timers.get(course))
+      set(course, { typed: {}, draft: null })
+      save(
+        async () => land(course, await api.clear(course)),
+        () => load(course),
+      )
     },
 
     remove(scope: Scope, id: string) {

@@ -53,12 +53,11 @@ export default function PreviewCard({
       id="customize-preview"
       aria-labelledby="customize-preview-title"
     >
-      <div>
-        <CardHead id="customize-preview-title" title={<Trans>Preview</Trans>} />
-        <p className="settings-hint">
-          <Trans>An example lecture showing the structure, not a real summary.</Trans>
-        </p>
-      </div>
+      <CardHead
+        id="customize-preview-title"
+        title={<Trans>Preview</Trans>}
+        hint={<Trans>An example lecture showing the structure, not a real summary.</Trans>}
+      />
       <div className="preview-sheet" ref={sheet}>
         <h3 className="preview-lecture">
           <Trans>Example lecture</Trans>

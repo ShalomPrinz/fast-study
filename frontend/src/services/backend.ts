@@ -320,6 +320,11 @@ export async function patchSummaryPrompt(
   return backend.patch<SummaryPrompt>(summaryPromptPath(course), { json: patch })
 }
 
+/** Drops everything the course changed, its own sections included. */
+export async function clearSummaryPrompt(course: string): Promise<SummaryPrompt> {
+  return backend.delete<SummaryPrompt>(summaryPromptPath(course))
+}
+
 /** Adds the user's own section at the end of the scope. */
 export async function addSummarySection(
   course: string | null,
