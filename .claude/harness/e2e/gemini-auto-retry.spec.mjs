@@ -85,7 +85,7 @@ test('a transient Gemini failure retries by itself and the PDF lands', async ({
   await expect(view.locator('.page-header-state--done')).toBeVisible({ timeout: 60_000 });
   await expect(onRow).toHaveCount(0);
   await expect(inQueue).toHaveCount(0);
-  await expect(view.getByTestId('open-pdf')).toBeVisible();
+  await expect(view.getByTestId('pdf-thumbnail')).toBeVisible();
   await expect(view.getByTestId('lecture-error')).toHaveCount(0);
   await shot(lecture, 'retry-succeeded');
   await second.close();

@@ -16,6 +16,7 @@ export function useLectureRoute() {
 
   const {
     files,
+    sourceAudio,
     materials,
     summaryMaterials,
     transcribePartial,
@@ -27,6 +28,7 @@ export function useLectureRoute() {
     if (!course || !lecture)
       return {
         files: null,
+        sourceAudio: null,
         materials: [],
         summaryMaterials: null,
         transcribePartial: null,
@@ -38,6 +40,7 @@ export function useLectureRoute() {
     const found = findLecture(courses, course, lecture, kind)
     return {
       files: found?.files ?? null,
+      sourceAudio: found?.sourceAudio ?? null,
       materials: found?.materials ?? [],
       summaryMaterials: found?.summaryMaterials ?? null,
       transcribePartial: found?.transcribePartial ?? null,
@@ -53,6 +56,7 @@ export function useLectureRoute() {
     lecture,
     kind,
     files,
+    sourceAudio,
     materials,
     summaryMaterials,
     transcribePartial,

@@ -32,7 +32,7 @@ test('a downloaded audio becomes the lecture source and the run reaches a summar
   const view = page.getByTestId('lecture-view');
   await expect(view).toHaveAttribute('data-lecture', LECTURE);
   await expect(step(view, 'prepare')).toBeVisible();
-  await expect(view.getByTestId('open-pdf')).toBeVisible({ timeout: 200_000 });
+  await expect(view.getByTestId('pdf-thumbnail')).toBeVisible({ timeout: 200_000 });
   await expect(view.getByTestId('lecture-error')).toHaveCount(0);
 
   const entry = await treeLecture(COURSE, LECTURE);

@@ -12,7 +12,7 @@ completion or the materials-only rule from `files` here. `files` is read for wha
 
 `pipeline/pipeline.ts` holds only the wording: `STEP_LABELS` by step, `labelsOf(stage)` for a row. An original audio's lecture shows
 Prepare audio (step `prepare`, producing `audio.mp3`) in place of the Video and Extract audio rows; the Drive row goes with Drive off,
-except on a lecture already uploaded, so its link stays reachable. A Drive toggle refetches the tree, since it changes every `progress`.
+except on a lecture already uploaded. A Drive toggle refetches the tree, since it changes every `progress`.
 `stepPosition` numbers a step among the visible _steps_ — `video.mp4` is the input, not a step — so the
 lecture header's "step 2 of 5" and the runner rail's chip agree.
 
@@ -26,11 +26,14 @@ relabels it "Continue transcription".
 `MainView` is a `PageHeader` (course eyebrow, lecture title, running step or `Complete`, video duration
 when the MP4 header yields one, material count, the `StudyDoneButton` toggle, the single primary `Run Remaining`, offered only when
 `progress.nextStep` names one) over one
-`.pipeline-card` holding all stages as rows parted by inset rules. The per-file actions — edit summary,
-open PDF, open in Drive (each once its file exists) and "Add files…" (always; opens Downloads' File tab prefilled, [DOWNLOADS.md](DOWNLOADS.md)) — sit on a second header row, keeping them off a title
-column with no width floor. Below 960px `useCompactHeaderActions` (one `matchMedia` on window width; the
-content pane is always the window less 536) folds them into `LectureActionsMenu` (a thin wrapper of the shared `OverflowMenu`), a ⋮ (its list opens toward the end, since the button sits at the row's start) left of
-`Run Remaining` so the primary button never moves. While a run is in flight `Run Remaining` is disabled and its tooltip says a run is already in progress.
+`.pipeline-card` holding all stages as rows parted by inset rules. While a run is in flight `Run Remaining` is disabled and its tooltip says a run is already in progress.
+
+**The files menu.** `files/LectureFilesMenu` ("Open files") leads the header's actions at every width. It lists the video, audio and
+transcript, each opened by `openLectureFile` and listed only while on disk (`openableFiles`, which reads `files` since `progress` counts a removed file as there;
+an original audio stands in while there is no `audio.mp3`), and "Show in folder" (`openableFiles`' `folder`, hidden without `canReveal()`). Under a line come "Edit summary", once
+`summary.md` exists, and "Add files…", always there; it opens Downloads' File tab prefilled ([DOWNLOADS.md](DOWNLOADS.md)). Its list opens toward the end,
+since the button starts its row. The items carry `.lecture-files-*` classes. The PDF is opened from `PdfHero` below, not from this menu.
+
 A complete lecture (`progress.complete`) shows the pipeline as one `Summary ready` row with `N steps` on its `pipeline-file` line and an
 `info` button at its end; a click anywhere on the row opens `PipelineStepsModal` (the `info` button is the keyboard target) with the full rows (the same `stepRows` the incomplete page renders)
 and the last-error block. The modal closes on its one floating Close pill, Escape (not while the rotate confirm is above it) or a backdrop
@@ -318,7 +321,7 @@ non-terminal download job, a `running`/`paused` section run (`useCourseDownloadi
 included) or a running/waiting merged PDF run (the data-root switch refuses it too, via `dataRootGuard`), refuse the rename
 (`rename/renameLock.ts`): each writes by the name it was given, so a mid-run rename splits the lecture in two.
 A running or queued lecture refuses a video drop too, checked again on the replace confirm: the upload wipes
-the folder under a run that would finish from the old video. The replace confirm lists audio, transcript, summary and PDF and says materials are kept; it leaves out `drive_url.txt`, which the wipe also removes (the Drive file itself is never deleted, so only the local link, and "Open in Drive" with it, goes). An open page — lecture, overview, assignment, or the course's merged history or create page — follows the
+the folder under a run that would finish from the old video. The replace confirm lists audio, transcript, summary and PDF and says materials are kept; it leaves out `drive_url.txt`, which the wipe also removes (the Drive file itself is never deleted, so only the local link goes). An open page — lecture, overview, assignment, or the course's merged history or create page — follows the
 name the rename answers (`rename/renameFollow.ts` decides where), since the database may sanitize the typed one, in the render of the first tree that
 holds it — usually the database's own notify, which lands before the rename's refetch does — through
 `refreshUntil`, which falls back to that refetch settling. The row shows the new name from Enter until then

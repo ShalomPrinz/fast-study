@@ -14,7 +14,7 @@ export const SELFCHECK = { course: 'hb-selfcheck', lecture: 'selfcheck' };
 const LONG_LECTURE =
   'שיעור 11 — מבוא ארוך במיוחד שנועד לבדוק גלישת טקסט בכותרת, בתפריט הצד וברשימת הקבצים';
 
-// Where the seeded "Open in Drive" link goes: a loopback page the fake providers serve, so a
+// Where the seeded Drive link goes: a loopback page the fake providers serve, so a
 // browser following it never leaves the machine. A function: `PROVIDERS` is bound after import.
 const driveUrl = () => `${PROVIDERS}/drive/view/hunt-seeded`;
 

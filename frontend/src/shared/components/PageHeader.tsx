@@ -8,14 +8,14 @@ interface Props {
   // Inline facts about what the page shows; the caller separates them with `<PageHeaderDot />`.
   meta?: ReactNode
   actions?: ReactNode
-  // A second action row under the title line, clear of the title column, which has no width floor.
-  secondaryActions?: ReactNode
   // A thin indeterminate bar on the header's bottom edge, for a load the page is waiting on.
   loading?: boolean
   // One title row of fixed height: the title, then `lead` beside it, then `actions` at the end; no
-  // eyebrow or meta. `secondaryActions` stays a row under it.
+  // eyebrow or meta.
   compact?: boolean
   lead?: ReactNode
+  // Compact only: a row under the title row.
+  secondaryActions?: ReactNode
   // Compact only: `secondaryActions` is a tab row that sits on the header's bottom border.
   tabbed?: boolean
 }
@@ -62,7 +62,6 @@ export default function PageHeader({
         </div>
         {actions && <div className="page-header-actions">{actions}</div>}
       </div>
-      {secondaryActions && <div className="page-header-secondary">{secondaryActions}</div>}
       {loading && <div className="page-header-loadbar" aria-hidden="true" />}
     </header>
   )

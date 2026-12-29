@@ -15,7 +15,8 @@ export type IconName =
   | 'overflow'
   | 'file'
   | 'document'
-  | 'cloud'
+  | 'audio'
+  | 'plus'
   | 'chevron-start'
   | 'chevron-end'
   | 'chevron-down'
@@ -196,7 +197,7 @@ const TrashIcon = () => (
   </svg>
 )
 
-// Vertical ellipsis: the menu the header's secondary actions collapse into on a narrow window.
+// Vertical ellipsis: a row's menu of further actions.
 const OverflowIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
     <circle cx="8" cy="3" r="1.2" fill="currentColor" />
@@ -232,15 +233,21 @@ const DocumentIcon = () => (
   </svg>
 )
 
-// A cloud — the summary's copy in Google Drive.
-const CloudIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+// A sound wave — the lecture's audio.
+const AudioIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path
-      d="M4 11h6.3a2.7 2.7 0 0 0 .4-5.37A3.8 3.8 0 0 0 3.4 5.4 2.8 2.8 0 0 0 4 11z"
+      d="M2.5 6.7v2.6M5.25 4.5v7M8 2.5v11M10.75 5v6M13.5 6.7v2.6"
       stroke="currentColor"
-      strokeWidth="1.2"
-      strokeLinejoin="round"
+      strokeWidth="1.3"
+      strokeLinecap="round"
     />
+  </svg>
+)
+
+const PlusIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
   </svg>
 )
 
@@ -520,7 +527,8 @@ const icons: Record<IconName, () => JSX.Element> = {
   overflow: OverflowIcon,
   file: FileIcon,
   document: DocumentIcon,
-  cloud: CloudIcon,
+  audio: AudioIcon,
+  plus: PlusIcon,
   'chevron-start': ChevronStartIcon,
   'chevron-end': ChevronEndIcon,
   'chevron-down': ChevronDownIcon,

@@ -200,8 +200,7 @@ shell scrollers (nav list, tree course list, main column) take one thin thumb fr
 
 `.btn` + one variant is the whole button vocabulary, `.chip` + five colour variants
 the whole state-label vocabulary, and `StatusNode` the six row states (`done`, `running`, `pending`,
-`failed`, `quota`, `removed`) at one size. `PageHeader` opens every full-page view with one primary action and an
-optional second action row, and `.pipeline-card` holds its rows on the lecture and overview pages. The toast surface is skinned in
+`failed`, `quota`, `removed`) at one size. `PageHeader` opens every full-page view with one primary action, and `.pipeline-card` holds its rows on the lecture and overview pages. The toast surface is skinned in
 `services/toaster.css`.
 
 The button ladder, highest to lowest: `--primary` (solid blue; the view's main action), `--secondary` (white with a
@@ -236,10 +235,6 @@ reads visible text. Renaming, removing or re-scoping one is a smoke-suite change
 else. A value the suite asserts on rides a `data-*` attribute spelled as the code's enum, never a
 translated string.
 
-`lecture-actions-menu` and `open-pdf` follow the lecture header's two shapes: from 960px the actions sit
-inline and the menu is absent; below, `open-pdf` appears only once the ⋮ menu is open
-(`features/lectures/useCompactHeaderActions.ts`).
-
 | id                            | extra attributes                                                                                                         | component                                         | marks                                           |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------- |
 | `init-wall`                   | —                                                                                                                        | `features/settings/InitWall.tsx`                  | the first-run wall's root                       |
@@ -254,8 +249,6 @@ inline and the menu is absent; below, `open-pdf` appears only once the ⋮ menu 
 | `step-status`                 | `data-step`: `audio` \| `prepare` \| `transcribe` \| `summarize` \| `pdf` \| `drive`; `data-status`: `done` \| `running` \| `pending` \| `failed` \| `quota` | `features/lectures/MainView.tsx`                  | one pipeline row that has a step                |
 | `lecture-error`               | —                                                                                                                        | `features/lectures/MainView.tsx`                  | the lecture's last run error                    |
 | `lecture-error-message`       | —                                                                                                                        | `features/lectures/MainView.tsx`                  | that error's sentence, and any raw detail       |
-| `lecture-actions-menu`        | —                                                                                                                        | `features/lectures/LectureActionsMenu` | the ⋮ trigger, only below 960px                 |
-| `open-pdf`                    | —                                                                                                                        | `features/lectures/MainView.tsx`                  | "Open PDF", through `services/open.ts`'s bridge |
 | `pdf-hero` | — | `features/lectures/pdf/PdfHero.tsx` | the complete lecture's PDF hero |
 | `pdf-thumbnail` | — | `features/lectures/pdf/PdfHero.tsx` | its page-1 thumbnail, a button opening the PDF |
 | `pipeline-collapsed` | — | `features/lectures/MainView.tsx` | the collapsed "Summary ready" row |

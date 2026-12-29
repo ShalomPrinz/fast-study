@@ -478,5 +478,5 @@ one gets the generic line.
 
 ## Add files from a lecture
 
-The lecture header's "Add files…" action (in both header shapes) calls `prefillAddFiles`: it stores `manual` as the Downloads tab, sets the
+The "Add files…" item of the lecture header's files menu calls `prefillAddFiles`: it stores `manual` as the Downloads tab, sets the
 draft to the File source with the lecture's course, kind and name, and navigates to Downloads. No upload UI lives on the lecture page.
