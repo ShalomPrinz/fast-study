@@ -87,6 +87,13 @@ def test_config_rejected_data_root_does_not_notify(client, notifies):
     assert notifies == []
 
 
+@pytest.mark.parametrize("url", ["/summary-prompt", "/courses/Algo/summary-prompt"])
+def test_summary_prompt_write_notifies_settings_once(client, seeded, notifies, url):
+    r = client.put(url, json={"settings": {"length": "short"}})
+    assert r.status_code == 204
+    assert notifies == [("settings",)]
+
+
 def test_summary_write_notifies_once(client, seeded, notifies):
     r = client.put("/courses/Algo/lectures/L1/summary", content="# x".encode())
     assert r.status_code == 204

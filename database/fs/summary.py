@@ -116,38 +116,51 @@ def revert_summary(course: str, lecture: str, kind: str) -> None:
     restore_snapshot(summary_path, original_path)
 
 
-def read_summary_materials(d: Path) -> list[str] | None:
-    """Return the material names the current summary.md was built from, or None when absent or unreadable."""
+def _str_list(value: object) -> bool:
+    """Tell whether a JSON value is a list of strings."""
+
+    return isinstance(value, list) and all(isinstance(v, str) for v in value)
+
+
+def read_summary_record(d: Path) -> tuple[list[str] | None, list[str]]:
+    """Return what the current summary.md was built with: material names (None when absent or unreadable) and the titles of the user's own sections."""
 
     try:
         raw = json.loads((d / SUMMARY_MATERIALS_MARKER).read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return None
-    names = raw.get("materials") if isinstance(raw, dict) else None
-    if isinstance(names, list) and all(isinstance(n, str) for n in names):
-        return names
-    return None
+        return None, []
+    if not isinstance(raw, dict):
+        return None, []
+    names, sections = raw.get("materials"), raw.get("sections")
+    return (
+        names if _str_list(names) else None,
+        sections if _str_list(sections) else [],
+    )
 
 
-def write_summary_materials(course: str, lecture: str, kind: str, names) -> None:
-    """Atomically record the materials attached at the last Summarize; no mkdir, so a gone lecture 404s."""
+def write_summary_record(
+    course: str, lecture: str, kind: str, names, sections=None
+) -> None:
+    """Atomically record the materials and own-section titles of the last Summarize; no mkdir, so a gone lecture 404s."""
 
-    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
-        raise CodedValueError(
-            "materials must be a list of strings",
-            "bad_request_body",
-            detail="materials must be a list of strings",
-        )
+    for field, value in (("materials", names), ("sections", sections or [])):
+        if not _str_list(value):
+            raise CodedValueError(
+                f"{field} must be a list of strings",
+                "bad_request_body",
+                detail=f"{field} must be a list of strings",
+            )
     d = lecture_dir(course, lecture, kind)
     if not d.is_dir():
         raise LectureNotFound(
             f"{course}/{lecture} does not exist", course=course, lecture=lecture
         )
+    record = {"materials": names}
+    if sections:
+        record["sections"] = sections
     # Swap in a whole file: the threadpool tree reads concurrently, and a torn read degrades to null.
     tmp = d / (SUMMARY_MATERIALS_MARKER + ".tmp")
-    tmp.write_text(
-        json.dumps({"materials": names}, ensure_ascii=False), encoding="utf-8"
-    )
+    tmp.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
     try:
         os.replace(tmp, d / SUMMARY_MATERIALS_MARKER)
     except PermissionError as e:

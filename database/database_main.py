@@ -37,6 +37,7 @@ from database_replies import (
     StoredAssignmentFile,
     StoredCourse,
     StoredSettings,
+    StoredSummaryPrompt,
     answers,
 )
 from events.sse import broadcast_notify, close_all, subscribe
@@ -53,6 +54,7 @@ from fs import (
     overview,
     paths,
     source_migration,
+    summary_prompt,
     tree,
     video_import,
 )
@@ -65,6 +67,7 @@ from fs.paths import (
     LECTURES_ONLY_MARKER,
     SKIPPED_MARKER,
     SOURCE_URL_MARKER,
+    SUMMARY_PROMPT_MARKER,
     AssignmentFileNotFound,
     CodedError,
     CodedValueError,
@@ -793,12 +796,14 @@ async def patch_material(
 async def put_summary_materials(
     course: str, lecture: str, request: Request, kind: str = Query("lecture")
 ):
-    """Record which materials the current summary.md was built from (body: {materials: [str]})."""
+    """Record what the current summary.md was built with (body: {materials: [str], sections?: [str]})."""
 
     try:
         body = await request.json()
-        names = body.get("materials") if isinstance(body, dict) else None
-        summary_fs.write_summary_materials(course, lecture, kind, names)
+        body = body if isinstance(body, dict) else {}
+        summary_fs.write_summary_record(
+            course, lecture, kind, body.get("materials"), body.get("sections")
+        )
         broadcast_notify("tree")
         return Response(status_code=204)
     except Exception as e:
@@ -1541,6 +1546,63 @@ async def put_settings(request: Request):
         return settings.write_settings(body)
     except Exception as e:
         return _failure(e, 400, "settings_store_io_failed")
+
+
+def _summary_prompt_failure(exc: Exception, wrapper: str):
+    """Answer a summary-prompt failure: a refused body or course by its own code, anything else a server fault."""
+
+    status = 400 if isinstance(exc, (CodedError, KeyError, ValueError)) else 500
+    return _failure(exc, status, wrapper, {"file": SUMMARY_PROMPT_MARKER})
+
+
+def _get_summary_prompt(course: str | None):
+    """Answer one scope's stored summary-prompt changes."""
+
+    try:
+        return {"settings": summary_prompt.read_summary_prompt(course)}
+    except Exception as e:
+        return _summary_prompt_failure(e, "file_read_failed")
+
+
+async def _put_summary_prompt(course: str | None, request: Request):
+    """Replace one scope's stored summary-prompt changes and tell open windows."""
+
+    try:
+        body = await request.json()
+        settings_body = body.get("settings") if isinstance(body, dict) else None
+        summary_prompt.write_summary_prompt(course, settings_body)
+        broadcast_notify("settings")
+        return Response(status_code=204)
+    except Exception as e:
+        return _summary_prompt_failure(e, "file_write_failed")
+
+
+@app.get("/summary-prompt", responses=answers(StoredSummaryPrompt))
+def get_general_summary_prompt():
+    """Return what the user changed in the summary prompt for every course."""
+
+    return _get_summary_prompt(None)
+
+
+@app.put("/summary-prompt")
+async def put_general_summary_prompt(request: Request):
+    """Replace the general summary-prompt changes (body: {settings})."""
+
+    return await _put_summary_prompt(None, request)
+
+
+@app.get("/courses/{course}/summary-prompt", responses=answers(StoredSummaryPrompt))
+def get_course_summary_prompt(course: str):
+    """Return what the user changed in one course's summary prompt."""
+
+    return _get_summary_prompt(course)
+
+
+@app.put("/courses/{course}/summary-prompt")
+async def put_course_summary_prompt(course: str, request: Request):
+    """Replace one course's summary-prompt changes (body: {settings})."""
+
+    return await _put_summary_prompt(course, request)
 
 
 @app.get("/course_structure", responses=answers(LiveCourseStructure))

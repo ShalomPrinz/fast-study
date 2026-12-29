@@ -42,6 +42,8 @@ LECTURES_ONLY_MARKER = ".lectures_only"
 SOURCE_URL_MARKER = ".source_url"
 # Course-dir JSON {"refs": [...]}: discovery refs the user or the downloader skipped, one set per course (recitations included).
 SKIPPED_MARKER = ".skipped.json"
+# DATA_ROOT and course-dir JSON: what the user changed in the summary prompt, for every course and for one. The backend owns its fields.
+SUMMARY_PROMPT_MARKER = ".summary_prompt.json"
 # Lecture-dir JSON {"source": ref}: the discovery ref the current video came from; a removed video keeps it.
 VIDEO_SOURCE_MARKER = ".video_source.json"
 # Lecture-dir JSON {"source": ref}: the discovery ref the current original audio came from; same life as VIDEO_SOURCE_MARKER.
@@ -125,7 +127,7 @@ MATERIAL_PREFIX = "material"
 MATERIAL_EXT_RE = re.compile(r"(?![0-9]+$)[a-z0-9]{1,5}")
 # Lecture-dir sidecar mapping a material filename to its meta: {source, filename, attach}.
 MATERIAL_META_MARKER = ".materials.json"
-# Lecture-dir record of the materials attached at the last Summarize (the run that wrote the current summary.md).
+# Lecture-dir record of the last Summarize (the run that wrote the current summary.md): its materials and the user's own sections.
 SUMMARY_MATERIALS_MARKER = ".summary_materials.json"
 
 # The data root as explicit module state: unset until database_main.py seeds it or POST /config sets it.
