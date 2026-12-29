@@ -73,6 +73,8 @@ const contentDir = EditorView.contentAttributes.compute(['doc'], (state) => ({
   spellcheck: 'false',
 }))
 
+const focusable = EditorView.contentAttributes.of({ tabindex: '0', 'aria-readonly': 'true' })
+
 // Scanned whole rather than over the viewport: a callout can straddle the viewport edge, and one
 // summary is a few pages of text.
 function buildDecorations(doc: Text): DecorationSet {
@@ -148,11 +150,12 @@ function imageLinkExtensions(figures: string[] | null, message: string) {
 
 interface Props {
   value: string
-  onChange: (value: string) => void
-  figures: string[] | null
+  // Left out, the text is only read.
+  onChange?: (value: string) => void
+  figures?: string[] | null
 }
 
-export default function MarkdownEditor({ value, onChange, figures }: Props) {
+export default function MarkdownEditor({ value, onChange, figures = null }: Props) {
   const { t } = useLingui()
   const imageLinks = useRef(new Compartment())
   const imageMessage = t`This image won't appear in the PDF. Use a figure from the figures/ folder.`
@@ -178,9 +181,11 @@ export default function MarkdownEditor({ value, onChange, figures }: Props) {
           // Lines set their own direction (`autoDirLine`); this tells cursor motion to follow each one.
           EditorView.perLineTextDirection.of(true),
           contentDir,
+          // Still focusable, so the arrow keys scroll it.
+          onChange ? [] : [EditorState.readOnly.of(true), EditorView.editable.of(false), focusable],
           imageLinks.current.of(imageLinkExtensions(figures, imageMessage)),
           EditorView.updateListener.of((update) => {
-            if (update.docChanged) onChangeRef.current(update.state.doc.toString())
+            if (update.docChanged) onChangeRef.current?.(update.state.doc.toString())
           }),
         ],
       }),

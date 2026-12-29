@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { shouldCaptureScroll, afterPageRender, scaleScroll, zoomScrollState } from './pdfScroll'
+import {
+  shouldCaptureScroll,
+  afterPageRender,
+  fitScale,
+  scaleScroll,
+  zoomScrollState,
+} from './pdfScroll'
 
 describe('shouldCaptureScroll', () => {
   it('captures when a generate starts, before the spinner unmounts the pages', () => {
@@ -84,5 +90,14 @@ describe('zoomScrollState', () => {
       numPages: 7,
     })
     expect(r).toEqual({ captured: { top: 1600, left: 20 }, pending: Infinity })
+  })
+})
+
+describe('fitScale', () => {
+  it('shrinks a page to a narrow pane, within the viewer bounds', () => {
+    const scale = fitScale(520, 595)
+    expect(scale * 595).toBeLessThan(520)
+    expect(fitScale(2000, 595)).toBe(1.2)
+    expect(fitScale(100, 595)).toBe(0.4)
   })
 })

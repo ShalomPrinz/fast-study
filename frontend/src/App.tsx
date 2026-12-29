@@ -16,6 +16,7 @@ import MergedPdfPage from '@/features/merged-pdfs/page/MergedPdfPage'
 import DownloadsView from '@/features/downloads/DownloadsView'
 import SearchView from '@/features/search/SearchView'
 import RunnerView from '@/features/runner/RunnerView'
+import CustomizeSummaryView from '@/features/customize-summary/CustomizeSummaryView'
 import RemoteView from '@/features/remote/RemoteView'
 import SettingsView from '@/features/settings/SettingsView'
 import EmptyCard from '@/shared/components/EmptyCard'
@@ -82,6 +83,7 @@ export default function App() {
             <Route path={ROUTES.search} element={<SearchView />} />
             <Route path={ROUTES.running} element={<RunnerView />} />
             <Route path={ROUTES.remote} element={<RemoteView />} />
+            <Route path={ROUTES.customizeSummary} element={<CustomizeSummaryView />} />
             <Route path={ROUTES.settings} element={<SettingsView />} />
             <Route path={ROUTES.editor} element={<EditSummaryView />} />
             <Route path={ROUTES.assignmentEditor} element={<EditAssignmentDocView />} />

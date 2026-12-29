@@ -52,6 +52,7 @@ import '@/styles/button.css'
 import '@/styles/chip.css'
 import '@/styles/pipeline-card.css'
 import '@/styles/ai-split.css'
+import '@/styles/lecture-error.css'
 import './MainView.css'
 
 interface RotateTarget {

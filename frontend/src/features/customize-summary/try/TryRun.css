@@ -1,0 +1,66 @@
+.try-start,
+.try-running {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.try-running-title {
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.try-start .try-error,
+.try-done .try-replace-error {
+  margin-top: 0;
+}
+
+.try-stored {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--ok-line);
+  border-radius: var(--r-lg);
+  background: var(--ok-surface);
+  font-size: var(--fs-body);
+  color: var(--ok);
+}
+
+.try-stored a {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.try-done {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+/* The result scrolls inside its frame, so the buttons under it are always in reach. */
+.try-result {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.try-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Where nothing gives it a height (one column), most of the page. */
+@container customize-body (width < 940px) {
+  .try-result {
+    flex: none;
+    height: 75cqh;
+  }
+}

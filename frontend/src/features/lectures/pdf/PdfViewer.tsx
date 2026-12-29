@@ -5,7 +5,7 @@ import { Document, Page, pdfjs } from 'react-pdf'
 import Icon from '@/shared/components/Icon'
 import EmptyCard from '@/shared/components/EmptyCard'
 import { secretHeaders } from '@/services/runtime'
-import { shouldCaptureScroll, afterPageRender, zoomScrollState } from './pdfScroll'
+import { fitScale, shouldCaptureScroll, afterPageRender, zoomScrollState } from './pdfScroll'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
 import '@/styles/spinner.css'
@@ -21,12 +21,25 @@ interface Props {
   url: string
   show: boolean
   generating: boolean
-  onPopOut: () => void
+  // Left out where no file on disk stands behind the PDF.
+  onPopOut?: () => void
   // The card's button that creates the PDF.
-  emptyAction: ReactNode
+  emptyAction?: ReactNode
+  // Names the PDF when it is not the lecture's current one.
+  label?: string
+  // Opens zoomed out to the pane's width, for a pane narrower than a page.
+  fitWidth?: boolean
 }
 
-export default function PdfViewer({ url, show, generating, onPopOut, emptyAction }: Props) {
+export default function PdfViewer({
+  url,
+  show,
+  generating,
+  onPopOut,
+  emptyAction,
+  label,
+  fitWidth = false,
+}: Props) {
   const { t } = useLingui()
   const [numPages, setNumPages] = useState(0)
   const [page, setPage] = useState(1)
@@ -98,9 +111,7 @@ export default function PdfViewer({ url, show, generating, onPopOut, emptyAction
   return (
     <div className="pdf-viewer">
       <div className="pane-header">
-        <span className="pane-label">
-          <Trans>Current PDF</Trans>
-        </span>
+        <span className="pane-label">{label ?? <Trans>Current PDF</Trans>}</span>
         {show && !generating && (
           <div className="pdf-tools">
             <Tooltip content={t`Zoom out`} placement="bottom">
@@ -127,11 +138,13 @@ export default function PdfViewer({ url, show, generating, onPopOut, emptyAction
                 {page} / {numPages}
               </span>
             )}
-            <Tooltip content={t`Open PDF`} placement="bottom">
-              <button className="pdf-zoom-btn" aria-label={t`Open PDF`} onClick={onPopOut}>
-                <Icon icon="external-link" />
-              </button>
-            </Tooltip>
+            {onPopOut && (
+              <Tooltip content={t`Open PDF`} placement="bottom">
+                <button className="pdf-zoom-btn" aria-label={t`Open PDF`} onClick={onPopOut}>
+                  <Icon icon="external-link" />
+                </button>
+              </Tooltip>
+            )}
           </div>
         )}
       </div>
@@ -151,8 +164,14 @@ export default function PdfViewer({ url, show, generating, onPopOut, emptyAction
         <div className="pdf-scroll-container" ref={scrollContainerRef} onScroll={handleScroll}>
           <Document
             file={file}
-            onLoadSuccess={({ numPages: n }) => {
+            onLoadSuccess={async (pdf) => {
+              const n = pdf.numPages
               pendingRef.current = Math.min(pendingRef.current, n)
+              if (fitWidth) {
+                const page = (await pdf.getPage(1)).getViewport({ scale: 1 }).width
+                const pane = scrollContainerRef.current?.clientWidth
+                if (pane) setScale(fitScale(pane, page))
+              }
               setNumPages(n)
             }}
             loading={

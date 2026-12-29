@@ -1,0 +1,131 @@
+.section-row + .section-row {
+  border-top: 1px solid var(--line-soft);
+}
+
+.section-row--open {
+  background: var(--surface-sunken);
+}
+
+.section-row-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-inline-start: var(--space-7);
+}
+
+/* A native checkbox as a switch, so keyboard and screen readers keep working; the row without one keeps its
+   place, so every title starts on one line. */
+.section-switch,
+.section-switch-slot {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: 36px;
+  height: 20px;
+}
+
+.section-switch input {
+  position: absolute;
+  inset: calc(-1 * var(--space-3));
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.section-switch-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--text-4);
+  transition: background 0.12s;
+}
+
+.section-switch-track::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: inset-inline-start 0.12s;
+}
+
+.section-switch input:checked + .section-switch-track {
+  background: var(--accent);
+}
+
+.section-switch input:checked + .section-switch-track::after {
+  inset-inline-start: 19px;
+}
+
+.section-switch input:focus-visible + .section-switch-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.section-row-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--space-3) var(--space-2);
+  padding-inline-end: var(--space-7);
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.section-row-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: var(--r-sm);
+}
+
+.section-row:not(.section-row--open):hover {
+  background: var(--surface-sunken);
+}
+
+.section-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The box takes the row's direction and only the words their own, so a Latin title still starts with the rest. */
+.section-row-title {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-row);
+  font-weight: 500;
+}
+
+.section-row-note {
+  font-size: var(--fs-meta);
+  color: var(--text-2);
+}
+
+.section-row--off .section-row-title {
+  color: var(--text-3);
+}
+
+.section-row-chevron {
+  display: flex;
+  flex: none;
+  color: var(--text-3);
+  transition: transform 0.12s;
+}
+
+.section-row--open .section-row-chevron {
+  transform: rotate(180deg);
+}

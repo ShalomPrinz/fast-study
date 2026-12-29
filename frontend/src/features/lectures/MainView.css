@@ -138,22 +138,6 @@
   gap: var(--space-3);
 }
 
-.lecture-error {
-  margin-top: var(--space-6);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--danger);
-  border-radius: var(--r-lg);
-  background: var(--danger-soft);
-  color: var(--danger);
-  font-size: var(--fs-meta);
-  line-height: 1.6;
-  word-break: break-word;
-}
-
-.lecture-error strong {
-  margin-inline-end: var(--space-2);
-}
-
 .lecture-head-title {
   display: flex;
   align-items: baseline;

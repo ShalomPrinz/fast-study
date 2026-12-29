@@ -1,0 +1,86 @@
+/* The header starts where this page's cards do, not at a card's inner edge. */
+.customize-view {
+  --page-gutter: var(--space-8);
+}
+
+.customize-scope {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--fs-body);
+  color: var(--text-2);
+}
+
+.customize-scope .select {
+  width: 240px;
+}
+
+/* The "Saved" chip hangs out of the line rather than stretching it, so its coming and going moves nothing. */
+.customize-saves {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  color: var(--text-2);
+  font-size: var(--fs-body);
+}
+
+.customize-saves .save-status {
+  margin-block: calc(-1 * var(--space-2));
+}
+
+/* The page scrolls here; the try card sizes itself by it, so its result is read without leaving the settings. */
+.customize-body {
+  container: customize-body / size;
+}
+
+/* One column, the try last. */
+.page-column.customize-page {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 760px;
+}
+
+.customize-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.settings-section.customize-card {
+  gap: var(--space-5);
+  container: customize-card / inline-size;
+}
+
+.customize-textarea {
+  display: block;
+  max-height: 320px;
+  resize: vertical;
+  line-height: 1.6;
+  field-sizing: content;
+  min-height: 5.5em;
+}
+
+.customize-load-failed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: 760px;
+}
+
+/* Two columns wherever a 1366px window is open: the settings, and the try beside them in view. A result takes
+   the wider half, since it is read. */
+@container customize-body (width >= 940px) {
+  .page-column.customize-page {
+    grid-template-columns: minmax(0, 760px) minmax(340px, 420px);
+    gap: var(--space-7);
+    max-width: none;
+    align-items: start;
+  }
+
+  .page-column.customize-page:has(.try-done) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    max-width: 1500px;
+  }
+}
