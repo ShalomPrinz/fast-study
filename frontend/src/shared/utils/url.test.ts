@@ -4,7 +4,6 @@ import {
   customizeSummaryRoute,
   summaryPromptPath,
   summarySectionPath,
-  summaryTryPath,
   path,
   retryPath,
   overviewRetryPath,
@@ -148,10 +147,5 @@ describe('summary prompt addresses', () => {
     expect(summaryPromptPath('C&A')).toBe('/summary-prompt?course=C%26A')
     expect(summarySectionPath(null, 'own-1')).toBe('/summary-prompt/sections/own-1')
     expect(summarySectionPath('a')).toBe('/summary-prompt/sections?course=a')
-  })
-  it('keeps the kind after the part', () => {
-    expect(summaryTryPath('a', 'b', 'recitation', '/pdf')).toBe(
-      '/courses/a/lectures/b/summary-try/pdf?kind=recitation',
-    )
   })
 })

@@ -9,14 +9,7 @@ from services import db_client, notices, settings
 from services.errors import CONDITION_CODES, GEMINI_QUOTA_CODES, GROQ_LIMIT_CODES
 from services.job_engine import error_record, now_iso
 
-from pipeline import (
-    assignment_docs,
-    auto_remove,
-    executors,
-    run_state,
-    step_rules,
-    summary_try,
-)
+from pipeline import assignment_docs, auto_remove, executors, run_state, step_rules
 from pipeline.run_state import engine
 from pipeline.transcribe import PARTIAL_META, PARTIAL_TXT
 
@@ -96,17 +89,11 @@ def _with_notices(fn, course: str, lecture: str, kind: str, *args, **opts) -> di
 
 
 async def _call_step(
-    course: str,
-    lecture: str,
-    kind: str,
-    step: str,
-    *,
-    fresh: bool = False,
-    draft: executors.SummaryDraft | None = None,
+    course: str, lecture: str, kind: str, step: str, *, fresh: bool = False
 ) -> dict:
     """Run one executor in a worker thread so the event loop stays free during blocking I/O."""
 
-    opts = {"fresh": True} if fresh else {"draft": draft} if draft else {}
+    opts = {"fresh": True} if fresh else {}
     if kind == assignment_docs.ASSIGNMENT_KIND:
         return await asyncio.to_thread(
             _with_notices,
@@ -129,7 +116,6 @@ async def _run_step_unlocked(
     *,
     keep_in_flight: bool = False,
     fresh: bool = False,
-    draft: executors.SummaryDraft | None = None,
     origin: str = "step",
 ) -> dict:
     """Run one step once; returns the executor's result. The caller holds the lecture's lock.
@@ -148,7 +134,7 @@ async def _run_step_unlocked(
         "started_at": now_iso(),
     }
     engine.errors.pop(skey, None)  # clear any stale error from a previous attempt
-    if step == "summarize" and draft is None:
+    if step == "summarize":
         # Any summarize attempt re-tests Gemini's quota: drop every quota record and lift the
         # run's stop, so lectures still queued retry; a fresh hit re-sets both below. A record
         # with a waiting retry stays, so its countdown and cancel remain visible.
@@ -169,7 +155,7 @@ async def _run_step_unlocked(
     # tree too: a keep_in_flight step before this one wrote without a notify of its own.
     db_client.notify("runner", "tree")
 
-    result = await _call_step(course, lecture, kind, step, fresh=fresh, draft=draft)
+    result = await _call_step(course, lecture, kind, step, fresh=fresh)
 
     if skey in run_state.superseded:
         # Done or failed, it is the old source's outcome: the lock's holder drops it and starts over.
@@ -252,28 +238,6 @@ async def _drop_old_run(course: str, lecture: str, kind: str) -> bool:
     return True
 
 
-async def _refresh_outputs(
-    course: str, lecture: str, kind: str, *, fresh: bool = False
-) -> None:
-    """Re-run pdf, then drive, each only where its output already exists, after summary.md changed.
-    The caller holds the lock and clears the in-flight entry."""
-
-    exists = lambda name: asyncio.to_thread(
-        db_client.file_exists, course, lecture, kind, name
-    )
-    if not await exists("summary.pdf"):
-        return
-    result = await _run_step_unlocked(
-        course, lecture, kind, "pdf", keep_in_flight=True, fresh=fresh
-    )
-    if (
-        result["status"] == "done"
-        and settings.drive_enabled()
-        and await exists("drive_url.txt")
-    ):
-        await _run_step_unlocked(course, lecture, kind, "drive", keep_in_flight=True)
-
-
 async def _run_figures_unlocked(course: str, lecture: str, kind: str) -> None:
     """The `figures` step, then pdf and drive when the summary changed and their outputs exist,
     under one in-flight entry. The caller holds the lock."""
@@ -283,33 +247,25 @@ async def _run_figures_unlocked(course: str, lecture: str, kind: str) -> None:
         result = await _run_step_unlocked(
             course, lecture, kind, "figures", keep_in_flight=True
         )
-        if result["status"] == "done" and result.get("changed"):
-            await _refresh_outputs(course, lecture, kind)
-    finally:
-        if engine.live.pop(skey, None) is not None:
-            db_client.notify("runner", "tree")
-
-
-async def _run_replace_unlocked(
-    course: str, lecture: str, kind: str, draft: executors.SummaryDraft
-) -> None:
-    """Store a test summary as the lecture's own, then refresh its pdf and drive copy, under one
-    in-flight entry. The test summary is kept until it is stored. The caller holds the lock."""
-
-    skey = run_state.skey(course, lecture, kind)
-    figures_failed = None
-    try:
-        result = await _run_step_unlocked(
-            course, lecture, kind, "summarize", keep_in_flight=True, draft=draft
-        )
-        if result["status"] != "done":
+        if result["status"] != "done" or not result.get("changed"):
             return
-        figures_failed = result.get("figures_failed")
-        summary_try.forget(course, lecture, kind, draft)
-        # `fresh`: a failed render must not leave the old summary's PDF beside the new text.
-        await _refresh_outputs(course, lecture, kind, fresh=True)
+        exists = lambda name: asyncio.to_thread(
+            db_client.file_exists, course, lecture, kind, name
+        )
+        if not await exists("summary.pdf"):
+            return
+        result = await _run_step_unlocked(
+            course, lecture, kind, "pdf", keep_in_flight=True
+        )
+        if (
+            result["status"] == "done"
+            and settings.drive_enabled()
+            and await exists("drive_url.txt")
+        ):
+            await _run_step_unlocked(
+                course, lecture, kind, "drive", keep_in_flight=True
+            )
     finally:
-        _arm_figures_retry(course, lecture, kind, figures_failed)
         if engine.live.pop(skey, None) is not None:
             db_client.notify("runner", "tree")
 
@@ -396,17 +352,10 @@ async def _run_pipeline_unlocked(
 
 
 async def run_lone_step(
-    course: str,
-    lecture: str,
-    kind: str,
-    step: str,
-    *,
-    fresh: bool = False,
-    draft: executors.SummaryDraft | None = None,
+    course: str, lecture: str, kind: str, step: str, *, fresh: bool = False
 ) -> bool:
     """Acquire the per-lecture lock, then run one step to completion (blocking the caller).
-    `fresh` (pdf only) deletes the old summary.pdf under the lock before the render; `draft` (summarize
-    only) is stored in place of a Gemini call and its outputs refreshed. A step whose source
+    `fresh` (pdf only) deletes the old summary.pdf under the lock before the render. A step whose source
     was replaced meanwhile is dropped; True iff the caller must now handle the new source as an arrival."""
 
     skey = run_state.skey(course, lecture, kind)
@@ -421,8 +370,6 @@ async def run_lone_step(
                 step = None
         if step == "figures":
             await _run_figures_unlocked(course, lecture, kind)
-        elif step is not None and draft is not None:
-            await _run_replace_unlocked(course, lecture, kind, draft)
         elif step is not None:
             result = await _run_step_unlocked(course, lecture, kind, step, fresh=fresh)
             if step == "summarize" and result["status"] == "done":

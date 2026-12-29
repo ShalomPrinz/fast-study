@@ -84,8 +84,6 @@ position while restores are still pending (a fast second zoom, or a zoom during 
 
 ## `MarkdownEditor`
 
-Without `onChange` it only shows its text, read-only and still focusable; the summary-prompt test uses it so ([CUSTOMIZE-SUMMARY.md](CUSTOMIZE-SUMMARY.md)).
-
 CodeMirror 6 composed extension by extension — no `basicSetup`, so no search or line
 numbers, and autocomplete and lint only for the image links below. It does install `history()` and `defaultKeymap` + `historyKeymap` (`@codemirror/commands`):
 unbound, keys fall to contenteditable, whose Ctrl+Home/End only reach the lines CodeMirror has rendered.

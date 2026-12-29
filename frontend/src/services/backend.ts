@@ -30,7 +30,6 @@ import type {
   SummaryPrompt,
   SummaryPromptPatch,
   SummarySectionAdded,
-  SummaryTry,
   SupportedMaterials,
   ToolsReply,
 } from '@/generated/backend'
@@ -50,7 +49,6 @@ import {
   overviewRetryPath,
   summaryPromptPath,
   summarySectionPath,
-  summaryTryPath,
 } from '@/shared/utils/url'
 import { createClient } from './http'
 import { BACKEND_URL } from './runtime'
@@ -335,40 +333,4 @@ export async function deleteSummarySection(
   id: string,
 ): Promise<SummaryPrompt> {
   return backend.delete<SummaryPrompt>(summarySectionPath(course, id))
-}
-
-/** Writes a test summary under the settings saved now; the lecture's own stays as it is. */
-export async function startSummaryTry(
-  course: string,
-  lecture: string,
-  kind: Kind,
-): Promise<RunInitResult> {
-  return backend.post<RunInitResult>(summaryTryPath(course, lecture, kind))
-}
-
-export async function fetchSummaryTry(
-  course: string,
-  lecture: string,
-  kind: Kind,
-): Promise<SummaryTry> {
-  return backend.get<SummaryTry>(summaryTryPath(course, lecture, kind))
-}
-
-/** The test summary's rendered PDF, for the page's own viewer. */
-export function summaryTryPdfUrl(course: string, lecture: string, kind: Kind): string {
-  return backend.url(summaryTryPath(course, lecture, kind, '/pdf'))
-}
-
-/** Makes the test summary the lecture's own; the run then shows on `/status`. */
-export async function replaceWithSummaryTry(
-  course: string,
-  lecture: string,
-  kind: Kind,
-): Promise<RunInitResult> {
-  return backend.post<RunInitResult>(summaryTryPath(course, lecture, kind, '/replace'))
-}
-
-/** Drops the test summary, running or done. */
-export async function dropSummaryTry(course: string, lecture: string, kind: Kind): Promise<void> {
-  await backend.delete(summaryTryPath(course, lecture, kind))
 }

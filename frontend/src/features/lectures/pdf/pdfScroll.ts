@@ -38,11 +38,3 @@ export function zoomScrollState(args: {
   }
   return { captured: scaleScroll(live, ratio), pending: numPages }
 }
-
-// The pane's inline padding, the page's border and a scrollbar: what a page's width cannot take.
-const PANE_CHROME = 56
-
-// The zoom a page opens at in a pane narrower than it, never above the viewer's usual 120%.
-export function fitScale(paneWidth: number, pageWidth: number): number {
-  return Math.min(1.2, Math.max(0.4, (paneWidth - PANE_CHROME) / pageWidth))
-}

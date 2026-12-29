@@ -11,7 +11,6 @@ import SaveStatus from '@/features/settings/autosave/SaveStatus'
 import InstructionsField from './InstructionsField'
 import LengthField from './LengthField'
 import SectionList from '@/features/customize-summary/sections/SectionList'
-import TryCard from '@/features/customize-summary/try/TryCard'
 import { shownSettings, type Scope } from './promptStore'
 import { promptStore, usePromptScope, useSavedTick } from './usePrompt'
 import '@/styles/panel.css'
@@ -98,7 +97,6 @@ function Customize({ scope }: { scope: Scope }) {
               <LengthField scope={scope} state={state} settings={settings} />
               <InstructionsField scope={scope} state={state} settings={settings} />
             </div>
-            <TryCard scope={scope} />
           </div>
         ) : (
           state.loadFailed && (

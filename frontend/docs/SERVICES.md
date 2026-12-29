@@ -50,7 +50,7 @@ string `code` (a feature's typed refusal, e.g. `UnsupportedError`), or any plain
 
 ## `backend.ts` → FastAPI (:8000)
 
-The course tree (`fetchTree`: the database's, with each lecture's `progress` added), pipeline triggers, runner status, timing stats, the tool probe, the summary prompt with its one-lecture test, and the course-overview endpoints. But for the tree, the wire is
+The course tree (`fetchTree`: the database's, with each lecture's `progress` added), pipeline triggers, runner status, timing stats, the tool probe, the summary prompt, and the course-overview endpoints. But for the tree, the wire is
 `snake_case`; camelCase normalization happens here and nowhere else.
 
 ## `database.ts` → database service (:8001)

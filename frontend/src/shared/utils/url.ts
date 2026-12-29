@@ -159,13 +159,3 @@ export function summarySectionPath(course: string | null, id?: string): string {
 function courseQuery(course: string | null): string {
   return course === null ? '' : path`?course=${course}`
 }
-
-// API path of a lecture's test summary, or of its `/pdf` or `/replace`.
-export function summaryTryPath(
-  course: string,
-  lecture: string,
-  kind: Kind,
-  part: '' | '/pdf' | '/replace' = '',
-): string {
-  return `${lectureBase(course, lecture)}/summary-try${part}${kindQuery(kind)}`
-}

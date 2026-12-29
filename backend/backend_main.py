@@ -31,7 +31,6 @@ from backend_replies import (
     StatusReply,
     SummaryPrompt,
     SummarySectionAdded,
-    SummaryTry,
     SupportedMaterials,
     TimingStats,
     ToolsReply,
@@ -44,7 +43,7 @@ from course import merged_summary as course_merged_summary
 from course import runner as course_runner
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse
 from logging_setup import setup_logging
 from pipeline import (
     auto_remove,
@@ -54,7 +53,6 @@ from pipeline import (
     runner,
     step_rules,
     summary_settings,
-    summary_try,
 )
 from pipeline import status as pipeline_status
 from pipeline.material_types import supported_extensions
@@ -750,83 +748,6 @@ def delete_summary_section(id: str, course: str | None = Query(None)):
             summary_settings.delete_section(course, id), course
         )
     )
-
-
-@app.post(
-    "/courses/{course}/lectures/{lecture}/summary-try", responses=answers(RunStarted)
-)
-async def start_summary_try(course: str, lecture: str, kind: Kind = Query("lecture")):
-    """Write a test summary under today's prompt settings, leaving the lecture's own untouched."""
-
-    if not await asyncio.to_thread(executors.summarize_ready, course, lecture, kind):
-        return _error(
-            failure(
-                "transcript.txt is required — run Transcribe first",
-                "missing_prerequisite",
-                file="transcript.txt",
-                step="transcribe",
-            ),
-            409,
-        )
-    return {"status": summary_try.try_start(course, lecture, kind)}
-
-
-@app.get(
-    "/courses/{course}/lectures/{lecture}/summary-try", responses=answers(SummaryTry)
-)
-async def read_summary_try(course: str, lecture: str, kind: Kind = Query("lecture")):
-    """Where the lecture's test summary stands, with its text once written."""
-
-    return summary_try.state(course, lecture, kind)
-
-
-@app.delete("/courses/{course}/lectures/{lecture}/summary-try", responses=answers(Done))
-async def drop_summary_try(course: str, lecture: str, kind: Kind = Query("lecture")):
-    """Forget the lecture's test summary, running or done; having none is success."""
-
-    summary_try.drop(course, lecture, kind)
-    return {"status": "ok"}
-
-
-def _no_summary_try(course: str, lecture: str):
-    return _error(
-        failure(
-            f"no test summary for {course}/{lecture}",
-            "summary_try_missing",
-            lecture=lecture,
-        ),
-        404,
-    )
-
-
-@app.get("/courses/{course}/lectures/{lecture}/summary-try/pdf")
-async def summary_try_pdf(course: str, lecture: str, kind: Kind = Query("lecture")):
-    """The test summary's PDF; 404 when there is none or it did not render."""
-
-    done = summary_try.tries.get(run_state.skey(course, lecture, kind))
-    if done is None or done.pdf is None:
-        return _no_summary_try(course, lecture)
-    # The next try answers at this same address.
-    return Response(
-        done.pdf, media_type="application/pdf", headers={"Cache-Control": "no-store"}
-    )
-
-
-@app.post(
-    "/courses/{course}/lectures/{lecture}/summary-try/replace",
-    responses=answers(RunStarted),
-)
-async def take_summary_try(course: str, lecture: str, kind: Kind = Query("lecture")):
-    """Make the test summary the lecture's own, through the summarize step's write path."""
-
-    done = summary_try.tries.get(run_state.skey(course, lecture, kind))
-    if done is None:
-        return _no_summary_try(course, lecture)
-    return {
-        "status": runner.try_run_step(
-            course, lecture, kind, "summarize", draft=done.draft
-        )
-    }
 
 
 # ---- Config ----
