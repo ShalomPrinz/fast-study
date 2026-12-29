@@ -16,6 +16,7 @@ store the children's environment comes from, and killing everything on quit.
 | `settingsSchema.js` | Every setting's rules, generated (root [CLAUDE.md](../CLAUDE.md#settings-rules)); never edited by hand |
 | `reports.js`  | The error-reports switch — the child env, the settings write that applies it live |
 | `teardown.js` | Stopping the children — SIGTERM, then SIGKILL after the grace (POSIX)           |
+| `keepAwake.js` | Holding off automatic sleep while the backend has a run in flight ([BOOT.md](docs/BOOT.md#keeping-the-computer-awake)) |
 | `updater.js`  | The update check — electron-updater against GitHub Releases; the app's update state and Restart now |
 | `updatePhases.js` | Mapping updater events to the phases the launch screen shows (pure, tested)   |
 | `macUpdate.js` | The macOS install step — the verified download, the staged bundle, the swap helper |
@@ -38,7 +39,7 @@ store the children's environment comes from, and killing everything on quit.
 
 | Doc                                | Covers                                                                   |
 | ---------------------------------- | ------------------------------------------------------------------------ |
-| [BOOT.md](docs/BOOT.md)            | The launch sequence, launch screen, child env, spawns, teardown, the log |
+| [BOOT.md](docs/BOOT.md)            | The launch sequence, launch screen, child env, spawns, keeping awake, teardown, the log |
 | [RENDERER.md](docs/RENDERER.md)    | `app://bundle`, `window.faststudy`, open, folder picker, file path, Sentry, checks, settings store |
 | [UPDATES.md](docs/UPDATES.md)      | How a packaged app updates itself                                        |
 | [EXTENSION.md](docs/EXTENSION.md)  | The extension copy, `bridge.json`, the `com.faststudy.bridge` host and its registration |
@@ -88,7 +89,7 @@ failure.
 **The pure logic has a test suite** — `npm --prefix electron test`, `node --test` with no dependency,
 covering `resolveWithin`'s path containment, the store's tables and refusal rules, the error-reports
 switch's env and its push to each service's `/config` (against local HTTP stubs), the window size's clamp and fallback, and the teardown's
-SIGTERM→SIGKILL escalation against real `sh` process groups and its expected-exit rule, and the native host driven over framed stdin/stdout with its registration and the extension copy, and the macOS update's sha512 check and its swap helper run under real `sh`, and the pending update's launch decision and tree digest, and the key handoff's framing, pipe and delete loop, and the macOS move's decisions behind faked dialog, copy and folders, and the phone gateway over real HTTPS against local stub services (pairing, auth, allow-list, SSE, revoke, the hand-built certificate). It runs under plain `node` with no display: `tests/stubElectron.js` puts a fake
+SIGTERM→SIGKILL escalation against real `sh` process groups and its expected-exit rule, and the native host driven over framed stdin/stdout with its registration and the extension copy, and the macOS update's sha512 check and its swap helper run under real `sh`, and the pending update's launch decision and tree digest, and the key handoff's framing, pipe and delete loop, and the macOS move's decisions behind faked dialog, copy and folders, and the phone gateway over real HTTPS against local stub services (pairing, auth, allow-list, SSE, revoke, the hand-built certificate), and the keep-awake hold against stub `/events` and `/status` servers. It runs under plain `node` with no display: `tests/stubElectron.js` puts a fake
 `electron` in the module cache before the module under test is required, which is also how the
 unavailable-keystore and failed-decrypt paths are reached. Nothing that spawns a service is in it.
 

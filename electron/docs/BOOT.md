@@ -133,6 +133,26 @@ all, since each respawn gets a new port and a surviving peer's env var would sti
 Success navigates back to `app://bundle/`, whose reload re-runs the preload and so reads the new URLs;
 a failure lands on the failure view above. The launch secret is kept: it lives for the process.
 
+## Keeping the computer awake
+
+A computer that falls asleep freezes the pipeline until someone wakes it, so `keepAwake.js` holds
+Electron's `powerSaveBlocker` (`prevent-app-suspension`: the screen may still turn off) while the
+backend has a run in flight. It lives in main, so a minimized window changes nothing.
+
+- **How main knows.** It follows `database/`'s `/events` like the window does and re-reads the backend's
+  `GET /status` on every ping: work is a non-empty `in_flight` or `overview_running`. Any ping, since a
+  re-read is cheap and main then needs no topic list.
+- **What does not hold it.** A waiting auto retry, which can be hours away: it is not in flight, sleep
+  loses nothing, and a laptop would drain on it. A lecture stopped on a quota, a download and an
+  open phone connection do not either ([`GATEWAY.md`](GATEWAY.md)).
+- **It lets go when unsure.** A closed stream or a failed read releases at once and reconnects 5 s later;
+  `backend` or `database` dying, and `killChildren()` on every exit path and restart, release for good.
+- **The one poll**, every 5 minutes and only while held: a notify is fire-and-forget, and a lost last one
+  would otherwise keep the computer awake with nothing running.
+- **What it cannot stop.** Closing the lid or choosing Sleep. A Modern Standby Windows PC honours the
+  request (`PowerRequestExecutionRequired`) only while plugged in: on battery it ends it 5 minutes after
+  the sleep timeout.
+
 ## Why each peer is a plain env var
 
 `database/` calls nobody, `auto/` calls nobody, `backend/` calls `database/`, `server/` calls all
@@ -150,7 +170,7 @@ service side, including why the line comes only after `listen()`, is
 [`lib/runtime`](../../lib/runtime/CLAUDE.md). Every other line on either stream is log output, and a
 child that exits before reporting a port fails the boot with what it exited on.
 
-`/health` is then polled until it answers, as liveness only — its body is not read — the one place the repo's push-over-poll preference does
+`/health` is then polled until it answers, as liveness only — its body is not read — where the repo's push-over-poll preference does
 not apply, since a booting child's only channel back to main is the port line it already sent.
 `/health` is the one route exempt from the secret check, so the answer tells a wrong secret from a
 dead child.
