@@ -228,7 +228,7 @@ export type StoredSummaryPrompt = { settings: SummaryPromptChanges }
 export type SummaryPromptChanges = {
   sections?: Record<string, SummarySectionChange>
   order?: string[]
-  length?: string | number
+  length?: string | Record<string, number>
   instructions?: string
 }
 

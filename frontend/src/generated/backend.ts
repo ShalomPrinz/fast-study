@@ -106,6 +106,9 @@ export type MergeRequest = { title: string; parts: Part[]; overwrite?: boolean }
 /** `not_queued`: the lecture started or left the queue before the move landed. */
 export type MovedToFront = { status: 'moved' | 'not_queued' }
 
+/** The user's own length: from `min` to `max` pages, or exactly that many when they are equal. */
+export type NewSummaryPages = { min: number; max: number }
+
 export type NewSummarySection = { title: string; text?: string }
 
 /** No sample of this operation yet. */
@@ -224,10 +227,13 @@ export type StatusReply = {
 
 export type Step = 'audio' | 'prepare' | 'transcribe' | 'summarize' | 'pdf' | 'drive'
 
+/** The user's own length: from `min` to `max` pages, or exactly that many when they are equal. */
+export type SummaryPages = { min: number; max: number }
+
 /** The summary-prompt settings of one course, or of every course; sections in the summary's order. */
 export type SummaryPrompt = {
   sections: SummarySection[]
-  length: 'short' | 'normal' | 'long' | number
+  length: 'short' | 'normal' | 'long' | SummaryPages
   instructions: string
   changed: ('order' | 'length' | 'instructions')[]
 }
@@ -236,7 +242,7 @@ export type SummaryPrompt = {
 export type SummaryPromptPatch = {
   sections?: Record<string, SummarySectionPatch>
   order?: string[] | null
-  length?: 'short' | 'normal' | 'long' | number | null
+  length?: 'short' | 'normal' | 'long' | NewSummaryPages | null
   instructions?: string | null
 }
 

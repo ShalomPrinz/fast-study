@@ -726,6 +726,15 @@ def change_summary_prompt(
     )
 
 
+@app.delete("/summary-prompt", responses=answers(SummaryPrompt))
+def reset_summary_prompt(course: str = Query()):
+    """Drop all of a course's own settings, so it follows the general ones again."""
+
+    return _summary_prompt(
+        lambda: summary_settings.view(summary_settings.reset(course), course)
+    )
+
+
 @app.post("/summary-prompt/sections", responses=answers(SummarySectionAdded))
 def add_summary_section(
     section: summary_settings.NewSummarySection, course: str | None = Query(None)

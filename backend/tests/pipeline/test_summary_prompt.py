@@ -66,10 +66,25 @@ def test_only_the_length_changes_only_the_page_numbers():
 
 @pytest.mark.parametrize(
     "length,pages",
-    [("short", (1, 2, 3)), (1, (1, 1, 1)), (3, (2, 3, 3)), (20, (14, 20, 20))],
+    [
+        ("short", (1, 2, 3)),
+        ({"min": 2, "max": 4}, (2, 4, 4)),
+        ({"min": 3, "max": 3}, (3, 3, 3)),
+    ],
 )
 def test_page_ranges(length, pages):
     assert sp.page_range(length) == pages
+
+
+@pytest.mark.parametrize("file", [RECORDED, MATERIALS])
+@pytest.mark.parametrize("low,high,asked", [(5, 9, "5{}9"), (3, 3, "3")])
+def test_an_own_range_is_named_everywhere_and_never_exceeded(file, low, high, asked):
+    sent = _sent({"length": {"min": low, "max": high}}, file)
+    assert (
+        f"Target {asked.format('–')} PDF pages. Hard maximum: {high} pages.**" in sent
+    )
+    assert f"aim for {asked.format('-')} PDF pages.Never exceed {high} pages.If" in sent
+    assert "unusually dense" not in sent
 
 
 def test_sections_follow_the_switches_and_the_order():

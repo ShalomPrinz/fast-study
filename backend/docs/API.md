@@ -121,7 +121,10 @@ What the settings mean and how they reach the prompt: [PIPELINE.md](PIPELINE.md#
 `GET /summary-prompt`
 
 `PATCH /summary-prompt`
-Body: any of `{sections: {id: {title?, text?, on?}}, order: [id], length: "short"|"normal"|"long"|1-20, instructions}`. An omitted field stays; `null` returns it to what the scope follows, and so does a value equal to that. An empty `text` on a built-in section is a `null`. `order` may miss ids (they go last) and unknown ones are ignored, so a stale window cannot break it. Refusals: 404 `summary_section_not_found {id}`; 400 `summary_section_title_invalid {max}`; 409 `summary_section_title_taken {title}`; 400 `bad_request_body` for a built-in's `title`, an own section's `title: null` in the scope that made it, or switching the topics off.
+Body: any of `{sections: {id: {title?, text?, on?}}, order: [id], length: "short"|"normal"|"long"|{min, max}, instructions}`. An own length is 1-20 pages, `min` no more than `max`, and equal ones ask for exactly that many. An omitted field stays; `null` returns it to what the scope follows, and so does a value equal to that. An empty `text` on a built-in section is a `null`. `order` may miss ids (they go last) and unknown ones are ignored, so a stale window cannot break it. Refusals: 404 `summary_section_not_found {id}`; 400 `summary_section_title_invalid {max}`; 409 `summary_section_title_taken {title}`; 400 `bad_request_body` for a built-in's `title`, an own section's `title: null` in the scope that made it, or switching the topics off.
+
+`DELETE /summary-prompt?course=`
+Drops everything the course changed, its own sections included, so it follows the general settings again. The course is required.
 
 `POST /summary-prompt/sections`
 Body `{title, text?}`: adds the user's own section at the end, on. → `{id, settings}`. The two title refusals above.
@@ -129,7 +132,7 @@ Body `{title, text?}`: adds the user's own section at the end, on. → `{id, set
 `DELETE /summary-prompt/sections/{id}`
 Deletes an own section from the scope that made it (`deletable`), courses that changed it included; elsewhere 404 `summary_section_not_found`, since a course can only switch a general one off.
 
-All four answer 404 `course_not_found`, 409 `data_root_not_configured` and 423 `file_locked` from `database/`.
+All of them answer 404 `course_not_found`, 409 `data_root_not_configured` and 423 `file_locked` from `database/`.
 
 ## Config
 
