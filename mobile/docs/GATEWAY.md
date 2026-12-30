@@ -263,7 +263,9 @@ Install runs `installApp()`, which fetches `GET /gateway/app.apk` (token require
 `application/vnd.android.package-archive`, or 404 `gateway_app_unavailable` when the desktop bundles no APK).
 The plugin's `installApk` downloads it over the same pin and headers as `request` (a short body fails) and opens
 Android's installer ([NATIVE.md](NATIVE.md)), which asks the user to confirm; the sheet closes then, and the version
-stays available, since a cancel there is not reported. Without the "install unknown apps" grant it reports
+stays available, since a cancel there is not reported. An installer Android blocked,
+because the user left the app mid-download, is not reported either: Settings' App update row is the way back, and
+its sheet's Install runs again. Without the "install unknown apps" grant `installApk` reports
 `permission_needed`, and the sheet asks to allow it and tap Install again. A failure shows on the sheet with Try again, until the next connect.
 `createGateway`'s `install` option is the transport (`createPinnedInstaller`); without one,
 `installApp()` is `gateway_app_unavailable`.
