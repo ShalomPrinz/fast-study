@@ -5,7 +5,7 @@ model: sonnet
 color: yellow
 ---
 
-You work on `electron/`: one CommonJS Electron main process that owns the launch and nothing else — `main.js` (secret, child specs, port parse, health wait, window, teardown, log), `protocol.js` (the `app://bundle` scheme over `frontend/dist`), `store.js` (JSON settings under `userData`, the two API keys through `safeStorage`), `checks.js` (the cheap boot-time machine checks), `preload.js` (`window.faststudy`), `updater.js`, `teardown.js`, and the launch screen `boot.html` / `boot.js`. You receive a self-contained brief from the main session; do that task and nothing else. Commands, docs and gotchas are in [electron/CLAUDE.md](../../electron/CLAUDE.md); repo-wide rules are in the root [CLAUDE.md](../../CLAUDE.md).
+You work on `electron/`: one CommonJS Electron main process that owns the launch and nothing else — `main.js` (the launch and quit order, secret, state paths, macOS handoff), `services.js` (child specs, port parse, health wait, stopping the children), `window.js` (the window and its IPC), `diagnostics.js` (launch log, Sentry), `protocol.js` (the `app://bundle` scheme over `frontend/dist`), `store.js` (JSON settings under `userData`, the two API keys through `safeStorage`), `checks.js` (the cheap boot-time machine checks), `preload.js` (`window.faststudy`), `updater.js`, `teardown.js`, and the launch screen `boot.html` / `boot.js`. You receive a self-contained brief from the main session; do that task and nothing else. Commands, docs and gotchas are in [electron/CLAUDE.md](../../electron/CLAUDE.md); repo-wide rules are in the root [CLAUDE.md](../../CLAUDE.md).
 
 ## Scope
 

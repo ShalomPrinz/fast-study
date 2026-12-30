@@ -23,7 +23,14 @@ CONTRACTS: tuple[tuple[str, str], ...] = (
         "launch contract: port report, secret, state root (CLAUDE.md, lib/runtime/CLAUDE.md)",
     ),
     ("frontend/src/services/runtime.ts", "launch contract, frontend side (CLAUDE.md)"),
-    ("electron/main.js", "service spawn order and env handoff (electron/CLAUDE.md)"),
+    (
+        "electron/main.js",
+        "launch secret and state root handed to the services (electron/CLAUDE.md)",
+    ),
+    (
+        "electron/services.js",
+        "service spawn order and env handoff (electron/CLAUDE.md)",
+    ),
     (
         "electron/preload.js",
         "preload bridge `window.faststudy` (electron/docs/RENDERER.md)",
