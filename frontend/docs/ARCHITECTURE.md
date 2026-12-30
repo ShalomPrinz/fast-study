@@ -258,7 +258,7 @@ translated string.
 | `step-status`                 | `data-step`: `audio` \| `prepare` \| `transcribe` \| `summarize` \| `pdf` \| `drive`; `data-status`: `done` \| `running` \| `pending` \| `failed` \| `quota` | `features/lectures/MainView.tsx`                  | one pipeline row that has a step                |
 | `lecture-error`               | —                                                                                                                        | `features/lectures/MainView.tsx`                  | the lecture's last run error                    |
 | `lecture-error-message`       | —                                                                                                                        | `features/lectures/MainView.tsx`                  | that error's sentence, and any raw detail       |
-| `pdf-hero` | — | `features/lectures/pdf/PdfHero.tsx` | the complete lecture's PDF hero |
+| `pdf-hero` | — | `features/lectures/pdf/PdfHero.tsx` | the lecture's PDF hero, once `summary.pdf` exists |
 | `pdf-thumbnail` | — | `features/lectures/pdf/PdfHero.tsx` | its page-1 thumbnail, a button opening the PDF |
 | `pipeline-collapsed` | — | `features/lectures/MainView.tsx` | the collapsed "Summary ready" row |
 | `pipeline-steps-open` | — | `features/lectures/MainView.tsx` | the collapsed row's button that opens the steps modal |

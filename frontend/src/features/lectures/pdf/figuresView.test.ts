@@ -5,7 +5,7 @@ import { notQueuedState, notQueuedTitle } from '@/features/runner/notQueued'
 import { waitingRetries } from '@/features/runner/runnerState'
 import { figuresWarning } from './figuresView'
 
-const idle = { pending: true, complete: false, stepsOpen: false, inflightStep: null }
+const idle = { pending: true, collapsed: false, stepsOpen: false, inflightStep: null }
 
 function error(step: string, retry: RunError['retry'] = null): RunError {
   return {
@@ -25,13 +25,13 @@ describe('figuresWarning', () => {
   })
 
   it('goes above the card when the pipeline is collapsed, in the Summary row otherwise', () => {
-    expect(figuresWarning({ ...idle, complete: true })?.placement).toBe('banner')
+    expect(figuresWarning({ ...idle, collapsed: true })?.placement).toBe('banner')
     expect(figuresWarning(idle)?.placement).toBe('row')
   })
 
   it('also shows in the Summary row while the steps modal is open', () => {
-    expect(figuresWarning({ ...idle, complete: true })?.inRow).toBe(false)
-    expect(figuresWarning({ ...idle, complete: true, stepsOpen: true })?.inRow).toBe(true)
+    expect(figuresWarning({ ...idle, collapsed: true })?.inRow).toBe(false)
+    expect(figuresWarning({ ...idle, collapsed: true, stepsOpen: true })?.inRow).toBe(true)
     expect(figuresWarning(idle)?.inRow).toBe(true)
   })
 
