@@ -40,7 +40,7 @@ that failed to save is there on return.
 
 Accepted limitation: a title still in use when the window closes or reloads is not saved (a new section's text waits with its title),
 an emptied built-in still in its box is not saved either, and other
-text loses at most its last typing pause.
+text loses its last typing pause, what waits behind a slow save already out, and what failed to save and waits for the next one.
 
 ## Sections
 
@@ -50,7 +50,7 @@ wording reaches everyone who did not edit it. Built-in names are translated in t
 
 A new section stays in the page until it has a title, because the backend stores none without one. One deleted before its add goes out is
 never sent. "Add section" while one is being added asks for the next: the ask holds if its row is open when the first is stored or
-dropped (Delete opens it), and is forgotten on leaving the page or scope, or when the add fails with no newer title to send. One deleted while the add is out is removed as soon as it answers, before anything queued after it; a failed removal
+dropped (Delete opens it), and is forgotten on leaving the page or scope, or when the add fails, unless its title was refused and a newer one was already typed. One deleted while the add is out is removed as soon as it answers, before anything queued after it; a failed removal
 brings it back, and another window may show it briefly. Its row keeps its React key
 when it is stored (`rowKeys`), so the box in use keeps its focus. Left with nothing typed, it goes, but only after the pointer is
 released, or the press that left it would miss what it aimed at. One that opened late, while the user types in another box, never had the
