@@ -13,7 +13,7 @@ interface Props {
   scope: Scope
   row: Row
   open: boolean
-  onOpen: (open: boolean) => void
+  onOpen: (open: boolean, key?: string) => void
   // Its place among the sections; null while it is new, which has none yet.
   place: { index: number; count: number; move: (step: Step) => void } | null
 }
@@ -82,7 +82,7 @@ export default function SectionRow({ scope, row, open, onOpen, place }: Props) {
           <Icon icon="chevron-down" />
         </span>
       </div>
-      {open && <SectionEdit scope={scope} row={row} onClose={() => onOpen(false)} />}
+      {open && <SectionEdit scope={scope} row={row} onClose={(asked) => onOpen(!!asked, asked)} />}
     </li>
   )
 }
@@ -112,7 +112,8 @@ function useLeaveBlank(scope: Scope, blank: boolean) {
     if (!blank || row.contains(e.relatedTarget) || !document.hasFocus()) return
     const drop = () =>
       setTimeout(() => {
-        if (blankNow.current && !row.contains(document.activeElement)) promptStore.dropDraft(scope)
+        if (blankNow.current && !row.contains(document.activeElement))
+          promptStore.dropDraft(scope, true)
       })
     if (pressed.current) window.addEventListener('pointerup', drop, { once: true })
     else drop()

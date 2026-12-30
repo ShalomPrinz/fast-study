@@ -67,7 +67,9 @@ function Customize({ scope }: { scope: Scope }) {
     })
 
   // Another scope and another page alike: what is typed here is stored on the way out.
-  useEffect(() => () => promptStore.blur(scope), [scope])
+  useEffect(() => () => promptStore.leave(scope), [scope])
+  // The asked scope, not the held one: boxes about to be swapped out are no place for a message.
+  useEffect(() => promptStore.show(scope, open), [scope, open])
 
   return (
     <main className="main-view main-view--page customize-view" data-scope={scope ?? ''}>

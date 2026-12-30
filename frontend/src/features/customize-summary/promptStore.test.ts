@@ -285,7 +285,7 @@ describe('createPromptStore', () => {
   })
 
   it('shows a refused title at its box alone, and sends it again only once it changes', async () => {
-    store.addDraft(null)
+    store.show(null, store.addDraft(null))
     store.type(null, 'title:new', 'A')
     store.blur(null)
     await vi.advanceTimersByTimeAsync(0)
@@ -300,5 +300,143 @@ describe('createPromptStore', () => {
     store.blur(null)
     await vi.advanceTimersByTimeAsync(0)
     expect(service.calls).toHaveLength(1)
+  })
+
+  const taken = () => new RequestError('taken', 'summary_section_title_taken', { title: 'A' })
+
+  const rename = async (leave: () => void) => {
+    store.addDraft(null)
+    store.type(null, 'title:new', 'Questions')
+    store.blur(null)
+    await vi.advanceTimersByTimeAsync(0)
+    await service.next()
+    // Its row keeps the key it had while new.
+    store.show(null, 'new-1')
+    store.type(null, 'title:own-1', 'A')
+    store.blur(null)
+    await vi.advanceTimersByTimeAsync(0)
+    leave()
+    await service.next(taken())
+    expect(store.get(null).typed['title:own-1'].refused?.code).toBe('summary_section_title_taken')
+  }
+
+  it.each([
+    ['the page was left', () => store.leave(null)],
+    ['another scope is shown', () => store.show('Algebra', 'new-1')],
+    ['its row was closed', () => store.show(null, null)],
+  ])('toasts a refused title when %s', async (_, leave) => {
+    await rename(leave)
+    expect(onFailed).toHaveBeenCalledTimes(1)
+  })
+
+  it('says a refused title at its box alone while the box is shown', async () => {
+    await rename(() => {})
+    expect(onFailed).not.toHaveBeenCalled()
+  })
+
+  it("toasts a new section's refused title once the page is left", async () => {
+    store.show(null, store.addDraft(null))
+    store.type(null, 'title:new', 'A')
+    store.leave(null)
+    await vi.advanceTimersByTimeAsync(0)
+    await service.next(taken())
+    expect(onFailed).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not take an earlier answer for the same words typed again', async () => {
+    store.focus(null, 'instructions')
+    for (const value of ['abc', 'abcd']) {
+      store.type(null, 'instructions', value)
+      await vi.advanceTimersByTimeAsync(700)
+    }
+    store.type(null, 'instructions', 'abc')
+    await service.next()
+    store.blur(null)
+    await service.next()
+    expect(service.calls.map((c) => c.patch)).toEqual([{ instructions: 'abc' }])
+  })
+
+  const addWhileAdding = async () => {
+    const first = store.addDraft(null)
+    store.type(null, 'title:new', 'Slow')
+    store.blur(null)
+    await vi.advanceTimersByTimeAsync(0)
+    const second = store.addDraft(null)
+    expect(second).not.toBe(first)
+    store.show(null, second)
+    return { first, second }
+  }
+
+  it('opens a fresh section once the one being added is stored', async () => {
+    const { second } = await addWhileAdding()
+    expect(store.addDraft(null)).toBe(second)
+    await service.next()
+    expect(store.get(null).draft).toMatchObject({ key: second, title: '', text: '' })
+    expect(ids()).toEqual(['abstract', 'own-1'])
+  })
+
+  it('keeps a refused section as the new one when another was asked for', async () => {
+    const { first } = await addWhileAdding()
+    await service.next(taken())
+    expect(store.get(null).draft).toMatchObject({ key: first, title: 'Slow' })
+    expect(store.addDraft(null)).toBe(first)
+  })
+
+  it('sends the newer title of a refused new section, then opens the one asked for', async () => {
+    const { second } = await addWhileAdding()
+    store.type(null, 'title:new', 'Slower')
+    await vi.advanceTimersByTimeAsync(700)
+    await service.next(taken())
+    await vi.advanceTimersByTimeAsync(700)
+    await service.next()
+    expect(store.get(null).draft?.key).toBe(second)
+  })
+
+  it('forgets the section asked for once the page is left', async () => {
+    await addWhileAdding()
+    store.leave(null)
+    await service.next()
+    expect(store.get(null).draft).toBeNull()
+  })
+
+  it('turns the section asked for into the new one when the one being added is deleted', async () => {
+    const { second } = await addWhileAdding()
+    expect(store.dropDraft(null)).toBe(second)
+    expect(store.get(null)).toMatchObject({ draft: { key: second, title: '' }, next: null })
+    await service.next()
+    expect(service.calls.map((c) => c.removed)).toEqual(['own-1'])
+    await service.next()
+    expect(store.get(null).draft?.key).toBe(second)
+    expect(ids()).toEqual(['abstract'])
+  })
+
+  it('forgets the section asked for when the blank one is left for another row', async () => {
+    await addWhileAdding()
+    store.show(null, 'abstract')
+    expect(store.dropDraft(null, true)).toBeUndefined()
+    expect(store.get(null)).toMatchObject({ draft: null, next: null })
+  })
+
+  it('forgets the section asked for once another row is opened', async () => {
+    await addWhileAdding()
+    store.show(null, 'abstract')
+    await service.next()
+    expect(store.get(null)).toMatchObject({ draft: null, next: null })
+  })
+
+  it('forgets the section asked for when a refused one was left without a title', async () => {
+    const { first } = await addWhileAdding()
+    store.type(null, 'title:new', '')
+    await service.next(taken())
+    expect(store.get(null)).toMatchObject({ draft: { key: first }, next: null })
+  })
+
+  it('tells of a refused way back and shows what is stored again', async () => {
+    store.reset('Algebra', resetPatch('abstract'), ['title:abstract', 'text:abstract'])
+    await vi.advanceTimersByTimeAsync(0)
+    const err = taken()
+    await service.next(err)
+    expect(onFailed).toHaveBeenCalledWith(err)
+    expect(service.calls).toMatchObject([{ scope: 'Algebra', patch: undefined }])
   })
 })

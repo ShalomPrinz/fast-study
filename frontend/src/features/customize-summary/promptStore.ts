@@ -34,6 +34,8 @@ export interface ScopeState {
   typed: Typed
   focused: FieldKey | null
   draft: Draft | null
+  // The row key of a new section asked for while `draft` was being added; it opens once that one is stored.
+  next: string | null
   rowKeys: Record<string, string>
 }
 
@@ -50,6 +52,7 @@ const EMPTY: ScopeState = {
   typed: {},
   focused: null,
   draft: null,
+  next: null,
   rowKeys: {},
 }
 const TYPING_PAUSE_MS = 600
@@ -68,6 +71,8 @@ export function createPromptStore(
   const loading = new Set<Scope>()
   let outcome: SaveOutcome = { n: 0, ok: true }
   let drafts = 0
+  // The scope and open row the page shows; null while it is closed. A title box is on screen only there.
+  let view: { scope: Scope; open: string | null } | null = null
   const timers = new Map<Scope, ReturnType<typeof setTimeout>>()
   let queue: Promise<void> = Promise.resolve()
 
@@ -92,6 +97,10 @@ export function createPromptStore(
     const { typed, focused } = get(scope)
     set(scope, { stored, loadFailed: false, typed: pruneTyped(typed, focused, stored) })
   }
+
+  const onScreen = (scope: Scope, row: string) => view?.scope === scope && view.open === row
+
+  const newDraft = (key: string): Draft => ({ key, title: '', text: '', sending: false })
 
   // One write in the queue; a `job` answering false sent nothing. `failed` may take the failure to its own place by returning true.
   function save(job: () => Promise<void | false>, failed: (err: unknown) => boolean | void) {
@@ -141,10 +150,13 @@ export function createPromptStore(
     const { value } = get(scope).typed[key]
     const patch = fieldPatch(key, value, builtinText)
     if (!patch) return
-    setTyped(scope, key, { value, state: 'sending' })
-    // Text typed since, or dropped by a way back, is not this save's to mark.
+    const sent: Typed[FieldKey] = { value, state: 'sending' }
+    setTyped(scope, key, sent)
+    // Typed since, the same words included, or dropped by a way back: not this save's to mark.
     const mark = (typed: Typed[FieldKey]) => {
-      if (get(scope).typed[key]?.value === value) setTyped(scope, key, typed)
+      if (get(scope).typed[key] !== sent) return false
+      setTyped(scope, key, typed)
+      return true
     }
     save(
       async () => {
@@ -154,9 +166,11 @@ export function createPromptStore(
       },
       (err) => {
         const refused = titleRefusal(err)
-        mark({ value, state: 'unsaved', ...(refused && { refused }) })
-        if (!refused) load(scope)
-        return !!refused
+        const current = mark({ value, state: 'unsaved', ...(refused && { refused }) })
+        if (!refused) return load(scope)
+        // Said at its box, or not at all once typed over; with the box off screen it is toasted.
+        const id = key.slice(key.indexOf(':') + 1)
+        return !current || onScreen(scope, get(scope).rowKeys[id] ?? id)
       },
     )
   }
@@ -180,12 +194,14 @@ export function createPromptStore(
         // Dropped while the add was out: removed before anything queued after it; a failed removal brings it back.
         if (!now) return land(scope, await api.remove(scope, id))
         // The row is now the stored section's; what was typed during the request follows it there.
-        const { typed: before, focused, rowKeys } = get(scope)
+        const { typed: before, focused, rowKeys, next } = get(scope)
         const typed = { ...before }
         if (now.title !== title) typed[`title:${id}`] = { value: now.title, state: 'unsaved' }
         if (now.text !== text) typed[`text:${id}`] = { value: now.text, state: 'unsaved' }
         set(scope, {
-          draft: null,
+          // Unopened it would never be left, and so would stay as an empty row.
+          draft: next && onScreen(scope, next) ? newDraft(next) : null,
+          next: null,
           typed,
           focused: focused?.endsWith(`:${NEW}`) ? focused.replace(NEW, id) : focused,
           rowKeys: { ...rowKeys, [id]: key },
@@ -196,11 +212,16 @@ export function createPromptStore(
       (err) => {
         const refused = titleRefusal(err)
         const now = sameDraft(scope, key)
-        if (now) {
-          const same = now.title === title
-          set(scope, { draft: { ...now, sending: false, ...(refused && same && { refused }) } })
-        } else if (!refused) load(scope)
-        return !!refused
+        if (!now) {
+          if (!refused) load(scope)
+          return !!refused
+        }
+        const same = now.title === title
+        set(scope, { draft: { ...now, sending: false, ...(refused && same && { refused }) } })
+        // A title retyped meanwhile goes out in its turn; otherwise this stays the new section.
+        if (refused && !same && now.title.trim()) pause(scope)
+        else set(scope, { next: null })
+        return !!refused && (!same || onScreen(scope, key))
       },
     )
   }
@@ -217,6 +238,14 @@ export function createPromptStore(
       scope,
       setTimeout(() => flush(scope), TYPING_PAUSE_MS),
     )
+  }
+
+  // Leaving a box stores it, and so does leaving the page.
+  function blur(scope: Scope) {
+    clearTimeout(timers.get(scope))
+    const { stored, typed } = get(scope)
+    set(scope, { focused: null, ...(stored && { typed: pruneTyped(typed, null, stored) }) })
+    flush(scope)
   }
 
   return {
@@ -241,12 +270,17 @@ export function createPromptStore(
 
     focus: (scope: Scope, key: FieldKey) => set(scope, { focused: key }),
 
-    // Leaving a box stores it, and so does leaving the page.
-    blur(scope: Scope) {
-      clearTimeout(timers.get(scope))
-      const { stored, typed } = get(scope)
-      set(scope, { focused: null, ...(stored && { typed: pruneTyped(typed, null, stored) }) })
-      flush(scope)
+    blur,
+
+    show(scope: Scope, open: string | null) {
+      view = { scope, open }
+    },
+
+    // The page closed or turned to another scope; a new section still only asked for is not owed there.
+    leave(scope: Scope) {
+      view = null
+      set(scope, { next: null })
+      blur(scope)
     },
 
     // Drops what is typed there too, or it would be saved back over the way back.
@@ -255,25 +289,32 @@ export function createPromptStore(
       change(scope, patch)
     },
 
+    // The key of the row to open: the new section's, or the one reserved while it is being added.
     addDraft(scope: Scope): string {
-      const draft = get(scope).draft ?? {
-        key: `${NEW}-${++drafts}`,
-        title: '',
-        text: '',
-        sending: false,
+      const { draft, next } = get(scope)
+      if (draft?.sending) {
+        const key = next ?? `${NEW}-${++drafts}`
+        set(scope, { next: key })
+        return key
       }
-      set(scope, { draft })
-      return draft.key
+      const own = draft ?? newDraft(`${NEW}-${++drafts}`)
+      set(scope, { draft: own })
+      return own.key
     },
 
-    dropDraft(scope: Scope) {
-      set(scope, { draft: null })
+    // A section asked for meanwhile takes the dropped one's place; answers its row's key. `ifOpen`: only
+    // when that row is the open one, for a drop that opens nothing.
+    dropDraft(scope: Scope, ifOpen = false): string | undefined {
+      const { next } = get(scope)
+      const asked = next && (!ifOpen || onScreen(scope, next)) ? next : undefined
+      set(scope, { draft: asked ? newDraft(asked) : null, next: null })
+      return asked
     },
 
     // Gives a whole course back to the general settings, with what is typed there and not stored yet.
     clear(course: string) {
       clearTimeout(timers.get(course))
-      set(course, { typed: {}, draft: null })
+      set(course, { typed: {}, draft: null, next: null })
       save(
         async () => land(course, await api.clear(course)),
         () => load(course),

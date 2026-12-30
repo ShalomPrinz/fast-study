@@ -753,7 +753,7 @@ msgstr "אחרי העלאת ה-PDF ל-Drive"
 msgid "AI chat provider"
 msgstr "ספק צ'אט AI"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:76
+#: src/features/customize-summary/CustomizeSummaryView.tsx:78
 #: src/shared/sidebar/Sidebar.tsx:109
 msgid "AI content"
 msgstr "תוכן AI"
@@ -971,7 +971,7 @@ msgstr "בחזרה בחלון המפתח, לחץ על \"Create key\"."
 msgid "Back to {openName}"
 msgstr "חזרה אל {openName}"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:111
+#: src/features/customize-summary/sections/SectionEdit.tsx:113
 msgid "Back to the general setting"
 msgstr "חזרה להגדרה הכללית"
 
@@ -1043,7 +1043,7 @@ msgstr "אי אפשר להחליף את הווידאו או השמע בזמן ש
 
 #: src/app/ServiceBanner.tsx:85
 #: src/features/customize-summary/ScopeCard.tsx:82
-#: src/features/customize-summary/sections/SectionEdit.tsx:138
+#: src/features/customize-summary/sections/SectionEdit.tsx:140
 #: src/features/downloads/bulk/PasscodePrompt.tsx:79
 #: src/features/downloads/course-picker/AddCoursePanel.tsx:134
 #: src/features/downloads/course-picker/CoursePicker.tsx:178
@@ -1542,7 +1542,7 @@ msgstr "לא ניתן לטעון את הסיכומים של {course}."
 msgid "Couldn't load the summary"
 msgstr "לא הצלחנו לטעון את הסיכום"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:108
+#: src/features/customize-summary/CustomizeSummaryView.tsx:110
 #: src/features/settings/SettingsView.tsx:255
 msgid "Couldn't load your settings. Part of FastStudy isn't responding."
 msgstr "לא הצלחנו לטעון את ההגדרות שלך. חלק מ-FastStudy לא מגיב."
@@ -1706,8 +1706,8 @@ msgctxt "privacy policy"
 msgid "Decline"
 msgstr "סירוב"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:129
-#: src/features/customize-summary/sections/SectionEdit.tsx:137
+#: src/features/customize-summary/sections/SectionEdit.tsx:131
+#: src/features/customize-summary/sections/SectionEdit.tsx:139
 msgid "Delete"
 msgstr "מחיקה"
 
@@ -1716,15 +1716,15 @@ msgstr "מחיקה"
 msgid "Delete {name}"
 msgstr "מחיקת {name}"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:135
+#: src/features/customize-summary/sections/SectionEdit.tsx:137
 msgid "Delete the new section?"
 msgstr "למחוק את הסעיף החדש?"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:135
+#: src/features/customize-summary/sections/SectionEdit.tsx:137
 msgid "Delete the section {isolated}?"
 msgstr "למחוק את הסעיף {isolated}?"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:97
+#: src/features/customize-summary/sections/SectionEdit.tsx:99
 msgid "Describe the content you expect here"
 msgstr "תיאור של התוכן שמצופה כאן"
 
@@ -2238,7 +2238,7 @@ msgstr "הנושא הראשון בהרצאה"
 msgid "For example: add an example to every definition, and keep terms in English"
 msgstr "למשל: להוסיף דוגמה לכל הגדרה, ולהשאיר מונחים באנגלית"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:62
+#: src/features/customize-summary/sections/SectionEdit.tsx:64
 msgid "For example: Key terms"
 msgstr "למשל: מושגים חשובים"
 
@@ -2523,7 +2523,7 @@ msgstr "מדריך לאינטואיציה — {assignment}"
 msgid "It starts with the top model. If that one is busy, it moves on to the next. The arrows change the order."
 msgstr "מתחילים עם המודל העליון. אם הוא עמוס, עוברים לבא בתור. החצים משנים את הסדר."
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:136
+#: src/features/customize-summary/sections/SectionEdit.tsx:138
 msgid "Its text will be deleted too. Summaries already made stay as they are."
 msgstr "גם הטקסט שלו יימחק. סיכומים שכבר נוצרו לא ישתנו."
 
@@ -3037,7 +3037,7 @@ msgstr "חסר"
 msgid "Not queued"
 msgstr "לא בתור"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:81
+#: src/features/customize-summary/sections/SectionEdit.tsx:83
 msgid "Not saved. A section needs a title."
 msgstr "לא נשמר. לסעיף חייבת להיות כותרת."
 
@@ -3678,7 +3678,7 @@ msgstr "איפוס"
 msgid "Reset {isolated} to the settings of all courses?"
 msgstr "לאפס את {isolated} להגדרות של כל הקורסים?"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:120
+#: src/features/customize-summary/sections/SectionEdit.tsx:122
 msgid "Reset to the original text"
 msgstr "איפוס לטקסט המקורי"
 
@@ -3724,7 +3724,7 @@ msgstr "שחזור המקור"
 msgid "Results"
 msgstr "תוצאות"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:111
+#: src/features/customize-summary/CustomizeSummaryView.tsx:113
 #: src/features/lectures/editor/DocEditor.tsx:421
 #: src/features/lectures/pdf/FiguresWarning.tsx:60
 #: src/features/settings/SettingsView.tsx:258
@@ -3945,7 +3945,7 @@ msgstr "השרת מגיב לאט. הורדה מחדש יכולה לעזור."
 msgid "session expired"
 msgstr "תוקף החיבור פג"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:79
+#: src/features/customize-summary/CustomizeSummaryView.tsx:81
 msgid "Set how the summary looks in each course, to your own taste."
 msgstr "כאן אפשר להגדיר איך הסיכום ייראה בכל קורס, לפי טעמך האישי."
 
@@ -4771,7 +4771,7 @@ msgstr "סמנו תחילה את הפריטים להורדה"
 msgid "Tick the items to skip first"
 msgstr "סמן תחילה את הפריטים לדילוג"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:53
+#: src/features/customize-summary/sections/SectionEdit.tsx:54
 #: src/features/merged-pdfs/create/MergedNewView.tsx:101
 msgid "Title"
 msgstr "כותרת"
@@ -5027,7 +5027,7 @@ msgstr "על מה חלות ההגדרות?"
 msgid "What to remove"
 msgstr "מה להסיר"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:90
+#: src/features/customize-summary/sections/SectionEdit.tsx:92
 msgid "What to write in this section"
 msgstr "מה לכתוב בסעיף"
 

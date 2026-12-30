@@ -30,7 +30,8 @@ that failed to save is there on return.
   changes the words under it.
 - **Each box saves alone**, so a refused title never takes its section's text with it.
 - **A failed save** toasts and shows what is stored again; its text stays in the box and goes out with the next save. A refused
-  title is said at its box instead and waits until it changes.
+  title is said at its box instead and waits until it changes; with the box off screen (page left, other scope, row closed) it is toasted too.
+- **An answer settles only the edit it was sent for**, never the same words typed again since.
 - **A section's way back** in a course returns its title, text and switch, changed or not, since a save still out may be changing one.
 - **Returning a course** waits its turn behind the saves already out, and drops the text and the new section not stored yet, or they would
   be saved back over it.
@@ -44,7 +45,8 @@ describes it in the page's language, and a box that is empty or still says that 
 wording reaches everyone who did not edit it. Built-in names are translated in the page only; the summary keeps its Hebrew headings.
 
 A new section stays in the page until it has a title, because the backend stores none without one. One deleted before its add goes out is
-never sent. One deleted while the add is out is removed as soon as it answers, before anything queued after it; a failed removal
+never sent. "Add section" while one is being added asks for the next: the ask holds if its row is open when the first is stored or
+dropped (Delete opens it), and is forgotten on leaving the page or scope, or when the add fails with no newer title to send. One deleted while the add is out is removed as soon as it answers, before anything queued after it; a failed removal
 brings it back, and another window may show it briefly. Its row keeps its React key
 when it is stored (`rowKeys`), so the box in use keeps its focus. Left with nothing typed, it goes, but only after the pointer is
 released, or the press that left it would miss what it aimed at.

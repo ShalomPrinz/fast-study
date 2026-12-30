@@ -17,7 +17,8 @@ import './SectionEdit.css'
 interface Props {
   scope: Scope
   row: SectionRow
-  onClose: () => void
+  // `asked`: the row to open in its place, a new section asked for while this one was being added.
+  onClose: (asked?: string) => void
 }
 
 // The open part of a section's row: its title (the user's own only), what to write in it, and its actions.
@@ -40,9 +41,9 @@ export default function SectionEdit({ scope, row, onClose }: Props) {
 
   function remove() {
     setConfirming(false)
+    if (isNew) return onClose(promptStore.dropDraft(scope))
     onClose()
-    if (isNew) promptStore.dropDraft(scope)
-    else promptStore.remove(scope, id)
+    promptStore.remove(scope, id)
   }
 
   return (
@@ -58,7 +59,8 @@ export default function SectionEdit({ scope, row, onClose }: Props) {
             className={`settings-input section-title-input${titleProblem ? ' settings-input--invalid' : ''}`}
             dir="auto"
             maxLength={MAX_TITLE}
-            autoFocus={isNew && !title}
+            // Arriving late, after an add in flight, it must not take the typing from another box.
+            autoFocus={isNew && !title && !document.activeElement?.matches('input, textarea')}
             placeholder={t`For example: Key terms`}
             aria-invalid={!!titleProblem}
             aria-describedby={`section-title-problem-${key}`}
