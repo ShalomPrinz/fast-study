@@ -242,6 +242,8 @@ describe('without a network the desktop can be on', () => {
     expect(connection.getState()).toEqual({ kind: 'offline', noWifi: true })
     connection.resume()
     await settle()
+    // Try again
+    await connection.connect()
     expect(connection.getState()).toEqual({ kind: 'offline', noWifi: true })
     expect(new Set(seen)).toEqual(new Set(['offline']))
     expect(fake.requests).toHaveLength(0)

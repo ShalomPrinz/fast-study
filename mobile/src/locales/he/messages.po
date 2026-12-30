@@ -181,7 +181,7 @@ msgstr "הקורסים לא זמינים כרגע"
 msgid "Cropping the images…"
 msgstr "חיתוך התמונות מתבצע…"
 
-#: src/screens/OfflineScreen.tsx:30
+#: src/screens/OfflineScreen.tsx:47
 msgid "Did the computer's network change?"
 msgstr "הרשת של המחשב השתנתה?"
 
@@ -423,7 +423,7 @@ msgstr "פתיחה"
 msgid "Open app settings"
 msgstr "פתח את הגדרות האפליקציה"
 
-#: src/screens/OfflineScreen.tsx:21
+#: src/screens/OfflineScreen.tsx:38
 msgid "Open FastStudy on your computer"
 msgstr "פתח את FastStudy במחשב"
 
@@ -436,7 +436,7 @@ msgstr "פתיחה באפליקציה אחרת"
 msgid "Open the PDF in Drive"
 msgstr "פתיחת ה-PDF ב-Drive"
 
-#: src/screens/OfflineScreen.tsx:33
+#: src/screens/OfflineScreen.tsx:50
 msgid "Pair again"
 msgstr "חיבור מחדש"
 
@@ -648,7 +648,7 @@ msgstr "ההורדה לא התחילה. נסה שוב."
 msgid "The pairing code was not accepted. Open a new pairing code on the computer and scan it again."
 msgstr "קוד החיבור לא התקבל. פתח קוד חיבור חדש במחשב וסרוק אותו שוב."
 
-#: src/screens/OfflineScreen.tsx:24
+#: src/screens/OfflineScreen.tsx:41
 msgid "The phone and the computer need to be on the same Wi-Fi."
 msgstr "הטלפון והמחשב צריכים להיות מחוברים לאותה רשת Wi-Fi."
 
@@ -729,7 +729,8 @@ msgid "Transcribing"
 msgstr "מתמלל"
 
 #: src/screens/LocalNetworkScreen.tsx:17
-#: src/screens/OfflineScreen.tsx:27
+#: src/screens/OfflineScreen.tsx:30
+#: src/screens/OfflineScreen.tsx:44
 #: src/screens/SearchResults.tsx:51
 #: src/screens/ShareScreen.tsx:222
 #: src/screens/SummaryScreen.tsx:282
@@ -856,7 +857,7 @@ msgstr "במה ששיתפת אין קישור. שתף קישור לסרטון מ
 msgid "When there is a new version, we'll offer it here."
 msgstr "כשתהיה גרסה חדשה, נציע אותה כאן."
 
-#: src/screens/OfflineScreen.tsx:14
+#: src/screens/OfflineScreen.tsx:19
 msgid "You need Wi-Fi to connect to your computer."
 msgstr "כדי להתחבר למחשב צריך Wi-Fi."
 

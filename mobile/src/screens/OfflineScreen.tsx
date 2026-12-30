@@ -1,18 +1,35 @@
+import { useState } from 'react'
 import { Trans } from '@lingui/react/macro'
 
 interface Props {
-  // No network to try on: one line in place of the rest, so the saved lectures come first.
+  // No network to try on: one line and a small Try again, so the saved lectures come first.
   noWifi: boolean
   onRetry(): void
   onPairAgain(): void
 }
 
 export default function OfflineScreen({ noWifi, onRetry, onPairAgain }: Props) {
+  const [taps, setTaps] = useState(0)
   if (noWifi) {
     return (
-      <p className="screen__lead no-wifi" role="status">
-        <Trans>You need Wi-Fi to connect to your computer.</Trans>
-      </p>
+      <div className="no-wifi">
+        <p className="screen__lead" role="status">
+          {/* Still no Wi-Fi changes nothing else: the line comes in again to answer the tap. */}
+          <span key={taps} className={taps ? 'no-wifi__again' : undefined}>
+            <Trans>You need Wi-Fi to connect to your computer.</Trans>
+          </span>
+        </p>
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            setTaps(taps + 1)
+            onRetry()
+          }}
+        >
+          <Trans>Try again</Trans>
+        </button>
+      </div>
     )
   }
   return (
