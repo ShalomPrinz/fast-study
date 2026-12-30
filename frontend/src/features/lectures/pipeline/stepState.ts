@@ -51,9 +51,14 @@ export function stepBlocker(
   return stage.input === 'source_audio' ? 'original-removed' : 'missing'
 }
 
-// Whether the lecture page folds the rows away behind the finished PDF; a pending Drive upload doesn't hold that back.
-export function pipelineCollapsed(lecture: { complete: boolean; pdfExists: boolean }): boolean {
-  return lecture.complete || lecture.pdfExists
+// Whether the lecture page folds the rows away as "Summary ready": a pending Drive upload doesn't hold that back,
+// a missing summary does, since a rotate that could not delete a locked PDF leaves the old one behind.
+export function pipelineCollapsed(lecture: {
+  summaryExists: boolean
+  complete: boolean
+  pdfExists: boolean
+}): boolean {
+  return lecture.summaryExists && (lecture.complete || lecture.pdfExists)
 }
 
 // A rotate deletes its file and all after it: any but Drive's takes the PDF, so the page itself shows the run.

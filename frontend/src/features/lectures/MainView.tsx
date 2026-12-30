@@ -164,7 +164,7 @@ export default function MainView() {
   const hasAnyStepFile = stages.some((s) => s.step && s.done)
   const pdfExists = files['summary.pdf'].exists
   const summaryExists = files['summary.md'].exists
-  const collapsed = pipelineCollapsed({ complete, pdfExists })
+  const collapsed = pipelineCollapsed({ summaryExists, complete, pdfExists })
   // An outside rotate expands the page; close the modal so it never reopens by itself.
   if (!collapsed && stepsOpen) setStepsOpen(false)
 
