@@ -230,6 +230,11 @@ def _user_block(
         "- Write only the sections of the Required Output Structure below, in that order, each under its "
         "heading copied word for word. Leave one out only where its own instructions say so.",
     ]
+    if any(s.own for s in sections):
+        lines.append(
+            "- Never give a topic (a `##` heading you name yourself) the heading of another section of the "
+            "structure."
+        )
     if written or notes:
         lines.append(
             "- The rules above on language, clean output, separators, math, callout boxes and code blocks, and "

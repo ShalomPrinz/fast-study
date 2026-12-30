@@ -140,6 +140,15 @@ def test_the_users_wording_replaces_a_sections_and_loses_to_the_format_rules():
     assert "always win over the user's wording" in prompt
 
 
+@pytest.mark.parametrize("file", [RECORDED, MATERIALS])
+def test_an_own_section_keeps_its_heading_from_the_topics(file):
+    rule = "Never give a topic"
+    own = {"sections": {"own-1": {"title": "שאלות"}}}
+    assert rule in _sent(own, file)
+    assert rule not in _sent({"sections": {"own-1": {"title": "שאלות", "on": False}}})
+    assert rule not in _sent({"instructions": "x", "order": ["tasks"]}, file)
+
+
 def test_free_instructions_sit_under_their_title_before_the_structure():
     prompt = _sent({"instructions": "  להוסיף דוגמאות {pages}\n"})
     block = prompt.index("## User custom instructions")
