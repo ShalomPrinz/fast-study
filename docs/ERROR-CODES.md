@@ -232,6 +232,7 @@ DNS, refused connection); `detail` is the transport's own text. Unlike `drive_no
 | origin                   | code                     | params            | reach |
 | ------------------------ | ------------------------ | ----------------- | ----- |
 | `course/runner.py`       | `already_generated`      | —                 | user  |
+| `course/summary_md.py`   | `course_not_found`       | `course`          | user  |
 | `course/extract.py`      | `no_snippets_found`      | —                 | user  |
 | `course/analyze.py`      | `missing_prerequisite`   | `file`, `step`    | user  |
 | `course/to_pdf.py`       | `missing_prerequisite`   | `file`, `step`    | user  |

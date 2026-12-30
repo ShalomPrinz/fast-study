@@ -15,6 +15,7 @@ from services.job_engine import JobEngine, now_iso
 
 from course import analyze, collect, extract, merge, overview, to_pdf
 from course.overview import Phase
+from course.summary_md import read_course_node
 
 
 def _replay(entry: dict) -> None:
@@ -300,9 +301,11 @@ class OverviewRun:
         if phase is Phase.ANALYZE:
             return analyze.run_analyze(self.course, extractor)
         if phase is Phase.TOPICS:
-            return collect.run_collect(self.course, self.course_node)
+            node = read_course_node(self.course)
+            return collect.run_collect(self.course, node)
         if phase is Phase.COMPILE:
-            return merge.run_merge(self.course, self.course_node)
+            node = read_course_node(self.course)
+            return merge.run_merge(self.course, node)
         if phase is Phase.TO_PDF:
             return to_pdf.run_to_pdf(self.course, slug)
         raise CodedError(

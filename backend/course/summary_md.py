@@ -6,6 +6,7 @@ import re
 from pipeline.pdf.text import DIV_MARKER_RE  # noqa: F401 — re-exported for merge.py
 from pipeline.summary_prompt import BUILTIN_TITLES
 from services import db_client
+from services.errors import CodedError
 
 # Built-in H2 sections from summarize.md that are boilerplate, not lecture content.
 BUILTINS = frozenset(BUILTIN_TITLES.values())
@@ -126,6 +127,17 @@ def drop_sections(md: str, titles: list[str]) -> str:
         if not skipping:
             kept.append(line)
     return "\n".join(kept)
+
+
+def read_course_node(course: str) -> dict:
+    """The course's `/tree` node as it is now; `course_not_found` when no course goes by that name."""
+
+    node = next((c for c in db_client.get_tree() if c.get("name") == course), None)
+    if node is None:
+        raise CodedError(
+            f"course not found: {course}", "course_not_found", course=course
+        )
+    return node
 
 
 def lecture_content(course: str, entry: dict, kind: str) -> str:

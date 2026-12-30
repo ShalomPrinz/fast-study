@@ -18,7 +18,7 @@ from services.job_engine import JobEngine, error_record, now_iso
 
 from course.merge import join_entries
 from course.merged_pdf import join_pdfs
-from course.summary_md import display_name, lecture_content
+from course.summary_md import display_name, lecture_content, read_course_node
 
 log = logging.getLogger("merged")
 
@@ -91,15 +91,6 @@ def _summary_pdf_mtime(course_node: dict, part: Part) -> float:
     return _tree_file_mtime(course_node, part, "summary.pdf")
 
 
-def _course_node(course: str) -> dict:
-    node = next((c for c in db_client.get_tree() if c.get("name") == course), None)
-    if node is None:
-        raise CodedError(
-            f"course not found: {course}", "course_not_found", course=course
-        )
-    return node
-
-
 def validate(req: MergeRequest, course: str) -> tuple[str, str]:
     """Run the request's refusals in order; return (clean title, stored name). Blocking (database
     calls). A storage failure other than the two it names propagates as `DbClientError`."""
@@ -118,7 +109,7 @@ def validate(req: MergeRequest, course: str) -> tuple[str, str]:
         raise Refused(400, "at least one part is required", "merged_parts_required")
     try:
         found = db_client.get_merged(course, title)
-        node = _course_node(course)
+        node = read_course_node(course)
     except db_client.DbClientError as e:
         if e.code in ("course_not_found", "name_has_no_legal_characters"):
             raise Refused(
@@ -204,7 +195,7 @@ def _merge(course: str, title: str, name: str, parts: list[Part]) -> None:
     Markdown snapshot and then the meta entry."""
 
     started = time.monotonic()
-    node = _course_node(course)
+    node = read_course_node(course)
     mtimes = [_summary_pdf_mtime(node, p) for p in parts]
     with tempfile.TemporaryDirectory() as tmp:
         inputs = []
