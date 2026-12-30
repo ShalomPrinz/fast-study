@@ -25,6 +25,8 @@ Every tool call goes through `_run_tool`, which turns a `TimeoutExpired` into a 
 
 pandoc is bounded at 60s. The render is bounded at 60s **when the cache is frozen** — `TECTONIC_CACHE_DIR` set, which only the launcher does, and `--only-cached` then forbids any fetch — and at 900s otherwise. A real summary renders in ~3s against a warm cache, so 60s is already wedged; but a dev cache starts empty and the first render fetches the LaTeX bundle, which takes minutes once per machine.
 
+**A timeout the machine slept through is rendered once more.** On Windows the clock behind the limit keeps counting during sleep, so a healthy render can wake up already over it. A real hang is stopped about at its limit, so a tool that ends more than `_SLEEP_MARGIN_SECONDS` past it is taken as slept through, and `convert_to_pdf` runs the whole attempt again; a second timeout fails normally, which keeps the lock bounded. The retry sits outside `@timed_pipeline`, so the slept-through try is not recorded in `timing.db` as an hours-long render that skews the ETA.
+
 ## The pandoc pin and the template
 
 The pin is pandoc 3.13 on every platform, and `assets/templates/pandoc_template.tex` is that version's stock `pandoc -D latex` unchanged. 3.x splits the template into partials that `-D` does not expand; pandoc resolves a partial next to `--template` first and falls back to the one embedded in the binary, so the only partial shipped is `fonts.latex`, carrying the one local edit: `\usepackage[no-math]{fontspec}` in place of `unicode-math`, because the math path is the 8-bit `lmodern`/`amssymb` one ([LATEX.md](../../delivery/docs/LATEX.md)). Every other partial moves with the binary.
@@ -65,7 +67,7 @@ Also in the suite: an instrumented copy of `text_direction.lua` wraps every top-
 | no `! …` but non-zero exit                | accepted, warned with tectonic's own `error:` lines             |
 | a `Missing character` in the log          | accepted, warned with a fixed marker; characters go to the log |
 | no PDF, or a 0-byte PDF                   | `PdfRenderError`; `require_nonempty` agrees                    |
-| either tool times out                     | `PdfRenderError`, carrying the `.tex` if pandoc produced one    |
+| either tool times out                     | `PdfRenderError`, carrying the `.tex` if pandoc produced one; one retry first if the machine slept |
 
 A damaged region renders wrong or blank while the rest is fine — far more robust than guessing which source line to excise.
 

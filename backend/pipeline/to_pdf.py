@@ -4,6 +4,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 from services.errors import CodedError
@@ -111,9 +112,11 @@ class PdfRenderError(CodedError):
         code: str,
         params: dict | None = None,
         tex_source: str | None = None,
+        slept: bool = False,
     ):
         super().__init__(message, code, **(params or {}))
         self.tex_source = tex_source
+        self.slept = slept  # a timeout that ran out while the machine was asleep
 
 
 FIGURES_DIR = "figures"
@@ -146,6 +149,8 @@ _TOOL_TIMEOUT_SECONDS = 60
 # A dev cache starts empty and the first render fetches the LaTeX bundle — minutes, once per
 # machine. The packaged app never reaches this; its cache ships complete.
 _COLD_CACHE_TIMEOUT_SECONDS = 900
+# A real hang is stopped about at its limit; one this far past it means the machine slept.
+_SLEEP_MARGIN_SECONDS = 10
 
 
 def _cache_is_frozen() -> bool:
@@ -180,6 +185,7 @@ def _run_tool(
 ):
     """Run one build tool in `cwd`, converting a hang into a normal render failure."""
 
+    started = time.monotonic()
     try:
         return subprocess.run(
             cmd,
@@ -197,6 +203,7 @@ def _run_tool(
             "pdf_tool_timeout",
             {"tool": tool, "seconds": timeout},
             tex_source,
+            slept=time.monotonic() - started > timeout + _SLEEP_MARGIN_SECONDS,
         ) from None
 
 
@@ -328,10 +335,23 @@ def build_tex(markdown: str, build: Path) -> str:
     return tex_path.read_text(encoding="utf-8", errors="replace")
 
 
-@timed_pipeline("pdf")
 def convert_to_pdf(md_path: str) -> tuple[str, str | None]:
-    """Preprocess a markdown file and render it to a PDF beside it in two passes:
-    pandoc → .tex, then tectonic. Returns (pdf path, non-fatal warning or None)."""
+    """Render a markdown file to a PDF beside it, once more if the machine slept through the first try.
+    Returns (pdf path, non-fatal warning or None)."""
+
+    try:
+        return _convert(md_path)
+    except PdfRenderError as e:
+        if not e.slept:
+            raise
+        _logger.warning("%s, but the machine slept; rendering again", e)
+    # A fresh timed call, so the hours asleep never reach timing.db as a render's duration.
+    return _convert(md_path)
+
+
+@timed_pipeline("pdf")
+def _convert(md_path: str) -> tuple[str, str | None]:
+    """One attempt: preprocess the markdown, then pandoc → .tex, then tectonic."""
 
     input_path = Path(md_path)
     if not input_path.exists():

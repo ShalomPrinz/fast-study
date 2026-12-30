@@ -525,6 +525,7 @@ class FakeRun:
         pandoc_stderr="",
         tex_text="\\documentclass{article}\\begin{document}x\\end{document}",
         hangs=(),
+        slept=0,
     ):
         assert not {"FASTSTUDY_BIN_DIR", "TECTONIC_CACHE_DIR"} & os.environ.keys(), (
             "request the no_bin_dir fixture"
@@ -539,6 +540,9 @@ class FakeRun:
         # Tools that time out instead of returning: "tectonic" on every call, "tectonic:2"
         # only on its second.
         self.hangs = set(hangs)
+        # Seconds asleep on top of a hang's timeout; `clock` is the monotonic time it leaves.
+        self.slept = slept
+        self.clock = 0
         self.calls = []
         # What sat beside build.tex when the engine ran — the fonts have to be among it.
         self.build_files = []
@@ -557,6 +561,7 @@ class FakeRun:
         nth = sum(1 for c, _ in self.calls if c[0] == cmd[0])
         d = Path(cwd)
         if cmd[0] in self.hangs or f"{cmd[0]}:{nth}" in self.hangs:
+            self.clock += timeout + self.slept
             raise subprocess.TimeoutExpired(cmd, timeout)
         if cmd[0] == "pandoc":
             if self.pandoc_rc == 0:
@@ -1098,6 +1103,52 @@ class TestToolTimeout:
                 convert_to_pdf(str(md_path))
         assert all(t is not None for t in timeouts)
         assert len(timeouts) == 2
+
+
+FIVE_HOURS = 5 * 60 * 60
+
+
+@pytest.mark.usefixtures("no_bin_dir")
+class TestSleptThroughTimeout:
+    """On Windows a sleeping machine uses up a tool's time limit, so such a timeout gets one more try."""
+
+    @pytest.fixture
+    def run(self, monkeypatch):
+        def convert(fake):
+            clock = SimpleNamespace(monotonic=lambda: fake.clock)
+            monkeypatch.setattr(to_pdf, "time", clock)
+            with _render(fake) as md_path:
+                return convert_to_pdf(md_path)
+
+        return convert
+
+    @pytest.mark.parametrize("tool", ["pandoc", TECTONIC])
+    def test_a_timeout_slept_through_is_rendered_again(self, run, tool):
+        fake = FakeRun(hangs=(f"{tool}:1",), slept=FIVE_HOURS)
+        _, warning = run(fake)
+        assert warning is None
+        assert sum(cmd[0] == tool for cmd, _ in fake.calls) == 2
+
+    def test_a_real_hang_is_not_retried(self, run):
+        # Killing a wedged tool takes a moment, so it ends slightly past its limit.
+        fake = FakeRun(hangs=(TECTONIC,), slept=1)
+        with pytest.raises(PdfRenderError, match="tectonic timed out"):
+            run(fake)
+        assert len(fake.tectonic_cmds) == 1
+
+    def test_a_second_timeout_fails_even_when_slept_through(self, run):
+        fake = FakeRun(hangs=(TECTONIC,), slept=FIVE_HOURS)
+        with pytest.raises(PdfRenderError, match="tectonic timed out") as e:
+            run(fake)
+        assert e.value.code == "pdf_tool_timeout"
+        assert len(fake.tectonic_cmds) == 2
+
+    def test_only_the_retry_is_timed(self, run, monkeypatch):
+        # The slept-through try would record hours as a render and skew every later PDF's ETA.
+        recorded = []
+        monkeypatch.setattr("timing._record", lambda *args: recorded.append(args))
+        run(FakeRun(hangs=(f"{TECTONIC}:1",), slept=FIVE_HOURS))
+        assert len(recorded) == 1
 
 
 @pytest.mark.skipif(
