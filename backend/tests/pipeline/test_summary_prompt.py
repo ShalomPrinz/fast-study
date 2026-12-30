@@ -23,6 +23,11 @@ def _structure(prompt):
     return [ln for ln in asked.splitlines() if ln.startswith(("## ", "---"))]
 
 
+def _title_rule():
+    titles = ", ".join(sp.BUILTIN_TITLES.values())
+    return f"nor any of these, even one the structure does not have: {titles}.\n"
+
+
 def _merged(settings=DEFAULTS):
     with patch.object(summarize_mod, "_generate", lambda prompt, *_a, **_k: prompt):
         return summarize_mod.summarize_merged("# x", 3, settings)
@@ -52,9 +57,13 @@ def test_an_uncustomized_prompt_is_the_default_one(prompt, digest):
     assert hashlib.sha256(prompt().encode("utf-8")).hexdigest() == digest
 
 
-def test_only_the_length_changes_only_the_page_numbers():
+def test_only_the_length_changes_the_page_numbers_and_adds_the_title_rule():
     normal, long = _sent(), _sent({"length": "long"})
-    assert "User custom instructions" not in long
+    start = long.index("## User custom instructions")
+    end = long.index(sp.STRUCTURE_HEADING)
+    block, long = long[start:end], long[:start] + long[end:]
+    assert _title_rule() in block
+    assert "Write only" not in block and "user's wording" not in block
     assert "Target 4–7 PDF pages. Hard maximum: 8 pages" in long
     assert "exceeding 7 pages" in long and "the 4–7 page target" in long
     assert "aim for 4-7 PDF pages.Never exceed 8 pages" in long
@@ -141,12 +150,18 @@ def test_the_users_wording_replaces_a_sections_and_loses_to_the_format_rules():
 
 
 @pytest.mark.parametrize("file", [RECORDED, MATERIALS])
-def test_an_own_section_keeps_its_heading_from_the_topics(file):
-    rule = "Never give a topic"
-    own = {"sections": {"own-1": {"title": "שאלות"}}}
-    assert rule in _sent(own, file)
-    assert rule not in _sent({"sections": {"own-1": {"title": "שאלות", "on": False}}})
-    assert rule not in _sent({"instructions": "x", "order": ["tasks"]}, file)
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"sections": {"abstract": {"on": False}}},
+        {"sections": {"own-1": {"title": "שאלות"}}},
+        {"instructions": "x"},
+        {"length": "short"},
+    ],
+    ids=["built-in off", "own section", "instructions", "length"],
+)
+def test_no_topic_may_take_a_built_in_title(file, changes):
+    assert _title_rule() in _sent(changes, file)
 
 
 def test_free_instructions_sit_under_their_title_before_the_structure():

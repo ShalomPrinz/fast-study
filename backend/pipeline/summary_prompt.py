@@ -218,23 +218,27 @@ def _separators(sections: list[Section]) -> tuple[str, str]:
 def _user_block(
     settings: PromptSettings, sections: list[Section], layout_changed: bool
 ) -> str:
-    """What tells Gemini that the user shaped this prompt, or "" when only the length differs."""
+    """What tells Gemini that the user shaped this prompt, or "" with nothing customized. A length alone
+    brings only the rule on topic headings."""
 
     written = [s for s in sections if s.text is not None]
     notes = settings.instructions.strip()
-    if not (written or notes or layout_changed):
+    shaped = bool(written or notes or layout_changed)
+    if not shaped and settings.length == DEFAULTS.length:
         return ""
     lines = [
         "## User custom instructions\n",
         "The user who will read this article customized it.\n",
-        "- Write only the sections of the Required Output Structure below, in that order, each under its "
-        "heading copied word for word. Leave one out only where its own instructions say so.",
     ]
-    if any(s.own for s in sections):
+    if shaped:
         lines.append(
-            "- Never give a topic (a `##` heading you name yourself) the heading of another section of the "
-            "structure."
+            "- Write only the sections of the Required Output Structure below, in that order, each under its "
+            "heading copied word for word. Leave one out only where its own instructions say so."
         )
+    lines.append(
+        "- Never give a topic (a `##` heading you name yourself) the heading of another section of the "
+        f"structure, nor any of these, even one the structure does not have: {', '.join(BUILTIN_TITLES.values())}."
+    )
     if written or notes:
         lines.append(
             "- The rules above on language, clean output, separators, math, callout boxes and code blocks, and "
