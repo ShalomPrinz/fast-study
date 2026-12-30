@@ -25,14 +25,13 @@ export default function SectionRow({ scope, row, open, onOpen, place }: Props) {
   const isNew = kind === NEW
   const name = row.title.trim() || t`New section`
   const leave = useLeaveBlank(scope, isNew && !row.title.trim() && !row.text.trim())
+  const course = `\u2068${scope}\u2069`
   const note =
     kind === 'topics'
       ? t`Always in the summary`
-      : kind === 'builtin'
-        ? null
-        : scope !== null && (isNew || row.deletable)
-          ? t`Your section, in this course only`
-          : t`Your section`
+      : scope !== null && (isNew || row.deletable)
+        ? t`Only in ${course}`
+        : null
 
   // The whole line opens the row, and the button in it is there for the keyboard: its click arrives here too.
   function onLine(e: MouseEvent) {
@@ -44,7 +43,6 @@ export default function SectionRow({ scope, row, open, onOpen, place }: Props) {
       className={`section-row${open ? ' section-row--open' : ''}${row.on ? '' : ' section-row--off'}`}
       data-row={key}
       data-section={id}
-      data-kind={kind}
       onBlur={leave}
     >
       <div className="section-row-line" onClick={onLine}>

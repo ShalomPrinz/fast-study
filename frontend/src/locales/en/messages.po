@@ -816,7 +816,7 @@ msgstr "Already up to date"
 msgid "Also in {alsoInNames}"
 msgstr "Also in {alsoInNames}"
 
-#: src/features/customize-summary/sections/SectionRow.tsx:30
+#: src/features/customize-summary/sections/SectionRow.tsx:31
 msgid "Always in the summary"
 msgstr "Always in the summary"
 
@@ -974,11 +974,6 @@ msgstr "Back to {openName}"
 #: src/features/customize-summary/sections/SectionEdit.tsx:111
 msgid "Back to the general setting"
 msgstr "Back to the general setting"
-
-#: src/features/customize-summary/ScopeCard.tsx:72
-#: src/features/customize-summary/ScopeCard.tsx:81
-msgid "Back to the general settings"
-msgstr "Back to the general settings"
 
 #: src/features/settings/moodle/moodleSites.ts:13
 msgid "Bar-Ilan University"
@@ -3130,6 +3125,10 @@ msgstr "One or two paragraphs with the main insights and conclusions."
 msgid "One paragraph of 3 to 5 sentences that says what the lecture is about."
 msgstr "One paragraph of 3 to 5 sentences that says what the lecture is about."
 
+#: src/features/customize-summary/sections/SectionRow.tsx:33
+msgid "Only in {course}"
+msgstr "Only in {course}"
+
 #: src/features/settings/privacy/ErrorReportsField.tsx:36
 msgid "Only technical error details are sent, never your files or keys. It's anonymous, and it helps us improve FastStudy."
 msgstr "Only technical error details are sent, never your files or keys. It's anonymous, and it helps us improve FastStudy."
@@ -3671,9 +3670,21 @@ msgctxt "summary section"
 msgid "Required tasks"
 msgstr "Required tasks"
 
+#: src/features/customize-summary/ScopeCard.tsx:81
+msgid "Reset"
+msgstr "Reset"
+
+#: src/features/customize-summary/ScopeCard.tsx:79
+msgid "Reset {isolated} to the settings of all courses?"
+msgstr "Reset {isolated} to the settings of all courses?"
+
 #: src/features/customize-summary/sections/SectionEdit.tsx:120
 msgid "Reset to the original text"
 msgstr "Reset to the original text"
+
+#: src/features/customize-summary/ScopeCard.tsx:72
+msgid "Reset to the settings of all courses"
+msgstr "Reset to the settings of all courses"
 
 #: src/app/ServiceBanner.tsx:74
 #: src/app/ServiceBanner.tsx:84
@@ -3738,10 +3749,6 @@ msgstr "Retrying in {time} (attempt {attempt}/{of})"
 #: src/features/downloads/manual/ManualDownload.tsx:607
 msgid "Retrying the download..."
 msgstr "Retrying the download..."
-
-#: src/features/customize-summary/ScopeCard.tsx:79
-msgid "Return {isolated} to the general settings?"
-msgstr "Return {isolated} to the general settings?"
 
 #: src/features/remote/PhoneList.tsx:57
 #: src/features/remote/PhoneList.tsx:68
@@ -5107,14 +5114,6 @@ msgstr "Your keys are kept only on this computer, encrypted by your computer's s
 #: src/features/tour/tourSteps.ts:53
 msgid "Your lectures"
 msgstr "Your lectures"
-
-#: src/features/customize-summary/sections/SectionRow.tsx:35
-msgid "Your section"
-msgstr "Your section"
-
-#: src/features/customize-summary/sections/SectionRow.tsx:34
-msgid "Your section, in this course only"
-msgstr "Your section, in this course only"
 
 #: src/features/settings/InitWall.tsx:224
 msgid "Your two API keys"

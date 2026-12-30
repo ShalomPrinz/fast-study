@@ -46,6 +46,9 @@ A new section stays in the page until it has a title, because the backend stores
 when it is stored (`rowKeys`), so the box in use keeps its focus. Left with nothing typed, it goes, but only after the pointer is
 released, or the press that left it would miss what it aimed at.
 
+The user's own sections look like the built-in ones, with no label that says whose they are. In a course, a section that exists only there names
+the course, since it is missing from all the others.
+
 The free text is never said to sit under a title of its own in the prompt.
 
 A click anywhere on a row's line opens it, bar the switch and the arrows. The title is still a real button, for the keyboard; its click is

@@ -69,16 +69,16 @@ export default function ScopeCard({
               className="text-btn scope-back"
               onClick={() => setConfirming(true)}
             >
-              <Trans>Back to the general settings</Trans>
+              <Trans>Reset to the settings of all courses</Trans>
             </button>
           )}
         </div>
       )}
       {scope !== null && confirming && (
         <ConfirmModal
-          message={t`Return ${isolated} to the general settings?`}
+          message={t`Reset ${isolated} to the settings of all courses?`}
           warning={t`The changes and sections made for this course will be deleted. Summaries already made stay as they are.`}
-          confirmLabel={t`Back to the general settings`}
+          confirmLabel={t`Reset`}
           cancelLabel={t`Cancel`}
           danger
           onConfirm={() => {

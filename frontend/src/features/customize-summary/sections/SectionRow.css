@@ -117,6 +117,7 @@
 }
 
 .section-row-note {
+  overflow-wrap: anywhere;
   font-size: var(--fs-meta);
   color: var(--text-2);
 }
