@@ -10,6 +10,7 @@ const {
   dialog,
   ipcMain,
   powerMonitor,
+  powerSaveBlocker,
   screen,
   shell,
 } = require('electron');
@@ -29,6 +30,7 @@ const {
 } = require('./updater');
 const { exitKind, reapChildren, signalChildren } = require('./teardown');
 const { createGateway } = require('./gateway');
+const { createKeepAwake } = require('./keepAwake');
 const windowState = require('./windowState');
 const { bundlePath } = require('./macUpdate');
 const { offerMove } = require('./macMove');
@@ -113,6 +115,11 @@ const stopped = new Set();
 let serviceUrls = {};
 // The phones' LAN gateway (docs/GATEWAY.md); created once the app is ready, listening only once paired.
 let gateway = null;
+const keepAwake = createKeepAwake({
+  blocker: powerSaveBlocker,
+  secret: SECRET,
+  log: (line) => log('main', line),
+});
 // The main-process SDK, loaded only when a DSN is set; null otherwise, and everything here no-ops.
 let sentry = null;
 
@@ -412,6 +419,8 @@ function unlistDead(child) {
 /** A child died on its own after the boot: remember it and tell the window, whose banner offers the
  *  restart. Remembered, since a page still loading or reloaded later would miss the push. */
 function serviceStopped(name) {
+  // The backend's runs died with it, or can no longer store anything; only a restart brings either back.
+  if (name === 'backend' || name === 'database') keepAwake.stop();
   stopped.add(name);
   log('main', `${name} stopped unexpectedly — window told`);
   mainWindow?.webContents.send('faststudy:service-stopped', name);
@@ -632,6 +641,7 @@ async function runBoot(before) {
     await before?.();
     serviceUrls = await boot();
     stopped.clear();
+    keepAwake.start(serviceUrls);
     // The site root, never `/index.html`, which no route matches. Not awaited, to stay off the boot
     // path; the `app loaded` line is what delivery/smoke times boot by.
     const appUrl = `${APP_ORIGIN}/`;
@@ -690,8 +700,10 @@ function restartServices() {
 /** SIGTERM every child now — synchronous, for `process.on('exit')`, which cannot wait. Idempotent:
  *  the list is emptied as it goes. Returns the children still to reap. */
 function killChildren() {
-  // Here because every exit path and a failed boot pass through it: no service, no bridge file.
+  // Here because every exit path and a failed boot pass through it: no service, no bridge file
+  // and nothing left to stay awake for.
   removeBridge(BRIDGE_FILE);
+  keepAwake.stop();
   return signalChildren(children.splice(0), (line) => log('main', line));
 }
 
