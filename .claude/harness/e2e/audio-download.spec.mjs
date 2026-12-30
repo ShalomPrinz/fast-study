@@ -1,6 +1,6 @@
 // An audio on the lecture site is a lecture's source: auto lists it as an Audio row, downloading it runs Prepare audio to a summary, and the row then reads downloaded.
 import { loadRecordings, openEditor, recordingCard } from '../lib/downloads.mjs';
-import { test, expect, reseed, reset, step, treeLecture } from './fixtures.mjs';
+import { test, expect, expectRunComplete, reseed, reset, step, treeLecture } from './fixtures.mjs';
 
 const COURSE = 'hb-dl';
 // Title from fakes/site.mjs: the audio of lecture 3 in `חומרי עזר`.
@@ -32,8 +32,8 @@ test('a downloaded audio becomes the lecture source and the run reaches a summar
   const view = page.getByTestId('lecture-view');
   await expect(view).toHaveAttribute('data-lecture', LECTURE);
   await expect(step(view, 'prepare')).toBeVisible();
-  await expect(view.getByTestId('pdf-thumbnail')).toBeVisible({ timeout: 200_000 });
-  await expect(view.getByTestId('lecture-error')).toHaveCount(0);
+  await expectRunComplete(view, 200_000);
+  await expect(view.getByTestId('pdf-thumbnail')).toBeVisible();
 
   const entry = await treeLecture(COURSE, LECTURE);
   expect(entry.sourceAudio).toBeTruthy();
