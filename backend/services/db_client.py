@@ -240,16 +240,37 @@ def list_materials(course: str, lecture: str, kind: str) -> list[dict]:
 
 
 def put_summary_materials(
-    course: str, lecture: str, kind: str, names: list[str]
+    course: str, lecture: str, kind: str, names: list[str], sections: list[str]
 ) -> None:
-    """Record which materials the summary was built from ([] for a transcript-only run)."""
+    """Record what the summary was built with: its materials ([] for a transcript-only run) and the
+    titles of the user's own sections."""
 
     r = _request(
         "PUT",
         f"{DATABASE_URL}/courses/{_q(course)}/lectures/{_q(lecture)}/summary-materials",
         params={"kind": kind},
-        json={"materials": names},
+        json={"materials": names, "sections": sections},
     )
+    _raise_for_status(r)
+
+
+def _summary_prompt_url(course: str | None) -> str:
+    scope = "" if course is None else f"/courses/{_q(course)}"
+    return f"{DATABASE_URL}{scope}/summary-prompt"
+
+
+def get_summary_prompt(course: str | None) -> dict:
+    """What the user changed in the summary prompt, for one course or (None) for all; {} when nothing."""
+
+    r = _request("GET", _summary_prompt_url(course))
+    _raise_for_status(r)
+    return r.json()["settings"]
+
+
+def put_summary_prompt(course: str | None, settings: dict) -> None:
+    """Replace one scope's changes whole; the database tells open windows itself."""
+
+    r = _request("PUT", _summary_prompt_url(course), json={"settings": settings})
     _raise_for_status(r)
 
 

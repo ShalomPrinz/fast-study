@@ -6,6 +6,7 @@ import logging
 import tempfile
 from pathlib import Path
 
+from pipeline import summary_settings
 from pipeline.summarize import summarize_merged
 from pipeline.to_pdf import convert_to_pdf
 from pipeline.upload_to_drive import upload_to_drive
@@ -146,11 +147,12 @@ def _summarize(course: str, name: str, record: dict) -> None:
             title=title,
         ) from e
 
+    prompt = summary_settings.load(course)
     _enter(record, "summarize", len(snapshot.encode("utf-8")))
     with notices.record_fallbacks(
         _NOTICE_SCOPE, course=course, lecture=name, kind=KIND
     ):
-        text = summarize_merged(snapshot, len(entry.get("parts") or []))
+        text = summarize_merged(snapshot, len(entry.get("parts") or []), prompt)
     if not text.strip():
         raise CodedError(
             "summary.md is empty — Gemini returned no text",

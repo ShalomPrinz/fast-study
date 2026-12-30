@@ -3,6 +3,7 @@
 
 from course.overview import Phase
 from pipeline.step_rules import STEP_INPUT, STEP_OUTPUT
+from pipeline.summary_prompt import LENGTHS
 from timing import ASSIGNMENT_OPERATIONS, DOWNLOAD_OPERATIONS, MERGE_OPERATIONS
 from typing_extensions import Literal, NotRequired, TypeAliasType, TypedDict
 
@@ -354,6 +355,48 @@ class TimingEstimate(TypedDict):
 
 
 TimingStats = TypeAliasType("TimingStats", NoTiming | TimingEstimate)
+
+
+# ---- Summary prompt ----
+
+
+class SummarySection(TypedDict):
+    """One section of the summary as it applies to the asked scope."""
+
+    id: str
+    # `topics` is the lecture's own content: it has no title and cannot be switched off.
+    kind: Literal["builtin", "topics", "own"]
+    title: str | None
+    # The user's instructions; null while the built-in wording is sent.
+    text: str | None
+    on: bool
+    # What this scope itself changed; sending one as null returns it to what the scope follows.
+    changed: list[Literal["title", "text", "on"]]
+    # An own section this scope made; one a course follows can only be switched off there.
+    deletable: bool
+
+
+class SummaryPages(TypedDict):
+    """The user's own length: from `min` to `max` pages, or exactly that many when they are equal."""
+
+    min: int
+    max: int
+
+
+class SummaryPrompt(TypedDict):
+    """The summary-prompt settings of one course, or of every course; sections in the summary's order."""
+
+    sections: list[SummarySection]
+    length: Literal[tuple(LENGTHS)] | SummaryPages
+    instructions: str
+    changed: list[Literal["order", "length", "instructions"]]
+
+
+class SummarySectionAdded(TypedDict):
+    """The new section's id, with the settings that now hold it."""
+
+    id: str
+    settings: SummaryPrompt
 
 
 # ---- Config ----

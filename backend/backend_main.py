@@ -29,6 +29,8 @@ from backend_replies import (
     RunAllStarted,
     RunStarted,
     StatusReply,
+    SummaryPrompt,
+    SummarySectionAdded,
     SupportedMaterials,
     TimingStats,
     ToolsReply,
@@ -43,7 +45,15 @@ from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from logging_setup import setup_logging
-from pipeline import auto_remove, executors, progress, run_state, runner, step_rules
+from pipeline import (
+    auto_remove,
+    executors,
+    progress,
+    run_state,
+    runner,
+    step_rules,
+    summary_settings,
+)
 from pipeline import status as pipeline_status
 from pipeline.material_types import supported_extensions
 from pipeline.run_state import QueueEntry
@@ -667,6 +677,86 @@ def timing_record(sample: TimingSample):
         return record(sample.operation, sample.file_size_bytes, sample.duration_seconds)
     except CodedError as e:
         return _error(failure(str(e), e.code, **e.params), 400)
+
+
+# ---- Summary prompt ----
+
+
+_SUMMARY_PROMPT_REFUSALS = {
+    "bad_request_body": 400,
+    "summary_section_title_invalid": 400,
+    "course_not_found": 404,
+    "summary_section_not_found": 404,
+    "summary_section_title_taken": 409,
+    "data_root_not_configured": 409,
+    "file_locked": 423,
+}
+
+
+def _summary_prompt(act):
+    """Answer what `act` returns, or its refusal by name; any other failure goes to the middleware."""
+
+    try:
+        return act()
+    except CodedError as e:
+        if e.code not in _SUMMARY_PROMPT_REFUSALS:
+            raise
+        return _error(
+            failure(str(e), e.code, **e.params), _SUMMARY_PROMPT_REFUSALS[e.code]
+        )
+
+
+@app.get("/summary-prompt", responses=answers(SummaryPrompt))
+def summary_prompt_settings(course: str | None = Query(None)):
+    """The summary-prompt settings that apply to `course`, or to every course without one."""
+
+    return _summary_prompt(
+        lambda: summary_settings.view(summary_settings.load(course), course)
+    )
+
+
+@app.patch("/summary-prompt", responses=answers(SummaryPrompt))
+def change_summary_prompt(
+    patch: summary_settings.SummaryPromptPatch, course: str | None = Query(None)
+):
+    """Change a scope's settings; omitted fields stay, null returns one to what the scope follows."""
+
+    return _summary_prompt(
+        lambda: summary_settings.view(summary_settings.change(course, patch), course)
+    )
+
+
+@app.delete("/summary-prompt", responses=answers(SummaryPrompt))
+def reset_summary_prompt(course: str = Query()):
+    """Drop all of a course's own settings, so it follows the general ones again."""
+
+    return _summary_prompt(
+        lambda: summary_settings.view(summary_settings.reset(course), course)
+    )
+
+
+@app.post("/summary-prompt/sections", responses=answers(SummarySectionAdded))
+def add_summary_section(
+    section: summary_settings.NewSummarySection, course: str | None = Query(None)
+):
+    """Add the user's own section to a scope; answers its id beside the settings."""
+
+    def add():
+        id, settings = summary_settings.add_section(course, section)
+        return {"id": id, "settings": summary_settings.view(settings, course)}
+
+    return _summary_prompt(add)
+
+
+@app.delete("/summary-prompt/sections/{id}", responses=answers(SummaryPrompt))
+def delete_summary_section(id: str, course: str | None = Query(None)):
+    """Delete an own section from the scope that made it."""
+
+    return _summary_prompt(
+        lambda: summary_settings.view(
+            summary_settings.delete_section(course, id), course
+        )
+    )
 
 
 # ---- Config ----

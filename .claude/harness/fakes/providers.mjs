@@ -16,6 +16,7 @@ import {
   placeFigures,
 } from './figure-calls.mjs';
 import { createRules } from './provider-rules.mjs';
+import { summaryHeads, summaryPrompt } from './summary-calls.mjs';
 
 // The harness's own copy, not the repo's: everything a run reads or writes lives under one root.
 const FIXTURES = path.join(process.env.HARNESS_DIR, 'fixtures');
@@ -32,6 +33,7 @@ const INSTRUCTIONS = fileURLToPath(
   new URL('../../../backend/assets/instructions', import.meta.url),
 );
 const HEADS = promptHeads(INSTRUCTIONS, (file) => fs.readFileSync(file, 'utf8'));
+const SUMMARY_HEADS = summaryHeads(INSTRUCTIONS, (file) => fs.readFileSync(file, 'utf8'));
 const BOXES_HEAD = boxesHead(INSTRUCTIONS, (file) => fs.readFileSync(file, 'utf8'));
 const ASSIGNMENT_DOCS = {
   intuition: fs.readFileSync(path.join(FIXTURES, 'assignment-intuition.md'), 'utf8'),
@@ -39,6 +41,8 @@ const ASSIGNMENT_DOCS = {
 };
 // Each assignment-doc request as `{doc, files, summaries}`, in order.
 let assignmentCalls = [];
+// The prompt of each summary request, in order.
+let summaryPrompts = [];
 // The model of each generateContent call, in order, whatever it answered.
 let generateModels = [];
 
@@ -201,6 +205,7 @@ async function handle(req, res) {
       chunk = 0; // the transcript restarts at its first paragraph
       uploaded = [];
       assignmentCalls = [];
+      summaryPrompts = [];
       generateModels = [];
     }
     // A new rule for a provider ends its held calls, so a test lifts a hold the moment it is done.
@@ -215,6 +220,7 @@ async function handle(req, res) {
   if (route === '/uploads') return json(res, 200, { uploads: uploaded });
   if (route === '/generate-models') return json(res, 200, { models: generateModels });
   if (route === '/assignment-calls') return json(res, 200, { calls: assignmentCalls });
+  if (route === '/summary-prompts') return json(res, 200, { prompts: summaryPrompts });
 
   // A key containing `bad` is rejected the way each real provider rejects one — Groq 401, Gemini
   // 400 API_KEY_INVALID — so the settings screen's rejected-key path is drivable by typing one.
@@ -326,6 +332,8 @@ async function handle(req, res) {
     if (fail === '500')
       return json(res, 500, { error: { code: 500, message: 'fake gemini is down' } });
     if (doc) assignmentCalls.push(describeCall(doc, parts));
+    const prompt = summaryPrompt(parts, SUMMARY_HEADS);
+    if (prompt) summaryPrompts.push(prompt);
     // Summary figures: a labelled FILE/PICTURE summary call links the attached materials, the box call boxes them.
     const sources = doc ? null : figureSources(parts);
     const answer =

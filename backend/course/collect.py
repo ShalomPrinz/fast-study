@@ -11,6 +11,7 @@ from course.summary_md import (
     bullet,
     display_name,
     headings,
+    lecture_content,
     ordered_entries,
 )
 
@@ -92,7 +93,7 @@ def run_collect(course: str, course_node: dict) -> dict:
         for entry in entries:
             if not ((entry.get("files") or {}).get("summary.md") or {}).get("exists"):
                 continue
-            summary = db_client.get_summary(course, entry["name"], kind)
+            summary = lecture_content(course, entry, kind)
             collected[kind].append((entry["name"], summary))
     if not collected["lecture"] and not collected["recitation"]:
         return {

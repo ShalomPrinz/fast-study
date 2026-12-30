@@ -1,4 +1,5 @@
 import type { AssignmentDocName, Kind, RunKind, CoursePhase } from '@/types'
+import { ROUTES } from './routes'
 
 // Percent-encodes every interpolated value, literals untouched (Hebrew names stay URL-safe).
 // Invariant: never re-feed its output (or `lectureBase`) into another `path` — that double-encodes.
@@ -138,4 +139,23 @@ export function overviewGenerateQuery(
   if (fromPhase) q += `${q ? '&' : '?'}from_phase=${fromPhase}`
   if (skipExisting) q += `${q ? '&' : '?'}skip_existing=true`
   return q
+}
+
+// Browser route of the summary-customizing page; no course is the settings all courses follow.
+export function customizeSummaryRoute(course: string | null): string {
+  return ROUTES.customizeSummary + courseQuery(course)
+}
+
+// API path of the summary-prompt settings of one course, or of all courses when null.
+export function summaryPromptPath(course: string | null): string {
+  return `/summary-prompt${courseQuery(course)}`
+}
+
+// Its own sections: `POST` without an id, `DELETE` with one.
+export function summarySectionPath(course: string | null, id?: string): string {
+  return `/summary-prompt/sections${id === undefined ? '' : path`/${id}`}${courseQuery(course)}`
+}
+
+function courseQuery(course: string | null): string {
+  return course === null ? '' : path`?course=${course}`
 }

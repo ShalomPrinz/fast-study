@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import summarize as summarize_mod
+from pipeline.summary_prompt import DEFAULTS, build, length_budget
 from services.llm_client import GeminiRateLimitError
 from summarize import summarize, summarize_materials
 
@@ -51,9 +52,9 @@ def test_summarize_without_material(tmp_path):
     assert contents[0] == "--- MAIN TRANSCRIPT DOCUMENT ---"
     assert getattr(contents[1], "_mime", None) == "text/plain"
     assert contents[2] == "--- INSTRUCTIONS ---"
-    base_prompt = summarize_mod.PROMPT_FILE.read_text(encoding="utf-8")
+    base_prompt = build(summarize_mod.PROMPT_FILE, DEFAULTS)
     assert contents[3].startswith(base_prompt)
-    assert contents[3].endswith(summarize_mod.LENGTH_BUDGET_SUFFIX)
+    assert contents[3].endswith(length_budget())
     assert summarize_mod.PDF_INSTRUCTION_SUFFIX not in contents[3]
     assert len(contents) == 4
     assert result == "# Title\nbody"
@@ -98,13 +99,13 @@ def test_summarize_with_material(tmp_path):
     assert contents[2] == "--- SUPPLEMENTARY DOCUMENTS ---"
     assert getattr(contents[3], "_mime", None) == "application/pdf"
     assert contents[4] == "--- INSTRUCTIONS ---"
-    base_prompt = summarize_mod.PROMPT_FILE.read_text(encoding="utf-8")
+    base_prompt = build(summarize_mod.PROMPT_FILE, DEFAULTS)
     assert contents[5].startswith(base_prompt)
     # PDF suffix is appended before the length budget, so it lives in the middle.
     assert summarize_mod.PDF_INSTRUCTION_SUFFIX in contents[5]
-    assert contents[5].endswith(summarize_mod.LENGTH_BUDGET_SUFFIX)
+    assert contents[5].endswith(length_budget())
     assert contents[5].index(summarize_mod.PDF_INSTRUCTION_SUFFIX) < contents[5].index(
-        summarize_mod.LENGTH_BUDGET_SUFFIX
+        length_budget()
     )
 
 
@@ -136,7 +137,7 @@ def test_summarize_with_several_materials(tmp_path):
     assert contents[6] == "--- INSTRUCTIONS ---"
     # The prompt suffix is appended once, not once per material.
     assert contents[-1].count(summarize_mod.PDF_INSTRUCTION_SUFFIX) == 1
-    assert contents[-1].endswith(summarize_mod.LENGTH_BUDGET_SUFFIX)
+    assert contents[-1].endswith(length_budget())
 
 
 def test_summarize_deletes_every_uploaded_file(tmp_path):
@@ -248,9 +249,9 @@ def test_summarize_materials_uses_its_own_prompt_and_no_transcript(tmp_path):
     assert contents[3] == "--- INSTRUCTIONS ---"
     assert "--- MAIN TRANSCRIPT DOCUMENT ---" not in contents
     assert all(getattr(c, "_mime", None) != "text/plain" for c in contents)
-    materials_prompt = summarize_mod.MATERIALS_PROMPT_FILE.read_text(encoding="utf-8")
-    assert materials_prompt != summarize_mod.PROMPT_FILE.read_text(encoding="utf-8")
-    assert contents[4] == materials_prompt + summarize_mod.LENGTH_BUDGET_SUFFIX
+    materials_prompt = build(summarize_mod.MATERIALS_PROMPT_FILE, DEFAULTS)
+    assert materials_prompt != build(summarize_mod.PROMPT_FILE, DEFAULTS)
+    assert contents[4] == materials_prompt + length_budget()
     assert summarize_mod.PDF_INSTRUCTION_SUFFIX not in contents[4]
     assert result == "# Title\nbody"
     assert [c.args[0] for c in fake.delete_file.call_args_list] == [

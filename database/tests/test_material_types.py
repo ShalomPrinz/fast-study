@@ -195,6 +195,19 @@ def test_summary_materials_bad_body_is_400(client, lecture, body):
     assert r.status_code == 400 and r.json()["code"] == "bad_request_body"
 
 
+def test_summary_sections_ride_the_record_and_the_tree(client, lecture):
+    url = "/courses/Algo/lectures/L1/summary-materials"
+    lec = lambda: client.get("/tree").json()[0]["lectures"][0]
+    r = client.put(url, json={"materials": ["material.pdf"], "sections": ["שאלות"]})
+    assert r.status_code == 204
+    assert lec()["summarySections"] == ["שאלות"]
+    assert lec()["summaryMaterials"] == ["material.pdf"]
+    client.put(url, json={"materials": []})
+    assert "summarySections" not in lec()
+    r = client.put(url, json={"materials": [], "sections": "x"})
+    assert (r.status_code, r.json()["code"]) == (400, "bad_request_body")
+
+
 def test_summary_materials_missing_lecture_is_404(client, data_root):
     (data_root / "Algo").mkdir()
     r = client.put(f"{URL}/summary-materials", json={"materials": []})

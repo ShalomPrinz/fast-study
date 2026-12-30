@@ -64,9 +64,17 @@ export default function Sidebar() {
   const onDownloads = pathname.startsWith('/downloads')
   const onSearch = pathname.startsWith('/search')
   const onRemote = pathname.startsWith(ROUTES.remote)
+  const onCustomize = pathname.startsWith(ROUTES.customizeSummary)
   const onSettings = pathname.startsWith('/settings')
   // Every path the other rows don't claim is `/`, `/course/:c/overview` or `/:c/:l[/edit]` — a lectures page.
-  const onLectures = !(onRunning || onDownloads || onSearch || onRemote || onSettings)
+  const onLectures = !(
+    onRunning ||
+    onDownloads ||
+    onSearch ||
+    onRemote ||
+    onCustomize ||
+    onSettings
+  )
 
   return (
     <aside className="sidebar">
@@ -97,6 +105,9 @@ export default function Sidebar() {
             <NavBody icon="nav-remote" label={t`Remote access`} />
           </SidebarLink>
         )}
+        <SidebarLink active={onCustomize} to={ROUTES.customizeSummary}>
+          <NavBody icon="nav-customize" label={t`AI content`} />
+        </SidebarLink>
         <SidebarLink active={onSettings} to="/settings">
           <NavBody icon="nav-settings" label={t`Settings`} />
         </SidebarLink>

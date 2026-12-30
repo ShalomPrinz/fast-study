@@ -115,6 +115,14 @@ def _req(title="T", parts=PARTS, overwrite=False):
     return merged.MergeRequest(title=title, parts=parts, overwrite=overwrite)
 
 
+def test_the_snapshot_drops_the_users_own_sections(db, monkeypatch):
+    summary = "# T\n\n## שאלות\n\nא\n\n## נושא\n\nב\n"
+    monkeypatch.setattr(merged.db_client, "get_summary", lambda *a: summary)
+    entry = {"name": PARTS[0].name, "summarySections": ["שאלות"]}
+    node = {merged._TREE_KEYS[PARTS[0].kind]: [entry]}
+    assert "שאלות" not in merged._part_summary(PARTS[0], "C", node)
+
+
 class TestValidate:
     def test_title_with_only_separators_is_required(self, db):
         with pytest.raises(merged.Refused) as e:

@@ -8,6 +8,7 @@ export type IconName =
   | 'nav-downloads'
   | 'nav-search'
   | 'nav-remote'
+  | 'nav-customize'
   | 'nav-settings'
   | 'overview'
   | 'rotate'
@@ -124,6 +125,20 @@ const NavRemoteIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect x="4.5" y="1.5" width="7" height="13" rx="1.6" stroke="currentColor" strokeWidth="1.3" />
     <path d="M7 12.2h2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+  </svg>
+)
+
+// Lines of text with two sliders on them: what a summary holds, and how it is set.
+const NavCustomizeIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M2 4h6.2M11.8 4H14M2 8h1.2M6.8 8H14M2 12h12"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+    />
+    <circle cx="10" cy="4" r="1.7" stroke="currentColor" strokeWidth="1.3" />
+    <circle cx="5" cy="8" r="1.7" stroke="currentColor" strokeWidth="1.3" />
   </svg>
 )
 
@@ -520,6 +535,7 @@ const icons: Record<IconName, () => JSX.Element> = {
   'nav-downloads': NavDownloadsIcon,
   'nav-search': NavSearchIcon,
   'nav-remote': NavRemoteIcon,
+  'nav-customize': NavCustomizeIcon,
   'nav-settings': NavSettingsIcon,
   overview: OverviewIcon,
   rotate: RotateIcon,

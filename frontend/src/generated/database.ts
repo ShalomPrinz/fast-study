@@ -168,6 +168,7 @@ export type StoredLecture = {
   sourceIsAudio: boolean
   materials: MaterialInfo[]
   summaryMaterials: string[] | null
+  summarySections?: string[]
   transcribePartial: TranscribePartial | null
   removed: RemovableFile[]
   done: boolean
@@ -219,6 +220,20 @@ export type StoredSettings = {
   course_structure: 'split' | 'lectures_all' | 'lectures_some' | null
   ai_provider: 'claude' | 'chatgpt' | 'gemini' | null
 }
+
+/** One scope's changes, `{}` when there are none. */
+export type StoredSummaryPrompt = { settings: SummaryPromptChanges }
+
+/** What the user changed in the summary prompt; the backend owns these fields and this service only stores them. */
+export type SummaryPromptChanges = {
+  sections?: Record<string, SummarySectionChange>
+  order?: string[]
+  length?: string | Record<string, number>
+  instructions?: string
+}
+
+/** What the user changed in one section of the summary; each field is absent while it is not changed. */
+export type SummarySectionChange = { title?: string; text?: string; on?: boolean }
 
 /** How far a stopped transcription got, in chunks. */
 export type TranscribePartial = { completed: number; total: number }

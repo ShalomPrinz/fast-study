@@ -122,8 +122,9 @@ a {
   -webkit-user-drag: none;
 }
 
-/* An empty `dir="auto"` input resolves LTR (the placeholder is ignored), so it follows the page
+/* An empty `dir="auto"` text box resolves LTR (the placeholder is ignored), so it follows the page
    while the placeholder shows and switches to the typed text's direction after. */
-input[dir='auto']:placeholder-shown {
+input[dir='auto']:placeholder-shown,
+textarea[dir='auto']:placeholder-shown {
   direction: inherit;
 }

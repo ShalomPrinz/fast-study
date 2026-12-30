@@ -1,7 +1,14 @@
 """Tests for course/summary_md.py's overview ordering — merged_key and ordered_entries."""
 
 import pytest
-from course.summary_md import merged_key, ordered_entries, parse_lecture_number
+from course.summary_md import (
+    drop_sections,
+    lecture_content,
+    merged_key,
+    ordered_entries,
+    parse_lecture_number,
+)
+from services import db_client
 
 
 def _order(items):
@@ -92,3 +99,21 @@ class TestOrderedEntries:
             ("Recitation 1", "recitation"),
             ("Lecture 2", "lecture"),
         ]
+
+
+MD = "# T\n\n## שאלות\n\nא\n\n### תת\n\nב\n\n---\n\n## נושא\n\n```\n## שאלות\n```\n\nג\n\n## שאלות \n\nד\n"
+
+
+def test_drop_sections_takes_each_up_to_the_next_heading_and_ignores_code():
+    assert drop_sections(MD, ["שאלות"]) == "# T\n\n## נושא\n\n```\n## שאלות\n```\n\nג\n"
+    assert drop_sections(MD, []) == MD
+
+
+def test_lecture_content_drops_the_sections_the_summary_was_written_with(monkeypatch):
+    """Not today's settings: a section renamed since must still go, and a topic that happens to carry
+    a new section's title in an older summary must stay."""
+
+    monkeypatch.setattr(db_client, "get_summary", lambda *a: MD)
+    entry = {"name": "L1", "summarySections": ["שאלות"]}
+    assert "ד" not in lecture_content("C", entry, "lecture")
+    assert lecture_content("C", {"name": "L1"}, "lecture") == MD

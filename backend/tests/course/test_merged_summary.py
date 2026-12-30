@@ -68,7 +68,7 @@ def env():
         patch.object(
             ms,
             "summarize_merged",
-            side_effect=lambda md, n: calls.append(("gemini", n)) or "# S",
+            side_effect=lambda md, n, _s: calls.append(("gemini", n)) or "# S",
         ),
         patch.object(ms, "convert_to_pdf", side_effect=convert),
         patch.object(
@@ -134,7 +134,7 @@ class TestRun:
 
     def test_in_flight_reports_the_active_step_and_its_size(self, env):
         seen = []
-        ms.summarize_merged.side_effect = lambda md, n: (
+        ms.summarize_merged.side_effect = lambda md, n, _s: (
             seen.append(dict(ms.engine.live[ms.skey("C", "N")])) or "# S"
         )
         _go()
@@ -167,7 +167,7 @@ class TestRun:
         )
 
     def test_an_empty_summary_is_empty_file(self, env):
-        ms.summarize_merged.side_effect = lambda md, n: "  "
+        ms.summarize_merged.side_effect = lambda md, n, _s: "  "
         _go()
         record = ms.engine.errors[ms.skey("C", "N")]
         assert (record["step"], record["code"], record["params"]) == (
@@ -205,16 +205,16 @@ class TestRun:
         assert "retry" not in record
 
     def test_the_next_run_clears_the_old_error(self, env):
-        ms.summarize_merged.side_effect = lambda md, n: ""
+        ms.summarize_merged.side_effect = lambda md, n, _s: ""
         _go()
         assert ms.engine.errors
-        ms.summarize_merged.side_effect = lambda md, n: "# S"
+        ms.summarize_merged.side_effect = lambda md, n, _s: "# S"
         _go()
         assert ms.engine.errors == {}
 
     def test_the_run_holds_the_courses_merge_lock(self, env):
         held = []
-        ms.summarize_merged.side_effect = lambda md, n: (
+        ms.summarize_merged.side_effect = lambda md, n, _s: (
             held.append(merged.engine.lock("C").locked()) or "# S"
         )
         _go()

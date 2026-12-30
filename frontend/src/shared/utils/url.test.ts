@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { matchRoutes } from 'react-router-dom'
 import {
+  customizeSummaryRoute,
+  summaryPromptPath,
+  summarySectionPath,
   path,
   retryPath,
   overviewRetryPath,
@@ -134,5 +137,15 @@ describe('retry cancel paths', () => {
   })
   it('puts the extractor on the course overview route, encoded once', () => {
     expect(overviewRetryPath('a b', 'x/y')).toBe('/courses/a%20b/overview/retry?extractor=x%2Fy')
+  })
+})
+
+describe('summary prompt addresses', () => {
+  it('names a course only when there is one', () => {
+    expect(customizeSummaryRoute(null)).toBe('/customize-summary')
+    expect(customizeSummaryRoute('C&A')).toBe('/customize-summary?course=C%26A')
+    expect(summaryPromptPath('C&A')).toBe('/summary-prompt?course=C%26A')
+    expect(summarySectionPath(null, 'own-1')).toBe('/summary-prompt/sections/own-1')
+    expect(summarySectionPath('a')).toBe('/summary-prompt/sections?course=a')
   })
 })

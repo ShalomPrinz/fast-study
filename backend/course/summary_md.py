@@ -4,9 +4,12 @@ the built-in sections."""
 import re
 
 from pipeline.pdf.text import DIV_MARKER_RE  # noqa: F401 — re-exported for merge.py
+from pipeline.summary_prompt import BUILTIN_TITLES
+from services import db_client
+from services.errors import CodedError
 
 # Built-in H2 sections from summarize.md that are boilerplate, not lecture content.
-BUILTINS = {"תקציר", "הערות אישיות והדגשות המרצה", "סיכום", "משימות נדרשות"}
+BUILTINS = frozenset(BUILTIN_TITLES.values())
 
 # Per-entry heading label by kind: "Lecture 5.2" is stored/sorted in English but DISPLAYED "הרצאה 5.2".
 _KIND_LABEL = {"lecture": "הרצאה", "recitation": "תרגול"}
@@ -108,3 +111,38 @@ def headings(md: str) -> list[tuple[int, str]]:
         if m:
             found.append((len(m.group(1)), m.group(2).strip()))
     return found
+
+
+def drop_sections(md: str, titles: list[str]) -> str:
+    """`md` without the H2 sections of these titles, each up to the next H1/H2."""
+
+    if not titles:
+        return md
+    kept: list[str] = []
+    skipping = False
+    for line, in_code in lines_with_code_flag(md):
+        m = None if in_code else HEADING_RE.match(line)
+        if m and len(m.group(1)) <= 2:
+            skipping = len(m.group(1)) == 2 and m.group(2).strip() in titles
+        if not skipping:
+            kept.append(line)
+    return "\n".join(kept)
+
+
+def read_course_node(course: str) -> dict:
+    """The course's `/tree` node as it is now; `course_not_found` when no course goes by that name."""
+
+    node = next((c for c in db_client.get_tree() if c.get("name") == course), None)
+    if node is None:
+        raise CodedError(
+            f"course not found: {course}", "course_not_found", course=course
+        )
+    return node
+
+
+def lecture_content(course: str, entry: dict, kind: str) -> str:
+    """The summary of one `/tree` entry without the user's own sections it was written with, which like
+    the built-ins are no lecture content. They are the ones recorded with it, not today's settings."""
+
+    summary = db_client.get_summary(course, entry["name"], kind)
+    return drop_sections(summary, entry.get("summarySections") or [])

@@ -1184,6 +1184,46 @@ class TestPhaseFiltering:
             "recitations": [],
         }
 
+    @pytest.fixture(autouse=True)
+    def tree_has_summary(self, db, monkeypatch):
+        monkeypatch.setattr(db_client, "get_tree", lambda: [self._node_with_summary()])
+
+    @pytest.mark.parametrize("slug", ["topics", "all-lectures"])
+    def test_own_sections_recorded_after_the_trigger_are_dropped(
+        self, slug, db, monkeypatch
+    ):
+        # Re-summarized while earlier slugs ran: the trigger's node predates the own section.
+        fresh = self._node_with_summary()
+        fresh["lectures"][0]["summarySections"] = ["שאלות"]
+        monkeypatch.setattr(db_client, "get_tree", lambda: [fresh])
+        monkeypatch.setattr(
+            db_client,
+            "get_summary",
+            lambda *a: "# כותרת\n\n## נושא\n\nגוף\n\n## שאלות\n\nאיך?\n",
+        )
+
+        async def go():
+            course_runner.try_run_generate(COURSE, self._node_with_summary(), [slug])
+            await _wait_done()
+
+        asyncio.run(go())
+        written = db.overview_store[f"{slug}.md"].decode("utf-8")
+        assert "נושא" in written
+        assert "שאלות" not in written
+
+    @pytest.mark.parametrize("slug", ["topics", "all-lectures"])
+    def test_a_course_gone_before_the_phase_fails_it(self, slug, db, monkeypatch):
+        monkeypatch.setattr(db_client, "get_tree", lambda: [])
+
+        async def go():
+            course_runner.try_run_generate(COURSE, self._node_with_summary(), [slug])
+            return await _wait_done()
+
+        entry = asyncio.run(go())["extractors"][slug]
+        assert (entry["status"], entry["code"]) == ("error", "course_not_found")
+        assert entry["params"] == {"course": COURSE}
+        assert db.puts == []
+
     def test_topics_only_run_never_enters_extract_or_analyze(self, db, monkeypatch):
         # A Topics-only run must not fetch transcripts: extract/analyze have zero participants.
         monkeypatch.setattr(

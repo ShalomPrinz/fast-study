@@ -197,7 +197,7 @@ class TestMarker:
         sources = sf.FigureSources() if setting_on else None
         monkeypatch.setattr(executors, "_figure_sources", lambda k: sources)
 
-        def fake(transcript, paths, figures=None):
+        def fake(transcript, paths, figures=None, **_k):
             if figures is not None and failed:
                 figures.boxes_failed = CodedError(
                     "b", "figure_boxes_failed", detail="x"

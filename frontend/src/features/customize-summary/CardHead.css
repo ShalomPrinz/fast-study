@@ -1,0 +1,11 @@
+.card-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.card-head-title {
+  font-size: var(--fs-course);
+  font-weight: 600;
+  color: var(--text);
+}

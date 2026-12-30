@@ -89,6 +89,8 @@ class StoredLecture(TypedDict):
     materials: list[MaterialInfo]
     # Disk names attached at the last Summarize, even if skipped as empty; null when none recorded.
     summaryMaterials: list[str] | None
+    # Titles of the user's own sections the last Summarize asked for; absent when there were none.
+    summarySections: NotRequired[list[str]]
     transcribePartial: TranscribePartial | None
     # Missing from disk while a later stage's file is there, whoever deleted it.
     removed: list[RemovableFile]
@@ -173,6 +175,30 @@ class CreatedName(TypedDict):
     """The name on disk, which the service may have sanitized."""
 
     name: str
+
+
+class SummarySectionChange(TypedDict):
+    """What the user changed in one section of the summary; each field is absent while it is not changed."""
+
+    title: NotRequired[str]
+    text: NotRequired[str]
+    on: NotRequired[bool]
+
+
+class SummaryPromptChanges(TypedDict):
+    """What the user changed in the summary prompt; the backend owns these fields and this service only stores them."""
+
+    sections: NotRequired[dict[str, SummarySectionChange]]
+    order: NotRequired[list[str]]
+    # A preset's name, or the user's own `min` and `max` pages.
+    length: NotRequired[str | dict[str, int]]
+    instructions: NotRequired[str]
+
+
+class StoredSummaryPrompt(TypedDict):
+    """One scope's changes, `{}` when there are none."""
+
+    settings: SummaryPromptChanges
 
 
 class SkippedRefs(TypedDict):

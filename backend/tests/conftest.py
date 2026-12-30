@@ -42,6 +42,20 @@ def put_materials(monkeypatch):
     return mock
 
 
+# Every summarize reads the summary-prompt settings; nothing is customized unless a test says so.
+@pytest.fixture(autouse=True)
+def stored_prompt(monkeypatch):
+    """The stored changes by scope (None = every course); a test edits the dict."""
+
+    from services import db_client
+
+    stored = {}
+    monkeypatch.setattr(
+        db_client, "get_summary_prompt", lambda course: stored.get(course, {})
+    )
+    return stored
+
+
 # The pdf step lists the summary's figures through the database; none unless a test says otherwise.
 @pytest.fixture(autouse=True)
 def no_figures(monkeypatch):

@@ -1,0 +1,6 @@
+/* The rows run edge to edge, so the card keeps its side padding for its head and its button alone. */
+.section-card .section-list {
+  margin-inline: calc(-1 * var(--space-7));
+  border-block: 1px solid var(--line-soft);
+  list-style: none;
+}

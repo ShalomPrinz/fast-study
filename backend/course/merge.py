@@ -14,6 +14,7 @@ from course.summary_md import (
     RULE_RE,
     bullet,
     display_name,
+    lecture_content,
     lines_with_code_flag,
     ordered_entries,
 )
@@ -122,7 +123,7 @@ def run_merge(course: str, course_node: dict) -> dict:
         for entry in entries:
             if not ((entry.get("files") or {}).get("summary.md") or {}).get("exists"):
                 continue
-            summary = db_client.get_summary(course, entry["name"], kind)
+            summary = lecture_content(course, entry, kind)
             collected[kind].append((entry["name"], summary))
     if not collected["lecture"] and not collected["recitation"]:
         return {

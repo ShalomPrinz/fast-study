@@ -21,7 +21,7 @@ from .paths import (
     find_source_audio,
 )
 from .sources import audio_is_source, read_audio_source, read_skipped, read_video_source
-from .summary import read_summary_materials
+from .summary import read_summary_record
 
 # The live course-structure mode, written only by set_course_structure(); see docs/SETTINGS.md.
 _course_structure = SETTINGS["course_structure"]["default"]
@@ -152,18 +152,21 @@ def _read_lecture(lecture_path: Path, name: str) -> dict:
         files[f] = entry
     source_audio = _read_source_audio(lecture_path)
     source_is_audio = source_audio is not None or audio_is_source(lecture_path)
+    summary_materials, summary_sections = read_summary_record(lecture_path)
     entry = {
         "name": name,
         "files": files,
         "sourceAudio": source_audio,
         "sourceIsAudio": source_is_audio,
         "materials": list_materials(lecture_path),
-        "summaryMaterials": read_summary_materials(lecture_path),
+        "summaryMaterials": summary_materials,
         "transcribePartial": _read_transcribe_partial(lecture_path),
         "removed": _removed(files, source_is_audio),
         "done": (lecture_path / DONE_MARKER).exists(),
         "figuresPending": (lecture_path / FIGURES_PENDING_MARKER).exists(),
     }
+    if summary_sections:
+        entry["summarySections"] = summary_sections
     source = read_video_source(lecture_path)
     if source is not None:
         entry["videoSource"] = source

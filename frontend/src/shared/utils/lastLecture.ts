@@ -50,6 +50,11 @@ export function readLastLecture(): Selected | null {
   }
 }
 
+// The course a page about one course starts at: the stored lecture's, else the first.
+export function lastLectureCourse(courses: Course[], stored: Selected | null): Course | undefined {
+  return courses.find((c) => c.name === stored?.course) ?? courses[0]
+}
+
 // Route back to the stored lecture while the tree still has it, else the lectures home.
 export function lastLectureRoute(courses: Course[], stored: Selected | null): string {
   if (!stored || !findLecture(courses, stored.course, stored.lecture, stored.kind)) return '/'

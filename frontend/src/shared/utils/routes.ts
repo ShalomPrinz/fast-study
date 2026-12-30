@@ -14,6 +14,7 @@ export const ROUTES = {
   search: '/search',
   running: '/running',
   remote: '/remote',
+  customizeSummary: '/customize-summary',
   settings: '/settings',
 } as const
 
