@@ -10,7 +10,10 @@ store the children's environment comes from, and killing everything on quit.
 
 | File          | Owns                                                                            |
 | ------------- | ------------------------------------------------------------------------------- |
-| `main.js`     | The launch: secret, child specs, ports, health, window, teardown, log, Sentry  |
+| `main.js`     | The launch order: secret, state paths, the macOS handoff, the boot and restart, every quit path |
+| `services.js` | The four children: specs, shared env, spawns, port parse, health wait, launch-screen state, bridge file, stopping them |
+| `window.js`   | The window and the IPC behind `window.faststudy`: open, folder picker, phones, its size on exit |
+| `diagnostics.js` | `launch.log` and main's Sentry SDK: the init, `beforeSend`'s scrub and log tail |
 | `protocol.js` | The `app://bundle` scheme and serving `frontend/dist` over it                   |
 | `store.js`    | The settings store — JSON under `userData`, API keys and the gateway key through `safeStorage` |
 | `settingsSchema.js` | Every setting's rules, generated (root [CLAUDE.md](../CLAUDE.md#settings-rules)); never edited by hand |
