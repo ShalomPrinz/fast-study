@@ -117,16 +117,17 @@ shows the offline screen, left by Try again, by the app returning to the foregro
 ### Without Wi-Fi
 
 On mobile data alone, or with no network, the desktop is out of reach, so the app tries nothing: `offline` with
-`noWifi` shows the saved lectures at once, under one line saying Wi-Fi is needed, with no Try again or Pair again.
+`noWifi` shows the saved lectures at once, under one line saying Wi-Fi is needed and a small Try again, with no Pair
+again. A tap asks `hasLan` again; still without a network, the line fades in anew and nothing else changes.
 The plugin's `hasLan` decides, at each connect and each time the app goes offline. It says no only when sure, and
 a check that fails counts as yes:
 
 - Any Wi-Fi or Ethernet counts, even while Android keeps mobile data as the active network, as beside a Wi-Fi
   without internet.
-- A VPN counts: the QR lists every address of the desktop, a VPN's too, and with no Try again a wrong no leaves no
-  way in.
+- A VPN counts: the QR lists every address of the desktop, a VPN's too, and a wrong no leaves no way in, since Try
+  again asks the same check.
 - The phone's own hotspot or USB tethering counts, since the desktop can be on it. Android sends no event for one,
-  so one turned on while the app shows is seen when the app returns to the foreground.
+  so one turned on while the app shows is seen on Try again or when the app returns to the foreground.
 
 On `networkChanged` an app that is not online tries anew, a try under way included, so Wi-Fi coming back needs no
 tap. It fires when a Wi-Fi joins and again when Android moves the app onto it: until then a request still goes out
@@ -262,7 +263,9 @@ Install runs `installApp()`, which fetches `GET /gateway/app.apk` (token require
 `application/vnd.android.package-archive`, or 404 `gateway_app_unavailable` when the desktop bundles no APK).
 The plugin's `installApk` downloads it over the same pin and headers as `request` (a short body fails) and opens
 Android's installer ([NATIVE.md](NATIVE.md)), which asks the user to confirm; the sheet closes then, and the version
-stays available, since a cancel there is not reported. Without the "install unknown apps" grant it reports
+stays available, since a cancel there is not reported. An installer Android blocked,
+because the user left the app mid-download, is not reported either: Settings' App update row is the way back, and
+its sheet's Install runs again. Without the "install unknown apps" grant `installApk` reports
 `permission_needed`, and the sheet asks to allow it and tap Install again. A failure shows on the sheet with Try again, until the next connect.
 `createGateway`'s `install` option is the transport (`createPinnedInstaller`); without one,
 `installApp()` is `gateway_app_unavailable`.

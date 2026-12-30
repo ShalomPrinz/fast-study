@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { RunError } from '@/types'
-import { stageControl, stepBlocker, stepState } from './stepState'
+import {
+  pipelineCollapsed,
+  rotateClosesSteps,
+  stageControl,
+  stepBlocker,
+  stepState,
+} from './stepState'
 
 const error = (step: string, code: RunError['code'] = null): RunError => ({
   step,
@@ -100,5 +106,30 @@ describe('stepBlocker', () => {
 
   it('asks for any other missing input', () => {
     expect(stepBlocker({ ...audio, input: 'summary.md' }, ['video.mp4'], true)).toBe('missing')
+  })
+})
+
+describe('pipelineCollapsed', () => {
+  const lecture = { summaryExists: true, complete: false, pdfExists: false }
+
+  it('collapses once the summary has its PDF, uploaded or not, and on any complete lecture', () => {
+    expect(pipelineCollapsed({ ...lecture, pdfExists: true })).toBe(true)
+    expect(pipelineCollapsed({ ...lecture, complete: true, pdfExists: true })).toBe(true)
+    expect(pipelineCollapsed({ ...lecture, complete: true })).toBe(true)
+    expect(pipelineCollapsed(lecture)).toBe(false)
+  })
+
+  it('stays open over an old PDF whose summary is gone, even when that counts as complete', () => {
+    const old = { ...lecture, summaryExists: false, pdfExists: true }
+    expect(pipelineCollapsed(old)).toBe(false)
+    expect(pipelineCollapsed({ ...old, complete: true })).toBe(false)
+  })
+})
+
+describe('rotateClosesSteps', () => {
+  it('keeps the steps open only for the Drive row, whose rotate leaves the PDF', () => {
+    expect(rotateClosesSteps('drive_url.txt')).toBe(false)
+    expect(rotateClosesSteps('summary.pdf')).toBe(true)
+    expect(rotateClosesSteps('transcript.txt')).toBe(true)
   })
 })

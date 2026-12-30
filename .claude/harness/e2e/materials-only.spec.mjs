@@ -97,8 +97,6 @@ test('course PDFs attached to a new lecture summarise on their own to Drive', as
   await expect(view).toHaveAttribute('data-lecture', LECTURE);
   await view.locator('.page-header-actions .btn--primary').click();
   await expectRunComplete(view);
-  await expect(view.locator('.page-header-state--done')).toBeVisible();
-  await expect(view.getByTestId('lecture-error')).toHaveCount(0);
   await expect(page.locator('.Toastify__toast--error')).toHaveCount(0);
 
   const { files } = await treeLecture(COURSE, LECTURE);

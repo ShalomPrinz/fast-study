@@ -162,6 +162,42 @@ def test_a_taken_title_is_refused_in_both_scopes():
     assert _section(got, id)["title"] == "שאלות"
 
 
+def test_a_reset_onto_a_title_the_course_holds_is_refused_whole(store):
+    general = _add("A")
+    _patch({"sections": {general: {"title": "B"}}}, "C")
+    _add("A", "C")
+    before = dict(store["C"])
+    r = client.patch(
+        URL,
+        params={"course": "C"},
+        json={
+            "length": "long",
+            "sections": {general: {"title": None, "text": None, "on": None}},
+        },
+    )
+    assert (r.status_code, r.json()["code"]) == (409, "summary_section_title_taken")
+    assert r.json()["params"] == {"title": "A"}
+    assert store["C"] == before
+
+
+def test_a_reset_with_no_clash_takes_the_general_title(store):
+    general = _add("A")
+    _patch({"sections": {general: {"title": "B"}}}, "C")
+    got = _patch({"sections": {general: {"title": None}}}, "C")
+    assert _section(got, general)["title"] == "A"
+    assert store["C"] == {}
+
+
+def test_a_section_sharing_a_later_general_title_still_resets(store):
+    general = _add("B")
+    _add("A", "C")
+    _patch({"sections": {general: {"title": "A"}}})
+    _patch({"sections": {general: {"text": "t", "on": False}}}, "C")
+    reset = {"title": None, "text": None, "on": None}
+    got = _patch({"sections": {general: reset, "abstract": {"title": None}}}, "C")
+    assert _section(got, general)["changed"] == []
+
+
 @pytest.mark.parametrize(
     "sections,status",
     [

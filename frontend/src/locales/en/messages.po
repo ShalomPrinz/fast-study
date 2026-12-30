@@ -117,7 +117,7 @@ msgid "{0, plural, one {# lecture} other {# lectures}}"
 msgstr "{0, plural, one {# lecture} other {# lectures}}"
 
 #. placeholder {0}: materials.length
-#: src/features/lectures/MainView.tsx:508
+#: src/features/lectures/MainView.tsx:514
 msgid "{0, plural, one {# material} other {# materials}}"
 msgstr "{0, plural, one {# material} other {# materials}}"
 
@@ -230,7 +230,7 @@ msgid "{0} studied items are being processed or waiting in line"
 msgstr "{0} studied items are being processed or waiting in line"
 
 #. placeholder {0}: formatDuration(videoDuration)
-#: src/features/lectures/MainView.tsx:505
+#: src/features/lectures/MainView.tsx:511
 msgid "{0} video"
 msgstr "{0} video"
 
@@ -283,11 +283,11 @@ msgstr "{course} · merged summary {name}"
 msgid "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 msgstr "{deferred, plural, one {# lecture is being processed; its files will be removed when its run finishes.} other {# lectures are being processed; their files will be removed when their run finishes.}}"
 
-#: src/features/lectures/MainView.tsx:682
+#: src/features/lectures/MainView.tsx:688
 msgid "{deleteName} will be deleted."
 msgstr "{deleteName} will be deleted."
 
-#: src/features/lectures/MainView.tsx:568
+#: src/features/lectures/MainView.tsx:574
 msgid "{doneCount} of {stageCount} complete"
 msgstr "{doneCount} of {stageCount} complete"
 
@@ -361,7 +361,7 @@ msgstr "{host} could not be reached. Check your internet connection and try agai
 msgid "{inCourse} in course"
 msgstr "{inCourse} in course"
 
-#: src/features/lectures/MainView.tsx:296
+#: src/features/lectures/MainView.tsx:303
 msgid "{input} was removed"
 msgstr "{input} was removed"
 
@@ -539,11 +539,11 @@ msgstr "{scope, select, daily {Gemini's daily quota is used up until midnight Pa
 msgid "{scope, select, daily {Gemini's daily quota is used up. It resets at midnight Pacific time.} other {Gemini's rate limit was reached. Try again in a minute.}}"
 msgstr "{scope, select, daily {Gemini's daily quota is used up. It resets at midnight Pacific time.} other {Gemini's rate limit was reached. Try again in a minute.}}"
 
-#: src/features/lectures/MainView.tsx:485
+#: src/features/lectures/MainView.tsx:491
 msgid "{stage} · step {stepNumber} of {stepCount}"
 msgstr "{stage} · step {stepNumber} of {stepCount}"
 
-#: src/features/lectures/MainView.tsx:588
+#: src/features/lectures/MainView.tsx:594
 msgid "{stageCount, plural, one {# step} other {# steps}}"
 msgstr "{stageCount, plural, one {# step} other {# steps}}"
 
@@ -753,7 +753,7 @@ msgstr "After the PDF is uploaded to Drive"
 msgid "AI chat provider"
 msgstr "AI chat provider"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:76
+#: src/features/customize-summary/CustomizeSummaryView.tsx:78
 #: src/shared/sidebar/Sidebar.tsx:109
 msgid "AI content"
 msgstr "AI content"
@@ -952,7 +952,7 @@ msgstr "Available once an assignment file is read, or you choose course material
 msgid "Available once the merge has a Markdown snapshot."
 msgstr "Available once the merge has a Markdown snapshot."
 
-#: src/features/lectures/MainView.tsx:455
+#: src/features/lectures/MainView.tsx:462
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:110
 msgid "Available once the summary is generated."
 msgstr "Available once the summary is generated."
@@ -971,7 +971,7 @@ msgstr "Back in the key window, click \"Create key\"."
 msgid "Back to {openName}"
 msgstr "Back to {openName}"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:111
+#: src/features/customize-summary/sections/SectionEdit.tsx:113
 msgid "Back to the general setting"
 msgstr "Back to the general setting"
 
@@ -1043,7 +1043,7 @@ msgstr "Can't replace the video or audio while it's being processed or waiting i
 
 #: src/app/ServiceBanner.tsx:85
 #: src/features/customize-summary/ScopeCard.tsx:82
-#: src/features/customize-summary/sections/SectionEdit.tsx:138
+#: src/features/customize-summary/sections/SectionEdit.tsx:140
 #: src/features/downloads/bulk/PasscodePrompt.tsx:79
 #: src/features/downloads/course-picker/AddCoursePanel.tsx:134
 #: src/features/downloads/course-picker/CoursePicker.tsx:178
@@ -1261,7 +1261,7 @@ msgstr "Click \"Open chat\" to study the merge's summary with {provider}."
 msgid "Click \"Open chat\" to study the merged summaries with {provider}."
 msgstr "Click \"Open chat\" to study the merged summaries with {provider}."
 
-#: src/features/lectures/MainView.tsx:454
+#: src/features/lectures/MainView.tsx:461
 msgid "Click \"Open chat\" to study this lecture with {provider}."
 msgstr "Click \"Open chat\" to study this lecture with {provider}."
 
@@ -1297,7 +1297,7 @@ msgstr "Click to mark this recitation as not done"
 msgid "Click to open this merge's page"
 msgstr "Click to open this merge's page"
 
-#: src/features/lectures/pipeline/PipelineStepsModal.tsx:50
+#: src/features/lectures/pipeline/PipelineStepsModal.tsx:48
 #: src/features/tour/Tour.tsx:81
 msgid "Close"
 msgstr "Close"
@@ -1319,7 +1319,7 @@ msgstr "Collect"
 msgid "Compile"
 msgstr "Compile"
 
-#: src/features/lectures/MainView.tsx:499
+#: src/features/lectures/MainView.tsx:505
 msgid "Complete"
 msgstr "Complete"
 
@@ -1380,7 +1380,7 @@ msgstr "Continue"
 msgid "Continue Generating"
 msgstr "Continue Generating"
 
-#: src/features/lectures/MainView.tsx:305
+#: src/features/lectures/MainView.tsx:312
 msgid "Continue transcription"
 msgstr "Continue transcription"
 
@@ -1503,7 +1503,7 @@ msgstr "Couldn't copy the assignment material. Try again."
 msgid "Couldn't copy the merged summaries. Try again."
 msgstr "Couldn't copy the merged summaries. Try again."
 
-#: src/features/lectures/MainView.tsx:459
+#: src/features/lectures/MainView.tsx:466
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:114
 msgid "Couldn't copy the summary. Try again."
 msgstr "Couldn't copy the summary. Try again."
@@ -1542,7 +1542,7 @@ msgstr "Couldn't load summaries for {course}."
 msgid "Couldn't load the summary"
 msgstr "Couldn't load the summary"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:108
+#: src/features/customize-summary/CustomizeSummaryView.tsx:110
 #: src/features/settings/SettingsView.tsx:255
 msgid "Couldn't load your settings. Part of FastStudy isn't responding."
 msgstr "Couldn't load your settings. Part of FastStudy isn't responding."
@@ -1636,7 +1636,7 @@ msgstr "Courses failed to load."
 msgid "Create"
 msgstr "Create"
 
-#: src/features/lectures/MainView.tsx:300
+#: src/features/lectures/MainView.tsx:307
 msgid "Create {input} first"
 msgstr "Create {input} first"
 
@@ -1706,8 +1706,8 @@ msgctxt "privacy policy"
 msgid "Decline"
 msgstr "Decline"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:129
-#: src/features/customize-summary/sections/SectionEdit.tsx:137
+#: src/features/customize-summary/sections/SectionEdit.tsx:131
+#: src/features/customize-summary/sections/SectionEdit.tsx:139
 msgid "Delete"
 msgstr "Delete"
 
@@ -1716,15 +1716,15 @@ msgstr "Delete"
 msgid "Delete {name}"
 msgstr "Delete {name}"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:135
+#: src/features/customize-summary/sections/SectionEdit.tsx:137
 msgid "Delete the new section?"
 msgstr "Delete the new section?"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:135
+#: src/features/customize-summary/sections/SectionEdit.tsx:137
 msgid "Delete the section {isolated}?"
 msgstr "Delete the section {isolated}?"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:97
+#: src/features/customize-summary/sections/SectionEdit.tsx:99
 msgid "Describe the content you expect here"
 msgstr "Describe the content you expect here"
 
@@ -1903,7 +1903,7 @@ msgstr "Drive connected"
 msgid "Drive folder name"
 msgstr "Drive folder name"
 
-#: src/features/lectures/MainView.tsx:294
+#: src/features/lectures/MainView.tsx:301
 msgid "Drive is turned off in Settings"
 msgstr "Drive is turned off in Settings"
 
@@ -2238,7 +2238,7 @@ msgstr "First topic in the lecture"
 msgid "For example: add an example to every definition, and keep terms in English"
 msgstr "For example: add an example to every definition, and keep terms in English"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:62
+#: src/features/customize-summary/sections/SectionEdit.tsx:64
 msgid "For example: Key terms"
 msgstr "For example: Key terms"
 
@@ -2325,7 +2325,7 @@ msgstr "Generate"
 msgid "Generate Course Overviews"
 msgstr "Generate Course Overviews"
 
-#: src/features/lectures/MainView.tsx:456
+#: src/features/lectures/MainView.tsx:463
 msgid "Generate the summary first"
 msgstr "Generate the summary first"
 
@@ -2424,7 +2424,7 @@ msgstr "I confirmed, try again"
 msgid "I solved the captcha"
 msgstr "I solved the captcha"
 
-#: src/features/lectures/MainView.tsx:464
+#: src/features/lectures/MainView.tsx:471
 msgid "I want to study this lecture in depth, and soon I'll ask you specific questions about it. Its summary is below.\n"
 "\n"
 "To start, reply with a single sentence — \"What do you want to learn first?\" — followed by a numbered list of 4–6 topics from the lecture to choose from."
@@ -2523,7 +2523,7 @@ msgstr "Intuition Guide — {assignment}"
 msgid "It starts with the top model. If that one is busy, it moves on to the next. The arrows change the order."
 msgstr "It starts with the top model. If that one is busy, it moves on to the next. The arrows change the order."
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:136
+#: src/features/customize-summary/sections/SectionEdit.tsx:138
 msgid "Its text will be deleted too. Summaries already made stay as they are."
 msgstr "Its text will be deleted too. Summaries already made stay as they are."
 
@@ -2548,7 +2548,7 @@ msgstr "Key verified"
 msgid "Language"
 msgstr "Language"
 
-#: src/features/lectures/MainView.tsx:445
+#: src/features/lectures/MainView.tsx:452
 msgid "Last error:"
 msgstr "Last error:"
 
@@ -2722,7 +2722,7 @@ msgstr "Match whole word"
 #: src/features/downloads/recordings/NewView.tsx:113
 #: src/features/downloads/source/ScopeControls.tsx:48
 #: src/features/lectures/assignment/AssignmentView.tsx:210
-#: src/features/lectures/MainView.tsx:636
+#: src/features/lectures/MainView.tsx:642
 msgid "Materials"
 msgstr "Materials"
 
@@ -3029,7 +3029,7 @@ msgstr "Not enough data to estimate"
 msgid "Not in course"
 msgstr "Not in course"
 
-#: src/features/lectures/MainView.tsx:433
+#: src/features/lectures/MainView.tsx:440
 msgid "not provided"
 msgstr "not provided"
 
@@ -3037,7 +3037,7 @@ msgstr "not provided"
 msgid "Not queued"
 msgstr "Not queued"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:81
+#: src/features/customize-summary/sections/SectionEdit.tsx:83
 msgid "Not saved. A section needs a title."
 msgstr "Not saved. A section needs a title."
 
@@ -3348,7 +3348,7 @@ msgstr "Paste the content with Ctrl+V, we already copied it for you."
 msgid "Paste the course page's address (…/course/view.php?id=…)"
 msgstr "Paste the course page's address (…/course/view.php?id=…)"
 
-#: src/features/lectures/MainView.tsx:457
+#: src/features/lectures/MainView.tsx:464
 msgid "Paste the lecture content with Ctrl+V, we already copied it for you."
 msgstr "Paste the lecture content with Ctrl+V, we already copied it for you."
 
@@ -3386,16 +3386,16 @@ msgstr "Picked up {name}. Position {position} of {total}."
 msgid "Pin FastStudy to the toolbar"
 msgstr "Pin FastStudy to the toolbar"
 
-#: src/features/lectures/MainView.tsx:566
+#: src/features/lectures/MainView.tsx:572
 msgid "Pipeline"
 msgstr "Pipeline"
 
-#: src/features/lectures/MainView.tsx:227
+#: src/features/lectures/MainView.tsx:234
 #: src/features/runner/RunnerView.tsx:275
 msgid "Pipeline already running"
 msgstr "Pipeline already running"
 
-#: src/features/lectures/pipeline/PipelineStepsModal.tsx:37
+#: src/features/lectures/pipeline/PipelineStepsModal.tsx:35
 msgid "Pipeline steps"
 msgstr "Pipeline steps"
 
@@ -3608,7 +3608,7 @@ msgstr "Remove {name}"
 msgid "Remove files from every existing lecture?"
 msgstr "Remove files from every existing lecture?"
 
-#: src/features/lectures/MainView.tsx:383
+#: src/features/lectures/MainView.tsx:390
 msgid "Removed"
 msgstr "Removed"
 
@@ -3678,7 +3678,7 @@ msgstr "Reset"
 msgid "Reset {isolated} to the settings of all courses?"
 msgstr "Reset {isolated} to the settings of all courses?"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:120
+#: src/features/customize-summary/sections/SectionEdit.tsx:122
 msgid "Reset to the original text"
 msgstr "Reset to the original text"
 
@@ -3724,7 +3724,7 @@ msgstr "Restore original"
 msgid "Results"
 msgstr "Results"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:111
+#: src/features/customize-summary/CustomizeSummaryView.tsx:113
 #: src/features/lectures/editor/DocEditor.tsx:421
 #: src/features/lectures/pdf/FiguresWarning.tsx:60
 #: src/features/settings/SettingsView.tsx:258
@@ -3759,8 +3759,8 @@ msgstr "Revoke"
 msgid "Revoke {revokeName}?"
 msgstr "Revoke {revokeName}?"
 
-#: src/features/lectures/MainView.tsx:403
-#: src/features/lectures/MainView.tsx:407
+#: src/features/lectures/MainView.tsx:410
+#: src/features/lectures/MainView.tsx:414
 msgid "Rotate {file}"
 msgstr "Rotate {file}"
 
@@ -3945,7 +3945,7 @@ msgstr "Server is responding slowly. Restart could help."
 msgid "session expired"
 msgstr "session expired"
 
-#: src/features/customize-summary/CustomizeSummaryView.tsx:79
+#: src/features/customize-summary/CustomizeSummaryView.tsx:81
 msgid "Set how the summary looks in each course, to your own taste."
 msgstr "Set how the summary looks in each course, to your own taste."
 
@@ -3992,8 +3992,8 @@ msgstr "Show more"
 msgid "Show screenshot"
 msgstr "Show screenshot"
 
-#: src/features/lectures/MainView.tsx:591
-#: src/features/lectures/MainView.tsx:594
+#: src/features/lectures/MainView.tsx:597
+#: src/features/lectures/MainView.tsx:600
 msgid "Show steps"
 msgstr "Show steps"
 
@@ -4017,7 +4017,7 @@ msgstr "skipped"
 msgid "Skipped"
 msgstr "Skipped"
 
-#: src/features/lectures/MainView.tsx:417
+#: src/features/lectures/MainView.tsx:424
 msgid "skipped (no video)"
 msgstr "skipped (no video)"
 
@@ -4089,11 +4089,11 @@ msgstr "Step {0} of {1}"
 #: src/features/lectures/assignment/AssignmentDocCard.tsx:83
 #: src/features/lectures/editor/DocEditor.tsx:240
 #: src/features/lectures/editor/DocEditor.tsx:284
-#: src/features/lectures/MainView.tsx:174
-#: src/features/lectures/MainView.tsx:195
-#: src/features/lectures/MainView.tsx:391
-#: src/features/lectures/MainView.tsx:403
-#: src/features/lectures/MainView.tsx:421
+#: src/features/lectures/MainView.tsx:181
+#: src/features/lectures/MainView.tsx:202
+#: src/features/lectures/MainView.tsx:398
+#: src/features/lectures/MainView.tsx:410
+#: src/features/lectures/MainView.tsx:428
 #: src/features/lectures/pdf/FiguresWarning.tsx:53
 #: src/features/merged-pdfs/create/OutdatedChip.tsx:27
 msgid "Step already running"
@@ -4141,7 +4141,7 @@ msgstr "Summarize the merge first"
 msgid "Summarized"
 msgstr "Summarized"
 
-#: src/features/lectures/MainView.tsx:348
+#: src/features/lectures/MainView.tsx:355
 msgid "summarized from materials only"
 msgstr "summarized from materials only"
 
@@ -4164,7 +4164,7 @@ msgctxt "summary section"
 msgid "Summary"
 msgstr "Summary"
 
-#: src/features/lectures/MainView.tsx:458
+#: src/features/lectures/MainView.tsx:465
 #: src/features/merged-pdfs/page/MergedPdfPage.tsx:113
 msgid "Summary copied — paste it in the chat with Ctrl+V."
 msgstr "Summary copied — paste it in the chat with Ctrl+V."
@@ -4185,7 +4185,7 @@ msgstr "Summary models"
 msgid "Summary out of date"
 msgstr "Summary out of date"
 
-#: src/features/lectures/MainView.tsx:584
+#: src/features/lectures/MainView.tsx:590
 msgid "Summary ready"
 msgstr "Summary ready"
 
@@ -4371,7 +4371,7 @@ msgstr "The folder in your Drive that summaries are uploaded into. It is created
 msgid "The folder path and its buttons are available in the FastStudy desktop app."
 msgstr "The folder path and its buttons are available in the FastStudy desktop app."
 
-#: src/features/lectures/MainView.tsx:666
+#: src/features/lectures/MainView.tsx:672
 msgid "The following files will be deleted:"
 msgstr "The following files will be deleted:"
 
@@ -4425,11 +4425,11 @@ msgstr "The Moodle login timed out. Try connecting again."
 msgid "The Moodle session expired. Reconnect the account and try again."
 msgstr "The Moodle session expired. Reconnect the account and try again."
 
-#: src/features/lectures/MainView.tsx:298
+#: src/features/lectures/MainView.tsx:305
 msgid "The original audio was removed"
 msgstr "The original audio was removed"
 
-#: src/features/lectures/MainView.tsx:683
+#: src/features/lectures/MainView.tsx:689
 msgid "The other materials keep their names."
 msgstr "The other materials keep their names."
 
@@ -4624,7 +4624,7 @@ msgid "The Zoom window was closed during the capture. Try the download again."
 msgstr "The Zoom window was closed during the capture. Try the download again."
 
 #. placeholder {0}: rotateTarget.file
-#: src/features/lectures/MainView.tsx:667
+#: src/features/lectures/MainView.tsx:673
 msgid "Then {0} will be regenerated."
 msgstr "Then {0} will be regenerated."
 
@@ -4771,7 +4771,7 @@ msgstr "Tick the items to download first"
 msgid "Tick the items to skip first"
 msgstr "Tick the items to skip first"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:53
+#: src/features/customize-summary/sections/SectionEdit.tsx:54
 #: src/features/merged-pdfs/create/MergedNewView.tsx:101
 msgid "Title"
 msgstr "Title"
@@ -4903,7 +4903,7 @@ msgstr "Updates arrive with the app: when FastStudy updates, the extension updat
 msgid "Updating PDF…"
 msgstr "Updating PDF…"
 
-#: src/features/lectures/MainView.tsx:397
+#: src/features/lectures/MainView.tsx:404
 msgid "Upload again"
 msgstr "Upload again"
 
@@ -5027,7 +5027,7 @@ msgstr "What do these settings apply to?"
 msgid "What to remove"
 msgstr "What to remove"
 
-#: src/features/customize-summary/sections/SectionEdit.tsx:90
+#: src/features/customize-summary/sections/SectionEdit.tsx:92
 msgid "What to write in this section"
 msgstr "What to write in this section"
 

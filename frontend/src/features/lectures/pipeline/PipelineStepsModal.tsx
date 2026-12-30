@@ -8,20 +8,18 @@ import './PipelineStepsModal.css'
 interface Props {
   children: ReactNode
   onClose: () => void
-  // False while a confirm sits above, so its Escape closes only itself.
-  closeOnEscape: boolean
 }
 
 // The full pipeline rows in a panel with one floating Close below it; a backdrop click or Escape closes too.
-export default function PipelineStepsModal({ children, onClose, closeOnEscape }: Props) {
+export default function PipelineStepsModal({ children, onClose }: Props) {
   useEffect(() => {
-    if (!closeOnEscape) return
+    // A dialog above (.modal-overlay) owns Escape. Capture runs before its handler can unmount it.
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape' && !document.querySelector('.modal-overlay')) onClose()
     }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose, closeOnEscape])
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [onClose])
 
   return ReactDOM.createPortal(
     <div className="steps-modal-overlay" onClick={onClose}>

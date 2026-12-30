@@ -80,14 +80,15 @@ export async function reseed() {
 export const step = (view, name) =>
   view.locator(`[data-testid="step-status"][data-step="${name}"]`);
 
-/** A complete lecture folds its step rows into one `pipeline-collapsed` row; a failed or quota step row ends the wait at once. */
+/** Wait for a started run's end, the header's "Complete": the page folds its rows as soon as summary.pdf
+ *  exists, Drive still pending. A failed step (its rows may be folded, so by `lecture-error`) ends the wait at once. */
 export async function expectRunComplete(view, timeout = 45_000) {
-  const collapsed = view.getByTestId('pipeline-collapsed');
-  const failed = view.locator(
-    '[data-testid="step-status"][data-status="failed"], [data-testid="step-status"][data-status="quota"]',
-  );
-  await expect(collapsed.or(failed).first()).toBeVisible({ timeout });
-  await expect(collapsed).toBeVisible({ timeout: 1_000 });
+  const done = view.locator('.page-header-state--done');
+  const error = view.getByTestId('lecture-error');
+  // An earlier attempt's error stays up until the window hears this run was accepted.
+  await expect(error).toHaveCount(0);
+  await expect(done.or(error).first()).toBeVisible({ timeout });
+  await expect(done).toBeVisible({ timeout: 1_000 });
 }
 
 /** One lecture's `/tree` entry (`files`, `materials`), or undefined when the database lists none. */

@@ -1,4 +1,11 @@
+import { createElement, type ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { i18n } from '@lingui/core'
+import { I18nProvider } from '@lingui/react'
 import { describe, expect, it, vi } from 'vitest'
+import { messages } from '@/locales/en/messages.po'
+import UpdateSetting from '@/screens/UpdateSetting'
+import UpdateSheet from '@/screens/UpdateSheet'
 import { createGateway, GATEWAY_APP_UNAVAILABLE, type InstallOutcome } from './gateway'
 import { apk, createFakeGateway, failure, fakeInstaller, type FakeRoute } from './fakeGateway'
 import { createUpdater, DEV_VERSION, isNewer } from './update'
@@ -34,6 +41,11 @@ function setup(route: FakeRoute, outcome: InstallOutcome = 'installing') {
   })
   return { fake, gateway, updater: createUpdater(async () => '1.0.0') }
 }
+
+i18n.loadAndActivate({ locale: 'en', messages })
+
+const render = (element: ReactNode) =>
+  renderToStaticMarkup(createElement(I18nProvider, { i18n }, element))
 
 describe('the gateway app.apk route', () => {
   it('downloads with the device token and asks for an APK', async () => {
@@ -98,6 +110,28 @@ describe('the updater', () => {
     await updater.install(gateway)
     expect(updater.getState()).toEqual({ kind: 'available' })
     expect(updater.takeOffer()).toBe(false)
+  })
+
+  // Android silently blocks an installer opened from the background, and the plugin still says `installing`.
+  it('leaves Settings as the way back to an installer that never showed', async () => {
+    const { fake, gateway, updater } = setup(() => apk())
+    await updater.check('1.1.0')
+    updater.takeOffer()
+    await expect(updater.install(gateway)).resolves.toBe(true)
+    const state = updater.getState()
+    expect(state).toEqual({ kind: 'available' })
+
+    const onOpen = vi.fn()
+    UpdateSetting({ state, onOpen }).props.onClick()
+    expect(onOpen).toHaveBeenCalled()
+    expect(render(createElement(UpdateSetting, { state, onOpen }))).toContain(
+      'A new version is ready',
+    )
+    const sheet = createElement(UpdateSheet, { state, onInstall: () => {}, onClose: () => {} })
+    expect(render(sheet)).toMatch(/<button[^>]*>Install<\/button>/)
+
+    await expect(updater.install(gateway)).resolves.toBe(true)
+    expect(fake.requests).toHaveLength(2)
   })
 
   it('shows a failure, which another install retries and another check forgets', async () => {

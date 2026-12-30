@@ -22,7 +22,13 @@ import { toastInitResult } from '@/services/toaster'
 import { toastFailure } from '@/shared/utils/failure'
 import PdfWarningBadge from '@/shared/components/PdfWarningBadge'
 import { driveBadge, pdfBadge } from '@/features/lectures/pdf/pdfBadge'
-import { stageControl, stepBlocker, stepState } from '@/features/lectures/pipeline/stepState'
+import {
+  pipelineCollapsed,
+  rotateClosesSteps,
+  stageControl,
+  stepBlocker,
+  stepState,
+} from '@/features/lectures/pipeline/stepState'
 import { claimStart } from '@/features/lectures/pipeline/startGuard'
 import { useSupportedMaterials } from '@/shared/contexts/SupportedMaterialsContext'
 import { displayName } from '@/shared/utils/materials'
@@ -158,8 +164,9 @@ export default function MainView() {
   const hasAnyStepFile = stages.some((s) => s.step && s.done)
   const pdfExists = files['summary.pdf'].exists
   const summaryExists = files['summary.md'].exists
-  // An outside rotate drops `complete`; close the modal so it never reopens by itself.
-  if (!complete && stepsOpen) setStepsOpen(false)
+  const collapsed = pipelineCollapsed({ summaryExists, complete, pdfExists })
+  // An outside rotate expands the page; close the modal so it never reopens by itself.
+  if (!collapsed && stepsOpen) setStepsOpen(false)
 
   const summaryMtime = files['summary.md'].mtime
   const stageCount = counted.length
@@ -260,7 +267,7 @@ export default function MainView() {
     refreshCourses()
   }
 
-  const figures = figuresWarning({ pending: figuresPending, complete, stepsOpen, inflightStep })
+  const figures = figuresWarning({ pending: figuresPending, collapsed, stepsOpen, inflightStep })
   const figuresLine = (inRow: boolean) =>
     figures && (
       <FiguresWarning
@@ -469,10 +476,9 @@ To start, reply with a single sentence â€” "What do you want to learn first?" â€
 
   function confirmRotate() {
     if (!rotateTarget) return
-    const { step, toDelete } = rotateTarget
+    const { file, step, toDelete } = rotateTarget
     setRotateTarget(null)
-    // The rotate leaves the lecture incomplete, so the page shows the running step itself.
-    setStepsOpen(false)
+    if (rotateClosesSteps(file)) setStepsOpen(false)
     handleRotate(step, toDelete)
   }
 
@@ -571,7 +577,7 @@ To start, reply with a single sentence â€” "What do you want to learn first?" â€
             <div className="lecture-split-steps">
               {figures?.placement === 'banner' && figuresLine(false)}
               <div className="pipeline-card lecture-pipeline">
-                {complete ? (
+                {collapsed ? (
                   <div
                     className="pipeline-row pipeline-collapsed"
                     data-testid="pipeline-collapsed"
@@ -608,7 +614,7 @@ To start, reply with a single sentence â€” "What do you want to learn first?" â€
               </div>
             </div>
 
-            {complete && pdfExists && (
+            {pdfExists && (
               <div className="lecture-split-pdf">
                 <PdfHero
                   src={cacheBustedUrl(
@@ -654,8 +660,8 @@ To start, reply with a single sentence â€” "What do you want to learn first?" â€
         </div>
       </div>
 
-      {complete && stepsOpen && (
-        <PipelineStepsModal onClose={() => setStepsOpen(false)} closeOnEscape={!rotateTarget}>
+      {collapsed && stepsOpen && (
+        <PipelineStepsModal onClose={() => setStepsOpen(false)}>
           {stepRows}
           {errorBlock}
         </PipelineStepsModal>

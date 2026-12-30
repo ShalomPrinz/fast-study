@@ -30,12 +30,17 @@ that failed to save is there on return.
   changes the words under it.
 - **Each box saves alone**, so a refused title never takes its section's text with it.
 - **A failed save** toasts and shows what is stored again; its text stays in the box and goes out with the next save. A refused
-  title is said at its box instead and waits until it changes.
+  title is said at its box instead and waits until it changes; with the box off screen (page left, other scope, row closed) it is toasted too.
+- **An answer settles only the edit it was sent for**, never the same words typed again since.
 - **A section's way back** in a course returns its title, text and switch, changed or not, since a save still out may be changing one.
 - **Returning a course** waits its turn behind the saves already out, and drops the text and the new section not stored yet, or they would
   be saved back over it.
 - **Two values wait until their box is left:** a title, since half of one may be refused, and an emptied built-in, whose
   description would come back under the cursor.
+
+Accepted limitation: a title still in use when the window closes or reloads is not saved (a new section's text waits with its title),
+an emptied built-in still in its box is not saved either, and other
+text loses its last typing pause, what waits behind a slow save already out, and what failed to save and waits for the next one.
 
 ## Sections
 
@@ -44,10 +49,12 @@ describes it in the page's language, and a box that is empty or still says that 
 wording reaches everyone who did not edit it. Built-in names are translated in the page only; the summary keeps its Hebrew headings.
 
 A new section stays in the page until it has a title, because the backend stores none without one. One deleted before its add goes out is
-never sent. One deleted while the add is out is removed as soon as it answers, before anything queued after it; a failed removal
+never sent. "Add section" while one is being added asks for the next: the ask holds if its row is open when the first is stored or
+dropped (Delete opens it), and is forgotten on leaving the page or scope, or when the add fails, unless its title was refused and a newer one was already typed. One deleted while the add is out is removed as soon as it answers, before anything queued after it; a failed removal
 brings it back, and another window may show it briefly. Its row keeps its React key
 when it is stored (`rowKeys`), so the box in use keeps its focus. Left with nothing typed, it goes, but only after the pointer is
-released, or the press that left it would miss what it aimed at.
+released, or the press that left it would miss what it aimed at. One that opened late, while the user types in another box, never had the
+focus to lose, so the store drops it when another row opens or the page or scope is left; closing its own row keeps it.
 
 The user's own sections look like the built-in ones, with no label that says whose they are. In a course, a section that exists only there names
 the course, since it is missing from all the others.
@@ -71,9 +78,10 @@ lines for what Gemini would write. **It never calls Gemini**: it changes with ev
 the user's quota and a wait. So there is no lecture to pick and nothing to press, and the free instructions change nothing in it, since what they do to
 a summary can't be known without making one.
 
-It reads the same `sectionRows` as the list, unsaved text and unanswered changes included, so the two can't disagree and a new section shows
-before it has a title. `previewBlocks.ts` decides what is shown. The topics section shows its text over two demo topics and no title of its
-own, as in a real summary. The length changes only the number of skeleton lines, by the middle of its range. A sheet longer than its place scrolls by itself to
+It reads the same `sectionRows` as the list, unsaved text and unanswered changes included, so the two differ only for a shared title
+(below), and a new section shows before it has a title. `previewBlocks.ts` decides what is shown. The topics section shows its text over two demo topics and no title of its
+own, as in a real summary. Sections on under one stored title show once, as the backend asks for them: the course's own, else the first. A typed
+title drops nothing. The length changes only the number of skeleton lines, by the middle of its range. A sheet longer than its place scrolls by itself to
 the section opened in the list, tinted there too, or changed (`changedBlocks`), or an edit to the last one would go unseen.
 
 ## Layout

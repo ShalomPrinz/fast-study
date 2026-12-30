@@ -137,11 +137,12 @@ a failure lands on the failure view above. The launch secret is kept: it lives f
 
 A computer that falls asleep freezes the pipeline until someone wakes it, so `keepAwake.js` holds
 Electron's `powerSaveBlocker` (`prevent-app-suspension`: the screen may still turn off) while the
-backend has a run in flight. It lives in main, so a minimized window changes nothing.
+backend has work running or queued. It lives in main, so a minimized window changes nothing.
 
 - **How main knows.** It follows `database/`'s `/events` like the window does and re-reads the backend's
-  `GET /status` on every ping: work is a non-empty `in_flight` or `overview_running`. Any ping, since a
-  re-read is cheap and main then needs no topic list.
+  `GET /status` on every ping: work is `runner.running` or a non-empty `in_flight` or
+  `overview_running`. `runner.running` spans a queue's gaps between lectures; the lists cover lone steps,
+  manual pipelines and overviews. Any ping, since a re-read is cheap and main then needs no topic list.
 - **What does not hold it.** A waiting auto retry, which can be hours away: it is not in flight, sleep
   loses nothing, and a laptop would drain on it. A lecture stopped on a quota, a download and an
   open phone connection do not either ([`GATEWAY.md`](GATEWAY.md)).

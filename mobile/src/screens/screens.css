@@ -19,6 +19,23 @@
   line-height: 1.5;
 }
 
+.no-wifi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.no-wifi__again {
+  animation: no-wifi-again 0.6s ease-out;
+}
+
+@keyframes no-wifi-again {
+  from {
+    opacity: 0;
+  }
+}
+
 .screen__hint {
   color: var(--text-3);
   font-size: var(--fs-meta);

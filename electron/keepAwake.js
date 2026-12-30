@@ -2,7 +2,7 @@ const http = require('node:http');
 
 const STATUS_TIMEOUT_MS = 10_000;
 
-/** Holds off the OS's automatic sleep while the backend reports a run in flight, and only then
+/** Holds off the OS's automatic sleep while the backend reports work running or queued, and only then
  *  (docs/BOOT.md#keeping-the-computer-awake). `blocker` is Electron's `powerSaveBlocker`. */
 function createKeepAwake({ blocker, secret, log, retryMs = 5_000, recheckMs = 300_000 }) {
   const headers = { 'X-FastStudy-Secret': secret };
@@ -60,7 +60,9 @@ function createKeepAwake({ blocker, secret, log, retryMs = 5_000, recheckMs = 30
           if (!response.ok) throw new Error(`/status answered ${response.status}`);
           const status = await response.json();
           if (watch !== own) return;
-          hold(status.in_flight.length > 0 || status.overview_running.length > 0);
+          // `runner.running` covers the gap between queued lectures, where nothing is in flight.
+          const { in_flight, overview_running, runner } = status;
+          hold(runner.running || in_flight.length > 0 || overview_running.length > 0);
         }
       } catch (error) {
         return lost(error.message);

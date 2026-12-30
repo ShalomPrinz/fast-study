@@ -52,7 +52,7 @@ export default function SectionList({
             scope={scope}
             row={row}
             open={open === row.key}
-            onOpen={(on) => onOpen(on ? row.key : null)}
+            onOpen={(on, key = row.key) => onOpen(on ? key : null)}
             place={
               row.id === NEW ? null : { index: i, count: ids.length, move: (step) => move(i, step) }
             }

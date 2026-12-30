@@ -132,6 +132,11 @@ def _clean_title(title: str, id: str | None, settings: PromptSettings) -> str:
             "summary_section_title_invalid",
             max=MAX_TITLE_LEN,
         )
+    _check_title_free(title, id, settings)
+    return title
+
+
+def _check_title_free(title: str, id: str | None, settings: PromptSettings):
     taken = {s.title for s in settings.sections if s.id != id}
     if title in taken | set(sp.BUILTIN_TITLES.values()):
         raise CodedError(
@@ -139,7 +144,6 @@ def _clean_title(title: str, id: str | None, settings: PromptSettings) -> str:
             "summary_section_title_taken",
             title=title,
         )
-    return title
 
 
 def _not_found(id: str) -> CodedError:
@@ -164,6 +168,10 @@ def _change_section(
             if not own:
                 raise _bad_request("a built-in section's title is fixed")
             value = _clean_title(value, id, now)
+        if name == "title" and value is None and followed is not None:
+            # Going back to a followed title is a rename too, unless the title stays.
+            if followed.title != next(s.title for s in now.sections if s.id == id):
+                _check_title_free(followed.title, id, now)
         if name == "on" and value is False and id == sp.TOPICS:
             raise _bad_request("the topics are always in the summary")
         if name == "text" and not own and not (value or "").strip():

@@ -5,8 +5,9 @@ const { afterEach, test } = require('node:test');
 const { createKeepAwake } = require('../keepAwake');
 
 const SECRET = 'launch-secret';
-const IDLE = { in_flight: [], overview_running: [] };
-const RUNNING = { in_flight: [{ course: 'c', lecture: 'l', step: 'audio' }], overview_running: [] };
+const IDLE = { in_flight: [], overview_running: [], runner: { running: false } };
+// A lone step: in flight with the queue idle.
+const RUNNING = { ...IDLE, in_flight: [{ course: 'c', lecture: 'l', step: 'audio' }] };
 const cleanups = [];
 
 afterEach(async () => {
@@ -101,10 +102,21 @@ test('a run holds sleep off once, across its steps, and its end lets go', async 
 
 test('a course overview counts as work', async () => {
   const world = await setup();
-  world.status = { in_flight: [], overview_running: ['c'] };
+  world.status = { ...IDLE, overview_running: ['c'] };
   await until('stream', () => world.streams.length === 1);
   world.ping();
   await until('held', () => world.held.size === 1);
+});
+
+test('a draining queue holds sleep off with nothing in flight', async () => {
+  const world = await setup();
+  world.status = { ...IDLE, runner: { running: true } };
+  await until('stream', () => world.streams.length === 1);
+  world.ping();
+  await until('held', () => world.held.size === 1);
+  world.status = IDLE;
+  world.ping();
+  await until('released', () => world.held.size === 0);
 });
 
 test('a run whose last ping was lost is let go by the recheck', async () => {

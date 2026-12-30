@@ -38,9 +38,7 @@ test('a bare recitation video runs to a PDF uploaded to Drive', async ({ page })
   await expect(step('audio')).toHaveAttribute('data-status', /^(running|done)$/);
 
   await expectRunComplete(view, 200_000);
-  await expect(view.locator('.page-header-state--done')).toBeVisible();
   await expect(view.getByTestId('pdf-thumbnail')).toBeVisible();
-  await expect(view.getByTestId('lecture-error')).toHaveCount(0);
   await expect(page.locator('.Toastify__toast--error')).toHaveCount(0);
 
   const entry = await treeLecture(COURSE, RECITATION, 'recitation');

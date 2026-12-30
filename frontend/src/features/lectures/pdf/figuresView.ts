@@ -16,7 +16,8 @@ export interface FiguresWarningView {
 /** What the lecture page shows for graphs waiting to be cropped; null when none wait. */
 export function figuresWarning(s: {
   pending: boolean
-  complete: boolean
+  // The rows are folded into the "Summary ready" one.
+  collapsed: boolean
   // The steps modal is open over a collapsed pipeline.
   stepsOpen: boolean
   // The lecture's in-flight step, whatever it is; null when idle.
@@ -24,8 +25,8 @@ export function figuresWarning(s: {
 }): FiguresWarningView | null {
   if (!s.pending) return null
   return {
-    placement: s.complete ? 'banner' : 'row',
-    inRow: !s.complete || s.stepsOpen,
+    placement: s.collapsed ? 'banner' : 'row',
+    inRow: !s.collapsed || s.stepsOpen,
     cropping: s.inflightStep === FIGURES_STEP,
     retryDisabled: s.inflightStep !== null,
   }
