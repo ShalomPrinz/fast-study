@@ -38,6 +38,10 @@ that failed to save is there on return.
 - **Two values wait until their box is left:** a title, since half of one may be refused, and an emptied built-in, whose
   description would come back under the cursor.
 
+Accepted limitation: a title still in use when the window closes or reloads is not saved (a new section's text waits with its title),
+an emptied built-in still in its box is not saved either, and other
+text loses at most its last typing pause.
+
 ## Sections
 
 The backend answers `text: null` while a built-in's own English wording is used. The page never shows that wording: `sections/builtinSections.ts`
@@ -73,9 +77,10 @@ lines for what Gemini would write. **It never calls Gemini**: it changes with ev
 the user's quota and a wait. So there is no lecture to pick and nothing to press, and the free instructions change nothing in it, since what they do to
 a summary can't be known without making one.
 
-It reads the same `sectionRows` as the list, unsaved text and unanswered changes included, so the two can't disagree and a new section shows
-before it has a title. `previewBlocks.ts` decides what is shown. The topics section shows its text over two demo topics and no title of its
-own, as in a real summary. The length changes only the number of skeleton lines, by the middle of its range. A sheet longer than its place scrolls by itself to
+It reads the same `sectionRows` as the list, unsaved text and unanswered changes included, so the two differ only for a shared title
+(below), and a new section shows before it has a title. `previewBlocks.ts` decides what is shown. The topics section shows its text over two demo topics and no title of its
+own, as in a real summary. Sections on under one stored title show once, as the backend asks for them: the course's own, else the first. A typed
+title drops nothing. The length changes only the number of skeleton lines, by the middle of its range. A sheet longer than its place scrolls by itself to
 the section opened in the list, tinted there too, or changed (`changedBlocks`), or an edit to the last one would go unseen.
 
 ## Layout

@@ -138,6 +138,8 @@ export interface SectionRow {
   id: string
   kind: SummarySection['kind'] | typeof NEW
   title: string
+  // The title the service holds, whatever is typed over it; null for a new section.
+  storedTitle: string | null
   text: string
   on: boolean
   changed: SummarySection['changed']
@@ -161,6 +163,7 @@ export function sectionRows(
       id: s.id,
       kind: s.kind,
       title: title?.value ?? builtin.name(s.id) ?? s.title ?? '',
+      storedTitle: s.title,
       text: typed[`text:${s.id}`]?.value ?? s.text ?? builtin.text(s.id) ?? '',
       on: s.on,
       changed: s.changed,
@@ -176,6 +179,7 @@ export function sectionRows(
       id: NEW,
       kind: NEW,
       title: draft.title,
+      storedTitle: null,
       text: draft.text,
       on: true,
       changed: [],

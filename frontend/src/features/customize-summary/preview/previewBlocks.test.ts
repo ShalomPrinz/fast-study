@@ -7,6 +7,7 @@ const row = (id: string, over: Partial<SectionRow> = {}): SectionRow => ({
   id,
   kind: 'builtin',
   title: id,
+  storedTitle: id,
   text: `about ${id}`,
   on: true,
   changed: [],
@@ -36,6 +37,22 @@ describe('previewBlocks', () => {
     const rows = [row('abstract', { text: 'Two lines' }), row('own-1', { kind: 'own', text: ' ' })]
     expect(blocks(rows).map((b) => b.text)).toEqual(['Two lines', ''])
     expect(blocks([row('abstract', { text: ' ' })])[0].text).toBe('One paragraph.')
+  })
+
+  const own = (id: string, over: Partial<SectionRow> = {}) =>
+    row(id, { kind: 'own', title: 'Terms', storedTitle: 'Terms', ...over })
+  const keys = (rows: SectionRow[]) => blocks(rows).map((b) => b.key)
+
+  it('shows one section for each title among those on, the one the course made before the first', () => {
+    expect(keys([own('own-1'), row('summary'), own('course-1')])).toEqual(['summary', 'course-1'])
+    expect(keys([own('own-1'), own('course-1', { on: false })])).toEqual(['own-1'])
+    expect(keys([own('own-1'), own('own-2')])).toEqual(['own-1'])
+  })
+
+  it('drops nothing for a title that is only typed, in a stored section or a new one', () => {
+    const typed = own('course-1', { storedTitle: 'Terms plan' })
+    const added = own('new-1', { id: NEW, kind: NEW, storedTitle: null })
+    expect(keys([own('own-1'), typed, added])).toEqual(['own-1', 'course-1', 'new-1'])
   })
 })
 
