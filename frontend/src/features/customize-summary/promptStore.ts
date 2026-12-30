@@ -93,11 +93,11 @@ export function createPromptStore(
     set(scope, { stored, loadFailed: false, typed: pruneTyped(typed, focused, stored) })
   }
 
-  // One write in the queue. `failed` may take the failure to its own place by returning true.
-  function save(job: () => Promise<void>, failed: (err: unknown) => boolean | void) {
+  // One write in the queue; a `job` answering false sent nothing. `failed` may take the failure to its own place by returning true.
+  function save(job: () => Promise<void | false>, failed: (err: unknown) => boolean | void) {
     queue = queue.then(async () => {
       try {
-        await job()
+        if ((await job()) === false) return
         outcome = { n: outcome.n + 1, ok: true }
       } catch (err) {
         outcome = { n: outcome.n + 1, ok: false }
@@ -161,7 +161,7 @@ export function createPromptStore(
     )
   }
 
-  // The new section a request is about, unless `clear` dropped it while the request was out.
+  // The new section a request is about, unless it was dropped while the request was out.
   const sameDraft = (scope: Scope, key: string) => {
     const { draft } = get(scope)
     return draft?.key === key ? draft : null
@@ -174,21 +174,22 @@ export function createPromptStore(
     const { key, title, text } = draft
     save(
       async () => {
+        if (!sameDraft(scope, key)) return false
         const { id, settings } = await api.add(scope, { title: title.trim(), text })
         const now = sameDraft(scope, key)
-        if (now) {
-          // The row is now the stored section's; what was typed during the request follows it there.
-          const { typed: before, focused, rowKeys } = get(scope)
-          const typed = { ...before }
-          if (now.title !== title) typed[`title:${id}`] = { value: now.title, state: 'unsaved' }
-          if (now.text !== text) typed[`text:${id}`] = { value: now.text, state: 'unsaved' }
-          set(scope, {
-            draft: null,
-            typed,
-            focused: focused?.endsWith(`:${NEW}`) ? focused.replace(NEW, id) : focused,
-            rowKeys: { ...rowKeys, [id]: key },
-          })
-        }
+        // Dropped while the add was out: removed before anything queued after it; a failed removal brings it back.
+        if (!now) return land(scope, await api.remove(scope, id))
+        // The row is now the stored section's; what was typed during the request follows it there.
+        const { typed: before, focused, rowKeys } = get(scope)
+        const typed = { ...before }
+        if (now.title !== title) typed[`title:${id}`] = { value: now.title, state: 'unsaved' }
+        if (now.text !== text) typed[`text:${id}`] = { value: now.text, state: 'unsaved' }
+        set(scope, {
+          draft: null,
+          typed,
+          focused: focused?.endsWith(`:${NEW}`) ? focused.replace(NEW, id) : focused,
+          rowKeys: { ...rowKeys, [id]: key },
+        })
         land(scope, settings)
         pause(scope)
       },
@@ -198,7 +199,7 @@ export function createPromptStore(
         if (now) {
           const same = now.title === title
           set(scope, { draft: { ...now, sending: false, ...(refused && same && { refused }) } })
-        }
+        } else if (!refused) load(scope)
         return !!refused
       },
     )
@@ -266,7 +267,7 @@ export function createPromptStore(
     },
 
     dropDraft(scope: Scope) {
-      if (!get(scope).draft?.sending) set(scope, { draft: null })
+      set(scope, { draft: null })
     },
 
     // Gives a whole course back to the general settings, with what is typed there and not stored yet.

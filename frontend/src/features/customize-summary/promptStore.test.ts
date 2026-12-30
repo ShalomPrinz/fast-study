@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SummaryPrompt, SummaryPromptPatch } from '@/types'
 import { RequestError } from '@/services/http'
+import { resetPatch } from './promptEdits'
 import { createPromptStore, shownSettings, type PromptApi, type Scope } from './promptStore'
 
 const BASE: SummaryPrompt = {
@@ -22,11 +23,21 @@ const BASE: SummaryPrompt = {
 
 // A service whose every answer waits to be let through, one at a time.
 function fakeService() {
-  const calls: { scope: Scope; patch?: SummaryPromptPatch; settle: (err?: unknown) => void }[] = []
+  const calls: {
+    scope: Scope
+    patch?: SummaryPromptPatch
+    removed?: string
+    settle: (err?: unknown) => void
+  }[] = []
   let stored = BASE
-  const answer = <T>(scope: Scope, patch: SummaryPromptPatch | undefined, make: () => T) =>
+  const answer = <T>(
+    scope: Scope,
+    patch: SummaryPromptPatch | undefined,
+    make: () => T,
+    removed?: string,
+  ) =>
     new Promise<T>((resolve, reject) =>
-      calls.push({ scope, patch, settle: (err) => (err ? reject(err) : resolve(make())) }),
+      calls.push({ scope, patch, removed, settle: (err) => (err ? reject(err) : resolve(make())) }),
     )
   const api: PromptApi = {
     fetch: (scope) => answer(scope, undefined, () => stored),
@@ -53,7 +64,13 @@ function fakeService() {
         }
         return { id: 'own-1', settings: stored }
       }),
-    remove: (scope) => answer(scope, undefined, () => stored),
+    remove: (scope, id) =>
+      answer(
+        scope,
+        undefined,
+        () => (stored = { ...stored, sections: stored.sections.filter((s) => s.id !== id) }),
+        id,
+      ),
     clear: (course) => answer(course, undefined, () => (stored = BASE)),
   }
   const next = async (err?: unknown) => {
@@ -170,6 +187,76 @@ describe('createPromptStore', () => {
     expect(state.typed['text:own-1'].value).toBe('five questions')
   })
 
+  it('gives a section back whole, text still being saved included', async () => {
+    store.type('Algebra', 'text:abstract', 'mine')
+    store.blur('Algebra')
+    store.reset('Algebra', resetPatch('abstract'), ['text:abstract'])
+    await vi.advanceTimersByTimeAsync(0)
+    await service.next()
+    expect(service.calls[0].patch).toEqual({
+      sections: { abstract: { title: null, text: null, on: null } },
+    })
+  })
+
+  const addAndDrop = async () => {
+    store.addDraft(null)
+    store.type(null, 'title:new', 'Questions')
+    store.blur(null)
+    await vi.advanceTimersByTimeAsync(0)
+    store.dropDraft(null)
+    expect(store.get(null).draft).toBeNull()
+  }
+  const ids = () => store.get(null).stored?.sections.map((s) => s.id)
+
+  it('removes a section deleted while being added, before it shows', async () => {
+    await addAndDrop()
+    await service.next()
+    expect(ids()).toEqual(['abstract'])
+    expect(service.calls.map((c) => c.removed)).toEqual(['own-1'])
+    await service.next()
+    expect(ids()).toEqual(['abstract'])
+    expect(service.calls).toHaveLength(0)
+  })
+
+  it('never sends a section deleted before its add went out', async () => {
+    store.change(null, { length: 'short' })
+    await addAndDrop()
+    await service.next()
+    expect(service.calls).toHaveLength(0)
+    expect(ids()).toEqual(['abstract'])
+    expect(store.outcome().n).toBe(1)
+  })
+
+  it('stores a new section of the same title only after removing the deleted one', async () => {
+    await addAndDrop()
+    const key = store.addDraft(null)
+    store.type(null, 'title:new', 'Questions')
+    store.blur(null)
+    await service.next()
+    expect(service.calls.map((c) => c.removed)).toEqual(['own-1'])
+    await service.next()
+    expect(store.get(null).draft).toMatchObject({ key, sending: true })
+    await service.next()
+    expect(ids()).toEqual(['abstract', 'own-1'])
+    expect(store.get(null).draft).toBeNull()
+  })
+
+  it('shows what is stored when a deleted section could not be removed', async () => {
+    await addAndDrop()
+    await service.next()
+    await service.next(new Error('locked'))
+    expect(onFailed).toHaveBeenCalledTimes(1)
+    await service.next()
+    expect(ids()).toEqual(['abstract', 'own-1'])
+  })
+
+  it('says nothing of a refused title once its section is deleted', async () => {
+    await addAndDrop()
+    await service.next(new RequestError('taken', 'summary_section_title_taken', { title: 'A' }))
+    expect(onFailed).not.toHaveBeenCalled()
+    expect(service.calls).toHaveLength(0)
+  })
+
   it('gives a course back after the saves before it, dropping what it had typed', async () => {
     store.change('Algebra', { length: 'long' })
     store.addDraft('Algebra')
@@ -190,9 +277,9 @@ describe('createPromptStore', () => {
     store.addDraft('Algebra')
     store.type('Algebra', 'title:new', 'Old')
     store.blur('Algebra')
+    await vi.advanceTimersByTimeAsync(0)
     store.clear('Algebra')
     const key = store.addDraft('Algebra')
-    await vi.advanceTimersByTimeAsync(0)
     await service.next()
     expect(store.get('Algebra').draft).toMatchObject({ key, title: '' })
   })

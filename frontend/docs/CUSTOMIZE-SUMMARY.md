@@ -43,7 +43,9 @@ The backend answers `text: null` while a built-in's own English wording is used.
 describes it in the page's language, and a box that is empty or still says that description sends `null`, so an improved built-in
 wording reaches everyone who did not edit it. Built-in names are translated in the page only; the summary keeps its Hebrew headings.
 
-A new section stays in the page until it has a title, because the backend stores none without one. Its row keeps its React key
+A new section stays in the page until it has a title, because the backend stores none without one. One deleted before its add goes out is
+never sent. One deleted while the add is out is removed as soon as it answers, before anything queued after it; a failed removal
+brings it back, and another window may show it briefly. Its row keeps its React key
 when it is stored (`rowKeys`), so the box in use keeps its focus. Left with nothing typed, it goes, but only after the pointer is
 released, or the press that left it would miss what it aimed at.
 
