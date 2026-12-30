@@ -19,7 +19,7 @@ store the children's environment comes from, and killing everything on quit.
 | `settingsSchema.js` | Every setting's rules, generated (root [CLAUDE.md](../CLAUDE.md#settings-rules)); never edited by hand |
 | `reports.js`  | The error-reports switch — the child env, the settings write that applies it live |
 | `teardown.js` | Stopping the children — SIGTERM, then SIGKILL after the grace (POSIX)           |
-| `keepAwake.js` | Holding off automatic sleep while the backend has a run in flight ([BOOT.md](docs/BOOT.md#keeping-the-computer-awake)) |
+| `keepAwake.js` | Holding off automatic sleep while the backend has work running or queued ([BOOT.md](docs/BOOT.md#keeping-the-computer-awake)) |
 | `updater.js`  | The update check — electron-updater against GitHub Releases; the app's update state and Restart now |
 | `updatePhases.js` | Mapping updater events to the phases the launch screen shows (pure, tested)   |
 | `macUpdate.js` | The macOS install step — the verified download, the staged bundle, the swap helper |
