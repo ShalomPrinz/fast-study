@@ -181,6 +181,10 @@ export function createPromptStore(
     return draft?.key === key ? draft : null
   }
 
+  // A new section with nothing typed in it, and nothing on its way.
+  const isBlank = (draft: Draft | null) =>
+    !!draft && !draft.sending && !draft.title.trim() && !draft.text.trim()
+
   function sendDraft(scope: Scope) {
     const draft = get(scope).draft
     if (!draft || draft.sending || draft.refused || !draft.title.trim()) return
@@ -272,14 +276,20 @@ export function createPromptStore(
 
     blur,
 
+    // Opening another row drops a blank new section: one that opened late never had the focus, so no blur drops
+    // it. Closing its own row (null) does not, or it would vanish under a keyboard user.
     show(scope: Scope, open: string | null) {
       view = { scope, open }
+      const { draft } = get(scope)
+      if (open !== null && open !== draft?.key && isBlank(draft))
+        set(scope, { draft: null, next: null })
     },
 
-    // The page closed or turned to another scope; a new section still only asked for is not owed there.
+    // The page closed or turned to another scope; a new section still blank or only asked for is not owed there.
     leave(scope: Scope) {
       view = null
-      set(scope, { next: null })
+      const { draft } = get(scope)
+      set(scope, { next: null, draft: isBlank(draft) ? null : draft })
       blur(scope)
     },
 

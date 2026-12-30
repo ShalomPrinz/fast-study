@@ -53,7 +53,8 @@ never sent. "Add section" while one is being added asks for the next: the ask ho
 dropped (Delete opens it), and is forgotten on leaving the page or scope, or when the add fails with no newer title to send. One deleted while the add is out is removed as soon as it answers, before anything queued after it; a failed removal
 brings it back, and another window may show it briefly. Its row keeps its React key
 when it is stored (`rowKeys`), so the box in use keeps its focus. Left with nothing typed, it goes, but only after the pointer is
-released, or the press that left it would miss what it aimed at.
+released, or the press that left it would miss what it aimed at. One that opened late, while the user types in another box, never had the
+focus to lose, so the store drops it when another row opens or the page or scope is left; closing its own row keeps it.
 
 The user's own sections look like the built-in ones, with no label that says whose they are. In a course, a section that exists only there names
 the course, since it is missing from all the others.

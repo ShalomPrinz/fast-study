@@ -375,6 +375,36 @@ describe('createPromptStore', () => {
     expect(ids()).toEqual(['abstract', 'own-1'])
   })
 
+  const leaves: [string, () => void][] = [
+    ['another row is opened', () => store.show(null, 'abstract')],
+    ['the page is left', () => store.leave(null)],
+  ]
+
+  it.each(leaves)('drops the blank section a slow add opened once %s', async (_, leave) => {
+    const { second } = await addWhileAdding()
+    await service.next()
+    expect(store.get(null).draft?.key).toBe(second)
+    leave()
+    expect(store.get(null).draft).toBeNull()
+  })
+
+  it.each(leaves)('keeps a new section with only its text typed when %s', async (_, leave) => {
+    const key = store.addDraft(null)
+    store.show(null, key)
+    store.type(null, 'text:new', 'five')
+    leave()
+    expect(store.get(null).draft).toMatchObject({ key, title: '', text: 'five' })
+  })
+
+  it('keeps a blank section while its row is the open one, or was just closed', async () => {
+    const { second } = await addWhileAdding()
+    await service.next()
+    store.show(null, second)
+    expect(store.get(null).draft?.key).toBe(second)
+    store.show(null, null)
+    expect(store.get(null).draft?.key).toBe(second)
+  })
+
   it('keeps a refused section as the new one when another was asked for', async () => {
     const { first } = await addWhileAdding()
     await service.next(taken())
