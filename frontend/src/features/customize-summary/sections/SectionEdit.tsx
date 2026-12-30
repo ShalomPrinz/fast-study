@@ -106,7 +106,7 @@ export default function SectionEdit({ scope, row, onClose }: Props) {
           <button
             type="button"
             className="text-btn section-back"
-            onClick={() => promptStore.reset(scope, resetPatch(id, changed), [titleKey, textKey])}
+            onClick={() => promptStore.reset(scope, resetPatch(id), [titleKey, textKey])}
           >
             <Trans>Back to the general setting</Trans>
           </button>

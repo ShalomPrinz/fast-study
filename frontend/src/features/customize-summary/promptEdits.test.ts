@@ -174,8 +174,9 @@ describe('sectionRows', () => {
   })
 })
 
-it('resetPatch gives back only the fields the scope changed', () => {
-  expect(resetPatch('abstract', ['on', 'text'])).toEqual({
-    sections: { abstract: { on: null, text: null } },
+it('resetPatch gives back every field, or only the named ones', () => {
+  expect(resetPatch('abstract')).toEqual({
+    sections: { abstract: { title: null, text: null, on: null } },
   })
+  expect(resetPatch('abstract', ['text'])).toEqual({ sections: { abstract: { text: null } } })
 })

@@ -31,6 +31,7 @@ that failed to save is there on return.
 - **Each box saves alone**, so a refused title never takes its section's text with it.
 - **A failed save** toasts and shows what is stored again; its text stays in the box and goes out with the next save. A refused
   title is said at its box instead and waits until it changes.
+- **A section's way back** in a course returns its title, text and switch, changed or not, since a save still out may be changing one.
 - **Returning a course** waits its turn behind the saves already out, and drops the text and the new section not stored yet, or they would
   be saved back over it.
 - **Two values wait until their box is left:** a title, since half of one may be refused, and an emptied built-in, whose

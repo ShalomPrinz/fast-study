@@ -185,7 +185,11 @@ export function sectionRows(
   ]
 }
 
-/** The change that gives a section back what its scope follows, for the fields the scope changed. */
-export function resetPatch(id: string, changed: SummarySection['changed']): SummaryPromptPatch {
-  return { sections: { [id]: Object.fromEntries(changed.map((field) => [field, null])) } }
+/** The change that gives a section back what its scope follows. By default every field, not only those the
+ *  last answer marked as changed: a save still out may be changing another. */
+export function resetPatch(
+  id: string,
+  fields: SummarySection['changed'] = ['title', 'text', 'on'],
+): SummaryPromptPatch {
+  return { sections: { [id]: Object.fromEntries(fields.map((field) => [field, null])) } }
 }
