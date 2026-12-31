@@ -147,7 +147,9 @@ A lecture opens once the tree lists its `summary.pdf`, or from its saved copy.
 The summary is that PDF, `GET …/files/summary.pdf` (`?kind=recitation` for a recitation; gateway
 route from #101), drawn by pdf.js (`src/screens/PdfView.tsx`, loaded with the first summary): only
 pages on or near the screen hold a canvas, and a two-finger pinch on the pages (the WebView's own
-zoom is off) widens them up to 3x and redraws them once the fingers lift.
+zoom is off) widens them up to 3x and redraws them once the fingers lift. Zooming takes the screen's side margins,
+a landscape cutout's included, before it scrolls sideways, and gives them back on the way out. Each step of the
+pinch is a real layout and scroll, never a transform swapped for a layout at the end, so lifting the fingers moves nothing.
 The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
 
 ### Home

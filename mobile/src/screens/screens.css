@@ -749,15 +749,33 @@ body:has(.sheet) {
   text-decoration: none;
 }
 
+/* The screen's full width, over the page's side margins (App.css). Its own two give way to the sheet as the
+   zoom widens it, each by its share, and the sheet scrolls sideways once they are gone. */
 .pdf {
+  display: flex;
+  margin-left: calc(-1 * var(--side-left));
+  margin-right: calc(-1 * var(--side-right));
   overflow-x: auto;
   touch-action: pan-x pan-y;
 }
 
+.pdf::before,
+.pdf::after {
+  content: '';
+  flex: 0 1 var(--side-left);
+}
+
+.pdf::after {
+  flex-basis: var(--side-right);
+}
+
+/* The gap zooms too, so every point of the sheet moves by the one ratio. */
 .pdf__sheet {
   display: flex;
+  flex: none;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: calc(var(--space-3) * var(--zoom));
+  inline-size: calc((100% - var(--side-left) - var(--side-right)) * var(--zoom));
 }
 
 .pdf__page {
@@ -768,7 +786,9 @@ body:has(.sheet) {
   overflow: hidden;
 }
 
+/* Never a touch's target: a redraw swaps the canvas, and a pinch begun on the old one would go with it. */
 .pdf__page canvas {
+  pointer-events: none;
   display: block;
   inline-size: 100%;
   block-size: 100%;
