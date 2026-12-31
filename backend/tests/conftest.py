@@ -68,6 +68,14 @@ def no_figures(monkeypatch):
     return mock
 
 
+# No PDF left over from an earlier summary; test_new_summary_new_pdf.py puts the real function back.
+@pytest.fixture(autouse=True)
+def no_old_pdf(monkeypatch):
+    from pipeline import executors
+
+    monkeypatch.setattr(executors, "_delete_old_pdf", lambda *_key: None)
+
+
 # No original audio unless a test says so; the pipeline probes for one wherever it reads a source.
 @pytest.fixture(autouse=True)
 def no_source_audio(monkeypatch):

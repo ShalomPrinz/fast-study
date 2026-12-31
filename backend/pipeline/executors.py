@@ -364,6 +364,15 @@ def _set_figures_pending(course: str, lecture: str, kind: str, pending: bool) ->
         return False
 
 
+def _delete_old_pdf(course: str, lecture: str, kind: str) -> None:
+    """Drop the PDF a new summary outdates; left on disk, `next_step` would count it as done and
+    `drive` would upload it. Notifies, or the page offers the deleted file until Gemini answers."""
+
+    if db_client.file_exists(course, lecture, kind, "summary.pdf"):
+        db_client.delete_file(course, lecture, kind, "summary.pdf")
+        db_client.notify("tree")
+
+
 def _exec_summarize(course: str, lecture: str, kind: str) -> dict:
     """Summarize transcript.txt → summary.md via Gemini, passing every attached material;
     a materials-only lecture summarizes from them alone. A daily Gemini 429 is flagged."""
@@ -376,6 +385,8 @@ def _exec_summarize(course: str, lecture: str, kind: str) -> dict:
                 "transcript.txt",
                 "transcribe",
             )
+        # First, so a PDF held open elsewhere fails the step before Gemini is called.
+        _delete_old_pdf(course, lecture, kind)
         figures = _figure_sources(kind)
         prompt = summary_settings.load(course)
         if entries:
