@@ -143,12 +143,7 @@ export default function App() {
         />
       )}
       {offline.current && !layered && (
-        <SavedLectures
-          connection={connection}
-          marks={marks}
-          onOpen={summary.show}
-          onClean={clean.show}
-        />
+        <SavedLectures marks={marks} onOpen={summary.show} onClean={clean.show} />
       )}
       {state.kind === 'local_network_denied' && (
         <LocalNetworkScreen onRetry={() => void connection.connect()} />

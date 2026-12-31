@@ -166,7 +166,7 @@
       const rows = ALL.filter((l) => l.course === course)
         .map(
           (l) =>
-            `<div class="a-row">${mark(l.done)}${lectureButton(l, `<span>${l.name}</span>${OUT}`, t)}</div>`,
+            `<div class="a-row">${mark(l.done)}${lectureButton(l, `<span>${l.name}</span>`, t)}</div>`,
         )
         .join('');
       return `${title}<div class="a-back"><button type="button" class="a-btn" data-go="home">${t.back}</button><b class="a-h">${name}</b>${count}</div><div class="a-course">${rows}</div>`;

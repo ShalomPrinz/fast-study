@@ -166,7 +166,7 @@ in `localStorage` (`src/services/lastOpened.ts`), so any screen counts, with the
 card once as it shows, so a tree change never moves or closes it.
 
 "All lectures" on an open card opens the course's page (`src/screens/CourseScreen.tsx`): every lecture and recitation,
-with its done mark and Open in another app. The page is a history entry of its own over Home, which stays mounted and
+with its done mark. The page is a history entry of its own over Home, which stays mounted and
 hidden under it, as the page does under a summary opened from it, so back finds each as it was left, its scroll included
 (`src/screens/useKeptScroll.ts`). The computer going offline or a sent share closes it, and so does the course
 going from the computer or losing its last lecture.

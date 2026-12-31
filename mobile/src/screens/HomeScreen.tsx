@@ -184,7 +184,6 @@ export default function HomeScreen({
       {page && (
         <CourseScreen
           course={page}
-          connection={connection}
           marks={marks}
           covered={covered}
           onOpen={onOpen}

@@ -26,13 +26,9 @@ export function base64(bytes: Uint8Array): string {
   return btoa(text)
 }
 
-// `pdf` reads the PDF first (from the phone's copy or the desktop); a failed read is a failed open.
-export async function openPdfElsewhere(
-  pdf: () => Promise<Blob>,
-  lecture: string,
-): Promise<OpenOutcome> {
+export async function openPdfElsewhere(pdf: Blob, lecture: string): Promise<OpenOutcome> {
   try {
-    const data = base64(new Uint8Array(await (await pdf()).arrayBuffer()))
+    const data = base64(new Uint8Array(await pdf.arrayBuffer()))
     await Companion.openPdf({ data, name: lectureFileName(lecture, 'pdf') })
     return 'opened'
   } catch (err) {

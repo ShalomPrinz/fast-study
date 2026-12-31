@@ -69,7 +69,7 @@ export default function SummaryScreen({ connection, marks, lecture, onBack, onSt
   const openElsewhere = async (blob: Blob) => {
     setHanded(null)
     setOpening('busy')
-    setOpening(await openPdfElsewhere(async () => blob, lecture.name))
+    setOpening(await openPdfElsewhere(blob, lecture.name))
   }
 
   const load = useCallback(async () => {
