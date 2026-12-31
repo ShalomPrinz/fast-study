@@ -185,7 +185,8 @@ function buildPdf(): Uint8Array<ArrayBuffer> {
   out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
   return new TextEncoder().encode(out)
 }
-const SUMMARY_PDF = buildPdf()
+void buildPdf
+const SUMMARY_PDF = new Uint8Array(readFileSync(join(import.meta.dirname, 'heb.pdf')))
 
 // A self-signed cert with no SAN, as the gateway makes on first pairing.
 function makeCert(): { key: Buffer; cert: Buffer } {
