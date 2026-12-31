@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   GlobalWorkerOptions,
   getDocument,
@@ -25,7 +25,7 @@ export default function PdfView({ blob, onError }: Props) {
   const [pages, setPages] = useState<PDFPageProxy[]>([])
   const failed = useRef(onError)
   failed.current = onError
-  const { frame, sheet, zoom } = usePinchZoom()
+  const { frame, sheet, zoom, pinching } = usePinchZoom()
 
   useEffect(() => {
     let cancelled = false
@@ -54,9 +54,9 @@ export default function PdfView({ blob, onError }: Props) {
   // Pages read left to right whatever the app's language, which also keeps the side scroll simple.
   return (
     <div ref={frame} className="pdf" dir="ltr">
-      <div ref={sheet} className="pdf__sheet" style={{ inlineSize: `${zoom * 100}%` }}>
+      <div ref={sheet} className="pdf__sheet" style={{ '--zoom': zoom } as CSSProperties}>
         {pages.map((page) => (
-          <Page key={page.pageNumber} page={page} failed={failed} />
+          <Page key={page.pageNumber} page={page} zoom={zoom} pinching={pinching} failed={failed} />
         ))}
       </div>
     </div>
@@ -72,8 +72,18 @@ function release(canvas: Element | null) {
 }
 
 // Only pages on or near the screen are drawn, at the device's pixels for their width (which the
-// zoom sets); a page scrolled away gives its canvas back.
-function Page({ page, failed }: { page: PDFPageProxy; failed: { current(): void } }) {
+// zoom sets); a page scrolled away gives its canvas back. While the fingers move, the last drawing stretches.
+function Page({
+  page,
+  zoom,
+  pinching,
+  failed,
+}: {
+  page: PDFPageProxy
+  zoom: number
+  pinching: { current: boolean }
+  failed: { current(): void }
+}) {
   const box = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false)
   const [width, setWidth] = useState(0)
@@ -85,14 +95,20 @@ function Page({ page, failed }: { page: PDFPageProxy; failed: { current(): void 
     const seen = new IntersectionObserver((entries) => setNear(isNearNow(entries)), {
       rootMargin: '50% 0px',
     })
-    const sized = new ResizeObserver(() => setWidth(el.clientWidth))
+    const sized = new ResizeObserver(() => {
+      if (!pinching.current) setWidth(el.clientWidth)
+    })
     seen.observe(el)
     sized.observe(el)
     return () => {
       seen.disconnect()
       sized.disconnect()
     }
-  }, [])
+  }, [pinching])
+
+  useEffect(() => {
+    if (box.current) setWidth(box.current.clientWidth)
+  }, [zoom])
 
   useEffect(() => {
     const el = box.current
@@ -145,55 +161,64 @@ function Page({ page, failed }: { page: PDFPageProxy; failed: { current(): void 
 interface Pinch {
   start: number
   zoom: number
-  // The fingers' midpoint on screen, which stays put while they move.
+  // The fingers' midpoint on screen, and the sheet's point under it, unzoomed.
   x: number
   y: number
+  at: { x: number; y: number }
+  // Where the pinch last left the scroll.
+  left: number
+  top: number
 }
 
 const spread = (t: TouchList) =>
   Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
 
-// The WebView's own zoom is off, so a two-finger pinch on the pages scales them with a transform
-// while the fingers move, then sets the zoom they settled on: the pages widen, redraw sharp, and
-// the scroll moves so the point under the fingers stays there.
+// The WebView's own zoom is off: each step of a two-finger pinch lays the sheet out at its zoom (screens.css)
+// and scrolls the point under the fingers back there, so lifting them only redraws the pages sharp.
 function usePinchZoom() {
   const frame = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
   const [zoom, setZoom] = useState(1)
-  const zoomRef = useRef(1)
-  const settled = useRef<{ from: number; x: number; y: number; left: number } | null>(null)
+  const pinching = useRef(false)
 
   useEffect(() => {
     const el = frame.current
     const inner = sheet.current
     if (!el || !inner) return
     let pinch: Pinch | null = null
-    let next = 1
+    let now = 1
 
+    const pointAt = (x: number, y: number) => {
+      const rect = inner.getBoundingClientRect()
+      return { x: (x - rect.left) / now, y: (y - rect.top) / now }
+    }
     const begin = (e: TouchEvent) => {
       if (e.touches.length !== 2) return
-      const rect = inner.getBoundingClientRect()
       const x = (e.touches[0].clientX + e.touches[1].clientX) / 2
       const y = (e.touches[0].clientY + e.touches[1].clientY) / 2
-      pinch = { start: spread(e.touches), zoom: zoomRef.current, x, y }
-      next = zoomRef.current
-      inner.style.transformOrigin = `${x - rect.left}px ${y - rect.top}px`
+      const at = pointAt(x, y)
+      pinch = { start: spread(e.touches), zoom: now, x, y, at, left: el.scrollLeft, top: scrollY }
+      pinching.current = true
     }
     const move = (e: TouchEvent) => {
       if (!pinch || e.touches.length !== 2) return
-      e.preventDefault()
-      next = Math.min(Math.max((pinch.zoom * spread(e.touches)) / pinch.start, 1), MAX_ZOOM)
-      inner.style.transform = `scale(${next / pinch.zoom})`
+      // A scroll the first finger had begun cannot be stopped, so the point moves along with it.
+      if (e.cancelable) e.preventDefault()
+      pinch.x -= el.scrollLeft - pinch.left
+      pinch.y -= scrollY - pinch.top
+      now = Math.min(Math.max((pinch.zoom * spread(e.touches)) / pinch.start, 1), MAX_ZOOM)
+      inner.style.setProperty('--zoom', String(now))
+      const moved = pointAt(pinch.x, pinch.y)
+      el.scrollLeft += (pinch.at.x - moved.x) * now
+      window.scrollBy(0, (pinch.at.y - moved.y) * now)
+      pinch.left = el.scrollLeft
+      pinch.top = scrollY
     }
     const end = () => {
       if (!pinch) return
-      const { zoom: from, x, y } = pinch
       pinch = null
-      inner.style.transform = ''
-      if (next === from) return
-      settled.current = { from, x, y, left: el.scrollLeft }
-      zoomRef.current = next
-      setZoom(next)
+      pinching.current = false
+      setZoom(now)
     }
 
     el.addEventListener('touchstart', begin, { passive: true })
@@ -208,19 +233,5 @@ function usePinchZoom() {
     }
   }, [])
 
-  // After the pages widen: keep the point that was under the fingers under them.
-  useLayoutEffect(() => {
-    const el = frame.current
-    const inner = sheet.current
-    const at = settled.current
-    if (!el || !inner || !at) return
-    settled.current = null
-    const ratio = zoom / at.from
-    // The sheet's top has not moved yet, so the point is (y - top) into it, now `ratio` times that.
-    const dx = at.x - el.getBoundingClientRect().left
-    el.scrollLeft = (at.left + dx) * ratio - dx
-    window.scrollBy(0, (at.y - inner.getBoundingClientRect().top) * (ratio - 1))
-  }, [zoom])
-
-  return { frame, sheet, zoom }
+  return { frame, sheet, zoom, pinching }
 }

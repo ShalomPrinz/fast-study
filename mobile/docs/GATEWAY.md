@@ -147,7 +147,9 @@ A lecture opens once the tree lists its `summary.pdf`, or from its saved copy.
 The summary is that PDF, `GET …/files/summary.pdf` (`?kind=recitation` for a recitation; gateway
 route from #101), drawn by pdf.js (`src/screens/PdfView.tsx`, loaded with the first summary): only
 pages on or near the screen hold a canvas, and a two-finger pinch on the pages (the WebView's own
-zoom is off) widens them up to 3x and redraws them once the fingers lift.
+zoom is off) widens them up to 3x and redraws them once the fingers lift. Zooming takes the screen's side margins,
+a landscape cutout's included, before it scrolls sideways, and gives them back on the way out. Each step of the
+pinch is a real layout and scroll, never a transform swapped for a layout at the end, so lifting the fingers moves nothing.
 The Drive link is the tree's `drive_url.txt` `url`, kept only when `https`.
 
 ### Home
@@ -164,7 +166,7 @@ in `localStorage` (`src/services/lastOpened.ts`), so any screen counts, with the
 card once as it shows, so a tree change never moves or closes it.
 
 "All lectures" on an open card opens the course's page (`src/screens/CourseScreen.tsx`): every lecture and recitation,
-with its done mark and Open in another app. The page is a history entry of its own over Home, which stays mounted and
+with its done mark. The page is a history entry of its own over Home, which stays mounted and
 hidden under it, as the page does under a summary opened from it, so back finds each as it was left, its scroll included
 (`src/screens/useKeptScroll.ts`). The computer going offline or a sent share closes it, and so does the course
 going from the computer or losing its last lecture.

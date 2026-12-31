@@ -36,7 +36,7 @@ describe('lectureFileName', () => {
 describe('openPdfElsewhere', () => {
   it('hands the PDF bytes, base64, and its name to the native side', async () => {
     const bytes = new Uint8Array(70_000).map((_, i) => i % 256)
-    expect(await openPdfElsewhere(async () => new Blob([bytes]), 'L1')).toBe('opened')
+    expect(await openPdfElsewhere(new Blob([bytes]), 'L1')).toBe('opened')
     expect(native.calls).toHaveLength(1)
     expect(native.calls[0].name).toBe('L1.pdf')
     expect(Buffer.from(native.calls[0].data, 'base64')).toEqual(Buffer.from(bytes))
@@ -44,18 +44,11 @@ describe('openPdfElsewhere', () => {
 
   it('reads a phone with no PDF app as its own outcome', async () => {
     native.reject = { code: NO_PDF_APP }
-    expect(await openPdfElsewhere(async () => new Blob(['%PDF']), 'L1')).toBe('no_app')
+    expect(await openPdfElsewhere(new Blob(['%PDF']), 'L1')).toBe('no_app')
   })
 
   it('reads any other failure as one', async () => {
     native.reject = { code: 'write_failed' }
-    expect(await openPdfElsewhere(async () => new Blob(['%PDF']), 'L1')).toBe('failed')
-  })
-  it('reads a PDF that could not be read as a failed open, opening nothing', async () => {
-    const read = async (): Promise<Blob> => {
-      throw new Error('offline')
-    }
-    expect(await openPdfElsewhere(read, 'L1')).toBe('failed')
-    expect(native.calls).toHaveLength(0)
+    expect(await openPdfElsewhere(new Blob(['%PDF']), 'L1')).toBe('failed')
   })
 })
