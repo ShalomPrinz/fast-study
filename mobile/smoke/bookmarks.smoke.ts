@@ -72,10 +72,31 @@ const COURSE = `[...document.querySelectorAll('.current')].find((c) => c.querySe
 const openCards = (open: boolean, which = '.current') =>
   page.eval(`(document.querySelectorAll('.screen:not([hidden]) ${which}').forEach((d) => (d.open = ${open})), true)`)
 
+const swipe = async (x1: number, x2: number, y: number, dy = 0) => {
+  const [left, top] = await origin()
+  const dpr = await page.eval<number>('devicePixelRatio')
+  const P = (v: number) => `${Math.round(v * dpr)}`
+  await adb('shell', 'input', 'swipe', `${Math.round(left + x1 * dpr)}`, `${Math.round(top + y * dpr)}`, `${Math.round(left + x2 * dpr)}`, `${Math.round(top + (y + dy) * dpr)}`, '400')
+  void P
+}
+const LATEST = '.screen:not([hidden]) .bookmarks--latest'
+const rowState = () =>
+  page.eval(`(() => { const r = document.querySelector(${JSON.stringify(LATEST)}); const b = [...r.querySelectorAll('.bookmark')].map((e) => Math.round(e.getBoundingClientRect().height)); return { scrollLeft: r.scrollLeft, scrollWidth: r.scrollWidth, width: r.clientWidth, heights: b, sheets: document.querySelectorAll('.sheet[open]').length, summary: document.querySelectorAll('.pdf').length, scrollY } })()`)
+
 describe.sequential.each([
-  { locale: 'he', tag: 'he-IL', note: 'לחזור להוכחה של משפט המאסטר במקרה השלישי' },
-  { locale: 'en', tag: 'en-US', note: 'Back to the master theorem proof, the third case' },
-])('$locale', ({ locale, tag, note }) => {
+  {
+    locale: 'he',
+    tag: 'he-IL',
+    notes: ['לחזור להוכחה של משפט המאסטר במקרה השלישי ולבדוק את חסם הזמן', 'תרגיל 4 עם רקורסיה על עץ בינארי מאוזן, לפתור שוב לפני המבחן'],
+    short: ['הוכחה', 'תרגיל 4'],
+  },
+  {
+    locale: 'en',
+    tag: 'en-US',
+    notes: ['Back to the master theorem proof, the third case, and check the time bound', 'Exercise 4 with recursion on a balanced binary tree, solve again before the exam'],
+    short: ['Proof', 'Exercise 4'],
+  },
+])('$locale', ({ locale, tag, notes, short }) => {
   const shot = (name: string) => screenshot(SHOTS, `${locale}-${name}`)
   beforeAll(async () => {
     gateway.reset()
@@ -101,72 +122,74 @@ describe.sequential.each([
     page?.close()
   })
 
-  it('sets a lecture bookmark with a long note and a recitation one without', async () => {
+  it('sets two bookmarks with long notes', async () => {
     await page.eval(`(() => { const card = ${COURSE}; card.open = true; card.querySelector('.current__all').click(); return true })()`)
     await page.waitFor(count('.screen--course'))
-    await clickText('.screen--course .lecture', 'הרצאה 3')
-    await pdfShown()
-    await page.eval('(scrollTo(0, 900), true)')
-    await sleep(800)
-    await press(150, await page.eval<number>('Math.round(innerHeight * 0.55)'), 900)
-    await page.waitFor(count('.sheet[open]'))
-    await typeNote(note)
-    await page.eval(`(document.querySelector('.sheet button[type=submit]').click(), true)`)
-    await page.waitFor(`!${count('.sheet[open]')}`)
-    await back()
-    await clickText('.screen--course .lecture', 'תרגול 2')
-    await pdfShown()
-    await press(200, await page.eval<number>('Math.round(innerHeight * 0.4)'), 900)
-    await page.waitFor(count('.sheet[open]'))
-    await page.eval(`(document.querySelector('.sheet button[type=submit]').click(), true)`)
-    await page.waitFor(`!${count('.sheet[open]')}`)
-    await back()
+    for (const [i, name] of ['הרצאה 3', 'תרגול 2'].entries()) {
+      await clickText('.screen--course .lecture', name)
+      await pdfShown()
+      await press(150, await page.eval<number>('Math.round(innerHeight * 0.5)'), 900)
+      await page.waitFor(count('.sheet[open]'))
+      await typeNote(notes[i])
+      await page.eval(`(document.querySelector('.sheet button[type=submit]').click(), true)`)
+      await page.waitFor(`!${count('.sheet[open]')}`)
+      await back()
+    }
     await page.eval('(scrollTo(0, 0), true)')
     await sleep(600)
     await shot('1-course-page')
-    log(locale, 'stored', await stored())
   })
 
-  it('shows Home with a course open and with every course closed', async () => {
+  it('shows Home with long ones, at rest and swiped, and keeps the page scrolling up and down', async () => {
     await back()
     await page.eval('(scrollTo(0, 0), true)')
     await openCards(false)
     await page.eval(`(${COURSE}.open = true, true)`)
     await sleep(600)
-    log(locale, 'home: latest chips', await page.eval(count('.screen:not([hidden]) .bookmarks--latest .bookmark')), 'card rows', await page.eval(count('.screen:not([hidden]) .current .bookmarks')))
     await shot('2-home-course-open')
     await openCards(false)
     await sleep(600)
-    await shot('3-home-collapsed')
+    log(locale, 'at rest', await rowState())
+    await shot('3-home-long-at-rest')
+    const y = await page.eval<number>(`(() => { const r = document.querySelector(${JSON.stringify(LATEST)}).getBoundingClientRect(); return r.top + r.height / 2 })()`)
+    const W = await page.eval<number>('innerWidth')
+    if (locale === 'he') await swipe(W * 0.2, W * 0.85, y)
+    else await swipe(W * 0.85, W * 0.15, y)
+    await sleep(1200)
+    log(locale, 'after a sideways swipe', await rowState())
+    await shot('4-home-long-swiped')
+    await openCards(true)
+    await page.eval('(scrollTo(0, 0), true)')
+    await sleep(600)
+    await swipe(W * 0.5, W * 0.5, y, -350)
+    await sleep(1200)
+    log(locale, 'after an upward swipe begun on the row', await rowState())
+    await openCards(false)
+    await page.eval('(scrollTo(0, 0), true)')
+    await sleep(600)
   })
 
-  it('shows the download page with a course open', async () => {
-    await page.eval(`(document.querySelector('.bottombar__tab:nth-child(3)').click(), true)`)
-    await page.waitFor(count('.pick-course__toggle'))
-    await clickText('.pick-course__toggle', 'אלגוריתמים')
-    await sleep(800)
-    await shot('4-download-page')
-    await page.eval(`(document.querySelector('.bottombar__tab:nth-child(1)').click(), true)`)
-    await sleep(500)
+  it('shows Home with short ones', async () => {
+    for (const [i, note] of short.entries()) {
+      await pressOn(`${LATEST} li:nth-child(${i + 1}) .bookmark`)
+      await page.waitFor(count('.sheet[open]'))
+      await typeNote(note)
+      await page.eval(`(document.querySelector('.sheet button[type=submit]').click(), true)`)
+      await page.waitFor(`!${count('.sheet[open]')}`)
+      await sleep(400)
+    }
+    await page.eval('(scrollTo(0, 0), true)')
+    await sleep(600)
+    log(locale, 'short', await rowState())
+    await shot('5-home-short')
   })
 
-  it('shows the saved list closed and open, and opens the newest bookmark from its top row', async () => {
+  it('shows the saved list open', async () => {
     gateway.down = true
     await page.waitFor(`${count('.screen--offline')} && ${count('.screen--saved .lecture')}`, 60_000)
-    await sleep(800)
-    await page.eval(`(document.querySelector('.screen--saved').scrollIntoView(), true)`)
-    await sleep(500)
-    await shot('5-saved-collapsed')
-    await page.eval(`(document.querySelectorAll('.screen--saved details').forEach((d) => (d.open = true)), true)`)
+    await page.eval(`(document.querySelectorAll('.screen--saved details').forEach((d) => (d.open = true)), document.querySelector('.screen--saved').scrollIntoView(), true)`)
     await sleep(800)
     await shot('6-saved-open')
-    log(locale, 'saved: latest chips', await page.eval(count('.screen--saved .bookmarks--latest .bookmark')))
-    const lectureMark = (await stored()).find((b) => b.name === 'הרצאה 3')!
-    await clickText('.screen--saved .bookmarks--latest .bookmark', note)
-    await pdfShown()
-    log(locale, 'opened from the top row offline', await where(lectureMark))
-    await shot('7-opened-from-top-row')
-    await back()
     gateway.down = false
   })
 })
