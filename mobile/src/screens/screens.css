@@ -1212,7 +1212,7 @@ body:has(.sheet) {
   line-height: 1.5;
 }
 
-/* A row of bookmarks over a course's lectures or its recitations, scrolled sideways when they do not fit. */
+/* A row of bookmarks, scrolled sideways as a whole when they do not fit; a bookmark's own text is never cut. */
 .bookmarks {
   display: flex;
   gap: var(--space-2);
@@ -1222,11 +1222,18 @@ body:has(.sheet) {
   scrollbar-width: none;
 }
 
+/* As wide as its text, up to three quarters of the row, so the next one's edge shows; longer text wraps. */
+.bookmarks > li {
+  display: flex;
+  flex: none;
+  max-inline-size: 75%;
+}
+
 .bookmark {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  max-inline-size: 240px;
+  inline-size: 100%;
   min-block-size: var(--tap);
   padding-block: var(--space-1);
   padding-inline: var(--space-2) var(--space-3);
@@ -1255,9 +1262,7 @@ body:has(.sheet) {
 
 .bookmark__note,
 .bookmark__where {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .bookmark__note {
@@ -1276,19 +1281,9 @@ body:has(.sheet) {
   font-size: 12px;
 }
 
-/* The newest two over a whole list, side by side, each cut to its half of the line. */
+/* The newest two over a whole list, outside any card. */
 .bookmarks--latest {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
   padding: 0;
-  overflow: visible;
-}
-
-.bookmarks--latest .bookmark {
-  inline-size: 100%;
-  max-inline-size: none;
-  block-size: 100%;
 }
 
 /* The saved list's rows: more room than a course page's, the phone's copies being read at a glance. */

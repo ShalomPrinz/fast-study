@@ -217,7 +217,8 @@ desktop never sees them, so they work offline and stay on that phone.
   bookmark's marker on its page, or a long press on its row entry, opens the same sheet.
 - A row of them, newest first, stands over a course's lectures and over its recitations on the course's page and the
   offline list, and over both in one row on Home's card, which has no recitations heading. The newest two, with their
-  course, sit side by side at the top of Home and of the offline list, so they show with every course closed. A row
+  course, sit side by side at the top of Home and of the offline list, so they show with every course closed. A bookmark's
+  whole text shows, wrapping once wider than three quarters of the row, and a row that doesn't fit scrolls sideways. A row
   lists only lectures shown there with a PDF, and nothing when there are none. A tap opens the summary with the spot a
   third down the screen.
 
