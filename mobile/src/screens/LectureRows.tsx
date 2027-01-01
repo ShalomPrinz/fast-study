@@ -1,6 +1,8 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { isDone, useMarks, type DoneMarks } from '@/services/done'
+import type { Spot } from '@/services/bookmarks'
 import type { LibraryCourse, LibraryLecture } from '@/services/library'
+import BookmarkRow from './BookmarkRow'
 import DoneToggle, { DoneMark } from './DoneToggle'
 import LectureButton from './LectureButton'
 
@@ -9,7 +11,7 @@ interface Props {
   marks: DoneMarks
   // The recitations' heading counts the done ones; only where every one is listed.
   counted?: boolean
-  onOpen(lecture: LibraryLecture): void
+  onOpen(lecture: LibraryLecture, at?: Spot): void
 }
 
 // How many of these are done, once one is.
@@ -49,7 +51,8 @@ function LectureRow({
   )
 }
 
-// A course's lectures, then its recitations: the desktop's, or what the phone saved while it is offline.
+// A course's lectures, then its recitations, each under its bookmarks: the desktop's, or what the phone saved
+// while it is offline.
 export default function LectureRows({ course, marks, counted = false, onOpen }: Props) {
   const rows = (items: LibraryLecture[]) => (
     <ul className="lectures">
@@ -65,6 +68,7 @@ export default function LectureRows({ course, marks, counted = false, onOpen }: 
   )
   return (
     <>
+      <BookmarkRow lectures={course.lectures} onOpen={onOpen} />
       {course.lectures.length > 0 && rows(course.lectures)}
       {course.recitations.length > 0 && (
         <>
@@ -72,6 +76,7 @@ export default function LectureRows({ course, marks, counted = false, onOpen }: 
             <Trans>Recitations</Trans>
             {counted && <DoneCount marks={marks} lectures={course.recitations} />}
           </h3>
+          <BookmarkRow lectures={course.recitations} onOpen={onOpen} />
           {rows(course.recitations)}
         </>
       )}

@@ -11,9 +11,11 @@ import { Trans } from '@lingui/react/macro'
 import type { Connection } from '@/services/connection'
 import { currentOf, useMarks, type DoneMarks } from '@/services/done'
 import { courseFirst, lastOpenedCourse } from '@/services/lastOpened'
+import type { Spot } from '@/services/bookmarks'
 import type { LibraryCourse, LibraryLecture } from '@/services/library'
 import { withSavedCopies } from '@/services/offline'
 import { useCorpus, type SummaryCorpus } from '@/services/summaryCorpus'
+import BookmarkRow from './BookmarkRow'
 import CourseScreen from './CourseScreen'
 import LectureButton from './LectureButton'
 import SearchResults from './SearchResults'
@@ -34,11 +36,11 @@ interface Props {
   onList(course: string | null): void
   // Another screen shows in place of that page or a search, and gives it back as it was left.
   covered: boolean
-  onOpen(lecture: LibraryLecture): void
+  onOpen(lecture: LibraryLecture, at?: Spot): void
 }
 
-// One course: its current lecture and its current recitation, or a line that says all are done, and the
-// way to its page.
+// One course: its current lecture and its current recitation, or a line that says all are done, each under
+// its bookmarks, and the way to its page.
 function CourseCard({
   course,
   open,
@@ -49,22 +51,27 @@ function CourseCard({
   course: LibraryCourse
   open: boolean
   marks: DoneMarks
-  onOpen(lecture: LibraryLecture): void
+  onOpen(lecture: LibraryLecture, at?: Spot): void
   onList(): void
 }) {
   const state = useMarks(marks)
   const row = (lectures: LibraryLecture[], allDone: JSX.Element) => {
     if (lectures.length === 0) return null
     const current = currentOf(state, lectures)
-    return current ? (
-      <LectureButton lecture={current} onOpen={() => onOpen(current)}>
-        <ForwardIcon />
-      </LectureButton>
-    ) : (
-      <p className="current__done">
-        <CheckIcon />
-        {allDone}
-      </p>
+    return (
+      <>
+        <BookmarkRow lectures={lectures} onOpen={onOpen} />
+        {current ? (
+          <LectureButton lecture={current} onOpen={() => onOpen(current)}>
+            <ForwardIcon />
+          </LectureButton>
+        ) : (
+          <p className="current__done">
+            <CheckIcon />
+            {allDone}
+          </p>
+        )}
+      </>
     )
   }
   return (

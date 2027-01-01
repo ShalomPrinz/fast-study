@@ -205,6 +205,20 @@ counts the done ones, since the offline list holds only the saved ones.
 - The database's `tree` notify brings the change to the desktop's window, and the desktop's to the phone. A tree
   read begun before the computer took a change keeps that change over what it read.
 
+### Bookmarks
+
+`src/services/bookmarks.ts` keeps spots the user marked in a summary, in `localStorage` (`bookmarks`) only: the
+desktop never sees them, so they work offline and stay on that phone.
+
+- A spot is a page and how far down it (0 to 1), so no zoom, rotation or screen width moves it. A shorter remade PDF opens
+  a spot past its end at its last page.
+- One finger resting 500 ms on the pages sets one (`PdfView.tsx`); a move past 10 px, a second finger or a scroll
+  cancels it, so a pinch or a fling never does. A sheet then takes an optional note, kept as typed, and Remove; a
+  bookmark's marker on its page, or a long press on its row entry, opens the same sheet.
+- A row of them, newest first, stands over a course's lectures and over its recitations on Home's card, the course's
+  page and the offline list; it lists only lectures shown there with a PDF, and nothing when there are none. A tap
+  opens the summary with the spot a third down the screen.
+
 ### Saved copies
 
 The phone's offline library: one summary PDF per lecture (`src/services/pdfCache.ts`, keyed by the tree's

@@ -1,5 +1,6 @@
 import { Trans } from '@lingui/react/macro'
 import type { DoneMarks } from '@/services/done'
+import type { Spot } from '@/services/bookmarks'
 import { groupByCourse, type LibraryLecture } from '@/services/library'
 import { lecturesOfKeys } from '@/services/pdfCache'
 import CleanButton from './CleanButton'
@@ -8,7 +9,7 @@ import { usePhoneCopies } from './usePhoneCopies'
 
 interface Props {
   marks: DoneMarks
-  onOpen(lecture: LibraryLecture): void
+  onOpen(lecture: LibraryLecture, at?: Spot): void
   onClean(): void
 }
 

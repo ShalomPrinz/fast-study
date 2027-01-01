@@ -1,5 +1,6 @@
 import { Trans } from '@lingui/react/macro'
 import type { DoneMarks } from '@/services/done'
+import type { Spot } from '@/services/bookmarks'
 import type { LibraryCourse, LibraryLecture } from '@/services/library'
 import LectureRows, { DoneCount } from './LectureRows'
 import { useKeptScroll } from './useKeptScroll'
@@ -9,7 +10,7 @@ interface Props {
   marks: DoneMarks
   // Another screen shows in its place, and gives it back as it was left.
   covered: boolean
-  onOpen(lecture: LibraryLecture): void
+  onOpen(lecture: LibraryLecture, at?: Spot): void
   onBack(): void
 }
 
