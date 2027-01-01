@@ -24,7 +24,11 @@ export default function BookmarkRow({ lectures, onOpen, latest = false }: Props)
   if (placed.length === 0) return null
   return (
     <>
-      <ul className={latest ? 'bookmarks bookmarks--latest' : 'bookmarks'}>
+      {/* Drawn anew, at its start, once a newer bookmark leads it; otherwise it keeps where it was swiped. */}
+      <ul
+        key={placed[0].bookmark.id}
+        className={latest ? 'bookmarks bookmarks--latest' : 'bookmarks'}
+      >
         {placed.map(({ bookmark, lecture }) => {
           const { page } = bookmark
           const note = bookmark.note.trim()
