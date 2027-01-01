@@ -5,20 +5,26 @@ import type { LibraryLecture } from '@/services/library'
 import BookmarkSheet from './BookmarkSheet'
 import { BookmarkIcon } from './icons'
 
+// The newest ones at the top of a list, side by side on one line.
+const LATEST = 2
+
 interface Props {
   lectures: LibraryLecture[]
   onOpen(lecture: LibraryLecture, at: Spot): void
+  // Over the whole list rather than one course: only the newest, each with its course's name.
+  latest?: boolean
 }
 
 // The bookmarks of these lectures, a row that scrolls sideways; nothing while there are none. A tap opens the
 // PDF at the spot, a long press its note and removal.
-export default function BookmarkRow({ lectures, onOpen }: Props) {
-  const placed = placedIn(useBookmarks(), lectures)
+export default function BookmarkRow({ lectures, onOpen, latest = false }: Props) {
+  const all = placedIn(useBookmarks(), lectures)
+  const placed = latest ? all.slice(0, LATEST) : all
   const [editing, setEditing] = useState<string | null>(null)
   if (placed.length === 0) return null
   return (
     <>
-      <ul className="bookmarks">
+      <ul className={latest ? 'bookmarks bookmarks--latest' : 'bookmarks'}>
         {placed.map(({ bookmark, lecture }) => {
           const { page } = bookmark
           const note = bookmark.note.trim()
@@ -41,8 +47,9 @@ export default function BookmarkRow({ lectures, onOpen }: Props) {
                     </bdi>
                   )}
                   <span className="bookmark__where">
-                    {lecture.name} · <Trans>p. {page}</Trans>
+                    {lecture.name} · <Trans>Page {page}</Trans>
                   </span>
+                  {latest && <span className="bookmark__where">{lecture.course}</span>}
                 </span>
               </button>
             </li>

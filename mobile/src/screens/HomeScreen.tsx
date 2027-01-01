@@ -39,8 +39,8 @@ interface Props {
   onOpen(lecture: LibraryLecture, at?: Spot): void
 }
 
-// One course: its current lecture and its current recitation, or a line that says all are done, each under
-// its bookmarks, and the way to its page.
+// One course: its bookmarks, lectures' and recitations' in one row, then its current lecture and its current
+// recitation, or a line that says all are done, and the way to its page.
 function CourseCard({
   course,
   open,
@@ -58,20 +58,15 @@ function CourseCard({
   const row = (lectures: LibraryLecture[], allDone: JSX.Element) => {
     if (lectures.length === 0) return null
     const current = currentOf(state, lectures)
-    return (
-      <>
-        <BookmarkRow lectures={lectures} onOpen={onOpen} />
-        {current ? (
-          <LectureButton lecture={current} onOpen={() => onOpen(current)}>
-            <ForwardIcon />
-          </LectureButton>
-        ) : (
-          <p className="current__done">
-            <CheckIcon />
-            {allDone}
-          </p>
-        )}
-      </>
+    return current ? (
+      <LectureButton lecture={current} onOpen={() => onOpen(current)}>
+        <ForwardIcon />
+      </LectureButton>
+    ) : (
+      <p className="current__done">
+        <CheckIcon />
+        {allDone}
+      </p>
     )
   }
   return (
@@ -85,6 +80,7 @@ function CourseCard({
         </p>
       ) : (
         <>
+          <BookmarkRow lectures={[...course.lectures, ...course.recitations]} onOpen={onOpen} />
           {row(course.lectures, <Trans>All lectures done</Trans>)}
           {row(course.recitations, <Trans>All recitations done</Trans>)}
           <button type="button" className="lecture current__all" onClick={onList}>
@@ -167,6 +163,11 @@ export default function HomeScreen({
         )}
         {/* Hidden, not gone, under a search: the cards the user opened are still open after it. */}
         <div className="screen" hidden={words !== ''}>
+          <BookmarkRow
+            lectures={courses.flatMap((course) => [...course.lectures, ...course.recitations])}
+            onOpen={onOpen}
+            latest
+          />
           {courseFirst(courses, first.current).map((course) => (
             <CourseCard
               key={course.name}

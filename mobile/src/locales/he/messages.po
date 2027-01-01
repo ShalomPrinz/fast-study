@@ -58,15 +58,15 @@ msgstr "קודם צריך להוסיף קורס ב-FastStudy במחשב."
 msgid "All courses"
 msgstr "כל הקורסים"
 
-#: src/screens/HomeScreen.tsx:91
+#: src/screens/HomeScreen.tsx:87
 msgid "All lectures"
 msgstr "כל ההרצאות"
 
-#: src/screens/HomeScreen.tsx:88
+#: src/screens/HomeScreen.tsx:84
 msgid "All lectures done"
 msgstr "סיימת את כל ההרצאות"
 
-#: src/screens/HomeScreen.tsx:89
+#: src/screens/HomeScreen.tsx:85
 msgid "All recitations done"
 msgstr "סיימת את כל התרגולים"
 
@@ -360,7 +360,7 @@ msgstr "אין בטלפון אפליקציה שפותחת PDF"
 msgid "No app? Use the website:"
 msgstr "אין לך אפליקציה? אפשר גם באתר:"
 
-#: src/screens/HomeScreen.tsx:163
+#: src/screens/HomeScreen.tsx:159
 msgid "No courses on the computer yet"
 msgstr "עדיין אין קורסים במחשב"
 
@@ -368,7 +368,7 @@ msgstr "עדיין אין קורסים במחשב"
 msgid "No lectures in progress"
 msgstr "אין הרצאות בעיבוד"
 
-#: src/screens/HomeScreen.tsx:84
+#: src/screens/HomeScreen.tsx:79
 msgid "No lectures yet"
 msgstr "עדיין אין הרצאות"
 
@@ -448,10 +448,7 @@ msgstr "פתיחה באפליקציה אחרת"
 msgid "Open the PDF in Drive"
 msgstr "פתיחת ה-PDF ב-Drive"
 
-#: src/screens/BookmarkRow.tsx:44
-msgid "p. {page}"
-msgstr "עמ׳ {page}"
-
+#: src/screens/BookmarkRow.tsx:50
 #: src/screens/BookmarkSheet.tsx:74
 msgid "Page {page}"
 msgstr "עמוד {page}"
@@ -547,7 +544,7 @@ msgstr "שמירה"
 msgid "Saved"
 msgstr "שמור"
 
-#: src/screens/SavedLectures.tsx:24
+#: src/screens/SavedLectures.tsx:26
 msgid "Saved on this phone"
 msgstr "סיכומים שמורים בטלפון"
 
