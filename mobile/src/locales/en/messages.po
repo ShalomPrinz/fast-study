@@ -58,15 +58,15 @@ msgstr "Add a course in FastStudy on your computer first."
 msgid "All courses"
 msgstr "All courses"
 
-#: src/screens/HomeScreen.tsx:91
+#: src/screens/HomeScreen.tsx:87
 msgid "All lectures"
 msgstr "All lectures"
 
-#: src/screens/HomeScreen.tsx:88
+#: src/screens/HomeScreen.tsx:84
 msgid "All lectures done"
 msgstr "All lectures done"
 
-#: src/screens/HomeScreen.tsx:89
+#: src/screens/HomeScreen.tsx:85
 msgid "All recitations done"
 msgstr "All recitations done"
 
@@ -360,7 +360,7 @@ msgstr "No app on this phone opens PDFs"
 msgid "No app? Use the website:"
 msgstr "No app? Use the website:"
 
-#: src/screens/HomeScreen.tsx:163
+#: src/screens/HomeScreen.tsx:159
 msgid "No courses on the computer yet"
 msgstr "No courses on the computer yet"
 
@@ -368,7 +368,7 @@ msgstr "No courses on the computer yet"
 msgid "No lectures in progress"
 msgstr "No lectures in progress"
 
-#: src/screens/HomeScreen.tsx:84
+#: src/screens/HomeScreen.tsx:79
 msgid "No lectures yet"
 msgstr "No lectures yet"
 
@@ -448,10 +448,7 @@ msgstr "Open in another app"
 msgid "Open the PDF in Drive"
 msgstr "Open the PDF in Drive"
 
-#: src/screens/BookmarkRow.tsx:44
-msgid "p. {page}"
-msgstr "p. {page}"
-
+#: src/screens/BookmarkRow.tsx:50
 #: src/screens/BookmarkSheet.tsx:74
 msgid "Page {page}"
 msgstr "Page {page}"
@@ -547,7 +544,7 @@ msgstr "Save"
 msgid "Saved"
 msgstr "Saved"
 
-#: src/screens/SavedLectures.tsx:24
+#: src/screens/SavedLectures.tsx:26
 msgid "Saved on this phone"
 msgstr "Saved on this phone"
 

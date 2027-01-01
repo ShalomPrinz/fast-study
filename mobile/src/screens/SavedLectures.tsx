@@ -3,6 +3,7 @@ import type { DoneMarks } from '@/services/done'
 import type { Spot } from '@/services/bookmarks'
 import { groupByCourse, type LibraryLecture } from '@/services/library'
 import { lecturesOfKeys } from '@/services/pdfCache'
+import BookmarkRow from './BookmarkRow'
 import CleanButton from './CleanButton'
 import LectureRows from './LectureRows'
 import { usePhoneCopies } from './usePhoneCopies'
@@ -13,10 +14,11 @@ interface Props {
   onClean(): void
 }
 
-// The summaries the phone can open without the desktop; nothing when none are saved.
+// The summaries the phone can open without the desktop, under the newest bookmarks; nothing when none are saved.
 export default function SavedLectures({ marks, onOpen, onClean }: Props) {
   const copies = usePhoneCopies()
   if (!copies?.pdfKeys.size) return null
+  const courses = groupByCourse(lecturesOfKeys([...copies.pdfKeys]))
   return (
     <section className="screen screen--saved">
       <div className="pick-head">
@@ -25,7 +27,12 @@ export default function SavedLectures({ marks, onOpen, onClean }: Props) {
         </h2>
         <CleanButton onClick={onClean} />
       </div>
-      {groupByCourse(lecturesOfKeys([...copies.pdfKeys])).map((course) => (
+      <BookmarkRow
+        lectures={courses.flatMap((course) => [...course.lectures, ...course.recitations])}
+        onOpen={onOpen}
+        latest
+      />
+      {courses.map((course) => (
         <details key={course.name} className="course">
           <summary className="course__name">
             <span className="course__title">{course.name}</span>

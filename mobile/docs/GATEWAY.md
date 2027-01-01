@@ -215,9 +215,11 @@ desktop never sees them, so they work offline and stay on that phone.
 - One finger resting 500 ms on the pages sets one (`PdfView.tsx`); a move past 10 px, a second finger or a scroll
   cancels it, so a pinch or a fling never does. A sheet then takes an optional note, kept as typed, and Remove; a
   bookmark's marker on its page, or a long press on its row entry, opens the same sheet.
-- A row of them, newest first, stands over a course's lectures and over its recitations on Home's card, the course's
-  page and the offline list; it lists only lectures shown there with a PDF, and nothing when there are none. A tap
-  opens the summary with the spot a third down the screen.
+- A row of them, newest first, stands over a course's lectures and over its recitations on the course's page and the
+  offline list, and over both in one row on Home's card, which has no recitations heading. The newest two, with their
+  course, sit side by side at the top of Home and of the offline list, so they show with every course closed. A row
+  lists only lectures shown there with a PDF, and nothing when there are none. A tap opens the summary with the spot a
+  third down the screen.
 
 ### Saved copies
 
