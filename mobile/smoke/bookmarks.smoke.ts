@@ -83,7 +83,7 @@ const LATEST = '.screen:not([hidden]) .bookmarks--latest'
 const rowState = () =>
   page.eval(`(() => { const r = document.querySelector(${JSON.stringify(LATEST)}); const b = [...r.querySelectorAll('.bookmark')].map((e) => Math.round(e.getBoundingClientRect().height)); return { scrollLeft: r.scrollLeft, scrollWidth: r.scrollWidth, width: r.clientWidth, heights: b, sheets: document.querySelectorAll('.sheet[open]').length, summary: document.querySelectorAll('.pdf').length, scrollY } })()`)
 
-const firstChip = () => page.eval<string>(`document.querySelector(${JSON.stringify(LATEST)} .bookmark)?.textContent ?? ''`)
+const firstChip = () => page.eval<string>(`document.querySelector(${JSON.stringify(LATEST + ' .bookmark')})?.textContent ?? ''`)
 
 describe.sequential.each([
   {
