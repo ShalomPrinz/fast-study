@@ -11,9 +11,11 @@ import { Trans } from '@lingui/react/macro'
 import type { Connection } from '@/services/connection'
 import { currentOf, useMarks, type DoneMarks } from '@/services/done'
 import { courseFirst, lastOpenedCourse } from '@/services/lastOpened'
+import type { Spot } from '@/services/bookmarks'
 import type { LibraryCourse, LibraryLecture } from '@/services/library'
 import { withSavedCopies } from '@/services/offline'
 import { useCorpus, type SummaryCorpus } from '@/services/summaryCorpus'
+import BookmarkRow from './BookmarkRow'
 import CourseScreen from './CourseScreen'
 import LectureButton from './LectureButton'
 import SearchResults from './SearchResults'
@@ -34,11 +36,11 @@ interface Props {
   onList(course: string | null): void
   // Another screen shows in place of that page or a search, and gives it back as it was left.
   covered: boolean
-  onOpen(lecture: LibraryLecture): void
+  onOpen(lecture: LibraryLecture, at?: Spot): void
 }
 
-// One course: its current lecture and its current recitation, or a line that says all are done, and the
-// way to its page.
+// One course: its bookmarks, lectures' and recitations' in one row, then its current lecture and its current
+// recitation, or a line that says all are done, and the way to its page.
 function CourseCard({
   course,
   open,
@@ -49,7 +51,7 @@ function CourseCard({
   course: LibraryCourse
   open: boolean
   marks: DoneMarks
-  onOpen(lecture: LibraryLecture): void
+  onOpen(lecture: LibraryLecture, at?: Spot): void
   onList(): void
 }) {
   const state = useMarks(marks)
@@ -78,6 +80,7 @@ function CourseCard({
         </p>
       ) : (
         <>
+          <BookmarkRow lectures={[...course.lectures, ...course.recitations]} onOpen={onOpen} />
           {row(course.lectures, <Trans>All lectures done</Trans>)}
           {row(course.recitations, <Trans>All recitations done</Trans>)}
           <button type="button" className="lecture current__all" onClick={onList}>
@@ -160,6 +163,11 @@ export default function HomeScreen({
         )}
         {/* Hidden, not gone, under a search: the cards the user opened are still open after it. */}
         <div className="screen" hidden={words !== ''}>
+          <BookmarkRow
+            lectures={courses.flatMap((course) => [...course.lectures, ...course.recitations])}
+            onOpen={onOpen}
+            latest
+          />
           {courseFirst(courses, first.current).map((course) => (
             <CourseCard
               key={course.name}

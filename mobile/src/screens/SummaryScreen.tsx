@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
+import type { Spot } from '@/services/bookmarks'
 import type { Connection } from '@/services/connection'
 import type { DoneMarks } from '@/services/done'
 import { copyText, sharePdf, type HandOver } from '@/services/handOver'
@@ -34,11 +35,13 @@ interface Props {
   connection: Connection
   marks: DoneMarks
   lecture: LibraryLecture
+  // A bookmark's spot to open the PDF at.
+  at?: Spot
   onBack(): void
   onStudy(): void
 }
 
-export default function SummaryScreen({ connection, marks, lecture, onBack, onStudy }: Props) {
+export default function SummaryScreen({ connection, marks, lecture, at, onBack, onStudy }: Props) {
   const { t } = useLingui()
   const [summary, setSummary] = useState<Summary>('loading')
   const [opening, setOpening] = useState<OpenOutcome | 'busy' | null>(null)
@@ -291,7 +294,7 @@ export default function SummaryScreen({ connection, marks, lecture, onBack, onSt
       {typeof summary === 'object' && !summary.unreadable && (
         <DrawGuard onError={unreadable}>
           <Suspense fallback={loading}>
-            <PdfView blob={summary.blob} onError={unreadable} />
+            <PdfView blob={summary.blob} lecture={lecture} at={at} onError={unreadable} />
           </Suspense>
         </DrawGuard>
       )}

@@ -10,6 +10,7 @@ import {
   type WireStatus,
 } from '@/services/connection'
 import { hasLan, onNetworkChanged } from '@/services/lan'
+import type { Spot } from '@/services/bookmarks'
 import type { LibraryLecture } from '@/services/library'
 import { createDoneMarks, type DoneMarks } from '@/services/done'
 import { createSummaryCorpus, type SummaryCorpus } from '@/services/summaryCorpus'
@@ -183,6 +184,7 @@ export default function App() {
           connection={connection}
           marks={marks}
           lecture={reading}
+          at={summary.at}
           onBack={summary.close}
           onStudy={summary.study}
         />
@@ -204,6 +206,7 @@ const READABLE: ConnectionState['kind'][] = ['online', 'connecting', 'offline']
 // them one at a time; `readable` ending closes both.
 function useOpenSummary(readable: boolean) {
   const [open, setOpen] = useState<LibraryLecture | null>(null)
+  const [at, setAt] = useState<Spot | undefined>()
   const [studying, setStudying] = useState(false)
   const isOpen = useRef(false)
   isOpen.current = open !== null
@@ -215,10 +218,11 @@ function useOpenSummary(readable: boolean) {
   }, [entry, open])
   // The same function every time: a keystroke would otherwise draw all the search results again.
   const show = useCallback(
-    (lecture: LibraryLecture) => {
+    (lecture: LibraryLecture, spot?: Spot) => {
       if (isOpen.current) return
       entry.current?.set(true)
       setOpen(lecture)
+      setAt(spot)
     },
     [entry],
   )
@@ -235,6 +239,7 @@ function useOpenSummary(readable: boolean) {
   }, [entry, closeStudy, readable])
   return {
     open: readable ? open : null,
+    at,
     studying,
     show,
     study() {
@@ -409,7 +414,7 @@ function Online({
   layered: boolean
   // Also while a share's form covers it.
   layerOpen: boolean
-  onOpen(lecture: LibraryLecture): void
+  onOpen(lecture: LibraryLecture, at?: Spot): void
   onClean(): void
   // Files picked in the app, for the same form as a share.
   onShare(share: Share): void

@@ -574,6 +574,8 @@ body:has(.sheet) {
 .course__group {
   display: flex;
   justify-content: space-between;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line);
   color: var(--text-3);
   font-size: var(--fs-meta);
   font-weight: 500;
@@ -762,11 +764,45 @@ body:has(.sheet) {
 }
 
 .pdf__page {
+  position: relative;
   inline-size: 100%;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r);
   overflow: hidden;
+}
+
+.pdf__drawing {
+  position: absolute;
+  inset: 0;
+}
+
+/* A long press sets a bookmark, so it never selects or opens the WebView's menu. */
+.pdf {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A bookmark on its page, at the page's right edge (pages are left to right), its tip at the spot. */
+.pdf__mark {
+  position: absolute;
+  /* Held whole inside the page, which clips. */
+  top: clamp(var(--tap) / 2, var(--at), 100% - var(--tap) / 2);
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  translate: 0 -50%;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+}
+
+.pdf__mark .button__icon {
+  fill: var(--accent);
+  filter: drop-shadow(0 1px 1px rgb(23 23 31 / 0.3));
 }
 
 /* Never a touch's target: a redraw swaps the canvas, and a pinch begun on the old one would go with it. */
@@ -1111,7 +1147,7 @@ body:has(.sheet) {
 }
 
 .pick-row {
-  padding-block: var(--space-2);
+  padding-block: var(--space-3);
   border-block-start: 1px solid var(--line);
 }
 
@@ -1174,4 +1210,88 @@ body:has(.sheet) {
   color: var(--accent-ink);
   font-size: var(--fs-meta);
   line-height: 1.5;
+}
+
+/* A row of bookmarks, scrolled sideways as a whole when they do not fit; a bookmark's own text is never cut. */
+.bookmarks {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4) var(--space-3);
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+/* As wide as its text, up to three quarters of the row, so the next one's edge shows; longer text wraps. */
+.bookmarks > li {
+  display: flex;
+  flex: none;
+  max-inline-size: 75%;
+}
+
+.bookmark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2) var(--space-3);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font: inherit;
+  text-align: start;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.bookmark .button__icon {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  fill: currentColor;
+}
+
+.bookmark__words {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.bookmark__note,
+.bookmark__where {
+  overflow-wrap: anywhere;
+}
+
+.bookmark__note {
+  color: var(--text);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+}
+
+.bookmark__where {
+  font-size: var(--fs-meta);
+}
+
+.bookmark__note + .bookmark__where,
+.bookmark__where + .bookmark__where {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+/* The newest two over a whole list, outside any card. */
+.bookmarks--latest {
+  padding: 0;
+}
+
+/* The saved list's rows: more room than a course page's, the phone's copies being read at a glance. */
+.screen--saved .lecture {
+  min-block-size: 52px;
+  padding-block: var(--space-3);
+}
+
+.bookmark-remove {
+  align-self: center;
 }
