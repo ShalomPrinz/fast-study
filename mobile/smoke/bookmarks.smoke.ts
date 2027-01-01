@@ -128,7 +128,9 @@ describe.sequential.each([
     for (const [i, name] of ['הרצאה 3', 'תרגול 2'].entries()) {
       await clickText('.screen--course .lecture', name)
       await pdfShown()
-      await press(150, await page.eval<number>('Math.round(innerHeight * 0.5)'), 900)
+      await page.eval('(scrollTo(0, 900), true)')
+      await sleep(800)
+      await press(150, await page.eval<number>('Math.round(innerHeight * 0.55)'), 900)
       await page.waitFor(count('.sheet[open]'))
       await typeNote(notes[i])
       await page.eval(`(document.querySelector('.sheet button[type=submit]').click(), true)`)
@@ -171,6 +173,8 @@ describe.sequential.each([
 
   it('shows Home with short ones', async () => {
     for (const [i, note] of short.entries()) {
+      await page.eval(`(document.querySelector(${JSON.stringify(LATEST)}).scrollLeft = 0, document.querySelector(${JSON.stringify(LATEST)} + ' li:nth-child(${i + 1})').scrollIntoView({ inline: 'nearest', block: 'nearest' }), true)`)
+      await sleep(600)
       await pressOn(`${LATEST} li:nth-child(${i + 1}) .bookmark`)
       await page.waitFor(count('.sheet[open]'))
       await typeNote(note)
