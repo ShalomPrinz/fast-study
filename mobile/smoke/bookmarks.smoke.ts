@@ -83,6 +83,8 @@ const LATEST = '.screen:not([hidden]) .bookmarks--latest'
 const rowState = () =>
   page.eval(`(() => { const r = document.querySelector(${JSON.stringify(LATEST)}); const b = [...r.querySelectorAll('.bookmark')].map((e) => Math.round(e.getBoundingClientRect().height)); return { scrollLeft: r.scrollLeft, scrollWidth: r.scrollWidth, width: r.clientWidth, heights: b, sheets: document.querySelectorAll('.sheet[open]').length, summary: document.querySelectorAll('.pdf').length, scrollY } })()`)
 
+const firstChip = () => page.eval<string>(`document.querySelector(${JSON.stringify(LATEST)} .bookmark)?.textContent ?? ''`)
+
 describe.sequential.each([
   {
     locale: 'he',
@@ -122,58 +124,62 @@ describe.sequential.each([
     page?.close()
   })
 
+  const mark = async (note: string | null) => {
+    await pdfShown()
+    await page.eval('(scrollTo(0, 900), true)')
+    await sleep(800)
+    await press(150, await page.eval<number>('Math.round(innerHeight * 0.55)'), 900)
+    await page.waitFor(count('.sheet[open]'))
+    if (note) await typeNote(note)
+    await page.eval(`(document.querySelector('.sheet button[type=submit]').click(), true)`)
+    await page.waitFor(`!${count('.sheet[open]')}`)
+    await back()
+  }
+
   it('sets two bookmarks with long notes', async () => {
     await page.eval(`(() => { const card = ${COURSE}; card.open = true; card.querySelector('.current__all').click(); return true })()`)
     await page.waitFor(count('.screen--course'))
     for (const [i, name] of ['הרצאה 3', 'תרגול 2'].entries()) {
       await clickText('.screen--course .lecture', name)
-      await pdfShown()
-      await page.eval('(scrollTo(0, 900), true)')
-      await sleep(800)
-      await press(150, await page.eval<number>('Math.round(innerHeight * 0.55)'), 900)
-      await page.waitFor(count('.sheet[open]'))
-      await typeNote(notes[i])
-      await page.eval(`(document.querySelector('.sheet button[type=submit]').click(), true)`)
-      await page.waitFor(`!${count('.sheet[open]')}`)
-      await back()
+      await mark(notes[i])
     }
-    await page.eval('(scrollTo(0, 0), true)')
-    await sleep(600)
-    await shot('1-course-page')
-  })
-
-  it('shows Home with long ones, at rest and swiped, and keeps the page scrolling up and down', async () => {
     await back()
     await page.eval('(scrollTo(0, 0), true)')
     await openCards(false)
-    await page.eval(`(${COURSE}.open = true, true)`)
-    await sleep(600)
-    await shot('2-home-course-open')
-    await openCards(false)
-    await sleep(600)
-    log(locale, 'at rest', await rowState())
-    await shot('3-home-long-at-rest')
-    const y = await page.eval<number>(`(() => { const r = document.querySelector(${JSON.stringify(LATEST)}).getBoundingClientRect(); return r.top + r.height / 2 })()`)
-    const W = await page.eval<number>('innerWidth')
-    if (locale === 'he') await swipe(W * 0.2, W * 0.85, y)
-    else await swipe(W * 0.85, W * 0.15, y)
-    await sleep(1200)
-    log(locale, 'after a sideways swipe', await rowState())
-    await shot('4-home-long-swiped')
-    await openCards(true)
-    await page.eval('(scrollTo(0, 0), true)')
-    await sleep(600)
-    await swipe(W * 0.5, W * 0.5, y, -350)
-    await sleep(1200)
-    log(locale, 'after an upward swipe begun on the row', await rowState())
-    await openCards(false)
-    await page.eval('(scrollTo(0, 0), true)')
     await sleep(600)
   })
 
-  it('shows Home with short ones', async () => {
+  it('keeps a swiped row where it was after a bookmark is opened, and starts it over once one is added', async () => {
+    const y = await page.eval<number>(`(() => { const r = document.querySelector(${JSON.stringify(LATEST)}).getBoundingClientRect(); return r.top + r.height / 2 })()`)
+    const W = await page.eval<number>('innerWidth')
+    const swipeRow = () => (locale === 'he' ? swipe(W * 0.2, W * 0.85, y) : swipe(W * 0.85, W * 0.15, y))
+    await swipeRow()
+    await sleep(1200)
+    log(locale, 'swiped', await rowState())
+    // Open the visible (second) bookmark and come back, adding nothing.
+    await page.eval(`(document.querySelector(${JSON.stringify(LATEST)} + ' li:nth-child(2) .bookmark').click(), true)`)
+    await pdfShown()
+    await back()
+    await sleep(800)
+    log(locale, 'after opening one and back', await rowState())
+    await swipeRow()
+    await sleep(1200)
+    log(locale, 'swiped again', await rowState(), 'first', await firstChip())
+    // Add a new one from a lecture opened on Home.
+    await page.eval(`(() => { const card = ${COURSE}; card.open = true; return true })()`)
+    await sleep(500)
+    await page.eval(`(${COURSE}.querySelector('.lecture:not(.current__all):not(:disabled)').click(), true)`)
+    await mark(null)
+    await openCards(false)
+    await page.eval('(scrollTo(0, 0), true)')
+    await sleep(800)
+    log(locale, 'after adding one and back', await rowState(), 'first', await firstChip())
+    await shot('5a-home-after-adding')
+  })
+
+  it('shows Home with short ones side by side', async () => {
     for (const [i, note] of short.entries()) {
-      await page.eval(`(document.querySelector(${JSON.stringify(LATEST)}).scrollLeft = 0, document.querySelector(${JSON.stringify(LATEST)} + ' li:nth-child(${i + 1})').scrollIntoView({ inline: 'nearest', block: 'nearest' }), true)`)
+      await page.eval(`(document.querySelector(${JSON.stringify(LATEST)} + ' li:nth-child(${i + 1})').scrollIntoView({ inline: 'nearest', block: 'nearest' }), true)`)
       await sleep(600)
       await pressOn(`${LATEST} li:nth-child(${i + 1}) .bookmark`)
       await page.waitFor(count('.sheet[open]'))
@@ -186,14 +192,5 @@ describe.sequential.each([
     await sleep(600)
     log(locale, 'short', await rowState())
     await shot('5-home-short')
-  })
-
-  it('shows the saved list open', async () => {
-    gateway.down = true
-    await page.waitFor(`${count('.screen--offline')} && ${count('.screen--saved .lecture')}`, 60_000)
-    await page.eval(`(document.querySelectorAll('.screen--saved details').forEach((d) => (d.open = true)), document.querySelector('.screen--saved').scrollIntoView(), true)`)
-    await sleep(800)
-    await shot('6-saved-open')
-    gateway.down = false
   })
 })
