@@ -95,7 +95,7 @@ function lecture(name: string, summary: boolean, pdf: boolean, done = false) {
 const TREE = (): Course[] =>
   [
     {
-      name: 'אלגוריתמים',
+      name: 'אלגוריתמים ומבני נתונים מתקדמים, סמסטר א׳',
       lectures_only: false,
       lectures: [
         lecture('הרצאה 1', true, true, true),
