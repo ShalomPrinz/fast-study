@@ -448,7 +448,7 @@ msgstr "פתיחה באפליקציה אחרת"
 msgid "Open the PDF in Drive"
 msgstr "פתיחת ה-PDF ב-Drive"
 
-#: src/screens/BookmarkRow.tsx:50
+#: src/screens/BookmarkRow.tsx:67
 #: src/screens/BookmarkSheet.tsx:74
 msgid "Page {page}"
 msgstr "עמוד {page}"
